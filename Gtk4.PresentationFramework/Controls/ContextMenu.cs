@@ -62,6 +62,18 @@ public partial class ContextMenu : ItemsControl
 		set => SetValue(PlacementProperty, value);
 	}
 
+	/// <summary>Identifies <see cref="PlacementTarget"/>.</summary>
+	public static readonly DependencyProperty PlacementTargetProperty =
+		DependencyProperty.Register(nameof(PlacementTarget), typeof(UIElement), typeof(ContextMenu),
+			new PropertyMetadata(null));
+
+	/// <summary>The element the menu is placed against; the element whose menu is opened, until set.</summary>
+	public UIElement? PlacementTarget
+	{
+		get => (UIElement?)GetValue(PlacementTargetProperty);
+		set => SetValue(PlacementTargetProperty, value);
+	}
+
 	// ── GTK backing ───────────────────────────────────────────────────────────
 
 	Gtk.Box? _itemsBox;

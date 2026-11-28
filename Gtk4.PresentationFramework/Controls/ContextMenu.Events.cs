@@ -30,6 +30,7 @@ public partial class ContextMenu
 	internal void OpenFor(FrameworkElement target)
 	{
 		_target = target;
+		PlacementTarget = target;
 		// A popover needs a rooted parent; without a window only the open state is recorded.
 		if (target.Widget.Root != null)
 			Open(target.Widget);

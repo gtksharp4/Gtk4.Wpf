@@ -77,6 +77,12 @@ public partial class GridSplitter : Control
 	/// <summary>Raised on each drag movement; consumers may resize Grid definitions.</summary>
 	public event EventHandler<Primitives.DragDeltaEventArgs>? DragDelta;
 
+	/// <summary>Raised when a drag begins.</summary>
+	public event EventHandler<Primitives.DragStartedEventArgs>? DragStarted;
+
+	/// <summary>Raised when a drag ends.</summary>
+	public event EventHandler<Primitives.DragCompletedEventArgs>? DragCompleted;
+
 	// ── GTK backing ──────────────────────────────────────────────────────────
 
 	Gtk.Box? _bar;
@@ -90,8 +96,18 @@ public partial class GridSplitter : Control
 		_bar.AddCssClass("gridsplitter");
 
 		_drag = new Gtk.GestureDrag();
-		_drag.DragStarted += (o, e) => { _prevX = 0; _prevY = 0; };
+		_drag.DragStarted += (o, e) =>
+		{
+			_prevX = 0;
+			_prevY = 0;
+			DragStarted?.Invoke(this, new Primitives.DragStartedEventArgs(e.StartX, e.StartY));
+		};
 		_drag.DragUpdate += OnDragUpdate;
+		_drag.DragEnded += (o, e) =>
+		{
+			_drag.GetOffset(out var ox, out var oy);
+			DragCompleted?.Invoke(this, new Primitives.DragCompletedEventArgs(ox, oy, false));
+		};
 		_bar.AddController(_drag);
 
 		return _bar;
