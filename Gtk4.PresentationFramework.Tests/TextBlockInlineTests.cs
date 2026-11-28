@@ -129,14 +129,14 @@ public class TextBlockInlineTests
 	}
 
 	[Fact]
-	public void Hyperlink_without_NavigateUri_emits_underline()
+	public void Hyperlink_without_NavigateUri_in_a_TextBlock_emits_a_synthetic_anchor()
 	{
 		var tb = new TextBlock();
 		var link = new Hyperlink();
 		link.Inlines.Add(new Run { Text = "link" });
 		tb.Inlines.Add(link);
 		var markup = tb.BuildMarkup();
-		Assert.Contains("<u>", markup);
-		Assert.DoesNotContain("<a ", markup);
+		Assert.Contains("<a href=\"x-wpf-hyperlink:", markup);
+		Assert.DoesNotContain("<u>", markup);
 	}
 }

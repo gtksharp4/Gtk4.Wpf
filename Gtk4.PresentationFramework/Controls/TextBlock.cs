@@ -108,6 +108,7 @@ public partial class TextBlock : FrameworkElement
 	protected override Gtk.Widget CreateWidget()
 	{
 		_label = new SlotCappedLabel(this);
+		AttachHyperlinks();
 		var host = CreateInlineHost();
 		ApplyLayoutToLabel();
 		ApplyToLabel();

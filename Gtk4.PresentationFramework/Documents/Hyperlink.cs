@@ -4,24 +4,59 @@ using System.Windows.Navigation;
 namespace System.Windows.Documents;
 
 /// <summary>
-/// An inline element that acts as a hyperlink. Renders as a Pango
-/// <c>&lt;a href="..."&gt;</c> when <see cref="NavigateUri"/> is set,
-/// or as a plain underlined span otherwise.
+/// An inline element that acts as a hyperlink. In a TextBlock it renders as a Pango
+/// <c>&lt;a href="..."&gt;</c>: the real URI when <see cref="NavigateUri"/> is set, otherwise a synthetic
+/// per-instance href so a Click-only link is drawn and activated as a link. Outside a TextBlock (FlowDocument
+/// markup, drawn by a plain Pango layout that does not know <c>&lt;a&gt;</c>) a Click-only link is underlined.
 /// </summary>
 public partial class Hyperlink : Span
 {
 	/// <summary>The URI the hyperlink navigates to.</summary>
 	public Uri? NavigateUri { get; set; }
 
-	/// <summary>Raised when the hyperlink is clicked.</summary>
-	public event RoutedEventHandler? Click;
+	/// <summary>Identifies the bubbling Click routed event.</summary>
+	public static readonly RoutedEvent ClickEvent = EventManager.RegisterRoutedEvent(
+		"Click", RoutingStrategy.Bubble, typeof(RoutedEventHandler), typeof(Hyperlink));
+
+	/// <summary>Raised when the hyperlink is clicked; bubbles to ancestors.</summary>
+	public event RoutedEventHandler Click
+	{
+		add => this.AddHandler(ClickEvent, value);
+		remove => this.RemoveHandler(ClickEvent, value);
+	}
+
+	const string SyntheticScheme = "x-wpf-hyperlink:";
+	static int _nextId;
+	string? _syntheticHref;
+
+	/// <summary>The href a Click-only link carries inside a TextBlock; never a navigable URI.</summary>
+	internal string SyntheticHref =>
+		_syntheticHref ??= SyntheticScheme + System.Threading.Interlocked.Increment(ref _nextId);
+
+	/// <summary>The href this link is drawn with inside a TextBlock.</summary>
+	internal string Href => NavigateUri?.ToString() ?? SyntheticHref;
+
+	/// <summary>The TextBlock whose text contains this link (through any Span), or null.</summary>
+	internal Controls.TextBlock? OwningTextBlock
+	{
+		get
+		{
+			DependencyObject? current = Parent;
+			for (int steps = 0; current != null && steps < 1000; steps++)
+			{
+				if (current is Controls.TextBlock tb) return tb;
+				current = (current as FrameworkContentElement)?.Parent;
+			}
+			return null;
+		}
+	}
 
 	/// <inheritdoc/>
 	internal override void AppendMarkup(System.Text.StringBuilder sb)
 	{
-		if (NavigateUri != null)
+		if (NavigateUri != null || OwningTextBlock != null)
 		{
-			sb.Append($"<a href=\"{PangoMarkup.Escape(NavigateUri.ToString())}\">");
+			sb.Append($"<a href=\"{PangoMarkup.Escape(Href)}\">");
 			base.AppendMarkup(sb);
 			sb.Append("</a>");
 		}
@@ -36,7 +71,7 @@ public partial class Hyperlink : Span
 	/// <summary>Programmatically fires <see cref="Click"/> and <see cref="RequestNavigateEvent"/>.</summary>
 	internal void OnClick()
 	{
-		Click?.Invoke(this, new RoutedEventArgs());
+		RaiseEvent(new RoutedEventArgs(ClickEvent, this));
 		if (NavigateUri != null)
 		{
 			var args = new RequestNavigateEventArgs(NavigateUri, TargetName);
