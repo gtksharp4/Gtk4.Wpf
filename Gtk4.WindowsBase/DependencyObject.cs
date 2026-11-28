@@ -78,6 +78,20 @@ public partial class DependencyObject : System.Windows.Threading.DispatcherObjec
 		SetValueCore(dp, value);
 	}
 
+	/// <summary>
+	/// Sets the value of the property without changing where it comes from: unlike SetValue
+	/// it does not detach a resource reference (<c>SetResourceReference</c>) that feeds the property, so a later
+	/// resource change still replaces the value. The value is stored in the local slot.
+	/// </summary>
+	public void SetCurrentValue(DependencyProperty dp, object? value)
+	{
+		if (dp == null) throw new ArgumentNullException(nameof(dp));
+		if (dp.IsReadOnly) throw new InvalidOperationException(
+			$"DependencyProperty '{dp.Name}' is read-only. Use SetValue(DependencyPropertyKey, value).");
+		if (ReferenceEquals(value, DependencyProperty.UnsetValue)) { ClearValue(dp); return; }
+		SetValueCore(dp, value, explicitLocal: false);
+	}
+
 	/// <summary>Sets the local value of a read-only property via its key.</summary>
 	public void SetValue(DependencyPropertyKey key, object? value)
 	{
@@ -132,11 +146,11 @@ public partial class DependencyObject : System.Windows.Threading.DispatcherObjec
 	/// </summary>
 	protected virtual void OnBeforeSetValue(DependencyProperty dp) { }
 
-	void SetValueCore(DependencyProperty dp, object? value)
+	void SetValueCore(DependencyProperty dp, object? value, bool explicitLocal = true)
 	{
 		if (!ReferenceEquals(value, DependencyProperty.UnsetValue)) dp.ThrowIfInvalid(value);
 		OnBeforeSetValue(dp);
-		OnExplicitLocalChange(dp);
+		if (explicitLocal) OnExplicitLocalChange(dp);
 		var oldEffective = ResolveEffectiveValue(dp);
 		bool hadLocal = _localValues.TryGetValue(dp, out var oldLocal);
 		_localValues[dp] = value;
