@@ -46,4 +46,11 @@ public static class XamlWriter
 		new XamlObjectWriter().Write(obj).WriteTo(writer);
 		writer.Flush();
 	}
+
+	/// <summary>Writes the XAML for <paramref name="obj"/> to the writer of <paramref name="manager"/>.</summary>
+	public static void Save(object obj, XamlDesignerSerializationManager manager)
+	{
+		if (manager == null) throw new ArgumentNullException(nameof(manager));
+		Save(obj, manager.XmlWriter);
+	}
 }
