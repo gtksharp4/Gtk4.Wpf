@@ -101,7 +101,6 @@ namespace Gtk4.MarkupCompiler
 			if (implicitBase != null && UserClassExists(className)) className = InternalClassName(className, xamlPath);
 
 			_scopeVars.Clear();
-			CollectTypeKeyRefs(xaml);
 			_classFqName = "global::" + className;
 			int lastDot = className.LastIndexOf('.');
 			string ns = lastDot >= 0 ? className.Substring(0, lastDot) : string.Empty;
