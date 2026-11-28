@@ -316,6 +316,30 @@ public class GridAllocationGtkTests : WpfGtkTestBase
 	});
 
 	[Fact]
+	public void A_child_margin_is_taken_off_its_cell_and_counts_in_an_Auto_track() => Run(() =>
+	{
+		var grid = MakeGrid(300, 100, new GridLength(100), GridLength.Auto, new GridLength(1, GridUnitType.Star));
+		var pixel = AddCell(grid, 0);
+		pixel.Margin = new Thickness(10, 4, 30, 0);
+		var auto = AddCell(grid, 1);
+		auto.Margin = new Thickness(8, 0, 12, 0);
+		AddCell(grid, 2);
+		var window = Show(grid);
+		try
+		{
+			Equal(10, Bounds(pixel, grid).X);
+			Equal(60, Bounds(pixel, grid).Width);
+			Equal(4, Bounds(pixel, grid).Y);
+			Equal(100, grid.ColumnDefinitions[0].ActualWidth);
+			Equal(Natural(auto) + 20, grid.ColumnDefinitions[1].ActualWidth);
+			Equal(108, Bounds(auto, grid).X);
+			pixel.Margin = new Thickness(0, 0, 50, 0);
+			GtkState.Require(() => Math.Abs(Bounds(pixel, grid).Width - 50) < 2, "margin change re-allocates", grid);
+		}
+		finally { window.Close(); }
+	});
+
+	[Fact]
 	public void RightToLeft_mirrors_the_columns() => Run(() =>
 	{
 		var grid = MakeGrid(300, 100, new GridLength(100), new GridLength(200));

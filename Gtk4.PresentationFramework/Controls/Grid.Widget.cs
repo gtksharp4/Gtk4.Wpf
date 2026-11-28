@@ -14,15 +14,27 @@ public partial class Grid
 	double[]? _gtkColumns;
 	double[]? _gtkRows;
 
+	internal void QueueGridResize() => _grid?.QueueResize();
+
 	// How many children overflow their cell and are clipped to it (tests).
 	internal int ClippedChildCount => _clips?.Count ?? 0;
 
-	// The size a child requests on an axis: its GTK natural (or minimum) size; a collapsed child asks for nothing.
+	// The GTK layer does not apply a child's Margin to its widget, so the Grid does: the margin is part of the size
+	// the child requests and is taken off its cell on allocation, as in WPF.
+	static Thickness MarginOf(UIElement child) => (child as FrameworkElement)?.Margin ?? default;
+
+	static double MarginSum(Thickness m, bool horizontal) => horizontal ? m.Left + m.Right : m.Top + m.Bottom;
+
+	// The size a child requests on an axis: its GTK natural (or minimum) size plus its margin; a collapsed child
+	// asks for nothing. forSize is the child's cell on the other axis, margin included.
 	static double ChildRequest(UIElement child, Gtk.Orientation orientation, int forSize, bool minimum)
 	{
 		if (!child.HasBackingWidget || !child.Widget.Visible) return 0;
+		bool horizontal = orientation == Gtk.Orientation.Horizontal;
+		var margin = MarginOf(child);
+		if (forSize >= 0) forSize = Math.Max(0, forSize - (int)Math.Round(MarginSum(margin, !horizontal)));
 		child.Widget.Measure(orientation, forSize, out int min, out int natural, out _, out _);
-		return minimum ? min : natural;
+		return Math.Max(0, (minimum ? min : natural) + MarginSum(margin, horizontal));
 	}
 
 	static double ColumnRequest(UIElement child, bool minimum) =>
@@ -36,7 +48,7 @@ public partial class Grid
 		int index = TrackIndex(child, true, columns.Length);
 		int span = Math.Min(TrackSpan(child, true), columns.Length - index);
 		int width = (int)Math.Round(SumRange(columns, index, span));
-		child.Widget.Measure(Gtk.Orientation.Horizontal, -1, out int minWidth, out _, out _, out _);
+		int minWidth = (int)Math.Round(ColumnRequest(child, true));
 		return ChildRequest(child, Gtk.Orientation.Vertical, Math.Max(width, minWidth), minimum);
 	}
 
@@ -114,14 +126,16 @@ public partial class Grid
 
 			// A child is allocated at least its minimum (GTK warns below it) and clipped to its cell.
 			var widget = child.Widget;
+			var margin = MarginOf(child);
 			widget.Measure(Gtk.Orientation.Horizontal, -1, out int minW, out _, out _, out _);
-			int allocW = Math.Max((int)cellW, minW);
+			int allocW = Math.Max((int)Math.Round(cellW - margin.Left - margin.Right), minW);
 			widget.Measure(Gtk.Orientation.Vertical, allocW, out int minH, out _, out _, out _);
-			int allocH = Math.Max((int)cellH, minH);
-			double x = rtl ? cellX + cellW - allocW : cellX;
-			var origin = new Graphene.Point().Init((float)x, (float)cellY);
+			int allocH = Math.Max((int)Math.Round(cellH - margin.Top - margin.Bottom), minH);
+			double x = rtl ? cellX + cellW - margin.Left - allocW : cellX + margin.Left;
+			var origin = new Graphene.Point().Init((float)x, (float)(cellY + margin.Top));
 			widget.Allocate(allocW, allocH, -1, new Gsk.Transform().Translate(origin));
-			if (allocW > cellW || allocH > cellH)
+			if (x < cellX - 0.5 || x + allocW > cellX + cellW + 0.5
+				|| cellY + margin.Top + allocH > cellY + cellH + 0.5)
 				(clips ??= new()).Add((widget, (float)cellX, (float)cellY, (float)cellW, (float)cellH));
 		}
 		_clips = clips;

@@ -110,7 +110,13 @@ public abstract partial class FrameworkElement : UIElement
 		DependencyProperty.Register(nameof(Margin), typeof(Thickness), typeof(FrameworkElement),
 			new FrameworkPropertyMetadata(new Thickness(0),
 				inherits: false, affectsMeasure: true, affectsArrange: true, affectsRender: false,
-				propertyChangedCallback: (d, _) => ((FrameworkElement)d).QueueSlotResize()));
+				propertyChangedCallback: (d, _) =>
+				{
+					var element = (FrameworkElement)d;
+					element.QueueSlotResize();
+					// A Grid applies its children's margins itself.
+					(element.Parent as Controls.Grid)?.QueueGridResize();
+				}));
 
 	/// <summary>Gets or sets the outer margin.</summary>
 	public Thickness Margin
