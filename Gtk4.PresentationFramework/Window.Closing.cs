@@ -13,6 +13,12 @@ public partial class Window
 	/// </summary>
 	public event CancelEventHandler? Closing;
 
+	/// <summary>Raises <see cref="Closing"/>. An override that does not call the base suppresses the event.</summary>
+	protected virtual void OnClosing(CancelEventArgs e) => Closing?.Invoke(this, e);
+
+	/// <summary>Raises <see cref="Closed"/>. An override that does not call the base suppresses the event.</summary>
+	protected virtual void OnClosed(EventArgs e) => Closed?.Invoke(this, e);
+
 	// ── Re-entrancy guard ─────────────────────────────────────────────────────
 
 	bool _closingInProgress;
@@ -43,7 +49,7 @@ public partial class Window
 		try
 		{
 			var args = new CancelEventArgs();
-			Closing?.Invoke(this, args);
+			OnClosing(args);
 			if (_closed) return true; // a handler already shut the app down
 
 			if (args.Cancel)
@@ -98,7 +104,7 @@ public partial class Window
 		{
 			Visibility = Visibility.Hidden; // so re-setting Visible after close is a change and throws
 			_closed = true;
-			Closed?.Invoke(this, EventArgs.Empty);
+			OnClosed(EventArgs.Empty);
 			LifecycleBroadcaster.BroadcastUnloaded(this); // WPF: Unloaded follows Closed
 			_application?.OnWindowClosed(this);
 		}
@@ -114,7 +120,7 @@ public partial class Window
 		if (!_closingInProgress)
 		{
 			_closingInProgress = true;
-			try { Closing?.Invoke(this, new CancelEventArgs()); }
+			try { OnClosing(new CancelEventArgs()); }
 			finally { _closingInProgress = false; }
 		}
 		if (!_closed)
