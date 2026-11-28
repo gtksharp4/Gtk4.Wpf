@@ -132,7 +132,9 @@ public sealed class SerializerProvider
 
 	/// <summary>Registers a serializer.</summary>
 	/// <exception cref="ArgumentNullException"><paramref name="serializerDescriptor"/> is null.</exception>
-	/// <exception cref="ArgumentException">It is already registered and <paramref name="overwrite"/> is false.</exception>
+	/// <exception cref="ArgumentException">
+	/// It is already registered and <paramref name="overwrite"/> is false.
+	/// </exception>
 	public static void RegisterSerializer(SerializerDescriptor serializerDescriptor, bool overwrite)
 	{
 		if (serializerDescriptor == null) throw new ArgumentNullException(nameof(serializerDescriptor));

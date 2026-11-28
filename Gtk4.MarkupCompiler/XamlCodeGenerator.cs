@@ -495,7 +495,8 @@ namespace Gtk4.MarkupCompiler
 			string dp = $"{ownerEmit}.{attachedProp}Property";
 			if (IsDynamicResourceValue(val, out string dynKey))
 				return $"if ((object){target} is global::System.Windows.FrameworkElement) " +
-					$"{Converter}.SetLocalResourceReference((global::System.Windows.FrameworkElement)(object){target}, " +
+					$"{Converter}.SetLocalResourceReference((global::System.Windows.FrameworkElement)(object)" +
+					$"{target}, " +
 					$"{dp}, {ResourceKeyExpression(EscapeString(dynKey))});";
 			if (IsStaticResourceValue(val, out string staticKey))
 				return $"{target}.SetValue({dp}, {StaticResourceLookup(target, EscapeString(staticKey))});";

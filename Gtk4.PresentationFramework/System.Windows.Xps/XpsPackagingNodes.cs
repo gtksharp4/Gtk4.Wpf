@@ -17,12 +17,12 @@ static class XpsParts
 	internal const string PrintTicketType = "application/vnd.ms-printing.printticket+xml";
 	internal const string DefaultSequencePart = "/FixedDocumentSequence.fdseq";
 
-	/// <summary>The print ticket of <paramref name="part"/>, or an empty one.</summary>
-	internal static PrintTicket ReadTicket(XpsPackage package, string part)
+	/// <summary>The print ticket of <paramref name="part"/>, or null.</summary>
+	internal static PrintTicket? ReadTicket(XpsPackage package, string part)
 	{
 		var rel = package.Relationships(part).FirstOrDefault(r => r.Type == PrintTicketRelationship);
 		if (rel == null || !package.PartExists(rel.Target))
-			return new PrintTicket();
+			return null;
 		using (var ms = new MemoryStream(package.ReadPart(rel.Target)))
 			return new PrintTicket(ms);
 	}
@@ -69,7 +69,7 @@ sealed class XpsFixedPageNode : IXpsFixedPageReader, IXpsFixedPageWriter
 
 	public IList<string> LinkTargetStream { get; } = new List<string>();
 
-	public PrintTicket PrintTicket
+	public PrintTicket? PrintTicket
 	{
 		get => XpsParts.ReadTicket(_package, _part);
 		set => _newTicket = value?.Clone();
@@ -176,9 +176,14 @@ sealed class XpsFixedPageNode : IXpsFixedPageReader, IXpsFixedPageWriter
 
 	public XpsFont AddFont(bool obfuscate) => AddFont(obfuscate, false);
 
-	public XpsFont AddFont(bool obfuscate, bool addRestrictedRelationship) => (XpsFont)Add(
-		_package.UniquePart("/Resources/Fonts", "font", obfuscate ? ".odttf" : ".ttf"),
-		obfuscate ? XpsFont.ObfuscatedType : XpsFont.OpenTypeType);
+	public XpsFont AddFont(bool obfuscate, bool addRestrictedRelationship)
+	{
+		// The XPS specification names an obfuscated font after the GUID that obfuscates it.
+		string part = obfuscate
+			? XpsPackage.NormalizePart("/Resources/" + Guid.NewGuid().ToString("D").ToUpperInvariant() + ".odttf")
+			: _package.UniquePart("/Resources/Fonts", "font", ".ttf");
+		return (XpsFont)Add(part, obfuscate ? XpsFont.ObfuscatedType : XpsFont.OpenTypeType);
+	}
 
 	public XpsColorContext AddColorContext() => (XpsColorContext)Add(
 		_package.UniquePart("/Resources/ColorContexts", "profile", ".icc"), XpsColorContext.ContentType);
@@ -245,7 +250,7 @@ sealed class XpsFixedDocumentNode : IXpsFixedDocumentReader, IXpsFixedDocumentWr
 
 	public int DocumentNumber { get; }
 
-	public PrintTicket PrintTicket
+	public PrintTicket? PrintTicket
 	{
 		get => XpsParts.ReadTicket(_package, _part);
 		set => _newTicket = value?.Clone();
@@ -274,7 +279,8 @@ sealed class XpsFixedDocumentNode : IXpsFixedDocumentReader, IXpsFixedDocumentWr
 	{
 		get
 		{
-			var rel = _package.Relationships(_part).FirstOrDefault(r => r.Type == XpsParts.DocumentStructureRelationship);
+			var rel = _package.Relationships(_part)
+				.FirstOrDefault(r => r.Type == XpsParts.DocumentStructureRelationship);
 			return rel != null && _package.PartExists(rel.Target)
 				? (XpsStructure)XpsResource.Create(_package, rel.Target) : null;
 		}
@@ -332,7 +338,7 @@ sealed class XpsFixedDocumentSequenceNode : IXpsFixedDocumentSequenceReader, IXp
 
 	public Uri Uri => new Uri(_part, UriKind.Relative);
 
-	public PrintTicket PrintTicket
+	public PrintTicket? PrintTicket
 	{
 		get => XpsParts.ReadTicket(_package, _part);
 		set => _newTicket = value?.Clone();

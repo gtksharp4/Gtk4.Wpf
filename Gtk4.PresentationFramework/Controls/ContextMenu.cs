@@ -29,6 +29,13 @@ public partial class ContextMenu : ItemsControl
 		var cm = (ContextMenu)d;
 		if (cm._updating) return;
 		var open = (bool?)e.NewValue == true;
+		if (!open && cm._openedWithoutPopup)
+		{
+			// Opened without a rooted popover (no window): there is no popover to report the close.
+			cm._openedWithoutPopup = false;
+			cm.OnClosedCore();
+			return;
+		}
 		// Widget not yet materialised: remember intent; replay at OnWidgetCreated.
 		if (!cm.IsWidgetCreated)
 		{

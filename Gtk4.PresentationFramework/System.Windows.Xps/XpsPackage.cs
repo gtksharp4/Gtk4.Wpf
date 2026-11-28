@@ -56,7 +56,9 @@ sealed partial class XpsPackage : IDisposable
 
 	internal bool IsDisposed => _zip == null;
 
-	/// <summary>Opens a package over a seekable stream (read-write for write access); the package owns the stream.</summary>
+	/// <summary>
+	/// Opens a package over a seekable stream (read-write for write access); the package owns the stream.
+	/// </summary>
 	internal static XpsPackage OpenStream(Stream stream, FileAccess access) =>
 		new XpsPackage(string.Empty, access, stream);
 
@@ -144,12 +146,24 @@ sealed partial class XpsPackage : IDisposable
 
 	public void Dispose()
 	{
-		if (_zip != null && CanWrite)
-			FlushPending();
-		lock (Gate)
-			Open.Remove(Id);
-		_zip?.Dispose();
-		_zip = null;
-		_stream.Dispose();
+		try
+		{
+			if (_zip != null && CanWrite)
+				FlushPending();
+		}
+		finally
+		{
+			lock (Gate)
+				Open.Remove(Id);
+			try
+			{
+				_zip?.Dispose();
+			}
+			finally
+			{
+				_zip = null;
+				_stream.Dispose();
+			}
+		}
 	}
 }

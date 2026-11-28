@@ -69,7 +69,9 @@ static class XpsPageWriter
 		if (g.Fill is SolidColorBrush solid)
 			e.SetAttributeValue("Fill", solid.Color.ToString());
 		else if (g.Fill != null)
-			throw new NotSupportedException("Only solid colour fills of Glyphs are serialised.");
+			// Other brushes are not serialised: the first gradient colour, else black, stands in.
+			e.SetAttributeValue("Fill", (g.Fill is GradientBrush gradient && gradient.GradientStops.Count > 0
+				? gradient.GradientStops[0].Color : Colors.Black).ToString());
 		return e;
 	}
 

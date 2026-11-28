@@ -21,7 +21,7 @@ public class Generator47GridTests : GeneratorV2TestBase
 		Assert.Equal(4, System.Text.RegularExpressions.Regex.Matches(code, @"\.RowDefinitions\.Add\(").Count);
 		Assert.Contains("RowDefinition.HeightProperty, \"Auto\")", code);
 		Assert.Contains("\"2*\"", code);
-		Assert.Contains(".SharedSizeGroup = \"g\"", code);
+		Assert.Contains("RowDefinition.SharedSizeGroupProperty", code);
 		Assert.Contains("RowDefinition.MinHeightProperty", code);
 		AssertCompiles(code, PageStub);
 	}

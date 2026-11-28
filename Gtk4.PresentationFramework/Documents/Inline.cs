@@ -136,8 +136,13 @@ public class LineBreak : Inline
 	{
 	}
 
-	/// <summary>Creates a line break at <paramref name="insertionPosition"/>, as <see cref="Run(string, TextPointer)"/> does for text.</summary>
-	/// <exception cref="InvalidOperationException">The position is in a BlockUIContainer or InlineUIContainer.</exception>
+	/// <summary>
+	/// Creates a line break at <paramref name="insertionPosition"/>, as <see cref="Run(string, TextPointer)"/> does for
+	/// text.
+	/// </summary>
+	/// <exception cref="InvalidOperationException">
+	/// The position is in a BlockUIContainer or InlineUIContainer.
+	/// </exception>
 	public LineBreak(TextPointer insertionPosition)
 	{
 		if (insertionPosition != null)

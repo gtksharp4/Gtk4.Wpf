@@ -16,7 +16,8 @@ public class XpsPackagingApiTests : WpfGtkTestBase
 		+ "Fill=\"#FF000000\" /></FixedPage>";
 
 	static readonly byte[] Png = { 0x89, 0x50, 0x4E, 0x47, 1, 2, 3 };
-	static readonly byte[] Fragment = Encoding.UTF8.GetBytes("<StoryFragments xmlns=\"x\"><StoryFragment/></StoryFragments>");
+	static readonly byte[] Fragment =
+		Encoding.UTF8.GetBytes("<StoryFragments xmlns=\"x\"><StoryFragment/></StoryFragments>");
 
 	/// <summary>Writes a one-page document with an image and a story fragment, then closes the package.</summary>
 	static string Write()
@@ -104,22 +105,55 @@ public class XpsPackagingApiTests : WpfGtkTestBase
 				Assert.Throws<InvalidOperationException>(() => page.AddStoryFragment());
 			}
 			var extra = XpsTestPackage.TempPath();
-			XpsTestPackage.Create(extra, 2);
-			using (var xps = new XpsDocument(extra, FileAccess.ReadWrite))
+			try
 			{
-				var pages = xps.FixedDocumentSequenceReader!.FixedDocuments.Single().FixedPages;
-				Assert.All(pages, p => Assert.Null(p.StoryFragment));
-				var stream = pages[0].AddStoryFragment().GetStream();
-				stream.Write(Fragment, 0, Fragment.Length);
-				// Not disposed: closing the document stores it, as the sample relies on.
+				XpsTestPackage.Create(extra, 2);
+				using (var xps = new XpsDocument(extra, FileAccess.ReadWrite))
+				{
+					var pages = xps.FixedDocumentSequenceReader!.FixedDocuments.Single().FixedPages;
+					Assert.All(pages, p => Assert.Null(p.StoryFragment));
+					var stream = pages[0].AddStoryFragment().GetStream();
+					stream.Write(Fragment, 0, Fragment.Length);
+					// Not disposed: closing the document stores it, as the sample relies on.
+				}
+				using (var xps = new XpsDocument(extra, FileAccess.Read))
+				{
+					var pages = xps.FixedDocumentSequenceReader!.FixedDocuments.Single().FixedPages;
+					Assert.Equal(Fragment, Read(pages[0].StoryFragment!));
+					Assert.Null(pages[1].StoryFragment);
+				}
 			}
-			using (var xps = new XpsDocument(extra, FileAccess.Read))
+			finally
 			{
-				var pages = xps.FixedDocumentSequenceReader!.FixedDocuments.Single().FixedPages;
-				Assert.Equal(Fragment, Read(pages[0].StoryFragment!));
-				Assert.Null(pages[1].StoryFragment);
+				File.Delete(extra);
 			}
-			File.Delete(extra);
+		}
+		finally
+		{
+			File.Delete(path);
+		}
+	});
+
+	[Fact]
+	public void A_part_stream_of_a_read_write_package_starts_at_zero_and_keeps_unchanged_content() => Run(() =>
+	{
+		string path = Write();
+		try
+		{
+			using (var xps = new XpsDocument(path, FileAccess.ReadWrite))
+			{
+				var page = xps.FixedDocumentSequenceReader!.FixedDocuments.Single().FixedPages.Single();
+				using var stream = page.StoryFragment!.GetStream();
+				Assert.Equal(0, stream.Position);
+				var buffer = new byte[Fragment.Length];
+				Assert.Equal(Fragment.Length, stream.Read(buffer, 0, buffer.Length));
+				Assert.Equal(Fragment, buffer);
+			}
+			using (var xps = new XpsDocument(path, FileAccess.Read))
+			{
+				var page = xps.FixedDocumentSequenceReader!.FixedDocuments.Single().FixedPages.Single();
+				Assert.Equal(Fragment, Read(page.StoryFragment!));
+			}
 		}
 		finally
 		{
@@ -164,8 +198,14 @@ public class XpsPackagingApiTests : WpfGtkTestBase
 	public void A_package_without_a_sequence_has_no_reader() => Run(() =>
 	{
 		string path = XpsTestPackage.TempPath();
-		using (var xps = new XpsDocument(path, FileAccess.ReadWrite))
+		try
+		{
+			using var xps = new XpsDocument(path, FileAccess.ReadWrite);
 			Assert.Null(xps.FixedDocumentSequenceReader);
-		File.Delete(path);
+		}
+		finally
+		{
+			File.Delete(path);
+		}
 	});
 }

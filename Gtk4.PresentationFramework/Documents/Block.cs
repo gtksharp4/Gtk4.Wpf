@@ -44,8 +44,9 @@ public abstract partial class Block : TextElement
 		get
 		{
 			var effective = (TextAlignment)GetValue(TextAlignmentProperty)!;
-			return ReadLocalValue(TextAlignmentProperty) is TextAlignment || effective != System.Windows.TextAlignment.Left
-				? effective : (TextAlignment?)null;
+			bool isSet = ReadLocalValue(TextAlignmentProperty) is TextAlignment
+				|| effective != System.Windows.TextAlignment.Left;
+			return isSet ? effective : (TextAlignment?)null;
 		}
 		set
 		{

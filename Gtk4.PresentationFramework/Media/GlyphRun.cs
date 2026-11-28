@@ -214,8 +214,8 @@ public class GlyphRun : ISupportInitialize
 	public Rect ComputeInkBoundingBox() => ComputeAlignmentBox();
 
 	/// <summary>
-	/// Builds a run for <paramref name="text"/> in <paramref name="typeface"/> whose top-left (or baseline) is <paramref name="origin"/>, advancing by the measured width of
-	/// each character. Returns null when GTK does not list the family.
+	/// Builds a run for <paramref name="text"/> in <paramref name="typeface"/> whose top-left (or baseline) is
+	/// <paramref name="origin"/>, advancing by the measured width of each character. Returns null when GTK does not list the family.
 	/// </summary>
 	internal static GlyphRun? FromText(string text, Typeface typeface, double emSize, Point origin,
 		bool originIsBaseline = false)

@@ -3,7 +3,9 @@ using System.Globalization;
 
 namespace System.Windows.Media;
 
-/// <summary>Converts a colour name, "#RGB", "#ARGB", "#RRGGBB", "#AARRGGBB" or "sc#..." string to a <see cref="Color"/>.</summary>
+/// <summary>
+/// Converts a colour name, "#RGB", "#ARGB", "#RRGGBB", "#AARRGGBB" or "sc#..." string to a <see cref="Color"/>.
+/// </summary>
 public sealed class ColorConverter : TypeConverter
 {
 	/// <inheritdoc/>
@@ -30,12 +32,12 @@ public sealed class ColorConverter : TypeConverter
 		return value is Color c ? c.ToString() : string.Empty;
 	}
 
-	/// <summary>Converts <paramref name="text"/> to a <see cref="Color"/>.</summary>
-	/// <exception cref="ArgumentNullException"><paramref name="text"/> is null.</exception>
+	/// <summary>Converts <paramref name="value"/> to a <see cref="Color"/>.</summary>
+	/// <returns>The colour, or null when <paramref name="value"/> is null.</returns>
 	/// <exception cref="FormatException">The text is not a colour.</exception>
-	public static new object ConvertFromString(string text)
+	public static new object? ConvertFromString(string value)
 	{
-		if (text == null) throw new ArgumentNullException(nameof(text));
-		return Markup.MediaConverters.ParseColor(text);
+		if (value == null) return null;
+		return Markup.MediaConverters.ParseColor(value);
 	}
 }

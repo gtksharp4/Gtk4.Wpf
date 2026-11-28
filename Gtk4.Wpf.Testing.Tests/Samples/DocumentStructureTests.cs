@@ -56,6 +56,11 @@ public class DocumentStructureTests : WpfUiWindowTest<global::DocumentStructure.
 			App.Invoke(() => Method("AddDocumentStructure").Invoke(Window,
 				new object[] { Unstructured, new string[0], target }));
 		}
+		catch
+		{
+			File.Delete(target);
+			throw;
+		}
 		finally
 		{
 			Directory.SetCurrentDirectory(previous);
@@ -77,8 +82,8 @@ public class DocumentStructureTests : WpfUiWindowTest<global::DocumentStructure.
 					using var stream = fragment!.GetStream();
 					using var bytes = new MemoryStream();
 					stream.CopyTo(bytes);
-					Assert.Equal(File.ReadAllBytes(Path.Combine(ContentFolder, "FixedPage" + (i + 1) + "_structure.xaml")),
-						bytes.ToArray());
+					string expected = Path.Combine(ContentFolder, "FixedPage" + (i + 1) + "_structure.xaml");
+					Assert.Equal(File.ReadAllBytes(expected), bytes.ToArray());
 				}
 			}
 		}

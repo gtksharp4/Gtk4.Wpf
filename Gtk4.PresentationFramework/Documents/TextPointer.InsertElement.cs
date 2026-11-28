@@ -6,8 +6,8 @@ public sealed partial class TextPointer
 {
 	/// <summary>
 	/// Inserts <paramref name="element"/> at this position (WPF has this as an internal member that callers reach by
-	/// reflection): an inline goes where <see cref="Run(string, TextPointer)"/> would put a run; a block goes between the
-	/// blocks of the container here, splitting the paragraph when the position is inside one.
+	/// reflection): an inline goes where <see cref="Run(string, TextPointer)"/> would put a
+	/// run; a block goes between the blocks of the container here, splitting the paragraph when the position is inside one.
 	/// </summary>
 	/// <exception cref="InvalidOperationException">The position cannot hold the element.</exception>
 	internal void InsertTextElement(TextElement element)

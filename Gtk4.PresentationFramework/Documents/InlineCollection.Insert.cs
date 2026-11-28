@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 
 namespace System.Windows.Documents;
@@ -21,10 +22,14 @@ public sealed partial class InlineCollection
 	public void InsertBefore(Inline nextSibling, Inline newItem) => Insert(nextSibling, newItem, 0);
 
 	/// <summary>Adds all <paramref name="range"/> inlines to the end.</summary>
-	public void AddRange(IEnumerable<Inline> range)
+	public void AddRange(IEnumerable range)
 	{
 		if (range == null) throw new ArgumentNullException(nameof(range));
-		foreach (var inline in new List<Inline>(range))
+		var items = new List<Inline>();
+		foreach (var item in range)
+			items.Add(item as Inline ?? throw new ArgumentException(
+				"The range holds an item that is not a Inline.", nameof(range)));
+		foreach (var inline in items)
 			Add(inline);
 	}
 

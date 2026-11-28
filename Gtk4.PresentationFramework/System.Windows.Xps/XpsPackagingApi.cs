@@ -15,8 +15,17 @@ public enum XpsImageType
 	WdpImageType,
 }
 
+/// <summary>The base of the parts of an XPS package that have a URI.</summary>
+public class XpsPartBase
+{
+	/// <summary>Gets or sets the part name, such as <c>/Documents/1/Structure/Fragments/1.frag</c>.</summary>
+	public Uri Uri { get; set; } = null!;
+
+	internal XpsPartBase() { }
+}
+
 /// <summary>A part of an XPS package that a page, document or sequence uses: a font, an image, a structure.</summary>
-public class XpsResource : IDisposable
+public class XpsResource : XpsPartBase, IDisposable
 {
 	readonly XpsPackage _package;
 	readonly string _part;
@@ -28,10 +37,16 @@ public class XpsResource : IDisposable
 		_package = package;
 		_part = part;
 		_contentType = contentType;
+		Uri = new Uri(part, UriKind.Relative);
 	}
 
-	/// <summary>The part name, such as <c>/Documents/1/Structure/Fragments/1.frag</c>.</summary>
-	public Uri Uri => new Uri(_part, UriKind.Relative);
+	/// <summary>The URI of <paramref name="inUri"/> relative to this resource.</summary>
+	public Uri RelativeUri(Uri inUri)
+	{
+		if (inUri == null) throw new ArgumentNullException(nameof(inUri));
+		string target = XpsPackage.ResolveTarget("/", inUri.IsAbsoluteUri ? inUri.AbsolutePath : inUri.OriginalString);
+		return new Uri(XpsPackage.RelativeTarget(_part, target), UriKind.Relative);
+	}
 
 	internal string Part => _part;
 
@@ -58,7 +73,7 @@ public class XpsResource : IDisposable
 	}
 
 	/// <inheritdoc/>
-	public void Dispose()
+	void IDisposable.Dispose()
 	{
 		if (!_package.IsDisposed)
 			Commit();
@@ -96,8 +111,20 @@ public class XpsFont : XpsResource
 	/// <summary>Whether the font data is obfuscated.</summary>
 	public bool IsObfuscated { get; }
 
-	/// <summary>Whether the font may be used only in the document (restricted embedding); not tracked, so false.</summary>
+	/// <summary>
+	/// Whether the font may be used only in the document (restricted embedding); not tracked, so false.
+	/// </summary>
 	public bool IsRestricted => false;
+
+	/// <summary>
+	/// Obfuscates (or, being its own inverse, deobfuscates) <paramref name="fontData"/> in place: XORs its first 32
+	/// bytes with the key made of <paramref name="guid"/>, as the XPS specification defines.
+	/// </summary>
+	public static void ObfuscateFontData(byte[] fontData, Guid guid)
+	{
+		if (fontData == null) throw new ArgumentNullException(nameof(fontData));
+		XpsFontNames.Xor(fontData, guid.ToString("N"));
+	}
 }
 
 /// <summary>An image part.</summary>
@@ -174,8 +201,8 @@ public interface IXpsFixedPageReader : IStoryFragmentProvider
 	/// <summary>The image at <paramref name="uri"/>.</summary>
 	XpsImage GetImage(Uri uri);
 
-	/// <summary>The print ticket of the page; empty when the page has none.</summary>
-	PrintTicket PrintTicket { get; }
+	/// <summary>The print ticket of the page, or null when it has none.</summary>
+	PrintTicket? PrintTicket { get; }
 
 	/// <summary>The part name of the page.</summary>
 	Uri Uri { get; }
@@ -251,11 +278,14 @@ public interface IXpsFixedPageWriter : IStoryFragmentProvider
 /// <summary>Reads a fixed document of an XPS package.</summary>
 public interface IXpsFixedDocumentReader : IDocumentStructureProvider
 {
+	/// <summary>The one-based number of the document in its sequence.</summary>
+	int DocumentNumber { get; }
+
 	/// <summary>The page at <paramref name="pageUri"/>, or null.</summary>
 	IXpsFixedPageReader? GetFixedPage(Uri pageUri);
 
-	/// <summary>The print ticket of the document; empty when the document has none.</summary>
-	PrintTicket PrintTicket { get; }
+	/// <summary>The print ticket of the document, or null when it has none.</summary>
+	PrintTicket? PrintTicket { get; }
 
 	/// <summary>The part name of the document.</summary>
 	Uri Uri { get; }
@@ -292,8 +322,8 @@ public interface IXpsFixedDocumentSequenceReader
 	/// <summary>The document at <paramref name="documentSource"/>, or null.</summary>
 	IXpsFixedDocumentReader? GetFixedDocument(Uri documentSource);
 
-	/// <summary>The print ticket of the sequence; empty when the sequence has none.</summary>
-	PrintTicket PrintTicket { get; }
+	/// <summary>The print ticket of the sequence, or null when it has none.</summary>
+	PrintTicket? PrintTicket { get; }
 
 	/// <summary>The part name of the sequence.</summary>
 	Uri Uri { get; }

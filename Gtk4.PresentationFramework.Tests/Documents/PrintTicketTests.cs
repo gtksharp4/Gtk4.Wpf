@@ -102,9 +102,50 @@ public class PrintTicketTests
 	[Fact]
 	public void A_stream_that_is_not_a_ticket_is_rejected()
 	{
-		Assert.Throws<ArgumentException>(() => new PrintTicket(new MemoryStream(new byte[] { 1, 2, 3 })));
-		Assert.Throws<ArgumentException>(() => new PrintTicket(
+		Assert.Throws<FormatException>(() => new PrintTicket(new MemoryStream(new byte[] { 1, 2, 3 })));
+		Assert.Throws<FormatException>(() => new PrintTicket(
 			new MemoryStream(System.Text.Encoding.UTF8.GetBytes("<other/>"))));
 		Assert.Throws<ArgumentNullException>(() => new PrintTicket(null!));
+	}
+
+	[Fact]
+	public void The_enum_values_match_WPF()
+	{
+		Assert.Equal(2, (int)Duplexing.TwoSidedShortEdge);
+		Assert.Equal(3, (int)Duplexing.TwoSidedLongEdge);
+		Assert.Equal(1, (int)Stapling.SaddleStitch);
+		Assert.Equal(2, (int)Stapling.StapleBottomLeft);
+		Assert.Equal(8, (int)Stapling.StapleTopLeft);
+		Assert.Equal(9, (int)Stapling.StapleTopRight);
+		Assert.Equal(10, (int)Stapling.None);
+		Assert.Equal(5, (int)PageMediaSizeName.ISOA3);
+		Assert.Equal(8, (int)PageMediaSizeName.ISOA4);
+		Assert.Equal(11, (int)PageMediaSizeName.ISOA5);
+		Assert.Equal(88, (int)PageMediaSizeName.NorthAmericaExecutive);
+		Assert.Equal(91, (int)PageMediaSizeName.NorthAmericaLegal);
+		Assert.Equal(93, (int)PageMediaSizeName.NorthAmericaLetter);
+		Assert.Equal(110, (int)PageMediaSizeName.NorthAmericaTabloid);
+	}
+
+	[Fact]
+	public void The_print_schema_option_names_survive_the_renumbering()
+	{
+		var ticket = new PrintTicket { Duplexing = Duplexing.TwoSidedShortEdge, Stapling = Stapling.StapleTopRight };
+		var back = new PrintTicket(ticket.GetXmlStream());
+		Assert.Equal(Duplexing.TwoSidedShortEdge, back.Duplexing);
+		Assert.Equal(Stapling.StapleTopRight, back.Stapling);
+		Assert.Contains("psk:TwoSidedShortEdge", new StreamReader(ticket.GetXmlStream()).ReadToEnd());
+	}
+
+	[Fact]
+	public void Changing_a_property_raises_PropertyChanged_once()
+	{
+		var ticket = new PrintTicket();
+		var names = new System.Collections.Generic.List<string?>();
+		((System.ComponentModel.INotifyPropertyChanged)ticket).PropertyChanged += (_, e) => names.Add(e.PropertyName);
+		ticket.CopyCount = 3;
+		ticket.CopyCount = 3;
+		ticket.Duplexing = Duplexing.OneSided;
+		Assert.Equal(new[] { "CopyCount", "Duplexing" }, names);
 	}
 }

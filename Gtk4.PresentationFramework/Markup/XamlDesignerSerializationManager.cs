@@ -10,7 +10,9 @@ public enum XamlWriterMode
 }
 
 /// <summary>Carries the output writer and the <see cref="XamlWriterMode"/> to <c>XamlWriter.Save</c>.</summary>
-/// <remarks>Gap: the layer's writer always writes bindings and dynamic resources as expressions, whatever the mode.</remarks>
+/// <remarks>
+/// Gap: the layer's writer always writes bindings and dynamic resources as expressions, whatever the mode.
+/// </remarks>
 public class XamlDesignerSerializationManager
 {
 	XamlWriterMode _mode = XamlWriterMode.Value;

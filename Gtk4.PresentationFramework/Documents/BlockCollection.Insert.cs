@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 
 namespace System.Windows.Documents;
@@ -21,10 +22,14 @@ public sealed partial class BlockCollection
 	public void InsertBefore(Block nextSibling, Block newItem) => Insert(nextSibling, newItem, 0);
 
 	/// <summary>Adds all <paramref name="range"/> blocks to the end.</summary>
-	public void AddRange(IEnumerable<Block> range)
+	public void AddRange(IEnumerable range)
 	{
 		if (range == null) throw new ArgumentNullException(nameof(range));
-		foreach (var block in new List<Block>(range))
+		var items = new List<Block>();
+		foreach (var item in range)
+			items.Add(item as Block ?? throw new ArgumentException(
+				"The range holds an item that is not a Block.", nameof(range)));
+		foreach (var block in items)
 			Add(block);
 	}
 

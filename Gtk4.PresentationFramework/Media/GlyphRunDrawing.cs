@@ -16,7 +16,9 @@ public sealed class GlyphRunDrawing : Drawing
 	{
 	}
 
-	/// <summary>Creates a drawing of <paramref name="glyphRun"/> painted with <paramref name="foregroundBrush"/>.</summary>
+	/// <summary>
+	/// Creates a drawing of <paramref name="glyphRun"/> painted with <paramref name="foregroundBrush"/>.
+	/// </summary>
 	public GlyphRunDrawing(Brush foregroundBrush, GlyphRun glyphRun)
 	{
 		ForegroundBrush = foregroundBrush;

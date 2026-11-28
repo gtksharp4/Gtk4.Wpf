@@ -71,7 +71,9 @@ public partial class Grid : Panel
 		RowDefinitions = new RowDefinitionCollection(this);
 	}
 
-	/// <summary>The logical children are the column and row definitions, then the <see cref="Panel.Children"/>.</summary>
+	/// <summary>
+	/// The logical children are the column and row definitions, then the <see cref="Panel.Children"/>.
+	/// </summary>
 	protected internal override System.Collections.IEnumerator LogicalChildren
 	{
 		get

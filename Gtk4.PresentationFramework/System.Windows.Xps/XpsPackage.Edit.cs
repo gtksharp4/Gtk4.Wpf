@@ -114,16 +114,20 @@ sealed partial class XpsPackage
 		}
 	}
 
-	/// <summary>A writable stream for a part: existing bytes preloaded, written back on flush or close.</summary>
+	/// <summary>
+	/// A writable stream for a part: the existing bytes preloaded and the position at 0, as in WPF; the part is
+	/// written back on flush or close when its bytes changed (or when it is new).
+	/// </summary>
 	internal Stream OpenPartStream(string partName, string contentType, bool write)
 	{
-		byte[] initial = PartExists(partName) ? ReadPart(partName) : Array.Empty<byte>();
+		bool exists = PartExists(partName);
+		byte[] initial = exists ? ReadPart(partName) : Array.Empty<byte>();
 		if (!write)
 			return new MemoryStream(initial, false);
 		RequireWrite();
-		var stream = new PartStream(this, NormalizePart(partName), contentType);
+		var stream = new PartStream(this, NormalizePart(partName), contentType, exists ? initial : null);
 		stream.Write(initial, 0, initial.Length);
-		stream.Position = initial.Length;
+		stream.Position = 0;
 		return stream;
 	}
 
@@ -133,13 +137,15 @@ sealed partial class XpsPackage
 		readonly XpsPackage _package;
 		readonly string _part;
 		readonly string _contentType;
+		readonly byte[]? _initial;
 		bool _closed;
 
-		internal PartStream(XpsPackage package, string part, string contentType)
+		internal PartStream(XpsPackage package, string part, string contentType, byte[]? initial)
 		{
 			_package = package;
 			_part = part;
 			_contentType = contentType;
+			_initial = initial;
 			package.OnClose(Store);
 		}
 
@@ -147,7 +153,10 @@ sealed partial class XpsPackage
 		{
 			if (_closed || _package.IsDisposed)
 				return;
-			_package.PutPart(_part, ToArray(), _contentType);
+			byte[] data = ToArray();
+			if (_initial != null && _initial.SequenceEqual(data))
+				return;
+			_package.PutPart(_part, data, _contentType);
 		}
 
 		public override void Flush()

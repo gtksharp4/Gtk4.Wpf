@@ -16,9 +16,9 @@ namespace System.Windows.Xps.Serialization;
 /// <remarks>
 /// Fixed content is stored as it is (pages read from an XPS package keep their fonts and images). Paginated content and
 /// visuals are stored as one page per page or visual holding a <c>Glyphs</c> element for each text run of the visual
-/// tree (<see cref="VisualTreeHelper.GetDrawing"/>) without an embedded font; shapes, images and the transforms of child
-/// visuals are not stored. Async writes run synchronously and then raise <c>WritingCompleted</c>; print tickets are
-/// accepted but not stored.
+/// tree (<see cref="VisualTreeHelper.GetDrawing"/>) without an embedded font; shapes, images and the transforms of
+/// child visuals are not stored. Async writes run synchronously and then raise <c>WritingCompleted</c>; print
+/// tickets are accepted but not stored.
 /// </remarks>
 public class XpsSerializerFactory : ISerializerFactory
 {
@@ -81,18 +81,33 @@ sealed class XpsSerializerWriter : SerializerWriter
 		_stream.Flush();
 	}
 
-	void Run(Action<XpsSequenceWriter> fill) => Store(fill);
+	bool _written;
+
+	// As in WPF, a serializer writer writes one document.
+	void BeginWrite()
+	{
+		if (_written)
+			throw new InvalidOperationException("The writer has already written its document.");
+		_written = true;
+	}
+
+	void Run(Action<XpsSequenceWriter> fill)
+	{
+		BeginWrite();
+		Store(fill);
+	}
 
 	void RunAsync(Action<XpsSequenceWriter> fill, object? userState)
 	{
+		BeginWrite();
 		try
 		{
 			Store(fill);
 		}
 		catch (Exception e) when (!(e is OutOfMemoryException))
 		{
-			WritingCancelled?.Invoke(this, new WritingCancelledEventArgs(e));
-			WritingCompleted?.Invoke(this, new WritingCompletedEventArgs(true, userState, e));
+			// A failed write completes with the error; WritingCancelled is for CancelAsync.
+			WritingCompleted?.Invoke(this, new WritingCompletedEventArgs(false, userState, e));
 			return;
 		}
 		WritingCompleted?.Invoke(this, new WritingCompletedEventArgs(false, userState, null));
@@ -267,7 +282,8 @@ sealed class XpsSerializerWriter : SerializerWriter
 
 	public override void CancelAsync()
 	{
-		// Async writes complete before they return, so there is nothing to cancel.
+		// Async writes complete before they return, so there is nothing to stop; the cancellation is only reported.
+		WritingCancelled?.Invoke(this, new WritingCancelledEventArgs(null));
 	}
 
 	public override SerializerWriterCollator CreateVisualsCollator() => new Collator(this);
@@ -378,7 +394,8 @@ static class XpsVisualPage
 		}
 	}
 
-	static void Collect(System.Windows.Media.Drawing drawing, Point offset, Canvas canvas, ref double right, ref double bottom)
+	static void Collect(
+		System.Windows.Media.Drawing drawing, Point offset, Canvas canvas, ref double right, ref double bottom)
 	{
 		if (drawing is DrawingGroup group)
 		{

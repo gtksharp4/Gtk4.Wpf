@@ -1,6 +1,8 @@
+using System.ComponentModel;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Runtime.CompilerServices;
 using System.Xml.Linq;
 
 namespace System.Printing;
@@ -76,8 +78,19 @@ public sealed class PageResolution
 /// Gap: only copy count, collation, duplexing, colour, orientation, page order, stapling, pages per sheet, media size,
 /// resolution and scaling are modelled; other Print Schema features are ignored when read.
 /// </remarks>
-public sealed class PrintTicket
+public sealed class PrintTicket : INotifyPropertyChanged
 {
+	/// <inheritdoc/>
+	public event PropertyChangedEventHandler? PropertyChanged;
+
+	void Set<T>(ref T field, T value, [CallerMemberName] string? name = null)
+	{
+		if (Equals(field, value))
+			return;
+		field = value;
+		PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+	}
+
 	const string Psf = "http://schemas.microsoft.com/windows/2003/08/printing/printschemaframework";
 	const string Psk = "http://schemas.microsoft.com/windows/2003/08/printing/printschemakeywords";
 	const string Xsi = "http://www.w3.org/2001/XMLSchema-instance";
@@ -93,7 +106,7 @@ public sealed class PrintTicket
 
 	/// <summary>Reads a ticket from its XML.</summary>
 	/// <exception cref="ArgumentNullException"><paramref name="xmlStream"/> is null.</exception>
-	/// <exception cref="ArgumentException">The stream is not a Print Schema PrintTicket.</exception>
+	/// <exception cref="FormatException">The stream is not a Print Schema PrintTicket.</exception>
 	public PrintTicket(Stream xmlStream)
 	{
 		if (xmlStream == null) throw new ArgumentNullException(nameof(xmlStream));
@@ -104,45 +117,111 @@ public sealed class PrintTicket
 		}
 		catch (System.Xml.XmlException e)
 		{
-			throw new ArgumentException("The stream is not a PrintTicket.", nameof(xmlStream), e);
+			throw new FormatException("The stream is not a PrintTicket.", e);
 		}
 		if (doc.Root == null || doc.Root.Name != PsfNs + "PrintTicket")
-			throw new ArgumentException("The stream is not a PrintTicket.", nameof(xmlStream));
+			throw new FormatException("The stream is not a PrintTicket.");
 		Read(doc.Root);
 	}
 
 	/// <summary>The number of copies.</summary>
-	public int? CopyCount { get; set; }
+	public int? CopyCount
+	{
+		get => _copyCount;
+		set => Set(ref _copyCount, value);
+	}
+
+	int? _copyCount;
 
 	/// <summary>How copies are collated.</summary>
-	public Collation? Collation { get; set; }
+	public Collation? Collation
+	{
+		get => _collation;
+		set => Set(ref _collation, value);
+	}
+
+	Collation? _collation;
 
 	/// <summary>Single or double sided.</summary>
-	public Duplexing? Duplexing { get; set; }
+	public Duplexing? Duplexing
+	{
+		get => _duplexing;
+		set => Set(ref _duplexing, value);
+	}
+
+	Duplexing? _duplexing;
 
 	/// <summary>The colour mode.</summary>
-	public OutputColor? OutputColor { get; set; }
+	public OutputColor? OutputColor
+	{
+		get => _outputColor;
+		set => Set(ref _outputColor, value);
+	}
+
+	OutputColor? _outputColor;
 
 	/// <summary>The page orientation.</summary>
-	public PageOrientation? PageOrientation { get; set; }
+	public PageOrientation? PageOrientation
+	{
+		get => _pageOrientation;
+		set => Set(ref _pageOrientation, value);
+	}
+
+	PageOrientation? _pageOrientation;
 
 	/// <summary>The page order.</summary>
-	public PageOrder? PageOrder { get; set; }
+	public PageOrder? PageOrder
+	{
+		get => _pageOrder;
+		set => Set(ref _pageOrder, value);
+	}
+
+	PageOrder? _pageOrder;
 
 	/// <summary>The stapling.</summary>
-	public Stapling? Stapling { get; set; }
+	public Stapling? Stapling
+	{
+		get => _stapling;
+		set => Set(ref _stapling, value);
+	}
+
+	Stapling? _stapling;
 
 	/// <summary>Pages printed per sheet.</summary>
-	public int? PagesPerSheet { get; set; }
+	public int? PagesPerSheet
+	{
+		get => _pagesPerSheet;
+		set => Set(ref _pagesPerSheet, value);
+	}
+
+	int? _pagesPerSheet;
 
 	/// <summary>The paper size.</summary>
-	public PageMediaSize? PageMediaSize { get; set; }
+	public PageMediaSize? PageMediaSize
+	{
+		get => _pageMediaSize;
+		set => Set(ref _pageMediaSize, value);
+	}
+
+	PageMediaSize? _pageMediaSize;
 
 	/// <summary>The resolution.</summary>
-	public PageResolution? PageResolution { get; set; }
+	public PageResolution? PageResolution
+	{
+		get => _pageResolution;
+		set => Set(ref _pageResolution, value);
+	}
+
+	PageResolution? _pageResolution;
 
 	/// <summary>The scale in percent.</summary>
-	public int? PageScalingFactor { get; set; }
+	public int? PageScalingFactor
+	{
+		get => _pageScalingFactor;
+		set => Set(ref _pageScalingFactor, value);
+	}
+
+	int? _pageScalingFactor;
 
 	/// <summary>A copy with the same settings.</summary>
 	public PrintTicket Clone()
