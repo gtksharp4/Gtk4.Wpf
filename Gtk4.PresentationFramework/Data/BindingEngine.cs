@@ -79,7 +79,8 @@ internal static partial class BindingEngine
 			var record = new BindingRecord(target, dp, binding, expr);
 			expr.Record = record;
 			list.Add(record);
-			if (binding.ElementName != null || !BindingTarget.IsElement(target)) RegisterContextListener(record);
+			if (binding.ElementName != null || binding.RelativeSource?.Mode == RelativeSourceMode.FindAncestor
+			    || !BindingTarget.IsElement(target)) RegisterContextListener(record);
 			exprMap[dp] = expr;
 			record.Activate();
 			if (fe != null) BindingGroupEnlister.Enlist(fe, expr);

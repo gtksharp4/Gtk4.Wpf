@@ -91,6 +91,7 @@ public partial class ItemsControl
 	void AddDefaultHostItem(Gtk.Widget widget)
 	{
 		var container = ContainerOf(widget);
+		if (TryAddGroupedItem(container)) return;
 		if (_itemsPanelHost != null && container != null)
 			_itemsPanelHost.Children.Add(container);
 		else
@@ -103,6 +104,7 @@ public partial class ItemsControl
 	void RemoveDefaultHostItem(Gtk.Widget widget)
 	{
 		var container = ContainerOf(widget);
+		if (TryRemoveGroupedItem(container)) return;
 		if (_itemsPanelHost != null && container != null)
 			_itemsPanelHost.Children.Remove(container);
 		else
