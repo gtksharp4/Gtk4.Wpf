@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 
@@ -58,6 +59,45 @@ public class DrawingGroup : Drawing
 			}
 			return _children;
 		}
+	}
+
+	/// <summary>
+	/// Opens the group for drawing. <see cref="DrawingContext.Close"/> replaces the children with one drawing per
+	/// recorded command.
+	/// </summary>
+	public DrawingContext Open()
+	{
+		ThrowIfFrozen();
+		return new DrawingContext(Commit);
+	}
+
+	void Commit(DrawingContext ctx)
+	{
+		var drawings = new List<Drawing>();
+		foreach (var cmd in ctx.Commands)
+		{
+			switch (cmd.Kind)
+			{
+				case DrawingContext.DrawCommandKind.DrawRectangle when cmd.Arg is Rect rect:
+					drawings.Add(new GeometryDrawing(cmd.Brush, cmd.Pen, new RectangleGeometry(rect)));
+					break;
+				case DrawingContext.DrawCommandKind.DrawEllipse
+					when cmd.Arg is ValueTuple<Point, double, double> e:
+					drawings.Add(new GeometryDrawing(cmd.Brush, cmd.Pen, new EllipseGeometry(e.Item1, e.Item2, e.Item3)));
+					break;
+				case DrawingContext.DrawCommandKind.DrawLine when cmd.Arg is ValueTuple<Point, Point> l:
+					drawings.Add(new GeometryDrawing(null, cmd.Pen, new LineGeometry(l.Item1, l.Item2)));
+					break;
+				case DrawingContext.DrawCommandKind.DrawGeometry:
+					drawings.Add(new GeometryDrawing(cmd.Brush, cmd.Pen, cmd.Arg as Geometry));
+					break;
+				case DrawingContext.DrawCommandKind.DrawText when cmd.Arg is ValueTuple<FormattedText, Point> t:
+					drawings.Add(new TextDrawing(t.Item1, t.Item2));
+					break;
+			}
+		}
+		Children.Clear();
+		foreach (var d in drawings) Children.Add(d);
 	}
 
 	/// <summary>Optional transform applied before drawing children.</summary>

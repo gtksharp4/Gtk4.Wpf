@@ -188,6 +188,7 @@ public static partial class XamlValueConverter
 		RegisterInputBuiltIns();
 		RegisterMedia3DBuiltIns();
 		RegisterImagingBuiltIns();
+		RegisterTextDecorationBuiltIns();
 
 		// Animation primitives
 		Register<Duration>(AnimationConverters.ParseDuration);

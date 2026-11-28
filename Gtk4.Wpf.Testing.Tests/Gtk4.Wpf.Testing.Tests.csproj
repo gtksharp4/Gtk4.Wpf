@@ -63,6 +63,9 @@
 
     <Page Include="$(Samples)Graphics\VisualBrush\App.xaml;$(Samples)Graphics\VisualBrush\SampleViewer.xaml;$(Samples)Graphics\VisualBrush\PaintingWithVisuals.xaml;$(Samples)Graphics\VisualBrush\MagnifyingGlassExample.xaml;$(Samples)Graphics\VisualBrush\ReflectionExample.xaml" />
     <Compile Include="$(Samples)Graphics\VisualBrush\App.cs;$(Samples)Graphics\VisualBrush\SampleViewer.cs;$(Samples)Graphics\VisualBrush\PaintingWithVisuals.cs;$(Samples)Graphics\VisualBrush\MagnifyingGlassExample.cs;$(Samples)Graphics\VisualBrush\ReflectionExample.cs" />
+
+    <Page Include="$(Samples)PerMonitorDPI\TextFormatting\App.xaml;$(Samples)PerMonitorDPI\TextFormatting\MainWindow.xaml" />
+    <Compile Include="$(Samples)PerMonitorDPI\TextFormatting\App.xaml.cs;$(Samples)PerMonitorDPI\TextFormatting\MainWindow.xaml.cs;$(Samples)PerMonitorDPI\TextFormatting\CustomTextSource.cs;$(Samples)PerMonitorDPI\TextFormatting\FontRendering.cs;$(Samples)PerMonitorDPI\TextFormatting\GenericTextProperties.cs" />
   </ItemGroup>
 
   <Import Project="..\Gtk4.MarkupCompiler\build\Gtk4.MarkupCompiler.targets" />

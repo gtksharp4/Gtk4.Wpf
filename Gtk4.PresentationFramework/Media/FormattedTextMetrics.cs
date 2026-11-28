@@ -13,6 +13,34 @@ static class FormattedTextMetrics
 		cr.SetFontSize(t.FontSize);
 	}
 
+	[ThreadStatic]
+	static Cairo.Context? _measureContext;
+
+	[ThreadStatic]
+	static bool _measureContextFailed;
+
+	static (double Width, double Ascent, double Descent, double Height) Fallback(FormattedText t) =>
+		(t.Text.Length * t.FontSize * 0.55, t.FontSize * 0.9, t.FontSize * 0.3, t.FontSize * 1.2);
+
+	/// <summary>Advance width and font extents of the text, measured on a per-thread scratch context.</summary>
+	internal static (double Width, double Ascent, double Descent, double Height) MeasureExtents(FormattedText t)
+	{
+		if (_measureContextFailed) return Fallback(t);
+		try
+		{
+			_measureContext ??= new Cairo.Context(new Cairo.ImageSurface(Cairo.Format.Argb32, 1, 1));
+			var cr = _measureContext;
+			Select(cr, t);
+			var fe = cr.FontExtents;
+			return (t.Text.Length == 0 ? 0 : cr.TextExtents(t.Text).XAdvance, fe.Ascent, fe.Descent, fe.Height);
+		}
+		catch (Exception)
+		{
+			_measureContextFailed = true;
+			return Fallback(t);
+		}
+	}
+
 	internal static Size Measure(FormattedText t)
 	{
 		try
