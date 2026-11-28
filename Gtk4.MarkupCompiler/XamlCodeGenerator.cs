@@ -493,11 +493,11 @@ namespace Gtk4.MarkupCompiler
 		/// </summary>
 		// Owner.SetProp(target, (type)Convert(...)). When the setter's parameter type is unknown (an owner defined in
 		// the project's own sources) the value goes through SetValue, which every attached setter wraps.
-		string AttachedValueLine(string ownerEmit, string attachedProp, string target, string castType, string val)
+		string AttachedValueLine(string ownerFq, string ownerEmit, string attachedProp, string target, string castType, string val)
 		{
 			string convert = $"System.Windows.Markup.XamlValueConverter.Convert(" +
 				$"typeof({ownerEmit}), {ownerEmit}.{attachedProp}Property, \"{EscapeString(val)}\")";
-			return castType == "object"
+			return castType == "object" && _resolver.IsOwnerInProjectSources(ownerFq)
 				? $"{target}.SetValue({ownerEmit}.{attachedProp}Property, {convert});"
 				: $"{ownerEmit}.Set{attachedProp}({target}, ({castType}){convert});";
 		}
@@ -749,7 +749,7 @@ namespace Gtk4.MarkupCompiler
 						w.Line(SetBindingLine(varName, fqType, $"{ownerEmit}.{attachedProp}Property", attachedTb));
 						continue;
 					}
-					w.Line(AttachedValueLine(ownerEmit, attachedProp, varName, castType, val));
+					w.Line(AttachedValueLine(ownerFqType, ownerEmit, attachedProp, varName, castType, val));
 					continue;
 				}
 

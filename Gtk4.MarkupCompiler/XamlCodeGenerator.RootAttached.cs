@@ -19,7 +19,7 @@ namespace Gtk4.MarkupCompiler
 			}
 
 			string castType = ResolveAttachedPropType(ownerFqType, attachedProp);
-			w.Line(AttachedValueLine(ownerEmit, attachedProp, target, castType, val));
+			w.Line(AttachedValueLine(ownerFqType, ownerEmit, attachedProp, target, castType, val));
 		}
 	}
 }

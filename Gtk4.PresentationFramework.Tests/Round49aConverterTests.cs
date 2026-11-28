@@ -98,6 +98,8 @@ public class Round49aConverterTests
 		"System.Windows.Media.Imaging.BitmapPalette",
 		// A Visual is an object reference (VisualBrush.Visual), not a string-convertible value.
 		"System.Windows.Media.Visual",
+		// GlyphRunDrawing.GlyphRun: an object set as a property element; WPF has no converter for it.
+		"System.Windows.Media.GlyphRun",
 		// ListView.View: a ViewBase is set as a property element (GridView); WPF has no converter for it.
 		"System.Windows.Controls.ViewBase",
 	};
