@@ -51,7 +51,8 @@ public partial class ListView : ListBox
 		// The widget is fixed once made: a list that starts without a view stays the bare list, and a view set
 		// later falls back to a first, non-selectable row of the list (which scrolls with the rows).
 		if (View == null) return list;
-		_root = new Gtk.Box(Gtk.Orientation.Vertical, 0);
+		// Explicit, so the body scroller Vexpand does not propagate to a Box-backed parent (a StackPanel).
+		_root = new Gtk.Box(Gtk.Orientation.Vertical, 0) { Vexpand = false };
 		_root.Append(list);
 		ApplyHeader();
 		return _root;
@@ -98,7 +99,7 @@ public partial class ListView : ListBox
 		}
 		_headerList = new Gtk.ListBox { SelectionMode = Gtk.SelectionMode.None };
 		_headerList.Append(_headerRow);
-		_bodyScroller = new Gtk.ScrolledWindow { Vexpand = true };
+		_bodyScroller = new Gtk.ScrolledWindow { Vexpand = false };
 		_headerScroller = new Gtk.ScrolledWindow
 		{
 			HscrollbarPolicy = Gtk.PolicyType.External,

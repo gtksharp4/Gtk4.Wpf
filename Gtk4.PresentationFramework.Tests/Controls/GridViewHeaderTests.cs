@@ -94,7 +94,15 @@ public class GridViewHeaderTests : WpfGtkTestBase
 		try
 		{
 			lv.ScrollIntoView(items[35]);
-			Assert.True(lv.BodyScroller!.Vadjustment.Value > 0);
+			var scroller = lv.BodyScroller!;
+			GtkPump.Until(() => scroller.Vadjustment.Value > 0);
+			Assert.True(scroller.Vadjustment.Value > 0);
+			var row = lv.ContainerAt(35)!;
+			GtkPump.Until(() => row.Widget.ComputeBounds(scroller, out var b) && b.Y >= -1
+				&& b.Y + b.Height <= scroller.Height + 1);
+			Assert.True(row.Widget.ComputeBounds(scroller, out var bounds));
+			Assert.InRange(bounds.Y, -1, scroller.Height);
+			Assert.True(bounds.Y + bounds.Height <= scroller.Height + 1, "the row lies inside the viewport");
 		}
 		finally { win.Close(); }
 	});
@@ -256,5 +264,81 @@ public class GridViewHeaderTests : WpfGtkTestBase
 		Assert.Null(lv.BodyScroller);
 		Assert.Null(lv.HeaderElement);
 		Assert.Equal(3, lv.Items.Count);
+	});
+
+	[Fact]
+	public void A_ListView_with_a_GridView_in_a_StackPanel_keeps_its_natural_height() => Run(() =>
+	{
+		using var gtk = new GtkDispatcherScope();
+		var lv = new ListView { View = TwoColumns(), ItemsSource = Many(3) };
+		var button = new Button { Content = "Below" };
+		var panel = new StackPanel();
+		panel.Children.Add(lv);
+		panel.Children.Add(button);
+		var win = new Window { Width = 400, Height = 600, Content = panel };
+		win.Show();
+		try
+		{
+			GtkPump.Until(() => button.Widget.Height > 0 && lv.Widget.Height > 0);
+			GtkPump.Until(() => lv.Widget.Height < 300);
+			Assert.True(lv.Widget.Height < 300, "the list is sized to its content, not the spare window height");
+			Assert.True(YIn(win, button) < YIn(win, lv) + lv.Widget.Height + 20,
+				"the button sits right below the list");
+		}
+		finally { win.Close(); }
+	});
+
+	[Fact]
+	public void The_column_width_tracks_the_pointer_while_the_gripper_moves_with_the_column() => Run(() =>
+	{
+		using var gtk = new GtkDispatcherScope();
+		var view = TwoColumns();
+		view.Columns[0].Width = 100;
+		var lv = new ListView { View = view, ItemsSource = Many(5) };
+		var win = ShowList(lv);
+		try
+		{
+			var header = HeaderOf(lv, 0);
+			double start = view.Columns[0].ActualWidth;
+			header.OnGripperDragStarted();
+			double pointer = 0, reported = 0;
+			for (int step = 0; step < 4; step++)
+			{
+				pointer += 10;
+				// The Thumb's offset is the pointer's travel less what the gripper has moved under it.
+				double offset = pointer - (view.Columns[0].ActualWidth - start);
+				header.OnGripperDragDelta(offset - reported);
+				reported = offset;
+				GtkPump.Until(() => System.Math.Abs(view.Columns[0].ActualWidth - (start + pointer)) < 1.5);
+				Assert.Equal(start + pointer, view.Columns[0].ActualWidth, 1);
+			}
+		}
+		finally { win.Close(); }
+	});
+
+	[Fact]
+	public void The_header_peer_offers_Invoke_and_invoking_it_raises_Click_on_the_ListView() => Run(() =>
+	{
+		using var gtk = new GtkDispatcherScope();
+		var lv = new ListView { View = TwoColumns(), ItemsSource = Many(3) };
+		var win = ShowList(lv);
+		try
+		{
+			var header = HeaderOf(lv, 0);
+			var peer = System.Windows.Automation.Peers.UIElementAutomationPeer.CreatePeerForElement(header)!;
+			Assert.Equal(System.Windows.Automation.Peers.AutomationControlType.HeaderItem,
+				peer.GetAutomationControlType());
+			Assert.Equal("GridViewColumnHeader", peer.GetClassName());
+			var seen = new List<object?>();
+			lv.AddHandler(GridViewColumnHeader.ClickEvent, new RoutedEventHandler((s, e) => seen.Add(e.OriginalSource)));
+
+			var invoke = (System.Windows.Automation.Provider.IInvokeProvider)
+				peer.GetPattern(System.Windows.Automation.Peers.PatternInterface.Invoke)!;
+			invoke.Invoke();
+			GtkPump.Until(() => seen.Count > 0);
+
+			Assert.Same(header, Assert.Single(seen));
+		}
+		finally { win.Close(); }
 	});
 }

@@ -51,6 +51,10 @@ public class GridViewColumnHeader : ButtonBase
 	internal Thumb? Gripper => _gripper;
 
 	/// <inheritdoc/>
+	protected override Automation.Peers.AutomationPeer? OnCreateAutomationPeer() =>
+		new Automation.Peers.GridViewColumnHeaderAutomationPeer(this);
+
+	/// <inheritdoc/>
 	protected override Gtk.Widget CreateWidget()
 	{
 		_button = new Gtk.Button { UseUnderline = true };
@@ -66,11 +70,33 @@ public class GridViewColumnHeader : ButtonBase
 			VerticalAlignment = VerticalAlignment.Stretch,
 			Cursor = Input.Cursors.SizeWE,
 		};
-		_gripper.DragDelta += (s, e) => ResizeBy(e.HorizontalChange);
+		_gripper.DragStarted += (s, e) => OnGripperDragStarted();
+		_gripper.DragDelta += (s, e) => OnGripperDragDelta(e.HorizontalChange);
 		_gripper.LogicalParent = this;
 		var overlay = new Gtk.Overlay { Child = _button };
 		overlay.AddOverlay(_gripper.Widget);
 		return overlay;
+	}
+
+	// The gripper moves right as the column widens, and the Thumb reports deltas in its own, moving frame: each
+	// delta lacks the distance the gripper has moved since the drag began. The pointer's travel is the sum of the
+	// deltas plus that distance, which is the width change applied so far.
+	double _dragSum;
+	double _dragStartWidth;
+
+	internal void OnGripperDragStarted()
+	{
+		_dragSum = 0;
+		_dragStartWidth = Column?.ActualWidth ?? 0;
+	}
+
+	internal void OnGripperDragDelta(double delta)
+	{
+		var column = Column;
+		if (column == null) return;
+		_dragSum += delta;
+		var moved = column.ActualWidth - _dragStartWidth;
+		column.Width = Math.Max(0, _dragStartWidth + _dragSum + moved);
 	}
 
 	/// <summary>Widens (or narrows) the column by <paramref name="delta"/>, as a drag of the gripper does.</summary>
