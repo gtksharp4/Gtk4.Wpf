@@ -11,6 +11,29 @@
     <_GFMarkupCompilerTargetsImported>true</_GFMarkupCompilerTargetsImported>
   </PropertyGroup>
 
+  <!--
+    Default WPF XAML build items, mirroring the WindowsDesktop SDK so a converted WPF app builds with no csproj edits:
+    App.xaml (the Application root, by WPF's own naming convention) becomes the ApplicationDefinition and every other
+    .xaml becomes a Page. As in that SDK, they exist only while EnableDefaultItems and EnableDefaultPageItems are on,
+    so a project that lists its items by hand (EnableDefaultItems=false) keeps a <Content> or <Resource> .xaml out of
+    the markup compiler. They are here, not in the .props, because a package's .props is imported before the project
+    body and cannot see the project's EnableDefaultItems. Opt out with EnableDefaultXamlItems=false (as the in-tree
+    Gtk4.WpfSample does).
+
+    Dormant while the project is still WPF (UseWPF/UseWindowsForms set): on that FIRST build the WindowsDesktop SDK
+    adds its own default items, so ours would fail with NETSDK1022 (duplicate items) before Gtk4.Wpf's converter runs.
+    The converter strips UseWPF; on the next build (plain Microsoft.NET.Sdk, which has no default Page items) these are
+    the only XAML items.
+  -->
+  <ItemGroup Condition="'$(EnableDefaultXamlItems)' == 'true' and '$(EnableDefaultItems)' == 'true'
+                        and '$(EnableDefaultPageItems)' != 'false'
+                        and '$(UseWPF)' != 'true' and '$(UseWindowsForms)' != 'true'">
+    <ApplicationDefinition Include="App.xaml"
+                           Condition="Exists('$(MSBuildProjectDirectory)/App.xaml')" />
+    <Page Include="**/*.xaml"
+          Exclude="App.xaml;$(BaseOutputPath)/**;$(BaseIntermediateOutputPath)/**;$(DefaultItemExcludes);$(DefaultExcludesInProjectFolder)" />
+  </ItemGroup>
+
   <Target Name="_ValidateGFMarkupCompilerImport"
           BeforeTargets="_CheckForInvalidConfigurationAndPlatform"
           Condition="'$(GFDisableMarkupCompilerValidation)' != 'true'">
