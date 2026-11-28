@@ -206,21 +206,9 @@ public partial class Grid
 	internal double? LiveSharedSize(DefinitionBase definition, bool horizontal)
 	{
 		var name = GroupName(definition);
-		if (name == null || _scopeElement == null || _grid == null || !_grid.IsMapped) return null;
+		if (name == null || _scopeElement == null || _grid == null
+			|| !_grid.IsMapped || _gtkColumns != null) return null;
 		return GroupSize(_scopeElement, horizontal, name, live: true);
-	}
-
-	// Lifts the group's largest size onto this grid's shared tracks (the managed Measure/Arrange).
-	void ApplySharedSizes(double[] sizes, int count, bool isColumn)
-	{
-		if (_scopeElement == null) return;
-		for (int i = 0; i < count && i < (isColumn ? ColumnDefinitions.Count : RowDefinitions.Count); i++)
-		{
-			DefinitionBase definition = isColumn ? ColumnDefinitions[i] : RowDefinitions[i];
-			var name = GroupName(definition);
-			if (name != null)
-				sizes[i] = Math.Max(sizes[i], GroupSize(_scopeElement, isColumn, name, live: false));
-		}
 	}
 
 	internal void OnChildCollapsedChanged()

@@ -46,9 +46,14 @@ public partial class Grid
 	// Also used for a GTK-owned size, where the managed arrange does not run.
 	internal void PublishActualSizes(Size size)
 	{
+		if (_gtkColumns != null && _gtkRows != null)
+		{
+			PublishActualSizes(_gtkColumns, _gtkRows);
+			return;
+		}
 		EnsureSharedScope();
-		PublishActualSizes(ResolveColumnsArrange(Math.Max(1, ColumnDefinitions.Count), size.Width),
-			ResolveRowsArrange(Math.Max(1, RowDefinitions.Count), size.Height));
+		PublishActualSizes(SolveTracks(true, size.Width, c => c.DesiredSize.Width, SharedMode.Managed),
+			SolveTracks(false, size.Height, c => c.DesiredSize.Height, SharedMode.Managed));
 	}
 
 	void PublishActualSizes(double[] colWidths, double[] rowHeights)

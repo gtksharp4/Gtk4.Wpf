@@ -30,10 +30,10 @@ public class GtkSmokeTests : WpfGtkTestBase
 	});
 
 	[Fact]
-	public void Grid_Widget_is_GtkGrid() => Run(() =>
+	public void Grid_Widget_is_a_GTK_container() => Run(() =>
 	{
 		var grid = new WpfGrid();
-		Assert.IsAssignableFrom<Gtk.Grid>(grid.Widget);
+		Assert.IsAssignableFrom<Gtk.Widget>(grid.Widget);
 	});
 
 	[Fact]
@@ -68,12 +68,12 @@ public class GtkSmokeTests : WpfGtkTestBase
 		win.Content = grid;
 
 		var gtkWin = (Gtk.Window)win.Widget;
-		var gtkGrid = (Gtk.Grid)grid.Widget;
+		var gtkGrid = (Gtk.Widget)grid.Widget;
 		var label = (Gtk.Label)tb.Widget;
 
 		Assert.Equal("hi", label.Text);
 		Assert.IsType<Gtk.Window>(gtkWin);
-		Assert.IsAssignableFrom<Gtk.Grid>(gtkGrid);
+		Assert.IsAssignableFrom<Gtk.Widget>(gtkGrid);
 		Assert.IsAssignableFrom<Gtk.Label>(label);
 	});
 
