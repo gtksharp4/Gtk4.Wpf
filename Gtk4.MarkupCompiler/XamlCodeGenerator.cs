@@ -486,15 +486,24 @@ namespace Gtk4.MarkupCompiler
 			return "null";
 		}
 
-		/// <summary>
-		/// Returns the C# cast-type name for the value parameter of an attached-property setter.
-		/// Used when emitting <c>OwnerType.SetProp(el, (type)convert(...))</c>.
-		/// Falls back to <c>object</c> for unknown combinations.
-		/// </summary>
 		// Owner.SetProp(target, (type)Convert(...)). When the setter's parameter type is unknown (an owner defined in
 		// the project's own sources) the value goes through SetValue, which every attached setter wraps.
-		string AttachedValueLine(string ownerFq, string ownerEmit, string attachedProp, string target, string castType, string val)
+		// {StaticResource}, {DynamicResource}, {x:Static} and {x:Null} use the emitters of ordinary DP attributes.
+		string AttachedValueLine(
+			string ownerFq, string ownerEmit, string attachedProp, string target, string castType, string val)
 		{
+			string dp = $"{ownerEmit}.{attachedProp}Property";
+			if (IsDynamicResourceValue(val, out string dynKey))
+				return $"if ((object){target} is global::System.Windows.FrameworkElement) " +
+					$"{Converter}.SetLocalResourceReference((global::System.Windows.FrameworkElement)(object){target}, " +
+					$"{dp}, {ResourceKeyExpression(EscapeString(dynKey))});";
+			if (IsStaticResourceValue(val, out string staticKey))
+				return $"{target}.SetValue({dp}, {StaticResourceLookup(target, EscapeString(staticKey))});";
+			if (IsXNull(val))
+				return $"{target}.SetValue({dp}, null);";
+			if (IsXStatic(val, out string staticExpr, _prefixMap, ProbePresentationType))
+				return $"{target}.SetValue({dp}, {staticExpr});";
+
 			string convert = $"System.Windows.Markup.XamlValueConverter.Convert(" +
 				$"typeof({ownerEmit}), {ownerEmit}.{attachedProp}Property, \"{EscapeString(val)}\")";
 			return castType == "object" && _resolver.IsOwnerInProjectSources(ownerFq)
@@ -502,6 +511,11 @@ namespace Gtk4.MarkupCompiler
 				: $"{ownerEmit}.Set{attachedProp}({target}, ({castType}){convert});";
 		}
 
+		/// <summary>
+		/// Returns the C# cast-type name for the value parameter of an attached-property setter.
+		/// Used when emitting <c>OwnerType.SetProp(el, (type)convert(...))</c>.
+		/// Falls back to <c>object</c> for unknown combinations.
+		/// </summary>
 		string ResolveAttachedPropType(string ownerFqType, string propName)
 		{
 			string resolved = _resolver.GetAttachedSetterValueType(ownerFqType, propName);
