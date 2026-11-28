@@ -77,6 +77,12 @@
     <Content Include="$(Samples)Documents\Fixed Documents\DocumentStructure\content\fixedpage2_structure.xaml"
              Link="DocumentStructure\content\FixedPage2_structure.xaml" CopyToOutputDirectory="PreserveNewest" />
 
+    <Content Include="$(Samples)Documents\Fixed Documents\DocumentSerialization\content\chocolate\chocolate.xaml"
+             Link="DocumentSerialization\content\chocolate\chocolate.xaml" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="$(Samples)Documents\Fixed Documents\DocumentSerialization\content\chocolate\images\*.png"
+             Link="DocumentSerialization\content\chocolate\Images\%(Filename)%(Extension)"
+             CopyToOutputDirectory="PreserveNewest" />
+
     <Page Include="$(Samples)Documents\Fixed Documents\DocumentSerialization\ThumbViewer.xaml;$(Samples)Documents\Fixed Documents\DocumentSerialization\GoButton.xaml;$(Samples)Documents\Fixed Documents\DocumentSerialization\ThumbViewerApp.xaml" />
     <Compile Include="$(Samples)Documents\Fixed Documents\DocumentSerialization\ThumbViewer.xaml.cs;$(Samples)Documents\Fixed Documents\DocumentSerialization\ThumbViewerApp.xaml.cs;$(Samples)Documents\Fixed Documents\DocumentSerialization\Util.cs;$(Samples)Documents\Fixed Documents\DocumentSerialization\ImageButton.cs;$(Samples)Documents\Fixed Documents\DocumentSerialization\XamlRtfConverter.cs;$(Samples)Documents\Fixed Documents\DocumentSerialization\VisibilityToBoolConverter.cs" />
     <Compile Include="$(Samples)Documents\Fixed Documents\DocumentSerialization\SerializerWriter\*.cs;$(Samples)Documents\Fixed Documents\DocumentSerialization\WordXmlSerialize\*.cs;$(Samples)Documents\Fixed Documents\DocumentSerialization\HtmlXmlConverter\*.cs" />
