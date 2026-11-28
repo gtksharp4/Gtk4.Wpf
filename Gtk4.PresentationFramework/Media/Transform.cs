@@ -58,7 +58,6 @@ public class MatrixTransform : Transform
 	/// <inheritdoc/>
 	protected override Freezable CreateInstanceCore() => new MatrixTransform(Matrix.Identity);
 	/// <inheritdoc/>
-	/// <inheritdoc/>
 	public override Matrix Value => Matrix;
 }
 

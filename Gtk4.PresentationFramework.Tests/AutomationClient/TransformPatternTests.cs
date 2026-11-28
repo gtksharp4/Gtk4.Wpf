@@ -72,22 +72,28 @@ public class TransformPatternTests : UiaTestBase
 	});
 
 	[Fact]
-	public void Move_throws_where_the_window_has_no_native_handle() => Run(() =>
+	public void Move_throws_where_the_window_has_no_native_handle()
 	{
-		if (OperatingSystem.IsWindows()) return;
-		OpenForm();
-		Assert.Throws<InvalidOperationException>(() => WindowTransform().Move(10, 10));
-	});
+		Assert.SkipWhen(OperatingSystem.IsWindows(), "Windows windows have a native handle.");
+		Run(() =>
+		{
+			OpenForm();
+			Assert.Throws<InvalidOperationException>(() => WindowTransform().Move(10, 10));
+		});
+	}
 
 	[Fact]
-	public void Move_positions_the_native_window_on_Windows() => Run(() =>
+	public void Move_positions_the_native_window_on_Windows()
 	{
-		if (!OperatingSystem.IsWindows()) return;
-		var f = OpenForm();
-		WindowTransform().Move(120, 80);
-		var handle = new System.Windows.Interop.WindowInteropHelper(f.Window).Handle;
-		Assert.True(GetWindowRect(handle, out var rect));
-		Assert.Equal(120, rect.Left);
-		Assert.Equal(80, rect.Top);
-	});
+		Assert.SkipUnless(OperatingSystem.IsWindows(), "Positioning needs a native Windows handle.");
+		Run(() =>
+		{
+			var f = OpenForm();
+			WindowTransform().Move(120, 80);
+			var handle = new System.Windows.Interop.WindowInteropHelper(f.Window).Handle;
+			Assert.True(GetWindowRect(handle, out var rect));
+			Assert.Equal(120, rect.Left);
+			Assert.Equal(80, rect.Top);
+		});
+	}
 }

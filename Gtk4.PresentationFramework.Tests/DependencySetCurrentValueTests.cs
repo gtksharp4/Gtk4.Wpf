@@ -14,11 +14,14 @@ public class DependencySetCurrentValueTests : WpfGtkTestBase
 		var window = new Window();
 		var blue = new SolidColorBrush(Colors.Blue);
 		var current = new SolidColorBrush(Colors.Green);
-		window.Resources["A"] = new SolidColorBrush(Colors.Red);
+		var red = new SolidColorBrush(Colors.Red);
+		window.Resources["A"] = red;
 		XamlValueConverter.SetLocalResourceReference(window, Control.BackgroundProperty, "A");
 
 		window.SetCurrentValue(Control.BackgroundProperty, current);
 		Assert.Same(current, window.Background);
+		// The resolved resource stays the local (base) value.
+		Assert.Same(red, window.ReadLocalValue(Control.BackgroundProperty));
 
 		// The reference is still live: a resource change replaces the current value.
 		window.Resources["A"] = blue;

@@ -51,6 +51,7 @@ public partial class DependencyObject : System.Windows.Threading.DispatcherObjec
 			{
 				if (ReferenceEquals(oldValues[i], DependencyProperty.UnsetValue)) continue; // local value
 
+				DropCurrentValue(inheriting[i], BaseLayer.Inherited);
 				var newVal = ResolveEffectiveValue(inheriting[i]);
 				if (!Equals(oldValues[i], newVal))
 					NotifyInheritedValueChanged(inheriting[i], oldValues[i], newVal);
@@ -78,20 +79,6 @@ public partial class DependencyObject : System.Windows.Threading.DispatcherObjec
 		SetValueCore(dp, value);
 	}
 
-	/// <summary>
-	/// Sets the value of the property without changing where it comes from: unlike SetValue
-	/// it does not detach a resource reference (<c>SetResourceReference</c>) that feeds the property, so a later
-	/// resource change still replaces the value. The value is stored in the local slot.
-	/// </summary>
-	public void SetCurrentValue(DependencyProperty dp, object? value)
-	{
-		if (dp == null) throw new ArgumentNullException(nameof(dp));
-		if (dp.IsReadOnly) throw new InvalidOperationException(
-			$"DependencyProperty '{dp.Name}' is read-only. Use SetValue(DependencyPropertyKey, value).");
-		if (ReferenceEquals(value, DependencyProperty.UnsetValue)) { ClearValue(dp); return; }
-		SetValueCore(dp, value, explicitLocal: false);
-	}
-
 	/// <summary>Sets the local value of a read-only property via its key.</summary>
 	public void SetValue(DependencyPropertyKey key, object? value)
 	{
@@ -105,10 +92,13 @@ public partial class DependencyObject : System.Windows.Threading.DispatcherObjec
 	{
 		if (dp == null) throw new ArgumentNullException(nameof(dp));
 		OnExplicitLocalChange(dp);
-		if (!_localValues.TryGetValue(dp, out var oldLocalValue)) return;
+		bool hasLocal = _localValues.TryGetValue(dp, out var oldLocalValue);
+		bool hasCurrent = _currentValues != null && _currentValues.ContainsKey(dp);
+		if (!hasLocal && !hasCurrent) return;
 
 		var oldEffective = ResolveEffectiveValue(dp);
-		RemoveLocalValue(dp, oldLocalValue);
+		_currentValues?.Remove(dp);
+		if (hasLocal) RemoveLocalValue(dp, oldLocalValue);
 		CommitLayerChange(dp, oldEffective);
 	}
 
@@ -146,13 +136,16 @@ public partial class DependencyObject : System.Windows.Threading.DispatcherObjec
 	/// </summary>
 	protected virtual void OnBeforeSetValue(DependencyProperty dp) { }
 
-	void SetValueCore(DependencyProperty dp, object? value, bool explicitLocal = true)
+	void SetValueCore(DependencyProperty dp, object? value)
 	{
 		if (!ReferenceEquals(value, DependencyProperty.UnsetValue)) dp.ThrowIfInvalid(value);
 		OnBeforeSetValue(dp);
-		if (explicitLocal) OnExplicitLocalChange(dp);
+		OnExplicitLocalChange(dp);
 		var oldEffective = ResolveEffectiveValue(dp);
 		bool hadLocal = _localValues.TryGetValue(dp, out var oldLocal);
+		object? droppedCurrent = null;
+		bool hadCurrent = _currentValues != null && _currentValues.TryGetValue(dp, out droppedCurrent);
+		_currentValues?.Remove(dp);
 		_localValues[dp] = value;
 		// A throwing coerce callback stores nothing (WPF).
 		try { RecomputeCoerced(dp); }
@@ -160,6 +153,7 @@ public partial class DependencyObject : System.Windows.Threading.DispatcherObjec
 		{
 			if (hadLocal) _localValues[dp] = oldLocal;
 			else _localValues.Remove(dp);
+			if (hadCurrent) _currentValues![dp] = droppedCurrent;
 			RecomputeCoerced(dp);
 			throw;
 		}
@@ -195,6 +189,9 @@ public partial class DependencyObject : System.Windows.Threading.DispatcherObjec
 
 		// D10: animation values sit above everything else (WPF precedence).
 		if (_animationValues.TryGetValue(dp, out var anim)) return anim;
+
+		// SetCurrentValue: the effective value over an unchanged base source.
+		if (_currentValues != null && _currentValues.TryGetValue(dp, out var current)) return current;
 
 		if (_localValues.TryGetValue(dp, out var local)) return local;
 

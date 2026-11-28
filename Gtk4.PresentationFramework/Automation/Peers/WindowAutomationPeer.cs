@@ -113,8 +113,9 @@ sealed class WindowTransformProvider : ITransformProvider
 		if (!_peer.IsEnabled()) throw new ElementNotEnabledException();
 		var handle = _window.NativeHandle;
 		if (handle == IntPtr.Zero) throw new InvalidOperationException("The window cannot be positioned.");
-		SetWindowPos(handle, IntPtr.Zero, (int)Math.Round(x), (int)Math.Round(y), 0, 0,
-			SwpNoSize | SwpNoZOrder | SwpNoActivate);
+		if (!SetWindowPos(handle, IntPtr.Zero, (int)Math.Round(x), (int)Math.Round(y), 0, 0,
+			SwpNoSize | SwpNoZOrder | SwpNoActivate))
+			throw new InvalidOperationException("The window could not be positioned.");
 	}
 
 	public void Resize(double width, double height)

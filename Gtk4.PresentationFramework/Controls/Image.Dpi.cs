@@ -4,7 +4,9 @@ namespace System.Windows.Controls;
 
 public partial class Image
 {
-	/// <summary>Identifies the <see cref="DpiChanged"/> routed event (shared with <see cref="Window.DpiChangedEvent"/>).</summary>
+	/// <summary>
+	/// Identifies the <see cref="DpiChanged"/> routed event (shared with <see cref="Window.DpiChangedEvent"/>).
+	/// </summary>
 	public static readonly RoutedEvent DpiChangedEvent = Window.DpiChangedEvent.AddOwner(typeof(Image));
 
 	bool _hasDpiChangedEverFired;

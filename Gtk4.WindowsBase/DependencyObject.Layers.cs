@@ -29,6 +29,7 @@ public partial class DependencyObject
 	{
 		if (dp == null) throw new ArgumentNullException(nameof(dp));
 		var oldEffective = ResolveEffectiveValue(dp);
+		DropCurrentValue(dp, BaseLayer.Style);
 		_styleValues[dp] = value;
 		CommitLayerChange(dp, oldEffective);
 	}
@@ -38,6 +39,7 @@ public partial class DependencyObject
 	{
 		if (dp == null || !_styleValues.ContainsKey(dp)) return;
 		var oldEffective = ResolveEffectiveValue(dp);
+		DropCurrentValue(dp, BaseLayer.Style);
 		_styleValues.Remove(dp);
 		CommitLayerChange(dp, oldEffective);
 	}
@@ -52,6 +54,7 @@ public partial class DependencyObject
 		foreach (var kv in snapshot)
 		{
 			var oldEffective = ResolveEffectiveValue(kv.Key);
+			DropCurrentValue(kv.Key, BaseLayer.Style);
 			_styleValues.Remove(kv.Key);
 			CommitLayerChange(kv.Key, oldEffective);
 		}
@@ -75,6 +78,7 @@ public partial class DependencyObject
 		if (contributor == null) throw new ArgumentNullException(nameof(contributor));
 
 		var oldEffective = ResolveEffectiveValue(dp);
+		DropCurrentValue(dp, BaseLayer.Trigger);
 
 		if (!_triggerValues.TryGetValue(dp, out var list))
 			_triggerValues[dp] = list = new List<(object, object?)>();
@@ -105,6 +109,7 @@ public partial class DependencyObject
 		if (!_triggerValues.TryGetValue(dp, out var list)) return;
 
 		var oldEffective = ResolveEffectiveValue(dp);
+		DropCurrentValue(dp, BaseLayer.Trigger);
 
 		for (int i = list.Count - 1; i >= 0; i--)
 		{
@@ -173,6 +178,11 @@ public partial class DependencyObject
 	internal void NotifyInheritedValueChanged(
 		DependencyProperty dp, object? oldParentValue, object? newParentValue)
 	{
+		// The inherited value is the base of a current value only when no higher layer supplies one.
+		if (_currentValues != null && _currentValues.TryGetValue(dp, out var oldCurrent)
+		    && DropCurrentValue(dp, BaseLayer.Inherited))
+			oldParentValue = oldCurrent;
+
 		// Any layer above Inherited shadows the inherited value.
 		if (_localValues.ContainsKey(dp) || !ReferenceEquals(GetTopTriggerValue(dp), DependencyProperty.UnsetValue)
 		    || _animationValues.ContainsKey(dp) || _dynResValues.ContainsKey(dp) || _styleValues.ContainsKey(dp))

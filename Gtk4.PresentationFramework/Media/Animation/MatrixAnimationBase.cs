@@ -18,7 +18,8 @@ public abstract class MatrixAnimationBase : AnimationTimeline
 	}
 
 	/// <summary>Computes the animated value.</summary>
-	public Matrix GetCurrentValue(Matrix defaultOriginValue, Matrix defaultDestinationValue, AnimationClock animationClock)
+	public Matrix GetCurrentValue(
+		Matrix defaultOriginValue, Matrix defaultDestinationValue, AnimationClock animationClock)
 	{
 		if (animationClock == null) throw new ArgumentNullException(nameof(animationClock));
 		if (animationClock.CurrentState == ClockState.Stopped) return defaultDestinationValue;

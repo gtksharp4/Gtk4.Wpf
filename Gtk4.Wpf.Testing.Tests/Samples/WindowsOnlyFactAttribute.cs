@@ -13,7 +13,9 @@ public sealed class WindowsOnlyUiFactAttribute : FactAttribute
 	{
 		SkipUnless = nameof(WindowsUiEnvironment.CanRun);
 		SkipType = typeof(WindowsUiEnvironment);
-		Skip = "The sample calls user32.dll (Get/SetWindowPlacement), so it runs on Windows only.";
+		Skip = OperatingSystem.IsWindows()
+			? "No GTK 4 runtime or display is available (set XF_GTK_REQUIRE_NATIVE=1 to fail instead)."
+			: "The sample calls user32.dll (Get/SetWindowPlacement), so it runs on Windows only.";
 	}
 }
 

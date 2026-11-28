@@ -1,3 +1,6 @@
+using System;
+using System.Configuration;
+using System.IO;
 using System.Windows;
 using Xunit;
 
@@ -10,6 +13,26 @@ namespace Gtk4.Wpf.Testing.Tests.Samples;
 /// </summary>
 public class SaveWindowStateTests : WpfUiWindowTest<SaveWindowState.MainWindow>
 {
+	// The sample's Settings.Save() writes the per-user user.config, which a later run restores through
+	// SetWindowPlacement; remove only that file so the tests leave no state in the user profile.
+	public override void Dispose()
+	{
+		try { base.Dispose(); }
+		finally
+		{
+			try
+			{
+				string path = ConfigurationManager
+					.OpenExeConfiguration(ConfigurationUserLevel.PerUserRoamingAndLocal).FilePath;
+				if (File.Exists(path)) File.Delete(path);
+			}
+			catch (Exception e) when (e is ConfigurationErrorsException || e is IOException
+				|| e is UnauthorizedAccessException)
+			{
+			}
+		}
+	}
+
 	[WindowsOnlyUiFact]
 	public void The_window_starts_with_the_XAML_title_and_size()
 	{

@@ -66,7 +66,7 @@ namespace Gtk4.MarkupCompiler
 					}
 
 					// Timeline base properties (Duration, RepeatBehavior, AutoReverse, BeginTime, FillBehavior).
-					EmitTimelineProperty(w, animVar, animFqType, attrName, val);
+					EmitAnimationAttribute(w, attr, animVar, animFqType);
 				}
 
 				EmitAnimationChildren(w, child, xNs, animVar, ref counter);

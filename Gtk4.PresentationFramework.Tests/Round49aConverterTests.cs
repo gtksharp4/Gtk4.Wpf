@@ -62,6 +62,9 @@ public class Round49aConverterTests
 		"System.Windows.Controls.DataTemplate", "System.Windows.Controls.ItemsPanelTemplate",
 		"System.Windows.Data.Binding", "System.Windows.Data.IValueConverter", "System.Delegate",
 		"System.Windows.UIElement",
+		// WPF GeometryConverter yields a StreamGeometry, so a PathGeometry-typed property
+		// (MatrixAnimationUsingPath.PathGeometry) is set through a property element.
+		"System.Windows.Media.PathGeometry",
 		"System.Windows.FrameworkElement",
 		// Found by the static-owner walk (attached DPs): object-valued, read-only or culture-typed.
 		"System.Collections.IList", "System.Globalization.CultureInfo",

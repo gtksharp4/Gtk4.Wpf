@@ -31,9 +31,9 @@ public class XamlCodeGeneratorClrValuesTests
 	[Fact]
 	public void Struct_without_a_registered_converter_is_not_cast_from_ConvertByType()
 	{
-		string code = Gen(@"<MatrixTransform Matrix=""1,0,0,1,10,10"" />");
-		Assert.Contains("MatrixTransform.MatrixProperty", code);
-		Assert.DoesNotContain("ConvertByType(typeof(global::System.Windows.Media.Matrix)", code);
+		string code = Gen(@"<PrintDialog PageRange=""1"" />");
+		Assert.Contains(".PageRange = ", code);
+		Assert.DoesNotContain("ConvertByType(typeof(global::System.Windows.Controls.PageRange)", code);
 	}
 
 	[Fact]

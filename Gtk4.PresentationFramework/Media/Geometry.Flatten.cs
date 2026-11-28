@@ -17,11 +17,15 @@ public abstract partial class Geometry
 	/// <summary>The default flattening tolerance, in device-independent units.</summary>
 	public static double StandardFlatteningTolerance => 0.25;
 
-	/// <summary>A <see cref="PathGeometry"/> of straight lines approximating this geometry (transform applied).</summary>
+	/// <summary>
+	/// A <see cref="PathGeometry"/> of straight lines approximating this geometry (transform applied).
+	/// </summary>
 	public PathGeometry GetFlattenedPathGeometry() =>
 		GetFlattenedPathGeometry(StandardFlatteningTolerance, ToleranceType.Absolute);
 
-	/// <summary>A <see cref="PathGeometry"/> of straight lines within <paramref name="tolerance"/> of this geometry.</summary>
+	/// <summary>
+	/// A <see cref="PathGeometry"/> of straight lines within <paramref name="tolerance"/> of this geometry.
+	/// </summary>
 	public PathGeometry GetFlattenedPathGeometry(double tolerance, ToleranceType type)
 	{
 		if (!(tolerance > 0) || double.IsInfinity(tolerance)) tolerance = StandardFlatteningTolerance;

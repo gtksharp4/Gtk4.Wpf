@@ -22,6 +22,7 @@ public partial class DependencyObject
 	{
 		if (dp == null) throw new ArgumentNullException(nameof(dp));
 		var oldEffective = ResolveEffectiveValue(dp);
+		DropCurrentValue(dp, BaseLayer.DynamicResource);
 		_dynResValues[dp] = value;
 		CommitLayerChange(dp, oldEffective);
 	}
@@ -37,6 +38,7 @@ public partial class DependencyObject
 		if (!_dynResValues.ContainsKey(dp)) return;
 
 		var oldEffective = ResolveEffectiveValue(dp);
+		DropCurrentValue(dp, BaseLayer.DynamicResource);
 		_dynResValues.Remove(dp);
 		CommitLayerChange(dp, oldEffective);
 	}

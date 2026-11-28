@@ -8,7 +8,7 @@ namespace Gtk4.Wpf.Testing.Tests.Samples;
 /// WPF-Samples "Accessibility/WindowMove" starts Notepad.exe and drives it through UI Automation, so it cannot run
 /// in process. The UI Automation surface it needs is compiled here and exercised against a window of the layer.
 /// </summary>
-public class WindowMoveTests : WpfUiWindowTest<Window>
+public class WindowMoveSampleTests
 {
 	[Fact]
 	public void The_sample_is_an_Application_compiled_against_the_layer()
@@ -18,7 +18,11 @@ public class WindowMoveTests : WpfUiWindowTest<Window>
 
 	[Fact(Skip = "The sample launches Notepad.exe and reads its window through AutomationElement.FromHandle.")]
 	public void The_sample_moves_Notepad() { }
+}
 
+/// <summary>The UI Automation patterns of the layer's window that the WindowMove sample reads.</summary>
+public class WindowMoveTests : WpfUiWindowTest<Window>
+{
 	[WpfUiFact]
 	public void A_window_offers_the_patterns_the_sample_reads()
 	{

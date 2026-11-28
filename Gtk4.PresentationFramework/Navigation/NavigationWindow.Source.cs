@@ -45,9 +45,8 @@ public partial class NavigationWindow
 		Uri? current = NavigationService.CurrentSource;
 		if (Equals(Source, current)) return;
 		_syncingSource = true;
-		// SetValue stands in for WPF SetCurrentValueInternal until the layer has SetCurrentValue (a binding on
-		// Source is replaced after navigation).
-		try { SetValue(SourceProperty, current); }
+		// SetCurrentValue, as WPF SetCurrentValueInternal: a binding on Source is kept after navigation.
+		try { SetCurrentValue(SourceProperty, current); }
 		finally { _syncingSource = false; }
 	}
 }

@@ -14,7 +14,7 @@ public sealed class WindowInteropHelper
 	/// <exception cref="ArgumentNullException"/>
 	public WindowInteropHelper(Window window) => _window = window ?? throw new ArgumentNullException(nameof(window));
 
-	/// <summary>The native handle of the window, or <see cref="IntPtr.Zero"/> while it is not created (or has none).</summary>
+	/// <summary>The native handle, or <see cref="IntPtr.Zero"/> while the window is not created or has none.</summary>
 	public IntPtr Handle => _window.NativeHandle;
 
 	/// <summary>
@@ -45,16 +45,20 @@ public sealed class WindowInteropHelper
 		}
 	}
 
-	/// <summary>Creates the native window if it does not exist yet (without showing it) and returns its handle.</summary>
+	/// <summary>
+	/// Creates the native window if it does not exist yet (without showing it) and returns its handle.
+	/// </summary>
 	public IntPtr EnsureHandle() => _window.EnsureNativeHandle();
 }
 
 static class GdkNativeHandle
 {
-	[DllImport("gtk-4-1.dll", EntryPoint = "gdk_win32_surface_get_handle")]
+	[DllImport("gtk-4-1.dll", EntryPoint = "gdk_win32_surface_get_handle", CallingConvention = CallingConvention.Cdecl)]
 	static extern IntPtr GetWin32Handle(IntPtr surface);
 
-	/// <summary>The HWND of a realized GTK window on Windows; <see cref="IntPtr.Zero"/> elsewhere or when unavailable.</summary>
+	/// <summary>
+	/// The HWND of a realized GTK window on Windows; <see cref="IntPtr.Zero"/> elsewhere or when unavailable.
+	/// </summary>
 	internal static IntPtr Of(Gtk.Window window)
 	{
 		if (!RuntimeInformation.IsOSPlatform(OSPlatform.Windows)) return IntPtr.Zero;

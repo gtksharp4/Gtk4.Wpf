@@ -67,4 +67,63 @@ public class GeneratorStoryboardKeyFrameTests : GeneratorV2TestBase
 		Assert.Contains(msgs, m => m.Contains("binding on non-element") && m.Contains("RotateTransform.Angle")
 			&& m.Contains("is not evaluated"));
 	}
+
+	const string PathXaml = "<Page " + Head + @" x:Class=""App.P""><Page.Resources>
+	<Storyboard x:Key=""sb"">
+		<MatrixAnimationUsingPath Storyboard.TargetName=""m"" Storyboard.TargetProperty=""Matrix"" Duration=""0:0:5""
+			DoesRotateWithTangent=""True"" IsOffsetCumulative=""True"" IsAdditive=""False"">
+			<MatrixAnimationUsingPath.PathGeometry>
+				<PathGeometry Figures=""M 10,100 C 35,0 135,0 160,100"" />
+			</MatrixAnimationUsingPath.PathGeometry>
+		</MatrixAnimationUsingPath>
+	</Storyboard>
+</Page.Resources><Button><Button.RenderTransform><MatrixTransform x:Name=""m"" /></Button.RenderTransform></Button></Page>";
+
+	[Fact]
+	public void Other_animation_attributes_are_set_as_dependency_properties()
+	{
+		string code = Gen(PathXaml, sources: new[] { Stub });
+
+		Assert.Contains(".SetValue(System.Windows.Media.Animation.MatrixAnimationUsingPath" +
+			".DoesRotateWithTangentProperty, true);", code);
+		Assert.Contains("MatrixAnimationUsingPath.IsOffsetCumulativeProperty, true);", code);
+		Assert.Contains("MatrixAnimationUsingPath.IsAdditiveProperty, false);", code);
+		AssertCompiles(code, Stub);
+	}
+
+	[Fact]
+	public void An_unknown_animation_attribute_is_reported_not_silently_dropped()
+	{
+		var msgs = Messages("<Page " + Head + @" x:Class=""App.P""><Page.Resources><Storyboard x:Key=""sb"">
+<MatrixAnimationUsingPath Bogus=""1"" Duration=""0:0:1"" /></Storyboard></Page.Resources></Page>");
+
+		Assert.Contains(msgs, m => m.Contains("attribute Bogus") && m.Contains("not supported"));
+	}
+
+	[Fact]
+	public void An_animation_property_element_is_built_and_set()
+	{
+		string code = Gen(PathXaml, sources: new[] { Stub });
+
+		Assert.Contains("new System.Windows.Media.PathGeometry()", code);
+		Assert.Contains(".SetValue(System.Windows.Media.Animation.MatrixAnimationUsingPath.PathGeometryProperty, ",
+			code);
+	}
+
+	[Fact]
+	public void A_PathGeometry_in_a_button_trigger_storyboard_reaches_the_animation()
+	{
+		// The structure of WPF-Samples Animation/PathAnimations/MatrixAnimationUsingPathExample.xaml.
+		string code = Gen("<Page " + Head + @" x:Class=""App.P""><Button>
+<Button.RenderTransform><MatrixTransform x:Name=""myMatrixTransform"" /></Button.RenderTransform>
+<Button.Triggers><EventTrigger RoutedEvent=""Button.Click""><BeginStoryboard><Storyboard>
+<MatrixAnimationUsingPath Storyboard.TargetName=""myMatrixTransform"" Storyboard.TargetProperty=""Matrix""
+	Duration=""0:0:5"" RepeatBehavior=""Forever"" AutoReverse=""True"">
+<MatrixAnimationUsingPath.PathGeometry><PathGeometry Figures=""M 10,100 C 35,0 135,0 160,100"" />
+</MatrixAnimationUsingPath.PathGeometry></MatrixAnimationUsingPath>
+</Storyboard></BeginStoryboard></EventTrigger></Button.Triggers></Button></Page>", sources: new[] { Stub });
+
+		Assert.Contains("MatrixAnimationUsingPath.PathGeometryProperty, __e", code);
+		AssertCompiles(code, Stub);
+	}
 }

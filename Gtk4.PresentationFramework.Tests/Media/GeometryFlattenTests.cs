@@ -84,6 +84,27 @@ public class GeometryFlattenTests : WpfGtkTestBase
 	});
 
 	[Fact]
+	public void MatrixAnimationUsingPath_offset_accumulates_over_repeats_when_IsOffsetCumulative() => Run(() =>
+	{
+		var figure = new PathFigure { StartPoint = new Point(0, 0) };
+		figure.Segments.Add(new LineSegment(new Point(0, 100)));
+		var animation = new MatrixAnimationUsingPath
+		{
+			PathGeometry = new PathGeometry(new[] { figure }),
+			IsOffsetCumulative = true,
+			Duration = new Duration(System.TimeSpan.FromSeconds(1)),
+			RepeatBehavior = new RepeatBehavior(3),
+		};
+		var transform = new MatrixTransform();
+
+		transform.BeginAnimation(MatrixTransform.MatrixProperty, animation);
+		AnimationScheduler.TickAllForTest(System.TimeSpan.FromSeconds(1.5));
+
+		// Second iteration, halfway: one completed iteration adds the path's 100 units.
+		Assert.Equal(150, transform.Matrix.OffsetY, 6);
+	});
+
+	[Fact]
 	public void MatrixTransform_Matrix_is_a_dependency_property() => Run(() =>
 	{
 		var transform = new MatrixTransform(new Matrix(1, 0, 0, 1, 3, 4));
@@ -104,7 +125,8 @@ public class GeometryFlattenTests : WpfGtkTestBase
 	[Fact]
 	public void A_BitmapImage_converts_to_its_URI_string() => Run(() =>
 	{
-		Assert.Equal("images/a.scale-100.png", new BitmapImage(new System.Uri("images/a.scale-100.png", System.UriKind.Relative)).ToString());
+		Assert.Equal("images/a.scale-100.png",
+			new BitmapImage(new System.Uri("images/a.scale-100.png", System.UriKind.Relative)).ToString());
 		Assert.Equal("file:///tmp/a b.png",
 			new BitmapImage(new System.Uri("file:///tmp/a%20b.png")).ToString());
 	});

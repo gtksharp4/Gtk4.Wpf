@@ -4,12 +4,19 @@ namespace System.Windows.Media;
 
 public partial class PathGeometry
 {
-	/// <summary>
-	/// The point and unit tangent at <paramref name="progress"/> (0 to 1) of the total length of the flattened
-	/// figures; an empty geometry gives the origin and a zero tangent.
-	/// </summary>
-	internal void GetPointAtFractionLength(double progress, out Point point, out Point tangent)
+	// The flattened segments and their total length, rebuilt after any change to this geometry.
+	List<(Point From, Point To, double Length)>? _lengthLines;
+	double _lengthTotal;
+	bool _lengthCacheHooked;
+
+	void EnsureLengthLines()
 	{
+		if (_lengthLines != null) return;
+		if (!_lengthCacheHooked)
+		{
+			_lengthCacheHooked = true;
+			Changed += (_, _) => _lengthLines = null;
+		}
 		var lines = new List<(Point From, Point To, double Length)>();
 		double total = 0;
 		foreach (var figure in GetFlattenedPathGeometry().Figures)
@@ -30,13 +37,25 @@ public partial class PathGeometry
 				if (segment is LineSegment line) Add(line.Point);
 			if (figure.IsClosed) Add(start);
 		}
+		_lengthTotal = total;
+		_lengthLines = lines;
+	}
+
+	/// <summary>
+	/// The point and unit tangent at <paramref name="progress"/> (0 to 1) of the total length of the flattened
+	/// figures; an empty geometry gives the origin and a zero tangent.
+	/// </summary>
+	internal void GetPointAtFractionLength(double progress, out Point point, out Point tangent)
+	{
+		EnsureLengthLines();
+		var lines = _lengthLines!;
 		if (lines.Count == 0)
 		{
 			point = default;
 			tangent = default;
 			return;
 		}
-		double remaining = Math.Min(Math.Max(progress, 0), 1) * total;
+		double remaining = Math.Min(Math.Max(progress, 0), 1) * _lengthTotal;
 		for (int i = 0; i < lines.Count; i++)
 		{
 			var (from, to, length) = lines[i];

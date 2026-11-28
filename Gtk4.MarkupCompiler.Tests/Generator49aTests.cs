@@ -88,7 +88,8 @@ public class Generator49aTests : GeneratorV2TestBase
 	public void An_EventTrigger_Actions_property_element_emits_its_BeginStoryboard()
 	{
 		string code = Gen(Window("<Button><Button.Triggers><EventTrigger RoutedEvent=\"FrameworkElement.Loaded\">"
-			+ "<EventTrigger.Actions><BeginStoryboard><Storyboard x:Name=\"sb\"/></BeginStoryboard></EventTrigger.Actions>"
+			+ "<EventTrigger.Actions><BeginStoryboard><Storyboard x:Name=\"sb\"/></BeginStoryboard>"
+			+ "</EventTrigger.Actions>"
 			+ "</EventTrigger></Button.Triggers></Button>"));
 		Assert.Contains("new System.Windows.BeginStoryboard()", code);
 		Assert.Contains(".Actions.Add(", code);
