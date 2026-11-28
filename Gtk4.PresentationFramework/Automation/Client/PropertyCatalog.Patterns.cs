@@ -99,6 +99,13 @@ static partial class PropertyCatalog
 		Add<IWindowProvider>(WindowPatternIdentifiers.WindowInteractionStateProperty, window,
 			typeof(WindowInteractionState), x => x.InteractionState);
 
+		var transform = TransformPatternIdentifiers.Pattern;
+		Add<ITransformProvider>(TransformPatternIdentifiers.CanMoveProperty, transform, typeof(bool), x => x.CanMove);
+		Add<ITransformProvider>(TransformPatternIdentifiers.CanResizeProperty, transform, typeof(bool),
+			x => x.CanResize);
+		Add<ITransformProvider>(TransformPatternIdentifiers.CanRotateProperty, transform, typeof(bool),
+			x => x.CanRotate);
+
 		var selection = SelectionPatternIdentifiers.Pattern;
 		Add<ISelectionProvider>(SelectionPatternIdentifiers.CanSelectMultipleProperty, selection, typeof(bool),
 			x => x.CanSelectMultiple);

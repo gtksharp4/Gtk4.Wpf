@@ -13,7 +13,7 @@ static class Ids
 			typeof(SelectionItemPatternIdentifiers), typeof(TogglePatternIdentifiers),
 			typeof(ScrollItemPatternIdentifiers), typeof(GridPatternIdentifiers),
 			typeof(GridItemPatternIdentifiers), typeof(TablePatternIdentifiers), typeof(TableItemPatternIdentifiers),
-			typeof(TextPatternIdentifiers),
+			typeof(TextPatternIdentifiers), typeof(TransformPatternIdentifiers),
 		})
 			System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(t.TypeHandle);
 	}
@@ -145,4 +145,15 @@ public static class TogglePatternIdentifiers
 public static class ScrollItemPatternIdentifiers
 {
 	public static readonly AutomationPattern Pattern = Ids.Pattern(10017, "ScrollItemPattern");
+}
+
+/// <summary>Identifiers for the Transform pattern.</summary>
+public static class TransformPatternIdentifiers
+{
+	public static readonly AutomationPattern Pattern = Ids.Pattern(10016, "TransformPattern");
+	public static readonly AutomationProperty CanMoveProperty = Ids.Property(30087, "TransformPattern", "CanMove");
+	public static readonly AutomationProperty CanResizeProperty =
+		Ids.Property(30088, "TransformPattern", "CanResize");
+	public static readonly AutomationProperty CanRotateProperty =
+		Ids.Property(30089, "TransformPattern", "CanRotate");
 }

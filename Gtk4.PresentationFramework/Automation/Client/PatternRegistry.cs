@@ -67,6 +67,7 @@ static class PatternRegistry
 		Add<ITableProvider>(TablePattern.Pattern, (e, p, c) => new TablePattern(e, p, c));
 		Add<ITableItemProvider>(TableItemPattern.Pattern, (e, p, c) => new TableItemPattern(e, p, c));
 		Add<ITextProvider>(TextPattern.Pattern, (e, p, c) => new TextPattern(e, p, c));
+		Add<ITransformProvider>(TransformPattern.Pattern, (e, p, c) => new TransformPattern(e, p, c));
 		return map;
 	}
 }
