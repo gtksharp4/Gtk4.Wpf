@@ -105,6 +105,17 @@ public class TextDecoration : Animatable
 	/// <summary>Initialises a decoration at <see cref="TextDecorationLocation.Underline"/>.</summary>
 	public TextDecoration() { }
 
+	/// <summary>Initialises a decoration with a location, pen and the units of its offset and thickness.</summary>
+	public TextDecoration(TextDecorationLocation location, Pen pen, double penOffset,
+		TextDecorationUnit penOffsetUnit, TextDecorationUnit penThicknessUnit)
+	{
+		Location = location;
+		Pen = pen;
+		PenOffset = penOffset;
+		PenOffsetUnit = penOffsetUnit;
+		PenThicknessUnit = penThicknessUnit;
+	}
+
 	/// <summary>Creates an unfrozen copy.</summary>
 	public new TextDecoration Clone() => (TextDecoration)base.Clone();
 

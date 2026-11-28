@@ -19,7 +19,8 @@ sealed class TextFormatterImpl : TextFormatter
 	{
 		if (textSource == null) throw new ArgumentNullException(nameof(textSource));
 		if (firstCharIndex < 0) throw new ArgumentOutOfRangeException(nameof(firstCharIndex));
-		if (double.IsNaN(paragraphWidth) || paragraphWidth < 0) throw new ArgumentOutOfRangeException(nameof(paragraphWidth));
+		if (double.IsNaN(paragraphWidth) || paragraphWidth < 0)
+			throw new ArgumentOutOfRangeException(nameof(paragraphWidth));
 		if (paragraphProperties == null) throw new ArgumentNullException(nameof(paragraphProperties));
 		return SimpleTextLine.Create(textSource, firstCharIndex, paragraphWidth, paragraphProperties, wrap: null, out _);
 	}
@@ -63,6 +64,9 @@ sealed class SimpleTextLine : TextLine
 		public string Text = "";
 		public int Cp;
 		public int Length;
+		public int WordLength;
+		public bool Joins;     // continues into the next piece (a word split across runs)
+		public double[]? Prefix;  // cached advance of the first i characters
 		public double X;
 		public double Width;      // word plus trailing spaces
 		public double WordWidth;  // word only
@@ -76,8 +80,10 @@ sealed class SimpleTextLine : TextLine
 	TextParagraphProperties _props = null!;
 	TextRunProperties _metricsProps = null!;
 	TerminatorKind _terminator;
-	int _length, _trailing, _newline;
-	double _start, _width, _fullWidth, _height, _baseline, _textHeight, _available;
+	TextRunProperties? _firstProps;
+	bool _truncated;
+	int _length, _trailing, _newline, _cp;
+	double _start, _width, _fullWidth, _height, _baseline, _textHeight, _available, _full, _trailingWidth;
 
 	SimpleTextLine(TextSource source, int first, double pixelsPerDip) : base(pixelsPerDip)
 	{
@@ -95,6 +101,11 @@ sealed class SimpleTextLine : TextLine
 		public string Text;
 		public int WordLength;
 		public int Length;
+		// A word that ends exactly at the end of its run: the next run's first characters continue it.
+		public bool Continues;
+		// A CR at the end of a run whose LF opens the next run.
+		public TextRun? ExtraRun;
+		public int ExtraLength;
 	}
 
 	// Pulls runs from the source on demand and cuts them into words (a word plus the spaces after it).
@@ -102,9 +113,9 @@ sealed class SimpleTextLine : TextLine
 	{
 		readonly TextSource _source;
 		int _cp;
-		TextRun? _run;
+		TextRun? _run, _extraRun;
 		string _text = "";
-		int _pos, _limit, _newlineLength;
+		int _pos, _limit, _newlineLength, _extraLength;
 
 		public TokenReader(TextSource source, int cp)
 		{
@@ -113,6 +124,18 @@ sealed class SimpleTextLine : TextLine
 		}
 
 		static bool IsSpace(char c) => c == ' ' || c == '\t';
+
+		// A CR ending a run and an LF opening the next one are one newline.
+		void PeekLineFeed(int runLength)
+		{
+			_extraRun = null;
+			_extraLength = 0;
+			var next = _source.GetTextRun(_cp + runLength);
+			if (next == null || next is TextEndOfLine || next is TextHidden || next.Length <= 0) return;
+			if (next.CharacterBufferReference.Read(next.Length)[0] != '\n') return;
+			_extraRun = next;
+			_extraLength = 1;
+		}
 
 		public Token Next()
 		{
@@ -124,20 +147,34 @@ sealed class SimpleTextLine : TextLine
 					while (e < _limit && !IsSpace(_text[e])) e++;
 					int word = e - s;
 					while (e < _limit && IsSpace(_text[e])) e++;
-					var token = new Token { Run = _run, Text = _text.Substring(s, e - s), WordLength = word, Length = e - s };
+					var token = new Token
+					{
+						Run = _run,
+						Text = _text.Substring(s, e - s),
+						WordLength = word,
+						Length = e - s,
+						Continues = word == e - s && e == _text.Length,
+					};
 					_pos = e;
 					_cp += e - s;
 					return token;
 				}
 				if (_run != null && _newlineLength > 0)
 				{
-					var nl = new Token { Run = _run, Kind = TerminatorKind.Newline, Text = "", Length = _newlineLength };
-					_cp += _newlineLength;
+					var nl = new Token
+					{
+						Run = _run, Kind = TerminatorKind.Newline, Text = "", Length = _newlineLength,
+						ExtraRun = _extraRun, ExtraLength = _extraLength,
+					};
+					_cp += _newlineLength + _extraLength;
 					_newlineLength = 0;
+					_extraRun = null;
+					_extraLength = 0;
 					_run = null;
 					return nl;
 				}
-				var run = _source.GetTextRun(_cp) ?? throw new InvalidOperationException("TextSource.GetTextRun returned null.");
+				var run = _source.GetTextRun(_cp)
+					?? throw new InvalidOperationException("TextSource.GetTextRun returned null.");
 				int len = run.Length;
 				if (len <= 0) throw new InvalidOperationException("A text run must have a positive Length.");
 				if (run is TextEndOfLine)
@@ -165,6 +202,7 @@ sealed class SimpleTextLine : TextLine
 				{
 					_limit = nlAt;
 					_newlineLength = text[nlAt] == '\r' && nlAt + 1 < len && text[nlAt + 1] == '\n' ? 2 : 1;
+					if (text[nlAt] == '\r' && nlAt + 1 == len) PeekLineFeed(len);
 				}
 				else
 				{
@@ -200,83 +238,160 @@ sealed class SimpleTextLine : TextLine
 		double indent = (props.FirstLineInParagraph ? props.Indent : 0) + props.ParagraphIndent;
 		_available = double.IsInfinity(paragraphWidth) ? double.PositiveInfinity : Math.Max(0, paragraphWidth - indent);
 		var reader = new TokenReader(_source, _first);
-		TextRunProperties? firstProps = null, terminatorProps = null;
-		double full = 0, lastTrailing = 0;
+		TextRunProperties? terminatorProps = null;
 		widest = 0;
-		int cp = _first;
+		_cp = _first;
+		Token? pending = null;
+		var unit = new List<Token>();
+
+		Token Read()
+		{
+			var next = pending ?? reader.Next();
+			pending = null;
+			return next;
+		}
 
 		while (true)
 		{
-			var t = reader.Next();
+			var t = Read();
 			if (t.Kind != TerminatorKind.None || t.Hidden)
 			{
 				_length += t.Length;
-				cp += t.Length;
+				_cp += t.Length;
 				AddSpan(t.Run, t.Length);
 				if (t.Hidden) continue;
 				_terminator = t.Kind;
-				if (t.Kind == TerminatorKind.Newline) _newline = t.Length;
+				if (t.Kind == TerminatorKind.Newline)
+				{
+					_newline = t.Length;
+					if (t.ExtraRun != null)
+					{
+						_length += t.ExtraLength;
+						_cp += t.ExtraLength;
+						_newline += t.ExtraLength;
+						AddSpan(t.ExtraRun, t.ExtraLength);
+					}
+				}
 				terminatorProps = t.Run.Properties;
 				break;
 			}
 
-			var runProps = t.Run.Properties;
-			string word = t.WordLength == t.Text.Length ? t.Text : t.Text.Substring(0, t.WordLength);
-			var ww = Measure(runProps, word);
-			double wordWidth = ww.Width;
-			double fullWidth = t.WordLength == t.Text.Length ? wordWidth : Measure(runProps, t.Text).Width;
-			widest = Math.Max(widest, wordWidth);
-
-			bool fits = wrap == TextWrapping.NoWrap || full + wordWidth <= _available + Epsilon;
-			if (!fits)
+			// A word that ends at a run boundary continues into the next run: they form one break unit.
+			unit.Clear();
+			unit.Add(t);
+			while (unit[unit.Count - 1].Continues)
 			{
-				if (_pieces.Count > 0) break;
-				if (wrap == TextWrapping.Wrap && t.WordLength > 1)
+				var next = Read();
+				if (next.Kind != TerminatorKind.None || next.Hidden)
 				{
-					// A single word wider than the paragraph is cut at the last character that fits.
-					int n = 1;
-					while (n < t.WordLength - 1 && Measure(runProps, t.Text.Substring(0, n + 1)).Width <= _available + Epsilon)
-						n++;
-					string part = t.Text.Substring(0, n);
-					var pm = Measure(runProps, part);
-					AddPiece(t.Run, part, cp, n, 0, pm.Width, pm.Width, pm);
-					full = pm.Width;
-					lastTrailing = 0;
-					_length += n;
-					AddSpan(t.Run, n);
-					firstProps ??= runProps;
+					pending = next;
 					break;
 				}
+				unit.Add(next);
 			}
 
-			AddPiece(t.Run, t.Text, cp, t.Length, full, fullWidth, wordWidth, ww);
-			firstProps ??= runProps;
-			full += fullWidth;
-			lastTrailing = fullWidth - wordWidth;
-			_trailing = t.Length - t.WordLength;
-			_length += t.Length;
-			cp += t.Length;
-			AddSpan(t.Run, t.Length);
+			if (!AddUnit(unit, wrap, ref widest)) break;
 		}
 
 		if (_length <= 0) throw new InvalidOperationException("The line has no characters.");
-		_fullWidth = full;
-		_width = Math.Max(0, full - lastTrailing);
-		_metricsProps = firstProps ?? terminatorProps ?? props.DefaultTextRunProperties;
+		_fullWidth = _full;
+		_width = Math.Max(0, _full - _trailingWidth);
+		_metricsProps = _firstProps ?? terminatorProps ?? props.DefaultTextRunProperties;
 
 		Justify();
 		ComputeVerticalMetrics();
 		_start = ComputeStart(indent);
-
 	}
 
-	void AddPiece(TextRun run, string text, int cp, int length, double x, double width, double wordWidth,
-		(double Width, double Ascent, double Descent, double Height) m) =>
+	// Adds a break unit (one word, possibly spanning runs) to the line; false when the line ends before or inside it.
+	bool AddUnit(List<Token> unit, TextWrapping wrap, ref double widest)
+	{
+		int count = unit.Count;
+		var words = new (double Width, double Ascent, double Descent, double Height)[count];
+		var fulls = new double[count];
+		double unitWidth = 0;
+		for (int k = 0; k < count; k++)
+		{
+			var t = unit[k];
+			var runProps = t.Run.Properties;
+			string word = t.WordLength == t.Text.Length ? t.Text : t.Text.Substring(0, t.WordLength);
+			words[k] = Measure(runProps, word);
+			fulls[k] = t.WordLength == t.Text.Length ? words[k].Width : Measure(runProps, t.Text).Width;
+			unitWidth += words[k].Width;
+		}
+		widest = Math.Max(widest, unitWidth);
+
+		bool fits = wrap == TextWrapping.NoWrap || _full + unitWidth <= _available + Epsilon;
+		if (!fits)
+		{
+			if (_pieces.Count > 0) return false;
+			if (wrap == TextWrapping.Wrap)
+			{
+				AddCutUnit(unit, words, fulls);
+				return false;
+			}
+		}
+
+		for (int k = 0; k < count; k++)
+			Append(unit[k], unit[k].Text, unit[k].Length, unit[k].WordLength, words[k].Width, fulls[k], words[k],
+				k < count - 1);
+		return true;
+	}
+
+	// A single word wider than the paragraph is cut at the last character that fits.
+	void AddCutUnit(List<Token> unit, (double Width, double Ascent, double Descent, double Height)[] words,
+		double[] fulls)
+	{
+		int count = unit.Count;
+		for (int k = 0; k < count; k++)
+		{
+			var t = unit[k];
+			var runProps = t.Run.Properties;
+			double used = _full;
+			if (used + words[k].Width <= _available + Epsilon || (used == 0 && t.WordLength <= 1))
+			{
+				Append(t, t.Text, t.Length, t.WordLength, words[k].Width, fulls[k], words[k], k < count - 1);
+				continue;
+			}
+
+			_truncated = true;
+			int n = used == 0 ? 1 : 0;
+			while (n < t.WordLength - 1
+				&& used + Measure(runProps, t.Text.Substring(0, n + 1)).Width <= _available + Epsilon)
+				n++;
+			if (n == 0) return;
+			string part = t.Text.Substring(0, n);
+			var pm = Measure(runProps, part);
+			Append(t, part, n, n, pm.Width, pm.Width, pm, false);
+			return;
+		}
+	}
+
+	void Append(Token t, string text, int length, int wordLength, double wordWidth, double fullWidth,
+		(double Width, double Ascent, double Descent, double Height) m, bool joins)
+	{
 		_pieces.Add(new Piece
 		{
-			Run = run, Text = text, Cp = cp, Length = length, X = x, Width = width, WordWidth = wordWidth,
+			Run = t.Run, Text = text, Cp = _cp, Length = length, WordLength = wordLength, Joins = joins,
+			X = _full, Width = fullWidth, WordWidth = wordWidth,
 			Ascent = m.Ascent, Descent = m.Descent, Height = m.Height,
 		});
+		_firstProps ??= t.Run.Properties;
+		_full += fullWidth;
+		if (wordLength > 0)
+		{
+			_trailingWidth = fullWidth - wordWidth;
+			_trailing = length - wordLength;
+		}
+		else
+		{
+			_trailingWidth += fullWidth;
+			_trailing += length;
+		}
+		_length += length;
+		_cp += length;
+		AddSpan(t.Run, length);
+	}
 
 	void AddSpan(TextRun run, int length)
 	{
@@ -292,14 +407,26 @@ sealed class SimpleTextLine : TextLine
 	}
 
 	// A wrapped line of a justified paragraph is stretched to the paragraph width by widening its word gaps.
+	// A gap lies between two pieces unless the first one continues into the second (a word split across runs).
 	void Justify()
 	{
 		if (_props.TextAlignment != TextAlignment.Justify || _terminator != TerminatorKind.None) return;
-		if (_pieces.Count < 2 || double.IsInfinity(_available) || _width >= _available) return;
-		double gap = (_available - _width) / (_pieces.Count - 1);
-		for (int i = 1; i < _pieces.Count; i++) _pieces[i].X += gap * i;
+		if (double.IsInfinity(_available) || _width >= _available) return;
+		int lastWord = -1, gaps = 0;
+		for (int i = 0; i < _pieces.Count; i++)
+			if (_pieces[i].WordLength > 0) lastWord = i;
+		for (int i = 1; i <= lastWord; i++)
+			if (!_pieces[i - 1].Joins) gaps++;
+		if (gaps == 0) return;
+		double gap = (_available - _width) / gaps;
+		int before = 0;
+		for (int i = 1; i < _pieces.Count; i++)
+		{
+			if (i <= lastWord && !_pieces[i - 1].Joins) before++;
+			_pieces[i].X += gap * before;
+		}
 		_width = _available;
-		_fullWidth = _available;
+		_fullWidth = _available + _trailingWidth;
 	}
 
 	void ComputeVerticalMetrics()
@@ -356,9 +483,12 @@ sealed class SimpleTextLine : TextLine
 			var props = p.Run.Properties;
 			double x = origin.X + _start + p.X;
 			double top = origin.Y + _baseline - p.Ascent;
-			double ink = i == _pieces.Count - 1 ? p.WordWidth : p.Width;
+			// Under Justify a piece reaches the next one; the ink stops at the end of the last word.
+			double right = i < _pieces.Count - 1 ? _pieces[i + 1].X : p.X + p.Width;
+			double extent = Math.Max(0, right - p.X);
+			double ink = Math.Max(0, Math.Min(right, _width) - p.X);
 			if (props.BackgroundBrush != null)
-				drawingContext.DrawRectangle(props.BackgroundBrush, null, new Rect(x, origin.Y, p.Width, _height));
+				drawingContext.DrawRectangle(props.BackgroundBrush, null, new Rect(x, origin.Y, extent, _height));
 			if (props.ForegroundBrush != null)
 				drawingContext.DrawText(ToFormattedText(props, p.Text), new Point(x, top));
 			DrawDecorations(drawingContext, props, x, ink, origin.Y + _baseline, p);
@@ -394,10 +524,20 @@ sealed class SimpleTextLine : TextLine
 				_ => 1,
 			});
 			var brush = pen?.Brush ?? props.ForegroundBrush;
-			if (brush == null) continue;
-			dc.DrawLine(new Pen(brush, thickness), new Point(x, y + offset), new Point(x + width, y + offset));
+			if (brush == null || width <= 0) continue;
+			dc.DrawLine(DecorationPen(pen, brush, thickness), new Point(x, y + offset),
+				new Point(x + width, y + offset));
 		}
 	}
+
+	// A copy of the user pen (caps, join) at the scaled thickness, in the decoration brush.
+	static Pen DecorationPen(Pen? pen, Brush brush, double thickness) => pen == null
+		? new Pen(brush, thickness)
+		: new Pen(brush, thickness)
+		{
+			StartLineCap = pen.StartLineCap, EndLineCap = pen.EndLineCap, DashCap = pen.DashCap,
+			LineJoin = pen.LineJoin, MiterLimit = pen.MiterLimit,
+		};
 
 	// Distance from the line's start edge to the character at a text source index.
 	double OffsetOf(int index)
@@ -407,7 +547,15 @@ sealed class SimpleTextLine : TextLine
 			if (index < p.Cp + p.Length)
 			{
 				int into = Math.Max(0, index - p.Cp);
-				return into == 0 ? p.X : p.X + Measure(p.Run.Properties, p.Text.Substring(0, into)).Width;
+				if (into == 0) return p.X;
+				if (p.Prefix == null)
+				{
+					p.Prefix = new double[p.Text.Length + 1];
+					for (int k = 1; k < p.Prefix.Length; k++) p.Prefix[k] = double.NaN;
+				}
+				if (double.IsNaN(p.Prefix[into]))
+					p.Prefix[into] = Measure(p.Run.Properties, p.Text.Substring(0, into)).Width;
+				return p.X + p.Prefix[into];
 			}
 		}
 		return _fullWidth;
@@ -472,6 +620,9 @@ sealed class SimpleTextLine : TextLine
 
 	public override bool HasCollapsed => false;
 
+	public override bool IsTruncated => _truncated;
+
+	// Only a line that ends in a TextEndOfLine run carries a break; FormatLine ignores the previous break.
 	public override TextLineBreak GetTextLineBreak() =>
 		_terminator == TerminatorKind.EndOfLine ? new TextLineBreak() : null!;
 

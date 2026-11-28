@@ -207,7 +207,10 @@ public abstract class TextLine : IDisposable
 	/// <summary>True when the line was truncated.</summary>
 	public virtual bool IsTruncated => false;
 
-	/// <summary>The break to pass to the next line when this line ends inside a run, otherwise null.</summary>
+	/// <summary>
+	/// A break when the line ends at a <see cref="TextEndOfLine"/> run that is not an end of paragraph, otherwise null.
+	/// This formatter does not use <c>previousLineBreak</c> (a wrapped line carries no break).
+	/// </summary>
 	public abstract TextLineBreak GetTextLineBreak();
 
 	/// <summary>Number of text source characters in the line, including its end-of-line run.</summary>

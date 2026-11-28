@@ -2,7 +2,9 @@ using System.Globalization;
 
 namespace System.Windows.Media.TextFormatting;
 
-/// <summary>A run of text with a single set of properties; the unit a <see cref="TextSource"/> hands the formatter.</summary>
+/// <summary>
+/// A run of text with a single set of properties; the unit a <see cref="TextSource"/> hands the formatter.
+/// </summary>
 public abstract class TextRun
 {
 	/// <summary>Where the run's characters are.</summary>
@@ -35,8 +37,8 @@ public class TextCharacters : TextRun
 	public TextCharacters(string characterString, int offsetToFirstChar, int length, TextRunProperties textRunProperties)
 		: this(new CharacterBufferReference(characterString, offsetToFirstChar), length, textRunProperties) { }
 
-	/// <summary>Creates a run from a buffer reference.</summary>
-	public TextCharacters(CharacterBufferReference characterBufferReference, int length,
+	/// <summary>Creates a run from a buffer reference (private in WPF).</summary>
+	internal TextCharacters(CharacterBufferReference characterBufferReference, int length,
 		TextRunProperties textRunProperties)
 	{
 		if (length <= 0) throw new ArgumentOutOfRangeException(nameof(length));
@@ -67,7 +69,9 @@ public class TextEndOfLine : TextRun
 	/// <summary>Creates an end-of-line run.</summary>
 	public TextEndOfLine(int length) : this(length, null!) { }
 
-	/// <summary>Creates an end-of-line run with properties (they give the line its height when it has no text).</summary>
+	/// <summary>
+	/// Creates an end-of-line run with properties (they give the line its height when it has no text).
+	/// </summary>
 	public TextEndOfLine(int length, TextRunProperties textRunProperties)
 	{
 		if (length <= 0) throw new ArgumentOutOfRangeException(nameof(length));

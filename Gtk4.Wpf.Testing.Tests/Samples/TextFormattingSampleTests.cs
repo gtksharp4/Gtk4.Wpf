@@ -31,7 +31,7 @@ public class TextFormattingSampleTests : WpfUiTest<SampleApp>
 	global::TextFormatting.MainWindow Window => (global::TextFormatting.MainWindow)App.Window;
 
 	// Dark ink of the black text (the rectangle itself is transparent over the CornSilk window).
-	sealed class Shot
+	sealed class Shot : IDisposable
 	{
 		readonly byte[] _data;
 		readonly Cairo.ImageSurface _surface;
@@ -42,6 +42,8 @@ public class TextFormattingSampleTests : WpfUiTest<SampleApp>
 			_surface = surface;
 			_data = surface.Data;
 		}
+
+		public void Dispose() => _surface.Dispose();
 
 		public int Width => _surface.Width;
 		public int Height => _surface.Height;
@@ -111,6 +113,18 @@ public class TextFormattingSampleTests : WpfUiTest<SampleApp>
 		return new Shot(surface);
 	});
 
+	(int Count, int MinX, int MaxX, int Rows) InkOf(UIElement element)
+	{
+		using var shot = Capture(element);
+		return shot.Ink();
+	}
+
+	double CentroidXOf(UIElement element)
+	{
+		using var shot = Capture(element);
+		return shot.CentroidX();
+	}
+
 	(int Count, int MinX, int MaxX, int Rows) PaintedInk()
 	{
 		var target = Target;
@@ -118,7 +132,7 @@ public class TextFormattingSampleTests : WpfUiTest<SampleApp>
 		(int Count, int MinX, int MaxX, int Rows) ink = default;
 		App.WaitUntil(() =>
 		{
-			ink = Capture(target).Ink();
+			ink = InkOf(target);
 			return ink.Count > 200;
 		}, description: "formatted text painted");
 		return ink;
@@ -146,9 +160,9 @@ public class TextFormattingSampleTests : WpfUiTest<SampleApp>
 	public void Right_alignment_moves_the_text_to_the_right()
 	{
 		PaintedInk();
-		double left = Capture(Target).CentroidX();
+		double left = CentroidXOf(Target);
 		App.Invoke(() => Window.rightAlign.IsChecked = true);
-		App.WaitUntil(() => Capture(Target).CentroidX() > left + 10, description: "right aligned text");
+		App.WaitUntil(() => CentroidXOf(Target) > left + 10, description: "right aligned text");
 	}
 
 	[WpfUiFact]
@@ -159,7 +173,7 @@ public class TextFormattingSampleTests : WpfUiTest<SampleApp>
 		(int Count, int MinX, int MaxX, int Rows) large = default;
 		App.WaitUntil(() =>
 		{
-			large = Capture(Target).Ink();
+			large = InkOf(Target);
 			return large.Count > small.Count * 2 || large.Count > 0 && large.Rows < small.Rows;
 		}, description: "larger text");
 		Assert.True(large.Rows < small.Rows || large.Count > small.Count,
@@ -173,7 +187,7 @@ public class TextFormattingSampleTests : WpfUiTest<SampleApp>
 		App.Invoke(() => Window.textToFormat.Text = "Hi");
 		App.WaitUntil(() =>
 		{
-			var ink = Capture(Target).Ink();
+			var ink = InkOf(Target);
 			return ink.Rows == 1 && ink.Count > 20 && ink.MaxX < 100;
 		}, description: "single short line");
 	}

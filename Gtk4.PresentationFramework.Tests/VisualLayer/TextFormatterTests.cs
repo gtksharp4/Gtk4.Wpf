@@ -19,7 +19,8 @@ public class TextFormatterTests : WpfGtkTestBase
 		public override Typeface Typeface { get; } = new Typeface("Sans");
 		public override double FontRenderingEmSize => 16;
 		public override double FontHintingEmSize => 16;
-		public override TextDecorationCollection TextDecorations => null;
+		public TextDecorationCollection Decorations;
+		public override TextDecorationCollection TextDecorations => Decorations;
 		public override Brush ForegroundBrush => Brushes.Black;
 		public override Brush BackgroundBrush => null;
 		public override CultureInfo CultureInfo => CultureInfo.InvariantCulture;
@@ -47,10 +48,16 @@ public class TextFormatterTests : WpfGtkTestBase
 	sealed class PartsSource : TextSource
 	{
 		readonly string[] _parts;
-		readonly TextRunProperties _props = new RunProperties();
+		readonly TextRunProperties _props;
 		public readonly List<int> Requested = new();
 
-		public PartsSource(params string[] parts) => _parts = parts;
+		public PartsSource(params string[] parts) : this(null, parts) { }
+
+		public PartsSource(TextDecorationCollection decorations, params string[] parts)
+		{
+			_parts = parts;
+			_props = new RunProperties { Decorations = decorations };
+		}
 
 		public int TextLength => _parts.Sum(p => p.Length);
 
@@ -351,5 +358,154 @@ public class TextFormatterTests : WpfGtkTestBase
 			decorations.Select(d => d.Location).ToArray());
 		Assert.Empty((TextDecorationCollection)XamlValueConverter.Convert(typeof(System.Windows.Controls.TextBlock), dp, "None"));
 		Assert.Throws<FormatException>(() => XamlValueConverter.Convert(typeof(System.Windows.Controls.TextBlock), dp, "Wavy"));
+	}
+
+	static TextDecorationCollection ConvertDecorations(string text) =>
+		(TextDecorationCollection)XamlValueConverter.Convert(typeof(System.Windows.Controls.TextBlock),
+			System.Windows.Controls.TextBlock.TextDecorationsProperty, text);
+
+	[Theory]
+	[InlineData("none")]
+	[InlineData("NONE")]
+	[InlineData("  None ")]
+	public void The_TextDecorations_converter_accepts_None_in_any_case_as_the_whole_value(string text) =>
+		Assert.Empty(ConvertDecorations(text));
+
+	[Theory]
+	[InlineData("Underline,Strikethrough")]
+	[InlineData(" underline , STRIKETHROUGH ")]
+	public void The_TextDecorations_converter_splits_on_commas_and_trims(string text) =>
+		Assert.Equal(new[] { TextDecorationLocation.Underline, TextDecorationLocation.Strikethrough },
+			ConvertDecorations(text).Select(d => d.Location).ToArray());
+
+	[Theory]
+	[InlineData("Underline Strikethrough")]
+	[InlineData("Underline, Underline")]
+	[InlineData("underline,UNDERLINE")]
+	[InlineData("None, Underline")]
+	[InlineData("Underline, None")]
+	[InlineData("Underline,")]
+	public void The_TextDecorations_converter_rejects_spaces_repeats_and_a_None_that_is_not_alone(string text) =>
+		Assert.Throws<FormatException>(() => ConvertDecorations(text));
+
+	[Fact]
+	public void TextDecoration_takes_a_location_pen_and_units()
+	{
+		var pen = new Pen(Brushes.Red, 2);
+		var d = new TextDecoration(TextDecorationLocation.OverLine, pen, 3, TextDecorationUnit.Pixel,
+			TextDecorationUnit.FontRenderingEmSize);
+		Assert.Equal(TextDecorationLocation.OverLine, d.Location);
+		Assert.Same(pen, d.Pen);
+		Assert.Equal(3, d.PenOffset);
+		Assert.Equal(TextDecorationUnit.Pixel, d.PenOffsetUnit);
+		Assert.Equal(TextDecorationUnit.FontRenderingEmSize, d.PenThicknessUnit);
+	}
+
+	static List<(FormattedText Text, Point At)> DrawnTexts(TextLine line)
+	{
+		var dc = new DrawingContext();
+		line.Draw(dc, new Point(0, 0), InvertAxes.None);
+		return dc.Commands.Where(c => c.Kind == DrawingContext.DrawCommandKind.DrawText)
+			.Select(c => ((FormattedText, Point))c.Arg).ToList();
+	}
+
+	[Fact]
+	public void Trailing_whitespace_split_across_runs_is_counted_and_kept_out_of_the_width()
+	{
+		var source = new PartsSource("abc  ", "  ");
+		var props = new ParagraphProperties { Alignment = TextAlignment.Right };
+		var line = TextFormatter.Create().FormatLine(source, 0, 400, props, null);
+
+		Assert.Equal(4, line.TrailingWhitespaceLength);
+		Assert.Equal(WordWidth("abc"), line.Width, 2);
+		Assert.True(line.WidthIncludingTrailingWhitespace > line.Width + 1);
+		Assert.Equal(400 - WordWidth("abc"), line.Start, 2);
+	}
+
+	[Fact]
+	public void A_word_split_across_runs_is_not_broken_at_the_run_boundary()
+	{
+		var source = new PartsSource("ab", "cd ef");
+		double width = (WordWidth("ab") + WordWidth("abcd")) / 2;
+		var lines = FormatAll(source, width, new ParagraphProperties { Wrapping = TextWrapping.WrapWithOverflow });
+
+		Assert.Equal(2, lines.Count);
+		Assert.Equal(5, lines[0].Length);
+		Assert.Equal(1, lines[0].TrailingWhitespaceLength);
+		Assert.Equal(3, lines[1].Length);
+	}
+
+	[Fact]
+	public void Wrap_cuts_a_word_split_across_runs_and_marks_the_line_truncated()
+	{
+		var source = new PartsSource("abcdefgh", "ijklmnop");
+		double narrow = WordWidth("abcdefghij");
+		var lines = FormatAll(source, narrow);
+
+		Assert.True(lines.Count >= 2);
+		Assert.True(lines[0].IsTruncated);
+		Assert.All(lines, l => Assert.True(l.Width <= narrow + 0.01));
+		Assert.Equal(source.TextLength + 1, lines.Sum(l => l.Length));
+		Assert.False(FormatAll(new PartsSource("ab cd"), 1000)[0].IsTruncated);
+	}
+
+	[Fact]
+	public void Justify_adds_no_gap_inside_a_word_split_across_runs()
+	{
+		var source = new PartsSource("wo", "rd word word");
+		double width = WordWidth("word") * 2.6;
+		double[] Xs(TextAlignment a) => DrawnTexts(FormatAll(source, width,
+			new ParagraphProperties { Alignment = a })[0]).Select(t => t.At.X).ToArray();
+		var left = Xs(TextAlignment.Left);
+		var justified = Xs(TextAlignment.Justify);
+
+		Assert.Equal(left[1] - left[0], justified[1] - justified[0], 3);
+		Assert.True(justified[2] - justified[1] > left[2] - left[1] + 1);
+	}
+
+	[Fact]
+	public void A_CR_ending_one_run_and_an_LF_opening_the_next_are_one_newline()
+	{
+		var source = new PartsSource("ab\r", "\ncd");
+		var formatter = TextFormatter.Create();
+		var first = formatter.FormatLine(source, 0, 1000, new ParagraphProperties(), null);
+		Assert.Equal(4, first.Length);
+		Assert.Equal(2, first.NewlineLength);
+		var second = formatter.FormatLine(source, first.Length, 1000, new ParagraphProperties(), null);
+		Assert.Equal(0, second.NewlineLength);
+		Assert.Equal(3, second.Length);
+	}
+
+	[Fact]
+	public void Decorations_are_drawn_with_the_pen_brush_and_a_scaled_thickness()
+	{
+		var pen = new Pen(Brushes.Red, 2) { StartLineCap = PenLineCap.Round };
+		var decorations = new TextDecorationCollection
+		{
+			new TextDecoration(TextDecorationLocation.Underline, pen, 0, TextDecorationUnit.Pixel,
+				TextDecorationUnit.FontRenderingEmSize),
+			new TextDecoration(TextDecorationLocation.Strikethrough),
+		};
+		var line = TextFormatter.Create().FormatLine(new PartsSource(decorations, "alpha beta"), 0, 1000,
+			new ParagraphProperties(), null);
+		var dc = new DrawingContext();
+		line.Draw(dc, new Point(0, 0), InvertAxes.None);
+		var lines = dc.Commands.Where(c => c.Kind == DrawingContext.DrawCommandKind.DrawLine).ToList();
+
+		// Two decorations on each of the two words.
+		Assert.Equal(4, lines.Count);
+		var underline = lines[0].Pen;
+		Assert.Equal(Colors.Red, ((SolidColorBrush)underline.Brush).Color);
+		Assert.Equal(2 * 16, underline.Thickness, 3);
+		Assert.Equal(PenLineCap.Round, underline.StartLineCap);
+		Assert.Equal(2, pen.Thickness);
+		var plain = lines[1].Pen;
+		Assert.Equal(Colors.Black, ((SolidColorBrush)plain.Brush).Color);
+		Assert.Equal(1, plain.Thickness, 3);
+		// The first word's line runs to the next word; the last one stops at the end of the word.
+		var (a0, a1) = ((Point, Point))lines[0].Arg;
+		var (b0, b1) = ((Point, Point))lines[2].Arg;
+		Assert.Equal(b0.X, a1.X, 3);
+		Assert.True(b1.X - b0.X > 0 && b1.X <= line.Width + 0.01);
 	}
 }
