@@ -3276,6 +3276,51 @@ only for a Shape that is the window content; lane H `RenderingPainter` reads `Vi
   - On the first run `MouseDeviceGtkTests.Device_position_matches_event_and_Mouse_position_on_GTK_raised_events`
     failed once. It passed alone and in a full re-run.
   - Linux and macOS: through CI only. Samples were not re-measured.
+- **WPFSamples.sln build fixes after Round 80 (three `fix/*` lanes, each implement → Opus review → fix).** Building the
+  `WPF-Samples-GTK4` solution against the local feed left 15 failing projects. The layer gaps behind them:
+  - **Packaging:** the MarkupCompiler's default `Page`/`ApplicationDefinition` items move to its `.targets`. They honour
+    `EnableDefaultItems`/`EnableDefaultPageItems`, as in the WindowsDesktop SDK, so a `<Content>` .xaml
+    (DocumentStructure) is no longer compiled as a Page.
+  - **Directly on main:** `DpiScale`, `VisualTreeHelper.GetDpi` (GTK's scale factor) and the protected
+    `Visual.OnDpiChanged`. `Window.OnClosing`/`OnClosed` are protected virtuals that raise the events.
+  - **Lane DPI/interop/transform:**
+    - `DpiChanged` on Window and Image, from `notify::scale-factor`.
+    - `WindowInteropHelper`: the real HWND on Windows; `EnsureHandle` realizes only there.
+    - `TransformPattern` for Window.
+    - `SetCurrentValue` keeps the base value source, so a resource reference feeding the property survives.
+    - `Geometry.GetFlattenedPathGeometry`, `FormattedText.BuildGeometry`, and `MatrixAnimationUsingPath` with an
+      animatable `MatrixTransform.Matrix`.
+    - The generator emits animation attributes and property elements.
+    - New UI tests: FormattedTextExample, ImageScaling, SaveWindowState and WindowMove.
+  - **Lane TextFormatting:** `TextFormatter`, `TextLine` and the text source, run and properties types. Formatting is
+    word by word with Cairo metrics, drawn through `DrawingContext.DrawText`. Also `DrawingGroup.Open` and
+    `TextDecoration` pens and units. New UI tests: the TextFormatting sample.
+  - **Lane XPS/serialization:**
+    - The XPS package API, the `SerializerWriter` plug-ins with the built-in XPS serializer, `PrintTicket` with WPF's
+      enum values, and `GlyphRun`.
+    - Row/ColumnDefinition derive from `DefinitionBase` (a `FrameworkContentElement`) and are logical children of their
+      Grid.
+    - Attached-property values take markup extensions.
+    - New UI tests: DocumentStructure and DocumentSerialization.
+  - **Regression after the merge:** lane DPI's property-element emission produced a double literal for a `float`
+    property (`Color.ScA` in OpacityAnimation and Concepts). A float or decimal CLR property now gets a suffixed
+    literal.
+  - **The Gtk4.Windows.Forms repository (separate commits there):** `Gtk.Windows.Forms.Base` now packs
+    `tools/ResxProcessor`. Its WinForms global usings follow `ImplicitUsings`, which removed the
+    `Point`/`Color`/`Application` ambiguities in the WPF-WinForms interop samples.
+  - **Gate on Windows:** build 0 warnings. WindowsBase 326, MarkupCompiler 855 (+1 skipped), ProjectConverter 68,
+    Integration 1, Wpf.Testing 97 (+5 skipped), PresentationFramework 7009 (+4 skipped).
+  - **WPFSamples.sln after the fixes:** 8 failing projects, none a layer gap in scope:
+    - VB: ExpenseItIntro2.
+    - BAML tooling: BamlTools.
+    - WinForms members missing from the Forms layer: FetchTimer, InsertTextTarget.
+    - No GTK Forms package referenced: SelectionTarget, StickyNotesDemo.
+    - `HwndSource`: VisualsHitTesting.
+    - `System.Windows.Forms.SystemInformation` in that tree's copy of DocumentSerialization.
+  - Gaps:
+    - `MatrixAnimationUsingPath`'s angle/offset accumulation is not checked against WPF's source.
+    - Grid `SharedSizeGroup` is not applied, and a live DynamicResource on a definition does not work.
+    - XPS glyph output has no embedded font reference.
 
 ## Phased roadmap (after Phase 0 proves the spine)
 
