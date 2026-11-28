@@ -35,7 +35,10 @@ public class ShapeReviewFixTests : WpfGtkTestBase
 			GtkPump.For(150);
 			Assert.InRange(window.ActualWidth, 0, 300.5);
 			Assert.InRange(sibling.ActualWidth, 99.5, 300);
-			Assert.InRange(line.ActualWidth, 0, 200.5);
+			// As in WPF the Auto column takes the line natural 400 px and the window clips it; the star column is left
+			// with nothing, but the sibling keeps its 100 px.
+			Assert.InRange(grid.ColumnDefinitions[0].ActualWidth, 399, 401);
+			Assert.InRange(line.ActualWidth, 399, 401);
 		}
 		finally { window.Close(); }
 	});
