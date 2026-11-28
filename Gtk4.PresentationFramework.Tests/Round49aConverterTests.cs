@@ -73,10 +73,7 @@ public class Round49aConverterTests
 		// Object-valued (DataGrid.CurrentColumn, DataGridCell.Column); WPF has no converter or string form.
 		"System.Windows.Controls.DataGridColumn",
 		// Deferred to the documents/effects work (other lane): no sample sets them from plain text yet.
-		// TextDecorationCollection belongs to the documents lane (PerMonitorDPI/TextFormatting sets
-		// TextDecorations="Underline").
 		"System.Windows.Documents.FlowDocument", "System.Windows.Media.Effects.Effect",
-		"System.Windows.TextDecorationCollection",
 		// FlowDocument.TextEffects (documents lane): TextEffectCollection has no type converter in WPF.
 		"System.Windows.Media.TextEffectCollection",
 		// Animation/drawing object model: set through property elements, never from plain text (BeginTime is
