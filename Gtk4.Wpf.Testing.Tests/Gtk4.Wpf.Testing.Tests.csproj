@@ -60,6 +60,9 @@
     <Page Include="$(Samples)Data Binding\XmlDataSource\MainWindow.xaml" />
     <Compile Include="$(Samples)Data Binding\XmlDataSource\MainWindow.cs" />
 
+    <Page Include="$(Samples)Data Binding\EditingCollections\MainWindow.xaml;$(Samples)Data Binding\EditingCollections\ChangeItem.xaml" />
+    <Compile Include="$(Samples)Data Binding\EditingCollections\MainWindow.cs;$(Samples)Data Binding\EditingCollections\ChangeItem.cs;$(Samples)Data Binding\EditingCollections\ItemsForSale.cs;$(Samples)Data Binding\EditingCollections\PurchaseItem.cs" />
+
     <Page Include="$(Samples)Data Binding\CompositeCollections\MainWindow.xaml" />
     <Compile Include="$(Samples)Data Binding\CompositeCollections\MainWindow.cs;$(Samples)Data Binding\CompositeCollections\GreekGod.cs;$(Samples)Data Binding\CompositeCollections\GreekGods.cs" />
 
