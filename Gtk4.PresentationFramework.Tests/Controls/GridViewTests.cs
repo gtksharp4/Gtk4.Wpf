@@ -196,7 +196,7 @@ public class GridViewTests : WpfGtkTestBase
 	});
 
 	[Fact]
-	public void The_header_is_a_first_non_selectable_row_of_the_list() => Run(() =>
+	public void The_header_is_a_non_selectable_row_of_its_own_list_above_the_rows() => Run(() =>
 	{
 		var lv = Make();
 
@@ -205,7 +205,9 @@ public class GridViewTests : WpfGtkTestBase
 		Assert.False(rows[0].Selectable);
 		Assert.Same(lv.HeaderElement!.Widget, rows[0].Child);
 		Assert.All(rows.Skip(1), r => Assert.True(r.Selectable));
-		Assert.IsType<Gtk.ListBox>(lv.Widget);
+		Assert.IsType<Gtk.Box>(lv.Widget);
+		// the rows are not the header's siblings: they sit in the scroller below it
+		Assert.NotSame(rows[0].Parent, rows[1].Parent);
 	});
 
 	[Fact]

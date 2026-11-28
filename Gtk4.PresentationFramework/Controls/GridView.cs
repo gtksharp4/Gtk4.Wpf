@@ -108,15 +108,35 @@ public class GridView : ViewBase
 	void OnColumnsChanged(object? sender, NotifyCollectionChangedEventArgs e)
 	{
 		if (e.OldItems != null)
-			foreach (GridViewColumn c in e.OldItems) c.Changed -= OnColumnChanged;
+			foreach (GridViewColumn c in e.OldItems) Unhook(c);
 		if (e.NewItems != null)
-			foreach (GridViewColumn c in e.NewItems) c.Changed += OnColumnChanged;
+			foreach (GridViewColumn c in e.NewItems) Hook(c);
 		if (e.Action == NotifyCollectionChangedAction.Reset)
-			foreach (var c in _columns) c.Changed += OnColumnChanged;
+			foreach (var c in _columns) Hook(c);
 		Refresh();
 	}
 
+	void Hook(GridViewColumn c)
+	{
+		Unhook(c);
+		c.Changed += OnColumnChanged;
+		c.WidthChanged += OnColumnWidthChanged;
+	}
+
+	void Unhook(GridViewColumn c)
+	{
+		c.Changed -= OnColumnChanged;
+		c.WidthChanged -= OnColumnWidthChanged;
+	}
+
 	void OnColumnChanged(object? sender, EventArgs e) => Refresh();
+
+	// A width change resizes the cells in place: rebuilding would destroy the header (and its gripper) being dragged.
+	void OnColumnWidthChanged(object? sender, EventArgs e)
+	{
+		foreach (var weak in _presenters.ToArray())
+			if (weak.TryGetTarget(out var presenter)) presenter.UpdateWidths();
+	}
 
 	/// <summary>Rebuilds the header and every row cell set that this view produced.</summary>
 	internal void Refresh()
