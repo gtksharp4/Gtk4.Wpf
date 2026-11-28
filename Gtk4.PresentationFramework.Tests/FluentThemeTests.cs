@@ -67,6 +67,24 @@ public class FluentThemeTests : WpfGtkTestBase
 	});
 
 	[Fact]
+	public void Key_less_styles_are_registered_by_type_and_unbuildable_ones_are_skipped_with_their_reason() => Run(() =>
+	{
+		var dictionary = Load();
+		Assert.IsType<Style>(dictionary[typeof(Label)]);
+		Assert.IsType<Style>(dictionary[typeof(Button)]);
+		Assert.False(dictionary.TryGetValue(typeof(ScrollViewer), out _));
+		Assert.Contains(FluentTheme.Skipped["Fluent.xaml"],
+			s => s.StartsWith("ScrollViewer => ", StringComparison.Ordinal) && s.Contains("ScrollContentPresenter"));
+		var app = new Application();
+		try
+		{
+			app.Resources.MergedDictionaries.Add(dictionary);
+			Assert.Null(new Border().TryFindResource(typeof(ScrollViewer)));
+		}
+		finally { Application.ResetCurrentForTests(); }
+	});
+
+	[Fact]
 	public void The_skip_analysis_runs_once_per_file_not_once_per_load() => Run(() =>
 	{
 		Load();

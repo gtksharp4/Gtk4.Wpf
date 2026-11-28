@@ -48,6 +48,7 @@ static partial class FluentTheme
 			{
 				prepared = new Prepared { Root = document.Root!, Fonts = fonts };
 				var dictionary = Build(prepared);
+				if (DropUnbuildableImplicitStyles(document.Root!, dictionary, skipped)) continue;
 				lock (Skipped) Skipped[file] = skipped;
 				lock (_prepared) _prepared[file] = prepared;
 				AnalysisRuns++;
