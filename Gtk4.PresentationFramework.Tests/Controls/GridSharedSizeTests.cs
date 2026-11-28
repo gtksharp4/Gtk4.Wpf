@@ -76,6 +76,25 @@ public class GridSharedSizeTests : WpfGtkTestBase
 	});
 
 	[Fact]
+	public void A_margined_member_sizes_the_group_for_every_grid() => Run(() =>
+	{
+		var a = MakeRow(Short);
+		var b = MakeRow(Short);
+		a.Label.Margin = new Thickness(30, 0, 0, 0);
+		var panel = new StackPanel { Children = { a.Grid, b.Grid } };
+		Grid.SetIsSharedSizeScope(panel, true);
+		var window = new WpfWindow { Width = 500, Height = 200, Content = panel };
+		try
+		{
+			Show(window, a, b);
+			Assert.True(a.Grid.ColumnDefinitions[0].ActualWidth >= Natural(a.Label) + 30 - 1);
+			Assert.Equal(a.Grid.ColumnDefinitions[0].ActualWidth, b.Grid.ColumnDefinitions[0].ActualWidth, 1);
+			Assert.Equal(X(a.Value, window), X(b.Value, window), 1);
+		}
+		finally { window.Close(); }
+	});
+
+	[Fact]
 	public void Without_a_scope_the_same_grids_size_independently() => Run(() =>
 	{
 		var a = MakeRow(Long);

@@ -61,7 +61,7 @@ public partial class Grid
 		if (horizontal)
 		{
 			naturalTracks = SolveTracks(true, double.PositiveInfinity, c => ColumnRequest(c, false), SharedMode.Live);
-			minimumTracks = SolveTracks(true, 0, c => ColumnRequest(c, true), SharedMode.None);
+			minimumTracks = SolveTracks(true, 0, c => ColumnRequest(c, true), SharedMode.None, true);
 		}
 		else
 		{
@@ -69,7 +69,7 @@ public partial class Grid
 			var columns = SolveTracks(true, width, c => ColumnRequest(c, false), SharedMode.Live);
 			naturalTracks = SolveTracks(false, double.PositiveInfinity, c => RowRequest(c, columns, false),
 				SharedMode.Live);
-			minimumTracks = SolveTracks(false, 0, c => RowRequest(c, columns, true), SharedMode.None);
+			minimumTracks = SolveTracks(false, 0, c => RowRequest(c, columns, true), SharedMode.None, true);
 		}
 
 		double explicitSize = horizontal ? Width : Height;
@@ -123,6 +123,10 @@ public partial class Grid
 			double cellH = SumRange(rows, row, Math.Min(TrackSpan(child, false), rows.Length - row));
 			double cellX = rtl ? width - columnOffsets[column] - cellW : columnOffsets[column];
 			double cellY = rowOffsets[row];
+			// Tracks past the grid's own allocation are cut at its edge.
+			double clipX = Math.Max(0, cellX), clipY = Math.Max(0, cellY);
+			double clipW = Math.Max(0, Math.Min(width, cellX + cellW) - clipX);
+			double clipH = Math.Max(0, Math.Min(height, cellY + cellH) - clipY);
 
 			// A child is allocated at least its minimum (GTK warns below it) and clipped to its cell.
 			var widget = child.Widget;
@@ -134,9 +138,10 @@ public partial class Grid
 			double x = rtl ? cellX + cellW - margin.Left - allocW : cellX + margin.Left;
 			var origin = new Graphene.Point().Init((float)x, (float)(cellY + margin.Top));
 			widget.Allocate(allocW, allocH, -1, new Gsk.Transform().Translate(origin));
-			if (x < cellX - 0.5 || x + allocW > cellX + cellW + 0.5
-				|| cellY + margin.Top + allocH > cellY + cellH + 0.5)
-				(clips ??= new()).Add((widget, (float)cellX, (float)cellY, (float)cellW, (float)cellH));
+			double y = cellY + margin.Top;
+			if (x < clipX - 0.5 || x + allocW > clipX + clipW + 0.5
+				|| y < clipY - 0.5 || y + allocH > clipY + clipH + 0.5)
+				(clips ??= new()).Add((widget, (float)clipX, (float)clipY, (float)clipW, (float)clipH));
 		}
 		_clips = clips;
 	}

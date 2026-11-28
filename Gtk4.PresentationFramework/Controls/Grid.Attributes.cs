@@ -46,7 +46,8 @@ public partial class Grid
 	// Also used for a GTK-owned size, where the managed arrange does not run.
 	internal void PublishActualSizes(Size size)
 	{
-		if (_gtkColumns != null && _gtkRows != null)
+		if (_gtkColumns != null && _gtkRows != null && _gtkColumns.Length == Math.Max(1, ColumnDefinitions.Count)
+			&& _gtkRows.Length == Math.Max(1, RowDefinitions.Count))
 		{
 			PublishActualSizes(_gtkColumns, _gtkRows);
 			return;

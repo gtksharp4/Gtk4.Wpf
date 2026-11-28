@@ -129,6 +129,7 @@ public partial class Grid : Panel
 	internal void ReapplyTracks()
 	{
 		RefreshSlotCaps(this);
+		_gtkColumns = _gtkRows = null;
 		_grid?.QueueResize();
 	}
 

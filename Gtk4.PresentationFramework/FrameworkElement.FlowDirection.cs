@@ -3,7 +3,7 @@ namespace System.Windows;
 /// <summary>
 /// <see cref="FlowDirection"/> and <see cref="Language"/>. GTK applies text direction per widget and does not
 /// inherit it from the parent widget, so every element that inherits a new value pushes it to its own widget.
-/// Gtk.Box-based panels (StackPanel, DockPanel) and Gtk.Grid mirror; panels placed by this layer (Canvas) do not.
+/// Gtk.Box-based panels (StackPanel, DockPanel) and Grid (its own GTK layout) mirror; panels placed by this layer (Canvas) do not.
 /// </summary>
 public abstract partial class FrameworkElement
 {

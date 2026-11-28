@@ -234,7 +234,8 @@ public partial class Grid
 	// child asks for on the axis (DesiredSize, or a GTK request). Pixel tracks take their value, Auto tracks the
 	// largest single-span child (a spanning child's deficit is split over the Auto tracks it spans), and star tracks
 	// share the rest by weight; under an infinite constraint a star track sizes as Auto, as in WPF.
-	double[] SolveTracks(bool isColumn, double available, Func<UIElement, double> wanted, SharedMode shared)
+	double[] SolveTracks(bool isColumn, double available, Func<UIElement, double> wanted, SharedMode shared,
+		bool pixelAsMinimum = false)
 	{
 		int defCount = isColumn ? ColumnDefinitions.Count : RowDefinitions.Count;
 		int count = Math.Max(1, defCount);
@@ -255,8 +256,9 @@ public partial class Grid
 		var autoLike = new bool[count];
 		for (int i = 0; i < count; i++)
 		{
-			autoLike[i] = length[i].IsAuto || (infinite && length[i].IsStar);
-			sizes[i] = Math.Max(min[i], Math.Min(length[i].IsAbsolute ? length[i].Value : 0, max[i]));
+			bool minimumOnly = pixelAsMinimum && length[i].IsAbsolute;
+			autoLike[i] = length[i].IsAuto || (infinite && length[i].IsStar) || minimumOnly;
+			sizes[i] = Math.Max(min[i], Math.Min(length[i].IsAbsolute && !minimumOnly ? length[i].Value : 0, max[i]));
 		}
 
 		// Single-span children first, then spanning ones.
@@ -281,6 +283,11 @@ public partial class Grid
 				if (autoLike[i])
 					sizes[i] = Math.Max(min[i], Math.Min(sizes[i] + deficit / autos, max[i]));
 		}
+
+		// The minimum of a pixel track is its child minimum, never more than its length.
+		if (pixelAsMinimum)
+			for (int i = 0; i < count; i++)
+				if (length[i].IsAbsolute) sizes[i] = Math.Max(min[i], Math.Min(sizes[i], length[i].Value));
 
 		if (shared != SharedMode.None && _scopeElement != null)
 		{

@@ -150,6 +150,7 @@ public class GridAllocationGtkTests : WpfGtkTestBase
 			Equal(200, Bounds(b, grid).X);
 			Equal(200, grid.ColumnDefinitions[1].ActualWidth);
 			Equal(300, Bounds(grid, grid).Width);
+			Assert.Equal(1, grid.ClippedChildCount);
 		}
 		finally { window.Close(); }
 	});

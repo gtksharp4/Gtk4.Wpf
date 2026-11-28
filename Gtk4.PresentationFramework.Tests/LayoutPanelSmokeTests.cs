@@ -21,7 +21,7 @@ public class LayoutPanelSmokeTests : WpfGtkTestBase
 	public void Grid_Widget_is_a_GTK_container() => Run(() =>
 	{
 		var grid = new WpfGrid();
-		Assert.IsAssignableFrom<Gtk.Widget>(grid.Widget);
+		Assert.IsType<Gtk.CustomLayout>(grid.Widget.LayoutManager);
 	});
 
 	[Fact]

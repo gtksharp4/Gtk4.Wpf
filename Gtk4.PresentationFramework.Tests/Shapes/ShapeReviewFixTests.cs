@@ -17,7 +17,7 @@ public class ShapeReviewFixTests : WpfGtkTestBase
 	static readonly Size Big = new Size(1000, 1000);
 
 	[Fact]
-	public void Stretch_None_line_wider_than_the_window_is_clipped_and_siblings_keep_space() => Run(() =>
+	public void Stretch_None_line_wider_than_the_window_takes_its_Auto_column_as_in_WPF() => Run(() =>
 	{
 		var line = new WpfLine { X2 = 400, Y2 = 10, Stroke = Brushes.Black, VerticalAlignment = VerticalAlignment.Top };
 		var sibling = new Border { Background = Brushes.Red, Width = 100 };
