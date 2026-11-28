@@ -69,6 +69,8 @@ public partial class Grid : Panel
 	{
 		ColumnDefinitions = new ColumnDefinitionCollection(this);
 		RowDefinitions = new RowDefinitionCollection(this);
+		Loaded += OnSharedSizeLoaded;
+		Unloaded += OnSharedSizeUnloaded;
 	}
 
 	/// <summary>
@@ -108,12 +110,14 @@ public partial class Grid : Panel
 	protected override void AddChildWidget(UIElement child)
 	{
 		AttachChild(child);
+		if (_scopeElement != null) RefreshSharedSize();
 	}
 
 	/// <inheritdoc/>
 	protected override void RemoveChildWidget(UIElement child)
 	{
 		_grid!.Remove(child.Widget);
+		if (_scopeElement != null) RefreshSharedSize();
 	}
 
 	void AttachChild(UIElement child)
@@ -149,7 +153,7 @@ public partial class Grid : Panel
 		if (ColumnDefinitions.Count == 0) return true; // default: one star col
 		for (int i = col; i < col + span && i < ColumnDefinitions.Count; i++)
 		{
-			if (ColumnDefinitions[i].Width.IsStar) return true;
+			if (EffectiveWidth(i).IsStar) return true;
 		}
 		return false;
 	}
@@ -159,13 +163,19 @@ public partial class Grid : Panel
 		if (RowDefinitions.Count == 0) return true; // default: one star row
 		for (int i = row; i < row + span && i < RowDefinitions.Count; i++)
 		{
-			if (RowDefinitions[i].Height.IsStar) return true;
+			if (EffectiveHeight(i).IsStar) return true;
 		}
 		return false;
 	}
 
 	// A track length changed after its children were measured: their slot caps read it, so re-measure them.
 	internal void OnTrackLengthChanged()
+	{
+		RefreshSharedSize();
+		ReapplyTracks();
+	}
+
+	internal void ReapplyTracks()
 	{
 		foreach (var child in Children)
 			if (child.HasBackingWidget) ApplyExpandHints(child);
@@ -180,6 +190,7 @@ public partial class Grid : Panel
 		{
 			grid._grid.Remove(child.Widget);
 			grid.AttachChild(child);
+			if (grid._scopeElement != null) grid.RefreshSharedSize();
 		}
 	}
 }

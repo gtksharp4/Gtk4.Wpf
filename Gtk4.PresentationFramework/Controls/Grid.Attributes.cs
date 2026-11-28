@@ -5,16 +5,19 @@ namespace System.Windows.Controls;
 public partial class Grid
 {
 	/// <summary>Identifies the <c>Grid.IsSharedSizeScope</c> attached property (default false).</summary>
-	/// <remarks>Stored only: <see cref="ColumnDefinition.SharedSizeGroup"/> sizes are not shared.</remarks>
+	/// <remarks>
+	/// Tracks with the same <see cref="DefinitionBase.SharedSizeGroup"/> under a scope element size alike; a star
+	/// track in a group sizes to content. Single-span children only: on GTK they join a <c>Gtk.SizeGroup</c>.
+	/// </remarks>
 	public static readonly DependencyProperty IsSharedSizeScopeProperty =
 		DependencyProperty.RegisterAttached("IsSharedSizeScope", typeof(bool), typeof(Grid),
-			new FrameworkPropertyMetadata(false));
+			new PropertyMetadata(false, OnIsSharedSizeScopeChanged));
 
 	/// <summary>Identifies the <see cref="ShowGridLines"/> dependency property (default false).</summary>
 	/// <remarks>Stored only: GTK's grid has no debug grid lines.</remarks>
 	public static readonly DependencyProperty ShowGridLinesProperty =
 		DependencyProperty.Register(nameof(ShowGridLines), typeof(bool), typeof(Grid),
-			new FrameworkPropertyMetadata(false));
+			new PropertyMetadata(false, OnIsSharedSizeScopeChanged));
 
 	/// <summary>Gets whether <paramref name="element"/> is a shared-size scope.</summary>
 	/// <exception cref="ArgumentNullException"><paramref name="element"/> is null.</exception>
@@ -41,9 +44,12 @@ public partial class Grid
 
 	// Mirrors the arranged track sizes onto the definitions (RowDefinition.ActualHeight etc.).
 	// Also used for a GTK-owned size, where the managed arrange does not run.
-	internal void PublishActualSizes(Size size) =>
+	internal void PublishActualSizes(Size size)
+	{
+		EnsureSharedScope();
 		PublishActualSizes(ResolveColumnsArrange(Math.Max(1, ColumnDefinitions.Count), size.Width),
 			ResolveRowsArrange(Math.Max(1, RowDefinitions.Count), size.Height));
+	}
 
 	void PublishActualSizes(double[] colWidths, double[] rowHeights)
 	{

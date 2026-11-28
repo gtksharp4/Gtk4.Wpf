@@ -11,6 +11,7 @@ public partial class Grid
 	/// </summary>
 	protected override Size MeasureOverride(Size availableSize)
 	{
+		EnsureSharedScope();
 		int colCount = Math.Max(1, ColumnDefinitions.Count);
 		int rowCount = Math.Max(1, RowDefinitions.Count);
 
@@ -39,6 +40,7 @@ public partial class Grid
 	/// <summary>WPF Grid arrange: position each child in its computed cell rect.</summary>
 	protected override Size ArrangeOverride(Size finalSize)
 	{
+		EnsureSharedScope();
 		int colCount = Math.Max(1, ColumnDefinitions.Count);
 		int rowCount = Math.Max(1, RowDefinitions.Count);
 
@@ -79,7 +81,7 @@ public partial class Grid
 			return widths;
 		}
 		return ResolveDefinitions(ColumnDefinitions.Count, available,
-			i => ColumnDefinitions[i].Width,
+			i => EffectiveWidth(i),
 			i => ColumnDefinitions[i].MinWidth,
 			i => ColumnDefinitions[i].MaxWidth,
 			widths);
@@ -90,7 +92,7 @@ public partial class Grid
 		if (ColumnDefinitions.Count == 0) return initial;
 		UpdateAutoFromChildren(initial, colCount, true);
 		return ResolveStarDistribution(initial, colCount, available,
-			i => i < ColumnDefinitions.Count ? ColumnDefinitions[i].Width : new GridLength(1.0, GridUnitType.Star),
+			i => i < ColumnDefinitions.Count ? EffectiveWidth(i) : new GridLength(1.0, GridUnitType.Star),
 			i => i < ColumnDefinitions.Count ? ColumnDefinitions[i].MinWidth : 0,
 			i => i < ColumnDefinitions.Count ? ColumnDefinitions[i].MaxWidth : double.PositiveInfinity);
 	}
@@ -100,7 +102,7 @@ public partial class Grid
 		double[] widths = ResolveColumns(colCount, available);
 		UpdateAutoFromChildren(widths, colCount, true);
 		return ResolveStarDistribution(widths, colCount, available,
-			i => i < ColumnDefinitions.Count ? ColumnDefinitions[i].Width : new GridLength(1.0, GridUnitType.Star),
+			i => i < ColumnDefinitions.Count ? EffectiveWidth(i) : new GridLength(1.0, GridUnitType.Star),
 			i => i < ColumnDefinitions.Count ? ColumnDefinitions[i].MinWidth : 0,
 			i => i < ColumnDefinitions.Count ? ColumnDefinitions[i].MaxWidth : double.PositiveInfinity);
 	}
@@ -116,7 +118,7 @@ public partial class Grid
 			return heights;
 		}
 		return ResolveDefinitions(RowDefinitions.Count, available,
-			i => RowDefinitions[i].Height,
+			i => EffectiveHeight(i),
 			i => RowDefinitions[i].MinHeight,
 			i => RowDefinitions[i].MaxHeight,
 			heights);
@@ -127,7 +129,7 @@ public partial class Grid
 		if (RowDefinitions.Count == 0) return initial;
 		UpdateAutoFromChildren(initial, rowCount, false);
 		return ResolveStarDistribution(initial, rowCount, available,
-			i => i < RowDefinitions.Count ? RowDefinitions[i].Height : new GridLength(1.0, GridUnitType.Star),
+			i => i < RowDefinitions.Count ? EffectiveHeight(i) : new GridLength(1.0, GridUnitType.Star),
 			i => i < RowDefinitions.Count ? RowDefinitions[i].MinHeight : 0,
 			i => i < RowDefinitions.Count ? RowDefinitions[i].MaxHeight : double.PositiveInfinity);
 	}
@@ -137,7 +139,7 @@ public partial class Grid
 		double[] heights = ResolveRows(rowCount, available);
 		UpdateAutoFromChildren(heights, rowCount, false);
 		return ResolveStarDistribution(heights, rowCount, available,
-			i => i < RowDefinitions.Count ? RowDefinitions[i].Height : new GridLength(1.0, GridUnitType.Star),
+			i => i < RowDefinitions.Count ? EffectiveHeight(i) : new GridLength(1.0, GridUnitType.Star),
 			i => i < RowDefinitions.Count ? RowDefinitions[i].MinHeight : 0,
 			i => i < RowDefinitions.Count ? RowDefinitions[i].MaxHeight : double.PositiveInfinity);
 	}
@@ -289,8 +291,8 @@ public partial class Grid
 			if (span != 1) continue;
 
 			bool isAuto = isColumn
-				? (ColumnDefinitions.Count > idx && ColumnDefinitions[idx].Width.IsAuto)
-				: (RowDefinitions.Count > idx && RowDefinitions[idx].Height.IsAuto);
+				? (ColumnDefinitions.Count > idx && EffectiveWidth(idx).IsAuto)
+				: (RowDefinitions.Count > idx && EffectiveHeight(idx).IsAuto);
 
 			if (!isAuto) continue;
 
@@ -321,8 +323,8 @@ public partial class Grid
 			for (int i = start; i < end; i++)
 			{
 				bool isAuto = isColumn
-					? (ColumnDefinitions.Count > i && ColumnDefinitions[i].Width.IsAuto)
-					: (RowDefinitions.Count > i && RowDefinitions[i].Height.IsAuto);
+					? (ColumnDefinitions.Count > i && EffectiveWidth(i).IsAuto)
+					: (RowDefinitions.Count > i && EffectiveHeight(i).IsAuto);
 				if (isAuto) autoIdxs.Add(i);
 			}
 
@@ -347,6 +349,8 @@ public partial class Grid
 				sizes[ai] = Math.Max(minVal, Math.Min(sizes[ai] + share, maxVal));
 			}
 		}
+
+		ApplySharedSizes(sizes, count, isColumn);
 	}
 
 	Size GetCellSize(UIElement child, int colCount, int rowCount, double[] colWidths, double[] rowHeights)
@@ -362,16 +366,16 @@ public partial class Grid
 		// Infinite for Auto/Star to allow natural size.
 		if (w == 0 && colSpan == 1)
 		{
-			bool isAuto = ColumnDefinitions.Count > col && ColumnDefinitions[col].Width.IsAuto;
+			bool isAuto = ColumnDefinitions.Count > col && EffectiveWidth(col).IsAuto;
 			bool isStar = ColumnDefinitions.Count == 0 ||
-			              (ColumnDefinitions.Count > col && ColumnDefinitions[col].Width.IsStar);
+			              (ColumnDefinitions.Count > col && EffectiveWidth(col).IsStar);
 			if (isAuto || isStar) w = double.PositiveInfinity;
 		}
 		if (h == 0 && rowSpan == 1)
 		{
-			bool isAuto = RowDefinitions.Count > row && RowDefinitions[row].Height.IsAuto;
+			bool isAuto = RowDefinitions.Count > row && EffectiveHeight(row).IsAuto;
 			bool isStar = RowDefinitions.Count == 0 ||
-			              (RowDefinitions.Count > row && RowDefinitions[row].Height.IsStar);
+			              (RowDefinitions.Count > row && EffectiveHeight(row).IsStar);
 			if (isAuto || isStar) h = double.PositiveInfinity;
 		}
 

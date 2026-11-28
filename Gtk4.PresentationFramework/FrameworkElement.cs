@@ -109,7 +109,8 @@ public abstract partial class FrameworkElement : UIElement
 	public static readonly DependencyProperty MarginProperty =
 		DependencyProperty.Register(nameof(Margin), typeof(Thickness), typeof(FrameworkElement),
 			new FrameworkPropertyMetadata(new Thickness(0),
-				inherits: false, affectsMeasure: true, affectsArrange: true, affectsRender: false));
+				inherits: false, affectsMeasure: true, affectsArrange: true, affectsRender: false,
+				propertyChangedCallback: (d, _) => ((FrameworkElement)d).QueueSlotResize()));
 
 	/// <summary>Gets or sets the outer margin.</summary>
 	public Thickness Margin
