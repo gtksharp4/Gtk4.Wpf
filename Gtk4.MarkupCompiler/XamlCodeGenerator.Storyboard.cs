@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Xml.Linq;
 
 namespace Gtk4.MarkupCompiler
@@ -187,7 +188,7 @@ namespace Gtk4.MarkupCompiler
 			w.Line($"var {trigVar} = new System.Windows.EventTrigger {{ RoutedEvent = {reExpr} }};");
 
 			// Actions inside <EventTrigger>.
-			foreach (XElement actionEl in el.Elements())
+			foreach (XElement actionEl in ActionElements(el))
 			{
 				if (actionEl.Name.LocalName != "BeginStoryboard") continue;
 
@@ -208,6 +209,23 @@ namespace Gtk4.MarkupCompiler
 			}
 
 			w.Line($"{containerVar}.Triggers.Add({trigVar});");
+		}
+
+		// The actions of an EventTrigger: children of the element, or of an explicit <EventTrigger.Actions>.
+		static IEnumerable<XElement> ActionElements(XElement trigger)
+		{
+			foreach (XElement child in trigger.Elements())
+			{
+				if (child.Name.LocalName == "EventTrigger.Actions")
+				{
+					foreach (XElement action in child.Elements())
+						yield return action;
+				}
+				else
+				{
+					yield return child;
+				}
+			}
 		}
 	}
 }

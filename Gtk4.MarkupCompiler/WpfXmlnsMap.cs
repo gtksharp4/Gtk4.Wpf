@@ -56,6 +56,7 @@ namespace Gtk4.MarkupCompiler
 			{ "ColorAnimation",     "System.Windows.Media.Animation.ColorAnimation" },
 			{ "ThicknessAnimation", "System.Windows.Media.Animation.ThicknessAnimation" },
 			{ "PointAnimation",     "System.Windows.Media.Animation.PointAnimation" },
+			{ "MatrixAnimationUsingPath", "System.Windows.Media.Animation.MatrixAnimationUsingPath" },
 			{ "DoubleAnimationUsingKeyFrames", "System.Windows.Media.Animation.DoubleAnimationUsingKeyFrames" },
 			{ "DiscreteDoubleKeyFrame", "System.Windows.Media.Animation.DiscreteDoubleKeyFrame" },
 			{ "LinearDoubleKeyFrame", "System.Windows.Media.Animation.LinearDoubleKeyFrame" },

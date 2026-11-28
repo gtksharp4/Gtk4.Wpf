@@ -32,7 +32,7 @@ public class XamlCodeGeneratorClrValuesTests
 	public void Struct_without_a_registered_converter_is_not_cast_from_ConvertByType()
 	{
 		string code = Gen(@"<MatrixTransform Matrix=""1,0,0,1,10,10"" />");
-		Assert.Contains(".Matrix = ", code);
+		Assert.Contains("MatrixTransform.MatrixProperty", code);
 		Assert.DoesNotContain("ConvertByType(typeof(global::System.Windows.Media.Matrix)", code);
 	}
 

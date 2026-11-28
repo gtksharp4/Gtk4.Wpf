@@ -85,6 +85,17 @@ public class Generator49aTests : GeneratorV2TestBase
 	}
 
 	[Fact]
+	public void An_EventTrigger_Actions_property_element_emits_its_BeginStoryboard()
+	{
+		string code = Gen(Window("<Button><Button.Triggers><EventTrigger RoutedEvent=\"FrameworkElement.Loaded\">"
+			+ "<EventTrigger.Actions><BeginStoryboard><Storyboard x:Name=\"sb\"/></BeginStoryboard></EventTrigger.Actions>"
+			+ "</EventTrigger></Button.Triggers></Button>"));
+		Assert.Contains("new System.Windows.BeginStoryboard()", code);
+		Assert.Contains(".Actions.Add(", code);
+		AssertCompiles(code, WindowStub);
+	}
+
+	[Fact]
 	public void x_TypeArguments_on_the_root_resolves_a_prefixed_generic_base()
 	{
 		string code = Gen($@"<PageFunction x:Class=""A.P1"" {Head} xmlns:local=""clr-namespace:A"" "

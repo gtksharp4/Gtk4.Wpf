@@ -6,7 +6,7 @@ namespace System.Windows.Media;
 /// Formatted text for <see cref="DrawingContext.DrawText"/>. Mirrors the stored values of WPF's FormattedText;
 /// <see cref="Width"/>/<see cref="Height"/> are measured with Cairo's toy text API.
 /// </summary>
-public sealed class FormattedText
+public sealed partial class FormattedText
 {
 	/// <summary>The text content.</summary>
 	public string Text { get; }

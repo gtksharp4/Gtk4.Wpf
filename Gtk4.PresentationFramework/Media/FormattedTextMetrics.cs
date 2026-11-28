@@ -3,7 +3,7 @@ namespace System.Windows.Media;
 /// <summary>Measures and paints <see cref="FormattedText"/> through Cairo's toy text API.</summary>
 static class FormattedTextMetrics
 {
-	static void Select(Cairo.Context cr, FormattedText t)
+	internal static void Select(Cairo.Context cr, FormattedText t)
 	{
 		string family = t.Typeface?.FontFamily?.Source ?? "Sans";
 		bool italic = t.Typeface != null && t.Typeface.Style == FontStyles.Italic;

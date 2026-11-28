@@ -180,6 +180,7 @@ public static partial class XamlValueConverter
 		Register<FontStyle>(FontConverters.ParseFontStyle);
 		Register<FontStretch>(FontConverters.ParseFontStretch);
 		Register<Transform>(UnitConverters.ParseTransform);
+		Register<Matrix>(Matrix.Parse);
 		Register<ImageSource>(UnitConverters.ParseImageSource);
 		Register<Uri>(UnitConverters.ParseUri);
 		Register<System.Windows.Shapes.PointCollection>(UnitConverters.ParsePointCollection);
