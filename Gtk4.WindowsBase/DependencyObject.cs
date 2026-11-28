@@ -51,6 +51,7 @@ public partial class DependencyObject : System.Windows.Threading.DispatcherObjec
 			{
 				if (ReferenceEquals(oldValues[i], DependencyProperty.UnsetValue)) continue; // local value
 
+				DropCurrentValue(inheriting[i], BaseLayer.Inherited);
 				var newVal = ResolveEffectiveValue(inheriting[i]);
 				if (!Equals(oldValues[i], newVal))
 					NotifyInheritedValueChanged(inheriting[i], oldValues[i], newVal);
@@ -91,10 +92,13 @@ public partial class DependencyObject : System.Windows.Threading.DispatcherObjec
 	{
 		if (dp == null) throw new ArgumentNullException(nameof(dp));
 		OnExplicitLocalChange(dp);
-		if (!_localValues.TryGetValue(dp, out var oldLocalValue)) return;
+		bool hasLocal = _localValues.TryGetValue(dp, out var oldLocalValue);
+		bool hasCurrent = _currentValues != null && _currentValues.ContainsKey(dp);
+		if (!hasLocal && !hasCurrent) return;
 
 		var oldEffective = ResolveEffectiveValue(dp);
-		RemoveLocalValue(dp, oldLocalValue);
+		_currentValues?.Remove(dp);
+		if (hasLocal) RemoveLocalValue(dp, oldLocalValue);
 		CommitLayerChange(dp, oldEffective);
 	}
 
@@ -139,6 +143,9 @@ public partial class DependencyObject : System.Windows.Threading.DispatcherObjec
 		OnExplicitLocalChange(dp);
 		var oldEffective = ResolveEffectiveValue(dp);
 		bool hadLocal = _localValues.TryGetValue(dp, out var oldLocal);
+		object? droppedCurrent = null;
+		bool hadCurrent = _currentValues != null && _currentValues.TryGetValue(dp, out droppedCurrent);
+		_currentValues?.Remove(dp);
 		_localValues[dp] = value;
 		// A throwing coerce callback stores nothing (WPF).
 		try { RecomputeCoerced(dp); }
@@ -146,6 +153,7 @@ public partial class DependencyObject : System.Windows.Threading.DispatcherObjec
 		{
 			if (hadLocal) _localValues[dp] = oldLocal;
 			else _localValues.Remove(dp);
+			if (hadCurrent) _currentValues![dp] = droppedCurrent;
 			RecomputeCoerced(dp);
 			throw;
 		}
@@ -181,6 +189,9 @@ public partial class DependencyObject : System.Windows.Threading.DispatcherObjec
 
 		// D10: animation values sit above everything else (WPF precedence).
 		if (_animationValues.TryGetValue(dp, out var anim)) return anim;
+
+		// SetCurrentValue: the effective value over an unchanged base source.
+		if (_currentValues != null && _currentValues.TryGetValue(dp, out var current)) return current;
 
 		if (_localValues.TryGetValue(dp, out var local)) return local;
 

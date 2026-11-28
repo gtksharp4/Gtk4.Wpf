@@ -3,7 +3,11 @@ namespace System.Windows.Controls;
 public partial class Image
 {
 	/// <inheritdoc/>
-	protected override Size MeasureOverride(Size availableSize) => MeasureArrange(availableSize);
+	protected override Size MeasureOverride(Size availableSize)
+	{
+		RaiseInitialDpiChanged();
+		return MeasureArrange(availableSize);
+	}
 
 	/// <inheritdoc/>
 	protected override Size ArrangeOverride(Size finalSize) => MeasureArrange(finalSize);

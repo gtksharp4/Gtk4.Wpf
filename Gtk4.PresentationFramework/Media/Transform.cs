@@ -47,24 +47,16 @@ public class MatrixTransform : Transform
 	/// <summary>The underlying matrix.</summary>
 	public Matrix Matrix
 	{
-		get => _matrix;
-		set
-		{
-			ThrowIfFrozen();
-			_matrix = value;
-			OnChanged();
-		}
+		get => (Matrix)GetValue(MatrixProperty)!;
+		set => SetValue(MatrixProperty, value);
 	}
 
-	Matrix _matrix;
+	/// <summary>Identifies <see cref="Matrix"/> (animatable, for example with a MatrixAnimationUsingPath).</summary>
+	public static readonly DependencyProperty MatrixProperty = DependencyProperty.Register(
+		nameof(Matrix), typeof(Matrix), typeof(MatrixTransform), new PropertyMetadata(Matrix.Identity));
 
 	/// <inheritdoc/>
 	protected override Freezable CreateInstanceCore() => new MatrixTransform(Matrix.Identity);
-
-	/// <inheritdoc/>
-	protected override void CloneOverride(Freezable destination, bool currentValueOnly) =>
-		((MatrixTransform)destination)._matrix = _matrix;
-
 	/// <inheritdoc/>
 	public override Matrix Value => Matrix;
 }

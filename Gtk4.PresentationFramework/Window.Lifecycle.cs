@@ -51,7 +51,10 @@ public partial class Window
 	internal void WireLifecycleSignals(Gtk.Window win)
 	{
 		win.Realized += (_, _) => OnNativeRealized(win);
-		win.Mapped += (_, _) => PostLoadedBroadcast();
+		win.Mapped += (_, _) =>
+		{
+			if (!_ensuringHandle) PostLoadedBroadcast();
+		};
 		win.Unrealized += (_, _) => OnNativeUnrealized();
 	}
 
