@@ -71,9 +71,17 @@ internal static partial class BindingEngine
 		{
 			ReResolveCalls++;
 			if (!_targetRef.TryGetTarget(out var target)) return;
-			if (_binding.ElementName == null
-			    || !ReferenceEquals(BindingTarget.FindName(target, _binding.ElementName), _elementSource))
-				Activate();
+			if (_binding.ElementName != null)
+			{
+				if (!ReferenceEquals(BindingTarget.FindName(target, _binding.ElementName), _elementSource)) Activate();
+			}
+			else if (_binding.Source == null && _binding.RelativeSource?.Mode == RelativeSourceMode.FindAncestor)
+			{
+				// Re-activate only when the ancestor found changed.
+				if (!ReferenceEquals(BindingTarget.ResolveRelative(target, _binding.RelativeSource), _elementSource))
+					Activate();
+			}
+			else Activate();
 		}
 	}
 }

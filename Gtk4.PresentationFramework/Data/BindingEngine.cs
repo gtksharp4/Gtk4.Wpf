@@ -212,7 +212,11 @@ internal static partial class BindingEngine
 			if (_binding.ElementName != null)
 				return _elementSource = BindingTarget.FindName(target, _binding.ElementName);
 			if (_binding.RelativeSource != null)
-				return BindingTarget.ResolveRelative(target, _binding.RelativeSource);
+			{
+				var relative = BindingTarget.ResolveRelative(target, _binding.RelativeSource);
+				if (_binding.RelativeSource.Mode == RelativeSourceMode.FindAncestor) _elementSource = relative;
+				return relative;
+			}
 			return BindingTarget.DataContextOf(target);
 		}
 	}

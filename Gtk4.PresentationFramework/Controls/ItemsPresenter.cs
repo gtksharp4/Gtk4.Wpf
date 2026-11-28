@@ -7,7 +7,9 @@ namespace System.Windows.Controls;
 /// Marks where a <see cref="GroupItem"/> template shows the items of its group, in the panel of
 /// <see cref="GroupStyle.Panel"/> (a vertical <see cref="StackPanel"/> by default).
 /// </summary>
-/// <remarks>In this layer an ItemsPresenter hosts the items of a group item only; it is not used by other templates.</remarks>
+/// <remarks>
+/// In this layer only a <see cref="GroupItem"/> fills an ItemsPresenter; the one in any other template stays empty.
+/// </remarks>
 public class ItemsPresenter : FrameworkElement
 {
 	Gtk.Box? _box;
@@ -38,7 +40,11 @@ public class ItemsPresenter : FrameworkElement
 	{
 		if (_panel != null) return _panel;
 		_ = Widget;
-		_panel = PanelTemplate?.CreatePanel() ?? new StackPanel();
+		var created = PanelTemplate?.CreatePanel();
+		// A single-instance template hands every group the same Panel: use a stack panel for the others.
+		if (created == null || (created.LogicalParent != null && !ReferenceEquals(created.LogicalParent, this)))
+			created = new StackPanel();
+		_panel = created;
 		_panel.LogicalParent = this;
 		_box!.Add(_panel.Widget);
 		return _panel;

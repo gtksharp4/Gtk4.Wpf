@@ -159,6 +159,7 @@ public partial class ItemsControl : Control
 			OnContainerAdded(container, idx);
 			AddItemWidget(gw);
 		}
+		PlaceGroupHeader(headerStarts, _rows.Count);
 		SetGeneratorStatus(GeneratorStatus.ContainersGenerated);
 	}
 

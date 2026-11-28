@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.ComponentModel;
@@ -217,6 +218,13 @@ public class GroupItemTests : WpfGtkTestBase
 		Assert.IsType<ItemsPresenter>(expander.Content);
 		Assert.Equal(new[] { 3, 3, 1 }, ic.GroupHeaders.Cast<GroupItem>().Select(g => FindPanel(g)!.Children.Count));
 
+		// The panel of the items hangs under the native expander, so collapsing hides them.
+		for (var w = FindPanel(first)!.Widget; ; w = w.Parent!)
+		{
+			Assert.NotNull(w);
+			if (ReferenceEquals(w, expander.Widget)) break;
+		}
+
 		// Collapsing the expander collapses the native widget that holds the items.
 		expander.IsExpanded = false;
 		Assert.False(((Gtk.Expander)expander.Widget).Expanded);
@@ -284,5 +292,85 @@ public class GroupItemTests : WpfGtkTestBase
 
 		Assert.NotEmpty(ic.GroupHeaders);
 		Assert.All(after, a => Assert.Null(a.LogicalParent));
+	});
+
+	sealed class TrailingEmptyGroupView : CollectionView
+	{
+		readonly ReadOnlyObservableCollection<object> _groups;
+
+		public TrailingEmptyGroupView(IEnumerable<City> cities) : base(cities)
+		{
+			GroupDescriptions.Add(new PropertyGroupDescription("State"));
+			var real = base.Groups!.Cast<object>().ToList();
+			real.Add(new CollectionViewGroup("Empty"));
+			_groups = new ReadOnlyObservableCollection<object>(new ObservableCollection<object>(real));
+		}
+
+		public override ReadOnlyObservableCollection<object>? Groups => _groups;
+	}
+
+	[Fact]
+	public void A_trailing_empty_group_shows_its_header() => Run(() =>
+	{
+		var ic = new ItemsControl { ItemsSource = new TrailingEmptyGroupView(Cities) };
+		ic.GroupStyle.Add(new GroupStyle { HeaderTemplate = NameHeader() });
+		_ = ic.Widget;
+
+		Assert.Equal(4, ic.GroupHeaders.Count);
+		Assert.Equal("Empty", ((CollectionViewGroup)((GroupItem)ic.GroupHeaders[3]).Content!).Name);
+	});
+
+	[Fact]
+	public void A_view_with_only_an_empty_group_shows_its_header() => Run(() =>
+	{
+		var ic = new ItemsControl { ItemsSource = new TrailingEmptyGroupView(Array.Empty<City>()) };
+		ic.GroupStyle.Add(new GroupStyle { HeaderTemplate = NameHeader() });
+		_ = ic.Widget;
+
+		Assert.Single(ic.GroupHeaders);
+	});
+
+	[Fact]
+	public void Alternation_runs_across_all_items_when_the_grouped_control_has_no_GroupStyle() => Run(() =>
+	{
+		var lb = new ListBox { ItemsSource = GroupedByState(), AlternationCount = 3 };
+		_ = lb.Widget;
+
+		Assert.Empty(lb.GroupHeaders);
+		Assert.Equal(new[] { 0, 1, 2, 0, 1, 2, 0 },
+			Enumerable.Range(0, 7).Select(i => ItemsControl.GetAlternationIndex(lb.ContainerAt(i)!)));
+	});
+
+	[Fact]
+	public void A_single_instance_panel_template_does_not_steal_the_panel_between_groups() => Run(() =>
+	{
+		var shared = new StackPanel();
+		var ic = new ItemsControl { ItemsSource = GroupedByState() };
+		ic.GroupStyle.Add(new GroupStyle { HeaderTemplate = NameHeader(), Panel = new ItemsPanelTemplate(() => shared) });
+		_ = ic.Widget;
+
+		Assert.Equal(3, ic.GroupHeaders.Count);
+		Assert.Equal(new[] { 3, 3, 1 }.Sum(), ic.GroupHeaders.Cast<GroupItem>().Sum(g => FindPanel(g)!.Children.Count));
+	});
+
+	[Fact]
+	public void A_FindAncestor_binding_is_not_re_pushed_when_the_ancestor_is_unchanged() => Run(() =>
+	{
+		var near = new Border { Tag = "a" };
+		var outer = new Border { Child = near };
+		var text = new TextBlock();
+		near.Child = text;
+		text.SetBinding(TextBlock.TextProperty, new Binding("Tag")
+		{
+			Mode = BindingMode.OneTime,
+			RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor, typeof(Border), 1),
+		});
+		Assert.Equal("a", text.Text);
+
+		near.Tag = "b";
+		var host = new Border { Child = outer };
+		GC.KeepAlive(host);
+
+		Assert.Equal("a", text.Text);
 	});
 }

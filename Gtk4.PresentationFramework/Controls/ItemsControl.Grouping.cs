@@ -67,12 +67,14 @@ public partial class ItemsControl
 		return _groupStyle != null && _groupStyle.Count > 0 ? _groupStyle[0] : null;
 	}
 
+	bool HasGroupStyle() => GroupStyleSelector != null || (_groupStyle != null && _groupStyle.Count > 0);
+
 	// The first-item index of each group that shows a header, in order (an empty group shares its successor's index).
 	List<(int Start, CollectionViewGroup Group, int GroupIndex)>? GroupHeaderStarts()
 	{
 		var groups = Items.Groups;
 		if (groups == null || groups.Count == 0) return null;
-		if (GroupStyleSelector == null && (_groupStyle == null || _groupStyle.Count == 0)) return null;
+		if (!HasGroupStyle()) return null;
 		var starts = new List<(int, CollectionViewGroup, int)>();
 		int index = 0;
 		int groupIndex = 0;
@@ -187,5 +189,6 @@ public partial class ItemsControl
 			PlaceGroupHeader(starts, i);
 			AddDefaultHostItem(_rows[i].Widget);
 		}
+		PlaceGroupHeader(starts, _rows.Count);
 	}
 }

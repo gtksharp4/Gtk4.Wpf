@@ -86,7 +86,7 @@ public partial class ItemsControl
 	int IndexInGroup(int itemIndex)
 	{
 		var groups = Items.Groups;
-		if (groups == null) return itemIndex;
+		if (groups == null || !HasGroupStyle()) return itemIndex;
 		int start = 0;
 		foreach (var g in groups)
 		{
