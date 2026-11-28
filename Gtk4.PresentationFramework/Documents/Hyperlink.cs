@@ -14,9 +14,9 @@ public partial class Hyperlink : Span
 	/// <summary>The URI the hyperlink navigates to.</summary>
 	public Uri? NavigateUri { get; set; }
 
-	/// <summary>Identifies the bubbling Click routed event.</summary>
-	public static readonly RoutedEvent ClickEvent = EventManager.RegisterRoutedEvent(
-		"Click", RoutingStrategy.Bubble, typeof(RoutedEventHandler), typeof(Hyperlink));
+	/// <summary>Identifies the bubbling Click routed event (shared with ButtonBase.ClickEvent, as in WPF).</summary>
+	public static readonly RoutedEvent ClickEvent =
+		System.Windows.Controls.Primitives.ButtonBase.ClickEvent.AddOwner(typeof(Hyperlink));
 
 	/// <summary>Raised when the hyperlink is clicked; bubbles to ancestors.</summary>
 	public event RoutedEventHandler Click
@@ -35,6 +35,25 @@ public partial class Hyperlink : Span
 
 	/// <summary>The href this link is drawn with inside a TextBlock.</summary>
 	internal string Href => NavigateUri?.ToString() ?? SyntheticHref;
+
+	/// <summary>The href drawn: the real URI, or the synthetic one when an earlier link in the block shares the URI.</summary>
+	string DrawnHref()
+	{
+		if (NavigateUri == null) return SyntheticHref;
+		var owner = OwningTextBlock;
+		if (owner != null)
+		{
+			foreach (var other in owner.AutomationHyperlinks())
+			{
+				if (ReferenceEquals(other, this)) break;
+				if (other.NavigateUri != null && other.Href == Href) return SyntheticHref;
+			}
+		}
+		return Href;
+	}
+
+	internal static bool IsSyntheticHref(string? href) =>
+		href != null && href.StartsWith(SyntheticScheme, StringComparison.Ordinal);
 
 	/// <summary>The TextBlock whose text contains this link (through any Span), or null.</summary>
 	internal Controls.TextBlock? OwningTextBlock
@@ -56,7 +75,7 @@ public partial class Hyperlink : Span
 	{
 		if (NavigateUri != null || OwningTextBlock != null)
 		{
-			sb.Append($"<a href=\"{PangoMarkup.Escape(Href)}\">");
+			sb.Append($"<a href=\"{PangoMarkup.Escape(DrawnHref())}\">");
 			base.AppendMarkup(sb);
 			sb.Append("</a>");
 		}

@@ -68,8 +68,11 @@ sealed class FlowBox
 	}
 
 	// Pango, unlike GtkLabel, has no <a>: a paged link is drawn as an underlined span.
+	static readonly System.Text.RegularExpressions.Regex _linkOpen = new("<a href=\"[^\"]*\">");
+
 	static string PagePango(string markup) =>
-		System.Text.RegularExpressions.Regex.Replace(markup, "<a href=\"[^\"]*\">", "<u>").Replace("</a>", "</u>");
+		markup.IndexOf("<a ", StringComparison.Ordinal) < 0 ? markup :
+		_linkOpen.Replace(markup, "<u>").Replace("</a>", "</u>");
 
 	static Thickness Clean(Thickness t) => new Thickness(Zero(t.Left), Zero(t.Top), Zero(t.Right), Zero(t.Bottom));
 

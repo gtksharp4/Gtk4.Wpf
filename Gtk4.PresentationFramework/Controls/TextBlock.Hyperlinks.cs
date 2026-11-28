@@ -20,7 +20,11 @@ public partial class TextBlock
 		{
 			var href = e.Args.Length > 0 ? e.Args[0] as string : null;
 			var link = FindHyperlink(href);
-			if (link == null) return;
+			if (link == null)
+			{
+				if (Hyperlink.IsSyntheticHref(href)) e.RetVal = true;
+				return;
+			}
 			link.OnClick();
 			e.RetVal = true;
 		};
@@ -49,6 +53,7 @@ public partial class TextBlock
 		if (href == null) return null;
 		List<Hyperlink> links = AutomationHyperlinks().ToList();
 		return links.FirstOrDefault(l => l.Href == href)
+			?? links.FirstOrDefault(l => l.SyntheticHref == href)
 			?? links.FirstOrDefault(l => l.NavigateUri?.OriginalString == href);
 	}
 }

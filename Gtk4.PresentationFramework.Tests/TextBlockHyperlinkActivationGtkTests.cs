@@ -185,7 +185,7 @@ public class TextBlockHyperlinkActivationGtkTests : WpfGtkTestBase
 		block.Inlines.Add(link);
 		var window = new WpfWindow { Content = new StackPanel { Children = { block } }, Width = 300, Height = 200 };
 		window.Show();
-		GtkPump.Until(() => block.Widget.IsMapped && block.Widget.Width > 0);
+		Assert.True(GtkPump.Until(() => block.Widget.IsMapped && block.Widget.Width > 0));
 		GtkPump.For(200);
 		int clicks = 0;
 		link.Click += (_, _) => clicks++;
@@ -225,5 +225,57 @@ public class TextBlockHyperlinkActivationGtkTests : WpfGtkTestBase
 		var layout = new Pango.Layout(GtkFontCatalog.FontMap!.CreateContext());
 		layout.SetMarkup(box.Markup);
 		Assert.Contains("linktext", layout.Text);
+	});
+
+	[Fact]
+	public void Hyperlink_ClickEvent_is_ButtonBase_ClickEvent_and_reaches_ancestor_handlers() => Run(() =>
+	{
+		Assert.Same(System.Windows.Controls.Primitives.ButtonBase.ClickEvent, Hyperlink.ClickEvent);
+		var link = Link("Go");
+		var block = new TextBlock();
+		block.Inlines.Add(link);
+		var panel = new StackPanel { Children = { block } };
+		object? source = null;
+		panel.AddHandler(System.Windows.Controls.Primitives.ButtonBase.ClickEvent,
+			new RoutedEventHandler((s, e) => source = e.Source));
+		link.OnClick();
+		Assert.Same(link, source);
+	});
+
+	[Fact]
+	public void Two_links_to_the_same_uri_raise_only_their_own_events() => Run(() =>
+	{
+		var a = Link("A", Uri1);
+		var b = Link("B", Uri1);
+		var block = new TextBlock();
+		block.Inlines.Add(a);
+		block.Inlines.Add(new Run(" "));
+		block.Inlines.Add(b);
+		int ca = 0, cb = 0;
+		a.Click += (_, _) => ca++;
+		b.Click += (_, _) => cb++;
+		a.RequestNavigate += (_, e) => e.Handled = true;
+		b.RequestNavigate += (_, e) => e.Handled = true;
+		_ = block.Widget;
+		var label = InnerLabel(block);
+		Assert.Contains(b.SyntheticHref, block.BuildMarkup());
+		Activate(label, b.SyntheticHref);
+		Assert.Equal((0, 1), (ca, cb));
+		Activate(label, Uri1);
+		Assert.Equal((1, 1), (ca, cb));
+	});
+
+	[Fact]
+	public void A_synthetic_href_of_a_link_that_gained_a_NavigateUri_is_still_claimed() => Run(() =>
+	{
+		var link = Link("Go");
+		var block = new TextBlock();
+		block.Inlines.Add(link);
+		_ = block.Widget;
+		var label = InnerLabel(block);
+		var synthetic = link.SyntheticHref;
+		link.NavigateUri = new Uri(Uri1);
+		link.RequestNavigate += (_, e) => e.Handled = true;
+		Assert.True(Activate(label, synthetic));
 	});
 }
