@@ -72,6 +72,7 @@ public abstract partial class FrameworkElement
 			// Apply directly into the style layer (not via Style property assignment
 			// so we don't trigger an un-apply/re-apply cycle on later explicit set).
 			defaultStyle.Apply(this);
+			_defaultStyleApplied = true;
 			defaultStyle.AttachTriggers(this);
 		}
 	}

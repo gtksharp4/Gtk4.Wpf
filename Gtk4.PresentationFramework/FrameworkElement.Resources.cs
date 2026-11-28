@@ -25,12 +25,14 @@ public partial class FrameworkElement
 				oldStyle.Unapply(fe);
 				var snapshot = fe.SnapshotStyleValues();
 				fe.ClearStyleValues(snapshot);
+				fe.ReapplyDefaultStyleBeneathImplicit();
 			}
 			if (e.NewValue is Style newStyle)
 			{
 				newStyle.Apply(fe);
 				newStyle.AttachTriggers(fe);
 			}
+			fe.NoteStyleChanged(e.NewValue as Style);
 		}
 	}
 
@@ -102,16 +104,9 @@ public partial class FrameworkElement
 	/// </summary>
 	internal void ApplyImplicitStyle()
 	{
-		// D7: check for an EXPLICIT (local) Style, not just any effective value != null.
-		if (!ReferenceEquals(ReadLocalValue(StyleProperty), DependencyProperty.UnsetValue))
-			return;
-		if (TryFindResourceCore(GetType(), out var res) && res is Style s)
-		{
-			Style = s;
-			return;
-		}
-		// No implicit style — fall back to theme default style (lowest precedence).
-		ApplyDefaultStyle();
+		UpdateImplicitStyle();
+		// No implicit style: fall back to the theme default style (lowest precedence).
+		if (Style == null) ApplyDefaultStyle();
 	}
 
 	ResourceDictionary? _resources;

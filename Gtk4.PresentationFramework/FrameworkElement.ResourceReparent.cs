@@ -9,6 +9,7 @@ public abstract partial class FrameworkElement
 
 	internal void RefreshResourceReferencesInSubtree()
 	{
+		UpdateImplicitStyleAndTemplate();
 		if (_resRefs != null)
 		{
 			SubscribeToResourceChain();
