@@ -46,6 +46,9 @@ public class GridViewColumn : DependencyObject, INotifyPropertyChanged
 	/// <summary>Raised when anything that shapes the column's header or cells changes.</summary>
 	internal event EventHandler? Changed;
 
+	/// <summary>Raised when <see cref="Width"/> changes; the header and cells are resized, not rebuilt.</summary>
+	internal event EventHandler? WidthChanged;
+
 	/// <summary>Gets or sets the header content (text, an element, or data shown through the template).</summary>
 	public object? Header
 	{
@@ -126,7 +129,13 @@ public class GridViewColumn : DependencyObject, INotifyPropertyChanged
 	protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
 	{
 		base.OnPropertyChanged(e);
-		if (e.Property.OwnerType == typeof(GridViewColumn)) RaiseChanged(e.Property.Name);
+		if (e.Property == WidthProperty)
+		{
+			PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(Width)));
+			PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(ActualWidth)));
+			WidthChanged?.Invoke(this, EventArgs.Empty);
+		}
+		else if (e.Property.OwnerType == typeof(GridViewColumn)) RaiseChanged(e.Property.Name);
 	}
 
 	void RaiseChanged(string name)

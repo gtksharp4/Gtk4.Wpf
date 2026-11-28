@@ -4,10 +4,14 @@ namespace System.Windows.Controls;
 /// A <see cref="ListBox"/> whose rows can be shaped by a <see cref="View"/>. With a <see cref="GridView"/> the
 /// list shows a header row of column headers above the rows, one cell per column.
 /// <para>
-/// Mapping: the widget stays the <see cref="Gtk.ListBox"/> of <see cref="ListBox"/>, with one row per item, so
-/// selection, keyboard and automation are unchanged. The view's header is a first, non-selectable row of that list
-/// and each <see cref="ListViewItem"/> hosts the view's row presenter instead of a content presenter. The header
-/// therefore scrolls with the rows (WPF keeps it fixed).
+/// Mapping: the rows stay the <see cref="Gtk.ListBox"/> of <see cref="ListBox"/>, with one row per item, so
+/// selection, keyboard and automation are unchanged. Without a view the widget is that list. When a view is set
+/// before the widget exists the widget is a vertical <see cref="Gtk.Box"/>; with a <see cref="GridView"/> it holds the
+/// header (a one-row list, so it gets the padding of the rows)
+/// above a <see cref="Gtk.ScrolledWindow"/> around the rows: the header stays put while
+/// the rows scroll (a view set later is a first, non-selectable row of the list instead, which scrolls with them),
+/// and the header and rows follow the same horizontal adjustment. Each <see cref="ListViewItem"/> hosts the
+/// view's row presenter instead of a content presenter.
 /// </para>
 /// </summary>
 public partial class ListView : ListBox
@@ -17,11 +21,18 @@ public partial class ListView : ListBox
 		DependencyProperty.Register(nameof(View), typeof(ViewBase), typeof(ListView),
 			new PropertyMetadata(null, OnViewChanged));
 
+	Gtk.Box? _root;
+	Gtk.ScrolledWindow? _bodyScroller;
+	Gtk.ScrolledWindow? _headerScroller;
+	Gtk.ListBox? _headerList;
 	Gtk.ListBoxRow? _headerRow;
 	UIElement? _header;
 
 	/// <summary>The header element of the current view, or null.</summary>
 	internal UIElement? HeaderElement => _header;
+
+	/// <summary>The scroller around the rows while a header is shown, or null.</summary>
+	internal Gtk.ScrolledWindow? BodyScroller => _bodyScroller;
 
 	/// <summary>Gets or sets the view that shapes the header and the rows; null shows the plain list.</summary>
 	public ViewBase? View
@@ -37,8 +48,13 @@ public partial class ListView : ListBox
 	protected override Gtk.Widget CreateItemsWidget()
 	{
 		var list = base.CreateItemsWidget();
+		// The widget is fixed once made: a list that starts without a view stays the bare list, and a view set
+		// later falls back to a first, non-selectable row of the list (which scrolls with the rows).
+		if (View == null) return list;
+		_root = new Gtk.Box(Gtk.Orientation.Vertical, 0);
+		_root.Append(list);
 		ApplyHeader();
-		return list;
+		return _root;
 	}
 
 	/// <inheritdoc/>
@@ -51,6 +67,14 @@ public partial class ListView : ListBox
 		if (container is ListViewItem item) item.OwnerListView = this;
 	}
 
+	/// <inheritdoc/>
+	protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
+	{
+		base.OnPropertyChanged(e);
+		if (_bodyScroller != null && (e.Property == HeightProperty || e.Property == WidthProperty))
+			SyncScrollerSizing();
+	}
+
 	void ApplyView()
 	{
 		ApplyHeader();
@@ -61,20 +85,66 @@ public partial class ListView : ListBox
 	void ApplyHeader()
 	{
 		if (_gtkListBox == null) return;
-		if (_headerRow != null)
+		DetachHeader();
+		_header = View?.CreateHeader();
+		if (_header == null) return;
+		_header.LogicalParent = this;
+
+		_headerRow = new Gtk.ListBoxRow { Selectable = false, Activatable = false, Child = _header.Widget };
+		if (_root == null)
 		{
-			_gtkListBox.Remove(_headerRow);
-			_headerRow = null;
+			_gtkListBox.Insert(_headerRow, 0);
+			return;
 		}
+		_headerList = new Gtk.ListBox { SelectionMode = Gtk.SelectionMode.None };
+		_headerList.Append(_headerRow);
+		_bodyScroller = new Gtk.ScrolledWindow { Vexpand = true };
+		_headerScroller = new Gtk.ScrolledWindow
+		{
+			HscrollbarPolicy = Gtk.PolicyType.External,
+			VscrollbarPolicy = Gtk.PolicyType.Never,
+			Child = _headerList,
+		};
+		_headerScroller.Hadjustment = _bodyScroller.Hadjustment;
+		SyncScrollerSizing();
+
+		_root.Remove(_gtkListBox);
+		_bodyScroller.Child = _gtkListBox;
+		_root.Append(_headerScroller);
+		_root.Append(_bodyScroller);
+	}
+
+	void DetachHeader()
+	{
 		if (_header != null)
 		{
 			_header.LogicalParent = null;
 			_header = null;
 		}
-		_header = View?.CreateHeader();
-		if (_header == null) return;
-		_header.LogicalParent = this;
-		_headerRow = new Gtk.ListBoxRow { Selectable = false, Activatable = false, Child = _header.Widget };
-		_gtkListBox.Insert(_headerRow, 0);
+		if (_root == null)
+		{
+			if (_headerRow != null) _gtkListBox!.Remove(_headerRow);
+			_headerRow = null;
+			return;
+		}
+		if (_bodyScroller == null) return;
+		_headerRow!.Child = null!;
+		_bodyScroller.Child = null!;
+		_root.Remove(_headerScroller!);
+		_root.Remove(_bodyScroller);
+		_root.Append(_gtkListBox!);
+		_bodyScroller = null;
+		_headerScroller = null;
+		_headerList = null;
+		_headerRow = null;
+	}
+
+	// An explicit size is the size of the list (the rows scroll inside it); otherwise the list asks for the room
+	// of all its rows and shrinks when its parent gives it less.
+	void SyncScrollerSizing()
+	{
+		if (_bodyScroller == null) return;
+		_bodyScroller.PropagateNaturalHeight = double.IsNaN(Height);
+		_bodyScroller.PropagateNaturalWidth = double.IsNaN(Width);
 	}
 }

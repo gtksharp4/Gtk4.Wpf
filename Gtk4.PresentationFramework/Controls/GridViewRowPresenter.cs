@@ -77,6 +77,33 @@ public class GridViewRowPresenter : FrameworkElement
 		Build();
 	}
 
+	/// <summary>Applies the current column widths to the existing cells without rebuilding them.</summary>
+	internal void UpdateWidths()
+	{
+		if (_box == null || _released || _columns == null || _columns.Count != _cells.Count) return;
+		for (int i = 0; i < _cells.Count; i++)
+		{
+			var column = _columns[i];
+			var cell = _cells[i];
+			if (cell is FrameworkElement fe) fe.Width = column.Width;
+			var widget = cell.Widget;
+			int grouped = _grouped.FindIndex(g => ReferenceEquals(g.Widget, widget));
+			bool auto = double.IsNaN(column.Width);
+			if (auto && grouped < 0 && _view != null)
+			{
+				var group = _view.SizeGroupFor(column);
+				group.AddWidget(widget);
+				_grouped.Add((group, widget));
+			}
+			else if (!auto && grouped >= 0)
+			{
+				_grouped[grouped].Group.RemoveWidget(widget);
+				_grouped.RemoveAt(grouped);
+			}
+		}
+		_box.QueueResize();
+	}
+
 	void Clear()
 	{
 		foreach (var (group, widget) in _grouped) group.RemoveWidget(widget);
