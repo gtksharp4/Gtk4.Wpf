@@ -48,6 +48,14 @@ namespace Gtk4.MarkupCompiler
 			if (t.IsEnum) return ClrEnumExpression(t, propName, val);
 			if (t.FullName == "System.Double" && !IsPlainNumber(val))
 				return $"(double){Converter}.ConvertByType(typeof(double), \"{EscapeString(val)}\")";
+			// A float or decimal property needs a suffixed literal: a double literal does not convert implicitly
+			// (Color.ScA="-1" as a property element of a ColorAnimation).
+			if (t.FullName == "System.Single" && float.TryParse(val, NumberStyles.Float, CultureInfo.InvariantCulture,
+				out float single) && !float.IsNaN(single) && !float.IsInfinity(single))
+				return single.ToString("R", CultureInfo.InvariantCulture) + "f";
+			if (t.FullName == "System.Decimal" && decimal.TryParse(val, NumberStyles.Number, CultureInfo.InvariantCulture,
+				out decimal dec))
+				return dec.ToString(CultureInfo.InvariantCulture) + "m";
 			if (t.FullName == "System.Uri")
 				return $"new System.Uri(\"{EscapeString(val)}\", System.UriKind.RelativeOrAbsolute)";
 			if (t.FullName == MediaNs + "PathFigureCollection")

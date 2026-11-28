@@ -126,4 +126,19 @@ public class GeneratorStoryboardKeyFrameTests : GeneratorV2TestBase
 		Assert.Contains("MatrixAnimationUsingPath.PathGeometryProperty, __e", code);
 		AssertCompiles(code, Stub);
 	}
+
+	[Fact]
+	public void A_float_property_of_an_animation_property_element_gets_a_float_literal()
+	{
+		// WPF-Samples Animation/OpacityAnimation: <ColorAnimation.By><Color ScA="-1" .../></ColorAnimation.By>.
+		string code = Gen("<Page " + Head + @" x:Class=""App.P""><Page.Resources><Storyboard x:Key=""sb"">
+<ColorAnimation Storyboard.TargetName=""r"" Storyboard.TargetProperty=""Color"" Duration=""0:0:5"">
+<ColorAnimation.By><Color ScA=""-1"" ScR=""0"" ScG=""0.5"" ScB=""0"" /></ColorAnimation.By></ColorAnimation>
+</Storyboard></Page.Resources><Rectangle><Rectangle.Fill><SolidColorBrush x:Name=""r"" /></Rectangle.Fill>
+</Rectangle></Page>", sources: new[] { Stub });
+
+		Assert.Contains("ColorAnimation.ByProperty", code);
+		Assert.DoesNotContain(".ScA = -1.0;", code);
+		AssertCompiles(code, Stub);
+	}
 }
