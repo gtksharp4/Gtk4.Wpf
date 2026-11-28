@@ -78,7 +78,23 @@ public partial class ItemsControl
 
 	void AssignAlternationIndex(DependencyObject container, int itemIndex)
 	{
-		container.SetValue(_alternationIndexKey, ComputeAlternationIndex(itemIndex, AlternationCount));
+		container.SetValue(_alternationIndexKey,
+			ComputeAlternationIndex(IndexInGroup(itemIndex), AlternationCount));
+	}
+
+	// A grouped control generates each group on its own, so the alternation restarts at every group (WPF).
+	int IndexInGroup(int itemIndex)
+	{
+		var groups = Items.Groups;
+		if (groups == null || !HasGroupStyle()) return itemIndex;
+		int start = 0;
+		foreach (var g in groups)
+		{
+			if (g is not Data.CollectionViewGroup group) continue;
+			if (itemIndex < start + group.ItemCount) return itemIndex - start;
+			start += group.ItemCount;
+		}
+		return itemIndex;
 	}
 
 	void ReassignAlternationIndices()

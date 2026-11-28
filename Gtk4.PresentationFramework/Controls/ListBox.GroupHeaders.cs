@@ -9,6 +9,11 @@ public partial class ListBox
 	readonly Dictionary<Gtk.ListBoxRow, UIElement> _rowHeaders = new Dictionary<Gtk.ListBoxRow, UIElement>();
 	UIElement? _pendingGroupHeader;
 
+	// The group item wraps only the header; the rows stay native list rows, and a group without rows has no header.
+	internal override bool ShowsEmptyGroupHeaders => false;
+
+	internal override bool GroupsContainItems => false;
+
 	internal override void AddGroupHeader(UIElement header) => _pendingGroupHeader = header;
 
 	internal override void RemoveGroupHeaders()

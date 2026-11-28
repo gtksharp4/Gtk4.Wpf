@@ -67,50 +67,92 @@ public partial class ItemsControl
 		return _groupStyle != null && _groupStyle.Count > 0 ? _groupStyle[0] : null;
 	}
 
-	// Index of the first item of each group, when the control shows group headers.
-	Dictionary<int, CollectionViewGroup>? GroupHeaderStarts()
+	bool HasGroupStyle() => GroupStyleSelector != null || (_groupStyle != null && _groupStyle.Count > 0);
+
+	// The first-item index of each group that shows a header, in order (an empty group shares its successor's index).
+	List<(int Start, CollectionViewGroup Group, int GroupIndex)>? GroupHeaderStarts()
 	{
 		var groups = Items.Groups;
 		if (groups == null || groups.Count == 0) return null;
-		if (GroupStyleSelector == null && (_groupStyle == null || _groupStyle.Count == 0)) return null;
-		var starts = new Dictionary<int, CollectionViewGroup>();
+		if (!HasGroupStyle()) return null;
+		var starts = new List<(int, CollectionViewGroup, int)>();
 		int index = 0;
+		int groupIndex = 0;
 		foreach (var g in groups)
 		{
 			if (g is not CollectionViewGroup group) continue;
-			if (group.ItemCount > 0) starts[index] = group;
+			if (group.ItemCount > 0 || (ShowsEmptyGroupHeaders && ResolveGroupStyle(group)?.HidesIfEmpty == false))
+				starts.Add((index, group, groupIndex));
 			index += group.ItemCount;
+			groupIndex++;
 		}
 		return starts;
 	}
 
-	UIElement? CreateGroupHeader(CollectionViewGroup group)
+	/// <summary>Whether the header of a group without items can be shown (it needs a place of its own).</summary>
+	internal virtual bool ShowsEmptyGroupHeaders => true;
+
+	/// <summary>Whether a group item holds the items of its group (the host is a panel, not a native list).</summary>
+	internal virtual bool GroupsContainItems => true;
+
+	static bool NestsItems(GroupStyle style) =>
+		style.ContainerStyle != null || style.ContainerStyleSelector != null || style.Panel != null;
+
+	GroupItem CreateGroupItem(CollectionViewGroup group, GroupStyle style, int groupIndex)
 	{
-		var style = ResolveGroupStyle(group);
-		if (style == null) return null;
-		var presenter = new ContentPresenter { LogicalParent = this };
-		var template = style.HeaderTemplateSelector?.SelectTemplate(group, presenter) ?? style.HeaderTemplate;
-		if (template != null)
-		{
-			presenter.Content = group;
-			presenter.ContentTemplate = template;
-		}
-		else
-		{
-			// Without a template the header shows the group name.
-			presenter.Content = group.Name;
-			presenter.ContentStringFormat = style.HeaderStringFormat;
-		}
-		return presenter;
+		var item = new GroupItem { LogicalParent = this, GroupPanel = style.Panel };
+		item.DataContext = group;
+		item.Content = group;
+		item.ContentTemplateSelector = style.HeaderTemplateSelector;
+		item.ContentStringFormat = style.HeaderStringFormat;
+		// Without a template the header shows the group name.
+		item.ContentTemplate = style.HeaderTemplate ?? (style.HeaderTemplateSelector != null ? null
+			: new DataTemplate
+			{
+				ItemFactory = g => new TextBlock
+				{
+					Text = ContentResolution.ToText(((CollectionViewGroup)g!).Name, style.HeaderStringFormat),
+				},
+			});
+		item.SetValue(_alternationIndexKey, ComputeAlternationIndex(groupIndex, style.AlternationCount));
+		var containerStyle = style.ContainerStyleSelector?.SelectStyle(group, item) ?? style.ContainerStyle;
+		containerStyle?.Apply(item);
+		return item;
 	}
 
-	void PlaceGroupHeader(Dictionary<int, CollectionViewGroup>? starts, int index)
+	GroupItem? _currentGroupItem;
+	readonly Dictionary<UIElement, GroupItem> _groupedRows = new Dictionary<UIElement, GroupItem>();
+
+	void PlaceGroupHeader(List<(int Start, CollectionViewGroup Group, int GroupIndex)>? starts, int index)
 	{
-		if (starts == null || !starts.TryGetValue(index, out var group)) return;
-		var header = CreateGroupHeader(group);
-		if (header == null) return;
-		_groupHeaders.Add(header);
-		AddGroupHeader(header);
+		if (starts == null) return;
+		foreach (var (start, group, groupIndex) in starts)
+		{
+			if (start != index) continue;
+			var style = ResolveGroupStyle(group);
+			if (style == null) continue;
+			var header = CreateGroupItem(group, style, groupIndex);
+			_groupHeaders.Add(header);
+			AddGroupHeader(header);
+			_currentGroupItem = GroupsContainItems && NestsItems(style) ? header : null;
+		}
+	}
+
+	// A row of a nested group goes into its group item; returns false for a row that stays in the host.
+	bool TryAddGroupedItem(UIElement? container)
+	{
+		if (_currentGroupItem == null || container == null) return false;
+		_groupedRows[container] = _currentGroupItem;
+		_currentGroupItem.AddGroupedItem(container);
+		return true;
+	}
+
+	bool TryRemoveGroupedItem(UIElement? container)
+	{
+		if (container == null || !_groupedRows.TryGetValue(container, out var item)) return false;
+		_groupedRows.Remove(container);
+		item.RemoveGroupedItem(container);
+		return true;
 	}
 
 	/// <summary>Adds a group header ahead of the next item container. The default host stacks it with the items.</summary>
@@ -127,11 +169,16 @@ public partial class ItemsControl
 		foreach (var header in _groupHeaders)
 		{
 			header.LogicalParent = null;
-			if (_defaultBox == null) continue;
-			if (_itemsPanelHost != null) _itemsPanelHost.Children.Remove(header);
-			else _defaultBox.Remove(header.Widget);
+			if (_defaultBox != null)
+			{
+				if (_itemsPanelHost != null) _itemsPanelHost.Children.Remove(header);
+				else _defaultBox.Remove(header.Widget);
+			}
+			if (header is GroupItem groupItem) groupItem.ReleaseGroup();
 		}
 		_groupHeaders.Clear();
+		_groupedRows.Clear();
+		_currentGroupItem = null;
 	}
 
 	void PlaceRowsInDefaultHost()
@@ -142,5 +189,6 @@ public partial class ItemsControl
 			PlaceGroupHeader(starts, i);
 			AddDefaultHostItem(_rows[i].Widget);
 		}
+		PlaceGroupHeader(starts, _rows.Count);
 	}
 }

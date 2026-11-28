@@ -8,9 +8,11 @@ namespace System.Windows.Controls;
 /// content and data context.
 /// </summary>
 /// <remarks>
-/// <see cref="Panel"/>, <see cref="ContainerStyle"/>, <see cref="ContainerStyleSelector"/>,
-/// <see cref="HidesIfEmpty"/> and <see cref="AlternationCount"/> are stored only: groups are flattened into the
-/// owner's item host with a header row, there is no <c>GroupItem</c> container.
+/// Each group is a <see cref="GroupItem"/> holding the header. <see cref="ContainerStyle"/> (or the selector, which
+/// wins) styles it and <see cref="AlternationCount"/> sets its <c>ItemsControl.AlternationIndex</c>. In a plain
+/// <see cref="ItemsControl"/> a <see cref="ContainerStyle"/>, selector or <see cref="Panel"/> also nests the group's
+/// items in the group item (see <see cref="GroupItem"/>); a <see cref="ListBox"/> keeps its items as direct rows, so
+/// <see cref="Panel"/> does not apply there and the header of an empty group (which has no row) is not shown.
 /// </remarks>
 public class GroupStyle : INotifyPropertyChanged
 {
@@ -52,35 +54,35 @@ public class GroupStyle : INotifyPropertyChanged
 		set => Set(ref _headerStringFormat, value, nameof(HeaderStringFormat));
 	}
 
-	/// <summary>Gets or sets the style of the group container (stored only).</summary>
+	/// <summary>Gets or sets the style of the group container.</summary>
 	public Style? ContainerStyle
 	{
 		get => _containerStyle;
 		set => Set(ref _containerStyle, value, nameof(ContainerStyle));
 	}
 
-	/// <summary>Gets or sets the selector of the group container style (stored only).</summary>
+	/// <summary>Gets or sets the selector of the group container style.</summary>
 	public StyleSelector? ContainerStyleSelector
 	{
 		get => _containerStyleSelector;
 		set => Set(ref _containerStyleSelector, value, nameof(ContainerStyleSelector));
 	}
 
-	/// <summary>Gets or sets the panel that lays out the items of a group (stored only).</summary>
+	/// <summary>Gets or sets the panel that lays out the items of a group in a plain ItemsControl.</summary>
 	public ItemsPanelTemplate? Panel
 	{
 		get => _panel;
 		set => Set(ref _panel, value, nameof(Panel));
 	}
 
-	/// <summary>Gets or sets whether a group with no items is hidden (stored only).</summary>
+	/// <summary>Gets or sets whether a group with no items is hidden.</summary>
 	public bool HidesIfEmpty
 	{
 		get => _hidesIfEmpty;
 		set => Set(ref _hidesIfEmpty, value, nameof(HidesIfEmpty));
 	}
 
-	/// <summary>Gets or sets the number of alternating group containers (stored only).</summary>
+	/// <summary>Gets or sets the number of alternating group containers.</summary>
 	public int AlternationCount
 	{
 		get => _alternationCount;

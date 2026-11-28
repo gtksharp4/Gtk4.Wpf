@@ -99,7 +99,7 @@ public class GroupStyleTests : WpfGtkTestBase
 		});
 		_ = ic.Widget;
 
-		var header = (ContentPresenter)ic.GroupHeaders[1];
+		var header = (GroupItem)ic.GroupHeaders[1];
 		Assert.IsType<CollectionViewGroup>(header.Content);
 		Assert.Equal("OR", ((CollectionViewGroup)header.Content!).Name);
 		Assert.Equal(2, ((CollectionViewGroup)header.Content!).ItemCount);
@@ -112,7 +112,7 @@ public class GroupStyleTests : WpfGtkTestBase
 		ic.GroupStyle.Add(GroupStyle.Default);
 		_ = ic.Widget;
 
-		Assert.Equal("WA", ((ContentPresenter)ic.GroupHeaders[0]).Content);
+		Assert.Equal("WA", ((CollectionViewGroup)((GroupItem)ic.GroupHeaders[0]).Content!).Name);
 	});
 
 
@@ -157,7 +157,7 @@ public class GroupStyleTests : WpfGtkTestBase
 		ic.ItemsPanel = new ItemsPanelTemplate(() => new StackPanel());
 
 		Assert.Equal(3, ic.GroupHeaders.Count);
-		Assert.Equal(3, ic.HostedItemsPanel!.Children.OfType<ContentPresenter>()
+		Assert.Equal(3, ic.HostedItemsPanel!.Children.OfType<GroupItem>()
 			.Count(p => p.Content is CollectionViewGroup));
 		Assert.Equal(8, ic.HostedItemsPanel.Children.Count);
 	});
