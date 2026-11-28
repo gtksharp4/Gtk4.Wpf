@@ -16,7 +16,7 @@
     <_GFMarkupCompilerTasksDir>$(MSBuildThisFileDirectory)..\Gtk4.MarkupCompiler\bin\$(Configuration)\netstandard2.0\</_GFMarkupCompilerTasksDir>
     <_GFMarkupCompilerUseTaskHost>true</_GFMarkupCompilerUseTaskHost>
     <!-- The official sample sources below are compiled unmodified; their own style warnings are not ours. -->
-    <NoWarn>$(NoWarn);SYSLIB0003;xUnit1051;CS0436;CS0168;CS0169;CS0219;CS0649;CS1591</NoWarn>
+    <NoWarn>$(NoWarn);SYSLIB0003;xUnit1051;CS0436;CS0168;CS0169;CS0219;CS0649;CS1591;CS8632</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>
@@ -108,6 +108,20 @@
     <Page Include="$(Samples)Documents\Fixed Documents\DocumentSerialization\ThumbViewer.xaml;$(Samples)Documents\Fixed Documents\DocumentSerialization\GoButton.xaml;$(Samples)Documents\Fixed Documents\DocumentSerialization\ThumbViewerApp.xaml" />
     <Compile Include="$(Samples)Documents\Fixed Documents\DocumentSerialization\ThumbViewer.xaml.cs;$(Samples)Documents\Fixed Documents\DocumentSerialization\ThumbViewerApp.xaml.cs;$(Samples)Documents\Fixed Documents\DocumentSerialization\Util.cs;$(Samples)Documents\Fixed Documents\DocumentSerialization\ImageButton.cs;$(Samples)Documents\Fixed Documents\DocumentSerialization\XamlRtfConverter.cs;$(Samples)Documents\Fixed Documents\DocumentSerialization\VisibilityToBoolConverter.cs" />
     <Compile Include="$(Samples)Documents\Fixed Documents\DocumentSerialization\SerializerWriter\*.cs;$(Samples)Documents\Fixed Documents\DocumentSerialization\WordXmlSerialize\*.cs;$(Samples)Documents\Fixed Documents\DocumentSerialization\HtmlXmlConverter\*.cs" />
+  </ItemGroup>
+
+  <!--
+    WPFGallery's own PageHeader and ControlExample (unmodified), their converters and style dictionary, hosted by
+    Gallery\GalleryHostWindow (Round 82, option F).
+  -->
+  <PropertyGroup>
+    <Gallery>..\WPF-Samples\Sample Applications\WPFGallery\</Gallery>
+  </PropertyGroup>
+  <ItemGroup>
+    <Page Include="Gallery\GalleryHostWindow.xaml" />
+    <Page Include="$(Gallery)Controls\PageHeader.xaml;$(Gallery)Controls\ControlExample.xaml;$(Gallery)Resources\PageStyles.xaml" />
+    <Compile Include="$(Gallery)Controls\PageHeader.xaml.cs;$(Gallery)Controls\ControlExample.xaml.cs" />
+    <Compile Include="$(Gallery)Helpers\EmptyToVisibilityConverter.cs;$(Gallery)Helpers\NullToVisibilityConverter.cs" />
   </ItemGroup>
 
   <Import Project="..\Gtk4.MarkupCompiler\build\Gtk4.MarkupCompiler.targets" />

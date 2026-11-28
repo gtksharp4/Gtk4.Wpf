@@ -67,15 +67,21 @@ public partial class UIElementAutomationPeer : AutomationPeer
 		return result.Count == 0 ? null : result;
 	}
 
-	// An element without a peer is transparent: its children are reported in its place.
+	// An element without a peer is transparent: its children are reported in its place. A templated control's
+	// template content counts as its child (the root is not one of its VisualChildren).
 	internal static void Collect(UIElement parent, List<AutomationPeer> into)
 	{
 		foreach (var child in parent.VisualChildren)
-		{
-			var peer = child.GetAutomationPeer();
-			if (peer != null) into.Add(peer);
-			else Collect(child, into);
-		}
+			CollectChild(child, into);
+		if (parent is Controls.Control { TemplateRootInternal: { } root } && !System.Linq.Enumerable.Contains(parent.VisualChildren, root))
+			CollectChild(root, into);
+	}
+
+	static void CollectChild(UIElement child, List<AutomationPeer> into)
+	{
+		var peer = child.GetAutomationPeer();
+		if (peer != null) into.Add(peer);
+		else Collect(child, into);
 	}
 
 	internal override AutomationPeer? ResolveParent()

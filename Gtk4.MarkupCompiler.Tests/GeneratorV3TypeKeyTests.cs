@@ -114,4 +114,14 @@ AncestorType={x:Type TreeViewItem}}}""/>"));
 		Assert.Contains("typeof(System.Windows.Controls.TreeViewItem)", code);
 		AssertCompiles(code, WindowStub);
 	}
+
+	[Fact]
+	public void G2_a_Binding_element_with_x_Null_Converter_and_ConverterCulture_emits_nulls()
+	{
+		string code = Gen(Window("", @"<TextBlock><TextBlock.Text><Binding Path=""X"" Converter=""{x:Null}"" ConverterCulture=""{x:Null}""/></TextBlock.Text></TextBlock>"));
+		Assert.DoesNotContain("{x:Null}", code);
+		Assert.Contains(".Converter = null;", code);
+		Assert.Contains(".ConverterCulture = null;", code);
+		AssertCompiles(code, WindowStub);
+	}
 }
