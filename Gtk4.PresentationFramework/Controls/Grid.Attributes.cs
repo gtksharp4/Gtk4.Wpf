@@ -11,13 +11,13 @@ public partial class Grid
 	/// </remarks>
 	public static readonly DependencyProperty IsSharedSizeScopeProperty =
 		DependencyProperty.RegisterAttached("IsSharedSizeScope", typeof(bool), typeof(Grid),
-			new PropertyMetadata(false, OnIsSharedSizeScopeChanged));
+			new FrameworkPropertyMetadata(false, FrameworkPropertyMetadataOptions.None, OnIsSharedSizeScopeChanged));
 
 	/// <summary>Identifies the <see cref="ShowGridLines"/> dependency property (default false).</summary>
 	/// <remarks>Stored only: GTK's grid has no debug grid lines.</remarks>
 	public static readonly DependencyProperty ShowGridLinesProperty =
 		DependencyProperty.Register(nameof(ShowGridLines), typeof(bool), typeof(Grid),
-			new PropertyMetadata(false, OnIsSharedSizeScopeChanged));
+			new FrameworkPropertyMetadata(false));
 
 	/// <summary>Gets whether <paramref name="element"/> is a shared-size scope.</summary>
 	/// <exception cref="ArgumentNullException"><paramref name="element"/> is null.</exception>

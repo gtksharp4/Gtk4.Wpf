@@ -81,13 +81,15 @@ public partial class Grid
 	}
 
 	/// <summary>Re-applies the grouping after the scope, a group name, a track or a child changed.</summary>
-	internal void RefreshSharedSize()
+	internal bool RefreshSharedSize()
 	{
 		bool hadSharing = _sharedRegistrations != null || _sharedWidgets != null;
 		DetachShared();
 		_scopeElement = HasSharedDefinitions() ? FindSharedScope() : null;
 		if (_scopeElement != null) AttachShared(_scopeElement);
-		if (hadSharing || _scopeElement != null) ReapplyTracks();
+		if (!hadSharing && _scopeElement == null) return false;
+		ReapplyTracks();
+		return true;
 	}
 
 	void AttachShared(UIElement scope)
@@ -219,6 +221,11 @@ public partial class Grid
 			if (name != null)
 				sizes[i] = Math.Max(sizes[i], GroupSize(_scopeElement, isColumn, name, live: false));
 		}
+	}
+
+	internal void OnChildCollapsedChanged()
+	{
+		if (_scopeElement != null) RefreshSharedSize();
 	}
 
 	void OnSharedSizeLoaded(object sender, RoutedEventArgs e) => RefreshSharedSize();

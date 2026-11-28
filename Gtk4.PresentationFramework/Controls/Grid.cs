@@ -171,8 +171,7 @@ public partial class Grid : Panel
 	// A track length changed after its children were measured: their slot caps read it, so re-measure them.
 	internal void OnTrackLengthChanged()
 	{
-		RefreshSharedSize();
-		ReapplyTracks();
+		if (!RefreshSharedSize()) ReapplyTracks();
 	}
 
 	internal void ReapplyTracks()

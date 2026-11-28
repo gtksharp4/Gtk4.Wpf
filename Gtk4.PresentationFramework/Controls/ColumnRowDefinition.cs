@@ -115,7 +115,10 @@ public abstract class DefinitionBase : FrameworkContentElement
 
 	internal DefinitionBase() { }
 
-	/// <summary>Gets or sets the shared-size group name. Tracks of one name under a <see cref="Grid.IsSharedSizeScopeProperty"/> element size alike.</summary>
+	/// <summary>
+	/// Gets or sets the shared-size group name. Tracks of one name under a
+	/// <see cref="Grid.IsSharedSizeScopeProperty"/> element size alike.
+	/// </summary>
 	public string? SharedSizeGroup
 	{
 		get => (string?)GetValue(SharedSizeGroupProperty);

@@ -226,4 +226,51 @@ public class GridSharedSizeTests : WpfGtkTestBase
 		Assert.Equal(120, a.Grid.ColumnDefinitions[0].ActualWidth);
 		Assert.Equal(120, b.Grid.ColumnDefinitions[0].ActualWidth);
 	}
+
+	[Fact]
+	public void A_child_made_Visible_after_the_grouping_joins_the_group() => Run(() =>
+	{
+		var a = MakeRow(Long);
+		var b = MakeRow(Short);
+		a.Label.Visibility = Visibility.Collapsed;
+		var panel = new StackPanel { Children = { a.Grid, b.Grid } };
+		Grid.SetIsSharedSizeScope(panel, true);
+		var window = new WpfWindow { Width = 600, Height = 200, Content = panel };
+		try
+		{
+			Show(window, a, b);
+			double before = b.Grid.ColumnDefinitions[0].ActualWidth;
+			a.Label.Visibility = Visibility.Visible;
+			Assert.True(GtkPump.Until(() => b.Grid.ColumnDefinitions[0].ActualWidth > before + 20),
+				$"b {b.Grid.ColumnDefinitions[0].ActualWidth}");
+			Assert.Equal(a.Grid.ColumnDefinitions[0].ActualWidth, b.Grid.ColumnDefinitions[0].ActualWidth, 1);
+		}
+		finally { window.Close(); }
+	});
+
+	[Fact]
+	public void A_child_Collapsed_after_the_grouping_leaves_the_group_size() => Run(() =>
+	{
+		var a = MakeRow(Long);
+		var b = MakeRow(Short);
+		var panel = new StackPanel { Children = { a.Grid, b.Grid } };
+		Grid.SetIsSharedSizeScope(panel, true);
+		var window = new WpfWindow { Width = 600, Height = 200, Content = panel };
+		try
+		{
+			Show(window, a, b);
+			double wide = b.Grid.ColumnDefinitions[0].ActualWidth;
+			a.Label.Visibility = Visibility.Collapsed;
+			Assert.True(GtkPump.Until(() => b.Grid.ColumnDefinitions[0].ActualWidth < wide - 20),
+				$"b {b.Grid.ColumnDefinitions[0].ActualWidth} of {wide}");
+		}
+		finally { window.Close(); }
+	});
+
+	[Fact]
+	public void Shared_size_properties_use_FrameworkPropertyMetadata() => Run(() =>
+	{
+		Assert.IsType<FrameworkPropertyMetadata>(Grid.IsSharedSizeScopeProperty.GetMetadata(typeof(Grid)));
+		Assert.IsType<FrameworkPropertyMetadata>(Grid.ShowGridLinesProperty.GetMetadata(typeof(Grid)));
+	});
 }
