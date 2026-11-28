@@ -40,6 +40,8 @@ public abstract partial class UIElement
 		{
 			el.InvalidateMeasure();
 			el.LogicalParent?.InvalidateMeasure();
+			// GTK size groups count hidden members, so the grouping is rebuilt without the collapsed one.
+			(el.LogicalParent as Controls.Grid)?.OnChildCollapsedChanged();
 		}
 		el.OnVisibilityChangedCore(now);
 		if (el.HasBackingWidget)

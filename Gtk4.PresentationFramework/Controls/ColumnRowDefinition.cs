@@ -45,7 +45,13 @@ public class ColumnDefinition : DefinitionBase
 	}
 
 	/// <summary>Gets the rendered width, set by the grid's last arrange pass (0 before it).</summary>
-	public double ActualWidth { get; internal set; }
+	public double ActualWidth
+	{
+		get => Owner?.LiveSharedSize(this, true) ?? _actualWidth;
+		internal set => _actualWidth = value;
+	}
+
+	double _actualWidth;
 }
 
 /// <summary>Defines the height of a row in a <see cref="Grid"/>.</summary>
@@ -90,7 +96,13 @@ public class RowDefinition : DefinitionBase
 	}
 
 	/// <summary>Gets the rendered height, set by the grid's last arrange pass (0 before it).</summary>
-	public double ActualHeight { get; internal set; }
+	public double ActualHeight
+	{
+		get => Owner?.LiveSharedSize(this, false) ?? _actualHeight;
+		internal set => _actualHeight = value;
+	}
+
+	double _actualHeight;
 }
 
 /// <summary>The base of <see cref="ColumnDefinition"/> and <see cref="RowDefinition"/>.</summary>
@@ -98,11 +110,15 @@ public abstract class DefinitionBase : FrameworkContentElement
 {
 	/// <summary>Identifies <see cref="SharedSizeGroup"/>.</summary>
 	public static readonly DependencyProperty SharedSizeGroupProperty = DependencyProperty.Register(
-		nameof(SharedSizeGroup), typeof(string), typeof(DefinitionBase), new PropertyMetadata(null));
+		nameof(SharedSizeGroup), typeof(string), typeof(DefinitionBase),
+		new PropertyMetadata(null, (d, _) => ((DefinitionBase)d).Owner?.OnTrackLengthChanged()));
 
 	internal DefinitionBase() { }
 
-	/// <summary>Gets or sets the shared-size group name. Stored only: sizes are not shared across tracks.</summary>
+	/// <summary>
+	/// Gets or sets the shared-size group name. Tracks of one name under a
+	/// <see cref="Grid.IsSharedSizeScopeProperty"/> element size alike.
+	/// </summary>
 	public string? SharedSizeGroup
 	{
 		get => (string?)GetValue(SharedSizeGroupProperty);
