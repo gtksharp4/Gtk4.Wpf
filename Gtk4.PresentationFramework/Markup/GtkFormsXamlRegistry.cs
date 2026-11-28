@@ -66,6 +66,7 @@ public static partial class GtkFormsXamlRegistry
 	// exactOnly: match the full path only, never the leaf file name.
 	internal static object? TryCreate(Uri uri, Assembly? assembly, bool exactOnly)
 	{
+		PackScheme.EnsureRegistered();
 		string raw = uri.IsAbsoluteUri ? Uri.UnescapeDataString(uri.AbsolutePath) : uri.OriginalString;
 		string path = Normalize(raw);
 		string? asmName = SplitAssembly(ref path);

@@ -73,6 +73,7 @@ static class UnitConverters
 	/// </summary>
 	internal static Uri ParseUri(string raw)
 	{
+		System.Windows.PackScheme.EnsureRegistered();
 		var s = raw.Trim();
 		if (s.Length == 0) return new Uri("", UriKind.Relative);
 		// .NET reads a leading '/' as file:/// on Unix; WPF keeps it relative (app-root). A real Unix file path
@@ -100,6 +101,7 @@ static class UnitConverters
 
 	static Uri MakeUri(string s)
 	{
+		System.Windows.PackScheme.EnsureRegistered();
 		if (s.Length == 0)
 			throw new FormatException("Cannot parse ImageSource from an empty string.");
 		s = s.Replace('\\', '/');

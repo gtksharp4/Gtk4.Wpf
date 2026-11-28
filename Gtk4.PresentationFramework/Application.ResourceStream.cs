@@ -16,6 +16,7 @@ public partial class Application
 	public static StreamResourceInfo? GetResourceStream(Uri uriResource)
 	{
 		if (uriResource == null) throw new ArgumentNullException(nameof(uriResource));
+		PackScheme.EnsureRegistered();
 		if (uriResource.IsAbsoluteUri && !ResourceStreamLocator.IsApplicationPackUri(uriResource))
 			throw new ArgumentException("An absolute URI must be a pack://application URI.", nameof(uriResource));
 		return ResourceStreamLocator.Find(uriResource)
