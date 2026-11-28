@@ -5,9 +5,12 @@ namespace System.Windows.Controls;
 public partial class Image
 {
 	/// <summary>Identifies the <see cref="DpiChanged"/> routed event (shared with <see cref="Window.DpiChangedEvent"/>).</summary>
-	public static readonly RoutedEvent DpiChangedEvent = Window.DpiChangedEvent;
+	public static readonly RoutedEvent DpiChangedEvent = Window.DpiChangedEvent.AddOwner(typeof(Image));
 
 	bool _hasDpiChangedEverFired;
+
+	/// <summary>Creates an image.</summary>
+	public Image() => Loaded += (_, _) => RaiseInitialDpiChanged();
 
 	/// <summary>
 	/// Occurs the first time the image is measured (so the app can load the best bitmap for the initial DPI) and
@@ -27,6 +30,7 @@ public partial class Image
 	}
 
 	// WPF Image.MeasureOverride: the first measure raises DpiChanged (old == new) unless a DPI change already did.
+	// GTK drives layout, so Loaded (the first time the image is shown) counts as well.
 	void RaiseInitialDpiChanged()
 	{
 		if (_hasDpiChangedEverFired) return;
