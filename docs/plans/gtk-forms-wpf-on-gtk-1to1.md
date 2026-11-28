@@ -3321,6 +3321,73 @@ only for a Shape that is the window content; lane H `RenderingPainter` reads `Vi
     - `MatrixAnimationUsingPath`'s angle/offset accumulation is not checked against WPF's source.
     - Grid `SharedSizeGroup` is not applied, and a live DynamicResource on a definition does not work.
     - XPS glyph output has no embedded font reference.
+- **Round 81 programme (three lanes run as one workflow: an Opus scout, then implement → Opus review → fix per lane).**
+- **Round 81 (lane a) - GridView header, column resize (merged).**
+  - **Fixed header:** a ListView whose View is set before its widget exists (the XAML case) puts the header above a
+    separate body scroller. The rows scroll under it. Header and body share one horizontal adjustment.
+  - **Column headers:**
+    - `GridViewColumnHeader` derives from `ButtonBase`, with a Thumb gripper and a `Role` (`GridViewColumnHeaderRole`).
+    - A header click raises `ButtonBase.ClickEvent`, which bubbles to the ListView (sort on click).
+    - A new `GridViewColumnHeaderAutomationPeer` (HeaderItem, Invoke) replaces the Button peer lost with the base class
+      (R81A-3).
+  - **Resize:** a gripper drag resizes its column to track the pointer, though the gripper moves as the column widens
+    (R81A-2). A `GridViewColumn.Width` change after show resizes the cells in place.
+  - **Review blocker R81A-1:** the body scroller's Vexpand reached the ListView root, so a ListView in a StackPanel
+    expanded. Fixed, with a regression test.
+  - **New UI test:** the EditingCollections official sample.
+  - Gaps:
+    - A View set after the widget exists keeps the old in-list header.
+    - No column reorder, and no double-click auto-size.
+    - The Padding/Floating roles exist as an enum only.
+    - A header's local Background does not reach the button face.
+    - The real pointer drag was not exercised; tests drive the Thumb deltas.
+- **Round 81 (lane b) - GroupItem containers (merged).**
+  - **Group headers:** each group header is a real `GroupItem` whose content and DataContext are the
+    `CollectionViewGroup`, so `{RelativeSource FindAncestor, AncestorType=GroupItem}` resolves (AlternatingAppearanceOfItems).
+  - **GroupStyle:**
+    - `AlternationCount` sets `ItemsControl.AlternationIndex` on GroupItems. `ContainerStyle` and
+      `ContainerStyleSelector` style them, with the selector winning.
+    - With a GroupStyle, item alternation restarts per group. Without one it stays flat (R81B-2).
+  - **ItemsControl host:**
+    - The group's items nest inside the GroupItem, through a new public `ItemsPresenter`. A ContainerStyle Expander
+      template collapses them.
+    - `GroupStyle.Panel` lays them out.
+    - `HidesIfEmpty` hides empty groups, including trailing ones (R81B-3).
+  - **Binding engine:** a FindAncestor binding in a DataTemplate re-resolves when its tree changes, and re-activates only
+    when the ancestor it finds changes (R81B-1).
+  - Gaps:
+    - ListBox rows stay native rows: there the GroupItem wraps only the header, `Panel` and ItemsPresenter templates do
+      not apply, and an empty group shows no header.
+    - Only the top level of nested groups is handled.
+    - A GroupItem template from an implicit style (not the GroupStyle) does not nest the items (R81B-5).
+    - The AlternatingAppearanceOfItems sample itself was not run.
+- **Round 81 (lane c) - Grid SharedSizeGroup, Margin re-cap (merged).**
+  - **SharedSizeGroup:** applied within an `IsSharedSizeScope`. A `Gtk.SizeGroup` spans the single-span children of the
+    shared tracks. The managed measure uses the group maximum, and `ActualWidth`/`ActualHeight` are live.
+    - A child crossing Collapsed rebuilds the group (R81C-2).
+    - ShowGridLines no longer refreshes the scope: a copy-pasted callback had done so (R81C-1).
+  - **Slot caps:** a Margin change re-caps a TextBlock, Image or Shape.
+  - Gaps:
+    - A pixel track in a group does not widen a small child on screen.
+    - A shared track with no single-span child has no widget in the size group.
+    - A removed grid leaves its group one dispatcher turn later.
+    - GridSplitter was not tried with shared tracks.
+- **Round 81 deferred by the scout:**
+  - Proportional star weights (1* vs 2*) and true pixel tracks: the scout reports them as not honoured by `Gtk.Grid`'s
+    allocation (not verified by the coordinator). A fix needs a managed Grid allocation, so a round of its own.
+  - WPFGallery content: needs a scratch-run scout first.
+  - XmlnsBind: needs a remote feed.
+  - TextBox Paste already reads `Clipboard.GetText`.
+- **Round 81 totals.** The lanes touched disjoint files and merged with no conflicts. Gate, run on Windows on the
+  merged `main`:
+  - Build: 0 warnings, 0 errors.
+  - Results: WindowsBase 326, MarkupCompiler 855 (+1 skipped), ProjectConverter 68, Integration 1, Wpf.Testing 99
+    (+5 skipped), PresentationFramework 7052 (+4 skipped).
+  - `MouseDeviceGtkTests.Device_position_matches_event_and_Mouse_position_on_GTK_raised_events` failed once again on
+    the first run (as in Round 80). It passed alone and in a full re-run.
+  - Linux and macOS: through CI only. Samples were not re-measured.
+  - Known gaps: the SizeToContent/ScrollViewer and Min/Max entries were stale (`Window.SizeToContent.cs` caps by
+    Min/Max and requests ScrollViewer extents) and are removed, as is the Margin re-cap entry.
 
 ## Phased roadmap (after Phase 0 proves the spine)
 
@@ -3389,10 +3456,6 @@ is it worth committing to the multi-phase build toward 1:1.
 
 ## Known gaps (end of the Round 62-72 programme)
 
-- SizeToContent around a ScrollViewer does not size to its content.
-- Window Min/MaxHeight/Width do not cap an axis SizeToContent sizes.
-- Fixed Grid tracks and sized parents cap Shape, TextBlock and Image natural sizes (Rounds 79-80), but a Margin
-  change does not refresh the cap.
 - Stretch != None shapes report the slot as ActualWidth/Height.
 - External http(s) links in Frame/NavigationWindow raise NavigationFailed and stay (WPF hosts web content).
 - DrawingBrush rendering is not implemented beyond what exists (DrawingBrush fills).

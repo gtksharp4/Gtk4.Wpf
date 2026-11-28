@@ -282,6 +282,20 @@ all: `ImageDrawing` and the `PreviewCanExecute` attribute on `CommandBinding`.
 
 ## Next rounds
 
+### Round 81 (executed 2026-11-28; samples not re-measured)
+
+Merged into `main`; details are in the plan, "Round 81". The per-app results come from the lanes' tests, not a sample
+re-measure.
+
+| Lane | App effect observed | Next wall |
+|---|---|---|
+| A GridView header, resize | EditingCollections shows its Item/Price headers above the rows (new UI test) | Column reorder; a View set after the widget exists keeps the in-list header |
+| B GroupItem containers | AlternatingAppearanceOfItems-shaped XAML alternates group header brushes (unit tests; the sample was not run) | ListBox groups: no Panel/ItemsPresenter templates, no empty-group header |
+| C SharedSizeGroup, Margin re-cap | Shared columns line up across grids in a scope (unit tests) | Proportional star weights and hard pixel tracks (scout report, not verified) |
+
+Next candidates by value: a full re-measure of the samples (none since `f678058f`); a managed Grid allocation (star
+weights); WPFGallery content, scouted from a scratch run.
+
 ### Round 80 (executed 2026-11-28; samples not re-measured)
 
 Merged into `main`; details are in the plan, "Round 80". The per-app results come from scratch builds made by the
