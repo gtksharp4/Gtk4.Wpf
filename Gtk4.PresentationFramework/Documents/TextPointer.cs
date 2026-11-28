@@ -100,14 +100,13 @@ public sealed partial class TextPointer
 	/// The element that contains this position (a TextElement, ListItem or the FlowDocument); null at the root level
 	/// of a detached element.
 	/// </summary>
-	/// <remarks>Typed object: the flow elements are not DependencyObjects in this layer.</remarks>
-	public object? Parent
+	public DependencyObject? Parent
 	{
 		get
 		{
 			var open = TextTree.OpenElements(_doc.Symbols, Offset);
 			if (open.Count == 0) return _doc.DetachedRoot != null ? null : _doc;
-			return open[open.Count - 1];
+			return (DependencyObject)open[open.Count - 1];
 		}
 	}
 

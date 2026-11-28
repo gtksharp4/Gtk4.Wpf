@@ -8,4 +8,10 @@ namespace System.Windows.Input;
 /// </summary>
 public sealed class CommandBindingCollection : Collection<CommandBinding>
 {
+	/// <summary>Adds <paramref name="binding"/> and returns its index, as WPF does.</summary>
+	public new int Add(CommandBinding binding)
+	{
+		base.Add(binding);
+		return Count - 1;
+	}
 }

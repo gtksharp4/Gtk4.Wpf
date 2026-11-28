@@ -63,13 +63,12 @@ public sealed partial class TextPointer
 	}
 
 	/// <summary>The element or embedded UIElement next to this pointer, or null next to text or the edge.</summary>
-	/// <remarks>Typed object: the flow elements are not DependencyObjects in this layer.</remarks>
-	public object? GetAdjacentElement(LogicalDirection direction)
+	public DependencyObject? GetAdjacentElement(LogicalDirection direction)
 	{
 		var syms = _doc.Symbols;
 		int off = Offset;
 		int i = direction == LogicalDirection.Forward ? TextTree.Find(syms, off) : off > 0 ? TextTree.Find(syms, off - 1) : -1;
-		return i < 0 || syms[i].Kind == TextSymKind.Text ? null : syms[i].Node;
+		return i < 0 || syms[i].Kind == TextSymKind.Text ? null : syms[i].Node as DependencyObject;
 	}
 
 	/// <summary>True when a caret can be placed here.</summary>

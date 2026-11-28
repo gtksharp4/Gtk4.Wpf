@@ -59,10 +59,32 @@ public partial class Grid : Panel
 	// ── Row / Column definitions ─────────────────────────────────────────────────
 
 	/// <summary>Column width definitions. An empty collection means one auto column.</summary>
-	public ColumnDefinitionCollection ColumnDefinitions { get; } = new ColumnDefinitionCollection();
+	public ColumnDefinitionCollection ColumnDefinitions { get; }
 
 	/// <summary>Row height definitions. An empty collection means one auto row.</summary>
-	public RowDefinitionCollection RowDefinitions { get; } = new RowDefinitionCollection();
+	public RowDefinitionCollection RowDefinitions { get; }
+
+	/// <summary>Initializes a new instance of the <see cref="Grid"/> class.</summary>
+	public Grid()
+	{
+		ColumnDefinitions = new ColumnDefinitionCollection(this);
+		RowDefinitions = new RowDefinitionCollection(this);
+	}
+
+	/// <summary>
+	/// The logical children are the column and row definitions, then the <see cref="Panel.Children"/>.
+	/// </summary>
+	protected internal override System.Collections.IEnumerator LogicalChildren
+	{
+		get
+		{
+			var all = new System.Collections.Generic.List<object>();
+			all.AddRange(ColumnDefinitions);
+			all.AddRange(RowDefinitions);
+			foreach (var child in Children) all.Add(child);
+			return all.GetEnumerator();
+		}
+	}
 
 	// ── GTK backing ──────────────────────────────────────────────────────────────
 

@@ -17,4 +17,12 @@ public sealed partial class TextPointer
 	/// </summary>
 	/// <returns>The number of characters deleted.</returns>
 	public int DeleteTextInRun(int count) => TextTreeEdit.DeleteInRun(_doc, Offset, count);
+
+	/// <summary>
+	/// Ends the paragraph at this position: the content after it moves to a new paragraph that follows.
+	/// </summary>
+	/// <returns>The position at the start of the new paragraph.</returns>
+	/// <exception cref="InvalidOperationException">The position is not inside a paragraph.</exception>
+	public TextPointer InsertParagraphBreak() =>
+		new TextPointer(_doc, TextTreeEdit.InsertParagraphBreak(_doc, Offset), LogicalDirection.Forward);
 }

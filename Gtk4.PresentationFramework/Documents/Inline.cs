@@ -131,6 +131,24 @@ public class Underline : Span
 /// <summary>Inserts a line break in an inline context.</summary>
 public class LineBreak : Inline
 {
+	/// <summary>Creates a line break.</summary>
+	public LineBreak()
+	{
+	}
+
+	/// <summary>
+	/// Creates a line break at <paramref name="insertionPosition"/>, as <see cref="Run(string, TextPointer)"/> does for
+	/// text.
+	/// </summary>
+	/// <exception cref="InvalidOperationException">
+	/// The position is in a BlockUIContainer or InlineUIContainer.
+	/// </exception>
+	public LineBreak(TextPointer insertionPosition)
+	{
+		if (insertionPosition != null)
+			TextTreeEdit.InsertInline(insertionPosition.Document, insertionPosition.Offset, this);
+	}
+
 	/// <inheritdoc/>
 	internal override void AppendMarkup(System.Text.StringBuilder sb) =>
 		sb.Append('\n');

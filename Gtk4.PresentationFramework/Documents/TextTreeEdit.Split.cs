@@ -38,6 +38,26 @@ static partial class TextTreeEdit
 		doc.RecordTextEdit(after, 0, doc.SymbolTotal - before);
 	}
 
+	/// <summary>
+	/// Splits the paragraph that holds <paramref name="offset"/> there: what follows the position moves to a new
+	/// paragraph inserted after it. Returns the offset at the start of the new paragraph's content.
+	/// </summary>
+	/// <exception cref="InvalidOperationException">The position is not inside a paragraph.</exception>
+	internal static int InsertParagraphBreak(FlowDocument doc, int offset)
+	{
+		var para = new TextPointer(doc, offset, LogicalDirection.Forward).Paragraph
+			?? throw new InvalidOperationException("The position is not inside a Paragraph.");
+		var owner = FindOwner(doc, para)
+			?? throw new InvalidOperationException("The Paragraph is not in a block collection.");
+		int before = doc.SymbolTotal;
+		var tail = SplitParagraph(doc, para, offset);
+		var items = owner.ToList();
+		items.Insert(items.IndexOf(para) + 1, tail);
+		Replace(owner, items);
+		doc.RecordTextEdit(offset, 0, doc.SymbolTotal - before);
+		return StartOffset(doc.Symbols, tail) + 1;
+	}
+
 	static Paragraph NewParagraph(string text)
 	{
 		var p = new Paragraph();

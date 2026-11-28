@@ -42,6 +42,8 @@ public sealed partial class GlyphTypeface
 	/// </summary>
 	public Uri FontUri => new Uri("urn:pango-font:" + Uri.EscapeDataString(_family + "/" + _face.Name));
 
+	internal Typeface Typeface => _typeface;
+
 	/// <summary>The face style.</summary>
 	public FontStyle Style => _face.Style;
 

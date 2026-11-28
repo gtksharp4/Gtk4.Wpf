@@ -70,6 +70,24 @@ public sealed class DrawingContext : IDisposable
 		_commands.Add(new DrawCommand(DrawCommandKind.DrawText, null, null,
 			(formattedText, origin)));
 
+	/// <summary>Records a glyph run, drawn as text of the run's face and size.</summary>
+	/// <exception cref="ArgumentNullException"><paramref name="glyphRun"/> is null.</exception>
+	public void DrawGlyphRun(Brush? foregroundBrush, GlyphRun glyphRun)
+	{
+		if (glyphRun == null) throw new ArgumentNullException(nameof(glyphRun));
+		var text = TextOf(glyphRun, foregroundBrush, out System.Windows.Point origin);
+		_commands.Add(new DrawCommand(DrawCommandKind.DrawText, null, null, (text, origin)));
+	}
+
+	// The run as formatted text with its top-left corner (the baseline origin lifted by the face's baseline).
+	internal static FormattedText TextOf(GlyphRun run, Brush? brush, out System.Windows.Point origin)
+	{
+		origin = new System.Windows.Point(run.BaselineOrigin.X,
+			run.BaselineOrigin.Y - run.GlyphTypeface.Baseline * run.FontRenderingEmSize);
+		return new FormattedText(run.Text, System.Globalization.CultureInfo.InvariantCulture,
+			FlowDirection.LeftToRight, run.GlyphTypeface.Typeface, run.FontRenderingEmSize, brush!, 1.0);
+	}
+
 	// ── Lifecycle ─────────────────────────────────────────────────────────────────
 
 	Action<DrawingContext>? _onClose;

@@ -7,6 +7,17 @@ namespace Gtk4.MarkupCompiler
 	sealed partial class DpSymbolResolver
 	{
 		/// <summary>
+		/// True when references are loaded but <paramref name="ownerFqType"/> is in none of them: a type of the
+		/// project itself.
+		/// </summary>
+		internal bool IsOwnerInProjectSources(string ownerFqType)
+		{
+			if (!_hasReferences) return false;
+			try { return FindType(ownerFqType) == null; }
+			catch { return false; }
+		}
+
+		/// <summary>
 		/// The C# type name of the value parameter of <c>Set{propName}(DependencyObject, value)</c> on
 		/// <paramref name="ownerFqType"/>, or <c>null</c> when it is not found or no references are loaded.
 		/// </summary>

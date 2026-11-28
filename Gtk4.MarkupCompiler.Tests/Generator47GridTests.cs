@@ -19,10 +19,10 @@ public class Generator47GridTests : GeneratorV2TestBase
 </Grid.RowDefinitions><Button/></Grid>"));
 		Assert.Contains("new System.Windows.Controls.RowDefinition()", code);
 		Assert.Equal(4, System.Text.RegularExpressions.Regex.Matches(code, @"\.RowDefinitions\.Add\(").Count);
-		Assert.Contains("ConvertByType(typeof(global::System.Windows.GridLength), \"Auto\")", code);
+		Assert.Contains("RowDefinition.HeightProperty, \"Auto\")", code);
 		Assert.Contains("\"2*\"", code);
-		Assert.Contains(".SharedSizeGroup = \"g\"", code);
-		Assert.Contains(".MinHeight = ", code);
+		Assert.Contains("RowDefinition.SharedSizeGroupProperty", code);
+		Assert.Contains("RowDefinition.MinHeightProperty", code);
 		AssertCompiles(code, PageStub);
 	}
 
@@ -33,7 +33,7 @@ public class Generator47GridTests : GeneratorV2TestBase
 <ColumnDefinition Width=""*"" MinWidth=""3"" MaxWidth=""9""/><ColumnDefinition Width=""Auto""/>
 </Grid.ColumnDefinitions></Grid>"));
 		Assert.Equal(2, System.Text.RegularExpressions.Regex.Matches(code, @"\.ColumnDefinitions\.Add\(").Count);
-		Assert.Contains(".MaxWidth = ", code);
+		Assert.Contains("ColumnDefinition.MaxWidthProperty", code);
 		AssertCompiles(code, PageStub);
 	}
 

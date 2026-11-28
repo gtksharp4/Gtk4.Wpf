@@ -19,9 +19,7 @@ namespace Gtk4.MarkupCompiler
 			}
 
 			string castType = ResolveAttachedPropType(ownerFqType, attachedProp);
-			w.Line($"{ownerEmit}.Set{attachedProp}({target}, " +
-				$"({castType})System.Windows.Markup.XamlValueConverter.Convert(" +
-				$"typeof({ownerEmit}), {ownerEmit}.{attachedProp}Property, \"{EscapeString(val)}\"));");
+			w.Line(AttachedValueLine(ownerFqType, ownerEmit, attachedProp, target, castType, val));
 		}
 	}
 }

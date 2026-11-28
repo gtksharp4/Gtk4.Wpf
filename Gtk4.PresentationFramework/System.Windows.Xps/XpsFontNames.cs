@@ -32,7 +32,13 @@ static class XpsFontNames
 	internal static void Deobfuscate(byte[] data, string partName)
 	{
 		string name = partName.Substring(partName.LastIndexOf('/') + 1);
-		string hex = name.Substring(0, name.LastIndexOf('.')).Replace("-", string.Empty);
+		Xor(data, name.Substring(0, name.LastIndexOf('.')));
+	}
+
+	/// <summary>XORs the first 32 bytes of <paramref name="data"/> with the key of a GUID's hex digits.</summary>
+	internal static void Xor(byte[] data, string guidText)
+	{
+		string hex = guidText.Replace("-", string.Empty);
 		if (hex.Length != 32)
 			throw new FormatException("The font part name is not a GUID.");
 		var key = new byte[16];

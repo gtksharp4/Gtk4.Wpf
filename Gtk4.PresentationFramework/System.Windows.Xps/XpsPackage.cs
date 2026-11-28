@@ -22,12 +22,17 @@ sealed partial class XpsPackage : IDisposable
 	Dictionary<string, ZipArchiveEntry> _entries = new Dictionary<string, ZipArchiveEntry>();
 
 	XpsPackage(string path, FileAccess access)
+		: this(path, access, access != FileAccess.Read
+			? new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.Read)
+			: new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read))
+	{
+	}
+
+	XpsPackage(string path, FileAccess access, Stream stream)
 	{
 		Path = path;
 		CanWrite = access != FileAccess.Read;
-		_stream = CanWrite
-			? new FileStream(path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.Read)
-			: new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.Read);
+		_stream = stream;
 		try
 		{
 			_zip = new ZipArchive(_stream, CanWrite ? ZipArchiveMode.Update : ZipArchiveMode.Read);
@@ -50,6 +55,12 @@ sealed partial class XpsPackage : IDisposable
 	internal bool CanWrite { get; }
 
 	internal bool IsDisposed => _zip == null;
+
+	/// <summary>
+	/// Opens a package over a seekable stream (read-write for write access); the package owns the stream.
+	/// </summary>
+	internal static XpsPackage OpenStream(Stream stream, FileAccess access) =>
+		new XpsPackage(string.Empty, access, stream);
 
 	internal static XpsPackage OpenFile(string path, FileAccess access)
 	{
@@ -135,10 +146,24 @@ sealed partial class XpsPackage : IDisposable
 
 	public void Dispose()
 	{
-		lock (Gate)
-			Open.Remove(Id);
-		_zip?.Dispose();
-		_zip = null;
-		_stream.Dispose();
+		try
+		{
+			if (_zip != null && CanWrite)
+				FlushPending();
+		}
+		finally
+		{
+			lock (Gate)
+				Open.Remove(Id);
+			try
+			{
+				_zip?.Dispose();
+			}
+			finally
+			{
+				_zip = null;
+				_stream.Dispose();
+			}
+		}
 	}
 }
