@@ -52,6 +52,20 @@ public static class NavigationCommands
 	public static RoutedUICommand Zoom { get; } =
 		new RoutedUICommand("Zoom", nameof(Zoom), Owner);
 
+	/// <summary>Increase the zoom (Ctrl+OemPlus).</summary>
+	public static RoutedUICommand IncreaseZoom { get; } =
+		new RoutedUICommand("Increase Zoom", nameof(IncreaseZoom), Owner,
+			Gestures(Ctrl(System.Windows.Input.Key.OemPlus)));
+
+	/// <summary>Decrease the zoom (Ctrl+OemMinus).</summary>
+	public static RoutedUICommand DecreaseZoom { get; } =
+		new RoutedUICommand("Decrease Zoom", nameof(DecreaseZoom), Owner,
+			Gestures(Ctrl(System.Windows.Input.Key.OemMinus)));
+
+	/// <summary>Navigate the journal.</summary>
+	public static RoutedUICommand NavigateJournal { get; } =
+		new RoutedUICommand("Navigate Journal", nameof(NavigateJournal), Owner);
+
 	/// <summary>Search.</summary>
 	public static RoutedUICommand Search { get; } =
 		new RoutedUICommand("Search", nameof(Search), Owner,
