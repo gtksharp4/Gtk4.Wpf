@@ -60,7 +60,7 @@ public partial class Setter
 				}
 				return;
 			default:
-				Store(target, dp, layer, contributor, CoerceValue(dp, Value));
+				Store(target, dp, layer, contributor, CoerceValue(dp, fe != null ? DeferredResources.Resolve(Value, fe) : Value));
 				return;
 		}
 	}

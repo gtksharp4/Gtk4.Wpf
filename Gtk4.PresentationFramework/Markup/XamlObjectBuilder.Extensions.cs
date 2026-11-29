@@ -74,7 +74,14 @@ internal sealed partial class XamlObjectBuilder
 			XamlValueConverter.SetLocalResourceReference(fe, member.Dp, key);
 			return Applied;
 		}
-		return TryLookup(key, out object? value) ? value : null;
+		if (TryLookup(key, out object? found)) return found;
+		// A freezable (e.g. a brush in a Setter.Value) cannot defer on its own: keep the default and remember the key.
+		if (target is DependencyObject owner && member?.Dp != null)
+		{
+			DeferredResources.Record(owner, member.Dp, key);
+			return Applied;
+		}
+		return null;
 	}
 
 	object? Construct(string name, List<string> positional, List<KeyValuePair<string, string>> named,
