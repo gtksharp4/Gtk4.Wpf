@@ -81,7 +81,7 @@ public class MultiTrigger : TriggerBase
 			{
 				var dp = cond.Resolve(_target.GetType());
 				if (dp == null) return false;
-				if (!Equals(_target.GetValue(dp), cond.Value)) return false;
+				if (!Equals(_target.GetValue(dp), cond.ValueFor(dp))) return false;
 			}
 			return true;
 		}

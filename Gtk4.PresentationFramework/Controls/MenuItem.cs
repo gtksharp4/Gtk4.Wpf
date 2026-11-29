@@ -101,7 +101,15 @@ public partial class MenuItem : Control, ICommandSource, IDisposable
 	/// Sub-menu entries. A <see cref="MenuItem"/> is rendered as an item and a <see cref="Separator"/> as a
 	/// section break; other objects are stored only.
 	/// </summary>
-	public IList<object> Items { get; } = new List<object>();
+	public IList<object> Items { get; }
+
+	/// <summary>Creates a menu item.</summary>
+	public MenuItem()
+	{
+		var items = new System.Collections.ObjectModel.ObservableCollection<object>();
+		items.CollectionChanged += OnItemsChanged;
+		Items = items;
+	}
 
 	// ── GTK backing ───────────────────────────────────────────────────────────
 

@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Windows.Navigation;
 
 namespace System.Windows.Documents;
@@ -36,14 +37,15 @@ public partial class Hyperlink : Span
 	/// <summary>The href this link is drawn with inside a TextBlock.</summary>
 	internal string Href => NavigateUri?.ToString() ?? SyntheticHref;
 
-	/// <summary>The href drawn: the real URI, or the synthetic one when an earlier link in the block shares the URI.</summary>
+	/// <summary>The href drawn: the real URI, or the synthetic one when an earlier link shares the URI.</summary>
 	string DrawnHref()
 	{
 		if (NavigateUri == null) return SyntheticHref;
-		var owner = OwningTextBlock;
-		if (owner != null)
+		IEnumerable<Hyperlink>? siblings =
+			OwningTextBlock?.AutomationHyperlinks() ?? OwningFlowDocument?.AllHyperlinks();
+		if (siblings != null)
 		{
-			foreach (var other in owner.AutomationHyperlinks())
+			foreach (var other in siblings)
 			{
 				if (ReferenceEquals(other, this)) break;
 				if (other.NavigateUri != null && other.Href == Href) return SyntheticHref;
@@ -70,10 +72,25 @@ public partial class Hyperlink : Span
 		}
 	}
 
+	/// <summary>The FlowDocument whose blocks contain this link, or null.</summary>
+	internal FlowDocument? OwningFlowDocument
+	{
+		get
+		{
+			DependencyObject? current = Parent;
+			for (int steps = 0; current != null && steps < 1000; steps++)
+			{
+				if (current is FlowDocument doc) return doc;
+				current = (current as FrameworkContentElement)?.Parent;
+			}
+			return null;
+		}
+	}
+
 	/// <inheritdoc/>
 	internal override void AppendMarkup(System.Text.StringBuilder sb)
 	{
-		if (NavigateUri != null || OwningTextBlock != null)
+		if (NavigateUri != null || OwningTextBlock != null || OwningFlowDocument != null)
 		{
 			sb.Append($"<a href=\"{PangoMarkup.Escape(DrawnHref())}\">");
 			base.AppendMarkup(sb);
@@ -90,12 +107,15 @@ public partial class Hyperlink : Span
 	/// <summary>Programmatically fires <see cref="Click"/> and <see cref="RequestNavigateEvent"/>.</summary>
 	internal void OnClick()
 	{
-		RaiseEvent(new RoutedEventArgs(ClickEvent, this));
+		if (!CanActivate) return;
+		// WPF order (Hyperlink.OnClick): navigation, then Click, then the command.
 		if (NavigateUri != null)
 		{
 			var args = new RequestNavigateEventArgs(NavigateUri, TargetName);
 			RaiseEvent(args);
 			if (!args.Handled) NavigateDefault(args);
 		}
+		RaiseEvent(new RoutedEventArgs(ClickEvent, this));
+		InvokeCommand();
 	}
 }

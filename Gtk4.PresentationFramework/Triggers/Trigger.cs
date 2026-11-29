@@ -96,7 +96,23 @@ public class Trigger : TriggerBase
 		}
 
 		bool IsMatch(object? current) =>
-			Equals(current, _trigger.Value);
+			Equals(current, Expected());
+
+		// A trigger built from markup carries its Value as the attribute text: convert it to the property type.
+		object? Expected()
+		{
+			if (!_expectedConverted)
+			{
+				_expectedConverted = true;
+				_expected = _trigger.Value is string s && _dp.PropertyType != typeof(string)
+					? System.Windows.Markup.XamlValueConverter.Convert(_dp.OwnerType, _dp, s)
+					: _trigger.Value;
+			}
+			return _expected;
+		}
+
+		object? _expected;
+		bool _expectedConverted;
 
 		void Apply()
 		{
