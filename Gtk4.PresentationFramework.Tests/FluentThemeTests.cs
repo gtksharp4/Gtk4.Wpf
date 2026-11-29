@@ -86,6 +86,36 @@ public class FluentThemeTests : WpfGtkTestBase
 	});
 
 	[Fact]
+	public void A_style_whose_trigger_sets_an_unbuildable_template_is_skipped() => Run(() =>
+	{
+		// DefaultScrollBarStyle sets Template only from its Orientation triggers, and those templates need Track. A
+		// ScrollBar built inside the Fluent ScrollViewer template must fall back to the native one, not throw.
+		var dictionary = Load();
+
+		Assert.Contains(FluentTheme.Skipped["Fluent.xaml"], s => s.StartsWith("ScrollBar => ", StringComparison.Ordinal));
+		Assert.False(dictionary.Contains(typeof(System.Windows.Controls.Primitives.ScrollBar)));
+		var app = new Application();
+		try
+		{
+			app.Resources.MergedDictionaries.Add(dictionary);
+			var viewer = new ScrollViewer { Content = new Border { Height = 400 } };
+			var style = Assert.IsType<Style>(viewer.TryFindResource(typeof(ScrollViewer)));
+			viewer.Style = style;
+			Assert.NotNull(viewer.Template);
+		}
+		finally { Application.ResetCurrentForTests(); }
+	});
+
+	[Fact]
+	public void The_MenuItem_style_is_kept_although_its_role_templates_do_not_build() => Run(() =>
+	{
+		// MenuItem stores a style-set Template without building it, so its Role templates are not probed.
+		Load();
+
+		Assert.DoesNotContain(FluentTheme.Skipped["Fluent.xaml"], s => s.StartsWith("MenuItem => ", StringComparison.Ordinal));
+	});
+
+	[Fact]
 	public void The_skip_analysis_runs_once_per_file_not_once_per_load() => Run(() =>
 	{
 		Load();

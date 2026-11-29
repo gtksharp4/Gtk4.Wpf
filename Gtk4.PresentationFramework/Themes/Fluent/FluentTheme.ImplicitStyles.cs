@@ -39,11 +39,15 @@ static partial class FluentTheme
 		return colon >= 0 ? target.Substring(colon + 1) : target;
 	}
 
-	// The first message of a template (or deferred template setter) of the style that fails to build.
+	// The first message of a template (or deferred template setter) of the style that fails to build. Templates a
+	// trigger sets count too: the Fluent ScrollBar style sets its Template only from its Orientation triggers.
 	static string? TemplateFailure(Style style)
 	{
+		if (StoresTemplateOnly.Any(t => style.TargetType != null && t.IsAssignableFrom(style.TargetType)))
+			return null;
 		for (Style? s = style; s != null; s = s.BasedOn)
-			foreach (var setter in s.Setters.OfType<Setter>())
+		{
+			foreach (var setter in s.Setters.Concat(s.Triggers.SelectMany(TriggerSetters)).OfType<Setter>())
 				if (setter.Value is FrameworkTemplate template && template.HasContent)
 				{
 					try { template.CreateVisualTree(); }
@@ -52,6 +56,20 @@ static partial class FluentTheme
 						return (ex.InnerException ?? ex).Message;
 					}
 				}
+		}
 		return null;
 	}
+
+	// Types that keep a style-set Template as the value without building it (MenuItem.Role.cs OnTemplateChanged), so
+	// a template the layer cannot build does no harm and the style's setters still apply.
+	static readonly Type[] StoresTemplateOnly = { typeof(MenuItem) };
+
+	static IEnumerable<SetterBase> TriggerSetters(TriggerBase trigger) => trigger switch
+	{
+		Trigger t => t.Setters,
+		MultiTrigger m => m.Setters,
+		DataTrigger d => d.Setters,
+		MultiDataTrigger md => md.Setters,
+		_ => Enumerable.Empty<SetterBase>(),
+	};
 }

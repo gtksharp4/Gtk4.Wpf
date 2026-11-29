@@ -16,6 +16,16 @@ public class CommandConverterOwnersTests
 	}
 
 	[Fact]
+	public void A_ScrollBar_command_field_is_found_by_its_qualified_name()
+	{
+		// The Fluent ScrollBar template: <RepeatButton Command="ScrollBar.LineUpCommand" .../>.
+		Assert.Same(System.Windows.Controls.Primitives.ScrollBar.LineUpCommand,
+			XamlValueConverter.ConvertByType(typeof(ICommand), "ScrollBar.LineUpCommand"));
+		Assert.Same(System.Windows.Controls.Primitives.ScrollBar.PageRightCommand,
+			XamlValueConverter.ConvertByType(typeof(ICommand), "ScrollBar.PageRightCommand"));
+	}
+
+	[Fact]
 	public void A_Slider_command_needs_its_owner_name()
 	{
 		Assert.Throws<System.NotSupportedException>(() =>

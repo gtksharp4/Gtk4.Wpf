@@ -10,6 +10,38 @@ namespace Gtk4.PresentationFramework.Tests.Controls;
 /// </summary>
 public class ScrollBarBehaviorTests
 {
+	// ── Commands (WPF ScrollBar.OnScrollCommand) ─────────────────────────────
+
+	[Fact]
+	public void Line_and_page_commands_move_the_value_and_raise_Scroll_with_their_type()
+	{
+		var sb = new WpfScrollBar { Maximum = 100.0, SmallChange = 1.0, LargeChange = 10.0, Value = 50.0 };
+		var types = new System.Collections.Generic.List<WpfScrollEventType>();
+		sb.Scroll += (_, e) => types.Add(e.ScrollEventType);
+
+		WpfScrollBar.LineDownCommand.Execute(null, sb);
+		Assert.Equal(51.0, sb.Value);
+		WpfScrollBar.PageUpCommand.Execute(null, sb);
+		Assert.Equal(41.0, sb.Value);
+		WpfScrollBar.ScrollToEndCommand.Execute(null, sb);
+		Assert.Equal(100.0, sb.Value);
+		WpfScrollBar.LineRightCommand.Execute(null, sb);
+		Assert.Equal(100.0, sb.Value);
+
+		Assert.Equal(new[] { WpfScrollEventType.SmallIncrement, WpfScrollEventType.LargeDecrement,
+			WpfScrollEventType.Last, WpfScrollEventType.SmallIncrement }, types);
+	}
+
+	[Fact]
+	public void The_offset_commands_scroll_to_the_parameter()
+	{
+		var sb = new WpfScrollBar { Maximum = 100.0 };
+
+		WpfScrollBar.ScrollToVerticalOffsetCommand.Execute(30.0, sb);
+
+		Assert.Equal(30.0, sb.Value);
+	}
+
 	// ── Value coercion ───────────────────────────────────────────────────────
 
 	[Fact]

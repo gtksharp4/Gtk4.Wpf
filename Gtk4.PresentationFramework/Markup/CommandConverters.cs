@@ -18,7 +18,7 @@ static partial class CommandConverters
 	};
 
 	// Controls that own commands; only the qualified form ("Slider.DecreaseSmall") names them.
-	static readonly Type[] _controlOwners = { typeof(Slider) };
+	static readonly Type[] _controlOwners = { typeof(Slider), typeof(System.Windows.Controls.Primitives.ScrollBar) };
 
 	/// <summary>
 	/// Accepts "Open" or "ApplicationCommands.Open" (case-sensitive); the empty string is null.
@@ -55,8 +55,11 @@ static partial class CommandConverters
 
 	static ICommand? Find(Type library, string member)
 	{
+		// Slider's commands are static properties, ScrollBar's static readonly fields (as in WPF).
 		PropertyInfo? p = library.GetProperty(member, BindingFlags.Public | BindingFlags.Static);
-		return p?.GetValue(null) as ICommand;
+		if (p != null)
+			return p.GetValue(null) as ICommand;
+		return library.GetField(member, BindingFlags.Public | BindingFlags.Static)?.GetValue(null) as ICommand;
 	}
 
 	static NotSupportedException NotSupported(string raw) =>
