@@ -25,7 +25,21 @@ public enum RelativeSourceMode
 public sealed class RelativeSource
 {
 	/// <summary>Mode used by this instance.</summary>
-	public RelativeSourceMode Mode { get; set; } = RelativeSourceMode.FindAncestor;
+	public RelativeSourceMode Mode
+	{
+		get => _mode;
+		set
+		{
+			if (_frozen) throw new InvalidOperationException("Cannot change a shared RelativeSource instance.");
+			_mode = value;
+		}
+	}
+
+	RelativeSourceMode _mode = RelativeSourceMode.FindAncestor;
+	bool _frozen;
+
+	/// <summary>Creates a <see cref="RelativeSource"/> in <see cref="RelativeSourceMode.FindAncestor"/> mode.</summary>
+	public RelativeSource() { }
 
 	/// <summary>
 	/// For <see cref="RelativeSourceMode.FindAncestor"/>: the type to search for.
@@ -38,33 +52,30 @@ public sealed class RelativeSource
 	/// </summary>
 	public int AncestorLevel { get; set; } = 1;
 
-	/// <summary>Creates a source with WPF defaults: <see cref="RelativeSourceMode.FindAncestor"/>, level 1.</summary>
-	public RelativeSource() { }
-
 	/// <summary>Creates a <see cref="RelativeSource"/> with the given mode.</summary>
-	public RelativeSource(RelativeSourceMode mode) { Mode = mode; }
+	public RelativeSource(RelativeSourceMode mode) { _mode = mode; }
 
 	/// <summary>
 	/// Creates a <see cref="RelativeSourceMode.FindAncestor"/> source for the given type.
 	/// </summary>
 	public RelativeSource(RelativeSourceMode mode, Type ancestorType, int ancestorLevel)
 	{
-		Mode = mode;
+		_mode = mode;
 		AncestorType = ancestorType;
 		AncestorLevel = ancestorLevel;
 	}
 
 	/// <summary>Singleton for <see cref="RelativeSourceMode.Self"/>.</summary>
 	public static readonly RelativeSource Self =
-		new RelativeSource(RelativeSourceMode.Self);
+		new RelativeSource(RelativeSourceMode.Self) { _frozen = true };
 
 	/// <summary>Singleton for <see cref="RelativeSourceMode.TemplatedParent"/>.</summary>
 	public static readonly RelativeSource TemplatedParent =
-		new RelativeSource(RelativeSourceMode.TemplatedParent);
+		new RelativeSource(RelativeSourceMode.TemplatedParent) { _frozen = true };
 
 	/// <summary>Singleton for <see cref="RelativeSourceMode.PreviousData"/>.</summary>
 	public static readonly RelativeSource PreviousData =
-		new RelativeSource(RelativeSourceMode.PreviousData);
+		new RelativeSource(RelativeSourceMode.PreviousData) { _frozen = true };
 
 	/// <summary>
 	/// Resolves the source object for a binding given the binding target element.
@@ -150,4 +161,4 @@ public sealed class RelativeSource
 		}
 		return null;
 	}
-}
+}

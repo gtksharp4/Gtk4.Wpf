@@ -97,7 +97,9 @@ internal sealed partial class XamlObjectBuilder
 		object? existing = GetValue(instance, member);
 		if (existing == null || !IsCollection(existing))
 		{
-			if (nodes.Count != 1) throw Fail(source, "'" + member.Prop?.Name + "' accepts a single value.");
+			if (nodes.Count != 1) throw Fail(source, "'" + (member.Prop?.Name ?? member.Getter?.Name ?? "?") + "' accepts a single value.");
+			if (member.Getter != null && !member.CanSet)
+				throw Fail(source, "Cannot apply attached collection '" + member.Getter.Name + "' on '" + instance.GetType().Name + "'.");
 			Assign(instance, member, BuildItem(nodes[0], instance, member, member.ValueType));
 			return;
 		}

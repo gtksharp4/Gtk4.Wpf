@@ -35,7 +35,11 @@ internal sealed partial class XamlObjectBuilder
 		MethodInfo? getter = owner.GetMethod("Get" + name, BindingFlags.Public | BindingFlags.Static);
 		ParameterInfo[]? ps = getter?.GetParameters();
 		return getter != null && ps!.Length == 1 && typeof(DependencyObject).IsAssignableFrom(ps[0].ParameterType)
-			&& typeof(System.Collections.IEnumerable).IsAssignableFrom(getter.ReturnType)
+			&& getter.ReturnType != typeof(string)
+			&& (typeof(System.Collections.IList).IsAssignableFrom(getter.ReturnType)
+				|| typeof(System.Collections.ICollection).IsAssignableFrom(getter.ReturnType)
+				|| (getter.ReturnType.IsGenericType
+					&& getter.ReturnType.GetGenericTypeDefinition() == typeof(System.Collections.Generic.IList<>)))
 			? new Member { Getter = getter, Attached = true }
 			: null;
 	}

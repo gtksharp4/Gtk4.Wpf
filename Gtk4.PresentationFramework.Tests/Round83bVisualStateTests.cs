@@ -201,4 +201,58 @@ public class Round83bVisualStateTests : WpfGtkTestBase
 		Assert.Equal(0, fromOnly.ActiveClocks.Count);
 		Assert.Equal(1, toOnly.ActiveClocks.Count);
 	});
+
+	[Fact]
+	public void A_new_state_animates_from_the_value_the_old_state_left() => Run(() =>
+	{
+		var root = new Grid { Opacity = 1 };
+		var group = new VisualStateGroup();
+		var a = new Storyboard();
+		var animA = new DoubleAnimation { To = 0.5, Duration = TimeSpan.FromSeconds(1) };
+		a.Children.Add(animA);
+		a.SetTargetProperty(animA, UIElement.OpacityProperty);
+		var b = new Storyboard();
+		var animB = new DoubleAnimation { To = 1, Duration = TimeSpan.FromSeconds(1) };
+		b.Children.Add(animB);
+		b.SetTargetProperty(animB, UIElement.OpacityProperty);
+		group.States.Add(new VisualState { Name = "A", Storyboard = a });
+		group.States.Add(new VisualState { Name = "B", Storyboard = b });
+		VisualStateManager.SetVisualStateGroups(root, new List<VisualStateGroup> { group });
+		VisualStateManager.GoToElementState(root, "A", false);
+		a.Seek(root, TimeSpan.FromSeconds(1), TimeSeekOrigin.BeginTime);
+		Assert.Equal(0.5, root.Opacity, 3);
+		VisualStateManager.GoToElementState(root, "B", false);
+		b.Seek(root, TimeSpan.FromSeconds(0.5), TimeSeekOrigin.BeginTime);
+		Assert.Equal(0.75, root.Opacity, 3);
+	});
+
+	[Fact]
+	public void A_transition_superseded_while_running_never_starts_its_state_storyboard() => Run(() =>
+	{
+		var (root, group, transitionBoard, stateBoard) = TransitionFixture();
+		var changedTo = new List<string>();
+		group.CurrentStateChanged += (_, e) => changedTo.Add(e.NewState.Name);
+		VisualStateManager.GoToElementState(root, "B", true);
+		Assert.Equal(1, transitionBoard.ActiveClocks.Count);
+		VisualStateManager.GoToElementState(root, "C", false);
+		Assert.Equal("C", group.CurrentState!.Name);
+		Assert.Equal(0, transitionBoard.ActiveClocks.Count);
+		Assert.Equal(0, stateBoard.ActiveClocks.Count);
+		Assert.Equal(new[] { "C" }, changedTo);
+	});
+
+	[Fact]
+	public void A_transition_with_no_duration_completes_synchronously() => Run(() =>
+	{
+		var root = new Grid();
+		var group = new VisualStateGroup();
+		group.States.Add(new VisualState { Name = "A" });
+		group.States.Add(new VisualState { Name = "B" });
+		group.Transitions.Add(new VisualTransition { To = "B", Storyboard = new Storyboard { Duration = TimeSpan.Zero } });
+		VisualStateManager.SetVisualStateGroups(root, new List<VisualStateGroup> { group });
+		var changed = false;
+		group.CurrentStateChanged += (_, _) => changed = true;
+		VisualStateManager.GoToElementState(root, "B", true);
+		Assert.True(changed);
+	});
 }

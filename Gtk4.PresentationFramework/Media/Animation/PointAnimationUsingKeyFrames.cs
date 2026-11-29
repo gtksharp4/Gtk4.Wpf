@@ -3,7 +3,7 @@ using System.Windows.Markup;
 
 namespace System.Windows.Media.Animation;
 
-/// <summary>Animates a double through a series of key frames.</summary>
+/// <summary>Animates a Point through a series of key frames.</summary>
 [ContentProperty("KeyFrames")]
 public partial class PointAnimationUsingKeyFrames : PointAnimationBase, IKeyFrameAnimation, IAddChild
 {

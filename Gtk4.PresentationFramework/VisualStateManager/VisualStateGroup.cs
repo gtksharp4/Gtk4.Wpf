@@ -38,15 +38,15 @@ public class VisualStateGroup
 	/// <summary>
 	/// Finds the state with the given <paramref name="stateName"/>, or <c>null</c>.
 	/// </summary>
-	internal (Media.Animation.Storyboard Board, EventHandler Handler)? PendingTransition;
+	internal (Media.Animation.Storyboard Board, EventHandler Handler, FrameworkElement Root)? PendingTransition;
 
-	// Detaches a transition storyboard still running so it cannot start a stale state.
-	internal void CancelPending()
+	// Detaches a transition still running so it cannot start a stale state; the caller removes its clocks.
+	internal (Media.Animation.Storyboard Board, EventHandler Handler, FrameworkElement Root)? DetachPending()
 	{
-		if (PendingTransition is not { } p) return;
+		if (PendingTransition is not { } p) return null;
 		PendingTransition = null;
 		p.Board.Completed -= p.Handler;
-		p.Board.Stop();
+		return p;
 	}
 
 	internal VisualState? FindState(string stateName)

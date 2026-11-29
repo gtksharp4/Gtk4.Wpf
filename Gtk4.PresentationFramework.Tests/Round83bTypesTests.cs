@@ -198,7 +198,9 @@ public class Round83bTypesTests : WpfGtkTestBase
 		Assert.Equal(50, presenter.VerticalOffset);
 		Assert.True(changed > 0);
 		sv.CanContentScroll = true;
-		Assert.True(sv.Content is TextBlock tb && tb.Parent != null || sv.Content != null);
+		Assert.True(presenter.CanContentScroll);
+		sv.CanContentScroll = false;
+		Assert.False(presenter.CanContentScroll);
 	});
 
 	[Fact]
@@ -219,9 +221,10 @@ public class Round83bTypesTests : WpfGtkTestBase
 	[Fact]
 	public void A_Fluent_RadioButton_with_element_content_reports_it_once() => Run(() =>
 	{
-		var radio = new RadioButton { Style = FluentStyle(typeof(RadioButton)), Content = new Border() };
+		var radio = new RadioButton { Style = FluentStyle(typeof(RadioButton)), Content = new Button() };
 		var peer = System.Windows.Automation.Peers.UIElementAutomationPeer.CreatePeerForElement(radio);
-		Assert.True((peer!.GetChildren()?.Count ?? 0) <= 1);
+		var child = Assert.Single(peer!.GetChildren()!);
+		Assert.Same(System.Windows.Automation.Peers.UIElementAutomationPeer.CreatePeerForElement((UIElement)radio.Content!), child);
 	});
 
 	// ── Small types ──────────────────────────────────────────────────────
@@ -235,7 +238,9 @@ public class Round83bTypesTests : WpfGtkTestBase
 		panel.Measure(new Size(250, 500));
 		Assert.Equal(40, panel.DesiredSize.Height);
 		panel.Arrange(new Rect(0, 0, 250, 40));
-		Assert.Equal(0, ((FrameworkElement)panel.Children[0]).Margin.Left);
+		Assert.Equal(new Rect(0, 0, 125, 20), ((UIElement)panel.Children[0]).ArrangeRect);
+		Assert.Equal(new Rect(125, 0, 125, 20), ((UIElement)panel.Children[1]).ArrangeRect);
+		Assert.Equal(new Rect(0, 20, 250, 20), ((UIElement)panel.Children[2]).ArrangeRect);
 		panel.Measure(new Size(1000, 500));
 		Assert.Equal(20, panel.DesiredSize.Height);
 	});
@@ -271,5 +276,22 @@ public class Round83bTypesTests : WpfGtkTestBase
 			+ "<TextBlock Text='{Binding Orientation, RelativeSource={RelativeSource AncestorType=StackPanel}}'/>"
 			+ "</StackPanel>");
 		Assert.Equal(2, stack.Children.Count);
+		var window = new Window { Content = stack };
+		window.Show();
+		try
+		{
+			window.UpdateLayout();
+			foreach (TextBlock tb in stack.Children) Assert.Equal("Vertical", tb.Text);
+		}
+		finally { window.Close(); }
+	});
+
+	[Fact]
+	public void Panel_ZIndex_defaults_to_zero_and_round_trips() => Run(() =>
+	{
+		var child = new Border();
+		Assert.Equal(0, Panel.GetZIndex(child));
+		Panel.SetZIndex(child, 7);
+		Assert.Equal(7, Panel.GetZIndex(child));
 	});
 }

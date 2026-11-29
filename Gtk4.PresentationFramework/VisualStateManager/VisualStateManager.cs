@@ -133,13 +133,15 @@ public class VisualStateManager
 		var transition = useTransitions ? GetTransition(group, last, state) : null;
 		var transitionBoard = transition?.Storyboard;
 
-		// A new change supersedes a transition still running for the group.
-		group.CancelPending();
-		last?.Storyboard?.Stop();
+		// WPF StartNewThenStopOld: begin the new storyboards first so they snapshot the animated value the old
+		// state left, then drop the old ones. A transition still running is superseded the same way.
+		var pending = group.DetachPending();
+		var immediate = transitionBoard == null || IsZeroDuration(transitionBoard);
 
-		if (transitionBoard == null)
+		if (immediate)
 		{
 			BeginState(root, state);
+			StopOld(root, last, pending);
 			group.CurrentState = state;
 			group.RaiseChanged(control, root, last, state);
 			return true;
@@ -148,16 +150,30 @@ public class VisualStateManager
 		group.CurrentState = state;
 		void OnDone(object? s, EventArgs e)
 		{
-			transitionBoard.Completed -= OnDone;
+			transitionBoard!.Completed -= OnDone;
 			group.PendingTransition = null;
 			BeginState(root, state);
-			transitionBoard.Stop();
+			transitionBoard.Remove(root);
 			group.RaiseChanged(control, root, last, state);
 		}
-		transitionBoard.Completed += OnDone;
-		group.PendingTransition = (transitionBoard, OnDone);
+		transitionBoard!.Completed += OnDone;
+		group.PendingTransition = (transitionBoard, OnDone, root);
 		transitionBoard.Begin(root, HandoffBehavior.SnapshotAndReplace, true);
+		StopOld(root, last, pending);
 		return true;
+	}
+
+	static bool IsZeroDuration(Storyboard board)
+	{
+		var d = board.ResolveDuration();
+		return d.HasTimeSpan && d.TimeSpan == TimeSpan.Zero;
+	}
+
+	static void StopOld(FrameworkElement root, VisualState? last,
+		(Storyboard Board, EventHandler Handler, FrameworkElement Root)? pending)
+	{
+		pending?.Board.Remove(pending.Value.Root);
+		last?.Storyboard?.Remove(root);
 	}
 
 	static void BeginState(FrameworkElement root, VisualState state) =>

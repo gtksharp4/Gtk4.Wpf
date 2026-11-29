@@ -51,7 +51,7 @@ public partial class PointAnimationUsingKeyFrames
 
 		int iteration = animationClock.CurrentIteration ?? 1;
 		if (IsCumulative && iteration > 1)
-			{
+		{
 			var last = order[order.Count - 1].Value;
 			value = new Point(value.X + last.X * (iteration - 1), value.Y + last.Y * (iteration - 1));
 		}

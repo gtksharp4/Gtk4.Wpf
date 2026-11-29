@@ -24,7 +24,12 @@ public sealed class ScrollContentPresenter : ContentPresenter, IScrollInfo
 	}
 
 	/// <inheritdoc/>
-	protected override Gtk.Widget CreateWidget() => new Gtk.Box(Gtk.Orientation.Vertical, 0);
+	protected override Gtk.Widget CreateWidget() => _widget = new Gtk.Box(Gtk.Orientation.Vertical, 0);
+
+	Gtk.Box? _widget;
+
+	/// <inheritdoc/>
+	internal override bool IsWidgetCreated => _widget != null;
 
 	/// <inheritdoc/>
 	public bool CanVerticallyScroll { get; set; }
