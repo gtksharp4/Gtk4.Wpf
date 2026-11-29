@@ -75,6 +75,8 @@ namespace Gtk4.MarkupCompiler
 
 		string ElementBindingInit(string name, string value)
 		{
+			// <Binding Converter="{x:Null}" ConverterCulture="{x:Null}">: explicit nulls, not lookups.
+			if (IsXNull(value) && (name == "Converter" || name == "ConverterCulture")) return name + " = null";
 			switch (name)
 			{
 				case "Path":

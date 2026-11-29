@@ -64,9 +64,12 @@ public class XamlValueConverterUriTests : WpfGtkTestBase
 	public void Uri_keeps_the_original_string_with_backslashes()
 		=> Assert.Equal(@"sub\a.xaml", UnitConverters.ParseUri(@"sub\a.xaml").OriginalString);
 
-	// .NET cannot parse the ",,," authority, so ParseUri falls back to the normalised pack form.
+	// The pack scheme is registered (WPF PackUriHelper), so the ",,," authority parses and the text is kept as written.
 	[Fact]
-	public void Uri_of_a_pack_application_string_is_normalised_because_dotnet_cannot_parse_it()
-		=> Assert.Equal("pack://application/a.xaml",
-			UnitConverters.ParseUri(" pack://application:,,,/a.xaml ").OriginalString);
+	public void Uri_of_a_pack_application_string_keeps_its_text_now_that_the_scheme_is_registered()
+	{
+		var uri = UnitConverters.ParseUri(" pack://application:,,,/a.xaml ");
+		Assert.Equal("pack://application:,,,/a.xaml", uri.OriginalString);
+		Assert.Equal("/a.xaml", uri.AbsolutePath);
+	}
 }

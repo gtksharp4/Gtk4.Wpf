@@ -29,6 +29,17 @@ public class ImageSourceResolutionTests
 	}
 
 	[Fact]
+	public void A_BitmapImage_over_a_parsed_pack_application_uri_resolves_under_the_base_directory()
+	{
+		System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(typeof(System.Windows.Application).TypeHandle);
+		var brush = new ImageBrush
+		{
+			ImageSource = new BitmapImage(new Uri("pack://application:,,,/data/x.png")),
+		};
+		Assert.Equal(UnderBase("data", "x.png"), brush.ResolvePath());
+	}
+
+	[Fact]
 	public void ImageBrush_without_source_resolves_to_null()
 	{
 		Assert.Null(new ImageBrush().ResolvePath());

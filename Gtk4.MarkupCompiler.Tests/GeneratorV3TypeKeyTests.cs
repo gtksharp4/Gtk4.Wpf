@@ -29,11 +29,47 @@ public class GeneratorV3TypeKeyTests : GeneratorV2TestBase
 		Assert.Contains("Resources[typeof(global::System.Windows.Controls.TextBlock)] = __style", code);
 	}
 
+	// WPF: Style's DictionaryKeyProperty is TargetType, so a key-less Style is filed under typeof(T) whether
+	// or not anything references it by {x:Type} (this replaces the old "not registered" non-WPF assertion).
 	[Fact]
-	public void G2_an_unreferenced_implicit_style_is_not_registered()
+	public void G2_an_unreferenced_implicit_style_is_registered_under_its_type()
 	{
 		string code = Gen(Window("<Style TargetType=\"TextBlock\"><Setter Property=\"FontSize\" Value=\"12\"/></Style>"));
-		Assert.DoesNotContain("Resources[typeof(", code);
+		Assert.Contains("Resources[typeof(global::System.Windows.Controls.TextBlock)] = __style", code);
+		AssertCompiles(code, WindowStub);
+	}
+
+	[Fact]
+	public void G2_an_implicit_style_with_an_x_Type_TargetType_of_a_local_type_is_registered()
+	{
+		string code = Gen(Window("<Style TargetType=\"{x:Type local:Foo}\"/>"));
+		Assert.Contains("Resources[typeof(global::A.Foo)] = __style", code);
+	}
+
+	[Fact]
+	public void G2_an_implicit_style_in_Page_Resources_is_registered()
+	{
+		string code = Gen($@"<Page x:Class=""A.P"" {Head}><Page.Resources><Style TargetType=""Button""/></Page.Resources></Page>");
+		Assert.Contains("Resources[typeof(global::System.Windows.Controls.Button)] = __style", code);
+		AssertCompiles(code, "namespace A { public partial class P : System.Windows.Controls.Page { } }");
+	}
+
+	[Fact]
+	public void G2_an_implicit_style_in_Application_Resources_is_registered()
+	{
+		string code = Gen($@"<Application x:Class=""A.App"" {Head}><Application.Resources>
+<Style TargetType=""Button""/></Application.Resources></Application>");
+		Assert.Contains("Resources[typeof(global::System.Windows.Controls.Button)] = __style", code);
+		AssertCompiles(code, "namespace A { public partial class App : System.Windows.Application { } }");
+	}
+
+	[Fact]
+	public void G2_an_implicit_style_in_a_ResourceDictionary_file_is_registered()
+	{
+		string code = Gen($@"<ResourceDictionary {Head}><Style TargetType=""Button""/></ResourceDictionary>",
+			out _, hasCodeBehind: false, xamlPath: "Styles.xaml", rootNamespace: "A");
+		Assert.Contains("Resources[typeof(global::System.Windows.Controls.Button)] = __style", code);
+		AssertCompiles(code);
 	}
 
 	[Fact]
@@ -76,6 +112,16 @@ AncestorType={x:Type local:Foo}}}""/>"));
 		string code = Gen(Window("", @"<TextBlock Text=""{Binding Path=X, RelativeSource={RelativeSource FindAncestor,
 AncestorType={x:Type TreeViewItem}}}""/>"));
 		Assert.Contains("typeof(System.Windows.Controls.TreeViewItem)", code);
+		AssertCompiles(code, WindowStub);
+	}
+
+	[Fact]
+	public void G2_a_Binding_element_with_x_Null_Converter_and_ConverterCulture_emits_nulls()
+	{
+		string code = Gen(Window("", @"<TextBlock><TextBlock.Text><Binding Path=""X"" Converter=""{x:Null}"" ConverterCulture=""{x:Null}""/></TextBlock.Text></TextBlock>"));
+		Assert.DoesNotContain("{x:Null}", code);
+		Assert.Contains(".Converter = null;", code);
+		Assert.Contains(".ConverterCulture = null;", code);
 		AssertCompiles(code, WindowStub);
 	}
 }

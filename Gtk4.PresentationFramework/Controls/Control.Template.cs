@@ -50,6 +50,7 @@ public abstract partial class Control
 
 		// Stamp TemplatedParent on the produced root (and its subtree).
 		StampTemplatedParent(_templateRoot, this);
+		(_templateRoot as FrameworkElement)?.RefreshImplicitStylesInSubtree();
 
 		// Re-activate any RelativeSource=TemplatedParent bindings that the factory
 		// registered while TemplatedParent was still null (the compiler-emitted path).

@@ -36,8 +36,9 @@ public partial class ResourceDictionary : IDictionary<object, object?>
 	/// Merged resource dictionaries. Resources in merged dictionaries are consulted
 	/// after the local dictionary (last merged wins for duplicates).
 	/// </summary>
-	public IList<ResourceDictionary> MergedDictionaries { get; } =
-		new List<ResourceDictionary>();
+	public IList<ResourceDictionary> MergedDictionaries => _merged ??= new MergedDictionaryList(this);
+
+	IList<ResourceDictionary>? _merged;
 
 	/// <inheritdoc/>
 	public object? this[object key]
@@ -51,6 +52,7 @@ public partial class ResourceDictionary : IDictionary<object, object?>
 			_inner[key] = value;
 			ClaimEntry(value);
 			_resourceChangedHandlers.Raise(key, value);
+			NotifyImplicitStyleKey(key);
 		}
 	}
 
@@ -82,6 +84,7 @@ public partial class ResourceDictionary : IDictionary<object, object?>
 		_inner.Add(key, value);
 		ClaimEntry(value);
 		_resourceChangedHandlers.Raise(key, value);
+		NotifyImplicitStyleKey(key);
 	}
 
 	/// <inheritdoc/>
@@ -89,7 +92,10 @@ public partial class ResourceDictionary : IDictionary<object, object?>
 	{
 		bool removed = _inner.Remove(key);
 		if (removed)
+		{
 			_resourceChangedHandlers.Raise(key, DependencyProperty.UnsetValue);
+			NotifyImplicitStyleKey(key);
+		}
 		return removed;
 	}
 
@@ -124,6 +130,7 @@ public partial class ResourceDictionary : IDictionary<object, object?>
 		_inner.Add(item.Key, item.Value);
 		ClaimEntry(item.Value);
 		_resourceChangedHandlers.Raise(item.Key, item.Value);
+		NotifyImplicitStyleKey(item.Key);
 	}
 
 	/// <inheritdoc/>
@@ -144,6 +151,7 @@ public partial class ResourceDictionary : IDictionary<object, object?>
 		if (!_inner.TryGetValue(item.Key, out var raw) || !Equals(Realize(item.Key, raw), item.Value)) return false;
 		_inner.Remove(item.Key);
 		_resourceChangedHandlers.Raise(item.Key, DependencyProperty.UnsetValue);
+		NotifyImplicitStyleKey(item.Key);
 		return true;
 	}
 
@@ -154,4 +162,4 @@ public partial class ResourceDictionary : IDictionary<object, object?>
 	}
 
 	IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
-}
+}

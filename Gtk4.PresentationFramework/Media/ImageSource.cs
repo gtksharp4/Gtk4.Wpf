@@ -7,6 +7,7 @@ namespace System.Windows.Media;
 /// the layer's file-path stand-in (<see cref="FromFile"/>); the bitmap family derives from
 /// <see cref="Imaging.BitmapSource"/>.
 /// </summary>
+[System.ComponentModel.TypeConverter(typeof(ImageSourceConverter))]
 public class ImageSource : Animatable
 {
 	/// <summary>Absolute or relative path to the image file (empty for derived sources).</summary>

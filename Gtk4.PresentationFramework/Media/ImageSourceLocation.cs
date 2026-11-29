@@ -19,6 +19,7 @@ static class ImageSourceLocation
 
 	internal static string ResolveUri(Uri uri)
 	{
+		System.Windows.PackScheme.EnsureRegistered();
 		if (!uri.IsAbsoluteUri)
 			return FromBase(uri.OriginalString);
 		if (uri.IsFile)

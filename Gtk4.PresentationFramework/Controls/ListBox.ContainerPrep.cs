@@ -11,9 +11,8 @@ public partial class ListBox
 			container.DataContext = item;
 
 		var style = ItemContainerStyleSelector?.SelectStyle(item, container) ?? ItemContainerStyle;
-		if (style == null && container.TryFindResource(container.GetType()) is Style implicitStyle)
-			style = implicitStyle;
-		if (style != null && ReferenceEquals(container.ReadLocalValue(StyleProperty), DependencyProperty.UnsetValue))
+		// No container style: the implicit ListBoxItem style was resolved when the container joined the tree.
+		if (style != null && !container.HasExplicitLocalStyle)
 			container.Style = style;
 	}
 }
