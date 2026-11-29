@@ -112,6 +112,36 @@ static class GtkFontCatalog
 	internal static FontStretch ToStretch(int pangoStretch) =>
 		FontStretch.FromOpenTypeStretch(Math.Max(1, Math.Min(9, pangoStretch + 1)));
 
+	/// <summary>
+	/// The family Pango draws <paramref name="family"/> with: the family itself when installed, otherwise its
+	/// fontconfig/CoreText substitute (Segoe UI on a Linux or macOS machine); null without a font map.
+	/// </summary>
+	internal static string? DrawnFamily(string family, FontStyle style, FontWeight weight, FontStretch stretch)
+	{
+		var map = FontMap;
+		if (map == null) return null;
+		try
+		{
+			using (var desc = new Pango.FontDescription())
+			{
+				desc.Family = family;
+				desc.Style = style == FontStyles.Italic ? Pango.Style.Italic
+					: style == FontStyles.Oblique ? Pango.Style.Oblique : Pango.Style.Normal;
+				desc.Weight = (Pango.Weight)weight.ToOpenTypeWeight();
+				desc.Stretch = (Pango.Stretch)(stretch.ToOpenTypeStretch() - 1);
+				desc.Size = 10 * 1024;
+				var font = map.CreateContext().LoadFont(desc);
+				string? drawn = font?.Describe().Family;
+				return string.IsNullOrEmpty(drawn) ? null : drawn;
+			}
+		}
+		catch (Exception)
+		{
+			// No native runtime or a backend without font loading: no substitute.
+			return null;
+		}
+	}
+
 	/// <summary>The family a <see cref="FontFamily.Source"/> names: first list entry, after any '#'.</summary>
 	internal static GtkFamilyInfo? Find(string source)
 	{

@@ -220,7 +220,7 @@ public class GlyphRun : ISupportInitialize
 	internal static GlyphRun? FromText(string text, Typeface typeface, double emSize, Point origin,
 		bool originIsBaseline = false)
 	{
-		if (text.Length == 0 || !typeface.TryGetGlyphTypeface(out GlyphTypeface face))
+		if (text.Length == 0 || !TryGetDrawnGlyphTypeface(typeface, out GlyphTypeface face))
 			return null;
 		var map = face.CharacterToGlyphMap;
 		var indices = new List<ushort>(text.Length);
@@ -237,5 +237,21 @@ public class GlyphRun : ISupportInitialize
 		var baselineOrigin = originIsBaseline ? origin : new Point(origin.X, origin.Y + face.Baseline * emSize);
 		return new GlyphRun(face, 0, false, emSize, 1f, indices, baselineOrigin, advances, null,
 			new List<char>(text), null, null, null, null);
+	}
+
+	// Text is drawn even when its family is not installed (WPF falls back, GTK substitutes), so a run of drawn text
+	// uses the typeface's fallback family or the family GTK draws it with, as WPF's run carries the fallback face.
+	static bool TryGetDrawnGlyphTypeface(Typeface typeface, out GlyphTypeface face)
+	{
+		if (typeface.TryGetGlyphTypeface(out face))
+			return true;
+		if (typeface.FallbackFontFamily is FontFamily fallback
+			&& new Typeface(fallback, typeface.Style, typeface.Weight, typeface.Stretch).TryGetGlyphTypeface(out face))
+			return true;
+		string? drawn = GtkFontCatalog.DrawnFamily(typeface.FontFamily.Source, typeface.Style, typeface.Weight,
+			typeface.Stretch);
+		return drawn != null
+			&& new Typeface(new FontFamily(drawn), typeface.Style, typeface.Weight, typeface.Stretch)
+				.TryGetGlyphTypeface(out face);
 	}
 }

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Documents;
 using System.Windows.Media;
 using Xunit;
@@ -77,6 +78,35 @@ public class GlyphRunTests : WpfGtkTestBase
 		Assert.Equal("Abc", new string(item.GlyphRun!.Characters.ToArray()));
 		Assert.Equal(new Point(5, 30), item.GlyphRun.BaselineOrigin);
 		Assert.Equal(Colors.Red, ((SolidColorBrush)item.ForegroundBrush!).Color);
+	});
+
+	[Fact]
+	public void Text_in_a_family_that_is_not_installed_still_yields_a_run_in_the_substituted_family() => Run(() =>
+	{
+		// The Linux and macOS runners have no Segoe UI (the TextElement default); GTK draws such text in a
+		// substitute, and the drawing must carry it too (the XPS writer and DocumentSerialization read it).
+		var block = new TextBlock { Text = "Flowing", FontFamily = new FontFamily("NoSuchFamilyXyz"), FontSize = 12 };
+		Assert.False(new Typeface("NoSuchFamilyXyz").TryGetGlyphTypeface(out _));
+
+		var drawing = VisualTreeHelper.GetDrawing(block);
+
+		var item = Assert.IsType<GlyphRunDrawing>(Assert.Single(drawing!.Children));
+		Assert.Equal("Flowing", new string(item.GlyphRun!.Characters.ToArray()));
+		Assert.NotEqual("NoSuchFamilyXyz", item.GlyphRun.GlyphTypeface.FamilyNames.Values.FirstOrDefault());
+	});
+
+	[Fact]
+	public void DrawText_in_a_family_that_is_not_installed_is_recorded_as_a_run() => Run(() =>
+	{
+		// The FlowDocument paginator records its lines with DrawText in Segoe UI; off Windows that family is absent.
+		var visual = new DrawingVisual();
+		using (var dc = visual.RenderOpen())
+			dc.DrawText(new FormattedText("Paged line", System.Globalization.CultureInfo.InvariantCulture,
+				FlowDirection.LeftToRight, new Typeface("NoSuchFamilyXyz"), 12, Brushes.Black, 1.0), new Point(4, 8));
+
+		var item = Assert.IsType<GlyphRunDrawing>(Assert.Single(VisualTreeHelper.GetDrawing(visual)!.Children));
+
+		Assert.Equal("Paged line", new string(item.GlyphRun!.Characters.ToArray()));
 	});
 
 	[Fact]

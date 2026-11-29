@@ -38,18 +38,19 @@ public class WindowInteropHelperTests : WpfGtkTestBase
 		Assert.Equal(1, initialized);
 		Assert.False(window.IsVisible);
 		Assert.False(window.IsLoaded);
-		Assert.True(window.Widget.IsRealized);
 		Assert.Equal(1, initialized);
 		Assert.Equal(handle, helper.Handle);
 		Assert.Equal(handle, helper.EnsureHandle());
 		Assert.Equal(1, initialized);
 		if (OperatingSystem.IsWindows())
 		{
+			Assert.True(window.Widget.IsRealized);
 			Assert.NotEqual(IntPtr.Zero, handle);
 			Assert.True(IsWindow(handle));
 		}
 		else
 		{
+			// X11, Wayland and Quartz expose no handle, so EnsureHandle does not realize (map) the window there.
 			Assert.Equal(IntPtr.Zero, handle);
 		}
 		window.Close();
