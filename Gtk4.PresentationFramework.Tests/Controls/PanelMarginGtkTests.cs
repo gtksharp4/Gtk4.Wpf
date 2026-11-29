@@ -13,6 +13,8 @@ public class PanelMarginGtkTests : WpfGtkTestBase
 	static Border Box(double height = 30, double width = double.NaN, Thickness margin = default) =>
 		new Border { Height = height, Width = width, Margin = margin };
 
+	// Assert widths against the content's ActualWidth, not the window's: under Xvfb with no window manager the
+	// client-side decorations take ~10 px, so a 300 px window has a ~290 px content area.
 	static WpfWindow Show(FrameworkElement content, double width = 300, double height = 400)
 	{
 		var window = new WpfWindow { Width = width, Height = height, Content = content };
@@ -56,7 +58,7 @@ public class PanelMarginGtkTests : WpfGtkTestBase
 			var r = Bounds(a, panel);
 			Equal(20, r.X);
 			Equal(20, r.Y);
-			Equal(260, a.ActualWidth);
+			Equal(panel.ActualWidth - 40, a.ActualWidth);
 			Equal(30, a.ActualHeight);
 			Equal(20 + 30 + 20, Bounds(b, panel).Y);
 			Equal(30 + 40 + 30, Natural(panel, Gtk.Orientation.Vertical));
@@ -100,8 +102,8 @@ public class PanelMarginGtkTests : WpfGtkTestBase
 		try
 		{
 			var r = Bounds(right, panel);
-			Equal(280, r.X + r.Width);
-			Equal(100, Bounds(sized, panel).X);
+			Equal(panel.ActualWidth - 20, r.X + r.Width);
+			Equal(20 + (panel.ActualWidth - 40 - 100) / 2, Bounds(sized, panel).X);
 			Equal(20, Bounds(left, panel).X);
 		}
 		finally { window.Close(); }
@@ -122,12 +124,12 @@ public class PanelMarginGtkTests : WpfGtkTestBase
 			var t = Bounds(top, dock);
 			Equal(10, t.X);
 			Equal(10, t.Y);
-			Equal(280, t.Width);
+			Equal(dock.ActualWidth - 20, t.Width);
 			var f = Bounds(fill, dock);
 			Equal(10, f.X);
 			Equal(10 + 30 + 10 + 10, f.Y);
-			Equal(280, f.Width);
-			Equal(290, f.X + f.Width);
+			Equal(dock.ActualWidth - 20, f.Width);
+			Equal(dock.ActualWidth - 10, f.X + f.Width);
 			Equal(dock.ActualHeight - 10, f.Y + f.Height);
 		}
 		finally { window.Close(); }
