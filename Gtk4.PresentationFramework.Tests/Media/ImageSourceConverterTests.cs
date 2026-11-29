@@ -43,6 +43,10 @@ public class ImageSourceConverterTests : WpfGtkTestBase
 		var fromString = Assert.IsType<BitmapImage>(c.ConvertFrom(null, CultureInfo.InvariantCulture, "data/x.png"));
 		Assert.Equal(uri, fromUri.UriSource);
 		Assert.Equal(fromUri.UriSource, fromString.UriSource);
+		var pack = new Uri("pack://application:,,,/a.png");
+		var packUri = Assert.IsType<BitmapImage>(c.ConvertFrom(null, CultureInfo.InvariantCulture, pack));
+		var packString = Assert.IsType<BitmapImage>(c.ConvertFrom(null, CultureInfo.InvariantCulture, pack.OriginalString));
+		Assert.Equal(packUri.UriSource, packString.UriSource);
 		Assert.Throws<NotSupportedException>(() => c.ConvertFrom(null, CultureInfo.InvariantCulture, 5));
 	}
 

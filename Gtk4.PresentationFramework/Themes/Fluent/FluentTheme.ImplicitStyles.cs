@@ -7,12 +7,6 @@ namespace System.Windows.Themes;
 
 static partial class FluentTheme
 {
-	/// <summary>
-	/// Key-less styles the layer can build but that blank a WPFGallery page when applied (see the scratch run in the
-	/// Round 82 notes). Keyed by element name, with the reason recorded in <see cref="Skipped"/>.
-	/// </summary>
-	static readonly Dictionary<string, string> RendersEmpty = new Dictionary<string, string>();
-
 	// A key-less Style is an implicit style, applied to every element of its type: its templates are built here,
 	// once, so one the layer cannot build is dropped (and recorded) instead of throwing on first use.
 	// Returns true when an entry was dropped and the dictionary has to be rebuilt.
@@ -23,7 +17,7 @@ static partial class FluentTheme
 		foreach (var key in dictionary.Keys.OfType<Type>().ToList())
 		{
 			if (dictionary.TryGetValue(key, out var value) != true || value is not Style style) continue;
-			string? reason = RendersEmpty.TryGetValue(key.Name, out var empty) ? empty : TemplateFailure(style);
+			string? reason = TemplateFailure(style);
 			if (reason == null) continue;
 			XElement? entry = root.Elements().FirstOrDefault(e => e.Name.LocalName == "Style"
 				&& e.Attribute(x + "Key") == null && TargetName(e) == key.Name);

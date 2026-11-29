@@ -7,7 +7,7 @@ public partial class Application
 {
 	/// <summary>
 	/// Returns the stream and content type for a relative or <c>pack://application/</c> resource URI
-	/// (System.Uri cannot parse the <c>:,,,</c> form; the layer normalises it). See <c>ResourceStreamLocator</c>
+	/// (the <c>:,,,</c> form parses because the pack scheme is registered). See <c>ResourceStreamLocator</c>
 	/// for where it looks: this layer has no <c>.g.resources</c> container.
 	/// </summary>
 	/// <exception cref="ArgumentNullException"><paramref name="uriResource"/> is null.</exception>

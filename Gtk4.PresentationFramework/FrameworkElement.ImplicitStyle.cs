@@ -57,10 +57,10 @@ public abstract partial class FrameworkElement
 		if (newValue == null) UpdateImplicitStyle();	// clearing the explicit Style falls back to the implicit one
 	}
 
-	// The theme default style stays beneath an implicit style: it is wiped with the old style's values.
+	// The theme default style stays beneath any style: it is wiped with the old style's values.
 	void ReapplyDefaultStyleBeneathImplicit()
 	{
-		if (!_settingImplicitStyle || !_defaultStyleApplied || OverridesDefaultStyle) return;
+		if (!_defaultStyleApplied || OverridesDefaultStyle) return;
 		Themes.ThemeManager.FindDefaultStyle(DefaultStyleKey ?? GetType())?.Apply(this);
 	}
 

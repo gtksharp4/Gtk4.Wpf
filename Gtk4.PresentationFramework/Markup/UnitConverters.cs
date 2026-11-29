@@ -68,8 +68,8 @@ static class UnitConverters
 
 	/// <summary>
 	/// WPF UriTypeConverter: relative or absolute, keeping the original text (<c>OriginalString</c>); the empty
-	/// string is an empty relative URI. Only a string .NET cannot parse as written (the <c>:,,,</c> authority of
-	/// <c>pack://application:,,,</c>) falls back to the normalised form of <see cref="MakeUri"/>.
+	/// string is an empty relative URI. Registers the pack scheme first so the <c>:,,,</c> authority of
+	/// <c>pack://application:,,,</c> parses and the text is kept, as in WPF.
 	/// </summary>
 	internal static Uri ParseUri(string raw)
 	{
@@ -111,10 +111,6 @@ static class UnitConverters
 			return IsUnixFilePath(s, IO.Path.DirectorySeparatorChar == '/', IO.Directory.Exists)
 				? new Uri(s, UriKind.Absolute)
 				: new Uri(s, UriKind.Relative);
-		// .NET cannot parse the ",,," authority of pack://application:,,, URIs; keep the host and path.
-		// The URI is normalised to pack://application/..., so UriSource does not round-trip the original.
-		if (s.StartsWith("pack://application:,,,", StringComparison.OrdinalIgnoreCase))
-			s = "pack://application" + s.Substring("pack://application:,,,".Length);
 		return new Uri(s, UriKind.RelativeOrAbsolute);
 	}
 

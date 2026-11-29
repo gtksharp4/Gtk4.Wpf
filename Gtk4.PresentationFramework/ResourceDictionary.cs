@@ -36,8 +36,9 @@ public partial class ResourceDictionary : IDictionary<object, object?>
 	/// Merged resource dictionaries. Resources in merged dictionaries are consulted
 	/// after the local dictionary (last merged wins for duplicates).
 	/// </summary>
-	public IList<ResourceDictionary> MergedDictionaries { get; } =
-		new List<ResourceDictionary>();
+	public IList<ResourceDictionary> MergedDictionaries => _merged ??= new MergedDictionaryList(this);
+
+	IList<ResourceDictionary>? _merged;
 
 	/// <inheritdoc/>
 	public object? this[object key]
@@ -91,8 +92,10 @@ public partial class ResourceDictionary : IDictionary<object, object?>
 	{
 		bool removed = _inner.Remove(key);
 		if (removed)
+		{
 			_resourceChangedHandlers.Raise(key, DependencyProperty.UnsetValue);
 			NotifyImplicitStyleKey(key);
+		}
 		return removed;
 	}
 
