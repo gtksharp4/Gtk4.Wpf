@@ -114,6 +114,7 @@ public abstract partial class FrameworkElement : UIElement
 				{
 					var element = (FrameworkElement)d;
 					element.QueueSlotResize();
+					element.SyncMarginToWidget();
 					// A Grid applies its children's margins itself.
 					(element.Parent as Controls.Grid)?.QueueGridResize();
 				}));

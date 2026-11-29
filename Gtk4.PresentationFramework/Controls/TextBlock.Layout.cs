@@ -99,10 +99,19 @@ public partial class TextBlock
 	{
 		if (_label == null) return;
 		var p = Padding;
-		_label.MarginStart  = (int)Math.Round(p.Left);
-		_label.MarginTop    = (int)Math.Round(p.Top);
-		_label.MarginEnd    = (int)Math.Round(p.Right);
-		_label.MarginBottom = (int)Math.Round(p.Bottom);
+		// Without an inline host the label is the widget, so it also carries the Margin; with one, the host does.
+		var m = _inlineOverlay == null ? GtkMargin : default;
+		_label.MarginStart  = (int)Math.Round(p.Left) + (int)m.Left;
+		_label.MarginTop    = (int)Math.Round(p.Top) + (int)m.Top;
+		_label.MarginEnd    = (int)Math.Round(p.Right) + (int)m.Right;
+		_label.MarginBottom = (int)Math.Round(p.Bottom) + (int)m.Bottom;
+		_label.QueueResize();
+	}
+
+	internal override void ApplyGtkMargin(Gtk.Widget widget, Thickness margin)
+	{
+		if (_inlineOverlay == null) ApplyPadding();
+		else base.ApplyGtkMargin(widget, margin);
 	}
 
 	// ── LineHeight DP ────────────────────────────────────────────────────────

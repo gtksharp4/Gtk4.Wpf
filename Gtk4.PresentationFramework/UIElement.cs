@@ -195,6 +195,7 @@ public abstract partial class UIElement : Media.Visual
 			OnLogicalParentChangedVisibilityState();
 			OnLogicalParentChangedBindingGroup(oldParent, value);
 			OnLogicalParentChangedResources();
+			OnLogicalParentChangedMargin();
 		}
 	}
 
@@ -207,4 +208,6 @@ public abstract partial class UIElement : Media.Visual
 	internal virtual void OnLogicalParentChangedBindingGroup(UIElement? oldParent, UIElement? newParent) { }
 
 	internal virtual void OnLogicalParentChangedResources() { }
+
+	internal virtual void OnLogicalParentChangedMargin() { }
 }
