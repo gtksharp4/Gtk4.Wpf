@@ -22,11 +22,24 @@ public abstract partial class FrameworkElement
 		}
 	}
 
-	static double Whole(double v) => double.IsNaN(v) || double.IsInfinity(v) ? 0 : Math.Max(0, Math.Round(v));
+	static double Whole(double v)
+		=> double.IsNaN(v) || double.IsInfinity(v) ? 0 : Math.Min(short.MaxValue, Math.Max(0, Math.Round(v)));
 
 	internal void ApplyMarginToWidget()
 	{
 		if (!HasBackingWidget) return;
+		// An adorner or an inline child is placed by its owner through the start/top margins; only clear the far side.
+		if (this is Documents.Adorner || InlineContainer != null)
+		{
+			var w = Widget;
+			if (w.MarginEnd != 0 || w.MarginBottom != 0)
+			{
+				w.MarginEnd = 0;
+				w.MarginBottom = 0;
+				w.QueueResize();
+			}
+			return;
+		}
 		ApplyGtkMargin(Widget, GtkMargin);
 	}
 

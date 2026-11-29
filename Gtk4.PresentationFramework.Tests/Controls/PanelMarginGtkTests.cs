@@ -22,6 +22,9 @@ public class PanelMarginGtkTests : WpfGtkTestBase
 		return window;
 	}
 
+	static bool TryBounds(UIElement element, UIElement relativeTo, out Graphene.Rect bounds)
+		=> element.Widget.ComputeBounds(relativeTo.Widget, out bounds);
+
 	static Graphene.Rect Bounds(UIElement element, UIElement relativeTo)
 	{
 		Assert.True(element.Widget.ComputeBounds(relativeTo.Widget, out var bounds));
@@ -124,6 +127,8 @@ public class PanelMarginGtkTests : WpfGtkTestBase
 			Equal(10, f.X);
 			Equal(10 + 30 + 10 + 10, f.Y);
 			Equal(280, f.Width);
+			Equal(290, f.X + f.Width);
+			Equal(dock.ActualHeight - 10, f.Y + f.Height);
 		}
 		finally { window.Close(); }
 	});
@@ -147,15 +152,19 @@ public class PanelMarginGtkTests : WpfGtkTestBase
 		var window = Show(stack);
 		try
 		{
-			var w = Bounds(w1, wrap);
-			Assert.InRange(w.X, 8, 12);
-			Assert.InRange(w.Y, 8, 12);
+			// The FlowBoxChild wrapper has its own theme padding, so measure against it and the child itself.
+			Assert.True(w1.Widget.Parent!.ComputeBounds(w1.Widget.Parent, out _));
+			Assert.True(w1.Widget.ComputeBounds(w1.Widget.Parent, out var w));
+			Equal(8, w.X);
+			Equal(8, w.Y);
+			Equal(40 + 16, Natural(w1, Gtk.Orientation.Horizontal));
+			Equal(30 + 16, Natural(w1, Gtk.Orientation.Vertical));
 			Assert.True(Natural(wrap, Gtk.Orientation.Horizontal) >= 56);
 			Assert.True(Natural(wrap, Gtk.Orientation.Vertical) >= 46);
 			var u = Bounds(u1, grid);
 			Equal(8, u.X);
 			Equal(8, u.Y);
-			Assert.True(Natural(grid, Gtk.Orientation.Horizontal) >= 56);
+			Equal(40 + 16, Natural(grid, Gtk.Orientation.Horizontal));
 		}
 		finally { window.Close(); }
 	});
@@ -180,7 +189,7 @@ public class PanelMarginGtkTests : WpfGtkTestBase
 			Equal(20, Bounds(b, canvas).X);
 			Equal(30, Bounds(b, canvas).Y);
 			a.Margin = new Thickness(0);
-			GtkPump.For(100);
+			Assert.True(GtkPump.Until(() => TryBounds(a, canvas, out var nb) && Math.Abs(nb.X - 30) <= 1));
 			Equal(30, Bounds(a, canvas).X);
 			Equal(40, Bounds(a, canvas).Y);
 			Assert.Equal(0, a.Widget.MarginStart);
@@ -214,7 +223,7 @@ public class PanelMarginGtkTests : WpfGtkTestBase
 		{
 			Equal(5, Bounds(a, panel).X);
 			a.Margin = new Thickness(30, 12, 0, 0);
-			Assert.True(GtkPump.Until(() => Math.Abs(Bounds(a, panel).X - 30) <= 1));
+			Assert.True(GtkPump.Until(() => TryBounds(a, panel, out var nb) && Math.Abs(nb.X - 30) <= 1));
 			Equal(12, Bounds(a, panel).Y);
 		}
 		finally { window.Close(); }
@@ -281,11 +290,85 @@ public class PanelMarginGtkTests : WpfGtkTestBase
 		var panel = Stack();
 		var a = Box(margin: new Thickness(-10));
 		panel.Children.Add(a);
+		panel.Measure(new Size(300, 400));
+		var before = a.DesiredSize;
 		var window = Show(panel);
 		try
 		{
 			Assert.Equal(0, a.Widget.MarginStart);
 			Assert.Equal(0, a.Widget.MarginTop);
+			Assert.Equal(0, a.Widget.MarginEnd);
+			Assert.Equal(0, a.Widget.MarginBottom);
+			Equal(0, Bounds(a, panel).X);
+			Assert.Equal(before, a.DesiredSize);
+		}
+		finally { window.Close(); }
+	});
+
+	[Fact]
+	public void ContentControl_content_is_offset_by_its_margin() => Run(() =>
+	{
+		var inner = new Border { Margin = new Thickness(20) };
+		var button = new Button { Content = inner, HorizontalAlignment = HorizontalAlignment.Left };
+		var host = Stack();
+		host.Children.Add(new Border { Height = 10 });
+		host.Children.Add(button);
+		var window = Show(host);
+		try
+		{
+			Assert.True(inner.HasBackingWidget);
+			Assert.Equal(20, inner.Widget.MarginStart);
+			Assert.Equal(20, inner.Widget.MarginBottom);
+			var r = Bounds(inner, button);
+			Assert.True(r.X >= 19.5, "content is inset by the margin");
+		}
+		finally { window.Close(); }
+	});
+
+	[Fact]
+	public void Window_content_is_offset_by_its_margin() => Run(() =>
+	{
+		var inner = new Border { Margin = new Thickness(20) };
+		var window = new WpfWindow { Width = 300, Height = 400, Content = inner };
+		window.Show();
+		try
+		{
+			GtkState.Require(() => inner.RenderSize.Width > 0, "layout", inner);
+			GtkPump.For(150);
+			Assert.Equal(20, inner.Widget.MarginStart);
+			Assert.Equal(20, inner.Widget.MarginTop);
+			Assert.True(GtkPump.Until(() => TryBounds(inner, inner, out _)));
+			var host = inner.Widget.Parent;
+			Assert.NotNull(host);
+			Assert.True(inner.Widget.ComputeBounds(host, out var r));
+			Equal(20, r.X);
+			Equal(20, r.Y);
+			Assert.True(host.ComputeBounds(host, out var hr));
+			Equal(hr.Width - 40, inner.ActualWidth);
+		}
+		finally { window.Close(); }
+	});
+
+	[Fact]
+	public void TextBlock_with_inline_host_caps_at_slot_minus_margin_minus_padding() => Run(() =>
+	{
+		var narrow = new StackPanel
+		{
+			Width = 100, VerticalAlignment = VerticalAlignment.Top, HorizontalAlignment = HorizontalAlignment.Left,
+		};
+		var t = new TextBlock
+		{
+			Padding = new Thickness(5), Margin = new Thickness(0, 0, 30, 0),
+			TextWrapping = TextWrapping.NoWrap,
+		};
+		t.Inlines.Add(new System.Windows.Documents.Run(
+			"A considerably longer text that is far wider than one hundred pixels in any default font"));
+		t.Inlines.Add(new System.Windows.Documents.InlineUIContainer(new Border { Width = 5, Height = 5 }));
+		narrow.Children.Add(t);
+		var window = Show(narrow);
+		try
+		{
+			Assert.True(Natural(t, Gtk.Orientation.Horizontal) <= 100);
 		}
 		finally { window.Close(); }
 	});

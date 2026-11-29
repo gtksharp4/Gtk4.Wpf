@@ -115,12 +115,17 @@ public abstract partial class FrameworkElement
 	/// Caps a GTK measure of a Label or Picture at the slot: the minimum goes with it (a clipped element can be
 	/// arranged smaller than its content), so the element no longer widens its track or pushes siblings.
 	/// </summary>
-	internal bool CapMeasure(Gtk.Orientation orientation, ref int minimum, ref int natural, int gtkMargins = 0)
+	internal bool CapMeasure(Gtk.Orientation orientation, ref int minimum, ref int natural, int gtkMargins = 0,
+		bool carriesMargin = true)
 	{
-		// SlotLimit already takes Margin off the slot, so the mapped Margin is not taken off a second time.
-		var mapped = GtkMargin;
-		gtkMargins = Math.Max(0, gtkMargins - (int)(orientation == Gtk.Orientation.Horizontal
-			? mapped.Left + mapped.Right : mapped.Top + mapped.Bottom));
+		// SlotLimit already takes Margin off the slot, so the mapped Margin is not taken off a second time, but only
+		// when the measured widget carries it (a TextBlock with an inline host has it on the host, not the label).
+		if (carriesMargin)
+		{
+			var mapped = GtkMargin;
+			gtkMargins = Math.Max(0, gtkMargins - (int)(orientation == Gtk.Orientation.Horizontal
+				? mapped.Left + mapped.Right : mapped.Top + mapped.Bottom));
+		}
 		double limit = SlotLimit(orientation == Gtk.Orientation.Horizontal);
 		if (double.IsPositiveInfinity(limit)) return false;
 		// GTK adds the widget's own margins outside the measure vfunc, so they come off the cap.
