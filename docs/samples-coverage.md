@@ -282,6 +282,19 @@ all: `ImageDrawing` and the `PreviewCanExecute` attribute on `CommandBinding`.
 
 ## Next rounds
 
+### Round 83 (executed 2026-11-29; samples not re-measured)
+
+Three parallel workflows, merged into `main`; details are in the plan, "Round 83".
+
+| Lane | App effect observed | Next wall |
+|---|---|---|
+| A Margin outside Grid | Margins show in StackPanel, DockPanel, WrapPanel, UniformGrid, Canvas and single-child hosts (14 real-GTK tests) | Negative margins in box panels clamp to 0 |
+| B Fluent VSM, ScrollContentPresenter | Fluent ScrollViewer, ProgressBar, RadioButton, TabControl and DatePicker styles build and their setters apply (`FluentControlsTests`) | Built-in controls do not draw Fluent templates; ScrollBar needs `Track` |
+| C MenuItem roles, viewer links, Hyperlink.Command | WPFGallery MenuPage navigates (scratch run); FlowDocument viewer links reach the Hyperlink | Fluent menu templates are not rendered (ItemsControl MenuItem with a Popup host) |
+
+Next candidates by value: a full re-measure of the samples (Rounds 82-83 change the output of most apps); `Track` and
+templated ScrollBar; drawing the Fluent templates of built-in controls; NavigationWindow's journal types.
+
 ### Round 82 (executed 2026-11-29; samples not re-measured)
 
 Three lanes, run as three parallel workflows and merged into `main`; details are in the plan, "Round 82". The app

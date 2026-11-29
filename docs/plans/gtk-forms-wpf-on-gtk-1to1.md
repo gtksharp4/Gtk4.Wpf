@@ -3472,6 +3472,99 @@ only for a Shape that is the window content; lane H `RenderingPainter` reads `Vi
     (+5 skipped), PresentationFramework 7099 (+4 skipped).
   - The PresentationFramework run took 5 min 3 s (3 min 34 s in Round 81). The cause is not measured.
   - Linux and macOS: through CI only. Samples were not re-measured.
+- **CI fixes after Round 82 (runs 46202943214 and 46209952340; run 46212044838 passed on all three OSes).**
+  - Off Windows the XPS and text serializers wrote no text: the paginator draws in Segoe UI, which the runners lack,
+    and `GlyphRun.FromText` gave up. A run now uses the family GTK substitutes (`GtkFontCatalog.DrawnFamily`).
+    `Typeface.TryGetGlyphTypeface` still returns false for a family that is not installed, as in WPF.
+  - `EnsureHandle` realizes the window on Windows only (there is no handle elsewhere), so the test asserts
+    `IsRealized` there only.
+  - The unmodified TextFormatting sample throws "Specific Culture Required" under the invariant UI culture of a Linux
+    runner with a C locale, which ended the test process. Its test host sets en-US in that case only.
+  - The macOS TextFormatting startup idle timeout (a font ComboBox of about 400 fonts) was seen in two runs and not in
+    the third. It is not fixed.
+- **Round 83 programme (three parallel workflows, as Round 82; file ownership fixed up front).**
+- **Round 83 (lane a) - Margin on screen outside Grid (merged).**
+  - **The wall:** nothing mapped `FrameworkElement.Margin` to a widget outside Grid (Round 82).
+  - **Mapping:** `FrameworkElement.Margin.cs` puts the Margin, rounded, on the child widget's own GTK margins. GTK
+    already measures and allocates them as WPF does: they add to the request, inset the slot, and alignment and
+    size apply inside them. `ActualWidth` leaves them out.
+  - **Who applies it:**
+    - Grid keeps applying its children's margins itself.
+    - Canvas places a child at Left + Margin.Left, negatives included.
+    - Adorners and inline children keep their owner's placement (R83A-3).
+  - **Updates:** Margin is re-applied on a parent change (the LogicalParent hook) and on a Margin change.
+  - **Other paths adjusted:**
+    - A TextBlock label carries Padding + Margin, and the slot cap does not subtract the margin twice (R83A-1).
+    - SizeToContent's ScrollViewer request leaves the margin out.
+  - Gaps:
+    - Negative margins in box panels clamp to 0.
+    - Fractions round to whole pixels.
+    - WrapPanel children sit about 3 px further in (the FlowBoxChild's theme padding).
+    - RTL was not tested.
+- **Round 83 (lane b) - Fluent ScrollViewer, ProgressBar, RadioButton, TabControl, DatePicker styles (merged).**
+  - **Runtime XAML:** a read-only attached collection is filled through its static getter, so
+    `<VisualStateManager.VisualStateGroups>` builds, restricted to lists (R83B-5).
+  - **VisualStateManager, checked against dotnet/wpf:**
+    - `GoToState(FrameworkElement, ...)` finds the groups on the template root, with the element itself as the
+      fallback. `GoToElementState` is new.
+    - The state Storyboard always begins, and names resolve in the template namescope.
+    - `VisualTransition` and `VisualStateGroup.Transitions`: the most specific transition wins. A zero-duration
+      transition runs synchronously.
+    - The new state begins before the old one stops, from the animated value (R83B-2). Storyboards stop per root
+      (R83B-4).
+    - Re-entering the current state is a no-op.
+  - **`ScrollContentPresenter` and `IScrollInfo`:** the presenter maps onto the native ScrolledWindow's adjustments.
+    The ScrollViewer's offsets, extents, viewport, scrollable sizes and computed scroll-bar visibility become WPF
+    read-only DPs with change notification.
+  - **New types:** the PointKeyFrame family with `PointAnimationUsingKeyFrames`, `FrameworkElement.UseLayoutRounding`
+    (stored), `Primitives.TabPanel`, `Primitives.DatePickerTextBox` and `Panel.ZIndex`.
+  - **Automation:** an unhosted template's parts are no longer reported, so the Fluent DatePicker's PART_TextBox did
+    not leak into UIA.
+  - **New UI tests:** `Gallery/FluentControlsTests`.
+  - Gaps:
+    - Built-in controls render natively, so these templates build and their setters apply, but they are not drawn.
+    - VisualTransition's GeneratedDuration and GeneratedEasingFunction are stored only.
+    - NavigationWindow is deferred (journal types).
+    - `UserControl`'s state-groups root (Content) is from memory of dotnet/wpf.
+    - `GoToState` takes a `FrameworkElement` now: source-compatible, a binary change.
+- **Round 83 (lane c) - MenuItem roles, FlowDocument viewer links, Hyperlink.Command (merged).**
+  - **MenuItem:**
+    - `MenuItemRole` and a read-only `Role` follow WPF's UpdateRole (default TopLevelItem, R83C-5).
+    - The four Role template keys and `SeparatorStyleKey` are singleton resource keys.
+    - `Icon` and `IsHighlighted` are new, the latter from pointer hover.
+    - The Fluent DefaultMenuItemStyle builds, and its Role triggers set Template. MenuItem stores the template without
+      building it and keeps its GTK button rendering. WPFGallery MenuPage navigates (scratch run).
+  - **Shared engine fixes the Fluent menu entries needed:**
+    - `RelativeSource()` (default FindAncestor) with a Mode setter. The static singletons are frozen.
+    - `EasingMode` (WPF's order, R83C-2), `EasingFunctionBase` and `CircleEase`.
+    - A `{DynamicResource}` on a freezable in a Setter.Value is resolved when the setter applies (one-shot, R83C-4).
+    - Trigger and MultiTrigger convert a text Value to the property type before comparing (R83C-3). Before this, a
+      markup-built trigger on a bool or enum DP never matched.
+  - **Links:** FlowDocumentPresenter (Reader/ScrollViewer) routes its label's links to the Hyperlink, as TextBlock does
+    (Round 82).
+  - **`Hyperlink.Command`, CommandParameter and CommandTarget:**
+    - Hyperlink is an ICommandSource; CanExecute false suppresses activation.
+    - A RoutedCommand with no target routes from the nearest UIElement ancestor (R83C-1).
+  - Gaps:
+    - The Fluent menu templates are not rendered; that needs an ItemsControl MenuItem with a Popup host.
+    - Deferred brush resources do not follow a theme switch.
+    - Hyperlink has no IsEnabled (ContentElement has none).
+    - Rendering links is quadratic in the number of links (R83C-8, skipped).
+- **Round 83 merge fixes (the full gate on the merged lanes failed 6 Fluent UI tests).**
+  - **The interaction:** lane c's engine fixes let the Fluent ScrollBar style load. Its Template comes only from its
+    Orientation triggers, which the loader's probe did not read, and those templates need `Command="ScrollBar.LineUpCommand"`
+    and `Track`. So every Fluent ScrollViewer template threw when building its ScrollBar.
+  - **The probe:** it now builds trigger-set templates too, so the ScrollBar style is skipped and the ScrollBar falls
+    back to the native one. MenuItem, which stores its template only, is not probed.
+  - **The commands:** WPF's ScrollBar command set is added (Line/Page/ScrollTo*/offset commands, with class bindings
+    that move Value and raise Scroll). CommandConverter finds a control's commands as static fields as well as
+    properties.
+- **Round 83 totals.** One shared file (`RelativeSource.cs`) was changed identically by lanes b and c, and the merge
+  had no conflicts. Gate, run on Windows on the merged `main` with the merge fixes:
+  - Build: 0 warnings, 0 errors.
+  - Results: WindowsBase 326, MarkupCompiler 860 (+1 skipped), ProjectConverter 68, Integration 1, Wpf.Testing 107
+    (+5 skipped), PresentationFramework 7176 (+4 skipped).
+  - Linux and macOS: through CI only. Samples were not re-measured.
 
 ## Phased roadmap (after Phase 0 proves the spine)
 
@@ -3545,11 +3638,10 @@ is it worth committing to the multi-phase build toward 1:1.
 - DrawingBrush rendering is not implemented beyond what exists (DrawingBrush fills).
 - VisualBrush as a 3D material is not rendered (Graphics/Geometry 3D pane stays dark).
 - VisualBrush self-reference via BorderBrush/Control/TextBlock brushes relies on the pixel storm breaker.
-- Hyperlinks in a FlowDocument shown through FlowDocumentPresenter (Reader/ScrollViewer) are not routed to the
-  Hyperlink; `Hyperlink.Command` is not implemented.
-- Margin is applied on screen by Grid only (Round 82); other panels ignore it.
-- Fluent styles that need ScrollContentPresenter, VisualStateManager groups, DatePickerTextBox or the MenuItem template
-  keys are skipped (`FluentTheme.Skipped`).
+- Negative margins outside Grid and Canvas are clamped to 0 on screen (GTK margins cannot be negative).
+- Fluent styles are skipped when they need types the layer lacks (`FluentTheme.Skipped`): ScrollBar (`Track`),
+  NavigationWindow (the journal types) and others. Built-in controls render natively, so a Fluent template is built
+  and its setters apply, but the template is not drawn.
 - BaselineAlignment other than Baseline and FlowDocument InlineUIContainers are store-only.
 - An InlineUIContainer added to a TextBlock after its widget exists is not hosted.
 - macOS/Linux GTK runs were not measured in this programme.
