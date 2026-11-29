@@ -99,10 +99,22 @@ public partial class TextBlock
 	{
 		if (_label == null) return;
 		var p = Padding;
-		_label.MarginStart  = (int)Math.Round(p.Left);
-		_label.MarginTop    = (int)Math.Round(p.Top);
-		_label.MarginEnd    = (int)Math.Round(p.Right);
-		_label.MarginBottom = (int)Math.Round(p.Bottom);
+		// Without an inline host the label is the widget, so it also carries the Margin; with one, the host does.
+		var m = _inlineOverlay == null ? GtkMargin : default;
+		_label.MarginStart  = Sum(p.Left, m.Left);
+		_label.MarginTop    = Sum(p.Top, m.Top);
+		_label.MarginEnd    = Sum(p.Right, m.Right);
+		_label.MarginBottom = Sum(p.Bottom, m.Bottom);
+		_label.QueueResize();
+	}
+
+	static int Sum(double padding, double margin)
+		=> (int)Math.Min(short.MaxValue, Math.Max(0, Math.Round(padding)) + margin);
+
+	internal override void ApplyGtkMargin(Gtk.Widget widget, Thickness margin)
+	{
+		if (_inlineOverlay == null) ApplyPadding();
+		else base.ApplyGtkMargin(widget, margin);
 	}
 
 	// ── LineHeight DP ────────────────────────────────────────────────────────
@@ -189,7 +201,7 @@ public partial class TextBlock
 		{
 			base.OnMeasure(orientation, forSize, out minimum, out natural, out minimumBaseline, out naturalBaseline);
 			int margins = orientation == Gtk.Orientation.Horizontal ? MarginStart + MarginEnd : MarginTop + MarginBottom;
-			bool capped = _owner.CapMeasure(orientation, ref minimum, ref natural, margins);
+			bool capped = _owner.CapMeasure(orientation, ref minimum, ref natural, margins, _owner._inlineOverlay == null);
 			if (orientation == Gtk.Orientation.Horizontal) _cappedH = capped;
 			else _cappedV = capped;
 		}

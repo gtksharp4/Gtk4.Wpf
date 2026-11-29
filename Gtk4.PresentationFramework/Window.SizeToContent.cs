@@ -188,6 +188,9 @@ public partial class Window
 		if (element is ScrollViewer sv)
 		{
 			var d = sv.DesiredSize;
+			// GTK adds the mapped Margin outside the request, but the managed desired size includes it.
+			var gm = sv.GtkMargin;
+			d = new Size(Math.Max(0, d.Width - gm.Left - gm.Right), Math.Max(0, d.Height - gm.Top - gm.Bottom));
 			int w = fitW && double.IsNaN(sv.Width) && d.Width <= SystemParameters.WorkArea.Width
 				? (int)Math.Ceiling(d.Width) : -1;
 			int h = fitH && double.IsNaN(sv.Height) && d.Height <= SystemParameters.WorkArea.Height

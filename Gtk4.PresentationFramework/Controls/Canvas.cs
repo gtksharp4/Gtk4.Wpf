@@ -85,8 +85,7 @@ public partial class Canvas : Panel
 
 	void PlaceChild(UIElement child)
 	{
-		double x = ResolveCoord(GetLeft(child));
-		double y = ResolveCoord(GetTop(child));
+		var (x, y) = Origin(child);
 		// Right/Bottom: approximated as 0 until Phase-2 resize callback.
 		// Fixed.Put adds the widget at the given coordinates (GTK 4 compat form).
 		_fixed!.Put(child.Widget, x, y);
@@ -98,9 +97,22 @@ public partial class Canvas : Panel
 	{
 		if (d is UIElement child && child.LogicalParent is Canvas canvas && canvas._fixed != null)
 		{
-			double x = ResolveCoord(GetLeft(child));
-			double y = ResolveCoord(GetTop(child));
+			var (x, y) = Origin(child);
 			canvas._fixed.Move(child.Widget, x, y);
 		}
+	}
+
+	// WPF arranges a Canvas child's margin box at (Left, Top), so the child sits inside it by the margin.
+	static (double X, double Y) Origin(UIElement child)
+	{
+		var margin = (child as FrameworkElement)?.Margin ?? default;
+		return (ResolveCoord(GetLeft(child)) + margin.Left, ResolveCoord(GetTop(child)) + margin.Top);
+	}
+
+	internal void PlaceChildAgain(UIElement child)
+	{
+		if (_fixed == null) return;
+		var (x, y) = Origin(child);
+		_fixed.Move(child.Widget, x, y);
 	}
 }

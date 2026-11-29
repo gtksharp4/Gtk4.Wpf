@@ -26,7 +26,7 @@ public class ImageAlignmentDisplayTests : WpfGtkTestBase
 		using var probe = new ImageDisplayProbe(ImageDisplayFixtures.Quadrant(), scroll: false);
 		Assert.Equal(ImageDisplayFixtures.Size, probe.Image.ActualWidth);
 		// A symmetric Margin(20) leaves the centre unchanged (20 + (560-64)/2 == (600-64)/2) and
-		// Margin is not applied to GTK widgets (docs/samples-coverage.md): this proves centring only.
+		// Margin is applied by GTK outside the widget measure (see PanelMarginGtkTests): this proves centring only.
 		int titlebar = ((Gtk.Window)probe.Window.Widget).Titlebar!.Height;
 		// The slot is the window widget (600 wide minus any solid client-side border GTK draws without a
 		// compositor), so derive the centre from the widget and check the ink lands at the picture's left edge.
