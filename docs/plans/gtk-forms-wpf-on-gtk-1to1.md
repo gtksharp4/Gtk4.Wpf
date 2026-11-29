@@ -3388,6 +3388,90 @@ only for a Shape that is the window content; lane H `RenderingPainter` reads `Vi
   - Linux and macOS: through CI only. Samples were not re-measured.
   - Known gaps: the SizeToContent/ScrollViewer and Min/Max entries were stale (`Window.SizeToContent.cs` caps by
     Min/Max and requests ScrollViewer extents) and are removed, as is the Margin re-cap entry.
+- **Round 82 programme (three lanes run as three parallel workflows, each an Opus scout within the lane's theme, then
+  implement → Opus review → fix; file ownership fixed up front).**
+- **Round 82 (lane a) - Grid allocates its own tracks (merged).**
+  - **The wall, by probe:** a stock `Gtk.Grid` ignored every WPF track rule on screen, and `ActualWidth` disagreed with
+    what was drawn:
+    - 1*,2* in 300 px came out 150/150.
+    - A 50 px column came out 16 px.
+    - Min/Max were ignored.
+    - Long text grew a Width=300 grid to 364 px.
+    - Auto tracks published 0.
+    - GTK cannot be patched in place: `Gtk.Grid`'s layout manager is private.
+  - **The widget:** Grid's backing is now `GridWidget`, a `Gtk.Box` with a custom layout manager. Its measure and
+    allocate run one shared track solver, also used by the managed Measure/Arrange:
+    - Pixel, Auto and star tracks with Min/Max, spans and SharedSizeGroup.
+    - Star sizes as Auto under an infinite constraint.
+    - Height-for-width rows, whole-pixel rounding and RTL mirroring.
+  - **Children:** each child is placed in its cell. The Grid applies the child's Margin. A child larger than its cell,
+    or than the grid itself (R82A-1), is clipped.
+  - **Actual sizes:** `ActualWidth`/`ActualHeight` of the definitions are the allocated tracks.
+  - **Review fixes:**
+    - Shared groups include member margins (R82A-2).
+    - The track cache resets on a definition change (R82A-3).
+    - The GTK minimum counts a pixel track as the smaller of its length and the child minimum (R82A-4).
+  - **Tests:**
+    - The `XamlBackedGridTests` tripwire is flipped: pixel rows are honoured.
+    - `ShapeReviewFixTests` now expects a WPF Auto column to take a 400 px `Stretch=None` line's natural width.
+  - Gaps:
+    - Margin is applied on screen only by Grid; other panels still ignore it.
+    - An overflowing child's widget bounds extend past its cell, so pointer picking may hit the clipped part.
+    - Star tracks no longer ask a `Gtk.Box` parent to expand them (WPF-correct for StackPanel).
+    - ShowGridLines is stored only.
+- **Round 82 (lane b) - WPFGallery pages, part 1: implicit styles, pack URIs, ImageSourceConverter (merged).**
+  - **The walls, scouted on a scratch build of the unmodified WPFGallery (about 60 pages navigated):**
+    - Keyless styles were never applied, so its custom controls had no template and every control page was blank.
+    - `pack://` URIs threw `UriFormatException`.
+    - A `Uri` bound to `Image.Source` stayed null.
+  - **Keyless styles, generator:** a keyless `Style` is filed under its `TargetType` in every dictionary, as in WPF.
+    `G2_an_unreferenced_implicit_style_is_not_registered` encoded the old behaviour and now asserts registration.
+  - **Keyless styles, runtime:** `FrameworkElement.ImplicitStyle.cs` resolves them as WPF does:
+    - The key is `GetType()`. An explicit Style wins, and clearing it falls back to the implicit one. The theme default
+      stays beneath both (R82B-1).
+    - The lookup walks the resource chain, the templated parent and `Application.Resources`.
+    - Resolution re-runs when an element joins or moves.
+    - It also re-runs when a type key or merged dictionary changes. `MergedDictionaries` now notifies (R82B-3).
+  - **Fluent:** its 49 keyless styles become live. A style whose templates do not build is dropped into
+    `FluentTheme.Skipped` (new: ScrollViewer, ProgressBar, RadioButton, TabControl, DatePicker, NavigationWindow).
+  - **pack scheme:** registered with WPF's GenericAuthority parser (`Application.PackScheme.cs`). `pack://application:,,,`
+    is no longer rewritten (R82B-5).
+  - **`ImageSourceConverter`:** a new public type, from string and Uri. `ImageSource` carries it as its TypeConverter.
+  - **Exposed by the change:** templates that were never built before now build. The DocumentSerialization template's
+    `Converter="{x:Null}"` binding now generates. Automation peers report template content.
+  - **Tests:** Gtk4.Wpf.Testing.Tests compiles WPFGallery's real PageHeader, ControlExample and PageStyles as UI tests.
+  - **Scratch re-run:** 54 pages navigated. ButtonPage shows its header, example and source expanders. Tile images
+    resolve (24 of 24 on Dashboard).
+  - Gaps:
+    - MenuPage throws on `DefaultMenuItemStyle`: the MenuItem template keys are missing, so the Fluent MenuItem style is
+      skipped.
+    - The skipped Fluent styles need ScrollContentPresenter, `VisualStateManager.VisualStateGroups` and
+      DatePickerTextBox.
+    - `ImageSourceConverter` has no Stream/byte[].
+    - The Fluent probe trees built at load are not disposed (the layer has no teardown API).
+- **Round 82 (lane c) - Hyperlink activation in every TextBlock (merged).**
+  - **The wall, wider than recorded:** only `Content=Hyperlink` was wired to GTK's `activate-link`, so a Hyperlink inside
+    `<TextBlock>` never raised Click or RequestNavigate. GTK's own handler got the href.
+  - **TextBlock:** every TextBlock now handles its label's links, overlay roots included. It always suppresses GTK's
+    default handler for its own links, as WPF never opens a browser by itself.
+  - **Click-only Hyperlinks:** they get a synthetic `x-wpf-hyperlink:` href, so they draw and activate as links
+    (WPFGallery has 12). The same happens for a second link with a duplicate NavigateUri (R82C-3).
+  - **`Hyperlink.ClickEvent`:** it is `ButtonBase.ClickEvent.AddOwner(typeof(Hyperlink))`, as in WPF (R82C-1).
+  - **FlowDocument:** the paged FlowDocument layout no longer loses a paragraph holding a NavigateUri link (Pango has no
+    `<a>`).
+  - Gaps:
+    - Links in a FlowDocument shown through `FlowDocumentPresenter` (Reader/ScrollViewer) are not routed to the
+      Hyperlink.
+    - `Hyperlink.Command` is not implemented.
+    - Deferred as unused by the samples: an InlineUIContainer added after the widget exists, BaselineAlignment, and
+      FlowDocument InlineUIContainers.
+- **Round 82 totals.** The lanes touched disjoint files and merged with no conflicts. Gate, run on Windows on the
+  merged `main`, passed on the first run:
+  - Build: 0 warnings, 0 errors.
+  - Results: WindowsBase 326, MarkupCompiler 860 (+1 skipped), ProjectConverter 68, Integration 1, Wpf.Testing 101
+    (+5 skipped), PresentationFramework 7099 (+4 skipped).
+  - The PresentationFramework run took 5 min 3 s (3 min 34 s in Round 81). The cause is not measured.
+  - Linux and macOS: through CI only. Samples were not re-measured.
 
 ## Phased roadmap (after Phase 0 proves the spine)
 
@@ -3461,7 +3545,11 @@ is it worth committing to the multi-phase build toward 1:1.
 - DrawingBrush rendering is not implemented beyond what exists (DrawingBrush fills).
 - VisualBrush as a 3D material is not rendered (Graphics/Geometry 3D pane stays dark).
 - VisualBrush self-reference via BorderBrush/Control/TextBlock brushes relies on the pixel storm breaker.
-- A Click-only Hyperlink without NavigateUri is unsupported.
+- Hyperlinks in a FlowDocument shown through FlowDocumentPresenter (Reader/ScrollViewer) are not routed to the
+  Hyperlink; `Hyperlink.Command` is not implemented.
+- Margin is applied on screen by Grid only (Round 82); other panels ignore it.
+- Fluent styles that need ScrollContentPresenter, VisualStateManager groups, DatePickerTextBox or the MenuItem template
+  keys are skipped (`FluentTheme.Skipped`).
 - BaselineAlignment other than Baseline and FlowDocument InlineUIContainers are store-only.
 - An InlineUIContainer added to a TextBlock after its widget exists is not hosted.
 - macOS/Linux GTK runs were not measured in this programme.

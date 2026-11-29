@@ -282,6 +282,21 @@ all: `ImageDrawing` and the `PreviewCanExecute` attribute on `CommandBinding`.
 
 ## Next rounds
 
+### Round 82 (executed 2026-11-29; samples not re-measured)
+
+Three lanes, run as three parallel workflows and merged into `main`; details are in the plan, "Round 82". The app
+results come from the lanes' scratch runs and tests.
+
+| Lane | App effect observed | Next wall |
+|---|---|---|
+| A Grid track allocation | Star weights, pixel tracks and Min/Max now hold on screen (14 real-GTK tests; the pixel-row tripwire is flipped) | Margin is honoured on screen by Grid only |
+| B Implicit styles, pack URIs, ImageSourceConverter | WPFGallery: 54 pages navigate in a scratch run; control pages show their header and examples, Dashboard tiles show images; PageHeader/ControlExample are UI tests | MenuPage (`DefaultMenuItemStyle` skipped: MenuItem template keys); Fluent styles needing ScrollContentPresenter / VisualStateManager |
+| C Hyperlink activation | TextBlock links raise Click/RequestNavigate; Click-only links (12 in WPFGallery) work | FlowDocumentPresenter links; `Hyperlink.Command` |
+
+Next candidates by value: a full re-measure of the samples (lanes A and B change the output of most apps);
+ScrollContentPresenter and VisualStateManager groups (unlock the skipped Fluent styles); MenuItem template keys
+(WPFGallery MenuPage); Margin on screen for the other panels.
+
 ### Round 81 (executed 2026-11-28; samples not re-measured)
 
 Merged into `main`; details are in the plan, "Round 81". The per-app results come from the lanes' tests, not a sample
