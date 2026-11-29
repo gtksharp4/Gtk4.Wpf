@@ -14,7 +14,9 @@ internal sealed partial class XamlObjectBuilder
 		public DependencyProperty? Dp;
 		public PropertyInfo? Prop;
 		public bool Attached;
-		public Type ValueType => Prop?.PropertyType ?? Dp!.PropertyType;
+		// Static Get<Name> accessor of a read-only attached collection that has no public DP field.
+		public MethodInfo? Getter;
+		public Type ValueType => Prop?.PropertyType ?? Getter?.ReturnType ?? Dp!.PropertyType;
 		public bool CanSetClr => !Attached && Prop?.SetMethod != null && Prop.SetMethod.IsPublic;
 		public bool CanSet => CanSetClr || Dp != null;
 	}
@@ -29,7 +31,13 @@ internal sealed partial class XamlObjectBuilder
 	static Member? FindAttached(Type owner, string name)
 	{
 		DependencyProperty? dp = FindDp(owner, name);
-		return dp == null ? null : new Member { Dp = dp, Attached = true };
+		if (dp != null) return new Member { Dp = dp, Attached = true };
+		MethodInfo? getter = owner.GetMethod("Get" + name, BindingFlags.Public | BindingFlags.Static);
+		ParameterInfo[]? ps = getter?.GetParameters();
+		return getter != null && ps!.Length == 1 && typeof(DependencyObject).IsAssignableFrom(ps[0].ParameterType)
+			&& typeof(System.Collections.IEnumerable).IsAssignableFrom(getter.ReturnType)
+			? new Member { Getter = getter, Attached = true }
+			: null;
 	}
 
 	static PropertyInfo? FindProperty(Type type, string name)

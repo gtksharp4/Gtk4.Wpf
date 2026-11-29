@@ -24,7 +24,13 @@ public partial class ScrollViewer
 			_scroll.Hadjustment.ValueChanged += OnAdjustmentChanged;
 		if (_scroll?.Vadjustment != null)
 			_scroll.Vadjustment.ValueChanged += OnAdjustmentChanged;
+		if (_scroll?.Hadjustment != null) _scroll.Hadjustment.Changed += OnAdjustmentConfigured;
+		if (_scroll?.Vadjustment != null) _scroll.Vadjustment.Changed += OnAdjustmentConfigured;
+		RefreshScrollProperties();
 	}
+
+	// Extent or viewport changed: refresh the read-only DPs (the offset handler raises ScrollChanged).
+	void OnAdjustmentConfigured(object? sender, EventArgs e) => RefreshScrollProperties();
 
 	void OnAdjustmentChanged(object? sender, EventArgs e)
 	{
@@ -34,6 +40,7 @@ public partial class ScrollViewer
 
 	void RaiseScrollChanged()
 	{
+		RefreshScrollProperties();
 		double hOff = HorizontalOffset;
 		double vOff = VerticalOffset;
 		double extW = ExtentWidth;

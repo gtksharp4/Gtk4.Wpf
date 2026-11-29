@@ -45,7 +45,7 @@ internal sealed partial class XamlObjectBuilder
 		Type owner = ResolveType(pe.Name.NamespaceName, local.Substring(0, dot), pe);
 		string name = local.Substring(dot + 1);
 		Type type = instance.GetType();
-		Member member = (owner.IsAssignableFrom(type) ? FindMember(type, name) : FindAttached(owner, name))
+		Member member = (owner.IsAssignableFrom(type) ? FindMember(type, name) ?? FindAttached(owner, name) : FindAttached(owner, name))
 			?? throw Fail(pe, "Cannot find property '" + name + "' in type '" + owner.Name + "'.");
 		var nodes = new List<Node>();
 		var text = new System.Text.StringBuilder();
@@ -118,6 +118,11 @@ internal sealed partial class XamlObjectBuilder
 	static object? GetValue(object instance, Member m)
 	{
 		if (m.Prop?.GetMethod != null && !m.Attached) return m.Prop.GetValue(instance);
+		if (m.Getter != null)
+		{
+			return instance is DependencyObject o && m.Getter.GetParameters()[0].ParameterType.IsInstanceOfType(o)
+				? m.Getter.Invoke(null, new object[] { o }) : null;
+		}
 		return m.Dp != null && instance is DependencyObject d ? d.GetValue(m.Dp) : null;
 	}
 

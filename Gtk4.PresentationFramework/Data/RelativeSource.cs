@@ -25,7 +25,7 @@ public enum RelativeSourceMode
 public sealed class RelativeSource
 {
 	/// <summary>Mode used by this instance.</summary>
-	public RelativeSourceMode Mode { get; }
+	public RelativeSourceMode Mode { get; set; } = RelativeSourceMode.FindAncestor;
 
 	/// <summary>
 	/// For <see cref="RelativeSourceMode.FindAncestor"/>: the type to search for.
@@ -37,6 +37,9 @@ public sealed class RelativeSource
 	/// ancestors (1 = nearest, default).
 	/// </summary>
 	public int AncestorLevel { get; set; } = 1;
+
+	/// <summary>Creates a source with WPF defaults: <see cref="RelativeSourceMode.FindAncestor"/>, level 1.</summary>
+	public RelativeSource() { }
 
 	/// <summary>Creates a <see cref="RelativeSource"/> with the given mode.</summary>
 	public RelativeSource(RelativeSourceMode mode) { Mode = mode; }
@@ -147,4 +150,4 @@ public sealed class RelativeSource
 		}
 		return null;
 	}
-}
+}

@@ -174,10 +174,12 @@ public class StoryboardAnimationTests
 	}
 
 	/// <summary>
-	/// useTransitions=false must NOT start the storyboard.
+	/// WPF begins the state storyboard whatever useTransitions is: dotnet/wpf VisualStateManager.GoToStateInternal
+	/// calls group.StartNewThenStopOld(stateGroupsRoot, state.Storyboard) outside the `useTransitions` branch, which
+	/// only selects the VisualTransition.
 	/// </summary>
 	[Fact]
-	public void GoToState_without_useTransitions_does_not_start_storyboard()
+	public void GoToState_without_useTransitions_still_starts_the_state_storyboard()
 	{
 		var ctrl = new VsmControl();
 
@@ -193,8 +195,8 @@ public class StoryboardAnimationTests
 
 		VisualStateManager.GoToState(ctrl, "Idle", useTransitions: false);
 
-		// No clocks created when useTransitions=false.
-		Assert.Equal(0, sb.ActiveClocks.Count);
+		Assert.Equal(1, sb.ActiveClocks.Count);
+		Assert.Equal(ClockState.Active, sb.ActiveClocks[0].CurrentState);
 	}
 
 	/// <summary>

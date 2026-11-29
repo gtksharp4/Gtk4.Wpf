@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Runtime.CompilerServices;
+using System.Windows.Media.Animation;
 
 namespace System.Windows;
 
@@ -12,16 +13,13 @@ namespace System.Windows;
 /// <c>GetVisualStateGroups</c> and <c>SetVisualStateGroups</c> operate on any
 /// <see cref="FrameworkElement"/> (WPF semantics: VSM groups may be declared on
 /// any element, not only <see cref="Controls.Control"/>).
-/// <c>GoToState</c> still requires a <see cref="Controls.Control"/> because setter
-/// application and storyboard Begin use the control's dependency-object identity.
+/// <c>GoToState</c> takes any <see cref="FrameworkElement"/> and finds the groups on the root of its template.
 /// </para>
 /// <para>
-/// Storyboard application is deferred to the animation track (a future round).
-/// This implementation: records the current state, raises
-/// <see cref="VisualStateGroup.CurrentStateChanging"/> and
-/// <see cref="VisualStateGroup.CurrentStateChanged"/>, and applies any
-/// <see cref="Setter"/>s defined on the new <see cref="VisualState"/>.
-/// Previous-state setters are reverted before the new state's setters are applied.
+/// A state change raises <see cref="VisualStateGroup.CurrentStateChanging"/> and
+/// <see cref="VisualStateGroup.CurrentStateChanged"/>,
+/// plays the group transition and begins the state storyboard, and applies <see cref="Setter"/>s (the previous
+/// state's are reverted first).
 /// </para>
 /// </summary>
 public class VisualStateManager
@@ -68,65 +66,135 @@ public class VisualStateManager
 	// ── GoToState ─────────────────────────────────────────────────────────
 
 	/// <summary>
-	/// Transitions <paramref name="control"/> to the state named
-	/// <paramref name="stateName"/> in whichever group contains that state.
+	/// Transitions <paramref name="control"/> to the state named <paramref name="stateName"/>. The groups are
+	/// looked up on the root of the control's template (a <see cref="Controls.UserControl"/>'s content), as in WPF;
+	/// when none are there, on the element itself.
 	/// </summary>
-	/// <param name="control">The control to transition.</param>
+	/// <param name="control">The element to transition.</param>
 	/// <param name="stateName">The target state name.</param>
 	/// <param name="useTransitions">
-	/// When <c>true</c> animated transitions are requested; storyboard application
-	/// is a future-round seam — currently ignored.
+	/// Whether the group's <see cref="VisualTransition"/> for the change is used. The state's storyboard begins
+	/// either way (dotnet/wpf <c>VisualStateManager.GoToStateInternal</c>).
 	/// </param>
-	/// <returns>
-	/// <c>true</c> when the named state was found (even if already active);
-	/// <c>false</c> when no group contains a state with that name.
-	/// </returns>
-	public static bool GoToState(
-		Controls.Control control,
-		string stateName,
-		bool useTransitions)
+	/// <returns><c>true</c> when the named state was found (even if already active).</returns>
+	public static bool GoToState(FrameworkElement control, string stateName, bool useTransitions)
 	{
 		if (control == null) throw new ArgumentNullException(nameof(control));
 		if (stateName == null) throw new ArgumentNullException(nameof(stateName));
 
-		if (!_groups.TryGetValue(control, out var groups)) return false;
+		var templateRoot = StateGroupsRootOf(control);
+		if (templateRoot != null && GoToStateInternal(control, templateRoot, stateName, useTransitions))
+			return true;
+		return GoToStateInternal(control, control, stateName, useTransitions);
+	}
 
-		foreach (var group in groups)
+	/// <summary>Transitions the state groups declared on <paramref name="stateGroupsRoot"/> to a state.</summary>
+	public static bool GoToElementState(FrameworkElement stateGroupsRoot, string stateName, bool useTransitions)
+	{
+		if (stateGroupsRoot == null) throw new ArgumentNullException(nameof(stateGroupsRoot));
+		if (stateName == null) throw new ArgumentNullException(nameof(stateName));
+		return GoToStateInternal(stateGroupsRoot, stateGroupsRoot, stateName, useTransitions);
+	}
+
+	static FrameworkElement? StateGroupsRootOf(FrameworkElement control) => control switch
+	{
+		Controls.UserControl u => u.Content as FrameworkElement,
+		Controls.Control c => c.TemplateRootInternal as FrameworkElement,
+		_ => null,
+	};
+
+	static bool GoToStateInternal(
+		FrameworkElement control, FrameworkElement root, string stateName, bool useTransitions)
+	{
+		if (!_groups.TryGetValue(root, out var groups)) return false;
+
+		VisualStateGroup? group = null;
+		VisualState? state = null;
+		foreach (var g in groups)
 		{
-			var state = group.FindState(stateName);
-			if (state == null) continue;
+			state = g.FindState(stateName);
+			if (state != null)
+			{
+				group = g;
+				break;
+			}
+		}
+		if (group == null || state == null) return false;
 
-			// Raise CurrentStateChanging with the OLD CurrentState still set.
-			group.RaiseChanging(control, state);
+		var last = group.CurrentState;
+		if (ReferenceEquals(last, state)) return true;
 
-			// Stop any running storyboard from the previous state.
-			group.CurrentState?.Storyboard?.Stop();
+		group.RaiseChanging(control, root, state);
 
-			// Revert the previous state's setters before applying the new ones.
-			// This prevents properties set by a state from "leaking" after leaving it.
-			RevertSetters(control, group.CurrentState, state);
+		// Revert the previous state's setters before applying the new ones, so they do not leak.
+		RevertSetters(control, last, state);
+		ApplySetters(control, state);
 
-			// Apply the new state's setters.
-			ApplySetters(control, state);
+		var transition = useTransitions ? GetTransition(group, last, state) : null;
+		var transitionBoard = transition?.Storyboard;
 
-			// Start the new state's storyboard (if any).
-			if (state.Storyboard != null && useTransitions)
-				state.Storyboard.Begin(control);
+		// A new change supersedes a transition still running for the group.
+		group.CancelPending();
+		last?.Storyboard?.Stop();
 
-			// Capture the old state, update CurrentState, then raise Changed with correct args.
-			var old = group.CurrentState;
+		if (transitionBoard == null)
+		{
+			BeginState(root, state);
 			group.CurrentState = state;
-			group.RaiseChanged(control, old, state);
-
+			group.RaiseChanged(control, root, last, state);
 			return true;
 		}
 
-		return false;
+		group.CurrentState = state;
+		void OnDone(object? s, EventArgs e)
+		{
+			transitionBoard.Completed -= OnDone;
+			group.PendingTransition = null;
+			BeginState(root, state);
+			transitionBoard.Stop();
+			group.RaiseChanged(control, root, last, state);
+		}
+		transitionBoard.Completed += OnDone;
+		group.PendingTransition = (transitionBoard, OnDone);
+		transitionBoard.Begin(root, HandoffBehavior.SnapshotAndReplace, true);
+		return true;
+	}
+
+	static void BeginState(FrameworkElement root, VisualState state) =>
+		state.Storyboard?.Begin(root, HandoffBehavior.SnapshotAndReplace, true);
+
+	// WPF GetTransition: From+To (3) beats To only (2), From only (1); a non-matching named end disqualifies;
+	// the default (nameless) transition is the fallback.
+	static VisualTransition? GetTransition(VisualStateGroup group, VisualState? from, VisualState to)
+	{
+		VisualTransition? best = null, fallback = null;
+		int bestScore = -1;
+		foreach (var t in group.Transitions)
+		{
+			if (t.IsDefault)
+			{
+				fallback ??= t;
+				continue;
+			}
+			int score = 0;
+			var tFrom = t.From == null ? null : group.FindState(t.From);
+			var tTo = t.To == null ? null : group.FindState(t.To);
+			if (ReferenceEquals(from, tFrom)) score += 1;
+			else if (tFrom != null) score = -1;
+			if (ReferenceEquals(to, tTo)) score += 2;
+			else if (tTo != null) score = -1;
+			if (score > bestScore)
+			{
+				bestScore = score;
+				best = t;
+			}
+		}
+		return bestScore >= 0 ? best : fallback;
 	}
 
 	// ── Setter application / revert ───────────────────────────────────────
 
-	static void ApplySetters(Controls.Control control, VisualState state)
+	static void ApplySetters(FrameworkElement control, VisualState state)
 	{
 		foreach (var setter in state.Setters)
 			setter.Apply(control);
@@ -139,7 +207,7 @@ public class VisualStateManager
 	/// When <paramref name="previousState"/> is null (first transition) nothing is done.
 	/// </summary>
 	static void RevertSetters(
-		Controls.Control control,
+		FrameworkElement control,
 		VisualState? previousState,
 		VisualState nextState)
 	{
