@@ -24,13 +24,6 @@ sealed class BackdropFixed : Gtk.Fixed, IBackdrop
 	protected override void OnSnapshot(Gtk.Snapshot snapshot) => BrushPaint.Snapshot(this, snapshot, base.OnSnapshot);
 }
 
-sealed class BackdropGrid : Gtk.Grid, IBackdrop
-{
-	internal BackdropGrid() { Name = "GtkBackdropGrid"; }
-
-	protected override void OnSnapshot(Gtk.Snapshot snapshot) => BrushPaint.Snapshot(this, snapshot, base.OnSnapshot);
-}
-
 sealed class BackdropFrame : Gtk.Frame, IBackdrop
 {
 	internal BackdropFrame() { Name = "GtkBackdropFrame"; }

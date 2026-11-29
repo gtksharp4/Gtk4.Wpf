@@ -18,10 +18,10 @@ public class LayoutPanelSmokeTests : WpfGtkTestBase
 	// ── Grid ─────────────────────────────────────────────────────────────────────
 
 	[Fact]
-	public void Grid_Widget_is_GtkGrid() => Run(() =>
+	public void Grid_Widget_is_a_GTK_container() => Run(() =>
 	{
 		var grid = new WpfGrid();
-		Assert.IsAssignableFrom<Gtk.Grid>(grid.Widget);
+		Assert.IsType<Gtk.CustomLayout>(grid.Widget.LayoutManager);
 	});
 
 	[Fact]
@@ -38,7 +38,7 @@ public class LayoutPanelSmokeTests : WpfGtkTestBase
 		WpfGrid.SetColumn(tb, 1);
 		grid.Children.Add(tb);
 
-		var gtkGrid = (Gtk.Grid)grid.Widget;
+		var gtkGrid = (Gtk.Widget)grid.Widget;
 		// Child widget exists inside the Gtk.Grid
 		Assert.NotNull(tb.Widget);
 		Assert.IsAssignableFrom<Gtk.Label>(tb.Widget);

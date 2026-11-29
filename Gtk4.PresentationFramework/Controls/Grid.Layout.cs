@@ -22,8 +22,8 @@ public partial class Grid
 		MeasureAutoChildren(colCount, rowCount, colWidths, rowHeights);
 
 		// Now re-resolve Auto sizes with measured child sizes.
-		colWidths = ResolveColumnsWithAuto(colCount, availableSize.Width, colWidths);
-		rowHeights = ResolveRowsWithAuto(rowCount, availableSize.Height, rowHeights);
+		colWidths = SolveTracks(true, availableSize.Width, c => c.DesiredSize.Width, SharedMode.Managed);
+		rowHeights = SolveTracks(false, availableSize.Height, c => c.DesiredSize.Height, SharedMode.Managed);
 
 		// Final measure of all children in their resolved cells.
 		foreach (UIElement child in Children)
@@ -44,8 +44,8 @@ public partial class Grid
 		int colCount = Math.Max(1, ColumnDefinitions.Count);
 		int rowCount = Math.Max(1, RowDefinitions.Count);
 
-		double[] colWidths = ResolveColumnsArrange(colCount, finalSize.Width);
-		double[] rowHeights = ResolveRowsArrange(rowCount, finalSize.Height);
+		double[] colWidths = SolveTracks(true, finalSize.Width, c => c.DesiredSize.Width, SharedMode.Managed);
+		double[] rowHeights = SolveTracks(false, finalSize.Height, c => c.DesiredSize.Height, SharedMode.Managed);
 
 		double[] colOffsets = BuildOffsets(colWidths);
 		double[] rowOffsets = BuildOffsets(rowHeights);
@@ -87,26 +87,6 @@ public partial class Grid
 			widths);
 	}
 
-	double[] ResolveColumnsWithAuto(int colCount, double available, double[] initial)
-	{
-		if (ColumnDefinitions.Count == 0) return initial;
-		UpdateAutoFromChildren(initial, colCount, true);
-		return ResolveStarDistribution(initial, colCount, available,
-			i => i < ColumnDefinitions.Count ? EffectiveWidth(i) : new GridLength(1.0, GridUnitType.Star),
-			i => i < ColumnDefinitions.Count ? ColumnDefinitions[i].MinWidth : 0,
-			i => i < ColumnDefinitions.Count ? ColumnDefinitions[i].MaxWidth : double.PositiveInfinity);
-	}
-
-	double[] ResolveColumnsArrange(int colCount, double available)
-	{
-		double[] widths = ResolveColumns(colCount, available);
-		UpdateAutoFromChildren(widths, colCount, true);
-		return ResolveStarDistribution(widths, colCount, available,
-			i => i < ColumnDefinitions.Count ? EffectiveWidth(i) : new GridLength(1.0, GridUnitType.Star),
-			i => i < ColumnDefinitions.Count ? ColumnDefinitions[i].MinWidth : 0,
-			i => i < ColumnDefinitions.Count ? ColumnDefinitions[i].MaxWidth : double.PositiveInfinity);
-	}
-
 	// ── Row resolution ──────────────────────────────────────────────────────
 
 	double[] ResolveRows(int rowCount, double available)
@@ -124,25 +104,6 @@ public partial class Grid
 			heights);
 	}
 
-	double[] ResolveRowsWithAuto(int rowCount, double available, double[] initial)
-	{
-		if (RowDefinitions.Count == 0) return initial;
-		UpdateAutoFromChildren(initial, rowCount, false);
-		return ResolveStarDistribution(initial, rowCount, available,
-			i => i < RowDefinitions.Count ? EffectiveHeight(i) : new GridLength(1.0, GridUnitType.Star),
-			i => i < RowDefinitions.Count ? RowDefinitions[i].MinHeight : 0,
-			i => i < RowDefinitions.Count ? RowDefinitions[i].MaxHeight : double.PositiveInfinity);
-	}
-
-	double[] ResolveRowsArrange(int rowCount, double available)
-	{
-		double[] heights = ResolveRows(rowCount, available);
-		UpdateAutoFromChildren(heights, rowCount, false);
-		return ResolveStarDistribution(heights, rowCount, available,
-			i => i < RowDefinitions.Count ? EffectiveHeight(i) : new GridLength(1.0, GridUnitType.Star),
-			i => i < RowDefinitions.Count ? RowDefinitions[i].MinHeight : 0,
-			i => i < RowDefinitions.Count ? RowDefinitions[i].MaxHeight : double.PositiveInfinity);
-	}
 
 	// ── Core algorithm helpers ──────────────────────────────────────────────
 
@@ -180,12 +141,7 @@ public partial class Grid
 	{
 		if (double.IsPositiveInfinity(available))
 		{
-			// In infinite space Star = 0 (like WPF).
-			for (int i = 0; i < count; i++)
-			{
-				var gl = getLength(i);
-				if (gl.IsStar) sizes[i] = 0;
-			}
+			// Under an infinite constraint the caller has sized star tracks as Auto (WPF).
 			return sizes;
 		}
 
@@ -272,86 +228,85 @@ public partial class Grid
 		}
 	}
 
-	/// <summary>
-	/// Update Auto dimension sizes to fit child desired sizes.
-	/// Span=1 children set their Auto track directly.
-	/// Span&gt;1 children: if the spanned Auto tracks cannot already contain the desired size,
-	/// distribute the deficit equally among the Auto tracks in the span (matching WPF).
-	/// </summary>
-	void UpdateAutoFromChildren(double[] sizes, int count, bool isColumn)
+	enum SharedMode { None, Managed, Live }
+
+	// The track sizes of one axis, shared by the managed Measure/Arrange and the GTK widget. `wanted` is the size a
+	// child asks for on the axis (DesiredSize, or a GTK request). Pixel tracks take their value, Auto tracks the
+	// largest single-span child (a spanning child's deficit is split over the Auto tracks it spans), and star tracks
+	// share the rest by weight; under an infinite constraint a star track sizes as Auto, as in WPF.
+	double[] SolveTracks(bool isColumn, double available, Func<UIElement, double> wanted, SharedMode shared,
+		bool pixelAsMinimum = false)
 	{
-		// Pass 1: single-span Auto tracks.
-		foreach (UIElement child in Children)
+		int defCount = isColumn ? ColumnDefinitions.Count : RowDefinitions.Count;
+		int count = Math.Max(1, defCount);
+		var length = new GridLength[count];
+		var min = new double[count];
+		var max = new double[count];
+		for (int i = 0; i < count; i++)
 		{
-			int idx = isColumn ? Math.Max(0, Math.Min(GetColumn(child), count - 1))
-				: Math.Max(0, Math.Min(GetRow(child), count - 1));
-			int span = isColumn ? Math.Max(1, GetColumnSpan(child))
-				: Math.Max(1, GetRowSpan(child));
-
-			if (span != 1) continue;
-
-			bool isAuto = isColumn
-				? (ColumnDefinitions.Count > idx && EffectiveWidth(idx).IsAuto)
-				: (RowDefinitions.Count > idx && EffectiveHeight(idx).IsAuto);
-
-			if (!isAuto) continue;
-
-			double desired = isColumn ? child.DesiredSize.Width : child.DesiredSize.Height;
-			double minVal = isColumn
-				? (ColumnDefinitions.Count > idx ? ColumnDefinitions[idx].MinWidth : 0)
-				: (RowDefinitions.Count > idx ? RowDefinitions[idx].MinHeight : 0);
-			double maxVal = isColumn
-				? (ColumnDefinitions.Count > idx ? ColumnDefinitions[idx].MaxWidth : double.PositiveInfinity)
-				: (RowDefinitions.Count > idx ? RowDefinitions[idx].MaxHeight : double.PositiveInfinity);
-
-			sizes[idx] = Math.Max(sizes[idx], Math.Max(minVal, Math.Min(desired, maxVal)));
+			length[i] = defCount == 0 ? new GridLength(1.0, GridUnitType.Star)
+				: isColumn ? EffectiveWidth(i) : EffectiveHeight(i);
+			min[i] = defCount == 0 ? 0 : isColumn ? ColumnDefinitions[i].MinWidth : RowDefinitions[i].MinHeight;
+			max[i] = defCount == 0 ? double.PositiveInfinity
+				: isColumn ? ColumnDefinitions[i].MaxWidth : RowDefinitions[i].MaxHeight;
 		}
 
-		// Pass 2: spanning children — grow Auto tracks in the span to cover desired size.
+		bool infinite = double.IsPositiveInfinity(available);
+		var sizes = new double[count];
+		var autoLike = new bool[count];
+		for (int i = 0; i < count; i++)
+		{
+			bool minimumOnly = pixelAsMinimum && length[i].IsAbsolute;
+			autoLike[i] = length[i].IsAuto || (infinite && length[i].IsStar) || minimumOnly;
+			sizes[i] = Math.Max(min[i], Math.Min(length[i].IsAbsolute && !minimumOnly ? length[i].Value : 0, max[i]));
+		}
+
+		// Single-span children first, then spanning ones.
 		foreach (UIElement child in Children)
 		{
-			int start = isColumn ? Math.Max(0, Math.Min(GetColumn(child), count - 1))
-				: Math.Max(0, Math.Min(GetRow(child), count - 1));
-			int span = isColumn ? Math.Max(1, GetColumnSpan(child))
-				: Math.Max(1, GetRowSpan(child));
-			int end = Math.Min(start + span, count);
-
+			int start = TrackIndex(child, isColumn, count);
+			if (TrackSpan(child, isColumn) != 1 || !autoLike[start]) continue;
+			sizes[start] = Math.Max(sizes[start], Math.Max(min[start], Math.Min(wanted(child), max[start])));
+		}
+		foreach (UIElement child in Children)
+		{
+			int start = TrackIndex(child, isColumn, count);
+			int span = TrackSpan(child, isColumn);
 			if (span <= 1) continue;
-
-			// Collect Auto tracks in the span.
-			var autoIdxs = new System.Collections.Generic.List<int>();
+			int end = Math.Min(start + span, count);
+			int autos = 0;
+			for (int i = start; i < end; i++) if (autoLike[i]) autos++;
+			if (autos == 0) continue;
+			double deficit = wanted(child) - SumRange(sizes, start, end - start);
+			if (deficit <= 0) continue;
 			for (int i = start; i < end; i++)
+				if (autoLike[i])
+					sizes[i] = Math.Max(min[i], Math.Min(sizes[i] + deficit / autos, max[i]));
+		}
+
+		// The minimum of a pixel track is its child minimum, never more than its length.
+		if (pixelAsMinimum)
+			for (int i = 0; i < count; i++)
+				if (length[i].IsAbsolute) sizes[i] = Math.Max(min[i], Math.Min(sizes[i], length[i].Value));
+
+		if (shared != SharedMode.None && _scopeElement != null)
+		{
+			for (int i = 0; i < count && i < defCount; i++)
 			{
-				bool isAuto = isColumn
-					? (ColumnDefinitions.Count > i && EffectiveWidth(i).IsAuto)
-					: (RowDefinitions.Count > i && EffectiveHeight(i).IsAuto);
-				if (isAuto) autoIdxs.Add(i);
-			}
-
-			if (autoIdxs.Count == 0) continue; // no Auto tracks to grow
-
-			double currentSum = SumRange(sizes, start, end - start);
-			double desired = isColumn ? child.DesiredSize.Width : child.DesiredSize.Height;
-			double deficit = desired - currentSum;
-
-			if (deficit <= 0) continue; // already fits
-
-			// Distribute deficit equally among Auto tracks.
-			double share = deficit / autoIdxs.Count;
-			foreach (int ai in autoIdxs)
-			{
-				double minVal = isColumn
-					? (ColumnDefinitions.Count > ai ? ColumnDefinitions[ai].MinWidth : 0)
-					: (RowDefinitions.Count > ai ? RowDefinitions[ai].MinHeight : 0);
-				double maxVal = isColumn
-					? (ColumnDefinitions.Count > ai ? ColumnDefinitions[ai].MaxWidth : double.PositiveInfinity)
-					: (RowDefinitions.Count > ai ? RowDefinitions[ai].MaxHeight : double.PositiveInfinity);
-				sizes[ai] = Math.Max(minVal, Math.Min(sizes[ai] + share, maxVal));
+				var name = GroupName(isColumn ? ColumnDefinitions[i] : RowDefinitions[i]);
+				if (name != null)
+					sizes[i] = Math.Max(sizes[i], GroupSize(_scopeElement, isColumn, name, shared == SharedMode.Live));
 			}
 		}
 
-		ApplySharedSizes(sizes, count, isColumn);
+		return ResolveStarDistribution(sizes, count, available, i => length[i], i => min[i], i => max[i]);
 	}
+
+	int TrackIndex(UIElement child, bool isColumn, int count) =>
+		Math.Max(0, Math.Min(isColumn ? GetColumn(child) : GetRow(child), count - 1));
+
+	int TrackSpan(UIElement child, bool isColumn) => Math.Max(1, isColumn ? GetColumnSpan(child) : GetRowSpan(child));
+
 
 	Size GetCellSize(UIElement child, int colCount, int rowCount, double[] colWidths, double[] rowHeights)
 	{

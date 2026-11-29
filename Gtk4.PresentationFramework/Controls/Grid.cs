@@ -1,16 +1,10 @@
 namespace System.Windows.Controls;
 
 /// <summary>
-/// Phase-1 Grid: backs with a <see cref="Gtk.Grid"/> (GTK 4), honouring
-/// <see cref="ColumnDefinitions"/>/<see cref="RowDefinitions"/> and the attached
-/// Row/Column/RowSpan/ColumnSpan properties.
-///
-/// GTK backing approximations:
-/// - Star and Auto rows/columns have no native GTK equivalent; all are mapped to GTK's
-///   default expand/fill behaviour. Star columns/rows get Hexpand=true; Auto uses natural
-///   size. Pixel rows/columns request a fixed size via SizeRequest on a hidden size-label
-///   (not yet wired — noted as Phase 2).  For now, pixel defs are treated as Auto.
-/// - Span is passed directly to Gtk.Grid.Attach(col, row, colSpan, rowSpan).
+/// A Grid of rows and columns (<see cref="ColumnDefinitions"/>/<see cref="RowDefinitions"/>, the attached
+/// Row/Column/RowSpan/ColumnSpan properties). Its GTK container measures and allocates through the WPF track
+/// algorithm (Grid.Layout.cs): pixel tracks keep their length, Auto tracks fit their children, star tracks share the
+/// rest by weight within Min/Max, and a child that overflows its cell is clipped to it.
 /// </summary>
 public partial class Grid : Panel
 {
@@ -90,7 +84,7 @@ public partial class Grid : Panel
 
 	// ── GTK backing ──────────────────────────────────────────────────────────────
 
-	Gtk.Grid? _grid;
+	GridWidget? _grid;
 
 	/// <inheritdoc/>
 	internal override bool IsWidgetCreated => _grid != null;
@@ -98,9 +92,7 @@ public partial class Grid : Panel
 	/// <inheritdoc/>
 	protected override Gtk.Widget CreateWidget()
 	{
-		_grid = new BackdropGrid();
-		_grid.RowHomogeneous = false;
-		_grid.ColumnHomogeneous = false;
+		_grid = new GridWidget(this);
 		foreach (var child in Children)
 			AttachChild(child);
 		return _grid;
@@ -117,6 +109,7 @@ public partial class Grid : Panel
 	protected override void RemoveChildWidget(UIElement child)
 	{
 		_grid!.Remove(child.Widget);
+		_grid.QueueResize();
 		if (_scopeElement != null) RefreshSharedSize();
 	}
 
@@ -124,48 +117,7 @@ public partial class Grid : Panel
 	{
 		foreach (var c in ColumnDefinitions) c.Owner = this;
 		foreach (var r in RowDefinitions) r.Owner = this;
-		int col = GetColumn(child);
-		int row = GetRow(child);
-		int colSpan = System.Math.Max(1, GetColumnSpan(child));
-		int rowSpan = System.Math.Max(1, GetRowSpan(child));
-		_grid!.Attach(child.Widget, col, row, colSpan, rowSpan);
-
-		// Apply expand hints based on definitions (best effort).
-		ApplyExpandHints(child);
-	}
-
-	void ApplyExpandHints(UIElement child)
-	{
-		int col = GetColumn(child);
-		int row = GetRow(child);
-		int colSpan = System.Math.Max(1, GetColumnSpan(child));
-		int rowSpan = System.Math.Max(1, GetRowSpan(child));
-
-		bool hExpand = ShouldExpandH(col, colSpan);
-		bool vExpand = ShouldExpandV(row, rowSpan);
-
-		child.Widget.Hexpand = hExpand;
-		child.Widget.Vexpand = vExpand;
-	}
-
-	bool ShouldExpandH(int col, int span)
-	{
-		if (ColumnDefinitions.Count == 0) return true; // default: one star col
-		for (int i = col; i < col + span && i < ColumnDefinitions.Count; i++)
-		{
-			if (EffectiveWidth(i).IsStar) return true;
-		}
-		return false;
-	}
-
-	bool ShouldExpandV(int row, int span)
-	{
-		if (RowDefinitions.Count == 0) return true; // default: one star row
-		for (int i = row; i < row + span && i < RowDefinitions.Count; i++)
-		{
-			if (EffectiveHeight(i).IsStar) return true;
-		}
-		return false;
+		_grid!.Append(child.Widget);
 	}
 
 	// A track length changed after its children were measured: their slot caps read it, so re-measure them.
@@ -176,9 +128,8 @@ public partial class Grid : Panel
 
 	internal void ReapplyTracks()
 	{
-		foreach (var child in Children)
-			if (child.HasBackingWidget) ApplyExpandHints(child);
 		RefreshSlotCaps(this);
+		_gtkColumns = _gtkRows = null;
 		_grid?.QueueResize();
 	}
 
@@ -187,8 +138,7 @@ public partial class Grid : Panel
 	{
 		if (d is UIElement child && child.LogicalParent is Grid grid && grid._grid != null)
 		{
-			grid._grid.Remove(child.Widget);
-			grid.AttachChild(child);
+			grid._grid.QueueResize();
 			if (grid._scopeElement != null) grid.RefreshSharedSize();
 		}
 	}

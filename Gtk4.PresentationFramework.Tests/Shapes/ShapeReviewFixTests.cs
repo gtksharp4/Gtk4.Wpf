@@ -17,7 +17,7 @@ public class ShapeReviewFixTests : WpfGtkTestBase
 	static readonly Size Big = new Size(1000, 1000);
 
 	[Fact]
-	public void Stretch_None_line_wider_than_the_window_is_clipped_and_siblings_keep_space() => Run(() =>
+	public void Stretch_None_line_wider_than_the_window_takes_its_Auto_column_as_in_WPF() => Run(() =>
 	{
 		var line = new WpfLine { X2 = 400, Y2 = 10, Stroke = Brushes.Black, VerticalAlignment = VerticalAlignment.Top };
 		var sibling = new Border { Background = Brushes.Red, Width = 100 };
@@ -35,7 +35,10 @@ public class ShapeReviewFixTests : WpfGtkTestBase
 			GtkPump.For(150);
 			Assert.InRange(window.ActualWidth, 0, 300.5);
 			Assert.InRange(sibling.ActualWidth, 99.5, 300);
-			Assert.InRange(line.ActualWidth, 0, 200.5);
+			// As in WPF the Auto column takes the line natural 400 px and the window clips it; the star column is left
+			// with nothing, but the sibling keeps its 100 px.
+			Assert.InRange(grid.ColumnDefinitions[0].ActualWidth, 399, 401);
+			Assert.InRange(line.ActualWidth, 399, 401);
 		}
 		finally { window.Close(); }
 	});
