@@ -10,7 +10,6 @@ internal static partial class ContentResolution
 	{
 		var block = new TextBlock();
 		block.Inlines.Add(inline);
-		HyperlinkActivation.Attach(block);
 		return block;
 	}
 

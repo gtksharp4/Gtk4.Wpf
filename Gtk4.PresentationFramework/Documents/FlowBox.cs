@@ -52,7 +52,7 @@ sealed class FlowBox
 			block.AppendPlainText(plain);
 			boxes.Add(new FlowBox
 			{
-				Markup = markup.ToString(),
+				Markup = PagePango(markup.ToString()),
 				Plain = plain.ToString(),
 				IsParagraph = block is Paragraph,
 				CharStart = start,
@@ -66,6 +66,13 @@ sealed class FlowBox
 		}
 		return boxes;
 	}
+
+	// Pango, unlike GtkLabel, has no <a>: a paged link is drawn as an underlined span.
+	static readonly System.Text.RegularExpressions.Regex _linkOpen = new("<a href=\"[^\"]*\">");
+
+	static string PagePango(string markup) =>
+		markup.IndexOf("<a ", StringComparison.Ordinal) < 0 ? markup :
+		_linkOpen.Replace(markup, "<u>").Replace("</a>", "</u>");
 
 	static Thickness Clean(Thickness t) => new Thickness(Zero(t.Left), Zero(t.Top), Zero(t.Right), Zero(t.Bottom));
 
