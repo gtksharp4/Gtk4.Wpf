@@ -73,7 +73,7 @@ public partial class UIElementAutomationPeer : AutomationPeer
 	{
 		foreach (var child in parent.VisualChildren)
 			CollectChild(child, into);
-		if (parent is Controls.Control { TemplateRootInternal: { } root } && !System.Linq.Enumerable.Contains(parent.VisualChildren, root))
+		if (parent is Controls.Control { TemplateRootInternal: { } root, IsTemplateRootHosted: true } && !System.Linq.Enumerable.Contains(parent.VisualChildren, root))
 			CollectChild(root, into);
 	}
 

@@ -119,6 +119,7 @@
   </PropertyGroup>
   <ItemGroup>
     <Page Include="Gallery\GalleryHostWindow.xaml" />
+    <Page Include="Gallery\FluentControlsWindow.xaml" />
     <Page Include="$(Gallery)Controls\PageHeader.xaml;$(Gallery)Controls\ControlExample.xaml;$(Gallery)Resources\PageStyles.xaml" />
     <Compile Include="$(Gallery)Controls\PageHeader.xaml.cs;$(Gallery)Controls\ControlExample.xaml.cs" />
     <Compile Include="$(Gallery)Helpers\EmptyToVisibilityConverter.cs;$(Gallery)Helpers\NullToVisibilityConverter.cs" />

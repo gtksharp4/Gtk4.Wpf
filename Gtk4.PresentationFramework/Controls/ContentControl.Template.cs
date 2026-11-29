@@ -4,6 +4,8 @@ public partial class ContentControl
 {
 	UIElement? _templateHosted;
 
+	internal override bool IsTemplateRootHosted => _templateHosted != null;
+
 	// A ControlTemplate replaces the control's own content widgets; its ContentPresenter shows the content.
 	/// <inheritdoc/>
 	protected override void ApplyTemplateRoot()
