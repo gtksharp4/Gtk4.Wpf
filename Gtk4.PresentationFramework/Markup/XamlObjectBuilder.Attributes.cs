@@ -1,4 +1,5 @@
 using System;
+using System.Reflection;
 using System.Xml.Linq;
 
 namespace System.Windows.Markup;
@@ -45,6 +46,9 @@ internal sealed partial class XamlObjectBuilder
 	void RegisterName(object instance, string name)
 	{
 		if (instance is FrameworkElement fe) fe.Name = name;
+		else if (instance.GetType().GetCustomAttribute<RuntimeNamePropertyAttribute>(true) is { } rn
+			&& FindProperty(instance.GetType(), rn.Name) is { CanWrite: true } nameProp)
+			nameProp.SetValue(instance, name);
 		if (_scopeOwner != null) NameScope.Register(_scopeOwner, name, instance);
 	}
 
@@ -75,7 +79,7 @@ internal sealed partial class XamlObjectBuilder
 		string ns = attr.Name.NamespaceName.Length > 0 ? attr.Name.NamespaceName : el.GetDefaultNamespace().NamespaceName;
 		Type owner = ResolveType(ns, name.Substring(0, dot), el);
 		string prop = name.Substring(dot + 1);
-		return owner.IsAssignableFrom(type) ? FindMember(type, prop) : FindAttached(owner, prop);
+		return owner.IsAssignableFrom(type) ? FindMember(type, prop) ?? FindAttached(owner, prop) : FindAttached(owner, prop);
 	}
 
 	// Plain text goes through the converters; "{...}" is a markup extension.

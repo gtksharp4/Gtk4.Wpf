@@ -67,19 +67,20 @@ public class FluentThemeTests : WpfGtkTestBase
 	});
 
 	[Fact]
-	public void Key_less_styles_are_registered_by_type_and_unbuildable_ones_are_skipped_with_their_reason() => Run(() =>
+	public void Key_less_styles_are_registered_by_type_and_the_five_former_skips_now_build() => Run(() =>
 	{
 		var dictionary = Load();
 		Assert.IsType<Style>(dictionary[typeof(Label)]);
 		Assert.IsType<Style>(dictionary[typeof(Button)]);
-		Assert.False(dictionary.TryGetValue(typeof(ScrollViewer), out _));
-		Assert.Contains(FluentTheme.Skipped["Fluent.xaml"],
-			s => s.StartsWith("ScrollViewer => ", StringComparison.Ordinal) && s.Contains("ScrollContentPresenter"));
+		Assert.IsType<Style>(dictionary[typeof(ScrollViewer)]);
+		foreach (var type in new[] { "ScrollViewer", "ProgressBar", "RadioButton", "TabControl", "DatePicker" })
+			Assert.DoesNotContain(FluentTheme.Skipped["Fluent.xaml"],
+				s => s.StartsWith(type + " => ", StringComparison.Ordinal));
 		var app = new Application();
 		try
 		{
 			app.Resources.MergedDictionaries.Add(dictionary);
-			Assert.Null(new Border().TryFindResource(typeof(ScrollViewer)));
+			Assert.IsType<Style>(new Border().TryFindResource(typeof(ScrollViewer)));
 		}
 		finally { Application.ResetCurrentForTests(); }
 	});

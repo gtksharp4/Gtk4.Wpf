@@ -1,0 +1,35 @@
+<Window x:Class="Gtk4.Wpf.Testing.Tests.Gallery.FluentControlsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Fluent controls" Width="800" Height="760">
+    <StackPanel>
+        <ProgressBar x:Name="Determinate" Margin="24" AutomationProperties.Name="A determinate" Value="40" />
+        <ProgressBar x:Name="Indeterminate" Margin="24" AutomationProperties.Name="An indeterminate" IsIndeterminate="True" />
+        <StackPanel Margin="8">
+            <RadioButton x:Name="Radio1" AutomationProperties.Name="Default Radio Option 1" Content="Option 1"
+                         GroupName="radio_group_one" IsChecked="True" />
+            <RadioButton x:Name="Radio2" AutomationProperties.Name="Default Radio Option 2" Content="Option 2"
+                         GroupName="radio_group_one" />
+            <RadioButton x:Name="Radio3" AutomationProperties.Name="Default Radio Option 3" Content="Option 3"
+                         GroupName="radio_group_one" />
+        </StackPanel>
+        <TabControl x:Name="Tabs" Margin="0,8,0,0" Height="120">
+            <TabItem x:Name="HelloTab" AutomationProperties.Name="Hello Tab">
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal"><TextBlock Text="Hello" /></StackPanel>
+                </TabItem.Header>
+                <Grid><TextBlock Text="Hello content" /></Grid>
+            </TabItem>
+            <TabItem x:Name="CakeTab" AutomationProperties.Name="The cake Tab">
+                <TabItem.Header>
+                    <StackPanel Orientation="Horizontal"><TextBlock Text="The cake" /></StackPanel>
+                </TabItem.Header>
+                <Grid><TextBlock Text="Cake content" /></Grid>
+            </TabItem>
+        </TabControl>
+        <DatePicker x:Name="Picker" MinWidth="200" HorizontalAlignment="Left" AutomationProperties.Name="Pick a date" />
+        <ScrollViewer x:Name="Scroller" Height="100" AutomationProperties.Name="Scroller">
+            <Border Height="1000" Background="LightGray" />
+        </ScrollViewer>
+    </StackPanel>
+</Window>

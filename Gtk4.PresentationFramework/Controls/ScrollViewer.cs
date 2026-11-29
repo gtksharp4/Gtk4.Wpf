@@ -103,6 +103,7 @@ public partial class ScrollViewer : ContentControl
 	static void OnScrollBarVisibilityChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
 	{
 		(d as ScrollViewer)?.ApplyScrollPolicy();
+		(d as ScrollViewer)?.RefreshScrollProperties();
 	}
 
 	// ── GTK backing ──────────────────────────────────────────────────────────

@@ -42,12 +42,17 @@ public partial class Storyboard
 		}
 	}
 
+	// Template parts are not registered in a name scope: fall back to the template that produced the container.
+	static object? LookupName(FrameworkElement container, string name) =>
+		container.FindName(name)
+		?? (container.TemplatedParent is { } owner ? FrameworkElement.FindInTemplate(container, name, owner) : null);
+
 	// WPF applies a MediaClock by handing it to the MediaElement named by TargetName/Target.
 	static void BindMedia(MediaClock clock, FrameworkElement container, string? name, DependencyObject? target)
 	{
 		var obj = target;
 		if (obj == null && !string.IsNullOrEmpty(name))
-			obj = container.FindName(name!) as DependencyObject
+			obj = LookupName(container, name!) as DependencyObject
 				?? throw new InvalidOperationException($"Cannot find the element named '{name}' to play media.");
 		obj ??= container;
 		if (!(obj is Controls.MediaElement element))
@@ -62,7 +67,7 @@ public partial class Storyboard
 			throw new InvalidOperationException("Storyboard.TargetProperty is not set on an animation.");
 		var obj = target;
 		if (obj == null && !string.IsNullOrEmpty(name))
-			obj = container.FindName(name!) as DependencyObject
+			obj = LookupName(container, name!) as DependencyObject
 				?? throw new InvalidOperationException(
 					$"Cannot find the element named '{name}' to animate '{path.Path}'.");
 		return StoryboardPathResolver.Resolve(obj ?? container, path);

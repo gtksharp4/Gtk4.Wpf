@@ -21,6 +21,16 @@ public class ScrollViewerAutomationPeer : FrameworkElementAutomationPeer, IScrol
 	public override object? GetPattern(PatternInterface patternInterface) =>
 		patternInterface == PatternInterface.Scroll ? this : base.GetPattern(patternInterface);
 
+	// The content is the child; the unhosted template parts are not (a ScrollViewer renders natively).
+	protected override System.Collections.Generic.List<AutomationPeer>? GetChildrenCore()
+	{
+		var result = new System.Collections.Generic.List<AutomationPeer>();
+		foreach (var child in Owner.VisualChildren)
+			if (child.GetAutomationPeer() is { } peer) result.Add(peer);
+			else UIElementAutomationPeer.Collect(child, result);
+		return result.Count == 0 ? null : result;
+	}
+
 	protected override string GetClassNameCore() => "ScrollViewer";
 
 	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Pane;
