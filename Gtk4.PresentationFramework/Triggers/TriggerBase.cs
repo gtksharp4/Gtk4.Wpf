@@ -96,6 +96,24 @@ public class Condition
 	/// <summary>The value to match (string or typed).</summary>
 	public object? Value { get; set; }
 
+	DependencyProperty? _convertedFor;
+	object? _converted;
+
+	/// <summary>
+	/// <see cref="Value"/> converted to the property type when it is markup text (cached for the last property),
+	/// so a XAML-built condition on a bool or enum property matches.
+	/// </summary>
+	internal object? ValueFor(DependencyProperty dp)
+	{
+		if (Value is not string s || dp.PropertyType == typeof(string)) return Value;
+		if (!ReferenceEquals(_convertedFor, dp))
+		{
+			_converted = System.Windows.Markup.XamlValueConverter.Convert(dp.OwnerType, dp, s);
+			_convertedFor = dp;
+		}
+		return _converted;
+	}
+
 	/// <summary>Resolves the DP, consulting <paramref name="targetType"/> for name resolution.</summary>
 	internal DependencyProperty? Resolve(Type targetType)
 	{

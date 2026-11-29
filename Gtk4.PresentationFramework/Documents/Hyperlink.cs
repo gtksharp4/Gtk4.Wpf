@@ -37,11 +37,12 @@ public partial class Hyperlink : Span
 	/// <summary>The href this link is drawn with inside a TextBlock.</summary>
 	internal string Href => NavigateUri?.ToString() ?? SyntheticHref;
 
-	/// <summary>The href drawn: the real URI, or the synthetic one when an earlier link in the block shares the URI.</summary>
+	/// <summary>The href drawn: the real URI, or the synthetic one when an earlier link shares the URI.</summary>
 	string DrawnHref()
 	{
 		if (NavigateUri == null) return SyntheticHref;
-		IEnumerable<Hyperlink>? siblings = OwningTextBlock?.AutomationHyperlinks() ?? OwningFlowDocument?.AllHyperlinks();
+		IEnumerable<Hyperlink>? siblings =
+			OwningTextBlock?.AutomationHyperlinks() ?? OwningFlowDocument?.AllHyperlinks();
 		if (siblings != null)
 		{
 			foreach (var other in siblings)
@@ -115,6 +116,6 @@ public partial class Hyperlink : Span
 			if (!args.Handled) NavigateDefault(args);
 		}
 		RaiseEvent(new RoutedEventArgs(ClickEvent, this));
-		CommandHelper.InvokeCommand();
+		InvokeCommand();
 	}
 }

@@ -6,7 +6,8 @@ namespace System.Windows.Markup;
 /// <summary>
 /// <c>{DynamicResource K}</c> on a property of a non-FrameworkElement object (typically a brush's Color inside a
 /// Setter.Value) whose key does not resolve when the markup is built. The pair is remembered on the object and
-/// resolved once when a Setter applies the value to an element, as template bodies already behave.
+/// resolved once when a Setter applies the value to an element, as template bodies already behave. Limits: one-shot
+/// (not live on a theme switch) and top-level only (a nested freezable keeps its default).
 /// </summary>
 static class DeferredResources
 {

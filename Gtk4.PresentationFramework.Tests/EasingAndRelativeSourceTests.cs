@@ -11,6 +11,9 @@ namespace Gtk4.PresentationFramework.Tests;
 public class EasingAndRelativeSourceTests : WpfGtkTestBase
 {
 	[Fact]
+	public void EasingMode_has_the_WPF_order() => Assert.Equal(0, (int)EasingMode.EaseIn);
+
+	[Fact]
 	public void CircleEase_matches_the_WPF_formulas()
 	{
 		var ease = new CircleEase { EasingMode = EasingMode.EaseIn };

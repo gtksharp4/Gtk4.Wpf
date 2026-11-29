@@ -40,7 +40,7 @@ public partial class MenuItem
 	public static ResourceKey SeparatorStyleKey => _separatorStyleKey;
 
 	static readonly DependencyPropertyKey _roleKey = DependencyProperty.RegisterReadOnly(
-		nameof(Role), typeof(MenuItemRole), typeof(MenuItem), new PropertyMetadata(MenuItemRole.SubmenuItem));
+		nameof(Role), typeof(MenuItemRole), typeof(MenuItem), new PropertyMetadata(MenuItemRole.TopLevelItem));
 
 	/// <summary>Identifies the read-only <see cref="Role"/> property.</summary>
 	public static readonly DependencyProperty RoleProperty = _roleKey.DependencyProperty;
@@ -68,7 +68,26 @@ public partial class MenuItem
 		set => SetValue(IconProperty, value);
 	}
 
-	bool HasAnyItems => Items.Count > 0 || ItemsSource?.GetEnumerator().MoveNext() == true;
+	bool HasAnyItems
+	{
+		get
+		{
+			if (Items.Count > 0) return true;
+			if (ItemsSource == null) return false;
+			var e = ItemsSource.GetEnumerator();
+			try { return e.MoveNext(); }
+			finally { (e as IDisposable)?.Dispose(); }
+		}
+	}
+
+	System.Collections.Specialized.INotifyCollectionChanged? _observedSource;
+
+	void ObserveItemsSource()
+	{
+		if (_observedSource != null) _observedSource.CollectionChanged -= OnItemsChanged;
+		_observedSource = ItemsSource as System.Collections.Specialized.INotifyCollectionChanged;
+		if (_observedSource != null) _observedSource.CollectionChanged += OnItemsChanged;
+	}
 
 	// WPF MenuItem.UpdateRole: a header has sub-items and is not checkable; top-level means the parent is a Menu.
 	void UpdateRole()
@@ -93,7 +112,8 @@ public partial class MenuItem
 	{
 		base.OnPropertyChanged(e);
 		if (e.Property == IsMouseOverProperty) SetValue(_isHighlightedKey, e.NewValue is true);
-		else if (e.Property == IsCheckableProperty || e.Property == ItemsSourceProperty) UpdateRole();
+		else if (e.Property == IsCheckableProperty) UpdateRole();
+		else if (e.Property == ItemsSourceProperty) { ObserveItemsSource(); UpdateRole(); }
 	}
 
 	/// <summary>

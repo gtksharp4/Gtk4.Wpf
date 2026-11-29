@@ -143,4 +143,46 @@ public class FlowDocumentLinkRoutingGtkTests : WpfGtkTestBase
 		link.OnClick();
 		Assert.Equal(7, received);
 	});
+
+	[Theory]
+	[InlineData(true)]
+	[InlineData(false)]
+	public void A_RoutedCommand_without_CommandTarget_reaches_an_ancestor_CommandBinding_from_a_TextBlock(bool can) =>
+		Run(() =>
+		{
+			var command = new RoutedCommand("t2", typeof(FlowDocumentLinkRoutingGtkTests));
+			var log = new List<string>();
+			var host = new StackPanel();
+			host.CommandBindings.Add(new CommandBinding(command, (s, e) => log.Add("exec:" + e.Parameter),
+				(s, e) => e.CanExecute = can));
+			var link = Link("x", "http://example.org/x");
+			link.Command = command;
+			link.CommandParameter = "p";
+			link.Click += (_, _) => log.Add("click");
+			link.RequestNavigate += (_, e) => { log.Add("nav"); e.Handled = true; };
+			var tb = new TextBlock();
+			tb.Inlines.Add(link);
+			host.Children.Add(tb);
+			var label = FindLabel(tb.Widget)!;
+			Assert.True(Activate(label, link.Href));
+			Assert.Equal(can ? new[] { "nav", "click", "exec:p" } : Array.Empty<string>(), log);
+		});
+
+	[Theory]
+	[InlineData(true)]
+	[InlineData(false)]
+	public void A_RoutedCommand_without_CommandTarget_reaches_the_viewer_CommandBinding(bool can) => Run(() =>
+	{
+		var command = new RoutedCommand("t3", typeof(FlowDocumentLinkRoutingGtkTests));
+		var log = new List<string>();
+		var (doc, nav, _, _) = Document(log);
+		nav.Command = command;
+		nav.CommandParameter = "p";
+		var viewer = new FlowDocumentScrollViewer { Document = doc };
+		viewer.CommandBindings.Add(new CommandBinding(command, (s, e) => log.Add("exec:" + e.Parameter),
+			(s, e) => e.CanExecute = can));
+		var label = FindLabel(viewer.Widget)!;
+		Assert.True(Activate(label, Hrefs(doc.BuildViewMarkup())[0]));
+		Assert.Equal(can ? new[] { "nav:nav", "nav:click", "exec:p" } : Array.Empty<string>(), log);
+	});
 }

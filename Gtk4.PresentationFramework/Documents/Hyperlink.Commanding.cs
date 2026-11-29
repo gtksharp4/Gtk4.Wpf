@@ -43,9 +43,42 @@ public partial class Hyperlink : ICommandSource
 	CommandSourceHelper? _commandHelper;
 	CommandSourceHelper CommandHelper => _commandHelper ??= new CommandSourceHelper(this, () => { });
 
+	/// <summary>The command target: CommandTarget, else the nearest UIElement up the logical parent chain.</summary>
+	IInputElement? EffectiveCommandTarget
+	{
+		get
+		{
+			if (CommandTarget != null) return CommandTarget;
+			DependencyObject? current = Parent;
+			for (int steps = 0; current != null && steps < 1000; steps++)
+			{
+				if (current is UIElement ui) return ui;
+				current = (current as FrameworkContentElement)?.Parent;
+			}
+			return null;
+		}
+	}
+
 	/// <summary>
 	/// Whether activation may proceed. Stands in for WPF's IsEnabledCore coercion (<c>base &amp;&amp; CanExecute</c>):
 	/// ContentElement has no IsEnabled here, so a link whose command cannot execute simply ignores activation.
 	/// </summary>
-	internal bool CanActivate => Command == null || CommandHelper.QueryCanExecute();
+	internal bool CanActivate
+	{
+		get
+		{
+			var cmd = Command;
+			if (cmd == null) return true;
+			return cmd is RoutedCommand rc
+				? rc.CanExecute(CommandParameter, EffectiveCommandTarget)
+				: cmd.CanExecute(CommandParameter);
+		}
+	}
+
+	void InvokeCommand()
+	{
+		var cmd = Command;
+		if (cmd is RoutedCommand rc) rc.Execute(CommandParameter, EffectiveCommandTarget);
+		else cmd?.Execute(CommandParameter);
+	}
 }
