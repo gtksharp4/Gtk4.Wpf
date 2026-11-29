@@ -13,6 +13,7 @@ sealed class FlowDocumentPresenter
 	readonly Gtk.Label _label;
 	readonly ElementCssStyle _css;
 	bool _tabsSet;
+	FlowDocument? _document;
 
 	internal FlowDocumentPresenter()
 	{
@@ -27,6 +28,20 @@ sealed class FlowDocumentPresenter
 		Window = new Gtk.ScrolledWindow();
 		Window.Child = _label;
 		_css = new ElementCssStyle(_label);
+		_label.ActivateLink += (s, e) =>
+		{
+			// The document is read at activation time, so a swapped Document routes to its own links.
+			// Every href of the shown document is claimed so GTK never opens it itself.
+			var href = e.Args.Length > 0 ? e.Args[0] as string : null;
+			var link = _document?.FindHyperlink(href);
+			if (link == null)
+			{
+				if (Hyperlink.IsSyntheticHref(href)) e.RetVal = true;
+				return;
+			}
+			link.OnClick();
+			e.RetVal = true;
+		};
 	}
 
 	internal Gtk.ScrolledWindow Window { get; }
@@ -35,6 +50,7 @@ sealed class FlowDocumentPresenter
 
 	internal void Show(FlowDocument? document)
 	{
+		_document = document;
 		if (document == null)
 		{
 			_label.UseMarkup = false;
