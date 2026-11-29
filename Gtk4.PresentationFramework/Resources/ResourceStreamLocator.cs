@@ -31,7 +31,7 @@ static class ResourceStreamLocator
 			return new StreamResourceInfo(File.OpenRead(path), ContentType(path));
 
 		string relative = Relative(uri);
-		var assembly = ResourceAssemblyOverride ?? AssemblyFor(uri) ?? Assembly.GetEntryAssembly();
+		var assembly = ResourceAssemblyOverride ?? AssemblyFor(uri) ?? Application.ResourceAssemblyIfKnown;
 		return assembly == null ? null : FromManifest(assembly, relative);
 	}
 
