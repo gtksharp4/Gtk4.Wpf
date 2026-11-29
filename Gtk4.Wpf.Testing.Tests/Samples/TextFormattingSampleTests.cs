@@ -19,6 +19,12 @@ public sealed class SampleApp : global::TextFormatting.App
 {
 	protected override void OnStartup(StartupEventArgs e)
 	{
+		// The sample's GenericTextRunProperties throws "Specific Culture Required" for CurrentUICulture, as it would
+		// in WPF: a CI runner with a C/POSIX locale has the invariant UI culture, and the throw in Window_Loaded
+		// ends the test process. Give the GTK thread a specific culture there.
+		var ui = System.Globalization.CultureInfo.CurrentUICulture;
+		if (ui.IsNeutralCulture || ui.Equals(System.Globalization.CultureInfo.InvariantCulture))
+			System.Globalization.CultureInfo.CurrentUICulture = new System.Globalization.CultureInfo("en-US");
 		StartupUri = null;
 		var window = new global::TextFormatting.MainWindow();
 		MainWindow = window;
