@@ -134,9 +134,12 @@ public partial class DataGrid
 			+ "#FFFFFF, #FFFFFF 35%, #F4F5F7); border-top: 1px solid #E7E8EA; border-bottom: 1px solid #E7E8EA; "
 			+ "border-right: 1px solid #D5D5D5; }\n");
 		css.Append($".{CornerClass} {{ min-width: 6px; padding: 0; background-color: #F0F0F0; }}\n");
-		// The header gradient with a 2 px gripper-style separator on its right; the padding leaves room for it.
-		css.Append($".{HeaderClass} {{ background-image: {HeaderSeparatorGradient}, {HeaderGradient}; "
-			+ "background-size: 2px 100%, 100% 100%; background-position: right top, left top; "
+		// The header gradient between 1 px separator stripes: its right one sits on the cell grid line and its left one
+		// on the first pixel of the next column, so adjacent headers show WPF's 2 px separator over the grid line and
+		// the first header's left stripe is the line after the corner (or inside the border when there is none).
+		css.Append($".{HeaderClass} {{ background-image: {HeaderSeparatorGradient}, {HeaderSeparatorGradient}, "
+			+ $"{HeaderGradient}; background-size: 1px 100%, 1px 100%, 100% 100%; "
+			+ "background-position: left top, right top, left top; "
 			+ "background-repeat: no-repeat; border-bottom: 1px solid #D5D5D5; padding: 4px 6px 2px 4px; "
 			+ "min-height: 17px; }\n");
 		css.Append($".{HeaderFillerClass} {{ background-image: {HeaderGradient}; background-size: auto; "

@@ -54,7 +54,9 @@ public class DataGridAero2ChromeTests : WpfGtkTestBase
 		Assert.DoesNotContain("padding-left", css);
 		Assert.DoesNotContain("}}", css); // every rule parses
 		Assert.DoesNotContain("}}", css); // every rule parses
-		Assert.Contains("background-size: 2px 100%, 100% 100%", css); // the 2 px header separator
+		// 1 px separator stripes on both sides of a header: adjacent headers draw the 2 px separator over the grid line
+		Assert.Contains("background-size: 1px 100%, 1px 100%, 100% 100%", css);
+		Assert.Contains("background-position: left top, right top, left top", css);
 		Assert.Contains("padding: 4px 6px 2px 4px", css); // header text: 4 px padding, 2 px separator on the right
 		Assert.Contains("padding: 1px 3px; ", css); // cell: 1 px border + 2 px text margin each side
 	});
@@ -76,6 +78,31 @@ public class DataGridAero2ChromeTests : WpfGtkTestBase
 			Assert.Equal(6, header.Width); // 5 px interior + the 1 px line
 			Assert.True(body.GetChildAt(-1, 0)!.ComputeBounds(body, out var corner));
 			Assert.Equal(6, corner.Width);
+		}
+		finally { win.Close(); }
+	});
+
+	[Fact]
+	public void Header_separators_sit_on_the_cell_grid_lines_and_the_corner_is_6px_before_the_first_stripe() => Run(() =>
+	{
+		var grid = Grid("first", "a", "b");
+		grid.Columns.Add(new DataGridTextColumn { Header = "second", Binding = new Binding("Name") });
+		var win = new WpfWindow { Width = 400, Height = 300, Content = grid };
+		try
+		{
+			Shown(win, grid);
+			var body = grid._grid!;
+			Assert.True(body.GetChildAt(-1, 0)!.ComputeBounds(body, out var corner));
+			Assert.Equal(6, corner.Width); // flat 6 px; the 7th pixel is the first header's left stripe
+			for (int c = 0; c < 2; c++)
+			{
+				Assert.True(body.GetChildAt(c, 0)!.ComputeBounds(body, out var header));
+				Assert.True(body.GetChildAt(c, 1)!.ComputeBounds(body, out var cell));
+				Assert.Equal(cell.X, header.X); // the left stripe is the first pixel of the column, as WPF draws it
+				Assert.Equal(cell.Width, header.Width); // the right stripe is the grid-line pixel
+			}
+			Assert.True(body.GetChildAt(0, 0)!.ComputeBounds(body, out var first));
+			Assert.Equal(corner.Width, first.X - corner.X);
 		}
 		finally { win.Close(); }
 	});
