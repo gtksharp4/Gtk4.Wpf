@@ -144,7 +144,12 @@ public partial class DataGrid
 		// The header row is drawn even without columns, as WPF's DataGridColumnHeadersPresenter does.
 		if (cols.Count == 0)
 		{
-			if (columnHeaders) _grid.Attach(CreateFiller(HeaderFillerClass, HeaderClass, true), 0, 0, 1, 1);
+			if (columnHeaders)
+			{
+				var only = CreateFiller(HeaderFillerClass, HeaderClass, true);
+				only.AddCssClass(HeaderFillerOnlyClass);
+				_grid.Attach(only, 0, 0, 1, 1);
+			}
 			return;
 		}
 

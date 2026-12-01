@@ -78,6 +78,7 @@ public partial class DataGrid
 	internal const string HeaderClass = "wpf-datagrid-header";
 	internal const string CellClass = "wpf-datagrid-cell";
 	internal const string HeaderFillerClass = "wpf-datagrid-header-filler";
+	internal const string HeaderFillerOnlyClass = "wpf-datagrid-header-filler-only";
 	internal const string CellFillerClass = "wpf-datagrid-cell-filler";
 	internal const string BodyClass = "wpf-datagrid-body";
 	internal const string RowHeaderClass = "wpf-datagrid-row-header";
@@ -145,8 +146,15 @@ public partial class DataGrid
 			+ "background-position: left top, right top, left top; "
 			+ "background-repeat: no-repeat; border-bottom: 1px solid #D5D5D5; padding: 4px 5px 2px 5px; "
 			+ "min-height: 17px; }\n");
-		css.Append($".{HeaderFillerClass} {{ background-image: {HeaderGradient}; background-size: auto; "
-			+ "padding: 4px 0 2px; min-height: 4px; min-width: 0; }\n");
+		// The filler is a header too: its DataGridHeaderBorder draws the right stripe; the left one is the previous
+		// header's right stripe on the grid line.
+		css.Append($".{HeaderFillerClass} {{ background-image: {HeaderSeparatorGradient}, {HeaderGradient}; "
+			+ "background-size: 1px 100%, 100% 100%; background-position: right top, left top; "
+			+ "background-repeat: no-repeat; padding: 4px 0 2px; min-height: 4px; min-width: 0; }\n");
+		// With no columns the filler is the only header: it draws its left stripe too, inside the border.
+		css.Append($".{HeaderFillerOnlyClass} {{ background-image: {HeaderSeparatorGradient}, "
+			+ $"{HeaderSeparatorGradient}, {HeaderGradient}; background-size: 1px 100%, 1px 100%, 100% 100%; "
+			+ "background-position: right top, left top, left top; }\n");
 		css.Append($".{SortedHeaderClass} {{ background-image: {SortedHeaderGradient}; background-size: 100% 100%; "
 			+ "border-left: 1px solid #96D9F9; border-right: 1px solid #96D9F9; border-bottom-color: #96D9F9; "
 			+ "padding: 4px 4px 2px 4px; }\n");

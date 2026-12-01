@@ -70,4 +70,70 @@ public class DataGridHeaderGradientGtkTests : WpfGtkTestBase
 		Assert.True(col[(int)step + 2].R <= 0xE1 && col[(int)step + 2].R >= 0xDC, $"after step {col[(int)step + 2]}");
 		Assert.True(Near(col[box - 1], 0xD8, 0xEC, 0xF6, 3), $"last row was {col[box - 1]}");
 	});
+
+	static DataGrid StripeGrid(bool rows)
+	{
+		var grid = new DataGrid { AutoGenerateColumns = false };
+		if (rows) grid.ItemsSource = new[] { new Row { Name = "a" } };
+		else grid.ItemsSource = new List<Row>();
+		grid.Columns.Add(new DataGridTextColumn { Header = "A", Binding = new Binding("Name"), Width = 60 });
+		grid.Columns.Add(new DataGridTextColumn { Header = "B", Binding = new Binding("Name"), Width = 60 });
+		return grid;
+	}
+
+	[Fact]
+	public void Empty_grid_header_has_the_separator_stripe_at_both_inner_edges() => Run(() =>
+	{
+		var grid = StripeGrid(false);
+		var win = new WpfWindow { Width = 300, Height = 300, Content = grid };
+		try
+		{
+			win.Show();
+			GtkPump.Until(() => grid.Widget.IsMapped && grid.ActualWidth > 0);
+			GtkPump.For(250);
+			var first = WidgetPixels.Capture(grid._grid!.GetChildAt(0, 0)!);
+			var filler = WidgetPixels.Capture(grid._grid!.GetChildAt(2, 0)!);
+			Assert.True(Near(first.At(0, 0), 0xF2, 0xF2, 0xF2, 3), $"first header left {first.At(0, 0)}");
+			Assert.True(Near(filler.At(filler.Width - 1, 0), 0xF2, 0xF2, 0xF2, 3),
+				$"filler right {filler.At(filler.Width - 1, 0)}");
+			Assert.True(Near(filler.At(filler.Width / 2, 0), 255, 255, 255, 0), "the filler interior is the header fill");
+		}
+		finally { win.Close(); }
+	});
+
+	[Fact]
+	public void Header_filler_draws_the_right_stripe_before_the_grids_border() => Run(() =>
+	{
+		var grid = StripeGrid(true);
+		var win = new WpfWindow { Width = 300, Height = 300, Content = grid };
+		try
+		{
+			win.Show();
+			GtkPump.Until(() => grid.Widget.IsMapped && grid.ActualWidth > 0);
+			GtkPump.For(250);
+			var filler = WidgetPixels.Capture(grid._grid!.GetChildAt(2, 0)!);
+			Assert.True(Near(filler.At(filler.Width - 1, 0), 0xF2, 0xF2, 0xF2, 3),
+				$"filler right {filler.At(filler.Width - 1, 0)}");
+			Assert.True(Near(filler.At(filler.Width - 1, filler.Height - 2), 0xDE, 0xDF, 0xE1, 2), "stripe bottom");
+		}
+		finally { win.Close(); }
+	});
+
+	[Fact]
+	public void Columnless_grid_header_filler_draws_both_stripes_inside_the_border() => Run(() =>
+	{
+		var grid = new DataGrid { AutoGenerateColumns = false, ItemsSource = new List<Row>() };
+		var win = new WpfWindow { Width = 300, Height = 300, Content = grid };
+		try
+		{
+			win.Show();
+			GtkPump.Until(() => grid.Widget.IsMapped && grid.ActualWidth > 0);
+			GtkPump.For(250);
+			var filler = WidgetPixels.Capture(grid._grid!.GetChildAt(0, 0)!);
+			Assert.True(Near(filler.At(0, 0), 0xF2, 0xF2, 0xF2, 3), $"left {filler.At(0, 0)}");
+			Assert.True(Near(filler.At(filler.Width - 1, 0), 0xF2, 0xF2, 0xF2, 3), $"right {filler.At(filler.Width - 1, 0)}");
+			Assert.True(Near(filler.At(filler.Width / 2, 0), 255, 255, 255, 0), "interior is the header fill");
+		}
+		finally { win.Close(); }
+	});
 }
