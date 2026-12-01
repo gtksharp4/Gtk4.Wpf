@@ -192,6 +192,7 @@ public partial class TextBlock
 		{
 			_owner = owner;
 			Name = "GtkSlotCappedLabel"; // ElementCssStyle.IsUnnamed treats a Gtk* name as unset
+			Yalign = 0f; // WPF lays the lines out from the top of the box, whatever its height
 		}
 
 		bool _cappedH, _cappedV;
