@@ -87,6 +87,67 @@ public class WindowFrameGtkTests : WpfGtkTestBase
 		finally { win.Close(); }
 	});
 
+	[Fact]
+	public void The_icon_sits_at_x_8_y_7_and_the_title_follows_it() => Run(() =>
+	{
+		using var gtk = new GtkDispatcherScope();
+		var win = Open(320, 320);
+		try
+		{
+			var bar = (Gtk.HeaderBar)((Gtk.Window)win.Widget).Titlebar!;
+			Gtk.Image? icon = null;
+			for (var child = bar.FirstChild; child != null && icon == null; child = child.NextSibling)
+				icon = Find(child);
+			Assert.True(icon!.ComputeBounds(bar, out var iconBounds));
+			Assert.Equal(8, (int)iconBounds.X);
+			Assert.Equal(7, (int)iconBounds.Y);
+			Assert.True(win.CaptionTitleLabel!.ComputeBounds(bar, out var titleBounds));
+			Assert.Equal(30, (int)titleBounds.X);
+		}
+		finally { win.Close(); }
+	});
+
+	[Fact]
+	public void The_caption_glyphs_are_thin_strokes_at_WPFs_pixels() => Run(() =>
+	{
+		using var gtk = new GtkDispatcherScope();
+		var win = Open(320, 320);
+		try
+		{
+			var bar = (Gtk.HeaderBar)((Gtk.Window)win.Widget).Titlebar!;
+			int w = bar.Width, h = bar.Height;
+			using var snapshot = new Gtk.Snapshot();
+			new Gtk.WidgetPaintable(bar).Snapshot(snapshot, w, h);
+			var node = snapshot.FreeToNode();
+			var texture = bar.Native!.Renderer.RenderTexture(node, node.Bounds);
+			var data = texture.Download();
+			int stride = data.Length / texture.Height;
+			// Dark pixels (the caption background is #F3F3F3) inside a button's 46 px column.
+			(int x0, int y0, int x1, int y1) Extent(int left)
+			{
+				int minX = int.MaxValue, minY = int.MaxValue, maxX = -1, maxY = -1;
+				for (int y = 0; y < texture.Height; y++)
+					for (int x = left; x < left + 46 && x < texture.Width; x++)
+					{
+						int i = y * stride + x * 4;
+						if (data[i] < 200 && data[i + 1] < 200 && data[i + 2] < 200)
+						{
+							minX = Math.Min(minX, x - left);
+							maxX = Math.Max(maxX, x - left);
+							minY = Math.Min(minY, y);
+							maxY = Math.Max(maxY, y);
+						}
+					}
+				return (minX, minY, maxX, maxY);
+			}
+			// Client 304 wide: close 258, maximize 212, minimize 166.
+			Assert.Equal((18, 10, 27, 19), Extent(258));
+			Assert.Equal((18, 10, 27, 19), Extent(212));
+			Assert.Equal((19, 15, 28, 15), Extent(166));
+		}
+		finally { win.Close(); }
+	});
+
 	static Gtk.Image? Find(Gtk.Widget widget)
 	{
 		if (widget is Gtk.Image image && image.HasCssClass("titlebar-icon"))

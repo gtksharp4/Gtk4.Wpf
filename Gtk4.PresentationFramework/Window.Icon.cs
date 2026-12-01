@@ -97,6 +97,8 @@ public partial class Window
 			img.WidthRequest = IconSize;
 			img.HeightRequest = IconSize;
 			img.Visible = true;
+			// Top-aligned: the CSS margin places it at y 7, centring would add 4 px.
+			img.Valign = Gtk.Align.Start;
 			img.AddCssClass("titlebar-icon");
 
 			_iconHoverCssProvider = new Gtk.CssProvider();

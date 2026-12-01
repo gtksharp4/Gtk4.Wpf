@@ -11,20 +11,42 @@ public partial class Window
 	const string CaptionTitleClass = "wpf-caption-title";
 	const string WindowClass = "wpf-window";
 	const uint CaptionCssPriority = 800;
-	const string CaptionCss = @"
+	const string CaptionCssBase = @"
 window.wpf-window, window.wpf-window.csd { border-radius: 0; }
 headerbar.wpf-caption { min-height: 31px; padding: 0; border: none; border-radius: 0; box-shadow: none;
 	background: #f3f3f3; background-image: none; color: black; }
 headerbar.wpf-caption:backdrop { background: #f3f3f3; }
 headerbar.wpf-caption box { border-spacing: 0; }
-headerbar.wpf-caption .titlebar-icon { margin: 7px 0 0 16px; padding: 0; }
+headerbar.wpf-caption .titlebar-icon { margin: 7px 0 0 8px; padding: 0; }
 headerbar.wpf-caption label.wpf-caption-title { margin: 0 0 0 6px; padding: 0; color: black; font-weight: 400;
 	font-family: 'Segoe UI', sans-serif; font-size: 12px; }
 headerbar.wpf-caption windowcontrols { margin: 0; padding: 0; border-spacing: 0; }
 headerbar.wpf-caption windowcontrols button { min-width: 46px; min-height: 31px; margin: 0; padding: 0;
-	border: none; border-radius: 0; box-shadow: none; background: none; background-image: none; color: black; }
-headerbar.wpf-caption windowcontrols button:hover { background: rgba(0,0,0,0.09); }
-headerbar.wpf-caption windowcontrols button.close:hover { background: #c42b1c; color: white; }";
+	border: none; border-radius: 0; box-shadow: none; background-color: transparent; color: black;
+	background-repeat: no-repeat; background-position: 0 0; background-size: 46px 31px; }
+headerbar.wpf-caption windowcontrols button image { opacity: 0; }
+headerbar.wpf-caption windowcontrols button:hover { background-color: rgba(0,0,0,0.09); }
+headerbar.wpf-caption windowcontrols button.close:hover { background-color: #c42b1c; color: white; }
+";
+
+	// WPF draws the caption glyphs as 1 px strokes, 10 px square, in 46x31 buttons: the symbolic icons are hidden and
+	// the glyphs are painted as the button background at their exact pixels.
+	static string GlyphCss(string selector, string body, string stroke)
+	{
+		string svg = "<svg xmlns='http://www.w3.org/2000/svg' width='46' height='31' viewBox='0 0 46 31'>"
+			+ "<g fill='none' stroke='" + stroke + "' stroke-width='1'>" + body + "</g></svg>";
+		return selector + " { background-image: url(\"data:image/svg+xml;base64,"
+			+ Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(svg)) + "\"); }\n";
+	}
+
+	const string CaptionButton = "headerbar.wpf-caption windowcontrols button";
+	const string CloseGlyph = "<path d='M18.4 10.4L27.6 19.6M27.6 10.4L18.4 19.6'/>";
+
+	static readonly string CaptionCss = CaptionCssBase
+		+ GlyphCss(CaptionButton + ".minimize", "<path d='M19 15.5H29' shape-rendering='crispEdges'/>", "black")
+		+ GlyphCss(CaptionButton + ".maximize", "<rect x='18.5' y='10.5' width='9' height='9' rx='1.5'/>", "black")
+		+ GlyphCss(CaptionButton + ".close", CloseGlyph, "black")
+		+ GlyphCss(CaptionButton + ".close:hover", CloseGlyph, "white");
 
 	static Gtk.CssProvider? _captionProvider;
 
