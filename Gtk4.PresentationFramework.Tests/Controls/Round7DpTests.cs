@@ -139,7 +139,7 @@ public class Round7DpTests
 	{
 		var dp = new WpfDatePicker();
 		dp.SelectedDate = new DateTime(2024, 7, 4);
-		Assert.Equal("2024-07-04", dp.Text);
+		Assert.Equal(new DateTime(2024, 7, 4).ToString("d", System.Globalization.CultureInfo.CurrentCulture), dp.Text);
 	}
 
 	// ── PasswordBox ──────────────────────────────────────────────────────────
