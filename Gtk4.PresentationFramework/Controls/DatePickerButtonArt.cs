@@ -44,6 +44,7 @@ static class DatePickerButtonArt
 		cr.Fill();
 
 		// Page: white border over #1F3B53, then the 75 % black border and the white-to-grey sheen on top.
+		// The sheen's brush maps to the border's inner rect, as WPF's Border fills its background.
 		double top = HeaderHeight - 1;
 		double pageHeight = Height - top;
 		cr.SetSourceRGB(1, 1, 1);
@@ -53,7 +54,7 @@ static class DatePickerButtonArt
 		cr.Rectangle(1, top + 1, Width - 2, pageHeight - 2);
 		cr.Fill();
 
-		using (var sheen = new Cairo.LinearGradient(0.7 * Width, top, 0.7 * Width, top + pageHeight))
+		using (var sheen = new Cairo.LinearGradient(0.7 * Width, top + 1, 0.7 * Width, top + pageHeight - 1))
 		{
 			sheen.AddColorStop(0, new Cairo.Color(1, 1, 1, 1));
 			sheen.AddColorStop(0.375, new Cairo.Color(1, 1, 1, 0xF9 / 255.0));

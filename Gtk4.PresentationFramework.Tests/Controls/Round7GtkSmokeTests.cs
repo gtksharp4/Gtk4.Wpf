@@ -45,7 +45,7 @@ public class Round7GtkSmokeTests : WpfGtkTestBase
 	public void DatePicker_Widget_is_GtkBox() => Run(() =>
 	{
 		var dp = new WpfDatePicker();
-		Assert.IsType<Gtk.Box>(dp.Widget);
+		Assert.IsAssignableFrom<Gtk.Box>(dp.Widget);
 	});
 
 	[Fact]

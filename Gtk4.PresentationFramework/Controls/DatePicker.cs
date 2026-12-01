@@ -26,19 +26,19 @@ public class DatePicker : Control
 
 	const string ChromeClass = "wpf-datepicker";
 
-	// WPF's Aero2 DatePicker: a 1 px border fading from #617585 (top) to #A2ADB8 around 2 px of transparent
-	// padding, a white 20 px text box whose text sits at the top with a 1 px inset, the watermark in dark grey, and
-	// a 20 px calendar button without chrome. Priority 580 is below the per-element provider (600), so an
-	// explicit brush wins.
+	// WPF's Aero2 DatePicker: 1 px of border (painted by <see cref="DatePickerBox"/>) around 2 px of transparent
+	// padding, a white 20 px text box whose text sits at the top with a 1 px inset in the style's #333333 Foreground
+	// (an explicit Foreground wins: priority 580 is below the per-element provider, 600), the watermark in the same
+	// grey, and a 20 px calendar button without chrome.
 	static readonly Lazy<Gtk.CssProvider> _chrome = new Lazy<Gtk.CssProvider>(() =>
 	{
 		var provider = new Gtk.CssProvider();
 		provider.LoadFromData(
-			"box.wpf-datepicker { background: none; border: 1px solid #617585; border-radius: 0; padding: 2px; " +
-			"border-image: linear-gradient(to bottom, #617585, #A2ADB8) 1; } " +
-			"box.wpf-datepicker-text { background-color: #fff; border: none; padding: 0; } " +
+			"box.wpf-datepicker { background: none; border: 1px solid transparent; border-radius: 0; padding: 2px; " +
+			"color: #333; } " +
+			"box.wpf-datepicker-text { background: none; border: none; padding: 0; } " +
 			"entry.wpf-datepicker { border: none; border-radius: 0; background: none; box-shadow: none; " +
-			"outline: none; min-height: 0; min-width: 0; padding: 1px 1px 3px 1px; } " +
+			"outline: none; min-height: 0; min-width: 0; padding: 1px 1px 3px 1px; color: inherit; } " +
 			"entry.wpf-datepicker-filled { padding: 0 1px 4px 2px; } " +
 			"placeholder.wpf-datepicker { color: #333; opacity: 1; } " +
 			"label.wpf-datepicker { padding: 0 1px; min-height: 20px; opacity: 0; } " +
@@ -166,7 +166,7 @@ public class DatePicker : Control
 
 	// ── GTK backing ──────────────────────────────────────────────────────────
 
-	Gtk.Box? _box;
+	DatePickerBox? _box;
 	Gtk.Entry? _entry;
 	Gtk.Label? _sizer;
 	Gtk.Label? _watermarkSizer;
@@ -176,7 +176,7 @@ public class DatePicker : Control
 	/// <inheritdoc/>
 	protected override Gtk.Widget CreateWidget()
 	{
-		_box = new Gtk.Box(Gtk.Orientation.Horizontal, 0);
+		_box = new DatePickerBox(RightDeficit, () => !string.IsNullOrEmpty(_entry?.Text));
 		ApplyChrome(_box);
 
 		_entry = new Gtk.Entry();
@@ -189,9 +189,9 @@ public class DatePicker : Control
 		// The overlay is as wide as its invisible label, which holds the text (or the watermark) as the
 		// auto-sized WPF text box measures it; the entry fills it.
 		// WPF always measures the watermark, so the column is as wide as the longer of watermark and text.
-		_watermarkSizer = new RoundedWidthLabel(Watermark) { Xalign = 0f, CanTarget = false };
+		_watermarkSizer = new Gtk.Label(Watermark) { Xalign = 0f, CanTarget = false };
 		ApplyChrome(_watermarkSizer);
-		_sizer = new RoundedWidthLabel(string.Empty) { Xalign = 0f, CanTarget = false };
+		_sizer = new Gtk.Label(string.Empty) { Xalign = 0f, CanTarget = false };
 		ApplyChrome(_sizer);
 		var sizers = new Gtk.Grid { Hexpand = true };
 		sizers.Attach(_watermarkSizer, 0, 0, 1, 1);
@@ -210,10 +210,11 @@ public class DatePicker : Control
 		var popover = new Gtk.Popover();
 		popover.Child = _cal;
 
-		// The 20 px column holds the 19x18 drawing one pixel down, as the template centres it in the 20 px row.
-		var art = new Gtk.DrawingArea { ContentWidth = 20, ContentHeight = 20 };
-		art.DrawFunc = CairoDrawFunc.Wrap((cr, w, h) => DatePickerButtonArt.Paint(cr, 0, 1));
-		var btn = new Gtk.MenuButton { Popover = popover, Child = art, Valign = Gtk.Align.Start };
+		// The 20 px column is empty: the box paints the 19x18 calendar drawing (see DatePickerBox), at WPF's fractional x.
+		var btn = new Gtk.MenuButton
+		{
+			Popover = popover, Child = new Gtk.Box(Gtk.Orientation.Horizontal, 0), Valign = Gtk.Align.Start,
+		};
 		ApplyChrome(btn);
 		if (btn.FirstChild != null) ApplyChrome(btn.FirstChild);
 
@@ -222,6 +223,26 @@ public class DatePicker : Control
 
 		ApplySelectedDate(SelectedDate);
 		return _box;
+	}
+
+	// WPF does not round the text width: the picker is the watermark's (or text's) fractional width plus the chrome. GTK
+	// allocates the ceiling, so the box draws its right edge that far (< 1 px) in; 0 when the picker is wider than
+	// its natural size (an explicit or stretched width is whole pixels).
+	internal double RightDeficit()
+	{
+		if (_box == null || _sizer == null || _watermarkSizer == null || !double.IsNaN(Width)) return 0;
+		var widest = _watermarkSizer;
+		var widestSize = FractionalTextWidth.Size(_watermarkSizer);
+		if (FractionalTextWidth.Size(_sizer) is { } own && (widestSize == null || own.Width > widestSize.Value.Width))
+		{
+			widest = _sizer;
+			widestSize = own;
+		}
+		if (widestSize == null) return 0;
+		widest.Layout.GetPixelSize(out int ceiled, out _);
+		_box.Measure(Gtk.Orientation.Horizontal, -1, out _, out int natural, out _, out _);
+		if (_box.AllocatedBoxWidth > natural) return 0;
+		return ceiled - widestSize.Value.Width;
 	}
 
 	void UpdateSizer()
