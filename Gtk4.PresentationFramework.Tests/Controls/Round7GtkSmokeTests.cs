@@ -53,10 +53,11 @@ public class Round7GtkSmokeTests : WpfGtkTestBase
 	{
 		var dp = new WpfDatePicker();
 		var box = (Gtk.Box)dp.Widget;
-		var overlay = box.FirstChild as Gtk.Overlay;
+		var textBox = box.FirstChild as Gtk.Box;
+		var overlay = textBox?.FirstChild as Gtk.Overlay;
 		var entry = overlay?.LastChild as Gtk.Entry;
 		Assert.NotNull(entry);
-		var btn = overlay!.NextSibling as Gtk.MenuButton;
+		var btn = textBox!.NextSibling as Gtk.MenuButton;
 		Assert.NotNull(btn);
 	});
 
