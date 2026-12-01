@@ -791,6 +791,13 @@ namespace Gtk4.MarkupCompiler
 						StringComparison.Ordinal) ? StaticResourceLookup("this", EscapeString(mediaKey))
 						: DynamicMediaLookup(EscapeString(mediaKey)))
 						+ " as global::" + mediaType.FullName.Replace('+', '.') + ";");
+				else if (MediaValueResourceTarget(fqType, propName, val) is Type mediaValueType
+					&& IsStaticResourceValue(val, out string mediaValueKey))
+				{
+					string t = "global::" + mediaValueType.FullName.Replace('+', '.');
+					w.Line($"{varName}.{propName} = ({t})System.Windows.Markup.XamlValueConverter.CoerceResource(" +
+						$"typeof({t}), {StaticResourceLookup(varName, EscapeString(mediaValueKey))});");
+				}
 				else if (IsDynamicResourceValue(val, out string freezableKey) && IsKnownDp(fqType, propName)
 					&& IsNonElementDependencyObject(fqType))
 					w.Line($"{Converter}.SetResourceValue(this, {varName}, {fqType}.{propName}Property, " +

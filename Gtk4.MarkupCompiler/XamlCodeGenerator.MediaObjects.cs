@@ -136,9 +136,21 @@ namespace Gtk4.MarkupCompiler
 				? t : null;
 		}
 
+		// A {StaticResource} on a settable value-type media property (GradientStop.Color): assigned coerced to the
+		// property type. Only plain keys resolve.
+		Type MediaValueResourceTarget(string fq, string name, string val)
+		{
+			if (!IsMediaObjectType(fq) || !IsStaticResourceValue(val, out string key)
+				|| key.StartsWith("{", StringComparison.Ordinal) || IsKnownDp(fq, name)) return null;
+			Type t = _resolver.GetPropertyType(fq, name);
+			return t != null && t.IsValueType && !t.IsGenericType && t.FullName != null && _resolver.IsWritable(fq, name)
+				? t : null;
+		}
+
 		bool ClrAttributeConvertible(string fq, string name, string val)
 		{
-			if (IsStaticOrDynamicResource(val, out _)) return MediaResourceTarget(fq, name, val) != null;
+			if (IsStaticOrDynamicResource(val, out _))
+				return MediaResourceTarget(fq, name, val) != null || MediaValueResourceTarget(fq, name, val) != null;
 			if (IsBindingExpression(val, out _)) return IsKnownDp(fq, name);
 			if (val.TrimStart().StartsWith("{", StringComparison.Ordinal)) return false;
 			Type t = _resolver.GetPropertyType(fq, name);
