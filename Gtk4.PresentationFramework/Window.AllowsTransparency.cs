@@ -1,4 +1,5 @@
 using System;
+using System.Windows.Media;
 
 namespace System.Windows;
 
@@ -41,6 +42,16 @@ public partial class Window
 		RefreshAppearance();
 	}
 
-	internal override string BuildAppearanceCss() =>
-		ElementCssStyle.Join(AllowsTransparency ? "background: transparent;" : string.Empty, base.BuildAppearanceCss());
+	internal override string BuildAppearanceCss()
+	{
+		string css = base.BuildAppearanceCss();
+		// The window's text brush is the root of WPF's inherited Foreground, so it is always written: a
+		// style-only brush equal to the default would otherwise leave the GTK theme's text colour in charge.
+		if (!css.StartsWith("color:", StringComparison.Ordinal) && Foreground is SolidColorBrush)
+			css = ElementCssStyle.Join(BrushCss.Foreground(Foreground), css);
+		// The default style's white background must not cover the transparency; an explicit one still does.
+		return AllowsTransparency && HasOnlyStyleValue(BackgroundProperty)
+			? ElementCssStyle.Join(css, "background: transparent;")
+			: ElementCssStyle.Join(AllowsTransparency ? "background: transparent;" : string.Empty, css);
+	}
 }

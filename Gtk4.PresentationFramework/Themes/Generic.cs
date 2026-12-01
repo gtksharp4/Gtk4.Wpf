@@ -36,6 +36,7 @@ public static partial class Generic
 		RegisterToggleButton();
 		RegisterRepeatButton();
 		RegisterPasswordBox();
+		RegisterWindow();
 	}
 
 	/// <summary>
@@ -135,6 +136,17 @@ public static partial class Generic
 			Value = VerticalAlignment.Top
 		});
 		ThemeManager.RegisterDefaultStyle(typeof(Label), style);
+	}
+
+	// ── Window ────────────────────────────────────────────────────────────────
+
+	// WPF's Window theme style: white WindowBrush background and WindowTextBrush text, not the GTK theme's.
+	static void RegisterWindow()
+	{
+		var style = new Style(typeof(Window));
+		style.Setters.Add(new Setter { Property = Control.BackgroundProperty, Value = SystemColors.WindowBrush });
+		style.Setters.Add(new Setter { Property = Control.ForegroundProperty, Value = SystemColors.WindowTextBrush });
+		ThemeManager.RegisterDefaultStyle(typeof(Window), style);
 	}
 
 	// ── TextBox ───────────────────────────────────────────────────────────────
