@@ -74,6 +74,18 @@ internal static class BrushCss
 	internal static string BorderRadius(CornerRadius r) =>
 		$"border-radius: {F(r.TopLeft)}px {F(r.TopRight)}px {F(r.BottomRight)}px {F(r.BottomLeft)}px;";
 
+	/// <summary>
+	/// <c>border-radius</c> of a Border's outer edge. WPF strokes the border on the half-thickness inset path, so a
+	/// non-zero corner's outer radius is the CornerRadius plus half the thicker adjacent side; a zero corner stays square.
+	/// </summary>
+	internal static string BorderRadius(CornerRadius r, Thickness t)
+	{
+		static double Outer(double radius, double a, double b) => radius == 0 ? 0 : radius + Math.Max(a, b) / 2;
+		return BorderRadius(new CornerRadius(
+			Outer(r.TopLeft, t.Left, t.Top), Outer(r.TopRight, t.Top, t.Right),
+			Outer(r.BottomRight, t.Right, t.Bottom), Outer(r.BottomLeft, t.Bottom, t.Left)));
+	}
+
 	/// <summary>CSS angle (0deg = to top, clockwise) of the start-to-end vector in screen space.</summary>
 	internal static double LinearAngle(LinearGradientBrush b)
 	{

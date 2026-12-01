@@ -43,7 +43,7 @@ public class AppearanceGtkTests : WpfGtkTestBase
 		Assert.Contains("border-width: 2px 2px 2px 2px;", b.AppearanceCss);
 		Assert.Contains("border-style: solid;", b.AppearanceCss);
 		Assert.Contains("border-color: rgba(0,0,255,1);", b.AppearanceCss);
-		Assert.Contains("border-radius: 5px 5px 5px 5px;", b.AppearanceCss);
+		Assert.Contains("border-radius: 6px 6px 6px 6px;", b.AppearanceCss);
 		Assert.Contains("background-color: rgba(0,255,0,1);", b.AppearanceCss);
 	});
 

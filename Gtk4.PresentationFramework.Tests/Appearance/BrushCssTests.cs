@@ -91,6 +91,15 @@ public class BrushCssTests
 	}
 
 	[Fact]
+	public void Border_outer_radius_adds_half_the_thickness_and_keeps_square_corners()
+	{
+		Assert.Equal("border-radius: 5.5px 5.5px 5.5px 5.5px;",
+			BrushCss.BorderRadius(new CornerRadius(5), new Thickness(1)));
+		Assert.Equal("border-radius: 0px 6px 0px 0px;",
+			BrushCss.BorderRadius(new CornerRadius(0, 5, 0, 0), new Thickness(2, 1, 2, 1)));
+	}
+
+	[Fact]
 	public void Partial_linear_span_keeps_its_extent()
 	{
 		var g = new LinearGradientBrush(Colors.Red, Colors.Blue)

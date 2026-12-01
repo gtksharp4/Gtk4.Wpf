@@ -48,7 +48,7 @@ public partial class Border
 
 	internal override string BuildAppearanceCss()
 	{
-		string radius = HasNonInheritedValue(CornerRadiusProperty) ? BrushCss.BorderRadius(CornerRadius) : string.Empty;
+		string radius = HasNonInheritedValue(CornerRadiusProperty) ? BrushCss.BorderRadius(CornerRadius, BorderThickness) : string.Empty;
 		return ElementCssStyle.Join(ElementCssStyle.Background(this), ElementCssStyle.Border(this), radius);
 	}
 }
