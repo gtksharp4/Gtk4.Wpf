@@ -101,7 +101,7 @@ public partial class ContentPresenter : FrameworkElement
 			_box!.Add(_hostedWidget);
 			return;
 		}
-		var label = new Gtk.Label(string.Empty);
+		var label = new RoundedWidthLabel(string.Empty);
 		label.Text = ContentResolution.ToText(content, ContentStringFormat, this);
 		_hostedWidget = label;
 		_box!.Add(_hostedWidget);

@@ -27,7 +27,7 @@ public partial class Label : ContentControl
 	protected override Gtk.Widget CreateWidget()
 	{
 		_box = new Gtk.Box(Gtk.Orientation.Horizontal, 0);
-		_label = new Gtk.Label(string.Empty)
+		_label = new RoundedWidthLabel(string.Empty)
 		{
 			Xalign = 0f
 		};

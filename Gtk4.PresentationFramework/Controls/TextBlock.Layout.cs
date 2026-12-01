@@ -201,6 +201,7 @@ public partial class TextBlock
 			out int minimumBaseline, out int naturalBaseline)
 		{
 			base.OnMeasure(orientation, forSize, out minimum, out natural, out minimumBaseline, out naturalBaseline);
+			FractionalTextWidth.Apply(this, orientation, ref minimum, ref natural);
 			int margins = orientation == Gtk.Orientation.Horizontal ? MarginStart + MarginEnd : MarginTop + MarginBottom;
 			bool capped = _owner.CapMeasure(orientation, ref minimum, ref natural, margins, _owner._inlineOverlay == null);
 			if (orientation == Gtk.Orientation.Horizontal) _cappedH = capped;

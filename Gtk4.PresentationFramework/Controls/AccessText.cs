@@ -39,7 +39,7 @@ public partial class AccessText : FrameworkElement, IAddChild
 	/// <inheritdoc/>
 	protected override Gtk.Widget CreateWidget()
 	{
-		_label = new Gtk.Label(string.Empty) { Xalign = 0f };
+		_label = new RoundedWidthLabel(string.Empty) { Xalign = 0f };
 		ApplyText();
 		ApplyLayout();
 		return _label;
