@@ -129,6 +129,7 @@ public class InputDeviceGtkPathTests : WpfGtkTestBase
 	public void Device_GetPosition_null_matches_Mouse_GetPosition_null_after_motion() => Run(() =>
 		Realized(el =>
 		{
+			MouseDispatchDedupe.Reset(); // the static last-event key is shared with every test using the same synthetic key
 			el.DispatchGtkMotion(new MouseEventKey(3, 1000, 1, 2), new Point(9, 11));
 			Assert.Equal(Mouse.GetPosition(null), Mouse.PrimaryDevice.GetPosition(null));
 		}));

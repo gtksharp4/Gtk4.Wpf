@@ -34,6 +34,7 @@ public class MouseDeviceGtkTests : WpfGtkTestBase
 			child.MouseMove += (_, e) => move = e;
 			child.MouseDown += (_, e) => down = e;
 			child.MouseWheel += (_, e) => wheel = e;
+			MouseDispatchDedupe.Reset(); // the static last-event key is shared with every test using the same synthetic key
 			child.DispatchGtkMotion(new MouseEventKey(3, 1000, 1, 2), new Point(5, 6));
 			child.DispatchGtkButton(new MouseEventKey(4, 1001, 1, 2), 1, new Point(5, 6), 1, pressed: true);
 			child.RaiseMouseWheel(120);

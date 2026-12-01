@@ -35,6 +35,8 @@ public class KeyFrameListingPixelGtkTests : WpfGtkTestBase
 			var texture = widget.Native!.Renderer.RenderTexture(node, node.Bounds);
 			var data = texture.Download();
 			int stride = data.Length / texture.Height;
+			// Alpha counts: the window's black WindowTextBrush text on the transparent (0,0,0,0) paintable is
+			// invisible to an RGB-only difference.
 			int Ink(int x0, int y0, int x1, int y1)
 			{
 				// The texture starts at the node bounds, which need not be the widget origin.
@@ -52,7 +54,7 @@ public class KeyFrameListingPixelGtkTests : WpfGtkTestBase
 					{
 						int i = y * stride + x * 4;
 						if (Math.Abs(data[i] - data[j]) + Math.Abs(data[i + 1] - data[j + 1])
-							+ Math.Abs(data[i + 2] - data[j + 2]) > 60) diff++;
+							+ Math.Abs(data[i + 2] - data[j + 2]) + Math.Abs(data[i + 3] - data[j + 3]) > 60) diff++;
 					}
 				return diff;
 			}
