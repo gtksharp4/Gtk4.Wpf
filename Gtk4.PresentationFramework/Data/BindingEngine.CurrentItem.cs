@@ -116,7 +116,15 @@ internal static partial class BindingEngine
 			owner = item;
 			prop = owner.GetType().GetProperty(name, Members);
 		}
-		if (prop == null) return false;
+		if (prop == null)
+		{
+			// A custom type descriptor (DataRowView: its row's columns) exposes properties the CLR type lacks.
+			if (owner is not System.ComponentModel.ICustomTypeDescriptor
+			    || System.ComponentModel.TypeDescriptor.GetProperties(owner)[name] is not { } descriptor)
+				return false;
+			value = descriptor.GetValue(owner);
+			return true;
+		}
 		if (!TryRead(prop, owner, out value)) return false;
 		return true;
 	}

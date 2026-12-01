@@ -161,5 +161,6 @@ public partial class MenuItem : Control, ICommandSource, IDisposable
 			SetValue(IsCheckedProperty, !IsChecked);
 		}
 		OnClick();
+		CloseMenusAfterClick();
 	}
 }

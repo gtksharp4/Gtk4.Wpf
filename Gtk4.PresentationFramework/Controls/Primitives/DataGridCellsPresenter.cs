@@ -34,7 +34,7 @@ public class DataGridCellsPresenter : ItemsControl
 		{
 			var cell = new DataGridCell { Column = column, RowItem = Item, LogicalParent = this };
 			grid.ApplyCellSettings(cell);
-			cell.Content = new TextBlock { Text = column.GetCellText(Item) };
+			cell.Content = column.BuildCellElement(cell, Item);
 			cell.GotKeyboardFocus += (s, e) => grid.CurrentCell = new DataGridCellInfo(cell);
 			_cells.Add(cell);
 		}

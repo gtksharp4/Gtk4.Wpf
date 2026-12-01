@@ -38,8 +38,11 @@ public partial class DataGrid : Control
 	{
 		var dg = (DataGrid)d;
 		dg.SubscribeCollectionChanged(e.NewValue as IEnumerable);
-		dg.Rebuild();
+		dg.Rebuild(true);
 	}
+
+	static void OnAutoGenerateColumnsChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
+		((DataGrid)d).Rebuild(true);
 
 	/// <summary>Gets or sets the items source.</summary>
 	public IEnumerable? ItemsSource
@@ -50,23 +53,23 @@ public partial class DataGrid : Control
 
 	// ── Columns ──────────────────────────────────────────────────────────────
 
-	/// <summary>Column definitions (empty = auto-generate when AutoGenerateColumns is true).</summary>
+	/// <summary>The explicit columns; generated columns (AutoGenerateColumns) are shown after them.</summary>
 	public ObservableCollection<DataGridColumn> Columns { get; } =
 		new ObservableCollection<DataGridColumn>();
 
 	// ── AutoGenerateColumns DP ────────────────────────────────────────────────
 
 	/// <summary>
-	/// When <c>true</c> and <see cref="Columns"/> is empty, one
+	/// When <c>true</c>, after the explicit <see cref="Columns"/> one
 	/// <see cref="DataGridTextColumn"/> is generated per public readable property
-	/// of the item type.
+	/// of the items (a column per DataView column for a DataView).
 	/// </summary>
 	public static readonly DependencyProperty AutoGenerateColumnsProperty =
 		DependencyProperty.Register(
 			nameof(AutoGenerateColumns),
 			typeof(bool),
 			typeof(DataGrid),
-			new PropertyMetadata(true, OnItemsSourceChanged));
+			new PropertyMetadata(true, OnAutoGenerateColumnsChanged));
 
 	/// <summary>Gets or sets automatic column generation.</summary>
 	public bool AutoGenerateColumns
@@ -108,6 +111,7 @@ public partial class DataGrid : Control
 
 	// INPC subscription for the current ItemsSource (R8).
 	System.Collections.Specialized.NotifyCollectionChangedEventHandler? _collectionChangedHandler;
+	System.ComponentModel.ListChangedEventHandler? _listChangedHandler;
 	IEnumerable? _prevItemsSource;
 
 	/// <summary>Snapshot of items (populated when <see cref="ItemsSource"/> is set).</summary>
@@ -131,12 +135,25 @@ public partial class DataGrid : Control
 		if (_collectionChangedHandler != null
 		    && _prevItemsSource is System.Collections.Specialized.INotifyCollectionChanged old)
 			old.CollectionChanged -= _collectionChangedHandler;
+		if (_listChangedHandler != null && _prevItemsSource is System.ComponentModel.IBindingList oldList)
+			oldList.ListChanged -= _listChangedHandler;
 		_collectionChangedHandler = null;
+		_listChangedHandler = null;
 		_prevItemsSource = source;
 		if (source is System.Collections.Specialized.INotifyCollectionChanged incc)
 		{
 			_collectionChangedHandler = (s, e) => Rebuild();
 			incc.CollectionChanged += _collectionChangedHandler;
+		}
+		else if (source is System.ComponentModel.IBindingList list)
+		{
+			// A DataView reports its changes (rows, RowFilter, Sort) through ListChanged; a schema change also
+			// changes the generated columns.
+			_listChangedHandler = (s, e) => Rebuild(
+				e.ListChangedType is System.ComponentModel.ListChangedType.PropertyDescriptorAdded
+					or System.ComponentModel.ListChangedType.PropertyDescriptorDeleted
+					or System.ComponentModel.ListChangedType.PropertyDescriptorChanged);
+			list.ListChanged += _listChangedHandler;
 		}
 	}
 

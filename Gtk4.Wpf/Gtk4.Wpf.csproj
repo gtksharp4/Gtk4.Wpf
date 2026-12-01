@@ -52,6 +52,14 @@
 		<PackageReference Include="Microsoft.Win32.SystemEvents" Version="10.0.0" />
 		<!-- CAS types (SecurityPermission, EnvironmentPermission, ...) from the WindowsDesktop shared framework (PermissionSet, SecurityPermission). -->
 		<PackageReference Include="System.Security.Permissions" Version="10.0.0" />
+		<!--
+		  A Properties/Resources.resx with an Icon or Bitmap: the generated Resources.Designer.cs names
+		  System.Drawing.Icon/Bitmap, and GenerateResource needs System.Resources.Extensions for non-string
+		  resources (MSB3822). Both came with the WindowsDesktop shared framework. System.Drawing.Common
+		  compiles everywhere; reading such a resource off Windows throws PlatformNotSupportedException.
+		-->
+		<PackageReference Include="System.Drawing.Common" Version="10.0.0" />
+		<PackageReference Include="System.Resources.Extensions" Version="10.0.0" />
 	</ItemGroup>
 
 	<!--

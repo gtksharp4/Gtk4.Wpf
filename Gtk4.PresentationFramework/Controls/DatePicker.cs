@@ -32,10 +32,13 @@ public class DatePicker : Control
 	{
 		var dp = (DatePicker)d;
 		dp.ApplySelectedDate((DateTime?)e.NewValue);
-		// Raise event for DP-originated changes (widget not required).
-		if (!dp._updating)
-			dp.SelectedDateChanged?.Invoke(dp, EventArgs.Empty);
+		// Every change (set in code, typed, or picked in the calendar) raises the event once, as in WPF.
+		dp.RaiseEvent(new SelectionChangedEventArgs(
+			SelectedDateChangedEvent, ItemList(e.OldValue), ItemList(e.NewValue)) { Source = dp });
 	}
+
+	static System.Collections.IList ItemList(object? date) =>
+		date == null ? Array.Empty<object>() : new object[] { date };
 
 	/// <summary>Gets or sets the selected date.</summary>
 	public DateTime? SelectedDate
@@ -63,8 +66,17 @@ public class DatePicker : Control
 
 	// ── SelectedDateChanged event ─────────────────────────────────────────────
 
-	/// <summary>Raised when <see cref="SelectedDate"/> changes.</summary>
-	public event EventHandler? SelectedDateChanged;
+	/// <summary>Identifies the <see cref="SelectedDateChanged"/> routed event (direct).</summary>
+	public static readonly RoutedEvent SelectedDateChangedEvent = EventManager.RegisterRoutedEvent(
+		nameof(SelectedDateChanged), RoutingStrategy.Direct, typeof(EventHandler<SelectionChangedEventArgs>),
+		typeof(DatePicker));
+
+	/// <summary>Raised when <see cref="SelectedDate"/> changes: the added and removed items are the new and old date.</summary>
+	public event EventHandler<SelectionChangedEventArgs> SelectedDateChanged
+	{
+		add => AddHandler(SelectedDateChangedEvent, value);
+		remove => RemoveHandler(SelectedDateChangedEvent, value);
+	}
 
 	// ── GTK backing ──────────────────────────────────────────────────────────
 
@@ -129,7 +141,6 @@ public class DatePicker : Control
 			if (_entry != null) _entry.Text = text;
 		}
 		finally { _updating = false; }
-		SelectedDateChanged?.Invoke(this, EventArgs.Empty);
 	}
 
 	void OnEntryChanged(object? sender, EventArgs e)
@@ -147,7 +158,6 @@ public class DatePicker : Control
 					_cal.SelectDay(GLib.DateTime.NewUtc(dt.Year, dt.Month, dt.Day, 0, 0, 0.0));
 			}
 			finally { _updating = false; }
-			SelectedDateChanged?.Invoke(this, EventArgs.Empty);
 		}
 	}
 }
