@@ -133,6 +133,9 @@ public partial class DataGrid
 		css.Append($".{HeaderClass} {{ background-image: linear-gradient(to bottom, #FFFFFF, #FFFFFF 40%, #F7F8FA 45%, "
 			+ "#F2F3F5); border-right: 1px solid #E4E5E7; border-bottom: 1px solid #D5D5D5; padding: 3px 4px; "
 			+ "min-height: 17px; }\n");
+		css.Append($".{SortedHeaderClass} {{ background-image: none; background-color: #F2F9FC; "
+			+ "border-left: 1px solid #96D9F9; border-right: 1px solid #96D9F9; }\n");
+		css.Append($".{SortGlyphClass} {{ color: #9DB3C8; font-size: 8px; margin-top: 1px; padding: 0; min-height: 0; }}\n");
 		css.Append($".{CellClass} {{ {rowBackground} padding: 1px 2px; ");
 		css.Append(vertical
 			? $"border-right: 1px solid {LineColor(VerticalGridLinesBrush)}; " : "border-right: none; ");

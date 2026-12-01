@@ -39,28 +39,51 @@ public partial class DataGrid
 		if (!CanUserSortColumns) return;
 		if (!column.CanUserSort) return;
 
+		OnSorting(new DataGridSortingEventArgs(column));
+	}
+
+	/// <summary>Occurs before a column is sorted; a handler that sets Handled replaces the default sort.</summary>
+	public event DataGridSortingEventHandler? Sorting;
+
+	/// <summary>Raises <see cref="Sorting"/> and, unless it was handled, sorts by the column.</summary>
+	protected virtual void OnSorting(DataGridSortingEventArgs eventArgs)
+	{
+		Sorting?.Invoke(this, eventArgs);
+		if (!eventArgs.Handled)
+			PerformSort(eventArgs.Column);
+	}
+
+	/// <summary>Sorts the rows by <paramref name="sortColumn"/>, cycling its direction and clearing the others'.</summary>
+	public virtual void PerformSort(DataGridColumn sortColumn)
+	{
+		if (sortColumn == null) throw new ArgumentNullException(nameof(sortColumn));
+		if (!CanUserSortColumns || !sortColumn.CanUserSort) return;
+
 		// Cycle: null → Ascending → Descending → Ascending …
-		var next = column.SortDirection == null
-			? ListSortDirection.Ascending
-			: column.SortDirection == ListSortDirection.Ascending
-				? ListSortDirection.Descending
-				: ListSortDirection.Ascending;
+		var next = sortColumn.SortDirection == ListSortDirection.Ascending
+			? ListSortDirection.Descending
+			: ListSortDirection.Ascending;
 
-		// Clear sibling columns.
 		foreach (var col in Columns)
-		{
-			if (!ReferenceEquals(col, column))
+			if (!ReferenceEquals(col, sortColumn))
 				col.SortDirection = null;
-		}
+		if (_autoColumns != null)
+			foreach (var col in _autoColumns)
+				if (!ReferenceEquals(col, sortColumn))
+					col.SortDirection = null;
 
-		column.SortDirection = next;
-		ApplySort(column, next);
+		sortColumn.SortDirection = next;
+		ApplySort(sortColumn, next);
 	}
 
 	void ApplySort(DataGridColumn column, ListSortDirection direction)
 	{
 		var path = ResolveSortPath(column);
-		if (string.IsNullOrEmpty(path)) return;
+		if (string.IsNullOrEmpty(path))
+		{
+			if (_grid != null) RebuildGrid();
+			return;
+		}
 
 		_rows.Clear();
 		if (ItemsSource == null) return;

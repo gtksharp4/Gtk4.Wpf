@@ -133,7 +133,13 @@ public partial class DataGrid
 			hdr.AddCssClass("datagrid-header");
 			AttachChrome(hdr, HeaderClass);
 			if (hdr is Gtk.Label text) text.Xalign = 0f;
-			_grid.Attach(hdr, c, 0, 1, 1);
+			Gtk.Widget headerCell = hdr;
+			if (col.SortDirection is { } direction)
+			{
+				hdr.AddCssClass(SortedHeaderClass);
+				headerCell = AddSortGlyph(hdr, direction);
+			}
+			_grid.Attach(headerCell, c, 0, 1, 1);
 			AttachHeaderClick(hdr, col);
 		}
 

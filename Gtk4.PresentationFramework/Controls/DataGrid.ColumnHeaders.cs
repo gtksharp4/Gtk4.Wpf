@@ -27,4 +27,23 @@ public partial class DataGrid
 		}
 		return new Gtk.Label(ContentResolution.ToText(header, column.HeaderStringFormat, this));
 	}
+
+	internal const string SortedHeaderClass = "wpf-datagrid-header-sorted";
+	internal const string SortGlyphClass = "wpf-datagrid-sort-glyph";
+
+	// The Aero sort glyph: a small gray-blue triangle centred at the top of the header, up for Ascending.
+	Gtk.Widget AddSortGlyph(Gtk.Widget header, System.ComponentModel.ListSortDirection direction)
+	{
+		var glyph = new Gtk.Label(direction == System.ComponentModel.ListSortDirection.Ascending ? "▲" : "▼")
+		{
+			Halign = Gtk.Align.Center,
+			Valign = Gtk.Align.Start,
+			CanTarget = false,
+			CanFocus = false,
+		};
+		AttachChrome(glyph, SortGlyphClass);
+		var overlay = new Gtk.Overlay { Child = header };
+		overlay.AddOverlay(glyph);
+		return overlay;
+	}
 }

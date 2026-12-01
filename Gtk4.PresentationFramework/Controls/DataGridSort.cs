@@ -61,28 +61,29 @@ internal static class DataGridSort
 		if (item == null || string.IsNullOrEmpty(path))
 			return null;
 
-		// First segment only (nested path: "A.B" → try "A.B" first, then "A").
+		// An indexer path "[name]" names a column of the item (a DataRowView).
+		if (path.Length > 2 && path[0] == '[' && path[path.Length - 1] == ']')
+			path = path.Substring(1, path.Length - 2);
+
 		var prop = item.GetType().GetProperty(
 			path,
-			BindingFlags.Public | BindingFlags.Instance);
-
+			BindingFlags.Public | BindingFlags.Instance,
+			null, null, Type.EmptyTypes, null);
 		if (prop != null)
 			return prop.GetValue(item);
 
-		// Try first segment of a dotted path.
+		// Properties exposed only through ICustomTypeDescriptor (a DataRowView's columns).
+		var descriptor = TypeDescriptor.GetProperties(item).Find(path, false);
+		if (descriptor != null)
+		{
+			var value = descriptor.GetValue(item);
+			return value == DBNull.Value ? null : value;
+		}
+
+		// Dotted path: resolve the first segment, then the rest on its value.
 		int dot = path.IndexOf('.');
 		if (dot > 0)
-		{
-			var first = path.Substring(0, dot);
-			var nested = item.GetType().GetProperty(
-				first,
-				BindingFlags.Public | BindingFlags.Instance);
-			if (nested != null)
-			{
-				var nestedItem = nested.GetValue(item);
-				return GetMemberValue(nestedItem, path.Substring(dot + 1));
-			}
-		}
+			return GetMemberValue(GetMemberValue(item, path.Substring(0, dot)), path.Substring(dot + 1));
 
 		return null;
 	}
