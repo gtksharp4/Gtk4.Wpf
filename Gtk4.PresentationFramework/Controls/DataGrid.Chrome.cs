@@ -77,6 +77,8 @@ public partial class DataGrid
 	internal const string ChromeClass = "wpf-datagrid";
 	internal const string HeaderClass = "wpf-datagrid-header";
 	internal const string CellClass = "wpf-datagrid-cell";
+	internal const string HeaderFillerClass = "wpf-datagrid-header-filler";
+	internal const string CellFillerClass = "wpf-datagrid-cell-filler";
 	internal const string BodyClass = "wpf-datagrid-body";
 
 	// Below the element appearance CSS (600), above the theme.
@@ -133,6 +135,7 @@ public partial class DataGrid
 		css.Append($".{HeaderClass} {{ background-image: linear-gradient(to bottom, #FFFFFF, #FFFFFF 40%, #F7F8FA 45%, "
 			+ "#F2F3F5); border-right: 1px solid #E4E5E7; border-bottom: 1px solid #D5D5D5; padding: 3px 4px; "
 			+ "min-height: 17px; }\n");
+		css.Append($".{HeaderFillerClass} {{ padding: 3px 0; min-height: 4px; min-width: 0; }}\n");
 		css.Append($".{SortedHeaderClass} {{ background-image: none; background-color: #F2F9FC; "
 			+ "border-left: 1px solid #96D9F9; border-right: 1px solid #96D9F9; }\n");
 		css.Append($".{SortGlyphClass} {{ color: #9DB3C8; font-size: 8px; margin-top: 1px; padding: 0; min-height: 0; }}\n");
@@ -142,6 +145,7 @@ public partial class DataGrid
 		css.Append(horizontal
 			? $"border-bottom: 1px solid {LineColor(HorizontalGridLinesBrush)}; " : "border-bottom: none; ");
 		css.Append("}\n");
+		css.Append($".{CellFillerClass} {{ padding: 0; min-width: 0; min-height: 0; border-right: none; }}\n");
 		return css.ToString();
 	}
 

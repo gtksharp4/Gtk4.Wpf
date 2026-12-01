@@ -15,6 +15,8 @@ namespace Gtk4.PresentationFramework.Tests.Controls;
 /// </summary>
 public class CrmCockpitFidelityTests : WpfGtkTestBase
 {
+	const double Gutter = 5; // the row-header gutter is body padding; child bounds exclude it
+
 	static void Shown(WpfWindow win, FrameworkElement probe)
 	{
 		win.Show();
@@ -34,6 +36,57 @@ public class CrmCockpitFidelityTests : WpfGtkTestBase
 		Assert.Contains("border-right: 1px solid rgba(0,0,0,1)", css);
 		Assert.Contains("border-bottom: 1px solid rgba(0,0,0,1)", css);
 		Assert.Contains("padding-left: 5px", css); // the row-header gutter
+	});
+
+	[Fact]
+	public void DataGrid_header_and_rows_extend_to_the_grids_right_edge_with_a_filler() => Run(() =>
+	{
+		var grid = new DataGrid { ItemsSource = new[] { "a", "b" } };
+		var win = new WpfWindow { Width = 500, Height = 300, Content = grid };
+		try
+		{
+			Shown(win, grid);
+			var body = grid._grid!;
+			var header = body.GetChildAt(1, 0)!;
+			var cell = body.GetChildAt(1, 1)!;
+			Assert.True(header.HasCssClass(DataGrid.HeaderFillerClass));
+			Assert.True(cell.HasCssClass(DataGrid.CellFillerClass));
+			Assert.True(cell.HasCssClass(DataGrid.CellClass));
+			Assert.True(body.ComputeBounds(body, out var all));
+			double bodyWidth = all.Width;
+			Assert.True(body.GetChildAt(0, 0)!.ComputeBounds(body, out var first));
+			Assert.True(first.Width < bodyWidth / 2, "the column should keep its natural width");
+			Assert.True(header.ComputeBounds(body, out var h));
+			Assert.True(cell.ComputeBounds(body, out var c));
+			Assert.True(h.X + h.Width + Gutter >= bodyWidth - 1, $"header ends at {h.X + h.Width} of {bodyWidth}");
+			Assert.True(c.X + c.Width + Gutter >= bodyWidth - 1, $"row ends at {c.X + c.Width} of {bodyWidth}");
+		}
+		finally { win.Close(); }
+	});
+
+	[Fact]
+	public void DataGrid_without_columns_still_has_a_header_row() => Run(() =>
+	{
+		var grid = new DataGrid { AutoGenerateColumns = false };
+		var win = new WpfWindow { Width = 300, Height = 200, Content = grid };
+		try
+		{
+			Shown(win, grid);
+			var header = grid._grid!.GetChildAt(0, 0);
+			Assert.NotNull(header);
+			Assert.True(header!.HasCssClass(DataGrid.HeaderClass));
+			Assert.True(header.ComputeBounds(header, out var hb));
+			Assert.True(hb.Height >= 7, $"header strip is {hb.Height} px");
+		}
+		finally { win.Close(); }
+	});
+
+	[Fact]
+	public void DataGrid_without_columns_and_column_headers_hidden_has_no_header_row() => Run(() =>
+	{
+		var grid = new DataGrid { AutoGenerateColumns = false, HeadersVisibility = DataGridHeadersVisibility.Row };
+		_ = grid.Widget;
+		Assert.Null(grid._grid!.GetChildAt(0, 0));
 	});
 
 	[Fact]

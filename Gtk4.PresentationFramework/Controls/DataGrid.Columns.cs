@@ -106,6 +106,15 @@ public partial class DataGrid
 		ExistingAutomationPeer?.NotifyChildrenChanged();
 	}
 
+	// An empty widget carrying the header or cell chrome, so the row background and grid line continue.
+	Gtk.Widget CreateFiller(string fillerClass, string chromeClass, bool expand)
+	{
+		var filler = new Gtk.Box(Gtk.Orientation.Horizontal, 0) { Hexpand = expand, CanTarget = false };
+		filler.AddCssClass(fillerClass);
+		AttachChrome(filler, chromeClass);
+		return filler;
+	}
+
 	/// <summary>
 	/// Rebuilds the GTK grid from the current <see cref="_rows"/> snapshot.
 	/// Called by <see cref="Rebuild"/> and by <c>ApplySort</c> after a sort.
@@ -123,7 +132,13 @@ public partial class DataGrid
 			_grid.Remove(w);
 
 		var cols = GetEffectiveColumns();
-		if (cols.Count == 0) return;
+		bool columnHeaders = HeadersVisibility is DataGridHeadersVisibility.All or DataGridHeadersVisibility.Column;
+		// The header row is drawn even without columns, as WPF's DataGridColumnHeadersPresenter does.
+		if (cols.Count == 0)
+		{
+			if (columnHeaders) _grid.Attach(CreateFiller(HeaderFillerClass, HeaderClass, true), 0, 0, 1, 1);
+			return;
+		}
 
 		// Header row (with sort click handlers). Each header is a label: DataGridColumnHeader is object model only.
 		for (int c = 0; c < cols.Count; c++)
@@ -142,6 +157,9 @@ public partial class DataGrid
 			_grid.Attach(headerCell, c, 0, 1, 1);
 			AttachHeaderClick(hdr, col);
 		}
+		// WPF's trailing filler header takes the width the columns leave, out to the grid's right edge.
+		bool fillerExpands = !cols.Any(c => c.Width.IsStar);
+		_grid.Attach(CreateFiller(HeaderFillerClass, HeaderClass, fillerExpands), cols.Count, 0, 1, 1);
 
 		// Data rows: each GTK cell is the widget of a DataGridCell hosting the column's element.
 		var rows = RowContainers;
@@ -155,6 +173,7 @@ public partial class DataGrid
 				AttachChrome(cell, CellClass);
 				_grid.Attach(cell, c, r + 1, 1, 1);
 			}
+			_grid.Attach(CreateFiller(CellFillerClass, CellClass, fillerExpands), cols.Count, r + 1, 1, 1);
 			// Row click for selection: the gesture sits on the first cell, once per cell.
 			if (cells.Count > 0 && !cells[0].RowClickWired)
 			{
