@@ -10,9 +10,9 @@ public partial class TextBox
 	// (WPF text starts about 3 px from the outer edge), and an IsEnabled=false trigger of Opacity 0.56 on the whole
 	// border, which is also what fades the text. The multiline textview and its text node also get a white disabled
 	// fill: the theme greys them, and the grey then shows through the 0.56 fade. Adwaita's rounded #CDC7C2 frame,
+	// 10 px inset and opaque grey disabled fill are replaced; an app-set Background/BorderBrush/BorderThickness
 	// comes from the per-element provider, which has a higher priority. Gap: the Aero2 hover/focus border colours
 	// are not reproduced.
-	// provider, which has a higher priority. Gap: the Aero2 hover/focus border colours are not reproduced.
 	static readonly Lazy<Gtk.CssProvider> _chrome = new Lazy<Gtk.CssProvider>(() =>
 	{
 		var provider = new Gtk.CssProvider();
