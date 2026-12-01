@@ -23,7 +23,7 @@ internal static class TextDecorationMarkup
 	/// </list>
 	/// When both Underline and Baseline are present only one <c>underline="single"</c> is emitted.
 	/// </remarks>
-	internal static string ToPangoAttributes(TextDecorationCollection? decorations)
+	internal static string ToPangoAttributes(TextDecorationCollection? decorations, bool skipUnderline = false)
 	{
 		if (decorations == null || decorations.Count == 0)
 			return string.Empty;
@@ -49,11 +49,11 @@ internal static class TextDecorationMarkup
 			}
 		}
 
-		if (!underline && !strikethrough && !overline)
+		if ((!underline || skipUnderline) && !strikethrough && !overline)
 			return string.Empty;
 
 		var sb = new System.Text.StringBuilder();
-		if (underline) sb.Append(" underline=\"single\"");
+		if (underline && !skipUnderline) sb.Append(" underline=\"single\"");
 		if (strikethrough) sb.Append(" strikethrough=\"true\"");
 		if (overline) sb.Append(" overline=\"single\"");
 		return sb.ToString().TrimStart();
@@ -65,9 +65,10 @@ internal static class TextDecorationMarkup
 	/// </summary>
 	/// <param name="decorations">The decorations to apply, or <c>null</c>.</param>
 	/// <param name="content">The already-escaped / markup-safe inner content.</param>
-	internal static string WrapWithDecorations(TextDecorationCollection? decorations, string content)
+	internal static string WrapWithDecorations(TextDecorationCollection? decorations, string content,
+		bool skipUnderline = false)
 	{
-		string attrs = ToPangoAttributes(decorations);
+		string attrs = ToPangoAttributes(decorations, skipUnderline);
 		if (attrs.Length == 0)
 			return content;
 		return $"<span {attrs}>{content}</span>";

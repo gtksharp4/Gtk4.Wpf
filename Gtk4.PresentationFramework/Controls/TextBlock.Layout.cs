@@ -210,6 +210,12 @@ public partial class TextBlock
 
 		// GTK clips a widget's own paint to its box when Overflow is Hidden, which would cut italic overhang and
 		// tall glyphs of every label; WPF clips only a text that does not fit its slot.
+		protected override void OnSnapshot(Gtk.Snapshot snapshot)
+		{
+			base.OnSnapshot(snapshot);
+			_owner.PaintUnderline(snapshot, this);
+		}
+
 		protected override void OnSizeAllocate(int width, int height, int baseline)
 		{
 			base.OnSizeAllocate(width, height, baseline);

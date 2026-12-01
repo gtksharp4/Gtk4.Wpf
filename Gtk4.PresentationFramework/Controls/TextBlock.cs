@@ -126,6 +126,7 @@ public partial class TextBlock : FrameworkElement
 		if (_label == null) return;
 		ApplyLabelContent();
 		ApplyInlineObjects();
+		_label.QueueDraw();
 	}
 
 	void ApplyLabelContent()
@@ -152,7 +153,7 @@ public partial class TextBlock : FrameworkElement
 			return;
 		}
 		_label.UseMarkup = true;
-		_label.Markup = WithDirection(BuildMarkup());
+		_label.Markup = WithDirection(BuildMarkup(OwnsUnderline));
 	}
 
 	/// <summary>Re-renders the label so its base direction follows the new FlowDirection.</summary>
@@ -178,15 +179,16 @@ public partial class TextBlock : FrameworkElement
 	/// wrapping the whole output in a decoration span when <see cref="TextDecorations"/> is set,
 	/// and in a <c>font_features</c> span when any <see cref="Documents.Typography"/> property
 	/// differs from its default.
+	/// <paramref name="ownUnderline"/> leaves the block underline out: the label paints it itself.
 	/// Exposed internally for unit testing without requiring a live GTK label.
 	/// </summary>
-	internal string BuildMarkup()
+	internal string BuildMarkup(bool ownUnderline = false)
 	{
 		var sb = new System.Text.StringBuilder();
 		foreach (var inline in _inlines)
 			AppendInline(sb, inline);
 		string inner = sb.ToString();
-		string withDecorations = Documents.TextDecorationMarkup.WrapWithDecorations(TextDecorations, inner);
+		string withDecorations = Documents.TextDecorationMarkup.WrapWithDecorations(TextDecorations, inner, ownUnderline);
 		return Documents.TypographyPango.WrapWithFontFeatures(this, withDecorations);
 	}
 }
