@@ -124,7 +124,7 @@ public class KeyBinding : InputBinding
 /// <summary>Associates a <see cref="MouseGesture"/> with an <see cref="ICommand"/>.</summary>
 public class MouseBinding : InputBinding
 {
-	/// <summary>Creates a binding with no command or action (XAML sets <see cref="MouseAction"/> or the gesture).</summary>
+	/// <summary>Creates a binding with no command or action (XAML sets <see cref="MouseAction"/> or Gesture).</summary>
 	public MouseBinding() { }
 
 	/// <param name="command">The command.</param>

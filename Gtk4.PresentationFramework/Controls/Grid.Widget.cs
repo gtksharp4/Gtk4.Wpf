@@ -132,18 +132,54 @@ public partial class Grid
 			var widget = child.Widget;
 			var margin = MarginOf(child);
 			widget.Measure(Gtk.Orientation.Horizontal, -1, out int minW, out _, out _, out _);
-			int allocW = Math.Max((int)Math.Round(cellW - margin.Left - margin.Right), minW);
+			int slotW = Math.Max((int)Math.Round(cellW - margin.Left - margin.Right), minW);
+			int allocW = ExactSize(child, true, slotW, minW, out double offsetX);
 			widget.Measure(Gtk.Orientation.Vertical, allocW, out int minH, out _, out _, out _);
-			int allocH = Math.Max((int)Math.Round(cellH - margin.Top - margin.Bottom), minH);
-			double x = rtl ? cellX + cellW - margin.Left - allocW : cellX + margin.Left;
-			var origin = new Graphene.Point().Init((float)x, (float)(cellY + margin.Top));
+			int slotH = Math.Max((int)Math.Round(cellH - margin.Top - margin.Bottom), minH);
+			int allocH = ExactSize(child, false, slotH, minH, out double offsetY);
+			double x = rtl
+				? cellX + cellW - margin.Left - slotW + (slotW - allocW - offsetX)
+				: cellX + margin.Left + offsetX;
+			double y = cellY + margin.Top + offsetY;
+			var origin = new Graphene.Point().Init((float)x, (float)y);
 			widget.Allocate(allocW, allocH, -1, new Gsk.Transform().Translate(origin));
-			double y = cellY + margin.Top;
 			if (x < clipX - 0.5 || x + allocW > clipX + clipW + 0.5
 				|| y < clipY - 0.5 || y + allocH > clipY + clipH + 0.5)
 				(clips ??= new()).Add((widget, (float)clipX, (float)clipY, (float)clipW, (float)clipH));
 		}
 		_clips = clips;
+	}
+
+	// WPF arranges a child with an explicit Width/Height (clamped by Min/Max) at exactly that size, placed by its
+	// alignment in the slot (Stretch centers it). GTK would give a non-Fill child its natural size, which a
+	// widget's own content can push past the size request (a GtkEntry is ~168 px wide for Width="120"), so the
+	// exact size is allocated here; never below the widget's minimum, as GTK requires.
+	static int ExactSize(UIElement child, bool horizontal, int slot, int minimum, out double offset)
+	{
+		offset = 0;
+		if (child is not FrameworkElement fe) return slot;
+		double size = horizontal ? fe.Width : fe.Height;
+		if (double.IsNaN(size)) return slot;
+		size = horizontal
+			? Math.Max(fe.MinWidth, Math.Min(size, fe.MaxWidth))
+			: Math.Max(fe.MinHeight, Math.Min(size, fe.MaxHeight));
+		int exact = Math.Max((int)Math.Round(size), minimum);
+		if (exact >= slot) return slot;
+		double slack = slot - exact;
+		offset = horizontal
+			? fe.HorizontalAlignment switch
+			{
+				HorizontalAlignment.Left => 0,
+				HorizontalAlignment.Right => slack,
+				_ => slack / 2,
+			}
+			: fe.VerticalAlignment switch
+			{
+				VerticalAlignment.Top => 0,
+				VerticalAlignment.Bottom => slack,
+				_ => slack / 2,
+			};
+		return exact;
 	}
 
 	// Snapshots the children, each clipped to its cell when it overflows it.

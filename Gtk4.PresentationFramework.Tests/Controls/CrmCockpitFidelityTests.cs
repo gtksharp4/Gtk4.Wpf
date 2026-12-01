@@ -104,6 +104,57 @@ public class CrmCockpitFidelityTests : WpfGtkTestBase
 		finally { win.Close(); }
 	});
 
+	// CRM's search box: Width="120" Height="23" at a Left/Top margin in a Grid (GTK made it 168x34).
+	[Fact]
+	public void A_TextBox_in_a_Grid_takes_exactly_its_explicit_size() => Run(() =>
+	{
+		var box = new TextBox
+		{
+			Width = 120, Height = 23, Margin = new Thickness(68, 78, 0, 0),
+			HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top,
+		};
+		var grid = new Grid();
+		grid.Children.Add(box);
+		var win = new WpfWindow { Width = 400, Height = 300, Content = grid };
+		try
+		{
+			Shown(win, box);
+			Assert.True(box.Widget.ComputeBounds(grid.Widget, out var b));
+			Assert.Equal(68, b.X, 1);
+			Assert.Equal(78, b.Y, 1);
+			Assert.Equal(120, b.Width, 1);
+			Assert.Equal(23, b.Height, 1);
+
+			box.Height = double.NaN;
+			Assert.False(box.Widget.HasCssClass("wpf-explicit-height"));
+		}
+		finally { win.Close(); }
+	});
+
+	[Theory]
+	[InlineData(HorizontalAlignment.Right, 280)]
+	[InlineData(HorizontalAlignment.Center, 140)]
+	[InlineData(HorizontalAlignment.Stretch, 140)]
+	public void An_explicit_Width_narrower_than_the_natural_size_is_placed_by_alignment(
+		HorizontalAlignment alignment, double x) => Run(() =>
+	{
+		var box = new TextBox
+		{
+			Width = 120, HorizontalAlignment = alignment, VerticalAlignment = VerticalAlignment.Top,
+		};
+		var grid = new Grid { Width = 400, HorizontalAlignment = HorizontalAlignment.Left };
+		grid.Children.Add(box);
+		var win = new WpfWindow { Width = 500, Height = 300, Content = grid };
+		try
+		{
+			Shown(win, box);
+			Assert.True(box.Widget.ComputeBounds(grid.Widget, out var b));
+			Assert.Equal(120, b.Width, 1);
+			Assert.Equal(x, b.X, 1);
+		}
+		finally { win.Close(); }
+	});
+
 	[Fact]
 	public void MinWidth_from_an_implicit_style_widens_a_short_Label() => Run(() =>
 	{
