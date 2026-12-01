@@ -80,7 +80,19 @@ public partial class Image
 		protected override void OnMeasure(Gtk.Orientation orientation, int forSize, out int minimum, out int natural,
 			out int minimumBaseline, out int naturalBaseline)
 		{
+			// WPF sizes an Image with an explicit Width/Height to exactly that and stretches the source inside (the
+			// size request alone is only a minimum, so a 128 px bitmap would win over Width="24"). With one side
+			// given, the other follows the source's aspect, as GTK computes for that size.
+			bool horizontal = orientation == Gtk.Orientation.Horizontal;
+			double own = horizontal ? _owner.Width : _owner.Height;
+			double other = horizontal ? _owner.Height : _owner.Width;
+			if (forSize < 0 && !double.IsNaN(other)) forSize = (int)Math.Round(other);
 			base.OnMeasure(orientation, forSize, out minimum, out natural, out minimumBaseline, out naturalBaseline);
+			if (!double.IsNaN(own))
+			{
+				minimum = natural = (int)Math.Round(Math.Max(0, own));
+				return;
+			}
 			_owner.CapMeasure(orientation, ref minimum, ref natural);
 		}
 	}

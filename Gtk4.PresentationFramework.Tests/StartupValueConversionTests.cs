@@ -129,6 +129,16 @@ public class StartupValueConversionTests
 		Assert.Equal(expected, ImageSourceLocation.ResolveFilePath(img));
 	}
 
+	// CRM's search icon: Source="/CRM;component/Resources/Search-icon.png".
+	[Fact]
+	public void ImageSource_relative_component_path_drops_assembly_segment()
+	{
+		var img = (BitmapImage)Conv(Image.SourceProperty, "/CRM;component/Resources/Search-icon.png")!;
+		var expected = System.IO.Path.GetFullPath(
+			System.IO.Path.Combine(AppContext.BaseDirectory, "Resources", "Search-icon.png"));
+		Assert.Equal(expected, ImageSourceLocation.ResolveFilePath(img));
+	}
+
 	[Fact]
 	public void ParseLength_accepts_thousands_with_units()
 	{

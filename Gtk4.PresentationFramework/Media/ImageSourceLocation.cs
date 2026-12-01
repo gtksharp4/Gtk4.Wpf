@@ -20,8 +20,9 @@ static class ImageSourceLocation
 	internal static string ResolveUri(Uri uri)
 	{
 		System.Windows.PackScheme.EnsureRegistered();
+		// "/Asm;component/path", the relative pack form, names the same file as the absolute one.
 		if (!uri.IsAbsoluteUri)
-			return FromBase(uri.OriginalString);
+			return FromBase(WithoutComponent(uri.OriginalString));
 		if (uri.IsFile)
 			return uri.LocalPath;
 		if (string.Equals(uri.Scheme, "pack", StringComparison.OrdinalIgnoreCase))
@@ -32,6 +33,12 @@ static class ImageSourceLocation
 	static string PackRelativePath(Uri uri)
 	{
 		string path = Uri.UnescapeDataString(uri.AbsolutePath).TrimStart('/');
+		return WithoutComponent(path);
+	}
+
+	// "Asm;component/img/a.png" -> "img/a.png": resource files are copied to the application's output folder.
+	static string WithoutComponent(string path)
+	{
 		int component = path.IndexOf(";component/", StringComparison.OrdinalIgnoreCase);
 		return component >= 0 ? path.Substring(component + ";component/".Length) : path;
 	}

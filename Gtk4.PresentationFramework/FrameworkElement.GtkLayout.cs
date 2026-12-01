@@ -38,10 +38,28 @@ public abstract partial class FrameworkElement
 	/// </summary>
 	protected virtual void ApplyExplicitSize(Gtk.Widget widget)
 	{
-		int w = double.IsNaN(Width) ? -1 : (int)Math.Round(Width);
-		int h = double.IsNaN(Height) ? -1 : (int)Math.Round(Height);
+		int w = SizeRequest(Width, MinWidth, MaxWidth);
+		int h = SizeRequest(Height, MinHeight, MaxHeight);
 		if (w >= 0 || h >= 0)
+		{
 			widget.SetSizeRequest(w, h);
+			_sizeRequested = true;
+		}
+		else if (_sizeRequested)
+		{
+			// Only a request this code placed is cleared; one another owner set on the widget is left alone.
+			widget.SetSizeRequest(-1, -1);
+			_sizeRequested = false;
+		}
+	}
+
+	bool _sizeRequested;
+
+	// A GTK size request is a minimum: an explicit size (clamped by Min/Max, as WPF does), else MinWidth/MinHeight.
+	static int SizeRequest(double size, double min, double max)
+	{
+		if (!double.IsNaN(size)) return (int)Math.Round(Math.Max(min, Math.Min(size, max)));
+		return min > 0 && !double.IsPositiveInfinity(min) ? (int)Math.Round(min) : -1;
 	}
 
 	static Gtk.Align ToGtkAlign(HorizontalAlignment a) => a switch
