@@ -24,6 +24,7 @@ public partial class CheckBox : ToggleButton
 	protected override Gtk.Widget CreateWidget()
 	{
 		_check = new Gtk.CheckButton { Active = IsChecked == true, UseUnderline = true, Label = AccessLabel(Content) };
+		ApplyChrome(_check);
 		_check.Toggled += (s, e) => GtkToggled(_check.Active);
 		PresentAtCreation();
 		return _check;

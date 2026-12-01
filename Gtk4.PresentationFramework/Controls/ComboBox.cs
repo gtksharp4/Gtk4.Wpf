@@ -9,10 +9,9 @@ namespace System.Windows.Controls;
 /// <para>
 /// WPF derives from <c>Selector</c>; a shared Selector base is deferred, so this derives from
 /// <see cref="ItemsControl"/> and keeps its own selection DPs. GtkDropDown cannot show "no selection" while its
-/// model is non-empty: it keeps the last shown (or the first) item, so <see cref="SelectedIndex"/> == -1 is only
-/// reflected in the DPs. Picking the item the box already shows then fires no GTK notification, so it cannot be
-/// selected until another item is picked. Rows are plain text (item text
-/// from <see cref="ComboBoxItemText.GetText"/>), so <see cref="ItemsControl.ItemTemplate"/> visuals,
+/// model is non-empty (its single selection auto-selects), so <see cref="SelectedIndex"/> == -1 keeps an item
+/// selected in GTK and hides the text the box shows; a row activation selects the item GTK still holds. Rows are
+/// plain text (item text from <see cref="ComboBoxItemText.GetText"/>), so <see cref="ItemsControl.ItemTemplate"/> visuals,
 /// <see cref="UIElement"/> content, per-item <c>IsEnabled</c> and prefix auto-complete are not rendered.
 /// </para>
 /// </summary>
@@ -126,6 +125,9 @@ public partial class ComboBox : Selector
 		_dropDown = new Gtk.DropDown(null, null);
 		_dropDown.Model = _stringList;
 		_dropDown.AddNotification("selected", OnGtkSelectionChanged);
+		ApplyChrome(_dropDown);
+		if (FindDescendant(_dropDown, "listview") is Gtk.ListView list)
+			list.Activate += (_, e) => OnPopupRowActivated(e.Position);
 		RebuildStringList(); // push any items set before widget creation
 		_updating = true; // GTK echoes the initial index back; WPF raises no SelectionChanged for it
 		try { ApplySelectedIndex(SelectedIndex); }
@@ -137,13 +139,17 @@ public partial class ComboBox : Selector
 	void OnGtkSelectionChanged(object? sender, GLib.NotifyArgs e)
 	{
 		if (_updating) return;
+		var gtkIdx = (int)_dropDown.Selected;
+		// GTK_INVALID_LIST_POSITION == uint.MaxValue
+		SelectFromGtk(gtkIdx == unchecked((int)uint.MaxValue) ? -1 : gtkIdx);
+	}
+
+	void SelectFromGtk(int idx)
+	{
+		var wasUpdating = _updating;
 		_updating = true;
 		try
 		{
-			var gtkIdx = (int)_dropDown.Selected;
-			// GTK_INVALID_LIST_POSITION == uint.MaxValue
-			var idx = gtkIdx == unchecked((int)uint.MaxValue) ? -1 : gtkIdx;
-
 			var oldItem = SelectedItem;
 			SetValue(SelectedIndexProperty, idx);
 			var newItem = idx >= 0 && idx < Items.Count ? Items[idx] : null;
@@ -151,7 +157,7 @@ public partial class ComboBox : Selector
 
 			NotifySelectionChanged(oldItem, newItem);
 		}
-		finally { _updating = false; }
+		finally { _updating = wasUpdating; }
 	}
 
 	// ── Container hooks (WPF) ────────────────────────────────────────────────

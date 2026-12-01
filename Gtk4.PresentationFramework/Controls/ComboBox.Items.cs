@@ -108,10 +108,45 @@ public partial class ComboBox
 		if (_dropDown == null) return;
 		if (index < 0 || index >= Items.Count)
 		{
-			_dropDown.Selected = uint.MaxValue; // GTK_INVALID_LIST_POSITION
+			// GtkDropDown refuses GTK_INVALID_LIST_POSITION (its single selection auto-selects), so the box keeps an
+			// item selected and only hides the text it shows.
+			SetNothingShown(true);
 			return;
 		}
+		SetNothingShown(false);
 		if (_dropDown.Selected != (uint)index)
 			_dropDown.Selected = (uint)index;
+	}
+
+	// Whether GTK's own default selection is hidden because WPF's SelectedIndex is -1.
+	bool _nothingShown;
+
+	void SetNothingShown(bool nothing)
+	{
+		_nothingShown = nothing;
+		for (var w = _dropDown.FirstChild; w != null; w = w.NextSibling)
+		{
+			if (w is Gtk.Popover) continue;
+			var row = FindDescendant(w, "row");
+			if (row != null) row.Opacity = nothing ? 0 : 1;
+		}
+	}
+
+	static Gtk.Widget? FindDescendant(Gtk.Widget parent, string cssName)
+	{
+		for (var child = parent.FirstChild; child != null; child = child.NextSibling)
+		{
+			if (child.CssName == cssName) return child;
+			var found = FindDescendant(child, cssName);
+			if (found != null) return found;
+		}
+		return null;
+	}
+
+	// Picking the item GTK already shows fires no notification, so with nothing selected a row click is routed here.
+	void OnPopupRowActivated(uint position)
+	{
+		if (!_nothingShown || _updating || position >= (uint)Items.Count) return;
+		SelectFromGtk((int)position);
 	}
 }
