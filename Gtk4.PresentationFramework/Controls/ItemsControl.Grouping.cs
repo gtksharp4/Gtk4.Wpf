@@ -111,7 +111,7 @@ public partial class ItemsControl
 			{
 				ItemFactory = g => new TextBlock
 				{
-					Text = ContentResolution.ToText(((CollectionViewGroup)g!).Name, style.HeaderStringFormat),
+					Text = ContentResolution.ToText(((CollectionViewGroup)g!).Name, style.HeaderStringFormat, null),
 				},
 			});
 		item.SetValue(_alternationIndexKey, ComputeAlternationIndex(groupIndex, style.AlternationCount));

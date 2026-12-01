@@ -25,6 +25,6 @@ public partial class DataGrid
 			_headerElements.Add((element, header));
 			return element.Widget;
 		}
-		return new Gtk.Label(ContentResolution.ToText(header, column.HeaderStringFormat));
+		return new Gtk.Label(ContentResolution.ToText(header, column.HeaderStringFormat, this));
 	}
 }

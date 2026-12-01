@@ -36,5 +36,5 @@ public abstract partial class HeaderedItemsControl : ItemsControl
 	protected virtual void OnHeaderChanged(object? oldHeader, object? newHeader) { }
 
 	/// <summary>Returns the header as a plain string (used for GTK labels).</summary>
-	protected string HeaderText => ContentResolution.ToText(Header, HeaderStringFormat);
+	protected string HeaderText => ContentResolution.ToText(Header, HeaderStringFormat, this);
 }

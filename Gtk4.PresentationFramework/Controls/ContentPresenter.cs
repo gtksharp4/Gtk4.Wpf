@@ -102,7 +102,7 @@ public partial class ContentPresenter : FrameworkElement
 			return;
 		}
 		var label = new Gtk.Label(string.Empty);
-		label.Text = ContentResolution.ToText(content, ContentStringFormat);
+		label.Text = ContentResolution.ToText(content, ContentStringFormat, this);
 		_hostedWidget = label;
 		_box!.Add(_hostedWidget);
 	}

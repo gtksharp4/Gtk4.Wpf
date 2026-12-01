@@ -72,7 +72,7 @@ public partial class ContentControl
 		if (content is string s && string.IsNullOrEmpty(EffectiveContentStringFormat))
 			ShowContentText(s);
 		else
-			ShowText(ContentResolution.ToText(content, EffectiveContentStringFormat));
+			ShowText(ContentResolution.ToText(content, EffectiveContentStringFormat, this));
 	}
 
 	// The implicit template the last presentation used; a resource scope change only matters if the lookup differs.

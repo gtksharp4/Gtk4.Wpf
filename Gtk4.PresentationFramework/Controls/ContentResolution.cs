@@ -18,7 +18,7 @@ internal static partial class ContentResolution
 	{
 		if (content == null) return null;
 		var element = ResolveStructured(owner, content, template, selector, out _)
-			?? FromText(content, stringFormat, recognizesAccessKey);
+			?? FromText(content, stringFormat, recognizesAccessKey, owner);
 		element.LogicalParent = owner;
 		return element;
 	}

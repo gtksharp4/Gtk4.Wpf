@@ -86,7 +86,7 @@ public partial class ComboBox
 		var path = DisplayMemberPath;
 		var texts = new List<string>(Items.Count);
 		foreach (var item in Items)
-			texts.Add(ComboBoxItemText.GetText(item, path));
+			texts.Add(ComboBoxItemText.GetText(item, path, this));
 		return texts;
 	}
 

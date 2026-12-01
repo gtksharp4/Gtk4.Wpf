@@ -73,7 +73,7 @@ public partial class HeaderedContentControl
 	}
 
 	/// <summary>The header as text, with the string format applied.</summary>
-	internal string HeaderTextProjection => ContentResolution.ToText(Header, HeaderStringFormat);
+	internal string HeaderTextProjection => ContentResolution.ToText(Header, HeaderStringFormat, this);
 
 	/// <summary>Whether the header is a plain string that recognizes access keys.</summary>
 	internal bool HeaderIsAccessText => Header is string && string.IsNullOrEmpty(HeaderStringFormat);

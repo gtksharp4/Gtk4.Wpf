@@ -9,7 +9,7 @@ internal static class ComboBoxItemText
 	/// Text of an item: <paramref name="displayMemberPath"/> value, then a
 	/// <see cref="ComboBoxItem"/>'s content, then <c>ToString()</c>.
 	/// </summary>
-	internal static string GetText(object? item, string? displayMemberPath)
+	internal static string GetText(object? item, string? displayMemberPath, DependencyObject? scope = null)
 	{
 		if (item == null) return string.Empty;
 		if (!string.IsNullOrEmpty(displayMemberPath))
@@ -19,8 +19,8 @@ internal static class ComboBoxItemText
 				return prop.GetValue(item)?.ToString() ?? string.Empty;
 		}
 		if (item is ComboBoxItem cbi)
-			return ContentResolution.ToText(cbi.Content, cbi.ContentStringFormat);
-		return ContentResolution.ToText(item, null);
+			return ContentResolution.ToText(cbi.Content, cbi.ContentStringFormat, scope ?? cbi);
+		return ContentResolution.ToText(item, null, scope);
 	}
 
 	/// <summary>Index of the first text equal to <paramref name="text"/>, or -1.</summary>

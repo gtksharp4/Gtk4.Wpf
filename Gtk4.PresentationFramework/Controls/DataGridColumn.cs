@@ -110,7 +110,7 @@ public class DataGridTextColumn : DataGridColumn
 		object? value = item;
 		if (!string.IsNullOrEmpty(path) && !TryReadMember(item, path!, out value)) return string.Empty;
 		if (value == null || value is DBNull) return string.Empty;
-		var culture = binding?.ConverterCulture ?? CultureInfo.CurrentCulture;
+		var culture = System.Windows.Data.BindingEngine.ResolveCulture(binding?.ConverterCulture);
 		if (binding?.StringFormat != null)
 			return BindingEngine.ApplyStringFormat(binding.StringFormat, value, culture)?.ToString() ?? string.Empty;
 		return Convert.ToString(value, culture) ?? string.Empty;

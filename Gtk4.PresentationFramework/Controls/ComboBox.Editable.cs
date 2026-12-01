@@ -128,7 +128,7 @@ public partial class ComboBox
 		var item = SelectedItem;
 		if (item == null && IsEditable) return;
 		_updatingText = true;
-		try { SetValue(TextProperty, item == null ? string.Empty : ComboBoxItemText.GetText(item, DisplayMemberPath)); }
+		try { SetValue(TextProperty, item == null ? string.Empty : ComboBoxItemText.GetText(item, DisplayMemberPath, this)); }
 		finally { _updatingText = false; }
 	}
 }
