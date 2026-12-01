@@ -94,6 +94,43 @@ public class InputBindingRuntimeTests : WpfGtkTestBase
 		Assert.NotNull(view);
 	});
 
+	// CRM's notes grid: a template column whose cell image opens the attachment through the view's command.
+	[Fact]
+	public void A_cell_template_image_runs_the_command_of_the_enclosing_UserControl_on_a_click() => Run(() =>
+	{
+		var vm = new ViewModel();
+		var images = new System.Collections.Generic.List<Image>();
+		var template = new DataTemplate
+		{
+			ItemFactory = item =>
+			{
+				var image = new Image { Width = 24, Height = 24, DataContext = item };
+				var binding = new MouseBinding { Gesture = new MouseGesture(MouseAction.LeftClick) };
+				BindingOperations.SetBinding(binding, InputBinding.CommandProperty, new Binding("DataContext.Search")
+				{
+					RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor, typeof(UserControl), 1),
+				});
+				image.InputBindings.Add(binding);
+				images.Add(image);
+				return image;
+			},
+		};
+		var grid = new DataGrid { ItemsSource = new[] { "note.pdf" } };
+		grid.Columns.Add(new DataGridTemplateColumn { Header = " ", CellTemplate = template });
+		var view = new UserControl { DataContext = vm, Content = grid };
+		var win = new WpfWindow { Width = 300, Height = 200, Content = view };
+		try
+		{
+			win.Show();
+			Assert.True(GtkPump.Until(() => images.Count > 0 && images[^1].Widget.IsMapped), "no cell image");
+
+			Press(images[^1]);
+
+			Assert.Equal(1, vm.Search.Runs);
+		}
+		finally { win.Close(); }
+	});
+
 	[Fact]
 	public void A_bound_CommandParameter_is_passed_to_the_command() => Run(() =>
 	{
