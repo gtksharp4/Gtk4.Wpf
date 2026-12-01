@@ -44,12 +44,24 @@
 
   <UsingTask TaskName="Gtk4.MarkupCompiler.MarkupCompileTask"
              AssemblyFile="$(_GFMarkupCompilerTasksDir)Gtk4.MarkupCompiler.dll"
-             Condition="'$(_GFMarkupCompilerUseTaskHost)' != 'true'" />
-  <!-- In-tree builds: an out-of-proc task host so reused MSBuild nodes don't lock the task DLL. -->
+             Condition="'$(_GFMarkupCompilerUseTaskHost)' == 'false'" />
+  <!--
+    The default: an out-of-proc task host, so reused MSBuild nodes (Visual Studio keeps them, and devenv builds
+    in-proc) neither lock the task DLL nor keep running an older one: a repacked package keeps its version, and
+    a loaded assembly of the same identity is never reloaded. _GFMarkupCompilerUseTaskHost=false loads it in-proc.
+    .NET Framework MSBuild (Visual Studio) cannot load the net10.0 assemblies the task reflects over to resolve
+    XAML types (it would emit unqualified type names), so there the host is the .NET one (Runtime="NET",
+    MSBuild 17.14+).
+  -->
   <UsingTask TaskName="Gtk4.MarkupCompiler.MarkupCompileTask"
              AssemblyFile="$(_GFMarkupCompilerTasksDir)Gtk4.MarkupCompiler.dll"
              TaskFactory="TaskHostFactory"
-             Condition="'$(_GFMarkupCompilerUseTaskHost)' == 'true'" />
+             Runtime="NET"
+             Condition="'$(_GFMarkupCompilerUseTaskHost)' != 'false' and '$(MSBuildRuntimeType)' == 'Full'" />
+  <UsingTask TaskName="Gtk4.MarkupCompiler.MarkupCompileTask"
+             AssemblyFile="$(_GFMarkupCompilerTasksDir)Gtk4.MarkupCompiler.dll"
+             TaskFactory="TaskHostFactory"
+             Condition="'$(_GFMarkupCompilerUseTaskHost)' != 'false' and '$(MSBuildRuntimeType)' != 'Full'" />
 
   <!--
     Collect Page and ApplicationDefinition XAML items.
