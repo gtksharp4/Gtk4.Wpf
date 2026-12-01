@@ -214,7 +214,7 @@ public partial class TextBlock
 		// tall glyphs of every label; WPF clips only a text that does not fit its slot.
 		protected override void OnSnapshot(Gtk.Snapshot snapshot)
 		{
-			base.OnSnapshot(snapshot);
+			FractionalTextWidth.Snapshot(this, snapshot, base.OnSnapshot);
 			_owner.PaintUnderline(snapshot, this);
 		}
 

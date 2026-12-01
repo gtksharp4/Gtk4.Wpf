@@ -39,6 +39,37 @@ static class FractionalTextWidth
 		return (logical.Width / PangoScale, logical.Height / PangoScale);
 	}
 
+	/// <summary>
+	/// The horizontal distance from where GTK draws the label's text (a whole pixel) to where WPF places it: the
+	/// unrounded <c>(slot - textWidth) * alignment</c>. WPF centres and right-aligns at fractional offsets and
+	/// DirectWrite draws the glyphs there; GSK renders glyphs at sub-pixel positions too, so the snapshot is
+	/// translated by this remainder.
+	/// </summary>
+	internal static double OriginShift(Gtk.Label label)
+	{
+		if (label.Xalign <= 0f || label.Text.Length == 0 || Size(label) is not { } size) return 0;
+		label.GetLayoutOffsets(out int gtkOrigin, out _);
+		// A label sized to its own (rounded) text is WPF's natural-size slot: exactly the text width, nothing to align.
+		double slot = Math.Abs(label.Width - size.Width) <= 0.5 ? size.Width : label.Width;
+		double shift = label.Xalign * (slot - size.Width) - gtkOrigin;
+		return Math.Abs(shift) < 1.5 ? shift : 0;
+	}
+
+	/// <summary>Draws a label's text at WPF's fractional origin (see <see cref="OriginShift"/>).</summary>
+	internal static void Snapshot(Gtk.Label label, Gtk.Snapshot snapshot, Action<Gtk.Snapshot> stock)
+	{
+		double shift = OriginShift(label);
+		if (shift == 0)
+		{
+			stock(snapshot);
+			return;
+		}
+		snapshot.Save();
+		snapshot.Translate(new Graphene.Point().Init((float)shift, 0f));
+		stock(snapshot);
+		snapshot.Restore();
+	}
+
 	/// <summary>The label's whole-pixel (ceil'ed) layout height, which its vertical request is made of.</summary>
 	internal static int CeiledHeight(Gtk.Label label)
 	{
@@ -78,4 +109,7 @@ sealed class RoundedWidthLabel : Gtk.Label, IWidthAdjustable
 		base.OnMeasure(orientation, forSize, out minimum, out natural, out minimumBaseline, out naturalBaseline);
 		FractionalTextWidth.Apply(this, orientation, ref minimum, ref natural);
 	}
+
+	protected override void OnSnapshot(Gtk.Snapshot snapshot) =>
+		FractionalTextWidth.Snapshot(this, snapshot, base.OnSnapshot);
 }
