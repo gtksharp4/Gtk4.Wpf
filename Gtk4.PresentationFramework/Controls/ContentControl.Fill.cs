@@ -6,19 +6,39 @@ public partial class ContentControl
 	// default). A homogeneous GTK box gives its one visible child the full height instead of its natural one.
 	internal void ApplyContentFill()
 	{
-		if (_box != null) _box.Homogeneous = VerticalContentAlignment == VerticalAlignment.Stretch;
+		if (_box != null && _box.Orientation == Gtk.Orientation.Vertical)
+			_box.Homogeneous = VerticalContentAlignment == VerticalAlignment.Stretch;
+		ApplyTextAlignment();
+	}
+
+	// WPF places text content by HorizontalContentAlignment (Left unless a style says otherwise): the label spans
+	// the content area and aligns its text in it. A horizontal box (Label's) gives its one visible child the full
+	// width only when homogeneous, so it is while the text is shown.
+	void ApplyTextAlignment()
+	{
+		if (_label == null) return;
+		_label.Xalign = HorizontalContentAlignment switch
+		{
+			HorizontalAlignment.Center => 0.5f,
+			HorizontalAlignment.Right => 1f,
+			_ => 0f,
+		};
+		if (_box != null && _box.Orientation == Gtk.Orientation.Horizontal) _box.Homogeneous = _label.Visible;
 	}
 
 	/// <inheritdoc/>
 	protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
 	{
 		base.OnPropertyChanged(e);
-		if (e.Property == VerticalContentAlignmentProperty) ApplyContentFill();
+		if (e.Property == VerticalContentAlignmentProperty || e.Property == HorizontalContentAlignmentProperty)
+			ApplyContentFill();
 	}
 
 	// The label shows text content only: an empty GTK label still takes a line of height above a hosted element.
 	void ShowLabel(bool visible)
 	{
-		if (_label != null) _label.Visible = visible;
+		if (_label == null) return;
+		_label.Visible = visible;
+		ApplyTextAlignment();
 	}
 }
