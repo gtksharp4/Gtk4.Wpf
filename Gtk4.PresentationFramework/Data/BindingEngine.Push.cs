@@ -140,7 +140,16 @@ internal static partial class BindingEngine
 			if (_watchedProperty != null
 			    && e.PropertyName != null
 			    && e.PropertyName != _watchedProperty) return;
-			PushToTarget(target, sender);
+			OnTargetThread(target, () => PushToTarget(target, sender));
+		}
+
+		// As WPF: a source may raise PropertyChanged on any thread (a view model filled by Task.Run); the target is
+		// updated on its own dispatcher, reading the value there, so a control never changes off the UI thread.
+		internal static void OnTargetThread(DependencyObject target, Action push)
+		{
+			var dispatcher = target.Dispatcher;
+			if (dispatcher.CheckAccess()) push();
+			else dispatcher.BeginInvoke(push);
 		}
 	}
 }

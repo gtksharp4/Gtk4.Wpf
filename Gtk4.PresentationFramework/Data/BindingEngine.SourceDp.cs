@@ -46,7 +46,7 @@ internal static partial class BindingEngine
 			_dpPathWatcher = new PathWatcher(source, path);
 			_dpPathWatcher.Changed += () =>
 			{
-				if (_targetRef.TryGetTarget(out var target)) PushToTarget(target, source);
+				if (_targetRef.TryGetTarget(out var target)) OnTargetThread(target, () => PushToTarget(target, source));
 			};
 		}
 
