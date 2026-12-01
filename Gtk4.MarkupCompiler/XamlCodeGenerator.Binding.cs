@@ -227,6 +227,8 @@ namespace Gtk4.MarkupCompiler
 				}
 				else if (a.StartsWith("AncestorLevel=", StringComparison.Ordinal))
 					ancestorLevel = a.Substring("AncestorLevel=".Length).Trim();
+				else if (a.StartsWith("Mode=", StringComparison.Ordinal))
+					modeStr = a.Substring("Mode=".Length).Trim();
 				else if (first && !a.Contains("="))
 					modeStr = a;
 				first = false;
@@ -235,6 +237,8 @@ namespace Gtk4.MarkupCompiler
 			// First positional arg without '=' is the mode name.
 			if (modeStr == null && parts.Count > 0 && !parts[0].Trim().Contains("="))
 				modeStr = parts[0].Trim();
+			// As WPF: an AncestorType with no mode is FindAncestor.
+			if (modeStr == null && ancestorType != null) modeStr = "FindAncestor";
 
 			if (modeStr == null) return null;
 

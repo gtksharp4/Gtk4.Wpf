@@ -23,5 +23,33 @@ namespace Gtk4.MarkupCompiler
 				: $"{parentVar}.{prop} = {v};");
 			return true;
 		}
+
+		// <cc:TableControlDv.IgnorableColumns><DataGridTextColumn Header="id"/>...: a collection property that the
+		// project's own source declares on its own type (which the resolver cannot inspect while the project
+		// compiles). Each child the generator builds (an element, a media object, a DataGrid column) is added to
+		// the collection the property returns, as XAML does for a collection-typed property.
+		bool TryEmitUserCollectionProperty(
+			IndentedWriter w, XElement pe, XNamespace xNs, string parentVar, string prop, ref int counter)
+		{
+			string user = UserElementType(pe.Parent);
+			if (user == null || !IsHookedUserType("global::" + user) || !(UserClassSource(user) is string source)
+				|| !DeclaresCollectionProperty(source, prop)) return false;
+			var children = pe.Elements().ToList();
+			if (children.Count == 0 || pe.Nodes().OfType<XText>().Any(t => !string.IsNullOrWhiteSpace(t.Value)))
+				return false;
+			foreach (XElement c in children)
+			{
+				string cfq = ResolveType(c);
+				if (cfq == null || IsDeferredPropertyChild(c.Name.LocalName) || !_resolver.IsInstantiable(cfq)
+					|| !(IsElementObject(cfq) || _resolver.DerivesFromByName(cfq, DataGridColumnType))) return false;
+			}
+			foreach (XElement c in children)
+			{
+				string v = $"__e{counter++}";
+				EmitElement(w, c, xNs, v, ResolveType(c), ref counter);
+				w.Line($"{parentVar}.{prop}.Add({v});");
+			}
+			return true;
+		}
 	}
 }

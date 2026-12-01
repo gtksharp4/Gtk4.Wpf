@@ -15,11 +15,12 @@ namespace Gtk4.MarkupCompiler
 			switch (prop)
 			{
 				case "CommandBindings": return TryEmitCommandBindings(w, pe, parentVar);
-				case "InputBindings": return TryEmitInputBindings(w, pe, parentVar);
+				case "InputBindings": return TryEmitInputBindings(w, pe, parentVar, ref counter);
 				case "TextEffects": return TryEmitTextEffects(w, pe, xNs, parentVar, ref counter);
 				default:
 					return TryEmitStyleProperty(w, pe, xNs, parentVar, prop, ref counter)
-						|| TryEmitUserObjectProperty(w, pe, xNs, parentVar, prop, ref counter);
+						|| TryEmitUserObjectProperty(w, pe, xNs, parentVar, prop, ref counter)
+						|| TryEmitUserCollectionProperty(w, pe, xNs, parentVar, prop, ref counter);
 			}
 		}
 

@@ -19,9 +19,9 @@ public class GeneratorSweep4RuntimeTests : Sweep3Base
 	internal static object Prop(object o, string name) => o.GetType().GetProperty(name)!.GetValue(o)!;
 
 	// Compiles the generated code with the stub, loads it and runs InitializeComponent on a new App.C.
-	internal static object Run(string xaml)
+	internal static object Run(string xaml, string stub = Stub)
 	{
-		string code = Gen(xaml, sources: new[] { Stub });
+		string code = Gen(xaml, sources: new[] { stub });
 		var refs = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator)
 			.Where(p => !Path.GetFileName(p).StartsWith("WindowsBase", StringComparison.OrdinalIgnoreCase))
 			.Concat(Directory.GetFiles(Bin, "*.dll").Where(f => Path.GetFileName(f).StartsWith("Gtk4.P")
@@ -32,7 +32,7 @@ public class GeneratorSweep4RuntimeTests : Sweep3Base
 		using var ms = new MemoryStream();
 		var result = CSharpCompilation.Create("g" + Guid.NewGuid().ToString("N"),
 				new[] { CSharpSyntaxTree.ParseText(code, cancellationToken: ct),
-					CSharpSyntaxTree.ParseText(Stub, cancellationToken: ct) }, refs,
+					CSharpSyntaxTree.ParseText(stub, cancellationToken: ct) }, refs,
 				new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary)).Emit(ms, cancellationToken: ct);
 		Assert.True(result.Success, string.Join("; ", result.Diagnostics) + "\n" + code);
 		ms.Position = 0;

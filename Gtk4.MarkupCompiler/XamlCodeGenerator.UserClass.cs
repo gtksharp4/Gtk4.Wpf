@@ -11,9 +11,12 @@ namespace Gtk4.MarkupCompiler
 		/// True when a code-behind source declares <c>class {Name}</c> in the namespace of
 		/// <paramref name="className"/>. Comments and string literals do not count.
 		/// </summary>
-		bool UserClassExists(string className)
+		bool UserClassExists(string className) => UserClassSource(className) != null;
+
+		/// <summary>The code-behind source that declares <paramref name="className"/>, or null.</summary>
+		string UserClassSource(string className)
 		{
-			if (CodeBehindSources == null) return false;
+			if (CodeBehindSources == null) return null;
 			int dot = className.LastIndexOf('.');
 			string ns = dot >= 0 ? className.Substring(0, dot) : string.Empty;
 			var re = new Regex(@"\bclass\s+" + Regex.Escape(className.Substring(dot + 1)) + @"\b");
@@ -21,9 +24,9 @@ namespace Gtk4.MarkupCompiler
 			{
 				string code = StripCommentsAndStrings(source);
 				foreach (Match m in re.Matches(code))
-					if (NamespaceAt(code, m.Index) == ns) return true;
+					if (NamespaceAt(code, m.Index) == ns) return source;
 			}
-			return false;
+			return null;
 		}
 
 		// The namespace enclosing a position: block namespaces by brace matching, else a file-scoped one.
