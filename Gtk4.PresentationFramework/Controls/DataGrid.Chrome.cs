@@ -128,10 +128,13 @@ public partial class DataGrid
 		var css = new StringBuilder();
 		css.Append($".{ChromeClass} {{ background-color: #F0F0F0; border: 1px solid #688CAF; }}\n");
 		css.Append($".{BodyClass} {{ background-color: transparent; }}\n");
-		// A row header is 5 px of light gradient closed by a separator line, set off from its neighbours by 1 px
-		// lines; the corner above the headers is a flat cell without the line.
-		css.Append($".{RowHeaderClass} {{ min-width: 5px; padding: 0; background-image: linear-gradient(to right, "
-			+ "#FFFFFF, #FFFFFF 35%, #F4F5F7); border-top: 1px solid #E7E8EA; border-bottom: 1px solid #E7E8EA; "
+		// A row header is 5 px of light gradient closed by a separator line; its first and last pixel rows are
+		// themselves a horizontal gradient (WPF's DataGridHeaderBorder). The stops sit on the pixel centres, as
+		// measured: body 255,255,250,245,244 and lines F1F1F1..DFE0E2 across the 5 px. The corner above the
+		// headers is a flat cell without the line.
+		css.Append($".{RowHeaderClass} {{ min-width: 5px; padding: 0; background-image: {RowHeaderLine}, "
+			+ $"{RowHeaderLine}, {RowHeaderBody}; background-size: 100% 1px, 100% 1px, 100% 100%; "
+			+ "background-position: left top, left bottom, left top; background-repeat: no-repeat; "
 			+ "border-right: 1px solid #D5D5D5; }\n");
 		css.Append($".{CornerClass} {{ min-width: 6px; padding: 0; background-color: #F0F0F0; }}\n");
 		// The header gradient between 1 px separator stripes: its right one sits on the cell grid line and its left one
@@ -145,8 +148,8 @@ public partial class DataGrid
 		css.Append($".{HeaderFillerClass} {{ background-image: {HeaderGradient}; background-size: auto; "
 			+ "padding: 4px 0 2px; min-height: 4px; min-width: 0; }\n");
 		css.Append($".{SortedHeaderClass} {{ background-image: none; background-color: #F2F9FC; "
-			+ "border-left: 1px solid #96D9F9; border-right: 1px solid #96D9F9; padding: 4px 5px 2px 3px; }\n");
-		css.Append($".{SortGlyphClass} {{ color: #9DB3C8; font-size: 8px; margin-top: 1px; padding: 0; min-height: 0; }}\n");
+			+ "border-left: 1px solid #96D9F9; border-right: 1px solid #96D9F9; border-bottom-color: #96D9F9; "
+			+ "padding: 4px 5px 2px 3px; }\n");
 		// A cell has WPF's 1 px transparent border and its text block a 2 px margin: 3 px on each side, the right
 		// one beside the grid line.
 		css.Append($".{CellClass} {{ {rowBackground} padding: 1px 3px; ");
@@ -160,6 +163,9 @@ public partial class DataGrid
 	}
 
 	const string HeaderGradient = "linear-gradient(to bottom, #FFFFFF, #FFFFFF 40%, #F7F8FA 45%, #F2F3F5)";
+	const string RowHeaderBody = "linear-gradient(to right, #FFFFFF, #FFFFFF 30%, #FAFAFC 50%, #F5F6F8 70%, #F4F5F7 90%)";
+	const string RowHeaderLine =
+		"linear-gradient(to right, #F1F1F1 10%, #EEEEEF 30%, #E7E8EA 50%, #E3E4E6 70%, #DFE0E2 90%)";
 	const string HeaderSeparatorGradient =
 		"linear-gradient(to bottom, #F2F2F2, #F0F0F0 40%, #E6E7E9 45%, #DEDFE1)";
 

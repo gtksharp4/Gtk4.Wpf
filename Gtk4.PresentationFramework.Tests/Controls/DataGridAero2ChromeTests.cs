@@ -49,7 +49,12 @@ public class DataGridAero2ChromeTests : WpfGtkTestBase
 		Assert.Contains(".wpf-datagrid-row-header { min-width: 5px; padding: 0; background-image: linear-gradient(to right",
 			css);
 		Assert.Contains("border-right: 1px solid #D5D5D5", css);
-		Assert.Contains("border-top: 1px solid #E7E8EA; border-bottom: 1px solid #E7E8EA", css);
+		// first and last pixel rows: WPF's horizontal gradient #F1F1F1..#DFE0E2; body 255,255,250,245,244
+		Assert.Contains("linear-gradient(to right, #F1F1F1 10%, #EEEEEF 30%, #E7E8EA 50%, #E3E4E6 70%, #DFE0E2 90%), "
+			+ "linear-gradient(to right, #F1F1F1 10%, #EEEEEF 30%, #E7E8EA 50%, #E3E4E6 70%, #DFE0E2 90%), "
+			+ "linear-gradient(to right, #FFFFFF, #FFFFFF 30%, #FAFAFC 50%, #F5F6F8 70%, #F4F5F7 90%); "
+			+ "background-size: 100% 1px, 100% 1px, 100% 100%", css);
+		Assert.DoesNotContain("border-top: 1px solid #E7E8EA", css);
 		Assert.Contains(".wpf-datagrid-corner { min-width: 6px; padding: 0; background-color: #F0F0F0; }", css);
 		Assert.DoesNotContain("padding-left", css);
 		Assert.DoesNotContain("}}", css); // every rule parses

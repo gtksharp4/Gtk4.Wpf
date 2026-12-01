@@ -97,12 +97,12 @@ public class DataGridViewSortTests : WpfGtkTestBase
 
 			var overlay = Assert.IsType<Gtk.Overlay>(grid._grid.GetChildAt(0, 0));
 			Assert.True(overlay.Child!.HasCssClass(DataGrid.SortedHeaderClass));
-			var glyph = Assert.IsType<Gtk.Label>(overlay.LastChild);
-			Assert.Equal("▲", glyph.Text);
+			var glyph = Assert.IsType<Gtk.DrawingArea>(overlay.LastChild);
+			Assert.Equal(4, glyph.ContentHeight);
 
 			grid.ToggleSort(column);
 			var descending = Assert.IsType<Gtk.Overlay>(grid._grid.GetChildAt(0, 0));
-			Assert.Equal("▼", ((Gtk.Label)descending.LastChild!).Text);
+			Assert.IsType<Gtk.DrawingArea>(descending.LastChild);
 		}
 		finally { win.Close(); }
 	});

@@ -31,17 +31,25 @@ public partial class DataGrid
 	internal const string SortedHeaderClass = "wpf-datagrid-header-sorted";
 	internal const string SortGlyphClass = "wpf-datagrid-sort-glyph";
 
-	// The Aero sort glyph: a small gray-blue triangle centred at the top of the header, up for Ascending.
+	// The Aero2 sort arrow: an 8x4 triangle centred (to the half pixel, as WPF) under the header's top edge, apex up
+	// for Ascending.
 	Gtk.Widget AddSortGlyph(Gtk.Widget header, System.ComponentModel.ListSortDirection direction)
 	{
-		var glyph = new Gtk.Label(direction == System.ComponentModel.ListSortDirection.Ascending ? "▲" : "▼")
+		var glyph = new Gtk.DrawingArea
 		{
-			Halign = Gtk.Align.Center,
+			ContentHeight = DataGridSortArrow.Height,
+			Halign = Gtk.Align.Fill,
 			Valign = Gtk.Align.Start,
+			MarginTop = 1,
 			CanTarget = false,
 			CanFocus = false,
 		};
-		AttachChrome(glyph, SortGlyphClass);
+		glyph.DrawFunc = CairoDrawFunc.Wrap((cr, w, h) =>
+		{
+			cr.Translate((w - DataGridSortArrow.Width) / 2.0, 0);
+			DataGridSortArrow.Paint(cr, direction);
+		});
+		glyph.AddCssClass(SortGlyphClass);
 		var overlay = new Gtk.Overlay { Child = header };
 		overlay.AddOverlay(glyph);
 		return overlay;
