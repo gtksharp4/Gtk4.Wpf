@@ -39,7 +39,8 @@ public partial class TextBox
 	bool _scrollToStart;
 	uint _scrollRepeat;
 
-	bool IsMultiline => AcceptsReturn;
+	// WPF wraps a TextWrapping box whatever its height; only the multiline backing can wrap.
+	bool IsMultiline => AcceptsReturn || TextWrapping != TextWrapping.NoWrap;
 
 	static void OnTextWrappingChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
 		=> ((TextBox)d).ApplyWrapMode();

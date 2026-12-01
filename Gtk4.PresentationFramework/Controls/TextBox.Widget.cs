@@ -39,13 +39,15 @@ public partial class TextBox
 		_entry.Changed += OnEntryChanged;
 		// A single-line TextBox does not handle Enter in WPF: its KeyDown reaches key bindings and the default button.
 		AttachEnterBeforeWidget(_entry);
+		ApplyChrome(_entry);
 		ApplyExplicitHeight();
 		return _entry;
 	}
 
 	Gtk.Widget CreateMultilineWidget()
 	{
-		_textView = new Gtk.TextView();
+		_textView = new Gtk.TextView { LeftMargin = 2, RightMargin = 2 };
+		ApplyChrome(_textView);
 		ApplyWrapMode();
 		ApplyIsReadOnly(IsReadOnly);
 		ApplyAcceptsTab(AcceptsTab);
@@ -53,7 +55,20 @@ public partial class TextBox
 		_textView.Buffer.Text = Text;
 		_textView.Buffer.Changed += OnBufferChanged;
 
+		if (!AcceptsReturn)
+		{
+			// WPF ignores Enter in a wrapping box that does not accept it, but raises KeyDown for it.
+			var enter = new Gtk.EventControllerKey { PropagationPhase = Gtk.PropagationPhase.Capture };
+			enter.KeyPressed += (o, args) =>
+			{
+				bool handled = DispatchEnterBeforeWidget(args.Keyval, args.State, GdkEventTime(o));
+				args.RetVal = handled || IsEnterKeyval(args.Keyval);
+			};
+			_textView.AddController(enter);
+		}
+
 		_scrolled = new Gtk.ScrolledWindow();
+		ApplyChrome(_scrolled);
 		ApplyScrollPolicy();
 		_scrolled.Child = _textView;
 		return _scrolled;
@@ -73,7 +88,18 @@ public partial class TextBox
 	{
 		if (_updating || _textView == null) return;
 		_updating = true;
-		try { SetValue(TextProperty, _textView.Buffer.Text); }
+		try
+		{
+			var buffer = _textView.Buffer;
+			// GtkTextView has no length limit: cut the overflow off the buffer.
+			if (MaxLength > 0 && buffer.CharCount > MaxLength)
+			{
+				var start = buffer.GetIterAtOffset(MaxLength);
+				var end = buffer.EndIter;
+				buffer.Delete(ref start, ref end);
+			}
+			SetValue(TextProperty, buffer.Text);
+		}
 		finally { _updating = false; }
 	}
 

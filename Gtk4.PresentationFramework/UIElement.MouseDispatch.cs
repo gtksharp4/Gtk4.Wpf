@@ -77,7 +77,7 @@ public abstract partial class UIElement
 	/// already dispatched by another (inner) element's controller — see <see cref="MouseDispatchDedupe"/>.
 	/// </summary>
 	/// <summary>The GDK time of the event a controller is handling; the tick count when there is none.</summary>
-	static int GdkEventTime(object controller) =>
+	internal static int GdkEventTime(object controller) =>
 		controller is Gtk.EventController c && c.CurrentEvent is { } ev ? unchecked((int)ev.Time) : Environment.TickCount;
 
 	static bool IsDuplicateDispatch(object controller) =>

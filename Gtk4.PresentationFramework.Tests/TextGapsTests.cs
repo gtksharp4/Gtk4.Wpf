@@ -71,10 +71,10 @@ public class TextGapsTests : WpfGtkTestBase
 	});
 
 	[Fact]
-	public void TextBox_with_wrapping_only_keeps_the_single_line_entry() => Run(() =>
+	public void TextBox_with_wrapping_only_uses_the_wrapping_multiline_backing() => Run(() =>
 	{
 		var tb = new TextBox { TextWrapping = TextWrapping.Wrap };
-		Assert.IsType<Gtk.Entry>(tb.Widget);
+		Assert.IsType<Gtk.ScrolledWindow>(tb.Widget);
 		Assert.Equal(TextWrapping.Wrap, tb.TextWrapping);
 	});
 
@@ -96,8 +96,8 @@ public class TextGapsTests : WpfGtkTestBase
 	public void TextBox_wrapping_without_AcceptsReturn_enforces_MaxLength() => Run(() =>
 	{
 		var tb = new TextBox { TextWrapping = TextWrapping.Wrap, MaxLength = 3 };
-		var entry = (Gtk.Entry)tb.Widget;
-		entry.Text = "abcdef";
+		var entry = View(tb);
+		entry.Buffer.Text = "abcdef";
 		Assert.Equal("abc", tb.Text);
 	});
 

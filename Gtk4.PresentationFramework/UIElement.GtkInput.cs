@@ -66,7 +66,7 @@ public abstract partial class UIElement
 	int? _enterDispatchedAt;
 	bool _enterHandled;
 
-	static bool IsEnterKeyval(uint keyval) => keyval is 0xff0d or 0xff8d or 0xfe34; // Return, KP_Enter, ISO_Enter
+	internal static bool IsEnterKeyval(uint keyval) => keyval is 0xff0d or 0xff8d or 0xfe34; // Return, KP_Enter, ISO_Enter
 
 	/// <summary>
 	/// Adds a capture-phase controller to <paramref name="widget"/> that raises <c>KeyDown</c> for Enter before
