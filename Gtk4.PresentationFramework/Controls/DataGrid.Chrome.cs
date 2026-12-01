@@ -147,7 +147,7 @@ public partial class DataGrid
 			+ "min-height: 17px; }\n");
 		css.Append($".{HeaderFillerClass} {{ background-image: {HeaderGradient}; background-size: auto; "
 			+ "padding: 4px 0 2px; min-height: 4px; min-width: 0; }\n");
-		css.Append($".{SortedHeaderClass} {{ background-image: none; background-color: #F2F9FC; "
+		css.Append($".{SortedHeaderClass} {{ background-image: {SortedHeaderGradient}; background-size: 100% 100%; "
 			+ "border-left: 1px solid #96D9F9; border-right: 1px solid #96D9F9; border-bottom-color: #96D9F9; "
 			+ "padding: 4px 4px 2px 4px; }\n");
 		// A cell has WPF's 1 px transparent border and its text block a 2 px margin: 3 px on each side, the right
@@ -163,12 +163,16 @@ public partial class DataGrid
 		return css.ToString();
 	}
 
-	const string HeaderGradient = "linear-gradient(to bottom, #FFFFFF, #FFFFFF 40%, #F7F8FA 45%, #F2F3F5)";
+	// DataGridHeaderBorder's gradients: two parts with a hard step at offset 0.4091 over the header's box.
+	const string HeaderGradient =
+		"linear-gradient(to bottom, #FFFFFF 0%, #FFFFFF calc(40.91% - 0.5px), #F7F8FA calc(40.91% + 0.5px), #F2F3F5 100%)";
+	const string SortedHeaderGradient =
+		"linear-gradient(to bottom, #F2F9FC 0%, #F2F9FC calc(40.91% - 0.5px), #E1F1F9 calc(40.91% + 0.5px), #D8ECF6 100%)";
 	const string RowHeaderBody = "linear-gradient(to right, #FFFFFF, #FFFFFF 30%, #FAFAFC 50%, #F5F6F8 70%, #F4F5F7 90%)";
 	const string RowHeaderLine =
 		"linear-gradient(to right, #F1F1F1 10%, #EEEEEF 30%, #E7E8EA 50%, #E3E4E6 70%, #DFE0E2 90%)";
 	const string HeaderSeparatorGradient =
-		"linear-gradient(to bottom, #F2F2F2, #F0F0F0 40%, #E6E7E9 45%, #DEDFE1)";
+		"linear-gradient(to bottom, #F2F2F2 0%, #F0F0F0 calc(40.91% - 0.5px), #E8E9EB calc(40.91% + 0.5px), #DEDFE1 100%)";
 
 	// A line takes the brush's color (a gradient's first stop); none is transparent.
 	static string LineColor(Brush? brush, double coverage = 1) => brush switch
