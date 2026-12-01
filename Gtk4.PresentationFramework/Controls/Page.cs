@@ -56,7 +56,8 @@ public partial class Page : FrameworkElement
 	/// <inheritdoc/>
 	protected override Gtk.Widget CreateWidget()
 	{
-		_box = new Gtk.Box(Gtk.Orientation.Vertical, 0);
+		// Homogeneous: the content gets the whole page, as in WPF, not just its natural height.
+		_box = new Gtk.Box(Gtk.Orientation.Vertical, 0) { Homogeneous = true };
 		ApplyContent(null, Content);
 		return _box;
 	}

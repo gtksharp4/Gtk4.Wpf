@@ -64,7 +64,21 @@ static partial class FluentTheme
 	{
 		var dictionary = (ResourceDictionary)new XamlObjectBuilder().Build(prepared.Root);
 		foreach (var font in prepared.Fonts) dictionary[font.Key] = new FontFamily(font.Value);
+		MarkThemeTemplates(dictionary);
 		return dictionary;
+	}
+
+	// Tags the templates of the theme's styles, so a native-backed control keeps its GTK look for them.
+	static void MarkThemeTemplates(ResourceDictionary dictionary)
+	{
+		foreach (var key in dictionary.Keys.Cast<object>().ToList())
+		{
+			if (dictionary.TryGetValue(key, out var value) != true) continue;
+			if (value is FrameworkTemplate template) template.IsThemeTemplate = true;
+			for (Style? s = value as Style; s != null; s = s.BasedOn)
+				foreach (var setter in s.Setters.Concat(s.Triggers.SelectMany(TriggerSetters)).OfType<Setter>())
+					if (setter.Value is FrameworkTemplate t) t.IsThemeTemplate = true;
+		}
 	}
 
 	// Removes the top-level entry containing the failing line; false (rethrow) when there is none.

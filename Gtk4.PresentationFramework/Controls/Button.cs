@@ -24,18 +24,20 @@ public partial class Button : ButtonBase
 		_button.Label = AccessLabel(Content);
 		_button.Clicked += (s, e) => OnClick();
 		PresentAtCreation();
+		ApplyTemplateRoot();
 		return _button;
 	}
 
 	internal override bool GtkWidgetReady => _button != null;
 
+	// While a template is drawn the GTK button's child is the template root, which a label must not replace.
 	internal override void SetGtkLabel(string mnemonic)
 	{
-		if (_button != null) _button.Label = mnemonic;
+		if (_button != null && !IsTemplateRootHosted) _button.Label = mnemonic;
 	}
 
 	internal override void SetGtkChild(Gtk.Widget? child)
 	{
-		if (_button != null) _button.Child = child!;
+		if (_button != null && !IsTemplateRootHosted) _button.Child = child!;
 	}
 }

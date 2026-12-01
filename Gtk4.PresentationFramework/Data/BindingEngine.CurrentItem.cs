@@ -35,8 +35,9 @@ internal static partial class BindingEngine
 		int depth = 0;
 		foreach (char c in path)
 		{
-			if (c == '(') depth++;
-			else if (c == ')' && depth > 0) depth--;
+			// Separators inside (Owner.Property) and [index, arguments] do not split the step.
+			if (c == '(' || c == '[') depth++;
+			else if ((c == ')' || c == ']') && depth > 0) depth--;
 			if (c == '.' && depth == 0) Flush();
 			else if (c == '/' && depth == 0)
 			{
@@ -54,7 +55,10 @@ internal static partial class BindingEngine
 	{
 		if (string.IsNullOrEmpty(path)) return null;
 		var steps = ParseSteps(path!);
-		return steps.Count > 0 ? steps[0].Name : null;
+		var name = steps.Count > 0 ? steps[0].Name : null;
+		// Strings[Cockpit] changes with Strings; [0] indexes the source itself (any change may matter).
+		if (name != null && IsIndexedStep(name)) name = IndexedStepHead(name) is { Length: > 0 } head ? head : null;
+		return name;
 	}
 
 	/// <summary>Splits <paramref name="path"/> into the part before its last property and that property.</summary>
@@ -96,6 +100,7 @@ internal static partial class BindingEngine
 	internal static bool TryGetMember(object owner, string name, List<ICollectionView>? views, out object? value)
 	{
 		value = null;
+		if (IsIndexedStep(name)) return TryGetIndexed(owner, name, views, out value);
 		if (name.Length > 0 && name[0] == '(')
 		{
 			var clr = ClrNameOfOwnedStep(owner, name);

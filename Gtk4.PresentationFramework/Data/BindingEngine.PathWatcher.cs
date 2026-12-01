@@ -43,6 +43,11 @@ internal sealed class PathWatcher : IDisposable
 
 	void Watch(object node, string step)
 	{
+		if (BindingEngine.IsIndexedStep(step))
+		{
+			WatchIndexed(node, step);
+			return;
+		}
 		var name = BindingEngine.ClrNameOfOwnedStep(node, step) ?? step;
 		if (node is INotifyPropertyChanged inpc)
 		{
@@ -62,6 +67,33 @@ internal sealed class PathWatcher : IDisposable
 			PropertyChangedCallback callback = (o, e) => OnNodeChanged();
 			d.AddChangeHook(dp, callback);
 			_detach.Add(() => d.RemoveChangeHook(dp, callback));
+		}
+	}
+
+	// Name[...]: the property by name, then the indexed object's "Item[]" change and collection changes, as WPF.
+	void WatchIndexed(object node, string step)
+	{
+		string head = BindingEngine.IndexedStepHead(step);
+		object? indexed = node;
+		if (head.Length > 0)
+		{
+			Watch(node, head);
+			if (!BindingEngine.TryGetMember(node, head, null, out indexed)) return;
+		}
+		if (indexed is INotifyPropertyChanged inpc)
+		{
+			PropertyChangedEventHandler handler = (s, e) =>
+			{
+				if (string.IsNullOrEmpty(e.PropertyName) || e.PropertyName == "Item[]") OnNodeChanged();
+			};
+			inpc.PropertyChanged += handler;
+			_detach.Add(() => inpc.PropertyChanged -= handler);
+		}
+		if (indexed is System.Collections.Specialized.INotifyCollectionChanged incc)
+		{
+			System.Collections.Specialized.NotifyCollectionChangedEventHandler handler = (s, e) => OnNodeChanged();
+			incc.CollectionChanged += handler;
+			_detach.Add(() => incc.CollectionChanged -= handler);
 		}
 	}
 

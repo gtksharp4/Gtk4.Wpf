@@ -72,6 +72,7 @@ public partial class ContentControl : Control
 	protected override Gtk.Widget CreateWidget()
 	{
 		_box = new Gtk.Box(Gtk.Orientation.Vertical, 0);
+		ApplyContentFill();
 		_label = new Gtk.Label(string.Empty);
 		_box.Add(_label);
 		RefreshPresentation();

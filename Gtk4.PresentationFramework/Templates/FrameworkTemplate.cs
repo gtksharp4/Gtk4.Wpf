@@ -25,6 +25,12 @@ public abstract class FrameworkTemplate
 	public void Seal() => IsSealed = true;
 
 	/// <summary>
+	/// Whether the template belongs to a built-in theme (Fluent): a control backed by a native GTK widget keeps
+	/// the GTK look for it instead of drawing the template.
+	/// </summary>
+	internal bool IsThemeTemplate { get; set; }
+
+	/// <summary>
 	/// Creates a new instance of the visual tree defined by this template.
 	/// Returns <c>null</c> when no <see cref="Factory"/> has been set.
 	/// </summary>

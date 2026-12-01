@@ -59,9 +59,11 @@ public partial class ContentControl
 		{
 			_hosted = element;
 			_hostedContent = content;
+			ShowLabel(false);
 			HostElement(element.Widget);
 			return;
 		}
+		ShowLabel(true);
 		ShowContentAsText(content);
 	}
 
