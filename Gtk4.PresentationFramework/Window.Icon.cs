@@ -8,7 +8,7 @@ namespace System.Windows;
 
 public partial class Window
 {
-	const int IconSize = 24;
+	const int IconSize = 16;
 	const uint IconHoverCssPriority = 601;
 	const string IconHoverCss = ".titlebar-icon:hover { filter: drop-shadow(0px 2px 3px rgba(0,0,0,0.65)); }";
 	const string DefaultIconResourceName = "Gtk4.PresentationFramework.GtkSharp.png";
@@ -56,6 +56,7 @@ public partial class Window
 	{
 		_headerBar = new Gtk.HeaderBar(); // ShowTitleButtons defaults true: keep min/max/close
 		win.Titlebar = _headerBar;
+		StyleCaption(win, _headerBar);
 		UpdateHeaderBarIcon();
 	}
 
@@ -78,12 +79,18 @@ public partial class Window
 
 		_iconImage = CreateIconImage();
 		if (_iconImage != null)
+		{
 			_headerBar.PackStart(_iconImage);
+			// PackStart appends: the icon goes before the title label.
+			_headerBar.Remove(_captionTitle!);
+			_headerBar.PackStart(_captionTitle!);
+		}
 	}
 
 	Gtk.Image? CreateIconImage()
 	{
-		Gtk.Image? img = LoadIconImage(Icon) ?? LoadDefaultIconImage() ?? Gtk.Image.NewFromIconName(DefaultIconName);
+		Gtk.Image? img = LoadIconImage(Icon) ?? LoadApplicationIconImage() ?? LoadDefaultIconImage()
+			?? Gtk.Image.NewFromIconName(DefaultIconName);
 		if (img != null)
 		{
 			// Explicit size requests make the header-bar image take space and render.

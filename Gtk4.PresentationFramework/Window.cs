@@ -31,7 +31,11 @@ public partial class Window : ContentControl
 	{
 		var w = (Window)d;
 		if (w._window != null)
+		{
 			w._window.Title = (string?)e.NewValue ?? string.Empty;
+			if (w._captionTitle != null)
+				w._captionTitle.Text = w.Title;
+		}
 	}
 
 	/// <summary>Gets or sets the window title.</summary>

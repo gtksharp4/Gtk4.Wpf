@@ -49,13 +49,14 @@ public class GtkLayoutMappingTests : WpfGtkTestBase
 		Assert.Equal(Gtk.Align.Fill, tb.Widget.Halign);
 	});
 
+	// WPF Width/Height are the outer size: the GTK window is the 8 px side and bottom borders smaller.
 	[Fact]
 	public void Window_Width_Height_set_default_size() => Run(() =>
 	{
 		var win = new WpfWindow { Title = "Sized", Width = 800, Height = 450 };
 		var gtkWin = (Gtk.Window)win.Widget;
-		Assert.Equal(800, gtkWin.DefaultWidth);
-		Assert.Equal(450, gtkWin.DefaultHeight);
+		Assert.Equal(800 - 16, gtkWin.DefaultWidth);
+		Assert.Equal(450 - 8, gtkWin.DefaultHeight);
 	});
 
 	[Fact]
@@ -65,7 +66,7 @@ public class GtkLayoutMappingTests : WpfGtkTestBase
 		// window is pinned to its Width/Height via a size request too.
 		var win = new WpfWindow { Title = "Pinned", Width = 800, Height = 450 };
 		var gtkWin = (Gtk.Window)win.Widget;
-		Assert.Equal(800, gtkWin.WidthRequest);
-		Assert.Equal(450, gtkWin.HeightRequest);
+		Assert.Equal(800 - 16, gtkWin.WidthRequest);
+		Assert.Equal(450 - 8, gtkWin.HeightRequest);
 	});
 }

@@ -81,7 +81,7 @@ public class WindowLifecycleGtkSmokeTests : WpfGtkTestBase
 			Assert.True(GtkPump.Until(() => events.Count > 0), "no SizeChanged after resize");
 			Assert.True(events[0].WidthChanged);
 			Assert.Equal(before, events[0].PreviousSize.Width);
-			Assert.Equal(GtkAllocationSync.BorderBoxSize(win.Widget).Width, win.ActualWidth);
+			Assert.Equal(GtkAllocationSync.BorderBoxSize(win.Widget).Width + WpfWindow.FrameWidth, win.ActualWidth);
 		}
 		finally { win.Close(); }
 	});

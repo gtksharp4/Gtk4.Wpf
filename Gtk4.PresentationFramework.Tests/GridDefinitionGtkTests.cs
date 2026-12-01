@@ -41,7 +41,7 @@ public class GridDefinitionGtkTests : WpfGtkTestBase
 				ys[i] = b.Y;
 			}
 			Assert.True(ys[0] < ys[1] && ys[1] < ys[2], $"row Y positions were {ys[0]}, {ys[1]}, {ys[2]}");
-			Assert.Equal(grid.RowDefinitions[2].ActualHeight, 2 * grid.RowDefinitions[1].ActualHeight, 1);
+			Assert.Equal(grid.RowDefinitions[2].ActualHeight, 2 * grid.RowDefinitions[1].ActualHeight, 1.0);
 		}
 		finally { win.Close(); }
 	});

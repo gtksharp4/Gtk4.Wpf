@@ -61,9 +61,15 @@ public partial class Window
 		}
 		win.Measure(Gtk.Orientation.Horizontal, -1, out int minW, out int natW, out _, out _);
 		var desired = managed ? ManagedExtraSize(contentElement!) : default;
+		// Min/Max and the work area are outer (WPF) sizes; the GTK window is the frame smaller.
+		natW += FrameWidth;
+		minW += FrameWidth;
 		if (fitW) natW += (int)Math.Ceiling(desired.Width);
 		int targetW = fitW ? Clamp(natW, MinWidth, WorkLimit(MaxWidth, managed, SystemParameters.WorkArea.Width)) : -1;
-		win.Measure(Gtk.Orientation.Vertical, fitW ? targetW : -1, out int minH, out int natH, out _, out _);
+		win.Measure(Gtk.Orientation.Vertical, fitW ? targetW - FrameWidth : -1, out int minH, out int natH, out _,
+			out _);
+		natH += FrameHeight;
+		minH += FrameHeight;
 		if (fitH) natH += (int)Math.Ceiling(desired.Height);
 		int targetH = fitH ? Clamp(natH, MinHeight, WorkLimit(MaxHeight, managed, SystemParameters.WorkArea.Height)) : -1;
 
@@ -77,9 +83,10 @@ public partial class Window
 		if (changeW || changeH)
 		{
 			// -1 would clear the default ApplyWindowSize gave the axis SizeToContent does not size.
-			int otherW = AxisSize(false, Width, MinWidth, MaxWidth, SystemParameters.WorkArea.Width, out _);
-			int otherH = AxisSize(false, Height, MinHeight, MaxHeight, SystemParameters.WorkArea.Height, out _);
-			win.SetDefaultSize(fitW ? (changeW ? targetW : -1) : otherW, fitH ? (changeH ? targetH : -1) : otherH);
+			int otherW = AxisSize(false, Width, MinWidth, MaxWidth, SystemParameters.WorkArea.Width, FrameWidth, out _);
+			int otherH = AxisSize(false, Height, MinHeight, MaxHeight, SystemParameters.WorkArea.Height, FrameHeight, out _);
+			win.SetDefaultSize(fitW ? (changeW ? targetW - FrameWidth : -1) : otherW,
+				fitH ? (changeH ? targetH - FrameHeight : -1) : otherH);
 		}
 	}
 
