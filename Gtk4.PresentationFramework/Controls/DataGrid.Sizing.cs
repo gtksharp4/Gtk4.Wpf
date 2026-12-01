@@ -8,6 +8,7 @@ public partial class DataGrid
 		base.OnPropertyChanged(e);
 		if (_scroll != null && (e.Property == HeightProperty || e.Property == WidthProperty))
 			SyncScrollerSizing();
+		if (e.Property == HeadersVisibilityProperty) UpdateChrome();
 	}
 
 	// As WPF's ScrollViewer: without an explicit size the grid asks for the room of all its rows and columns (and

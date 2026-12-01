@@ -124,7 +124,11 @@ public partial class DataGrid : Control
 		_grid = new Gtk.Grid();
 		_grid.RowHomogeneous = false;
 		_grid.ColumnHomogeneous = false;
+		// The rows take their own height; the grid's background shows below them, as in WPF.
+		_grid.Valign = Gtk.Align.Start;
 		_scroll.Child = _grid;
+		AttachChrome(_scroll, ChromeClass);
+		AttachChrome(_grid, BodyClass);
 		SyncScrollerSizing();
 		Columns.CollectionChanged += (s, e) => Rebuild();
 		Rebuild();

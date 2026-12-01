@@ -112,7 +112,9 @@ public class DataGridColumnWidthTests : WpfGtkTestBase
 			var header = grid._grid!.GetChildAt(0, 0)!;
 			header.Measure(Gtk.Orientation.Horizontal, -1, out _, out var natural, out _, out _);
 			Assert.True(natural > 10);
-			Assert.True(header.Width >= natural, $"header allocated {header.Width}, natural {natural}");
+			// The measure includes the header's CSS padding and border, so compare it with the border box.
+			Assert.True(header.ComputeBounds(grid._grid!, out var bounds));
+			Assert.True(bounds.Width >= natural, $"header allocated {bounds.Width}, natural {natural}");
 			Assert.True(header.Width > 10);
 		}
 		finally { win.Close(); }

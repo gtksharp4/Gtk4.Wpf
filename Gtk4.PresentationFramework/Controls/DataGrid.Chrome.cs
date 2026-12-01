@@ -1,0 +1,153 @@
+using System.Linq;
+using System.Text;
+using System.Windows.Media;
+
+namespace System.Windows.Controls;
+
+/// <summary>Specifies which grid lines a <see cref="DataGrid"/> draws.</summary>
+public enum DataGridGridLinesVisibility
+{
+	/// <summary>Both horizontal and vertical lines.</summary>
+	All,
+	/// <summary>Horizontal lines only.</summary>
+	Horizontal,
+	/// <summary>No lines.</summary>
+	None,
+	/// <summary>Vertical lines only.</summary>
+	Vertical,
+}
+
+/// <summary>
+/// The default look of WPF's DataGrid (its Aero2 theme, as measured on Windows): a light gray body with a
+/// blue-gray border, white gradient column headers with light separators, white rows with black grid lines and a
+/// narrow row-header gutter. <see cref="Control.Background"/>, <see cref="Control.BorderBrush"/>,
+/// <see cref="GridLinesVisibility"/>, the grid-line brushes and <see cref="RowBackground"/> drive it; an explicit
+/// Background or BorderBrush still wins through the element's own appearance CSS (a higher priority).
+/// </summary>
+public partial class DataGrid
+{
+	/// <summary>Identifies <see cref="GridLinesVisibility"/>. Default All.</summary>
+	public static readonly DependencyProperty GridLinesVisibilityProperty = DependencyProperty.Register(
+		nameof(GridLinesVisibility), typeof(DataGridGridLinesVisibility), typeof(DataGrid),
+		new FrameworkPropertyMetadata(DataGridGridLinesVisibility.All, OnChromeChanged));
+
+	/// <summary>Identifies <see cref="HorizontalGridLinesBrush"/>. Default black.</summary>
+	public static readonly DependencyProperty HorizontalGridLinesBrushProperty = DependencyProperty.Register(
+		nameof(HorizontalGridLinesBrush), typeof(Brush), typeof(DataGrid),
+		new FrameworkPropertyMetadata(Brushes.Black, OnChromeChanged));
+
+	/// <summary>Identifies <see cref="VerticalGridLinesBrush"/>. Default black.</summary>
+	public static readonly DependencyProperty VerticalGridLinesBrushProperty = DependencyProperty.Register(
+		nameof(VerticalGridLinesBrush), typeof(Brush), typeof(DataGrid),
+		new FrameworkPropertyMetadata(Brushes.Black, OnChromeChanged));
+
+	/// <summary>Identifies <see cref="RowBackground"/>. Default null (rows are white).</summary>
+	public static readonly DependencyProperty RowBackgroundProperty = DependencyProperty.Register(
+		nameof(RowBackground), typeof(Brush), typeof(DataGrid),
+		new FrameworkPropertyMetadata(null, OnChromeChanged));
+
+	/// <summary>Gets or sets which grid lines are drawn.</summary>
+	public DataGridGridLinesVisibility GridLinesVisibility
+	{
+		get => (DataGridGridLinesVisibility)GetValue(GridLinesVisibilityProperty)!;
+		set => SetValue(GridLinesVisibilityProperty, value);
+	}
+
+	/// <summary>Gets or sets the brush of the lines between rows.</summary>
+	public Brush? HorizontalGridLinesBrush
+	{
+		get => (Brush?)GetValue(HorizontalGridLinesBrushProperty);
+		set => SetValue(HorizontalGridLinesBrushProperty, value);
+	}
+
+	/// <summary>Gets or sets the brush of the lines between columns.</summary>
+	public Brush? VerticalGridLinesBrush
+	{
+		get => (Brush?)GetValue(VerticalGridLinesBrushProperty);
+		set => SetValue(VerticalGridLinesBrushProperty, value);
+	}
+
+	/// <summary>Gets or sets the background of the rows (white when null, as WPF's theme draws them).</summary>
+	public Brush? RowBackground
+	{
+		get => (Brush?)GetValue(RowBackgroundProperty);
+		set => SetValue(RowBackgroundProperty, value);
+	}
+
+	internal const string ChromeClass = "wpf-datagrid";
+	internal const string HeaderClass = "wpf-datagrid-header";
+	internal const string CellClass = "wpf-datagrid-cell";
+	internal const string BodyClass = "wpf-datagrid-body";
+
+	// Below the element appearance CSS (600), above the theme.
+	const uint ChromePriority = 590;
+
+	Gtk.CssProvider? _chrome;
+
+	/// <summary>The chrome CSS last loaded; for tests.</summary>
+	internal string ChromeCss { get; private set; } = string.Empty;
+
+	static void OnChromeChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
+		((DataGrid)d).UpdateChrome();
+
+	// One provider per grid, added to each widget it styles: a GTK 4 widget's own provider does not reach its
+	// children, so the scroll window, the body, every header and every cell carry it.
+	void AttachChrome(Gtk.Widget widget, string cssClass)
+	{
+		if (_chrome == null)
+		{
+			_chrome = new Gtk.CssProvider();
+			UpdateChrome();
+		}
+		// Cells are reused across rebuilds; the class marks a widget that already carries the provider.
+		if (widget.HasCssClass(cssClass)) return;
+		widget.AddCssClass(cssClass);
+		widget.StyleContext.AddProvider(_chrome, ChromePriority);
+	}
+
+	void UpdateChrome()
+	{
+		if (_chrome == null) return;
+		string css = BuildChromeCss();
+		if (css == ChromeCss) return;
+		ChromeCss = css;
+		_chrome.LoadFromData(css);
+	}
+
+	internal string BuildChromeCss()
+	{
+		var lines = GridLinesVisibility;
+		bool horizontal = lines is DataGridGridLinesVisibility.All or DataGridGridLinesVisibility.Horizontal;
+		bool vertical = lines is DataGridGridLinesVisibility.All or DataGridGridLinesVisibility.Vertical;
+		string rowBackground = BrushCss.Background(RowBackground);
+		if (rowBackground.Length == 0) rowBackground = "background-color: #FFFFFF;";
+		bool rowHeaders = HeadersVisibility is DataGridHeadersVisibility.All or DataGridHeadersVisibility.Row;
+		var css = new StringBuilder();
+		css.Append($".{ChromeClass} {{ background-color: #F0F0F0; border: 1px solid #688CAF; }}\n");
+		// The row-header gutter: a 5 px light strip closed by a separator line, beside the headers and rows.
+		css.Append($".{BodyClass} {{ background-color: transparent; ");
+		css.Append(rowHeaders
+			? "padding-left: 5px; background-image: linear-gradient(to right, #FFFFFF, #F4F5F7 4px, #D5D5D5 4px, "
+				+ "#D5D5D5 5px, rgba(0,0,0,0) 5px); background-repeat: no-repeat; }\n"
+			: "padding-left: 0; background-image: none; }\n");
+		css.Append($".{HeaderClass} {{ background-image: linear-gradient(to bottom, #FFFFFF, #FFFFFF 40%, #F7F8FA 45%, "
+			+ "#F2F3F5); border-right: 1px solid #E4E5E7; border-bottom: 1px solid #D5D5D5; padding: 3px 4px; "
+			+ "min-height: 17px; }\n");
+		css.Append($".{CellClass} {{ {rowBackground} padding: 1px 2px; ");
+		css.Append(vertical
+			? $"border-right: 1px solid {LineColor(VerticalGridLinesBrush)}; " : "border-right: none; ");
+		css.Append(horizontal
+			? $"border-bottom: 1px solid {LineColor(HorizontalGridLinesBrush)}; " : "border-bottom: none; ");
+		css.Append("}\n");
+		return css.ToString();
+	}
+
+	// A line takes the brush's color (a gradient's first stop); none is transparent.
+	static string LineColor(Brush? brush) => brush switch
+	{
+		SolidColorBrush s => BrushCss.Rgba(s.Color, s.Opacity),
+		GradientBrush g when g.GradientStops.Count > 0 =>
+			BrushCss.Rgba(g.GradientStops.OrderBy(x => x.Offset).First().Color, g.Opacity),
+		_ => "transparent",
+	};
+}

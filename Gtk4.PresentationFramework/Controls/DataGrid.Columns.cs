@@ -131,6 +131,8 @@ public partial class DataGrid
 			var col = cols[c];
 			var hdr = CreateHeaderWidget(col);
 			hdr.AddCssClass("datagrid-header");
+			AttachChrome(hdr, HeaderClass);
+			if (hdr is Gtk.Label text) text.Xalign = 0f;
 			_grid.Attach(hdr, c, 0, 1, 1);
 			AttachHeaderClick(hdr, col);
 		}
@@ -144,6 +146,7 @@ public partial class DataGrid
 			{
 				var cell = cells[c].Widget;
 				cell.AddCssClass("datagrid-cell");
+				AttachChrome(cell, CellClass);
 				_grid.Attach(cell, c, r + 1, 1, 1);
 			}
 			// Row click for selection: the gesture sits on the first cell, once per cell.
