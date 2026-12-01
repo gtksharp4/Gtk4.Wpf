@@ -106,6 +106,14 @@ public partial class DataGrid
 		ExistingAutomationPeer?.NotifyChildrenChanged();
 	}
 
+	// A row header (or the corner above them): grid column -1, so the data columns keep their indices.
+	Gtk.Widget CreateRowHeader(string cssClass)
+	{
+		var header = new Gtk.Box(Gtk.Orientation.Horizontal, 0) { CanTarget = false };
+		AttachChrome(header, cssClass);
+		return header;
+	}
+
 	// An empty widget carrying the header or cell chrome, so the row background and grid line continue.
 	Gtk.Widget CreateFiller(string fillerClass, string chromeClass, bool expand)
 	{
@@ -160,6 +168,9 @@ public partial class DataGrid
 		// WPF's trailing filler header takes the width the columns leave, out to the grid's right edge.
 		bool fillerExpands = !cols.Any(c => c.Width.IsStar);
 		_grid.Attach(CreateFiller(HeaderFillerClass, HeaderClass, fillerExpands), cols.Count, 0, 1, 1);
+		bool rowHeaders = HeadersVisibility is DataGridHeadersVisibility.All or DataGridHeadersVisibility.Row;
+		// WPF sizes the corner like the row headers, which take no width while there are no rows.
+		if (rowHeaders && _rows.Count > 0) _grid.Attach(CreateRowHeader(CornerClass), -1, 0, 1, 1);
 
 		// Data rows: each GTK cell is the widget of a DataGridCell hosting the column's element.
 		var rows = RowContainers;
@@ -174,6 +185,7 @@ public partial class DataGrid
 				_grid.Attach(cell, c, r + 1, 1, 1);
 			}
 			_grid.Attach(CreateFiller(CellFillerClass, CellClass, fillerExpands), cols.Count, r + 1, 1, 1);
+			if (rowHeaders) _grid.Attach(CreateRowHeader(RowHeaderClass), -1, r + 1, 1, 1);
 			// Row click for selection: the gesture sits on the first cell, once per cell.
 			if (cells.Count > 0 && !cells[0].RowClickWired)
 			{

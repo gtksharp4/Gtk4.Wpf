@@ -80,6 +80,8 @@ public partial class DataGrid
 	internal const string HeaderFillerClass = "wpf-datagrid-header-filler";
 	internal const string CellFillerClass = "wpf-datagrid-cell-filler";
 	internal const string BodyClass = "wpf-datagrid-body";
+	internal const string RowHeaderClass = "wpf-datagrid-row-header";
+	internal const string CornerClass = "wpf-datagrid-corner";
 
 	// Below the element appearance CSS (600), above the theme.
 	const uint ChromePriority = 590;
@@ -123,23 +125,28 @@ public partial class DataGrid
 		bool vertical = lines is DataGridGridLinesVisibility.All or DataGridGridLinesVisibility.Vertical;
 		string rowBackground = BrushCss.Background(RowBackground);
 		if (rowBackground.Length == 0) rowBackground = "background-color: #FFFFFF;";
-		bool rowHeaders = HeadersVisibility is DataGridHeadersVisibility.All or DataGridHeadersVisibility.Row;
 		var css = new StringBuilder();
 		css.Append($".{ChromeClass} {{ background-color: #F0F0F0; border: 1px solid #688CAF; }}\n");
-		// The row-header gutter: a 5 px light strip closed by a separator line, beside the headers and rows.
-		css.Append($".{BodyClass} {{ background-color: transparent; ");
-		css.Append(rowHeaders
-			? "padding-left: 5px; background-image: linear-gradient(to right, #FFFFFF, #F4F5F7 4px, #D5D5D5 4px, "
-				+ "#D5D5D5 5px, rgba(0,0,0,0) 5px); background-repeat: no-repeat; }\n"
-			: "padding-left: 0; background-image: none; }\n");
-		css.Append($".{HeaderClass} {{ background-image: linear-gradient(to bottom, #FFFFFF, #FFFFFF 40%, #F7F8FA 45%, "
-			+ "#F2F3F5); border-right: 1px solid #E4E5E7; border-bottom: 1px solid #D5D5D5; padding: 3px 4px; "
+		css.Append($".{BodyClass} {{ background-color: transparent; }}\n");
+		// A row header is 5 px of light gradient closed by a separator line, set off from its neighbours by 1 px
+		// lines; the corner above the headers is a flat cell without the line.
+		css.Append($".{RowHeaderClass} {{ min-width: 5px; padding: 0; background-image: linear-gradient(to right, "
+			+ "#FFFFFF, #FFFFFF 35%, #F4F5F7); border-top: 1px solid #E7E8EA; border-bottom: 1px solid #E7E8EA; "
+			+ "border-right: 1px solid #D5D5D5; }\n");
+		css.Append($".{CornerClass} {{ min-width: 6px; padding: 0; background-color: #F0F0F0; }}\n");
+		// The header gradient with a 2 px gripper-style separator on its right; the padding leaves room for it.
+		css.Append($".{HeaderClass} {{ background-image: {HeaderSeparatorGradient}, {HeaderGradient}; "
+			+ "background-size: 2px 100%, 100% 100%; background-position: right top, left top; "
+			+ "background-repeat: no-repeat; border-bottom: 1px solid #D5D5D5; padding: 4px 6px 2px 4px; "
 			+ "min-height: 17px; }\n");
-		css.Append($".{HeaderFillerClass} {{ padding: 3px 0; min-height: 4px; min-width: 0; }}\n");
+		css.Append($".{HeaderFillerClass} {{ background-image: {HeaderGradient}; background-size: auto; "
+			+ "padding: 4px 0 2px; min-height: 4px; min-width: 0; }\n");
 		css.Append($".{SortedHeaderClass} {{ background-image: none; background-color: #F2F9FC; "
-			+ "border-left: 1px solid #96D9F9; border-right: 1px solid #96D9F9; }\n");
+			+ "border-left: 1px solid #96D9F9; border-right: 1px solid #96D9F9; padding: 4px 5px 2px 3px; }\n");
 		css.Append($".{SortGlyphClass} {{ color: #9DB3C8; font-size: 8px; margin-top: 1px; padding: 0; min-height: 0; }}\n");
-		css.Append($".{CellClass} {{ {rowBackground} padding: 1px 2px; ");
+		// A cell has WPF's 1 px transparent border and its text block a 2 px margin: 3 px on each side, the right
+		// one beside the grid line.
+		css.Append($".{CellClass} {{ {rowBackground} padding: 1px 3px; ");
 		css.Append(vertical
 			? $"border-right: 1px solid {LineColor(VerticalGridLinesBrush)}; " : "border-right: none; ");
 		css.Append(horizontal
@@ -148,6 +155,10 @@ public partial class DataGrid
 		css.Append($".{CellFillerClass} {{ padding: 0; min-width: 0; min-height: 0; border-right: none; }}\n");
 		return css.ToString();
 	}
+
+	const string HeaderGradient = "linear-gradient(to bottom, #FFFFFF, #FFFFFF 40%, #F7F8FA 45%, #F2F3F5)";
+	const string HeaderSeparatorGradient =
+		"linear-gradient(to bottom, #F2F2F2, #F0F0F0 40%, #E6E7E9 45%, #DEDFE1)";
 
 	// A line takes the brush's color (a gradient's first stop); none is transparent.
 	static string LineColor(Brush? brush) => brush switch

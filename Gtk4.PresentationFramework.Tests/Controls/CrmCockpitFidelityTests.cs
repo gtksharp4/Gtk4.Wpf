@@ -15,7 +15,7 @@ namespace Gtk4.PresentationFramework.Tests.Controls;
 /// </summary>
 public class CrmCockpitFidelityTests : WpfGtkTestBase
 {
-	const double Gutter = 5; // the row-header gutter is body padding; child bounds exclude it
+	const double Gutter = 0; // the row headers are children of the body, so its bounds include them
 
 	static void Shown(WpfWindow win, FrameworkElement probe)
 	{
@@ -35,7 +35,7 @@ public class CrmCockpitFidelityTests : WpfGtkTestBase
 		Assert.Contains("background-color: #F0F0F0", css);
 		Assert.Contains("border-right: 1px solid rgba(0,0,0,1)", css);
 		Assert.Contains("border-bottom: 1px solid rgba(0,0,0,1)", css);
-		Assert.Contains("padding-left: 5px", css); // the row-header gutter
+		Assert.Contains(".wpf-datagrid-row-header { min-width: 5px", css);
 	});
 
 	[Fact]
@@ -104,7 +104,7 @@ public class CrmCockpitFidelityTests : WpfGtkTestBase
 		Assert.Contains("border-right: none", css);
 		Assert.Contains("border-bottom: 1px solid rgba(1,2,3,1)", css);
 		Assert.Contains("background-color: rgba(255,255,224,1)", css);
-		Assert.Contains("padding-left: 0", css);
+		Assert.Null(grid._grid!.GetChildAt(-1, 1)); // no row headers
 	});
 
 	[Fact]

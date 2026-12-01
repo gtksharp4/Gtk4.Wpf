@@ -28,7 +28,7 @@ public partial class DataGrid
 		set => SetValue(ColumnWidthProperty, value);
 	}
 
-	/// <summary>Gets or sets the minimum column width. Stored only.</summary>
+	/// <summary>Gets or sets the minimum width of the columns without an absolute width.</summary>
 	public double MinColumnWidth
 	{
 		get => (double)GetValue(MinColumnWidthProperty)!;
@@ -60,7 +60,7 @@ public partial class DataGrid
 		for (int c = 0; c < cols.Count; c++)
 		{
 			var width = cols[c].Width;
-			var request = width.IsAbsolute ? (int)Math.Round(width.Value) : -1;
+			var request = (int)Math.Round(width.IsAbsolute ? width.Value : MinColumnWidth);
 			var header = _grid.GetChildAt(c, 0);
 			header?.SetSizeRequest(request, -1);
 			for (int r = 0; _grid.GetChildAt(c, r) is Gtk.Widget cell; r++)

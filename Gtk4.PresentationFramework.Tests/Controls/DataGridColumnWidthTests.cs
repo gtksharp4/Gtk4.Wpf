@@ -85,7 +85,7 @@ public class DataGridColumnWidthTests : WpfGtkTestBase
 		Assert.False(native.GetChildAt(1, 1)!.Hexpand);
 		Assert.Equal(120, WidthRequest(native.GetChildAt(1, 0)!));
 		pixel.Width = DataGridLength.Auto;
-		Assert.Equal(-1, WidthRequest(native.GetChildAt(1, 0)!));
+		Assert.Equal(20, WidthRequest(native.GetChildAt(1, 0)!)); // an auto column requests MinColumnWidth
 		grid.Columns[2].ClearValue(DataGridColumn.WidthProperty);
 		grid.ColumnWidth = Star(1);
 		GtkPump.For(100);
