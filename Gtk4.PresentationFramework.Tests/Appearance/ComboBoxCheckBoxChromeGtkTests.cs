@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
@@ -167,7 +168,7 @@ public class ComboBoxCheckBoxChromeGtkTests : WpfGtkTestBase
 	});
 
 	[Fact]
-	public void CheckBox_glyph_is_a_13x13_square_with_a_707070_border_and_white_fill() => Run(() =>
+	public void CheckBox_glyph_is_a_14x13_box_with_a_707070_border_and_white_fill() => Run(() =>
 	{
 		var chk = new CheckBox { Content = "Main contact" };
 		var win = Show(chk);
@@ -182,7 +183,7 @@ public class ComboBoxCheckBoxChromeGtkTests : WpfGtkTestBase
 						minX = Math.Min(minX, x); maxX = Math.Max(maxX, x);
 						minY = Math.Min(minY, y); maxY = Math.Max(maxY, y);
 					}
-			Assert.Equal(13, maxX - minX + 1);
+			Assert.Equal(14, maxX - minX + 1);
 			Assert.Equal(13, maxY - minY + 1);
 			Assert.True(Near(px.At(minX + 6, minY + 6), 255, 255, 255), "white fill");
 			Assert.True(Near(px.At(minX, minY), 112, 112, 112), "square corner");
@@ -191,15 +192,69 @@ public class ComboBoxCheckBoxChromeGtkTests : WpfGtkTestBase
 	});
 
 	[Fact]
-	public void CheckBox_content_starts_4px_after_the_glyph() => Run(() =>
+	public void CheckBox_content_starts_6px_after_the_glyph_box() => Run(() =>
 	{
 		var chk = new CheckBox { Content = "Main contact" };
 		var win = Show(chk);
 		try
 		{
 			var label = (Gtk.Label)chk.Widget.LastChild!;
-			Assert.Equal(17, label.Allocation.X);
+			Assert.Equal(20, label.Allocation.X);
 		}
 		finally { win.Close(); }
+	});
+
+	[Fact]
+	public void CheckBox_glyph_is_top_aligned_at_y1_and_the_on_a_tall_line() => Run(() =>
+	{
+		var chk = new CheckBox { Content = new TextBlock { Text = "Main contact", FontSize = 40 } };
+		var win = Show(chk);
+		try
+		{
+			Assert.Equal(VerticalAlignment.Top, chk.VerticalContentAlignment);
+			var glyph = chk.Widget.FirstChild!;
+			Assert.True(chk.ActualHeight > 40, $"tall, was {chk.ActualHeight}");
+			Assert.Equal(1, glyph.Allocation.Y);
+			Assert.Equal(1, glyph.Allocation.X);
+			Assert.Equal(14, glyph.Allocation.Width);
+			Assert.Equal(13, glyph.Allocation.Height);
+		}
+		finally { win.Close(); }
+	});
+
+	[Fact]
+	public void ComboBox_chevron_is_the_5x4_Aero2_path_12px_from_the_right_edge() => Run(() =>
+	{
+		var cb = Gender();
+		var win = Show(cb);
+		try
+		{
+			var px = WidgetPixels.Capture(cb.Widget);
+			int minX = int.MaxValue, maxX = -1, minY = int.MaxValue, maxY = -1;
+			for (int x = 90; x < px.Width - 1; x++)
+				for (int y = 3; y < px.Height - 3; y++)
+					if (px.At(x, y).R < 200)
+					{
+						minX = Math.Min(minX, x); maxX = Math.Max(maxX, x);
+						minY = Math.Min(minY, y); maxY = Math.Max(maxY, y);
+					}
+			Assert.True(maxX >= 0, "a chevron is drawn");
+			Assert.Equal(px.Width - 12, minX);
+			Assert.Equal(5, maxX - minX + 1);
+			Assert.Equal(4, maxY - minY + 1);
+			Assert.Equal(8, minY);
+		}
+		finally { win.Close(); }
+	});
+
+	[Fact]
+	public void CheckBox_default_style_is_Aero2_Top_Left_with_the_4_minus1_content_padding() => Run(() =>
+	{
+		System.Windows.Themes.Generic.Register();
+		var style = System.Windows.Themes.ThemeManager.FindDefaultStyle(typeof(CheckBox))!;
+		object? Value(DependencyProperty p) => style.Setters.OfType<Setter>().Last(s => s.Property == p).Value;
+		Assert.Equal(VerticalAlignment.Top, Value(Control.VerticalContentAlignmentProperty));
+		Assert.Equal(HorizontalAlignment.Left, Value(Control.HorizontalContentAlignmentProperty));
+		Assert.Equal(new Thickness(4, -1, 0, 0), Value(Control.PaddingProperty));
 	});
 }

@@ -25,6 +25,7 @@ public partial class CheckBox : ToggleButton
 	{
 		_check = new Gtk.CheckButton { Active = IsChecked == true, UseUnderline = true, Label = AccessLabel(Content) };
 		ApplyChrome(_check);
+		AlignGlyph(_check, VerticalContentAlignment);
 		_check.Toggled += (s, e) => GtkToggled(_check.Active);
 		PresentAtCreation();
 		return _check;

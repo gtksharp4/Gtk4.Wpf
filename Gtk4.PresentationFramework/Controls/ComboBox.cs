@@ -126,6 +126,7 @@ public partial class ComboBox : Selector
 		_dropDown.Model = _stringList;
 		_dropDown.AddNotification("selected", OnGtkSelectionChanged);
 		ApplyChrome(_dropDown);
+		ReplaceArrow(_dropDown);
 		if (FindDescendant(_dropDown, "listview") is Gtk.ListView list)
 			list.Activate += (_, e) => OnPopupRowActivated(e.Position);
 		RebuildStringList(); // push any items set before widget creation

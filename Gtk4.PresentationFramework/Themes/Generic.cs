@@ -85,12 +85,17 @@ public static partial class Generic
 		style.Setters.Add(new Setter
 		{
 			Property = Control.PaddingProperty,
-			Value = new Thickness(2)
+			Value = new Thickness(4, -1, 0, 0)
 		});
 		style.Setters.Add(new Setter
 		{
 			Property = Control.VerticalContentAlignmentProperty,
-			Value = VerticalAlignment.Center
+			Value = VerticalAlignment.Top
+		});
+		style.Setters.Add(new Setter
+		{
+			Property = Control.HorizontalContentAlignmentProperty,
+			Value = HorizontalAlignment.Left
 		});
 		ThemeManager.RegisterDefaultStyle(typeof(CheckBox), style);
 	}

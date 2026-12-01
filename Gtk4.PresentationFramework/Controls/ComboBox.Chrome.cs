@@ -26,8 +26,7 @@ public partial class ComboBox
 			"border-color: #ADB2B5; color: #838383; } " +
 			"box.wpf-combobox { min-height: 0; margin: 0; padding: 0; } " +
 			"label.wpf-combobox { min-height: 0; padding: 0; margin: 0; } " +
-			"arrow.wpf-combobox { -gtk-icon-source: -gtk-icontheme('pan-down-symbolic'); -gtk-icon-size: 10px; min-width: 10px; min-height: 10px; " +
-			"color: #606060; margin: 0 4px 0 4px; padding: 0; }");
+			"arrow.wpf-combobox { min-width: 0; min-height: 0; margin: 0; padding: 0; }");
 		return provider;
 	});
 
@@ -44,5 +43,38 @@ public partial class ComboBox
 			if (child is Gtk.Popover) continue;
 			ApplyChrome(child);
 		}
+	}
+
+	/// <summary>Width of the area that replaces GTK's arrow icon: WPF's 17 px arrow column less the 1 px border.</summary>
+	internal const int ArrowAreaWidth = 16;
+
+	// Aero2's arrow is the Path F1M0,0L2.667,2.667 5.333,0 5.333,-1.782 2.667,0.885 0,-1.782z (fill #606060). WPF
+	// renders it pixel-snapped into a 5x4 box whose left edge is 12 px from the control's right edge and whose top is
+	// the floor of the vertical centring of its 4.45 px bounds (measured from WPF).
+	static void PaintArrow(Cairo.Context cr, int width, int height)
+	{
+		cr.Translate(width - 11, Math.Floor((height + 6 - 4.44833) / 2) - 3);
+		cr.Scale(5 / 5.3334, 4 / 4.44833);
+		cr.Translate(0, 1.78168);
+		cr.SetSourceRGB(0x60 / 255.0, 0x60 / 255.0, 0x60 / 255.0);
+		cr.MoveTo(0, 0);
+		cr.LineTo(2.667, 2.667);
+		cr.LineTo(5.3334, 0);
+		cr.LineTo(5.3334, -1.78168);
+		cr.LineTo(2.6667, 0.88501);
+		cr.LineTo(0, -1.78168);
+		cr.ClosePath();
+		cr.Fill();
+	}
+
+	// GtkDropDown's arrow is a themed icon; the Aero2 chevron is drawn, so a drawing area takes its place.
+	static void ReplaceArrow(Gtk.Widget dropDown)
+	{
+		if (FindDescendant(dropDown, "arrow") is not { Parent: Gtk.Box box } arrow) return;
+		var art = new Gtk.DrawingArea { ContentWidth = ArrowAreaWidth, CanTarget = false, CanFocus = false };
+		art.DrawFunc = CairoDrawFunc.Wrap(PaintArrow);
+		art.AddCssClass("wpf-combobox-arrow");
+		box.InsertChildAfter(art, arrow);
+		box.Remove(arrow);
 	}
 }
