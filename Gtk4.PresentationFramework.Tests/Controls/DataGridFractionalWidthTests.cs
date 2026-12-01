@@ -1,0 +1,191 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using Gtk4.PresentationFramework.Tests.Lifecycle;
+using Xunit;
+using WpfWindow = System.Windows.Window;
+
+namespace Gtk4.PresentationFramework.Tests.Controls;
+
+/// <summary>
+/// A DataGrid column is as wide as WPF lays it out: the unrounded desired widths add up, each column edge sits on
+/// the nearest whole pixel of that cumulative sum (not each column rounded on its own), and the last grid lines
+/// are only partly covered where the content ends at a fractional edge.
+/// </summary>
+public class DataGridFractionalWidthTests : WpfGtkTestBase
+{
+	public class Row
+	{
+		public string A { get; set; } = "";
+		public string B { get; set; } = "";
+		public string C { get; set; } = "";
+	}
+
+	static DataGrid Grid(Row[] rows, params DataGridLength[] widths)
+	{
+		var grid = new DataGrid
+		{
+			AutoGenerateColumns = false,
+			ItemsSource = rows,
+			HorizontalAlignment = HorizontalAlignment.Left,
+			VerticalAlignment = VerticalAlignment.Top,
+		};
+		string[] names = { nameof(Row.A), nameof(Row.B), nameof(Row.C) };
+		for (int i = 0; i < widths.Length; i++)
+			grid.Columns.Add(new DataGridTextColumn { Header = names[i], Binding = new Binding(names[i]), Width = widths[i] });
+		return grid;
+	}
+
+	static void Shown(WpfWindow win, DataGrid grid)
+	{
+		win.Show();
+		Assert.True(GtkPump.Until(() => grid.Widget.IsMapped && grid.ActualWidth > 0), "never laid out");
+		GtkPump.Until(() => false, 300);
+	}
+
+	static int WidthOf(DataGrid grid, int column)
+	{
+		Assert.True(grid._grid!.GetChildAt(column, 1)!.ComputeBounds(grid._grid, out var cell));
+		return (int)Math.Round(cell.Width);
+	}
+
+	static Gtk.Label? FindLabel(Gtk.Widget widget)
+	{
+		if (!widget.Visible) return null;
+		if (widget is Gtk.Label label) return label;
+		for (var child = widget.FirstChild; child != null; child = child.NextSibling)
+			if (FindLabel(child) is { } found) return found;
+		return null;
+	}
+
+	[Fact]
+	public void Absolute_column_edges_are_the_rounded_cumulative_sum_not_each_width_rounded() => Run(() =>
+	{
+		// 100.4 + 100.4 + 100.4: every width alone rounds to 100, the edges 100.4 / 200.8 / 301.2 to 100 / 201 / 301.
+		var grid = Grid(new[] { new Row { A = "a", B = "b", C = "c" } },
+			new DataGridLength(100.4), new DataGridLength(100.4), new DataGridLength(100.4));
+		var win = new WpfWindow { Width = 600, Height = 300, Content = grid };
+		try
+		{
+			Shown(win, grid);
+			Assert.Equal(100, WidthOf(grid, 0));
+			Assert.Equal(101, WidthOf(grid, 1));
+			Assert.Equal(100, WidthOf(grid, 2));
+			Assert.Equal(301.2, grid.FractionalContentWidth, 3);
+		}
+		finally { win.Close(); }
+	});
+
+	[Fact]
+	public void Auto_columns_sit_on_the_rounded_cumulative_edges_of_their_unrounded_desired_widths() => Run(() =>
+	{
+		string[] words = { "Torstr. 35", "Smoothies", "Plaza Puerta", "StartUp Coffee", "Palo Alto", "Berlin", "Madrid",
+			"Middlefield", "Germany", "El Sabor", "Cacao", "USA", "Spain", "Contract", "Friendly", "Quick" };
+		bool discriminated = false;
+		for (int i = 0; i + 2 < words.Length && !discriminated; i++)
+		{
+			var grid = Grid(new[] { new Row { A = words[i], B = words[i + 1], C = words[i + 2] } },
+				DataGridLength.Auto, DataGridLength.Auto, DataGridLength.Auto);
+			var win = new WpfWindow { Width = 700, Height = 300, Content = grid };
+			try
+			{
+				Shown(win, grid);
+				double edge = 0;
+				int previous = 0, alone = 0;
+				for (int c = 0; c < 3; c++)
+				{
+					var label = FindLabel(grid._grid!.GetChildAt(c, 1)!)!;
+					double desired = Math.Max(20, FractionalTextWidth.Size(label)!.Value.Width + 7);
+					edge += desired;
+					int rounded = (int)Math.Floor(edge + 0.5);
+					Assert.Equal(rounded - previous, WidthOf(grid, c));
+					previous = rounded;
+					alone += (int)Math.Floor(desired + 0.5);
+				}
+				Assert.Equal(edge, grid.FractionalContentWidth, 3);
+				discriminated = alone != previous;
+			}
+			finally { win.Close(); }
+		}
+		Assert.True(discriminated, "no word triple made per-column rounding differ from the cumulative one");
+	});
+
+	// The body grid as RGBA bytes.
+	static (byte[] Data, int Stride, int X, int Y) Render(Gtk.Widget widget)
+	{
+		var paintable = new Gtk.WidgetPaintable(widget);
+		var snapshot = new Gtk.Snapshot();
+		paintable.Snapshot(snapshot, widget.Width, widget.Height);
+		var node = snapshot.FreeToNode();
+		var texture = widget.Native!.Renderer.RenderTexture(node, node.Bounds);
+		var data = texture.Download();
+		return (data, data.Length / texture.Height, (int)node.Bounds.X, (int)node.Bounds.Y);
+	}
+
+	[Fact]
+	public void The_last_vertical_grid_line_is_partly_covered_where_the_content_ends_at_a_fractional_edge() => Run(() =>
+	{
+		var grid = Grid(new[] { new Row { A = "a", B = "b" } }, new DataGridLength(40.3), new DataGridLength(50.5));
+		var win = new WpfWindow { Width = 600, Height = 300, Content = grid };
+		try
+		{
+			Shown(win, grid);
+			Assert.Equal(90.8, grid.FractionalContentWidth, 3); // rounds up: the line pixel keeps 0.8
+			var body = grid._grid!;
+			Assert.True(body.GetChildAt(1, 1)!.ComputeBounds(body, out var last));
+			Assert.True(body.GetChildAt(0, 1)!.ComputeBounds(body, out var first));
+			var (data, stride, ox, oy) = Render(body);
+			int y = (int)(last.Y + last.Height / 2) - oy;
+			int Gray(double x) => data[y * stride + ((int)x - ox) * 4];
+			Assert.Equal(0, Gray(first.X + first.Width - 1)); // an interior line stays whole
+			Assert.InRange(Gray(last.X + last.Width - 1), 49, 53); // the last one is 80% black
+		}
+		finally { win.Close(); }
+	});
+
+	[Fact]
+	public void The_last_line_is_whole_when_the_grid_is_wider_than_its_columns() => Run(() =>
+	{
+		var grid = Grid(new[] { new Row { A = "a", B = "b" } }, new DataGridLength(40.3), new DataGridLength(50.5));
+		grid.HorizontalAlignment = HorizontalAlignment.Stretch;
+		var win = new WpfWindow { Width = 600, Height = 300, Content = grid };
+		try
+		{
+			Shown(win, grid);
+			var body = grid._grid!;
+			Assert.True(body.GetChildAt(1, 1)!.ComputeBounds(body, out var last));
+			var (data, stride, ox, oy) = Render(body);
+			int y = (int)(last.Y + last.Height / 2) - oy;
+			Assert.Equal(0, data[y * stride + ((int)(last.X + last.Width) - 1 - ox) * 4]);
+		}
+		finally { win.Close(); }
+	});
+
+	[Fact]
+	public void The_corner_pixel_keeps_the_product_of_both_coverages_and_the_bottom_line_its_own() => Run(() =>
+	{
+		var grid = Grid(new[] { new Row { A = "a" }, new Row { A = "b" }, new Row { A = "c" } }, new DataGridLength(40.3), new DataGridLength(50.5));
+		var win = new WpfWindow { Width = 600, Height = 300, Content = grid };
+		try
+		{
+			Shown(win, grid);
+			double rows = grid.FractionalRowsHeight;
+			double fraction = rows - Math.Floor(rows);
+			double y = fraction >= 0.5 ? fraction : 1;
+			Assert.Equal(y, grid.LastRowCoverage, 3);
+			Assert.Contains(".wpf-datagrid-cell.wpf-datagrid-last-column { border-right-color: rgba(0,0,0,", grid.ChromeCss);
+			var body = grid._grid!;
+			Assert.True(body.GetChildAt(1, 3)!.ComputeBounds(body, out var last));
+			var (data, stride, ox, oy) = Render(body);
+			int px = (int)(last.X + last.Width) - 1 - ox, py = (int)(last.Y + last.Height) - 1 - oy;
+			int expected = (int)Math.Round(255 * (1 - 0.8 * y));
+			Assert.InRange((int)data[py * stride + px * 4], expected - 3, expected + 3); // corner: product
+			int bottom = (int)Math.Round(255 * (1 - y));
+			Assert.InRange((int)data[py * stride + (px - 5) * 4], bottom - 3, bottom + 3); // bottom line under the last cell
+		}
+		finally { win.Close(); }
+	});
+}

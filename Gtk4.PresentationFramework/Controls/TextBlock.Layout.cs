@@ -184,7 +184,7 @@ public partial class TextBlock
 	// that does not fit is clipped, not painted over the neighbours. The CSS name keeps the theme's and the font
 	// rules' "label" selector matching the subclass.
 	[Gtk.CssName("label")]
-	sealed class SlotCappedLabel : Gtk.Label
+	sealed class SlotCappedLabel : Gtk.Label, IWidthAdjustable
 	{
 		readonly TextBlock _owner;
 
@@ -194,6 +194,8 @@ public partial class TextBlock
 			Name = "GtkSlotCappedLabel"; // ElementCssStyle.IsUnnamed treats a Gtk* name as unset
 			Yalign = 0f; // WPF lays the lines out from the top of the box, whatever its height
 		}
+
+		public int WidthAdjust { get; set; }
 
 		bool _cappedH, _cappedV;
 

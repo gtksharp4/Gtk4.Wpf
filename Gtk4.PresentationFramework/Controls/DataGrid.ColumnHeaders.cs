@@ -25,7 +25,10 @@ public partial class DataGrid
 			_headerElements.Add((element, header));
 			return element.Widget;
 		}
-		return new Gtk.Label(ContentResolution.ToText(header, column.HeaderStringFormat, this));
+		return new RoundedWidthLabel(ContentResolution.ToText(header, column.HeaderStringFormat, this))
+		{
+			UseUnderline = true, // as the Gtk.Label(string) constructor: "contract_id" shows as "contractid"
+		};
 	}
 
 	internal const string SortedHeaderClass = "wpf-datagrid-header-sorted";

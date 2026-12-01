@@ -143,13 +143,13 @@ public partial class DataGrid
 		css.Append($".{HeaderClass} {{ background-image: {HeaderSeparatorGradient}, {HeaderSeparatorGradient}, "
 			+ $"{HeaderGradient}; background-size: 1px 100%, 1px 100%, 100% 100%; "
 			+ "background-position: left top, right top, left top; "
-			+ "background-repeat: no-repeat; border-bottom: 1px solid #D5D5D5; padding: 4px 6px 2px 4px; "
+			+ "background-repeat: no-repeat; border-bottom: 1px solid #D5D5D5; padding: 4px 5px 2px 5px; "
 			+ "min-height: 17px; }\n");
 		css.Append($".{HeaderFillerClass} {{ background-image: {HeaderGradient}; background-size: auto; "
 			+ "padding: 4px 0 2px; min-height: 4px; min-width: 0; }\n");
 		css.Append($".{SortedHeaderClass} {{ background-image: none; background-color: #F2F9FC; "
 			+ "border-left: 1px solid #96D9F9; border-right: 1px solid #96D9F9; border-bottom-color: #96D9F9; "
-			+ "padding: 4px 5px 2px 3px; }\n");
+			+ "padding: 4px 4px 2px 4px; }\n");
 		// A cell has WPF's 1 px transparent border and its text block a 2 px margin: 3 px on each side, the right
 		// one beside the grid line.
 		css.Append($".{CellClass} {{ {rowBackground} padding: 1px 3px; ");
@@ -158,6 +158,7 @@ public partial class DataGrid
 		css.Append(horizontal
 			? $"border-bottom: 1px solid {LineColor(HorizontalGridLinesBrush)}; " : "border-bottom: none; ");
 		css.Append("}\n");
+		AppendLastLines(css, vertical, horizontal, rowBackground);
 		css.Append($".{CellFillerClass} {{ padding: 0; min-width: 0; min-height: 0; border-right: none; }}\n");
 		return css.ToString();
 	}
@@ -170,11 +171,11 @@ public partial class DataGrid
 		"linear-gradient(to bottom, #F2F2F2, #F0F0F0 40%, #E6E7E9 45%, #DEDFE1)";
 
 	// A line takes the brush's color (a gradient's first stop); none is transparent.
-	static string LineColor(Brush? brush) => brush switch
+	static string LineColor(Brush? brush, double coverage = 1) => brush switch
 	{
-		SolidColorBrush s => BrushCss.Rgba(s.Color, s.Opacity),
+		SolidColorBrush s => BrushCss.Rgba(s.Color, s.Opacity * coverage),
 		GradientBrush g when g.GradientStops.Count > 0 =>
-			BrushCss.Rgba(g.GradientStops.OrderBy(x => x.Offset).First().Color, g.Opacity),
+			BrushCss.Rgba(g.GradientStops.OrderBy(x => x.Offset).First().Color, g.Opacity * coverage),
 		_ => "transparent",
 	};
 }

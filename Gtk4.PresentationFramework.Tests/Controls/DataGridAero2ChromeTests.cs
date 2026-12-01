@@ -62,7 +62,7 @@ public class DataGridAero2ChromeTests : WpfGtkTestBase
 		// 1 px separator stripes on both sides of a header: adjacent headers draw the 2 px separator over the grid line
 		Assert.Contains("background-size: 1px 100%, 1px 100%, 100% 100%", css);
 		Assert.Contains("background-position: left top, right top, left top", css);
-		Assert.Contains("padding: 4px 6px 2px 4px", css); // header text: 4 px padding, 2 px separator on the right
+		Assert.Contains("padding: 4px 5px 2px 5px", css); // header text: 1 px separator stripe + 4 px margin each side
 		Assert.Contains("padding: 1px 3px; ", css); // cell: 1 px border + 2 px text margin each side
 	});
 
@@ -176,7 +176,7 @@ public class DataGridAero2ChromeTests : WpfGtkTestBase
 		try
 		{
 			Shown(win, grid);
-			int text = NaturalWidth(new Gtk.Label("A fairly long column header"));
+			int text = NaturalWidth(new RoundedWidthLabel("A fairly long column header")); // WPF's unrounded width, nearest pixel
 			Assert.True(grid._grid!.GetChildAt(0, 0)!.ComputeBounds(grid._grid, out var header));
 			Assert.Equal(text + 4 + 4 + 2, header.Width);
 		}

@@ -182,6 +182,11 @@ public partial class DataGrid
 				var cell = cells[c].Widget;
 				cell.AddCssClass("datagrid-cell");
 				AttachChrome(cell, CellClass);
+				// Cells are reused: the class marks the end of the grid for the last-line coverage.
+				cell.RemoveCssClass(LastColumnClass);
+				cell.RemoveCssClass(LastRowClass);
+				if (c == cells.Count - 1) cell.AddCssClass(LastColumnClass);
+				if (r == rows.Count - 1) cell.AddCssClass(LastRowClass);
 				_grid.Attach(cell, c, r + 1, 1, 1);
 			}
 			_grid.Attach(CreateFiller(CellFillerClass, CellClass, fillerExpands), cols.Count, r + 1, 1, 1);
@@ -197,5 +202,6 @@ public partial class DataGrid
 			}
 		}
 		ApplyColumnWidths();
+		UpdateLastLineCoverage();
 	}
 }

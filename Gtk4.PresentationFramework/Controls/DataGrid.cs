@@ -122,6 +122,7 @@ public partial class DataGrid : Control
 	{
 		_scroll = new Gtk.ScrolledWindow();
 		_grid = new Gtk.Grid();
+		_grid.Mapped += (s, e) => RefitColumns();
 		_grid.RowHomogeneous = false;
 		_grid.ColumnHomogeneous = false;
 		// The rows take their own height; the grid's background shows below them, as in WPF.
