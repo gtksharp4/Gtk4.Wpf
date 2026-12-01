@@ -32,7 +32,7 @@ public class AppearanceGtkTests : WpfGtkTestBase
 	});
 
 	[Fact]
-	public void Border_brush_thickness_and_radius_land_on_frame() => Run(() =>
+	public void Rounded_border_keeps_its_width_on_the_frame_and_paints_its_own_chrome() => Run(() =>
 	{
 		var b = new Border
 		{
@@ -42,9 +42,11 @@ public class AppearanceGtkTests : WpfGtkTestBase
 		Assert.IsAssignableFrom<Gtk.Frame>(b.Widget);
 		Assert.Contains("border-width: 2px 2px 2px 2px;", b.AppearanceCss);
 		Assert.Contains("border-style: solid;", b.AppearanceCss);
-		Assert.Contains("border-color: rgba(0,0,255,1);", b.AppearanceCss);
-		Assert.Contains("border-radius: 6px 6px 6px 6px;", b.AppearanceCss);
-		Assert.Contains("background-color: rgba(0,255,0,1);", b.AppearanceCss);
+		// The ring and fill are drawn through Cairo (BorderCornerPixelGtkTests), so CSS draws nothing.
+		Assert.Contains("border-color: transparent;", b.AppearanceCss);
+		Assert.DoesNotContain("border-radius", b.AppearanceCss);
+		Assert.DoesNotContain("background", b.AppearanceCss);
+		Assert.True(b.PaintsOwnChrome());
 	});
 
 	[Fact]

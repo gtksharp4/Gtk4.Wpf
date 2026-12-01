@@ -43,6 +43,17 @@ static class BrushPaint
 		var background = owner == null ? null : TileBackground(owner);
 		var mask = widget.Parent is IBackdrop ? null : owner?.OpacityMask;
 		Action<Gtk.Snapshot> content = HasMaskedChild(widget) ? s => SnapshotChildren(widget, s) : stock;
+		var border = owner as Controls.Border;
+		if (border != null && border.PaintsOwnChrome())
+		{
+			var inner = content;
+			var chromeSize = GtkAllocationSync.BorderBoxSize(widget);
+			content = s =>
+			{
+				border.PaintChrome(s, chromeSize.Width, chromeSize.Height);
+				inner(s);
+			};
+		}
 		var size = GtkAllocationSync.BorderBoxSize(widget);
 		int w = (int)Math.Ceiling(size.Width), h = (int)Math.Ceiling(size.Height);
 		if ((background == null && mask == null) || w <= 0 || h <= 0)

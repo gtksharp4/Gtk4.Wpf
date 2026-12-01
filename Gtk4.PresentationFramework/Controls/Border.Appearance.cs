@@ -46,8 +46,26 @@ public partial class Border
 		set => SetValue(CornerRadiusProperty, value);
 	}
 
+	Gtk.Overflow? _defaultOverflow;
+
 	internal override string BuildAppearanceCss()
 	{
+		if (PaintsOwnChrome())
+		{
+			if (_frame != null)
+			{
+				// The stock frame clips its paint to the padding box, which would cut the ring.
+				_defaultOverflow ??= _frame.Overflow;
+				_frame.Overflow = Gtk.Overflow.Visible;
+				_frame.QueueDraw();
+			}
+			return BrushCss.BorderWidth(BorderThickness) + " border-style: solid; border-color: transparent;";
+		}
+		if (_frame != null && _defaultOverflow != null)
+		{
+			_frame.Overflow = _defaultOverflow.Value;
+			_defaultOverflow = null;
+		}
 		string radius = HasNonInheritedValue(CornerRadiusProperty) ? BrushCss.BorderRadius(CornerRadius, BorderThickness) : string.Empty;
 		return ElementCssStyle.Join(ElementCssStyle.Background(this), ElementCssStyle.Border(this), radius);
 	}
