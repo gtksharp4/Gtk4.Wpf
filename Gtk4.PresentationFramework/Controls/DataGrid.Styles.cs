@@ -7,6 +7,11 @@ public partial class DataGrid
 		nameof(CanUserAddRows), typeof(bool), typeof(DataGrid),
 		new FrameworkPropertyMetadata(true, null, CoerceCanUserAddRows));
 
+	/// <summary>Identifies <see cref="CanUserDeleteRows"/>. Default true.</summary>
+	public static readonly DependencyProperty CanUserDeleteRowsProperty = DependencyProperty.Register(
+		nameof(CanUserDeleteRows), typeof(bool), typeof(DataGrid),
+		new FrameworkPropertyMetadata(true, null, CoerceCanUserDeleteRows));
+
 	/// <summary>Identifies <see cref="CellStyle"/>. Default null.</summary>
 	public static readonly DependencyProperty CellStyleProperty = DependencyProperty.Register(
 		nameof(CellStyle), typeof(Style), typeof(DataGrid),
@@ -18,6 +23,7 @@ public partial class DataGrid
 		new FrameworkPropertyMetadata(false, (d, e) =>
 		{
 			d.CoerceValue(CanUserAddRowsProperty);
+			d.CoerceValue(CanUserDeleteRowsProperty);
 			((DataGrid)d).RefreshCellsAndHeaders();
 		}));
 
@@ -25,6 +31,17 @@ public partial class DataGrid
 	// modelled because the GTK grid keeps a plain snapshot of the items.
 	static object? CoerceCanUserAddRows(DependencyObject d, object? value) =>
 		(bool)value! && !((DataGrid)d).IsReadOnly;
+
+	// WPF: a read-only grid cannot delete rows either (the source-side CanRemove check is not modelled, as above).
+	static object? CoerceCanUserDeleteRows(DependencyObject d, object? value) =>
+		(bool)value! && !((DataGrid)d).IsReadOnly;
+
+	/// <summary>Gets or sets whether the user can delete rows. A read-only grid reports false. Stored only.</summary>
+	public bool CanUserDeleteRows
+	{
+		get => (bool)GetValue(CanUserDeleteRowsProperty)!;
+		set => SetValue(CanUserDeleteRowsProperty, value);
+	}
 
 	/// <summary>Gets or sets whether the user can add rows. A read-only grid reports false. Stored only.</summary>
 	public bool CanUserAddRows

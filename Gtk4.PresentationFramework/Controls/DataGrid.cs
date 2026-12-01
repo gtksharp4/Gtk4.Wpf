@@ -125,6 +125,7 @@ public partial class DataGrid : Control
 		_grid.RowHomogeneous = false;
 		_grid.ColumnHomogeneous = false;
 		_scroll.Child = _grid;
+		SyncScrollerSizing();
 		Columns.CollectionChanged += (s, e) => Rebuild();
 		Rebuild();
 		return _scroll;
