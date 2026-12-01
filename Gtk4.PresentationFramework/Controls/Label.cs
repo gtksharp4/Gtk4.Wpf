@@ -38,4 +38,22 @@ public partial class Label : ContentControl
 		ApplyTemplateRoot();
 		return _box;
 	}
+
+	// WPF's Label template pads the content (Padding) and places it by VerticalContentAlignment inside the
+	// control: the text sits at the top padding, not centred, when the Label is taller than its text.
+	internal override void ApplyTextInset(Gtk.Label label)
+	{
+		var pad = Padding;
+		label.MarginStart = (int)Math.Round(pad.Left);
+		label.MarginEnd = (int)Math.Round(pad.Right);
+		label.MarginTop = (int)Math.Round(pad.Top);
+		label.MarginBottom = (int)Math.Round(pad.Bottom);
+		label.Valign = VerticalContentAlignment switch
+		{
+			VerticalAlignment.Center => Gtk.Align.Center,
+			VerticalAlignment.Bottom => Gtk.Align.End,
+			VerticalAlignment.Stretch => Gtk.Align.Fill,
+			_ => Gtk.Align.Start,
+		};
+	}
 }

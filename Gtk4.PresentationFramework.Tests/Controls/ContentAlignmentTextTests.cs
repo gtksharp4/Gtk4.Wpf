@@ -15,6 +15,8 @@ public class ContentAlignmentTextTests : WpfGtkTestBase
 {
 	static Gtk.Label TextOf(Label label) => (Gtk.Label)label.AccessibleTarget;
 
+	public ContentAlignmentTextTests() => System.Windows.Themes.Generic.Reset();
+
 	static void Shown(WpfWindow win, FrameworkElement probe)
 	{
 		win.Show();
@@ -39,7 +41,7 @@ public class ContentAlignmentTextTests : WpfGtkTestBase
 			var text = TextOf(label);
 			Assert.Equal(xalign, text.Xalign);
 			Assert.True(text.ComputeBounds(label.Widget, out var b));
-			Assert.Equal(label.ActualWidth, b.Width, 1);
+			Assert.Equal(label.ActualWidth - 10, b.Width, 1); // minus the default Padding 5
 		}
 		finally { win.Close(); }
 	});

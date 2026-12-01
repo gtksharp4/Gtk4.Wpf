@@ -122,7 +122,7 @@ public static partial class Generic
 		style.Setters.Add(new Setter
 		{
 			Property = Control.PaddingProperty,
-			Value = new Thickness(5, 0, 0, 0)
+			Value = new Thickness(5)
 		});
 		style.Setters.Add(new Setter
 		{

@@ -24,14 +24,21 @@ public partial class ContentControl
 			_ => 0f,
 		};
 		if (_box != null && _box.Orientation == Gtk.Orientation.Horizontal) _box.Homogeneous = _label.Visible;
+		ApplyTextInset(_label);
 	}
 
 	/// <inheritdoc/>
 	protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
 	{
 		base.OnPropertyChanged(e);
-		if (e.Property == VerticalContentAlignmentProperty || e.Property == HorizontalContentAlignmentProperty)
+		if (e.Property == VerticalContentAlignmentProperty || e.Property == HorizontalContentAlignmentProperty
+			|| e.Property == PaddingProperty)
 			ApplyContentFill();
+	}
+
+	/// <summary>Insets and vertically places the text label (Label: Padding and VerticalContentAlignment).</summary>
+	internal virtual void ApplyTextInset(Gtk.Label label)
+	{
 	}
 
 	// The label shows text content only: an empty GTK label still takes a line of height above a hosted element.
