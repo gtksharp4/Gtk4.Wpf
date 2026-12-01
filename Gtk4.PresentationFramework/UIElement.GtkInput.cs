@@ -62,9 +62,41 @@ public abstract partial class UIElement
 	void OnGtkKeyPressed(object o, Gtk.KeyPressedArgs args) =>
 		args.RetVal = DispatchGtkKeyPressed(args.Keyval, args.State, GdkEventTime(o));
 
+	// An Enter already dispatched before the widget (DispatchEnterBeforeWidget): its event time and result.
+	int? _enterDispatchedAt;
+	bool _enterHandled;
+
+	static bool IsEnterKeyval(uint keyval) => keyval is 0xff0d or 0xff8d or 0xfe34; // Return, KP_Enter, ISO_Enter
+
+	/// <summary>
+	/// Adds a capture-phase controller to <paramref name="widget"/> that raises <c>KeyDown</c> for Enter before
+	/// the widget's own key handling, for widgets that consume Enter themselves (GtkText binds it to "activate", so
+	/// the bubble-phase controller never sees it). WPF raises KeyDown for Enter on a control that does not handle
+	/// it, so key bindings and the default button get it; a handled KeyDown keeps it from the widget.
+	/// </summary>
+	internal void AttachEnterBeforeWidget(Gtk.Widget widget)
+	{
+		var enter = new Gtk.EventControllerKey { PropagationPhase = Gtk.PropagationPhase.Capture };
+		enter.KeyPressed += (o, args) =>
+			args.RetVal = DispatchEnterBeforeWidget(args.Keyval, args.State, GdkEventTime(o));
+		widget.AddController(enter);
+	}
+
+	internal bool DispatchEnterBeforeWidget(uint keyval, Gdk.ModifierType state, int timestamp)
+	{
+		if (!IsEnterKeyval(keyval)) return false;
+		_enterDispatchedAt = null;
+		bool handled = DispatchGtkKeyPressed(keyval, state, timestamp);
+		_enterDispatchedAt = timestamp;
+		_enterHandled = handled;
+		return handled;
+	}
+
 	/// <summary>The GTK key controller's press dispatch; returns whether the key was handled.</summary>
 	internal bool DispatchGtkKeyPressed(uint keyval, Gdk.ModifierType state, int timestamp)
 	{
+		// The same Enter reaching the bubble controller after the capture one raised it is not raised twice.
+		if (_enterDispatchedAt == timestamp && IsEnterKeyval(keyval)) return _enterHandled;
 		var key  = GdkKeyMap.FromKeyval(keyval);
 		var mods = GdkKeyMap.FromGdkModifier(state);
 		Keyboard.SetKeyDown(key);

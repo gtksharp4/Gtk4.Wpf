@@ -108,8 +108,11 @@ public abstract partial class UIElement
 	static void OnPreviewMouseDownThunk(object sender, MouseButtonEventArgs e) =>
 		CrackMouseButtonEvent(sender, e, PreviewMouseLeftButtonDownEvent, PreviewMouseRightButtonDownEvent);
 
-	static void OnMouseDownThunk(object sender, MouseButtonEventArgs e) =>
+	static void OnMouseDownThunk(object sender, MouseButtonEventArgs e)
+	{
+		TranslateMouseInput(sender, e);
 		CrackMouseButtonEvent(sender, e, MouseLeftButtonDownEvent, MouseRightButtonDownEvent);
+	}
 
 	static void OnPreviewMouseUpThunk(object sender, MouseButtonEventArgs e) =>
 		CrackMouseButtonEvent(sender, e, PreviewMouseLeftButtonUpEvent, PreviewMouseRightButtonUpEvent);

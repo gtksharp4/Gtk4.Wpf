@@ -40,6 +40,8 @@ internal static class GdkKeyMap
 			{ 0xff0a, Key.LineFeed },  // GDK_KEY_Linefeed
 			{ 0xff0b, Key.Clear   },   // GDK_KEY_Clear
 			{ 0xff0d, Key.Return  },   // GDK_KEY_Return
+			{ 0xff8d, Key.Return  },   // GDK_KEY_KP_Enter (WPF reports the keypad Enter as Enter too)
+			{ 0xfe34, Key.Return  },   // GDK_KEY_ISO_Enter
 			{ 0xff13, Key.Pause   },   // GDK_KEY_Pause
 			{ 0xffe5, Key.CapsLock },  // GDK_KEY_Caps_Lock
 			{ 0xff1b, Key.Escape  },   // GDK_KEY_Escape

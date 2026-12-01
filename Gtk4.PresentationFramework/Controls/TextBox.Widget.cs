@@ -37,6 +37,8 @@ public partial class TextBox
 		ApplyIsReadOnly(IsReadOnly);
 		ApplyTextAlignment();
 		_entry.Changed += OnEntryChanged;
+		// A single-line TextBox does not handle Enter in WPF: its KeyDown reaches key bindings and the default button.
+		AttachEnterBeforeWidget(_entry);
 		return _entry;
 	}
 
