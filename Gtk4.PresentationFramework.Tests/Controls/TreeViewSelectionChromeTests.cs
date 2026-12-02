@@ -39,7 +39,7 @@ public class TreeViewSelectionChromeTests : WpfGtkTestBase
 		return (win, tree, other, new[] { first, second, child });
 	}
 
-	static Gtk.Widget Header(TreeViewItem item) => ((Gtk.Expander)item.Widget).LabelWidget!;
+	static Gtk.Widget Header(TreeViewItem item) => item.HeaderWidget!;
 
 	static (int R, int G, int B) HeaderColor(TreeViewItem item) => WidgetPixels.Capture(Header(item)).At(1, 1);
 
@@ -99,7 +99,7 @@ public class TreeViewSelectionChromeTests : WpfGtkTestBase
 			Assert.Equal((0xF0, 0xF0, 0xF0), HeaderColor(items[1]));
 			Assert.NotEqual((0xF0, 0xF0, 0xF0), HeaderColor(items[0]));
 
-			((Gtk.Expander)items[1].Widget).GrabFocus();
+			items[1].RowWidget!.GrabFocus();
 			Assert.True(GtkPump.Until(() => tree.IsKeyboardFocusWithin), "never focused");
 			GtkPump.For(150);
 			Assert.Equal((0x00, 0x78, 0xD7), HeaderColor(items[1]));

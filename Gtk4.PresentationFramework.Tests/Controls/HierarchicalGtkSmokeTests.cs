@@ -93,34 +93,40 @@ public class HierarchicalGtkSmokeTests : WpfGtkTestBase
 	// ── TreeViewItem ─────────────────────────────────────────────────────────
 
 	[Fact]
-	public void TreeViewItem_Widget_is_GtkExpander() => Run(() =>
+	public void TreeViewItem_Widget_is_a_box_with_a_toggle_and_a_child_box() => Run(() =>
 	{
 		var tvi = new WpfTreeViewItem { Header = "Node" };
-		Assert.IsType<Gtk.Expander>(tvi.Widget);
+		Assert.IsType<Gtk.Box>(tvi.Widget);
+		Assert.NotNull(tvi.ToggleWidget);
+		Assert.NotNull(tvi.ChildrenWidget);
 	});
 
 	[Fact]
-	public void TreeViewItem_GtkExpander_label_matches_Header() => Run(() =>
+	public void TreeViewItem_header_label_matches_Header() => Run(() =>
 	{
 		var tvi = new WpfTreeViewItem { Header = "Root" };
-		var exp = (Gtk.Expander)tvi.Widget;
-		Assert.Equal("Root", exp.Label);
+		var label = Assert.IsType<Gtk.Label>(tvi.HeaderWidget!.FirstChild);
+		Assert.Equal("Root", label.Text);
 	});
 
 	[Fact]
-	public void TreeViewItem_IsExpanded_true_reflects_on_GtkExpander() => Run(() =>
+	public void TreeViewItem_IsExpanded_shows_the_children() => Run(() =>
 	{
 		var tvi = new WpfTreeViewItem { Header = "h", IsExpanded = true };
-		var exp = (Gtk.Expander)tvi.Widget;
-		Assert.True(exp.Expanded);
+		Assert.True(tvi.ChildrenWidget!.Visible);
+		tvi.IsExpanded = false;
+		Assert.False(tvi.ChildrenWidget.Visible);
 	});
 
 	[Fact]
-	public void TreeViewItem_GtkExpand_updates_IsExpanded() => Run(() =>
+	public void TreeViewItem_toggle_click_updates_IsExpanded() => Run(() =>
 	{
 		var tvi = new WpfTreeViewItem { Header = "h" };
-		var exp = (Gtk.Expander)tvi.Widget;
-		exp.Expanded = true;
+		tvi.Items.Add(new WpfTreeViewItem { Header = "c" });
+		var model = tvi.ToggleWidget!.ObserveControllers();
+		for (uint i = 0; i < model.NItems; i++)
+			if (model.GetObject(i) is Gtk.GestureClick click)
+				GLib.Signal.Emit(click, "pressed", 1, 4.0, 4.0);
 		Assert.True(tvi.IsExpanded);
 	});
 
@@ -131,9 +137,11 @@ public class HierarchicalGtkSmokeTests : WpfGtkTestBase
 		var child = new WpfTreeViewItem { Header = "Child" };
 		root.Items.Add(child);
 		root.IsExpanded = true;
-		// Materialise; child widget should be a Gtk.Expander.
+		// Materialise; the child widget is hosted in the parent's child box.
 		_ = root.Widget;
-		Assert.IsType<Gtk.Expander>(child.Widget);
+		var host = child.Widget.Parent;
+		while (host != null && !ReferenceEquals(host, root.ChildrenWidget)) host = host.Parent;
+		Assert.NotNull(host);
 	});
 
 	// ── TreeView ─────────────────────────────────────────────────────────────
@@ -153,8 +161,8 @@ public class HierarchicalGtkSmokeTests : WpfGtkTestBase
 		var tvi2 = new WpfTreeViewItem { Header = "B" };
 		tv.ItemsSource = new[] { tvi1, tvi2 };
 		_ = tv.Widget;
-		Assert.IsType<Gtk.Expander>(tvi1.Widget);
-		Assert.IsType<Gtk.Expander>(tvi2.Widget);
+		Assert.IsType<Gtk.Box>(tvi1.Widget);
+		Assert.IsType<Gtk.Box>(tvi2.Widget);
 	});
 
 	// ── ContextMenu ───────────────────────────────────────────────────────────

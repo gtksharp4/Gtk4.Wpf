@@ -26,10 +26,13 @@ public partial class TreeViewItem
 		string activeText = Hex(SystemColors.HighlightTextBrush.Color);
 		var provider = new Gtk.CssProvider();
 		provider.LoadFromData(
-			$".{HeaderClass}.{SelectedClass} {{ background-color: {inactive}; background-image: none; "
+			$".{HeaderClass} {{ padding: 0 0 0 1px; }}\n"
+			+ $".{HeaderClass}.{SelectedClass} {{ background-color: {inactive}; background-image: none; "
 			+ $"color: {inactiveText}; }}\n"
+			+ $".{HeaderClass}.{SelectedClass} * {{ color: {inactiveText}; }}\n"
 			+ $".{TreeView.ActiveClass} .{HeaderClass}.{SelectedClass} {{ background-color: {active}; "
-			+ $"color: {activeText}; }}\n");
+			+ $"color: {activeText}; }}\n"
+			+ $".{TreeView.ActiveClass} .{HeaderClass}.{SelectedClass} * {{ color: {activeText}; }}\n");
 		Gtk.StyleContext.AddProviderForDisplay(Gdk.Display.Default!, provider, 590);
 		return provider;
 	});
@@ -43,7 +46,7 @@ public partial class TreeViewItem
 	// selection changes.
 	void SyncChrome()
 	{
-		var header = _expander?.LabelWidget;
+		var header = _headerHost;
 		if (header == null) return;
 		if (!ReferenceEquals(header, _chromeWidget))
 		{
@@ -62,7 +65,7 @@ public partial class TreeViewItem
 
 	void SelectFromClick()
 	{
-		_expander?.GrabFocus(); // focus within the tree, so the active look shows
+		_row?.GrabFocus(); // focus within the tree, so the active look shows
 		IsSelected = true;
 	}
 
