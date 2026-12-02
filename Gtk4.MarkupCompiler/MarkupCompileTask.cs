@@ -27,6 +27,12 @@ namespace Gtk4.MarkupCompiler
 		/// </summary>
 		public ITaskItem[] ReferencePaths { get; set; }
 
+		/// <summary>
+		/// The UI framework of the XAML: empty or <c>WPF</c> for the WPF generator, <c>WinUI</c> for the WinUI front end
+		/// (case-insensitive); anything else is error GF002.
+		/// </summary>
+		public string Framework { get; set; }
+
 		/// <summary>The project's C# sources (<c>@(Compile)</c>); used to detect code-behind.</summary>
 		public ITaskItem[] CompileFiles { get; set; }
 
@@ -81,6 +87,34 @@ namespace Gtk4.MarkupCompiler
 			return keys;
 		}
 
+		// A WPF-mode build whose code-behind uses WinUI types is a missing Gtk4Framework=WinUI, not a WPF project.
+		bool ReportWinUICodeBehind()
+		{
+			if (CompileFiles == null) return true;
+			string outDir = IOPath.GetFullPath(OutputDirectory)
+				.TrimEnd(IOPath.DirectorySeparatorChar, IOPath.AltDirectorySeparatorChar) + IOPath.DirectorySeparatorChar;
+			foreach (ITaskItem file in CompileFiles)
+			{
+				string path = file.ItemSpec;
+				try
+				{
+					if (IOPath.GetFullPath(path).StartsWith(outDir, StringComparison.OrdinalIgnoreCase)) continue;
+					if (!System.Text.RegularExpressions.Regex.IsMatch(File.ReadAllText(path),
+						@"^\s*using\s+Microsoft\.UI\.Xaml\b", System.Text.RegularExpressions.RegexOptions.Multiline))
+						continue;
+				}
+				catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is ArgumentException)
+				{
+					continue;
+				}
+				Log.LogError(null, "GF003", null, path, 0, 0, 0, 0,
+					"This code uses Microsoft.UI.Xaml but the XAML is compiled as WPF. Set Gtk4Framework=WinUI "
+					+ "(the Gtk4.WinUI package does it by default).");
+				return false;
+			}
+			return true;
+		}
+
 		/// <inheritdoc />
 		public override bool Execute()
 		{
@@ -89,6 +123,22 @@ namespace Gtk4.MarkupCompiler
 				Log.LogMessage(MessageImportance.Low, "MarkupCompileTask: no XAML files to process.");
 				GeneratedFiles = Array.Empty<ITaskItem>();
 				return true;
+			}
+
+			string framework = (Framework ?? string.Empty).Trim();
+			bool winui = framework.Equals("WinUI", StringComparison.OrdinalIgnoreCase);
+			if (!winui && framework.Length > 0 && !framework.Equals("WPF", StringComparison.OrdinalIgnoreCase))
+			{
+				Log.LogError(null, "GF002", null, null, 0, 0, 0, 0,
+					"Gtk4Framework '{0}' is not supported; use WPF or WinUI.", framework);
+				GeneratedFiles = Array.Empty<ITaskItem>();
+				return false;
+			}
+
+			if (!winui && framework.Length == 0 && !ReportWinUICodeBehind())
+			{
+				GeneratedFiles = Array.Empty<ITaskItem>();
+				return false;
 			}
 
 			Log.LogMessage(MessageImportance.Normal,
@@ -103,11 +153,12 @@ namespace Gtk4.MarkupCompiler
 				? StringComparer.Ordinal : StringComparer.OrdinalIgnoreCase;
 			var seen = new Dictionary<string, string>(pathComparer);
 			var generator = new XamlCodeGenerator();
-			if (CompileFiles != null)
+			var winuiGenerator = winui ? new WinUI.WinUIXamlCodeGenerator() : null;
+			if (CompileFiles != null && !winui)
 				generator.CodeBehindSources = CodeBehindScan.ReadSources(
 					System.Linq.Enumerable.Select(CompileFiles, i => i.ItemSpec), OutputDirectory);
 
-			generator.ProjectStaticResourceKeys = ReadStaticResourceKeys();
+			if (!winui) generator.ProjectStaticResourceKeys = ReadStaticResourceKeys();
 
 			// Thread reference paths into the DP symbol resolver and xmlns-definition source.
 			if (ReferencePaths != null && ReferencePaths.Length > 0)
@@ -115,8 +166,12 @@ namespace Gtk4.MarkupCompiler
 				var paths = new List<string>(ReferencePaths.Length);
 				foreach (ITaskItem item in ReferencePaths)
 					paths.Add(item.ItemSpec);
-				generator.SetReferencePaths(paths);
-				generator.SetXmlnsDefinitionSource(new AssemblyXmlnsDefinitionSource(paths));
+				if (winui) winuiGenerator.SetReferencePaths(paths);
+				else
+				{
+					generator.SetReferencePaths(paths);
+					generator.SetXmlnsDefinitionSource(new AssemblyXmlnsDefinitionSource(paths));
+				}
 			}
 
 			foreach (ITaskItem item in XamlFiles)
@@ -150,11 +205,15 @@ namespace Gtk4.MarkupCompiler
 				seen[outputPath] = fullXamlPath;
 				string itemType = item.GetMetadata("GFItemType");
 				generator.ItemType = string.IsNullOrEmpty(itemType) ? null : itemType;
+				if (winui) winuiGenerator.ItemType = generator.ItemType;
 
 				try
 				{
 					string xaml = File.ReadAllText(xamlPath);
-					string code = generator.Generate(xaml, out string className, ImplicitKey(xamlPath), RootNamespace);
+					string className;
+					string code = winui
+						? winuiGenerator.Generate(xaml, out className, ImplicitKey(xamlPath), RootNamespace)
+						: generator.Generate(xaml, out className, ImplicitKey(xamlPath), RootNamespace);
 
 					if (code == null)
 					{
@@ -163,8 +222,9 @@ namespace Gtk4.MarkupCompiler
 						continue;
 					}
 
-					foreach (string note in generator.Messages)
-						Log.LogMessage(null, null, null, xamlPath, 0, 0, 0, 0, MessageImportance.High, note);
+					foreach (string note in winui ? winuiGenerator.Messages : generator.Messages)
+						Log.LogMessage(null, null, null, xamlPath, 0, 0, 0, 0,
+							winui ? MessageImportance.Normal : MessageImportance.High, note);
 
 					File.WriteAllText(outputPath, code);
 					Log.LogMessage(MessageImportance.Low,
@@ -192,6 +252,7 @@ namespace Gtk4.MarkupCompiler
 
 			GeneratedFiles = generated.ToArray();
 			generator.Dispose();
+			winuiGenerator?.Dispose();
 			return success;
 		}
 	}

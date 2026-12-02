@@ -1,12 +1,15 @@
 namespace Gtk4.Wpf.ProjectConverter;
 
-/// <summary>Entry point for the WPF project-converter tool.</summary>
+/// <summary>Entry point for the WPF / WinUI project-converter tool.</summary>
 static class Program
 {
+	const string Usage = "Usage: Gtk4.Wpf.ProjectConverter --convert-project <path.csproj> [--framework WPF|WinUI]";
+
 	/// <summary>
-	/// <para>Usage: <c>dotnet Gtk4.Wpf.ProjectConverter.dll --convert-project &lt;path.csproj&gt;</c></para>
+	/// <para>Usage: <c>dotnet Gtk4.Wpf.ProjectConverter.dll --convert-project &lt;path.csproj&gt; [--framework WPF|WinUI]</c>
+	/// (WPF is the default).</para>
 	/// Exit codes: <c>0</c> nothing to do (already converted), <c>10</c> the project was just
-	/// converted (the caller's current build was evaluated as WPF and must be re-run),
+	/// converted (the caller's current build was evaluated as WPF/WinUI and must be re-run),
 	/// <c>20</c> the project is a legacy non-SDK project and was refused (not modified),
 	/// <c>1</c> bad/missing arguments.
 	/// </summary>
@@ -18,6 +21,23 @@ static class Program
 			{
 				Console.Error.WriteLine("--convert-project requires a project file path.");
 				return 1;
+			}
+
+			var framework = ProjectFramework.Wpf;
+			for (var i = 2; i < args.Length; i++)
+			{
+				if (!string.Equals(args[i], "--framework", StringComparison.Ordinal))
+				{
+					Console.Error.WriteLine($"Unknown argument: {args[i]}");
+					return 1;
+				}
+
+				if (i + 1 >= args.Length || !TryParseFramework(args[i + 1], out framework))
+				{
+					Console.Error.WriteLine("--framework requires WPF or WinUI.");
+					return 1;
+				}
+				i++;
 			}
 
 			var projectPath = Path.GetFullPath(args[1].Trim('"'));
@@ -33,16 +53,25 @@ static class Program
 				return LegacyProjectDetector.RefusedExitCode;
 			}
 
-			var converted = CsprojConverter.TryConvertFile(projectPath);
+			var converted = CsprojConverter.TryConvertFile(projectPath, framework);
 			Console.WriteLine(converted
 				? $"Converted: {projectPath}"
 				: $"Already converted: {projectPath}");
-			// 10 tells Base.targets this build's project was just rewritten and must be re-run;
+			// 10 tells the package targets this build's project was just rewritten and must be re-run;
 			// 0 means it was already converted so the current build can proceed.
 			return converted ? 10 : 0;
 		}
 
-		Console.Error.WriteLine("Usage: Gtk4.Wpf.ProjectConverter --convert-project <path.csproj>");
+		Console.Error.WriteLine(Usage);
 		return 1;
+	}
+
+	static bool TryParseFramework(string value, out ProjectFramework framework)
+	{
+		framework = ProjectFramework.Wpf;
+		if (string.Equals(value, "WPF", StringComparison.OrdinalIgnoreCase)) return true;
+		if (!string.Equals(value, "WinUI", StringComparison.OrdinalIgnoreCase)) return false;
+		framework = ProjectFramework.WinUI;
+		return true;
 	}
 }

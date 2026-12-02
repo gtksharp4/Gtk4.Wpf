@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+	<!--
+	  Meta-package: ships no compiled code of its own. Add one PackageReference to an unmodified WinUI 3 app to run
+	  it on GTK 4. It:
+	    1. Pulls in the Gtk4.WinUI.* runtime and the markup compiler (net10.0 only, see below).
+	    2. Packs Gtk4.WinUI.props/.targets into build/ and buildTransitive/ (NuGet imports build/$(PackageId).props|.targets).
+	    3. Packs the Gtk4.Wpf.ProjectConverter tool into tools/, which Gtk4.WinUI.targets runs in WinUI mode
+	       to rewrite the consumer .csproj (the TFM becomes net10.0, Windows App SDK opt-ins and packages removed).
+	  The package name Gtk4.WinUI is the package; the runtime assemblies are Gtk4.WinUI.Foundation and Gtk4.WinUI.Xaml.
+	-->
+	<PropertyGroup>
+		<PackageId>Gtk4.WinUI</PackageId>
+		<Description>Meta-package: add one PackageReference to run an existing WinUI 3 app on GTK 4 without editing controls, XAML, usings or namespaces. The package rewrites the consumer .csproj and pulls in the Gtk4.WinUI compatibility layer.</Description>
+		<GeneratePackageOnBuild>True</GeneratePackageOnBuild>
+		<PackageOutputPath>$(XFPackageOutputPath)</PackageOutputPath>
+		<!-- See Gtk4.Wpf.csproj: restore never runs the targets that set the version. -->
+		<Version>$(VersionPrefix).$(VersionSuffix)</Version>
+		<TargetFrameworks>netstandard2.0;net8.0;net10.0</TargetFrameworks>
+		<IsPackable>true</IsPackable>
+		<EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+		<IncludeBuildOutput>false</IncludeBuildOutput>
+		<IncludeSymbols>False</IncludeSymbols>
+	</PropertyGroup>
+
+	<!--
+	  The dependencies sit in the net10.0 group only. A 1.x-era app targets net8.0-windows10.0.19041.0: its first,
+	  unconverted restore picks the (empty) net8.0 group, so it succeeds without pulling the net10.0 layer and the
+	  converter can run. After conversion the app targets net10.0 and restores the real dependencies.
+	-->
+	<ItemGroup>
+		<ProjectReference Include="..\Gtk4.WinUI.Foundation\Gtk4.WinUI.Foundation.csproj" Condition="'$(TargetFramework)' == 'net10.0'" />
+		<ProjectReference Include="..\Gtk4.WinUI.Xaml\Gtk4.WinUI.Xaml.csproj" Condition="'$(TargetFramework)' == 'net10.0'" />
+		<ProjectReference Include="..\Gtk4.MarkupCompiler\Gtk4.MarkupCompiler.csproj" Condition="'$(TargetFramework)' == 'net10.0'" />
+		<!-- Build-order dependency only; see Gtk4.Wpf.csproj. -->
+		<ProjectReference Include="..\Gtk4.Wpf.ProjectConverter\Gtk4.Wpf.ProjectConverter.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" PrivateAssets="all" Condition="'$(TargetFramework)' == 'net10.0'" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- Empty placeholders: NU5128 wants a lib/ folder per dependency-group TFM (the netstandard2.0 and net8.0 groups are empty on purpose: net6.0/net7.0/net8.0 1.x apps restore through them). -->
+		<None Include="_._" Pack="true" PackagePath="lib/net10.0/_._" />
+		<None Include="_._" Pack="true" PackagePath="lib/net8.0/_._" />
+		<None Include="_._" Pack="true" PackagePath="lib/netstandard2.0/_._" />
+		<None Include="Gtk4.WinUI.props" Pack="true" PackagePath="build/;buildTransitive/" />
+		<None Include="Gtk4.WinUI.targets" Pack="true" PackagePath="build/;buildTransitive/" />
+		<None Include="../Gtk4.Wpf.ProjectConverter/$(BaseOutputPath)$(Configuration)/net10.0/**" Pack="true" PackagePath="tools/" />
+	</ItemGroup>
+</Project>

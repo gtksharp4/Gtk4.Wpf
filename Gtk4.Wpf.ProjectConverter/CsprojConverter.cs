@@ -22,7 +22,7 @@ namespace Gtk4.Wpf.ProjectConverter;
 /// All edits are textual and minimal; unrelated content is left byte-for-byte unchanged.
 /// Every transform is idempotent: an already-converted project is not modified.
 /// </remarks>
-internal static class CsprojConverter
+internal static partial class CsprojConverter
 {
 	// <TargetFramework(s)> element — captures element name and value.
 	static readonly Regex _targetFrameworkElement = new(
@@ -96,16 +96,19 @@ internal static class CsprojConverter
 	/// </summary>
 	/// <param name="csprojPath">Absolute path to the <c>.csproj</c>.</param>
 	/// <returns><see langword="true"/> when the file was rewritten.</returns>
-	internal static bool TryConvertFile(string csprojPath) => ProjectReferenceConverter.ConvertTree(csprojPath);
+	internal static bool TryConvertFile(string csprojPath, ProjectFramework framework = ProjectFramework.Wpf)
+		=> ProjectReferenceConverter.ConvertTree(csprojPath, framework);
 
 	/// <summary>Converts only the given project file (no referenced projects), preserving its BOM state.</summary>
-	internal static bool TryConvertSingle(string csprojPath)
+	internal static bool TryConvertSingle(string csprojPath, ProjectFramework framework = ProjectFramework.Wpf)
 	{
 		var bytes = File.ReadAllBytes(csprojPath);
 		var hadBom = bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF;
 
 		var content = File.ReadAllText(csprojPath);
-		var result = Transform(content, out var changed);
+		var result = framework == ProjectFramework.WinUI
+			? TransformWinUI(content, out var changed)
+			: Transform(content, out changed);
 		if (changed)
 			File.WriteAllText(csprojPath, result, new UTF8Encoding(encoderShouldEmitUTF8Identifier: hadBom));
 
