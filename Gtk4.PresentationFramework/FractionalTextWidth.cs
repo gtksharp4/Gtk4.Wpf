@@ -59,6 +59,7 @@ static class FractionalTextWidth
 	internal static void Snapshot(Gtk.Label label, Gtk.Snapshot snapshot, Action<Gtk.Snapshot> stock)
 	{
 		double shift = OriginShift(label);
+		if (WpfTextRaster.TryPaint(label, snapshot, shift)) return;
 		if (shift == 0)
 		{
 			stock(snapshot);
