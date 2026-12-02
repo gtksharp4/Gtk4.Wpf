@@ -35,6 +35,11 @@ run_annotated "macOS MarkupCompiler.Tests" dotnet test Gtk4.MarkupCompiler.Tests
 echo "== pack Gtk4.Wpf =="
 dotnet pack Gtk4.Wpf/Gtk4.Wpf.csproj -c Debug --no-build
 
+# Gtk4WinUIPackedNuspecTests inspects the WinUI drop-in package. Its projects are not in the CI filter, so this pack
+# builds them (GeneratePackageOnBuild off, so the dependencies do not pack themselves).
+echo "== pack Gtk4.WinUI =="
+dotnet pack Gtk4.WinUI/Gtk4.WinUI.csproj -c Debug -p:GeneratePackageOnBuild=false
+
 echo "== Wpf.ProjectConverter unit tests =="
 run_annotated "macOS ProjectConverter.Tests" \
 	dotnet test Gtk4.Wpf.ProjectConverter.Tests -c Debug --no-build --logger trx

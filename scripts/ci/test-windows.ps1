@@ -46,6 +46,12 @@ Write-Host '== pack Gtk4.Wpf =='
 dotnet pack Gtk4.Wpf/Gtk4.Wpf.csproj -c Debug --no-build
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
+# Gtk4WinUIPackedNuspecTests inspects the WinUI drop-in package. Its projects are not in the CI filter, so this pack
+# builds them (GeneratePackageOnBuild off, so the dependencies do not pack themselves).
+Write-Host '== pack Gtk4.WinUI =='
+dotnet pack Gtk4.WinUI/Gtk4.WinUI.csproj -c Debug -p:GeneratePackageOnBuild=false
+if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
 Write-Host '== Wpf.ProjectConverter unit tests =='
 dotnet test Gtk4.Wpf.ProjectConverter.Tests -c Debug --no-build --logger trx
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
