@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using System.Windows.Navigation;
 
 namespace System.Windows.Controls;
@@ -58,6 +60,10 @@ public partial class Page : FrameworkElement
 	public NavigationService? NavigationService { get; internal set; }
 
 	// ── GTK backing ───────────────────────────────────────────────────────────
+
+	/// <inheritdoc/>
+	internal override IEnumerable<UIElement> VisualChildren =>
+		Content is UIElement child ? new[] { child } : Enumerable.Empty<UIElement>();
 
 	Gtk.Box? _box;
 
