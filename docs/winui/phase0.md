@@ -1,7 +1,7 @@
 # WinUI on GTK 4, phase 0: SDK, corpus, API census, Windows reference
 
 Phase 0 of `docs/plans/winui3-on-gtk4.md`. Everything here was produced on Windows 11 (26300), .NET SDK 10.0.404,
-Visual Studio-less (command line only), 100% display scale, Light theme. Reproduction commands are exact.
+100% display scale, Light theme. Reproduction commands are exact.
 
 ## 1. SDK version
 
@@ -69,9 +69,9 @@ used. `-p:RestoreAdditionalProjectSources=https://api.nuget.org/v3/index.json` i
 | `template-winui`, `template-winui-navview`, `template-winui-mvvm`, `template-winui-tabview` | template package 0.0.8-alpha | yes, 0 errors (Windows App SDK 2.7.0) | `-c Release -p:Platform=x64` |
 
 The 14 samples are the WinUI projects under `Samples/` whose paths are in `tools/WinUICensus/corpus.json`; the
-other WinUI-flavoured sample folders were left out because they are C++ or need packaging or Store identity to run
-(SceneGraph, Widgets, Notifications beyond the one above, Islands, Mica, TextRendering). All other projects in the
-repository are C++/WinForms/WPF/console and not WinUI 3 C#.
+other sample folders were not taken: they are C++, WinForms, WPF or console projects, or WinUI projects that were
+not chosen for this first pass (SceneGraph, Widgets, Islands, Mica, the WindowsAIFoundry WinUI app and its extension
+projects, class libraries). The corpus can grow by adding entries to `corpus.json`.
 
 Not covered: the private-app slot, and 1.x-era projects beyond `CsUnpackagedAppNotifications` (the samples pin 2.3
 to 2.4, Gallery 2.6.6-experimental).
@@ -128,9 +128,8 @@ Markup extensions: `StaticResource` 721 uses in 16 projects, `ThemeResource` 106
 
 ### Windows.* namespaces outside the phase-1 contract
 
-Used from at least one project; the first are used by many: `Windows.Foundation.Metadata` (19 projects, 53 uses; mostly
-`ApiInformation` and attributes in generated code), `Windows.Storage` (6, 128), `Windows.Storage.Streams` (4, 54),
-`Windows.Media.Core` (3), `Windows.System` (2, 90, `Launcher`/`DispatcherQueue` family), `Windows.Graphics.Imaging` (2, 77),
+Used from at least one project; the first are used by many: `Windows.Foundation.Metadata` (19 projects, 53 uses; `ApiInformation.IsApiContractPresent`, `DefaultOverload` and `WebHostHidden` attributes in generated code), `Windows.Storage` (6, 128), `Windows.Storage.Streams` (4, 54),
+`Windows.Media.Core` (3), `Windows.System` (2, 90, mostly `VirtualKey` and `VirtualKeyModifiers`, plus `Launcher`), `Windows.Graphics.Imaging` (2, 77),
 `Windows.Storage.FileProperties` (2), `Windows.Media.Playback` (2), `Windows.Graphics.Printing` (1, 191),
 `Windows.ApplicationModel.DataTransfer` (1, 145), `Windows.UI.StartScreen`, `Windows.Globalization(.NumberFormatting)`,
 `Windows.Media.Capture(.Frames)`, `Windows.UI.Core`, `Windows.Devices.Geolocation`, `Windows.Devices.Input`,
