@@ -1,0 +1,162 @@
+namespace System.Windows.Controls;
+
+/// <summary>
+/// The expander toggle and keyboard input of a <see cref="TreeViewItem"/>. Aero2 puts a 16x16 ToggleButton in a
+/// column of at least 19 px before the header; it draws the Path "M0,0 L0,6 L6,0 z" (hollow and pointing right when
+/// collapsed, filled and pointing down-right when expanded) and is hidden, keeping its column, while the item has
+/// no items.
+/// </summary>
+public partial class TreeViewItem
+{
+	/// <summary>Width of the toggle column, which is also the indent of each nesting level.</summary>
+	internal const int ToggleColumnWidth = 19;
+
+	/// <summary>Height of the toggle, the least height of a row.</summary>
+	internal const int ToggleHeight = 16;
+
+	Gtk.DrawingArea? _toggle;
+	bool _toggleHot;
+
+	// Each pixel of WPF's anti-aliased triangle, measured from a 100% DPI software rendering and keyed by its
+	// brightness on white: a table rather than a path because WPF's rasterization of the 0.5 px stroke over the
+	// rotated fill differs from cairo's. The origin is the toggle's top left plus (ArtX, ArtY).
+	internal const int ArtX = 4;
+	internal const int ArtY = 3;
+	internal const int ArtWidth = 12;
+	internal const int ArtHeight = 11;
+
+	internal static readonly byte[] _expandedArt =
+	{
+		0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
+		0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
+		0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x7E, 0x93, 0xFF, 0xFF, 0xFF,
+		0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x7E, 0x38, 0x93, 0xFF, 0xFF, 0xFF,
+		0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x7E, 0x38, 0x57, 0x93, 0xFF, 0xFF, 0xFF,
+		0xFF, 0xFF, 0xFF, 0xFF, 0x7E, 0x38, 0x57, 0x59, 0x93, 0xFF, 0xFF, 0xFF,
+		0xFF, 0xFF, 0xFF, 0x7E, 0x38, 0x57, 0x59, 0x59, 0x93, 0xFF, 0xFF, 0xFF,
+		0xFF, 0xFF, 0xBD, 0x27, 0x3D, 0x3F, 0x3F, 0x3F, 0x93, 0xFF, 0xFF, 0xFF,
+		0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
+		0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
+		0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
+	};
+
+	internal static readonly byte[] _collapsedArt =
+	{
+		0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFC, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
+		0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x8D, 0xE6, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
+		0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x81, 0xBC, 0xE6, 0xFF, 0xFF, 0xFF, 0xFF,
+		0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x81, 0xFF, 0xBC, 0xE6, 0xFF, 0xFF, 0xFF,
+		0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x81, 0xFF, 0xFF, 0xBC, 0xE6, 0xFF, 0xFF,
+		0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x81, 0xFF, 0xFF, 0xC8, 0xD9, 0xFF, 0xFF,
+		0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x81, 0xFF, 0xC8, 0xD9, 0xFF, 0xFF, 0xFF,
+		0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x81, 0xC8, 0xD9, 0xFF, 0xFF, 0xFF, 0xFF,
+		0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0x85, 0xD9, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
+		0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xF4, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
+		0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF,
+	};
+
+	Gtk.Widget CreateToggle()
+	{
+		_toggle = new Gtk.DrawingArea
+		{
+			ContentWidth = ToggleColumnWidth,
+			ContentHeight = ToggleHeight,
+			Valign = Gtk.Align.Start,
+			CanFocus = false,
+		};
+		_toggle.DrawFunc = CairoDrawFunc.Wrap((cr, w, h) =>
+		{
+			if (Items.Count > 0) PaintToggleArt(cr, IsExpanded, _toggleHot);
+		});
+		var click = new Gtk.GestureClick();
+		click.Pressed += (s, e) =>
+		{
+			if (Items.Count > 0) IsExpanded = !IsExpanded;
+		};
+		_toggle.AddController(click);
+		var motion = new Gtk.EventControllerMotion();
+		motion.Enter += (s, e) => SetHot(true);
+		motion.Leave += (s, e) => SetHot(false);
+		_toggle.AddController(motion);
+		return _toggle;
+	}
+
+	void SetHot(bool hot)
+	{
+		if (_toggleHot == hot) return;
+		_toggleHot = hot;
+		_toggle?.QueueDraw();
+	}
+
+	static double Unit(double v) => v < 0 ? 0 : v > 1 ? 1 : v;
+
+	internal static void PaintToggleArt(Cairo.Context cr, bool expanded, bool hot)
+	{
+		var (stroke, fill) = expanded
+			? (hot ? (0x1C, 0xC4, 0xF7) : (0x26, 0x26, 0x26), hot ? (0x82, 0xDF, 0xFB) : (0x59, 0x59, 0x59))
+			: (hot ? (0x27, 0xC7, 0xF7) : (0x81, 0x81, 0x81), hot ? (0xCC, 0xEE, 0xFB) : (0xFF, 0xFF, 0xFF));
+		var art = expanded ? _expandedArt : _collapsedArt;
+		int strokeGray = expanded ? 0x26 : 0x81;
+		int fillGray = expanded ? 0x59 : 0xFF;
+		for (int y = 0; y < ArtHeight; y++)
+		{
+			int first = -1, last = -1;
+			for (int x = 0; x < ArtWidth; x++)
+				if (art[y * ArtWidth + x] != 0xFF)
+				{
+					if (first < 0) first = x;
+					last = x;
+				}
+			for (int x = 0; x < ArtWidth; x++)
+			{
+				int v = art[y * ArtWidth + x];
+				(int R, int G, int B) c;
+				double alpha;
+				if (v == 0xFF)
+				{
+					// White inside the hollow triangle is its fill; outside it is the background.
+					if (expanded || x <= first || x >= last) continue;
+					c = fill;
+					alpha = 1;
+				}
+				else if (expanded && v <= fillGray)
+				{
+					double t = Unit((double)(v - strokeGray) / (fillGray - strokeGray));
+					c = ((int)Math.Round(stroke.Item1 + (fill.Item1 - stroke.Item1) * t),
+						(int)Math.Round(stroke.Item2 + (fill.Item2 - stroke.Item2) * t),
+						(int)Math.Round(stroke.Item3 + (fill.Item3 - stroke.Item3) * t));
+					alpha = 1;
+				}
+				else
+				{
+					c = stroke;
+					alpha = Unit((255.0 - v) / (255 - strokeGray));
+				}
+				cr.SetSourceRGBA(c.R / 255.0, c.G / 255.0, c.B / 255.0, alpha);
+				cr.Rectangle(ArtX + x, ArtY + y, 1, 1);
+				cr.Fill();
+			}
+		}
+	}
+
+	// Left and Minus collapse, Right and Plus expand, as the Aero2 TreeViewItem handles them.
+	void InstallRowInput()
+	{
+		var key = new Gtk.EventControllerKey();
+		key.KeyPressed += (o, args) =>
+		{
+			switch (args.Keyval)
+			{
+				case 0xff53 or 0xffab or 0x2b: // Right, KP_Add, plus
+					if (Items.Count > 0 && !IsExpanded) IsExpanded = true;
+					args.RetVal = Items.Count > 0;
+					break;
+				case 0xff51 or 0xffad or 0x2d: // Left, KP_Subtract, minus
+					if (IsExpanded) IsExpanded = false;
+					args.RetVal = Items.Count > 0;
+					break;
+			}
+		};
+		_row!.AddController(key);
+	}
+}

@@ -3,12 +3,12 @@ using System.Collections.Generic;
 namespace System.Windows.Controls;
 
 /// <summary>
-/// A node in a <see cref="TreeView"/>, backed by a <see cref="Gtk.Expander"/> that
-/// contains a vertical <see cref="Gtk.Box"/> of child item widgets.
+/// A node in a <see cref="TreeView"/>: a header row (the expander toggle column, then the header) above a vertical
+/// <see cref="Gtk.Box"/> of child item widgets that is indented by the toggle column, as in WPF's Aero2 template.
 /// <para>
 /// GTK-widget choice: <c>Gtk.TreeExpander</c>+<c>Gtk.ListView</c> requires a full
-/// <c>Gio.ListModel</c> tree model. A recursive <c>Gtk.Expander</c>/<c>Gtk.Box</c>
-/// tree is simpler, faithful for this phase, and directly hosts UIElement children.
+/// <c>Gio.ListModel</c> tree model, and <c>Gtk.Expander</c> cannot draw Aero2's triangle, indent its children or
+/// keep the toggle column of a leaf. A recursive <c>Gtk.Box</c> tree directly hosts UIElement children.
 /// </para>
 /// </summary>
 public partial class TreeViewItem : HeaderedItemsControl
@@ -29,14 +29,8 @@ public partial class TreeViewItem : HeaderedItemsControl
 	static void OnIsExpandedChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
 	{
 		var tvi = (TreeViewItem)d;
-		if (tvi._expander == null) return; // widget not yet created — applied in CreateWidget
-		var val = (bool?)e.NewValue == true;
-		if (tvi._expander.Expanded != val)
-		{
-			tvi._updating = true;
-			try { tvi._expander.Expanded = val; }
-			finally { tvi._updating = false; }
-		}
+		if (tvi._root == null) return; // widget not yet created — applied in CreateItemsWidget
+		tvi.SyncExpanded();
 	}
 
 	/// <summary>Gets or sets whether child items are expanded.</summary>
@@ -77,49 +71,87 @@ public partial class TreeViewItem : HeaderedItemsControl
 
 	// ── GTK backing ───────────────────────────────────────────────────────────
 
-	Gtk.Expander? _expander;
+	Gtk.Box? _root;
+	Gtk.Box? _row;
+	Gtk.Box? _headerHost;
+	Gtk.Label? _headerLabel;
 	Gtk.Box? _childBox;
-	bool _updating;
-	readonly List<(UIElement Container, Gtk.Widget Widget)> _childWidgets =
-		new List<(UIElement, Gtk.Widget)>();
+
+	bool Built => Widget != null; // creates the widget on first use
+
+	/// <summary>The header cell (the selection fill).</summary>
+	internal Gtk.Widget? HeaderWidget => Built ? _headerHost : null;
+
+	/// <summary>The expander toggle, once the widget exists.</summary>
+	internal Gtk.Widget? ToggleWidget => Built ? _toggle : null;
+
+	/// <summary>The box holding the child items, once the widget exists.</summary>
+	internal Gtk.Widget? ChildrenWidget => Built ? _childBox : null;
+
+	/// <summary>The focusable header row, once the widget exists.</summary>
+	internal Gtk.Widget? RowWidget => Built ? _row : null;
 
 	/// <inheritdoc/>
 	protected override Gtk.Widget CreateItemsWidget()
 	{
-		_expander = new Gtk.Expander(HeaderText);
-		if (ResolveHeaderWidget() is { } headerWidget) _expander.LabelWidget = headerWidget;
-		_expander.Expanded = IsExpanded;
-		_childBox = new Gtk.Box(Gtk.Orientation.Vertical, 2);
-		_expander.Child = _childBox;
-		_expander.AddNotification("expanded", OnGtkNotifyExpanded);
+		_root = new Gtk.Box(Gtk.Orientation.Vertical, 0);
+		_row = new Gtk.Box(Gtk.Orientation.Horizontal, 0) { Focusable = true };
+		_row.Append(CreateToggle());
+		_headerHost = new Gtk.Box(Gtk.Orientation.Horizontal, 0);
+		_headerHost.AddCssClass(HeaderClass);
+		_row.Append(_headerHost);
+		_root.Append(_row);
+		_childBox = new Gtk.Box(Gtk.Orientation.Vertical, 0) { MarginStart = ToggleColumnWidth };
+		_root.Append(_childBox);
+		ApplyHeader();
+		InstallRowInput();
+		SyncExpanded();
 		SyncChrome();
-		return _expander;
+		return _root;
 	}
 
 	/// <inheritdoc/>
 	protected override void OnHeaderChanged(object? oldHeader, object? newHeader)
 	{
-		if (_expander == null) return;
-		var widget = ResolveHeaderWidget();
-		if (widget != null)
-			_expander.LabelWidget = widget;
-		else
-			_expander.Label = HeaderText;
+		if (_root == null) return;
+		ApplyHeader();
 		SyncChrome();
 	}
 
-	/// <inheritdoc/>
-	protected override void AddItemWidget(Gtk.Widget w) => _childBox!.Add(w);
-
-	/// <inheritdoc/>
-	protected override void RemoveItemWidget(Gtk.Widget w) => _childBox!.Remove(w);
-
-	void OnGtkNotifyExpanded(object? sender, GLib.NotifyArgs e)
+	void ApplyHeader()
 	{
-		if (e.Property != "expanded") return;
-		if (_updating) return;
-		_updating = true;
-		try { SetValue(IsExpandedProperty, _expander!.Expanded); }
-		finally { _updating = false; }
+		var widget = ResolveHeaderWidget();
+		if (widget == null)
+		{
+			_headerLabel ??= new Gtk.Label(string.Empty) { Xalign = 0f };
+			_headerLabel.Text = HeaderText;
+			widget = _headerLabel;
+		}
+		var current = _headerHost!.FirstChild;
+		if (ReferenceEquals(current, widget)) return;
+		if (current != null) _headerHost.Remove(current);
+		if (widget.Parent is Gtk.Box other && !ReferenceEquals(other, _headerHost)) other.Remove(widget);
+		_headerHost.Append(widget);
+	}
+
+	// Shows the children and the toggle state of IsExpanded.
+	void SyncExpanded()
+	{
+		_childBox!.Visible = IsExpanded;
+		_toggle?.QueueDraw();
+	}
+
+	/// <inheritdoc/>
+	protected override void AddItemWidget(Gtk.Widget w)
+	{
+		_childBox!.Append(w);
+		_toggle?.QueueDraw();
+	}
+
+	/// <inheritdoc/>
+	protected override void RemoveItemWidget(Gtk.Widget w)
+	{
+		_childBox!.Remove(w);
+		_toggle?.QueueDraw();
 	}
 }

@@ -55,13 +55,25 @@ public partial class TreeView : ItemsControl
 	/// <inheritdoc/>
 	protected override Gtk.Widget CreateItemsWidget()
 	{
-		_box = new Gtk.Box(Gtk.Orientation.Vertical, 2);
+		_box = new Gtk.Box(Gtk.Orientation.Vertical, 0);
+		_ = _frame.Value;
+		_box.AddCssClass(FrameClass);
 		IsKeyboardFocusWithinChanged += (s, e) => SyncActive();
 		SyncActive();
 		return _box;
 	}
 
 	internal const string ActiveClass = "wpf-treeview-active";
+	internal const string FrameClass = "wpf-treeview";
+
+	// Aero2's TreeView: white background, a 1 px #828790 border and 1 px padding.
+	static readonly Lazy<Gtk.CssProvider> _frame = new Lazy<Gtk.CssProvider>(() =>
+	{
+		var provider = new Gtk.CssProvider();
+		provider.LoadFromData($".{FrameClass} {{ background-color: #FFFFFF; border: 1px solid #828790; padding: 1px; }}");
+		Gtk.StyleContext.AddProviderForDisplay(Gdk.Display.Default!, provider, 590);
+		return provider;
+	});
 
 	// The selected header is the highlight while the tree has keyboard focus within, the inactive one otherwise.
 	void SyncActive()

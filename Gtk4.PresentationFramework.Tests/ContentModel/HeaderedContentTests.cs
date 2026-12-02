@@ -81,7 +81,7 @@ public class HeaderedContentTests : ContentModelTestBase
 	{
 		var header = new TextBlock { Text = "node" };
 		var tvi = new TreeViewItem { Header = header };
-		Assert.Same(header.Widget, ((Gtk.Expander)tvi.Widget).LabelWidget);
+		Assert.Same(header.Widget, tvi.HeaderWidget!.FirstChild);
 		Assert.True(tvi.HasHeader);
 		var t = new TreeViewItem { Header = new Place { Name = "T" }, HeaderTemplate = Template("n:") };
 		Assert.Contains("n:T", Texts(t));
