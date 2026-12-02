@@ -1,0 +1,49 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    The phase-1 gate app: the unmodified `dotnet new winui` template (App, MainWindow, MainPage, assets,
+    manifest) plus the one edit every user makes in MainPage (a greeting and a button). The project file is
+    the template's, as the Gtk4.WinUI converter leaves it, plus the in-tree wiring below.
+  -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>HelloWinUI</RootNamespace>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon Condition="Exists('Assets\AppIcon.ico')">Assets\AppIcon.ico</ApplicationIcon>
+    <!-- The repo defaults to C# 8; a template app uses the SDK default (file-scoped namespaces). -->
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+    <Gtk4Framework>WinUI</Gtk4Framework>
+    <!-- The XAML items are listed below, not globbed. -->
+    <EnableDefaultXamlItems>false</EnableDefaultXamlItems>
+    <!-- In-tree: point the markup-compiler UsingTask at the freshly built task assembly. -->
+    <_GFMarkupCompilerTasksDir>$(MSBuildThisFileDirectory)..\Gtk4.MarkupCompiler\bin\$(Configuration)\netstandard2.0\</_GFMarkupCompilerTasksDir>
+    <_GFMarkupCompilerUseTaskHost>true</_GFMarkupCompilerUseTaskHost>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ApplicationDefinition Include="App.xaml" />
+    <Page Include="MainWindow.xaml" />
+    <Page Include="MainPage.xaml" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Include="Assets\*.png;Assets\AppIcon.ico" CopyToOutputDirectory="PreserveNewest" />
+    <Manifest Include="$(ApplicationManifest)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Gtk4.WinUI.Foundation\Gtk4.WinUI.Foundation.csproj" />
+    <ProjectReference Include="..\Gtk4.WinUI.Xaml\Gtk4.WinUI.Xaml.csproj" />
+    <!-- Build-order only: the markup-compiler task assembly must exist before CoreCompile. -->
+    <ProjectReference Include="..\Gtk4.MarkupCompiler\Gtk4.MarkupCompiler.csproj"
+                      ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" PrivateAssets="all" />
+  </ItemGroup>
+
+  <!-- The markup compiler: generates InitializeComponent from the WinUI XAML before CoreCompile. -->
+  <Import Project="..\Gtk4.MarkupCompiler\build\Gtk4.MarkupCompiler.targets" />
+
+</Project>
