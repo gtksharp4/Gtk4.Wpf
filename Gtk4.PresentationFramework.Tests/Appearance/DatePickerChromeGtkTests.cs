@@ -77,6 +77,7 @@ public class DatePickerChromeGtkTests : WpfGtkTestBase
 	[Fact]
 	public void Natural_size_is_one_compact_26px_high_control() => Run(() => WithCulture("it-IT", () =>
 	{
+		SegoeUi.Require();
 		var empty = new DatePicker { HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
 		var filled = new DatePicker
 		{

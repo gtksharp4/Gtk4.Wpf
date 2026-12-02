@@ -82,6 +82,7 @@ public class DataGridFractionalWidthTests : WpfGtkTestBase
 	[Fact]
 	public void Auto_columns_sit_on_the_rounded_cumulative_edges_of_their_unrounded_desired_widths() => Run(() =>
 	{
+		SegoeUi.Require();
 		string[] words = { "Torstr. 35", "Smoothies", "Plaza Puerta", "StartUp Coffee", "Palo Alto", "Berlin", "Madrid",
 			"Middlefield", "Germany", "El Sabor", "Cacao", "USA", "Spain", "Contract", "Friendly", "Quick" };
 		bool discriminated = false;
@@ -293,6 +294,7 @@ public class DataGridFractionalWidthTests : WpfGtkTestBase
 	[Fact]
 	public void The_last_row_header_bottom_pixel_row_takes_the_rows_end_coverage() => Run(() =>
 	{
+		SegoeUi.Require();
 		var grid = Grid(new[] { new Row { A = "a" }, new Row { A = "b" }, new Row { A = "c" } },
 			new DataGridLength(40.3), new DataGridLength(50.5));
 		var win = new WpfWindow { Width = 600, Height = 300, Content = grid };
@@ -332,6 +334,7 @@ public class DataGridFractionalWidthTests : WpfGtkTestBase
 	public void Text_width_is_the_sum_of_glyph_advances_rounded_to_a_300th_of_a_pixel_as_WPF_measures_it(
 		string text, double wpfWidth) => Run(() =>
 	{
+		SegoeUi.Require();
 		// The widths are those of a WPF TextBlock in Segoe UI 12 (Pango alone gives 50.7421875 for the first).
 		var grid = Grid(new[] { new Row { A = text } }, DataGridLength.Auto);
 		var win = new WpfWindow { Width = 700, Height = 300, Content = grid };

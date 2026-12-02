@@ -7,12 +7,15 @@ namespace System.Windows;
 public partial class Window
 {
 	// Windows 11's caption: 31 px, flat, the title left-aligned after a 16 px icon, 46 px wide caption buttons.
+	// Without a compositor (X11 with no compositing manager, as under Xvfb) GTK marks a decorated window solid-csd
+	// and Adwaita draws a 4 px padding and a 1 px border inside it; a WPF window has no such frame.
 	const string CaptionClass = "wpf-caption";
 	const string CaptionTitleClass = "wpf-caption-title";
 	const string WindowClass = "wpf-window";
 	const uint CaptionCssPriority = 800;
 	const string CaptionCssBase = @"
 window.wpf-window, window.wpf-window.csd { border-radius: 0; }
+window.wpf-window.solid-csd { margin: 0; padding: 0; border: none; box-shadow: none; }
 headerbar.wpf-caption { min-height: 31px; padding: 0; border: none; border-radius: 0; box-shadow: none;
 	background: #f3f3f3; background-image: none; color: black; }
 headerbar.wpf-caption:backdrop { background: #f3f3f3; }

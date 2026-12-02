@@ -19,6 +19,7 @@ public class FractionalTextWidthTests : WpfGtkTestBase
 	[Fact]
 	public void TextBlock_natural_width_is_the_fractional_width_rounded_to_nearest() => Run(() =>
 	{
+		SegoeUi.Require();
 		bool sawFractionBelowHalf = false;
 		foreach (var text in Samples)
 		{

@@ -35,6 +35,7 @@ public class FractionalTextOriginTests : WpfGtkTestBase
 	[InlineData(100)]
 	public void Centred_text_is_at_the_fractional_half_of_the_slack(double slot) => Run(() =>
 	{
+		SegoeUi.Require();
 		var (origin, width, allocated) = Place(slot, HorizontalAlignment.Center);
 		Assert.Equal(slot, allocated);
 		Assert.NotEqual(Math.Floor(width), width, 3); // the sample has a fractional width
@@ -79,6 +80,7 @@ public class FractionalTextOriginTests : WpfGtkTestBase
 	public void Text_in_an_aligned_presenter_is_at_the_fractional_origin_from_the_parent_slot(HorizontalAlignment alignment)
 		=> Run(() =>
 	{
+		SegoeUi.Require();
 		var presenter = new ContentPresenter { Content = Text, HorizontalAlignment = alignment };
 		var border = new Border
 		{

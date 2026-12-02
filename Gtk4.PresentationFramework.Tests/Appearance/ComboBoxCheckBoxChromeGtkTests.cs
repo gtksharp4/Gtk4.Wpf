@@ -105,6 +105,7 @@ public class ComboBoxCheckBoxChromeGtkTests : WpfGtkTestBase
 	[Fact]
 	public void Natural_height_is_22() => Run(() =>
 	{
+		SegoeUi.Require();
 		var cb = Gender();
 		var win = Show(cb);
 		try { Assert.Equal(22, cb.ActualHeight); }
@@ -114,6 +115,7 @@ public class ComboBoxCheckBoxChromeGtkTests : WpfGtkTestBase
 	[Fact]
 	public void ComboBox_has_a_square_1px_ACACAC_border_and_a_light_gradient() => Run(() =>
 	{
+		SegoeUi.Require();
 		var cb = Gender();
 		var win = Show(cb);
 		try
@@ -225,6 +227,7 @@ public class ComboBoxCheckBoxChromeGtkTests : WpfGtkTestBase
 	[Fact]
 	public void ComboBox_chevron_is_the_5x4_Aero2_path_12px_from_the_right_edge() => Run(() =>
 	{
+		SegoeUi.Require();
 		var cb = Gender();
 		var win = Show(cb);
 		try
