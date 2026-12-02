@@ -90,7 +90,7 @@ public sealed partial class NavigationService
 	public void GoBack()
 	{
 		if (!CanGoBack) return;
-		JournalNavigate(NavigationMode.Back, () => _journal.GoBack());
+		JournalNavigate(NavigationMode.Back, _journal.Peek(true)!);
 	}
 
 	/// <summary>
@@ -102,7 +102,7 @@ public sealed partial class NavigationService
 	public void GoForward()
 	{
 		if (!CanGoForward) return;
-		JournalNavigate(NavigationMode.Forward, () => _journal.GoForward());
+		JournalNavigate(NavigationMode.Forward, _journal.Peek(false)!);
 	}
 
 	// ── Internal helpers ──────────────────────────────────────────────────────
@@ -116,7 +116,8 @@ public sealed partial class NavigationService
 
 		if (content is PageFunctionBase pageFunction && Content != null && !ReferenceEquals(Content, pageFunction))
 			pageFunction.Caller = Content;
-		_journal.Push(content);
+		CaptureLeavingEntry();
+		_journal.Push(content, uri);
 		CommitContent(content, uri, extraData);
 		if (content is PageFunctionBase { Started: false } starting)
 		{
@@ -127,18 +128,17 @@ public sealed partial class NavigationService
 	}
 
 	/// <summary>
-	/// Raises Navigating with the given <paramref name="mode"/> before moving the
-	/// journal cursor via <paramref name="advance"/>. Honors Cancel: if the handler
-	/// cancels, the cursor is not moved.
+	/// Raises Navigating with <paramref name="mode"/> before moving the journal cursor to <paramref name="target"/>.
+	/// Honors Cancel: if the handler cancels, the cursor is not moved.
 	/// </summary>
-	void JournalNavigate(NavigationMode mode, Func<object?> advance)
+	void JournalNavigate(NavigationMode mode, JournalEntry target)
 	{
-		// Peek at the target content (the entry we'd move to) for the event args.
-		// We pass null content for the peek — WPF does the same for back/forward.
+		// WPF passes no content for back/forward Navigating events either.
 		if (!RaiseNavigating(new NavigatingCancelEventArgs(null, null, mode))) return;
 
-		var content = advance();
-		CommitContent(content, content == null ? null : SourceOf(content), null);
+		CaptureLeavingEntry();
+		_journal.MoveTo(target);
+		ArriveAt(target, mode);
 	}
 
 	// Returns from a PageFunction to its caller: Back-style when the entry is dropped, a new entry otherwise.
@@ -152,7 +152,7 @@ public sealed partial class NavigationService
 		if (!RaiseNavigating(new NavigatingCancelEventArgs(caller, SourceOf(caller), NavigationMode.Back))) return;
 		_journal.RemoveCurrent();
 		ForgetSource(pageFunction);
-		if (!ReferenceEquals(_journal.Current, caller)) _journal.Push(caller);
+		if (!ReferenceEquals(_journal.Current, caller)) _journal.Push(caller, SourceOf(caller));
 		CommitContent(caller, SourceOf(caller), null);
 	}
 
@@ -161,10 +161,17 @@ public sealed partial class NavigationService
 		Content = content;
 		CurrentSource = uri;
 		RememberSource(content, uri);
+		if (_journal.CurrentEntry is { } entry) NameEntry(entry);
+		PublishJournal();
 		// Wire NavigationService on Page.
 		if (content is Page page)
 			page.NavigationService = this;
 		ContentChanged?.Invoke(this, content);
+		RaiseNavigated(content, uri, extraData);
+	}
+
+	void RaiseNavigated(object? content, Uri? uri, object? extraData)
+	{
 		object navigator = Host ?? this;
 		var args = new NavigationEventArgs(uri, content, extraData, navigator, true);
 		Navigated?.Invoke(navigator, args);

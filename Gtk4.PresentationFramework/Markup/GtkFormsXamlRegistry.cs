@@ -95,6 +95,31 @@ public static partial class GtkFormsXamlRegistry
 		return type == null ? null : Initialize(Activator.CreateInstance(type)!);
 	}
 
+	/// <summary>
+	/// Creates the element whose registered path ends in the file name of the relative <paramref name="uri"/>, from
+	/// any loaded assembly, but only when exactly one type matches: leaf names repeat across folders and assemblies,
+	/// and a guess would show the wrong page. A navigator's relative Source names a file beside the XAML that holds
+	/// it, which may be in another assembly than the application's.
+	/// </summary>
+	internal static object? TryCreateByLeaf(Uri uri)
+	{
+		if (uri.IsAbsoluteUri) return null;
+		string path = Normalize(uri.OriginalString);
+		string leaf = Leaf(path);
+		Type? match = null;
+		foreach (Assembly a in AppDomain.CurrentDomain.GetAssemblies())
+		{
+			if (a.IsDynamic) continue;
+			foreach (KeyValuePair<string, Type> kv in Registrations(a))
+			{
+				if (!string.Equals(Leaf(kv.Key), leaf, StringComparison.OrdinalIgnoreCase)) continue;
+				if (match != null && match != kv.Value) return null;
+				match = kv.Value;
+			}
+		}
+		return match == null ? null : Initialize(Activator.CreateInstance(match)!);
+	}
+
 	static Dictionary<string, Type> Registrations(Assembly assembly)
 	{
 		var types = new Dictionary<string, Type>(StringComparer.OrdinalIgnoreCase);

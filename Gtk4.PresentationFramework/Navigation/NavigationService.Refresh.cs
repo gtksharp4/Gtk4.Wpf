@@ -16,7 +16,8 @@ public sealed partial class NavigationService
 	public Uri? CurrentSource { get; private set; }
 
 	object? Resolve(Uri uri) =>
-		Resolver.Resolve(uri) ?? Markup.GtkFormsXamlRegistry.TryCreate(uri, Application.Current?.GetType().Assembly);
+		Resolver.Resolve(uri) ?? Markup.GtkFormsXamlRegistry.TryCreate(uri, Application.Current?.GetType().Assembly)
+		?? Markup.GtkFormsXamlRegistry.TryCreateByLeaf(uri);
 
 	Uri? SourceOf(object content) => _sources.TryGetValue(content, out Uri? uri) ? uri : null;
 

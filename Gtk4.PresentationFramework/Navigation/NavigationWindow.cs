@@ -32,10 +32,10 @@ public partial class NavigationWindow : Window
 	// ── Journal pass-throughs ─────────────────────────────────────────────────
 
 	/// <summary>True when <see cref="GoBack"/> is possible.</summary>
-	public bool CanGoBack => NavigationService.CanGoBack;
+	public bool CanGoBack => (bool)GetValue(CanGoBackProperty)!;
 
 	/// <summary>True when <see cref="GoForward"/> is possible.</summary>
-	public bool CanGoForward => NavigationService.CanGoForward;
+	public bool CanGoForward => (bool)GetValue(CanGoForwardProperty)!;
 
 	// ── Navigate helpers ──────────────────────────────────────────────────────
 
@@ -57,6 +57,8 @@ public partial class NavigationWindow : Window
 	public NavigationWindow()
 	{
 		NavigationService.Host = this;
+		NavigationService.JournalChanged += MirrorJournal;
+		MirrorJournal();
 		NavigationService.ContentChanged += OnContentChanged;
 	}
 

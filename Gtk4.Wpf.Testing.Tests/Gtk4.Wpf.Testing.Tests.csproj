@@ -123,6 +123,8 @@
     <Page Include="$(Gallery)Controls\PageHeader.xaml;$(Gallery)Controls\ControlExample.xaml;$(Gallery)Resources\PageStyles.xaml" />
     <Compile Include="$(Gallery)Controls\PageHeader.xaml.cs;$(Gallery)Controls\ControlExample.xaml.cs" />
     <Compile Include="$(Gallery)Helpers\EmptyToVisibilityConverter.cs;$(Gallery)Helpers\NullToVisibilityConverter.cs" />
+    <Page Include="$(Gallery)Views\Navigation\FrameWindow.xaml;$(Gallery)Views\Navigation\Page1.xaml;$(Gallery)Views\Navigation\Page2.xaml" />
+    <Compile Include="$(Gallery)Views\Navigation\FrameWindow.xaml.cs;$(Gallery)Views\Navigation\Page1.xaml.cs;$(Gallery)Views\Navigation\Page2.xaml.cs" />
   </ItemGroup>
 
   <Import Project="..\Gtk4.MarkupCompiler\build\Gtk4.MarkupCompiler.targets" />
