@@ -57,8 +57,13 @@ public partial class TreeViewItem : HeaderedItemsControl
 	static void OnIsSelectedChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
 	{
 		var tvi = (TreeViewItem)d;
+		tvi.SyncChrome();
 		if ((bool?)e.NewValue == true)
+		{
+			// A nested item has no handler of the tree, so the tree learns of it here.
+			tvi.OwnerTree?.ItemSelected(tvi);
 			tvi.Selected?.Invoke(tvi, EventArgs.Empty);
+		}
 		else
 			tvi.Unselected?.Invoke(tvi, EventArgs.Empty);
 	}
@@ -87,6 +92,7 @@ public partial class TreeViewItem : HeaderedItemsControl
 		_childBox = new Gtk.Box(Gtk.Orientation.Vertical, 2);
 		_expander.Child = _childBox;
 		_expander.AddNotification("expanded", OnGtkNotifyExpanded);
+		SyncChrome();
 		return _expander;
 	}
 
@@ -99,6 +105,7 @@ public partial class TreeViewItem : HeaderedItemsControl
 			_expander.LabelWidget = widget;
 		else
 			_expander.Label = HeaderText;
+		SyncChrome();
 	}
 
 	/// <inheritdoc/>

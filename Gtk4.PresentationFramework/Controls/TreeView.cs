@@ -56,8 +56,22 @@ public partial class TreeView : ItemsControl
 	protected override Gtk.Widget CreateItemsWidget()
 	{
 		_box = new Gtk.Box(Gtk.Orientation.Vertical, 2);
+		IsKeyboardFocusWithinChanged += (s, e) => SyncActive();
+		SyncActive();
 		return _box;
 	}
+
+	internal const string ActiveClass = "wpf-treeview-active";
+
+	// The selected header is the highlight while the tree has keyboard focus within, the inactive one otherwise.
+	void SyncActive()
+	{
+		if (_box == null || _box.HasCssClass(ActiveClass) == IsKeyboardFocusWithin) return;
+		if (IsKeyboardFocusWithin) _box.AddCssClass(ActiveClass);
+		else _box.RemoveCssClass(ActiveClass);
+	}
+
+	internal void ItemSelected(TreeViewItem item) => OnItemSelected(item, EventArgs.Empty);
 
 	/// <inheritdoc/>
 	protected override void AddItemWidget(Gtk.Widget w) => _box!.Add(w);

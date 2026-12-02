@@ -7,6 +7,7 @@ public partial class ListBox
 	void PrepareContainer(ListBoxItem container, object? item)
 	{
 		container.LogicalParent = this;
+		if (_selectedItems.Contains(item) && !container.IsSelected) container.IsSelected = true;
 		if (item != null && item is not UIElement)
 			container.DataContext = item;
 
