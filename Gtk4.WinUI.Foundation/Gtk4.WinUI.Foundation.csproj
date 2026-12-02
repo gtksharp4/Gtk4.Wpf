@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>netstandard2.0</TargetFramework>
+    <AssemblyName>Gtk4.WinUI.Foundation</AssemblyName>
+    <RootNamespace>Microsoft.UI.Xaml</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <IsPackable>true</IsPackable>
+    <Version>$(VersionPrefix).$(VersionSuffix)</Version>
+    <PackageOutputPath>$(XFPackageOutputPath)</PackageOutputPath>
+    <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Gtk4.WinUI.Xaml" Key="$(Gtk4FormsPublicKey)" />
+    <InternalsVisibleTo Include="Gtk4.WinUI.Foundation.Tests" Key="$(Gtk4FormsPublicKey)" />
+    <InternalsVisibleTo Include="Gtk4.WinUI.Tests" Key="$(Gtk4FormsPublicKey)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The runtime only: consumers get no compile reference to System.Windows.*. -->
+    <ProjectReference Include="..\Gtk4.WindowsBase\Gtk4.WindowsBase.csproj"
+                      PrivateAssets="compile;contentfiles;analyzers;build" />
+  </ItemGroup>
+
+</Project>
