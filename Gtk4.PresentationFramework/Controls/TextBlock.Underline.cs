@@ -49,11 +49,19 @@ public partial class TextBlock
 			double baseline = dy + iter.Baseline / (double)PangoScale;
 			// The line is centred on the offset; its top snaps to a pixel row so it stays one crisp row
 			double top = Math.Round(baseline - position - thickness / 2);
-			rects.Add((dx + logical.X / (double)PangoScale, top, logical.Width / (double)PangoScale, thickness));
+			rects.Add((dx + logical.X / (double)PangoScale, top, logical.Width / (double)PangoScale,
+				RenderedThickness(thickness)));
 		}
 		while (iter.NextLine());
 		return rects;
 	}
+
+	/// <summary>
+	/// The thickness WPF actually fills for a post-table thickness: a little more than the table says. Measured against
+	/// WPF at 16 to 160 px (22 px Segoe UI Bold: 1.44 px for a 1.28 px table value) and fitted as
+	/// 1.019 x thickness + 0.136 px, within 0.1 px.
+	/// </summary>
+	internal static double RenderedThickness(double postThickness) => postThickness * 1.019 + 0.136;
 
 	internal void PaintUnderline(Gtk.Snapshot snapshot, Gtk.Label label)
 	{

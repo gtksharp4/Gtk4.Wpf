@@ -46,7 +46,7 @@ public class TextUnderlineTests : WpfGtkTestBase
 				for (int x = 0; x < w; x++)
 				{
 					int i = y * surface.Stride + x * 4;
-					if (data[i + 3] > 0) rows[y] += (255 - data[i + 1]) / 255.0;
+					rows[y] += data[i + 3] / 255.0;
 				}
 			return (rows, w, h);
 		}
@@ -88,13 +88,18 @@ public class TextUnderlineTests : WpfGtkTestBase
 			var font = iter.RunReadonly.Item!.Analysis.Font!;
 			var (position, thickness) = FontUnderline.Measure(font);
 			Assert.InRange(rect.Top + thickness / 2, baseline - position - 0.5, baseline - position + 0.5);
-			Assert.Equal(thickness, rect.Thickness, 3);
+			Assert.Equal(TextBlock.RenderedThickness(thickness), rect.Thickness, 3);
+			if (OperatingSystem.IsWindows()) Assert.Equal(1.44, rect.Thickness, 1);
 		});
 		// below the baseline "Customers" has no ink but the underline: one solid row and at most one faint row
 		var below = Enumerable.Range((int)Math.Ceiling(baselineY), rows.Length - (int)Math.Ceiling(baselineY))
 			.Where(y => rows[y] > w * 0.05).ToList();
 		Assert.InRange(below.Count, 1, 2);
 		Assert.True(rows[below[0]] > w * 0.9, "first row " + rows[below[0]]);
+		// WPF's 22 px Segoe UI Bold underline is 1.44 px: the second row has about 0.44 coverage, not the table's 0.28
+		if (!OperatingSystem.IsWindows()) return;
+		Assert.Equal(2, below.Count);
+		Assert.InRange(rows[below[1]] / rows[below[0]], 0.38, 0.5);
 	});
 
 	[Fact]
