@@ -95,8 +95,8 @@ public class ShapeAlignmentGtkTests : WpfGtkTestBase
 		finally { window.Close(); }
 	});
 
-	[Fact]
-	public void Infinite_width_still_gives_a_zero_stretched_shape_as_in_WPF() => Run(() =>
+	[Fact(Skip = "Known gap: WPF measures min(xScale, yScale) of the finite axis, not 0 (see Round 84 gaps)")]
+	public void Uniform_shape_with_one_infinite_axis_measures_to_the_finite_axis_size() => Run(() =>
 	{
 		var polygon = Triangle(Stretch.Uniform);
 		polygon.HorizontalAlignment = HorizontalAlignment.Left;
@@ -104,7 +104,7 @@ public class ShapeAlignmentGtkTests : WpfGtkTestBase
 		panel.Children.Add(polygon);
 		panel.Children.Add(new Border { Width = 20, Height = 20 });
 		var window = Show(panel, panel);
-		try { Assert.Equal(0, polygon.ActualWidth, 1); }
+		try { Assert.True(polygon.ActualWidth > 0); }
 		finally { window.Close(); }
 	});
 }

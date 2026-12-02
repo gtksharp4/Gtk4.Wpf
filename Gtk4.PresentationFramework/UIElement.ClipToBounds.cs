@@ -28,7 +28,7 @@ public abstract partial class UIElement
 	}
 
 	// Overflow before ClipToBounds first wrote it, so false restores the widget's own default
-	// (Hidden for Gtk.Frame/Border, Visible for most others).
+	// (Visible for most widgets, Border included).
 	Gtk.Overflow? _overflowBeforeClip;
 
 	void ApplyClipToBounds(Gtk.Widget widget)

@@ -54,7 +54,7 @@ public partial class Border
 		{
 			if (_frame != null)
 			{
-				// The stock frame clips its paint to the padding box, which would cut the ring.
+				// The ring paints outside the padding box.
 				_defaultOverflow ??= _frame.Overflow;
 				_frame.Overflow = Gtk.Overflow.Visible;
 				_frame.QueueDraw();

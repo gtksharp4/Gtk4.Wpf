@@ -127,6 +127,77 @@ public class NegativeMarginGtkTests : WpfGtkTestBase
 	});
 
 	[Fact]
+	public void Border_child_overflowing_through_a_negative_margin_is_painted_and_pickable() => Run(() =>
+	{
+		// WPF's Border does not clip: a child with Margin -10 draws over the Border's edge.
+		var inner = new Border { Height = 30, Width = 60, Background = System.Windows.Media.Brushes.Red,
+			Margin = new Thickness(-10, -10, 0, 0), HorizontalAlignment = HorizontalAlignment.Left,
+			VerticalAlignment = VerticalAlignment.Top };
+		var host = new Border { Child = inner, Background = System.Windows.Media.Brushes.White,
+			Width = 100, Height = 60, HorizontalAlignment = HorizontalAlignment.Left,
+			Margin = new Thickness(20) };
+		var grid = new Grid { Background = System.Windows.Media.Brushes.White, Width = 140, Height = 100,
+			HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
+		grid.Children.Add(host);
+		var window = Show(grid);
+		try
+		{
+			var hb = Bounds(host, grid);
+			var px = Imaging.WidgetPixels.Capture(grid.Widget);
+			int x = (int)hb.X - 5, y = (int)hb.Y - 5;
+			var p = px.At(x, y);
+			var ib = Bounds(inner, grid);
+			Assert.True(p.R > 200 && p.G < 60 && p.B < 60, $"overflow not painted: {p} at {x},{y} host {hb.X},{hb.Y},{hb.Width},{hb.Height} inner {ib.X},{ib.Y},{ib.Width},{ib.Height} px {px.Width}x{px.Height}");
+			var hit = grid.Widget.Pick(x, y, Gtk.PickFlags.Default);
+			Assert.NotNull(hit);
+			Assert.True(hit == inner.Widget || hit!.IsAncestor(inner.Widget), "overflow not pickable");
+		}
+		finally { window.Close(); }
+	});
+
+	[Fact]
+	public void Margin_larger_than_an_explicit_size_gives_a_zero_slot_and_the_sibling_stays_in_place() => Run(() =>
+	{
+		// WPF: desired = max(0, 16 - 20) = 0, so the next sibling is not pulled up. The child's own offset is clamped
+		// to the explicit size (-16, WPF: -20) so that GTK never sees a negative minimum size.
+		var panel = Stack();
+		var a = Box(height: 16, margin: new Thickness(0, -20, 0, 0));
+		var b = Box();
+		panel.Children.Add(a);
+		panel.Children.Add(b);
+		var window = Show(panel);
+		try
+		{
+			Equal(-16, Bounds(a, panel).Y);
+			Equal(16, a.ActualHeight);
+			Equal(0, Bounds(b, panel).Y);
+			Equal(30, Natural(panel, Gtk.Orientation.Vertical));
+		}
+		finally { window.Close(); }
+	});
+
+	[Fact]
+	public void ClipToBounds_on_a_Border_still_clips_the_overflowing_child() => Run(() =>
+	{
+		var inner = new Border { Height = 30, Width = 60, Background = System.Windows.Media.Brushes.Red,
+			Margin = new Thickness(-10, -10, 0, 0), HorizontalAlignment = HorizontalAlignment.Left,
+			VerticalAlignment = VerticalAlignment.Top };
+		var host = new Border { Child = inner, Background = System.Windows.Media.Brushes.White, ClipToBounds = true,
+			Width = 100, Height = 60, HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(20) };
+		var grid = new Grid { Background = System.Windows.Media.Brushes.White, Width = 140, Height = 100,
+			HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
+		grid.Children.Add(host);
+		var window = Show(grid);
+		try
+		{
+			var hb = Bounds(host, grid);
+			var p = Imaging.WidgetPixels.Capture(grid.Widget).At((int)hb.X - 5, (int)hb.Y - 5);
+			Assert.True(p.G > 200, $"clipped overflow painted: {p}");
+		}
+		finally { window.Close(); }
+	});
+
+	[Fact]
 	public void Explicit_Height_keeps_the_slot_WPF_gives_and_renders_the_full_size() => Run(() =>
 	{
 		var panel = Stack();

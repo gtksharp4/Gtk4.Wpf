@@ -82,6 +82,7 @@ public partial class Border : FrameworkElement
 	{
 		_frame = new BackdropFrame();
 		_frame.Label = null; // no title label — pure border
+		_frame.Overflow = Gtk.Overflow.Visible; // WPF's Border does not clip; ClipToBounds turns the clip on
 		if (Child != null)
 			_frame.Child = Child.Widget;
 		return _frame;

@@ -3633,6 +3633,12 @@ is it worth committing to the multi-phase build toward 1:1.
 
 ## Known gaps (end of the Round 62-72 programme)
 
+- (Round 84 lane c) A Uniform/UniformToFill shape with one infinite measure axis (a Polygon in a horizontal
+  StackPanel of known height) still measures to 0; WPF gives min(xScale, yScale) of the finite axis (skipped test
+  `Uniform_shape_with_one_infinite_axis_measures_to_the_finite_axis_size`).
+- (Round 84 lane c) A negative Margin larger than an explicit Width/Height is clamped to that size, so the child sits
+  up to (margin - size) px lower than in WPF; with no explicit size it is not clamped and GTK warns "reported min
+  height". A measure hook would be needed to mirror max(0, size + margin).
 - Stretch != None shapes report the slot as ActualWidth/Height.
 - External http(s) links in Frame/NavigationWindow raise NavigationFailed and stay (WPF hosts web content).
 - DrawingBrush rendering is not implemented beyond what exists (DrawingBrush fills).
