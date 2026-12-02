@@ -1,0 +1,85 @@
+{
+  "exe": "W:\\hello\\HelloWinUI\\bin\\x64\\Release\\net10.0-windows10.0.26100.0\\win-x64\\HelloWinUI.exe",
+  "steps": [],
+  "windowRect": [
+    80,
+    80,
+    800,
+    600
+  ],
+  "fullSize": [
+    786,
+    593
+  ],
+  "clientSize": [
+    784,
+    592
+  ],
+  "title": "HelloWinUI",
+  "class": "WinUIDesktopWin32WindowClass",
+  "dpi": 96,
+  "scalePercent": 100,
+  "actions": [],
+  "appTookForeground": false,
+  "foregroundChangedByOtherProcesses": false,
+  "separateDesktop": true,
+  "foreground": [
+    {
+      "Label": "start",
+      "Hwnd": 4132344,
+      "Class": "Chrome_WidgetWin_1",
+      "Title": "(other process)",
+      "Pid": 23160,
+      "Utc": "2026-12-02T09:18:43.7169705Z"
+    },
+    {
+      "Label": "after-launch",
+      "Hwnd": 4132344,
+      "Class": "Chrome_WidgetWin_1",
+      "Title": "(other process)",
+      "Pid": 23160,
+      "Utc": "2026-12-02T09:18:43.7432949Z"
+    },
+    {
+      "Label": "window-found",
+      "Hwnd": 4132344,
+      "Class": "Chrome_WidgetWin_1",
+      "Title": "(other process)",
+      "Pid": 23160,
+      "Utc": "2026-12-02T09:18:44.499011Z"
+    },
+    {
+      "Label": "after-sizing",
+      "Hwnd": 4132344,
+      "Class": "Chrome_WidgetWin_1",
+      "Title": "(other process)",
+      "Pid": 23160,
+      "Utc": "2026-12-02T09:18:47.0558562Z"
+    },
+    {
+      "Label": "before-capture",
+      "Hwnd": 4132344,
+      "Class": "Chrome_WidgetWin_1",
+      "Title": "(other process)",
+      "Pid": 23160,
+      "Utc": "2026-12-02T09:18:47.0559802Z"
+    },
+    {
+      "Label": "after-capture",
+      "Hwnd": 4132344,
+      "Class": "Chrome_WidgetWin_1",
+      "Title": "(other process)",
+      "Pid": 23160,
+      "Utc": "2026-12-02T09:18:47.1489206Z"
+    },
+    {
+      "Label": "end",
+      "Hwnd": 4132344,
+      "Class": "Chrome_WidgetWin_1",
+      "Title": "(other process)",
+      "Pid": 23160,
+      "Utc": "2026-12-02T09:18:50.1883902Z"
+    }
+  ],
+  "exitCode": 0
+}

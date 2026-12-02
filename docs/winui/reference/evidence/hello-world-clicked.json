@@ -1,0 +1,89 @@
+{
+  "exe": "W:\\hello\\HelloWinUI\\bin\\x64\\Release\\net10.0-windows10.0.26100.0\\win-x64\\HelloWinUI.exe",
+  "steps": [
+    "invoke:#ClickButton"
+  ],
+  "windowRect": [
+    80,
+    80,
+    800,
+    600
+  ],
+  "fullSize": [
+    786,
+    593
+  ],
+  "clientSize": [
+    784,
+    592
+  ],
+  "title": "HelloWinUI",
+  "class": "WinUIDesktopWin32WindowClass",
+  "dpi": 96,
+  "scalePercent": 100,
+  "actions": [
+    "InvokePattern.Invoke #ClickButton"
+  ],
+  "appTookForeground": false,
+  "foregroundChangedByOtherProcesses": false,
+  "separateDesktop": true,
+  "foreground": [
+    {
+      "Label": "start",
+      "Hwnd": 4132344,
+      "Class": "Chrome_WidgetWin_1",
+      "Title": "(other process)",
+      "Pid": 23160,
+      "Utc": "2026-12-02T09:18:50.446361Z"
+    },
+    {
+      "Label": "after-launch",
+      "Hwnd": 4132344,
+      "Class": "Chrome_WidgetWin_1",
+      "Title": "(other process)",
+      "Pid": 23160,
+      "Utc": "2026-12-02T09:18:50.4647342Z"
+    },
+    {
+      "Label": "window-found",
+      "Hwnd": 4132344,
+      "Class": "Chrome_WidgetWin_1",
+      "Title": "(other process)",
+      "Pid": 23160,
+      "Utc": "2026-12-02T09:18:51.2284457Z"
+    },
+    {
+      "Label": "after-sizing",
+      "Hwnd": 4132344,
+      "Class": "Chrome_WidgetWin_1",
+      "Title": "(other process)",
+      "Pid": 23160,
+      "Utc": "2026-12-02T09:18:53.787188Z"
+    },
+    {
+      "Label": "before-capture",
+      "Hwnd": 4132344,
+      "Class": "Chrome_WidgetWin_1",
+      "Title": "(other process)",
+      "Pid": 23160,
+      "Utc": "2026-12-02T09:18:59.9403934Z"
+    },
+    {
+      "Label": "after-capture",
+      "Hwnd": 4132344,
+      "Class": "Chrome_WidgetWin_1",
+      "Title": "(other process)",
+      "Pid": 23160,
+      "Utc": "2026-12-02T09:19:00.0558063Z"
+    },
+    {
+      "Label": "end",
+      "Hwnd": 4132344,
+      "Class": "Chrome_WidgetWin_1",
+      "Title": "(other process)",
+      "Pid": 23160,
+      "Utc": "2026-12-02T09:19:03.0954898Z"
+    }
+  ],
+  "exitCode": 0
+}

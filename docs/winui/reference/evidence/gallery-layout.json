@@ -1,0 +1,91 @@
+{
+  "exe": "W:\\corpus\\WinUI-Gallery\\WinUIGallery\\bin\\WinUIGallery\\x64\\Release\\net10.0-windows10.0.26100.0\\win-x64\\WinUIGallery.exe",
+  "steps": [
+    "invoke:#Layout",
+    "wait:2500"
+  ],
+  "windowRect": [
+    80,
+    80,
+    1280,
+    800
+  ],
+  "fullSize": [
+    1266,
+    793
+  ],
+  "clientSize": [
+    1264,
+    792
+  ],
+  "title": "WinUI Gallery",
+  "class": "WinUIDesktopWin32WindowClass",
+  "dpi": 96,
+  "scalePercent": 100,
+  "actions": [
+    "SelectionItemPattern.Select #Layout",
+    "waited 2500 ms"
+  ],
+  "appTookForeground": false,
+  "foregroundChangedByOtherProcesses": false,
+  "separateDesktop": true,
+  "foreground": [
+    {
+      "Label": "start",
+      "Hwnd": 4132344,
+      "Class": "Chrome_WidgetWin_1",
+      "Title": "(other process)",
+      "Pid": 23160,
+      "Utc": "2026-12-02T09:21:12.4129906Z"
+    },
+    {
+      "Label": "after-launch",
+      "Hwnd": 4132344,
+      "Class": "Chrome_WidgetWin_1",
+      "Title": "(other process)",
+      "Pid": 23160,
+      "Utc": "2026-12-02T09:21:12.4937469Z"
+    },
+    {
+      "Label": "window-found",
+      "Hwnd": 4132344,
+      "Class": "Chrome_WidgetWin_1",
+      "Title": "(other process)",
+      "Pid": 23160,
+      "Utc": "2026-12-02T09:21:16.4317916Z"
+    },
+    {
+      "Label": "after-sizing",
+      "Hwnd": 4132344,
+      "Class": "Chrome_WidgetWin_1",
+      "Title": "(other process)",
+      "Pid": 23160,
+      "Utc": "2026-12-02T09:21:22.3299766Z"
+    },
+    {
+      "Label": "before-capture",
+      "Hwnd": 4132344,
+      "Class": "Chrome_WidgetWin_1",
+      "Title": "(other process)",
+      "Pid": 23160,
+      "Utc": "2026-12-02T09:21:35.3038679Z"
+    },
+    {
+      "Label": "after-capture",
+      "Hwnd": 4132344,
+      "Class": "Chrome_WidgetWin_1",
+      "Title": "(other process)",
+      "Pid": 23160,
+      "Utc": "2026-12-02T09:21:35.9610387Z"
+    },
+    {
+      "Label": "end",
+      "Hwnd": 4132344,
+      "Class": "Chrome_WidgetWin_1",
+      "Title": "(other process)",
+      "Pid": 23160,
+      "Utc": "2026-12-02T09:21:39.2188866Z"
+    }
+  ],
+  "exitCode": 0
+}
