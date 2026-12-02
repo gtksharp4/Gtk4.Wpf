@@ -113,9 +113,11 @@ internal sealed class NavigationJournal
 		return entry;
 	}
 
-	/// <summary>Inserts <paramref name="entry"/> as the most recent back entry; the current entry stays.</summary>
+	/// <summary>Inserts <paramref name="entry"/> as the most recent back entry; the current entry stays and the forward
+	/// entries are discarded, as a new navigation does in WPF.</summary>
 	public void AddBackEntry(JournalEntry entry)
 	{
+		if (_cursor < _entries.Count - 1) _entries.RemoveRange(_cursor + 1, _entries.Count - _cursor - 1);
 		_entries.Insert(Math.Max(_cursor, 0), entry);
 		_cursor++;
 	}

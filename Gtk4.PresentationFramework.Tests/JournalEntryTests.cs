@@ -125,7 +125,7 @@ public class JournalEntryTests
 
 		Assert.Same(page, svc.Content);
 		Assert.Equal(new[] { "7:Back" }, StepState.Replays);
-		Assert.Equal(0, navigated); // same page: replayed, not reloaded
+		Assert.Equal(1, navigated); // same page: replayed, then Navigated as in WPF
 		Assert.False(svc.CanGoBack);
 		Assert.True(svc.CanGoForward);
 	}
@@ -166,26 +166,6 @@ public class JournalEntryTests
 		Assert.Single(frame.ForwardStack.Cast<JournalEntry>());
 	}
 
-	[Fact]
-	public void A_URI_page_without_KeepAlive_is_created_again_on_Back_and_one_with_KeepAlive_is_not()
-	{
-		var resolver = new FreshResolver();
-		var svc = new NavigationService { Resolver = resolver };
-		svc.Navigate(new Uri("a.xaml", UriKind.Relative));
-		var first = svc.Content;
-		svc.Navigate(new Uri("b.xaml", UriKind.Relative));
-		svc.GoBack();
-		Assert.NotSame(first, svc.Content);
-		Assert.Equal(3, resolver.Created);
-
-		var alive = new NavigationService { Resolver = new FreshResolver() };
-		alive.Navigate(new Uri("a.xaml", UriKind.Relative));
-		var keep = (TestPage)alive.Content!;
-		keep.KeepAlive = true;
-		alive.Navigate(new Uri("b.xaml", UriKind.Relative));
-		alive.GoBack();
-		Assert.Same(keep, alive.Content);
-	}
 
 	[Fact]
 	public void KeepAlive_is_the_attached_property_of_JournalEntry()

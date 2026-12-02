@@ -167,6 +167,11 @@ public sealed partial class NavigationService
 		if (content is Page page)
 			page.NavigationService = this;
 		ContentChanged?.Invoke(this, content);
+		RaiseNavigated(content, uri, extraData);
+	}
+
+	void RaiseNavigated(object? content, Uri? uri, object? extraData)
+	{
 		object navigator = Host ?? this;
 		var args = new NavigationEventArgs(uri, content, extraData, navigator, true);
 		Navigated?.Invoke(navigator, args);

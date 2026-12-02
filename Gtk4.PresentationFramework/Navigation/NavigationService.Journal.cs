@@ -82,27 +82,18 @@ public sealed partial class NavigationService
 		entry.Name = name ?? string.Empty;
 	}
 
-	// An entry navigated to by URI whose content does not keep itself alive is re-created from the URI.
-	static bool KeepsInstance(JournalEntry entry) =>
-		entry.Source == null || entry.Content is not DependencyObject d || entry.Content is PageFunctionBase
-			|| JournalEntry.GetKeepAlive(d);
-
 	// Shows the content of the entry the cursor just moved to, replaying its custom state.
 	void ArriveAt(JournalEntry entry, NavigationMode mode)
 	{
 		var state = entry.CustomContentState;
 		if (state != null && entry.Content != null && ReferenceEquals(entry.Content, Content))
 		{
+			// Same page: WPF replays the state, then raises Navigated and LoadCompleted for it.
 			NameEntry(entry);
 			PublishJournal();
 			state.Replay(this, mode);
+			if (ReferenceEquals(entry.Content, Content)) RaiseNavigated(Content, CurrentSource, null);
 			return;
-		}
-		if (!KeepsInstance(entry) && Resolve(entry.Source!) is { } fresh && !ReferenceEquals(fresh, entry.Content))
-		{
-			var old = entry.Content;
-			entry.Content = fresh;
-			if (old != null) ForgetSource(old);
 		}
 		CommitContent(entry.Content, entry.Source, null);
 		state?.Replay(this, mode);

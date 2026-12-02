@@ -40,6 +40,7 @@ static partial class FluentTheme
 		XDocument document = XDocument.Load(reader, LoadOptions.SetLineInfo);
 		var skipped = new List<string>();
 		DropUnresolvableKeys(document.Root!, skipped);
+		DropWindowStyle(document.Root!, skipped);
 		var fonts = TakeFontFamilies(document.Root!);
 		ResolveSystemColorAliases(document.Root!);
 		while (true)
@@ -92,6 +93,24 @@ static partial class FluentTheme
 		skipped.Add(((string?)entry.Attribute(x + "Key") ?? entry.Name.LocalName) + " => " + (ex.InnerException?.Message ?? ex.Message));
 		entry.Remove();
 		return true;
+	}
+
+	// The Window style falls back to WindowBackground through DataTriggers on static CLR properties
+	// (Standard.Utility.IsOSWindows11OrNewer, FrameworkAppContextSwitches) which the binding engine cannot read, so
+	// built here it would leave every Window Transparent; the stock Window look stays until it can.
+	static void DropWindowStyle(XElement root, List<string> skipped)
+	{
+		XNamespace x = "http://schemas.microsoft.com/winfx/2006/xaml";
+		foreach (XElement entry in root.Elements().ToList())
+		{
+			string? key = (string?)entry.Attribute(x + "Key");
+			bool windowStyle = key == "WindowTemplateKey" || key == "DefaultWindowStyle"
+				|| (key == null && (string?)entry.Attribute("TargetType") == "{x:Type Window}");
+			if (!windowStyle) continue;
+			skipped.Add((key == "WindowTemplateKey" ? "Window grip template" : key ?? "Window")
+				+ " => Window background triggers need static property paths");
+			entry.Remove();
+		}
 	}
 
 	// An x:Key that is a markup extension (x:Static SystemParameters.XKey, ToolBar.ButtonStyleKey, ...) fails

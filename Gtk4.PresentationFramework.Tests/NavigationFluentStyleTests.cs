@@ -49,6 +49,16 @@ public class NavigationFluentStyleTests : WpfGtkTestBase
 	});
 
 	[Fact]
+	public void The_Fluent_Window_style_stays_skipped_until_its_background_triggers_can_run() => Run(() =>
+	{
+		var dictionary = Load();
+		Assert.False(dictionary.Contains(typeof(Window)));
+		Assert.False(dictionary.Contains("DefaultWindowStyle"));
+		Assert.Contains(FluentTheme.Skipped["Fluent.xaml"], s => s.StartsWith("DefaultWindowStyle => ", StringComparison.Ordinal));
+		Assert.IsType<Style>(dictionary[typeof(NavigationWindow)]);
+	});
+
+	[Fact]
 	public void The_Fluent_NavigationWindow_template_builds() => Run(() =>
 	{
 		var dictionary = Load();

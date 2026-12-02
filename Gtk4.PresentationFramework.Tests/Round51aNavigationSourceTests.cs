@@ -83,7 +83,6 @@ public class Round51aNavigationSourceTests
 		var svc = new NavigationService();
 		svc.Navigate(uri);
 		var caller = svc.Content!;
-		((Page)caller).KeepAlive = true; // without KeepAlive a URI page is created again on Back, as in WPF
 		svc.Navigate(new IntFunction { RemoveFromJournal = false });
 		((IntFunction)svc.Content!).Finish(1);
 		Assert.Same(caller, svc.Content);
