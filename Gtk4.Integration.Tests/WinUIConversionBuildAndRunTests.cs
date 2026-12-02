@@ -1,0 +1,200 @@
+using System;
+using System.Diagnostics;
+using System.IO;
+using System.Linq;
+using System.Text;
+using System.Text.RegularExpressions;
+using Xunit;
+
+namespace Gtk4.Integration.Tests;
+
+/// <summary>
+/// End-to-end gate of phase 1: the pristine <c>dotnet new winui</c> project (plus the hello edit in MainPage) gets
+/// the <c>Gtk4.WinUI</c> package reference, the first build converts it (and stops with the re-run message), the
+/// second build compiles it and the app runs with <c>GTK4_WINUI_SMOKE=1</c>, which prints the window's structure
+/// and exits 0.
+/// </summary>
+public class WinUIConversionBuildAndRunTests
+{
+	static readonly string[] _gtk4Packages =
+	{
+		"gtk4.winui", "gtk4.winui.foundation", "gtk4.winui.xaml", "gtk4.windowsbase", "gtk4.presentationframework",
+		"gtk4.markupcompiler",
+	};
+
+	[Fact]
+	public void WinUI_template_converts_builds_and_runs_on_Gtk()
+	{
+		if (!OperatingSystem.IsWindows())
+			Assert.Skip("The unconverted first build needs the Windows App SDK targets (see scripts/winui/hello-gate-linux.sh).");
+
+		string? packagesDir = PackageFeed.FindPackagesDirectory();
+		if (packagesDir == null)
+			Assert.Skip("Repository Packages folder not found.");
+
+		string? version = PackageFeed.LatestVersion(packagesDir, "Gtk4.WinUI");
+		if (version == null)
+			Assert.Skip("Gtk4.WinUI package not in the Packages folder; build the solution first.");
+
+		if (!GtkRuntime.IsAvailable())
+			Assert.Skip("Native GTK 4 runtime not found on PATH.");
+
+		PurgeCachedLayerPackages(version);
+		using var ws = WinUIWorkspace.Create();
+		ws.UseGtk4WinUI(packagesDir, version);
+
+		var first = BuildRunner.Run("dotnet", $"build \"{ws.ProjectPath}\" -c Debug -nodeReuse:false -p:UseSharedCompilation=false", ws.Root, TimeSpan.FromMinutes(10));
+		Assert.NotEqual(0, first.ExitCode);
+		Assert.Contains("Gtk4.WinUI converted 'HelloWinUI'", first.Output);
+		Assert.Contains("re-run the build", first.Output);
+		string converted = File.ReadAllText(ws.ProjectPath);
+		Assert.Contains("<TargetFramework>net10.0</TargetFramework>", converted);
+		Assert.DoesNotContain("UseWinUI", converted);
+		Assert.DoesNotContain("Microsoft.WindowsAppSDK", converted);
+
+		var second = BuildRunner.Run("dotnet", $"build \"{ws.ProjectPath}\" -c Debug -nodeReuse:false -p:UseSharedCompilation=false", ws.Root, TimeSpan.FromMinutes(10));
+		Assert.True(second.ExitCode == 0, "The converted project did not build:" + Environment.NewLine + second.Output);
+		Assert.DoesNotContain("warning", Regex.Replace(second.Output, @"(?im)^.*\b0 Warning\(s\).*$", ""),
+			StringComparison.OrdinalIgnoreCase);
+
+		string exe = Path.Combine(ws.Root, "bin", "Debug", "net10.0", "HelloWinUI.exe");
+		Assert.True(File.Exists(exe), "The built HelloWinUI.exe was not found: " + exe);
+		Assert.True(File.Exists(Path.Combine(Path.GetDirectoryName(exe)!, "Assets", "AppIcon.ico")),
+			"The template's Content assets were not copied to the output.");
+
+		var run = BuildRunner.Run(exe, "", Path.GetDirectoryName(exe)!, TimeSpan.FromSeconds(90), smokeEnvironment: "1");
+		Assert.True(run.ExitCode == 0, $"Exit code {run.ExitCode}.{Environment.NewLine}{run.Output}");
+		var line = Regex.Match(run.Output, @"^GTK4-WINUI-SMOKE title=""(?<title>[^""]*)"" names=(?<names>[^\r\n]*?) texts=(?<texts>[^\r\n]*)\r?$",
+			RegexOptions.Multiline);
+		Assert.True(line.Success, "No smoke line:" + Environment.NewLine + run.Output);
+		Assert.Equal("HelloWinUI", line.Groups["title"].Value);
+		var names = line.Groups["names"].Value.Split(',');
+		Assert.Contains("AppTitleBar", names);
+		Assert.Contains("RootFrame", names);
+		Assert.Contains("Greeting", names);
+		Assert.Contains("ClickButton", names);
+		Assert.Contains("Hello, WinUI on GTK!", line.Groups["texts"].Value.Split('|'));
+	}
+
+	// The layer packages keep their version while the code changes, so a copy extracted by an earlier restore must go.
+	static void PurgeCachedLayerPackages(string version)
+	{
+		string root = Environment.GetEnvironmentVariable("NUGET_PACKAGES")
+			?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".nuget", "packages");
+		foreach (string id in _gtk4Packages)
+		{
+			string dir = Path.Combine(root, id, version);
+			try { if (Directory.Exists(dir)) Directory.Delete(dir, recursive: true); }
+			catch (IOException) { /* in use: the restore reuses it */ }
+		}
+	}
+}
+
+/// <summary>Materialises the embedded pristine WinUI template project into a temporary directory.</summary>
+sealed class WinUIWorkspace : IDisposable
+{
+	const string Prefix = "WinUI/";
+
+	public string Root { get; }
+	public string ProjectPath => Path.Combine(Root, "HelloWinUI.csproj");
+
+	WinUIWorkspace(string root) => Root = root;
+
+	public static WinUIWorkspace Create()
+	{
+		string root = Path.Combine(Path.GetTempPath(), "Gtk4WinUIIntegration_" + Guid.NewGuid().ToString("N"));
+		var asm = typeof(WinUIWorkspace).Assembly;
+		foreach (string name in asm.GetManifestResourceNames())
+		{
+			if (!name.StartsWith(Prefix, StringComparison.Ordinal)) continue;
+			string target = Path.Combine(root, name.Substring(Prefix.Length).Replace('\\', Path.DirectorySeparatorChar)
+				.Replace('/', Path.DirectorySeparatorChar));
+			Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+			using Stream s = asm.GetManifestResourceStream(name)!;
+			using var file = File.Create(target);
+			s.CopyTo(file);
+		}
+		return new WinUIWorkspace(root);
+	}
+
+	/// <summary>Adds the Gtk4.WinUI PackageReference and a nuget.config that resolves it from the local feed.</summary>
+	public void UseGtk4WinUI(string packagesDir, string version)
+	{
+		string csproj = File.ReadAllText(ProjectPath);
+		string nl = csproj.Contains("\r\n") ? "\r\n" : "\n";
+		string itemGroup = $"  <ItemGroup>{nl}    <PackageReference Include=\"Gtk4.WinUI\" Version=\"{version}\" />{nl}  </ItemGroup>{nl}";
+		File.WriteAllText(ProjectPath, csproj.Replace("</Project>", nl + itemGroup + "</Project>"));
+
+		string? vendored = FindVendoredGtkSharp(packagesDir);
+		File.WriteAllText(Path.Combine(Root, "nuget.config"),
+			"<?xml version=\"1.0\" encoding=\"utf-8\"?>\n" +
+			"<configuration>\n" +
+			"  <packageSources>\n" +
+			"    <clear />\n" +
+			$"    <add key=\"LocalGtkForms\" value=\"{packagesDir}\" />\n" +
+			(vendored == null ? "" : $"    <add key=\"GtkSharp4Vendored\" value=\"{vendored}\" />\n") +
+			"    <add key=\"nuget.org\" value=\"https://api.nuget.org/v3/index.json\" protocolVersion=\"3\" />\n" +
+			"  </packageSources>\n" +
+			"</configuration>\n");
+	}
+
+	// The GTK 4 binding is not on nuget.org; the repository vendors it next to the feed's parent.
+	static string? FindVendoredGtkSharp(string packagesDir)
+	{
+		string? repo = Path.GetDirectoryName(packagesDir);
+		string dir = repo == null ? "" : Path.Combine(repo, "build", "gtksharp4-packages");
+		return Directory.Exists(dir) ? dir : null;
+	}
+
+	public void Dispose()
+	{
+		try { if (Directory.Exists(Root)) Directory.Delete(Root, recursive: true); }
+		catch { /* best-effort temp cleanup */ }
+	}
+}
+
+/// <summary>
+/// Runs a process with a captured, bounded output. The MSBuild/VSTest variables a test host sets (for example
+/// MSBUILDENSURESTDOUTFORTASKPROCESSES) are removed: inherited, they stall the out-of-process task host of the
+/// markup compiler under <c>dotnet test</c>.
+/// </summary>
+static class BuildRunner
+{
+	public static (int ExitCode, string Output) Run(string fileName, string arguments, string workingDir,
+		TimeSpan timeout, string? smokeEnvironment = null)
+	{
+		var psi = new ProcessStartInfo(fileName, arguments)
+		{
+			WorkingDirectory = workingDir,
+			UseShellExecute = false,
+			RedirectStandardOutput = true,
+			RedirectStandardError = true,
+			RedirectStandardInput = true,
+		};
+		foreach (string key in psi.Environment.Keys.ToList())
+		{
+			string upper = key.ToUpperInvariant();
+			if (upper.StartsWith("MSBUILD", StringComparison.Ordinal) || upper.StartsWith("VSTEST", StringComparison.Ordinal)
+				|| upper.StartsWith("TESTINGPLATFORM", StringComparison.Ordinal))
+				psi.Environment.Remove(key);
+		}
+		if (smokeEnvironment != null) psi.Environment["GTK4_WINUI_SMOKE"] = smokeEnvironment;
+
+		var output = new StringBuilder();
+		using var p = new Process { StartInfo = psi };
+		p.OutputDataReceived += (_, e) => { if (e.Data != null) lock (output) output.AppendLine(e.Data); };
+		p.ErrorDataReceived += (_, e) => { if (e.Data != null) lock (output) output.AppendLine(e.Data); };
+		p.Start();
+		p.StandardInput.Close();
+		p.BeginOutputReadLine();
+		p.BeginErrorReadLine();
+		if (!p.WaitForExit((int)timeout.TotalMilliseconds))
+		{
+			try { p.Kill(entireProcessTree: true); } catch { /* already gone */ }
+			return (-1, output + Environment.NewLine + "[timed out]");
+		}
+		// A background compiler server may keep the pipes open; the output is complete once the process has exited.
+		p.WaitForExit(5000);
+		lock (output) return (p.ExitCode, output.ToString());
+	}
+}

@@ -22,6 +22,7 @@
     <EmbeddedResource Include="Resources/MainWindow.xaml"><LogicalName>MainWindow.xaml</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="Resources/MainWindow.xaml.cs"><LogicalName>MainWindow.xaml.cs</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="Resources/AssemblyInfo.cs"><LogicalName>AssemblyInfo.cs</LogicalName></EmbeddedResource>
+    <EmbeddedResource Include="Resources/WinUI/**" LogicalName="WinUI/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>
