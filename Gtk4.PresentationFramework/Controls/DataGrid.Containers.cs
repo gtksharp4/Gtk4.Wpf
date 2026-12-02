@@ -14,7 +14,11 @@ public partial class DataGrid
 	ItemContainerGenerator? _generator;
 
 	/// <summary>Creates a grid.</summary>
-	public DataGrid() => Columns.CollectionChanged += OnColumnsChanged;
+	public DataGrid()
+	{
+		Columns.CollectionChanged += OnColumnsChanged;
+		IsKeyboardFocusWithinChanged += (s, e) => SyncSelection();
+	}
 
 	/// <summary>Gets the generator that maps the rows to their <see cref="DataGridRow"/> containers.</summary>
 	public ItemContainerGenerator ItemContainerGenerator =>

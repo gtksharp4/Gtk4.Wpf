@@ -54,7 +54,10 @@ sealed class WpfTextBackdrop
 		for (Gtk.Widget? w = label; w != null; w = w.Parent)
 		{
 			if (w.Opacity < 1) return null;
-			if (w.HasCssClass(Controls.DataGrid.CellClass)) gridPart = Controls.DataGrid.CellClass;
+			if (w.HasCssClass(Controls.DataGrid.CellClass))
+				gridPart = w.HasCssClass(Controls.DataGrid.SelectedActiveClass) ? Controls.DataGrid.SelectedActiveClass
+					: w.HasCssClass(Controls.DataGrid.SelectedClass) ? Controls.DataGrid.SelectedClass
+					: Controls.DataGrid.CellClass;
 			else if (w.HasCssClass(Controls.DataGrid.HeaderClass))
 				gridPart = w.HasCssClass(Controls.DataGrid.SortedHeaderClass) ? Controls.DataGrid.SortedHeaderClass : Controls.DataGrid.HeaderClass;
 			var owner = UIElement.OwnerOf(w);

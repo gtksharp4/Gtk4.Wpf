@@ -117,6 +117,8 @@ public partial class DataGrid
 	internal Brush? TextBackdropBrush(string part)
 	{
 		if (part == CellClass) return RowBackground ?? Brushes.White;
+		if (part == SelectedActiveClass) return SystemColors.HighlightBrush;
+		if (part == SelectedClass) return SystemColors.InactiveSelectionHighlightBrush;
 		if (part == HeaderClass) return _headerBackdrop ??= VerticalGradient("FFFFFF", "FFFFFF", "F7F8FA", "F2F3F5");
 		if (part == SortedHeaderClass) return _sortedHeaderBackdrop ??= VerticalGradient("F2F9FC", "F2F9FC", "E1F1F9", "D8ECF6");
 		return null;
@@ -197,6 +199,7 @@ public partial class DataGrid
 			? $"border-bottom: 1px solid {LineColor(HorizontalGridLinesBrush)}; " : "border-bottom: none; ");
 		css.Append("}\n");
 		AppendLastLines(css, vertical, horizontal, rowBackground);
+		AppendSelection(css);
 		css.Append($".{CellFillerClass} {{ padding: 0; min-width: 0; min-height: 0; border-right: none; }}\n");
 		return css.ToString();
 	}
