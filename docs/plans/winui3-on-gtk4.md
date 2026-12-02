@@ -1,7 +1,6 @@
 # Plan: extend Gtk4.Wpf to run unmodified WinUI 3 applications
 
-Status: proposal. Nothing here is implemented; claims about WinUI 3 are from knowledge of the Windows App SDK and
-must be checked against the SDK version chosen in phase 0.
+Status: phases 0 and 1 implemented (census, runtime, converter, markup compiler and package; the unmodified `dotnet new winui` template converts, builds and runs on Windows and Linux; see Progress). Phases 2 onward are proposals; claims about WinUI 3 beyond the 2.7.0 metadata are from knowledge of the Windows App SDK.
 
 ## Goal and non-goals
 
@@ -183,6 +182,102 @@ Order by corpus usage from the phase 0 census; expected order:
 - Packaging: same strong-name key and versioning; `Gtk4.WinUI` package id; keep `Gtk4.Wpf` and `Gtk4.WinUI`
   installable side by side but not in the same project.
 - Docs: a support matrix (type -> status), an "unsupported WinRT API" list, and a migration note per sample.
+
+## Progress (living)
+
+- **Phases 0 and 1 programme (three lanes run as three parallel workflows: a census, b runtime, c build tooling; each
+  implement → Opus review → fix; merged b, c, a into `main` with no conflicts).**
+- **Contract decisions:**
+  - **SDK:** Microsoft.WindowsAppSDK 2.7.0 (latest stable; what `dotnet new winui` resolves with template package
+    0.0.8-alpha, TFM net10.0-windows10.0.26100.0). The real `Microsoft.WinUI.dll` metadata of 2.7.0 is the conformance
+    reference. 1.x apps (net8.0-windows10.0.19041.0, net6/net7) stay converter inputs.
+  - **Assemblies:** `Gtk4.WinUI.Foundation` (netstandard2.0, no GTK: property system, `DispatcherQueue`, `Windows.*`
+    value types), `Gtk4.WinUI.Xaml` (net10.0: `Microsoft.UI.Xaml.*` on internal WPF peers reached through
+    `InternalsVisibleTo`; no public signature may mention WindowsBase, PresentationFramework or GtkSharp types, enforced
+    by a purity test), `Gtk4.WinUI` (drop-in meta-package, no code), plus the WinUI front end inside
+    `Gtk4.MarkupCompiler` and a WinUI mode in `Gtk4.Wpf.ProjectConverter`. No `Gtk4.Wpf.Core` extraction in phase 1.
+  - **Framework selection:** the XAML namespace URI is shared with WPF, so the MSBuild property `Gtk4Framework` selects
+    the generator (empty or WPF: unchanged; WinUI: new front end; anything else: GF002). The `Gtk4.WinUI` package props
+    default it to WinUI; the converter does not write it into the csproj (a deliberate departure from "set by the
+    converter"). In WinUI mode a fixed ordered `Microsoft.UI.Xaml.*` namespace list is used and `[XmlnsDefinition]` is
+    ignored.
+  - **Gate app:** the unmodified `dotnet new winui` template (a Window with MicaBackdrop, Grid, TitleBar, Frame
+    navigating to a Page), wider than the plan's Window + Button + TextBlock.
+- **Lane a - phase 0 census (merged):** `tools/WinUICensus` (binlog Csc replay, Roslyn symbol counts, XAML scan; 20
+  tests) and `tools/WinUIReferenceCapture` (separate desktop, UI Automation, no focus). Result: 19 projects compiled
+  (WinUI-Gallery @ 6da9e3a, 14 WindowsAppSDK-Samples @ 87e6982, 4 templates), 296 XAML files, 821 framework types,
+  2874 members. Report: [docs/winui/phase0.md](../winui/phase0.md), [census.md](../winui/census.md),
+  `docs/winui/census.json`, reference screenshots in `docs/winui/reference`.
+  - **Review fixes:** WA-1 (census.json indented again, suite green), WA-2 (overrides and interface implementations of
+    framework members are counted, for example `Application.OnLaunched`), WA-3 (missing reference images recorded as a
+    gap), WA-4 (capture tool defaults to a separate desktop; `--user-desktop-unsafe` is explicit), WA-5 (`.gitignore`
+    excepts the tool folders).
+  - **Findings:** `x:Bind` is the dominant binding form (831 uses in 6 projects against 80 `Binding` uses in 5);
+    `TemplateBinding` 155 uses in 11 projects; beyond the phase-1 contract hand-written code most often uses
+    `WinRT.Interop.WindowNative` (12 projects), `NavigationView` (8 projects), `ToggleButton`/`CheckBox`/`RadioButton`,
+    `ContentDialog`, `Image`/`BitmapImage`, `FrameworkElement.Tag`, `UIElement.XamlRoot`, `ElementTheme`, `Colors`,
+    `Storyboard`/`VisualState`, `Setter`/`Style`/`ControlTemplate`. `Windows.Storage` is the only out-of-scope
+    `Windows.*` family used widely enough to justify a small implementation. Total uses include generated code
+    (WA-6: `NavigationView` has 31 hand-written uses of 719).
+  - **Gaps:** no reference images for the 14 samples and 4 templates (only the hello app and 5 Gallery pages; the
+    Gallery pages are from 2.6.6-experimental, which it pins); source-generator output is not run (8 projects have
+    compile errors); no 1.x-era project is in the census (CsUnpackagedAppNotifications needs the Windows SDK
+    10.0.19041.0 Platform.xml); the private-app slot is open; the hello background grey is not a pixel reference.
+    One early capture with `SW_SHOWNOACTIVATE` on the user desktop took the foreground once; the method was replaced.
+- **Lane b - runtime (merged):** `Gtk4.WinUI.Foundation` and `Gtk4.WinUI.Xaml`, with `InternalsVisibleTo` lines as the
+  only change to WindowsBase and PresentationFramework. Covers `Application.Start` with the GLib loop, `Window`,
+  `Frame`/`Page`, `Grid`, `StackPanel`, `Button`, `TextBlock`, `TitleBar`, resources, `XamlBindingHelper.ConvertValue`,
+  OneTime/OneWay `Binding`, `AppWindow`, and the `GTK4_WINUI_SMOKE` / `GTK4_WINUI_SMOKE_SNAPSHOT` contract. A
+  MetadataLoadContext conformance test against the 2.7.0 metadata caught 12 members that differed from the real
+  projection (fixed).
+  - **Review fixes:** WB-1 (`DispatcherQueue` captured at construction), WB-2 (`Application.UnhandledException` sees
+    dispatcher exceptions), WB-3 (a `DataContext` binding resolves against the parent), WB-4 (`DataContext` inherited
+    at the API level), WB-5 (a leading-slash image path is app-relative).
+  - **Gaps:** `StackPanel.Padding`, `Grid.RowSpacing`/`ColumnSpacing` stored but not rendered; MicaBackdrop and
+    `ExtendsContentIntoTitleBar` are no-ops (the native decoration stays, so the title strip is duplicated, a phase-2
+    item); `AppWindow.Position` is always (0,0); TwoWay binding throws `NotSupportedException` naming phase 4; PresentationFramework layout
+    invalidation needed two workarounds; open nits WB-6..WB-12 (peer defaults not pushed, `TryEnqueue` after loop end,
+    `Exit()` before the loop, spacing of collapsed children, one-way `[ContentProperty]` check, solution folder
+    placement, `Frame.Navigated` order).
+- **Lane c - build tooling (merged):** the WinUI front end `WinUIXamlCodeGenerator` (goldens, Roslyn-compiled behaviour
+  tests, task dispatch, GF002/GF003), converter `--framework WinUI`, the `Gtk4.WinUI` package (props, convert and
+  content-copy targets), `Gtk4.WinUISample`, the Windows end-to-end test in `Gtk4.Integration.Tests` and
+  `scripts/winui/hello-gate-linux.sh`.
+  - **Review fixes:** WC-1 (rebased onto lane b, solution entries unified), WC-2 (Linux gate reports PARTIAL, exit 4,
+    when the first build does not convert; `EnableWindowsTargeting` documented in `Gtk4.WinUI/README.md`), WC-3 (the
+    package also ships an empty netstandard2.0 group so net6/net7 1.x apps restore it), WC-4 (the integration test
+    uses a private `NUGET_PACKAGES` instead of purging the global folder), WC-5 (tests generate the template against
+    the real Foundation/Xaml assemblies), WC-6 (a root `x:Name` sets `Name`), WC-7 (GF003 hint only when
+    `Gtk4Framework` is empty).
+  - **Gaps:** `x:Bind`, `x:Load`, `x:Phase`, `x:DeferLoadStrategy`, conditional XAML and types declared in the project
+    itself (`local:`) are build errors in phase 1; `ThemeResource` is treated as `StaticResource`; the converter does not
+    understand conditioned properties; the WPF converter suite now builds the WinUI projects (WC-11).
+- **Integration (Windows):** the pristine template plus a `Gtk4.WinUI` reference converts on the first build (stops with
+  the re-run message), builds with 0 warnings on the second and runs; `GTK4_WINUI_SMOKE=1` prints
+  `GTK4-WINUI-SMOKE title="HelloWinUI" names=AppTitleBar,RootFrame,Greeting,ClickButton texts=Hello, WinUI on GTK!`
+  and exits 0. The screenshot shows the native caption bar, the greeting and the button; the TitleBar renders as a small
+  label plus a large empty bordered box (layout oddity, not fixed).
+- **Integration (Linux):** Docker `mcr.microsoft.com/dotnet/sdk:10.0-noble` with libgtk-4 and Xvfb, through
+  `scripts/winui/hello-gate-linux.sh` and `-p:EnableWindowsTargeting=true`: first build converted, second build 0
+  warnings, the smoke line printed, "GATE PASSED" (rc 0). A Gtk-CRITICAL from `gtk_widget_set_accessible_role` (abstract
+  role) is not fixed.
+- **Gate results (phase 1 met on Windows and Linux):** `dotnet build Gtk4.Wpf.sln` 0 warnings, 0 errors. Windowsbase 326,
+  MarkupCompiler 873 (1 skipped), WinUI.Foundation 45, WinUI.MarkupCompiler 90, WinUI.Tests 69, ProjectConverter 131,
+  Wpf.Testing 110 (5 skipped), the WinUI integration test 1/1. PresentationFramework in batches: 7503 ran, 7498 passed,
+  5 skipped, 0 failed (the single full run crashes the host locally, as known). One flake,
+  `TextScrollingTests.ScrollToEnd_right_after_AppendText...`, passed on re-run. `WpfConversionBuildAndRunTests` hangs
+  before and after this work (`DotnetCli.Run` waits unbounded on orphaned MSBuild nodes); it is not in CI. Follow-up:
+  reuse the WinUI `BuildRunner` environment scrubbing and bounded wait in `DotnetCli`.
+- **Known limits of this round:** no CI coverage (workflows and `Gtk4.Wpf.CrossPlatform.slnf` untouched); the template's
+  `PublishTrimmed`/ReadyToRun stay after conversion (build and run only); stale same-version `Gtk4.*` packages in
+  `~/.nuget/packages` can shadow fresh builds; the extract-versus-fork decision for `Gtk4.Wpf.Core` is deferred and
+  needs the list of PresentationFramework internals lane b reached into; the Uno comparison (risk 4) and the private
+  corpus app remain open for the phase-0 review.
+- **Next (phase 2, ordered by the census):** `NavigationView`; the toggle controls (`ToggleButton`, `CheckBox`,
+  `RadioButton`); `ContentDialog`, `Image`/`BitmapImage`, `XamlRoot`, `WindowNative` interop; `Style`/`Setter`/
+  `ControlTemplate`/`VisualState`/`Storyboard` and `TemplateBinding`; `ThemeResource` and `ElementTheme`; user types in
+  XAML (`local:`) and loose `ResourceDictionary` roots; `x:Bind` (the largest binding item, phase 3) and TwoWay
+  binding; a GTK custom title bar for `TitleBar`; a small `Windows.Storage`.
 
 ## Risks and open questions
 
