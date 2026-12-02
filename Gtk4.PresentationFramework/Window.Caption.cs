@@ -47,14 +47,36 @@ headerbar.wpf-caption windowcontrols button.close:hover { background-color: #c42
 	const string MaximizeGlyph = "<path d='M18.5 10.5H27.5V19.5H18.5Z' shape-rendering='crispEdges'/>";
 	const string CloseGlyph = "<path d='M18.5 10.5L27.5 19.5M27.5 10.5L18.5 19.5'/>";
 
-	internal static readonly string CaptionCss = CaptionCssBase
-		+ GlyphCss(CaptionButton + ".minimize", MinimizeGlyph, "black")
-		+ GlyphCss(CaptionButton + ".maximize", MaximizeGlyph, "black")
-		+ GlyphCss(CaptionButton + ".close", CloseGlyph, "black")
-		+ GlyphCss(CaptionButton + ".minimize:backdrop", MinimizeGlyph, InactiveGlyph)
-		+ GlyphCss(CaptionButton + ".maximize:backdrop", MaximizeGlyph, InactiveGlyph)
-		+ GlyphCss(CaptionButton + ".close:backdrop", CloseGlyph, InactiveGlyph)
-		+ GlyphCss(CaptionButton + ".close:hover", CloseGlyph, "white");
+	// With an icon font installed the glyphs are the font's (ChromeMinimize/Maximize/Close), rasterised like text over
+	// the button's background: the SVG strokes above are only the fallback.
+	static string GlyphCss(string selector, string svgBody, string stroke, char glyph, (double R, double G, double B) over)
+	{
+		var color = stroke == "white" ? new Gdk.RGBA { Red = 1, Green = 1, Blue = 1, Alpha = 1 }
+			: stroke == InactiveGlyph ? new Gdk.RGBA { Red = 0.6f, Green = 0.6f, Blue = 0.6f, Alpha = 1 }
+			: new Gdk.RGBA { Red = 0, Green = 0, Blue = 0, Alpha = 1 };
+		byte[]? png = CaptionGlyphs.Render(glyph, color, over);
+		if (png == null)
+			return GlyphCss(selector, svgBody, stroke);
+		return selector + " { background-image: url(\"data:image/png;base64," + Convert.ToBase64String(png) + "\"); }\n";
+	}
+
+	static readonly (double R, double G, double B) CaptionBackground = (243, 243, 243);
+	// rgba(0,0,0,0.09) over the caption's #f3f3f3.
+	static readonly (double R, double G, double B) HoverBackground = (221, 221, 221);
+	static readonly (double R, double G, double B) CloseHoverBackground = (0xc4, 0x2b, 0x1c);
+
+	static string? _captionCss;
+
+	internal static string CaptionCss => _captionCss ??= CaptionCssBase
+		+ GlyphCss(CaptionButton + ".minimize", MinimizeGlyph, "black", CaptionGlyphs.MinimizeChar, CaptionBackground)
+		+ GlyphCss(CaptionButton + ".maximize", MaximizeGlyph, "black", CaptionGlyphs.MaximizeChar, CaptionBackground)
+		+ GlyphCss(CaptionButton + ".close", CloseGlyph, "black", CaptionGlyphs.CloseChar, CaptionBackground)
+		+ GlyphCss(CaptionButton + ".minimize:backdrop", MinimizeGlyph, InactiveGlyph, CaptionGlyphs.MinimizeChar, CaptionBackground)
+		+ GlyphCss(CaptionButton + ".maximize:backdrop", MaximizeGlyph, InactiveGlyph, CaptionGlyphs.MaximizeChar, CaptionBackground)
+		+ GlyphCss(CaptionButton + ".close:backdrop", CloseGlyph, InactiveGlyph, CaptionGlyphs.CloseChar, CaptionBackground)
+		+ GlyphCss(CaptionButton + ".minimize:hover", MinimizeGlyph, "black", CaptionGlyphs.MinimizeChar, HoverBackground)
+		+ GlyphCss(CaptionButton + ".maximize:hover", MaximizeGlyph, "black", CaptionGlyphs.MaximizeChar, HoverBackground)
+		+ GlyphCss(CaptionButton + ".close:hover", CloseGlyph, "white", CaptionGlyphs.CloseChar, CloseHoverBackground);
 
 	static Gtk.CssProvider? _captionProvider;
 

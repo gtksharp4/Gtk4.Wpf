@@ -90,17 +90,29 @@ public class WindowFrameGtkTests : WpfGtkTestBase
 	});
 
 	[Fact]
-	public void The_caption_glyphs_are_one_pixel_strokes_on_pixel_centres_with_inactive_variants()
+	public void The_caption_glyphs_are_the_icon_font_glyphs_with_inactive_variants_and_an_SVG_fallback()
 	{
 		string css = WpfWindow.CaptionCss;
 		Assert.Contains("headerbar.wpf-caption:backdrop label.wpf-caption-title { color: #999999; }", css);
-		foreach (string state in new[] { "minimize:backdrop", "maximize:backdrop", "close:backdrop" })
+		foreach (string state in new[] { "minimize:backdrop", "maximize:backdrop", "close:backdrop", "close:hover" })
 			Assert.Contains("windowcontrols button." + state + " {", css);
+		if (System.Windows.CaptionGlyphs.Outline(System.Windows.CaptionGlyphs.CloseChar) != null)
+		{
+			Assert.Contains("data:image/png;base64,", Image(css, "button.maximize {"));
+			Assert.Contains("data:image/png;base64,", Image(css, "button.close:backdrop {"));
+			return;
+		}
 		string maximize = Svg(css, "button.maximize {");
 		Assert.DoesNotContain("<rect", maximize);
 		Assert.Contains("M18.5 10.5H27.5V19.5H18.5Z", maximize);
 		Assert.Contains("M18.5 10.5L27.5 19.5M27.5 10.5L18.5 19.5", Svg(css, "button.close {"));
 		Assert.Contains("stroke='#999999'", Svg(css, "button.close:backdrop {"));
+	}
+
+	static string Image(string css, string selector)
+	{
+		int at = css.IndexOf(selector, StringComparison.Ordinal);
+		return css.Substring(at, css.IndexOf('\n', at) - at);
 	}
 
 	static string Svg(string css, string selector)
@@ -150,29 +162,22 @@ public class WindowFrameGtkTests : WpfGtkTestBase
 	});
 
 	[Fact]
-	public void The_caption_glyphs_are_thin_strokes_at_WPFs_pixels() => Run(() =>
+	public void The_caption_glyphs_are_the_icon_font_glyphs_at_WPFs_pixels() => Run(() =>
 	{
 		using var gtk = new GtkDispatcherScope();
 		var win = Open(320, 320);
 		try
 		{
 			var bar = (Gtk.HeaderBar)((Gtk.Window)win.Widget).Titlebar!;
-			int w = bar.Width, h = bar.Height;
-			using var snapshot = new Gtk.Snapshot();
-			new Gtk.WidgetPaintable(bar).Snapshot(snapshot, w, h);
-			var node = snapshot.FreeToNode();
-			var texture = bar.Native!.Renderer.RenderTexture(node, node.Bounds);
-			var data = texture.Download();
-			int stride = data.Length / texture.Height;
+			var (data, stride, width, height) = Capture(bar);
 			// Dark pixels (the caption background is #F3F3F3) inside a button's 46 px column.
 			(int x0, int y0, int x1, int y1) Extent(int left)
 			{
 				int minX = int.MaxValue, minY = int.MaxValue, maxX = -1, maxY = -1;
-				for (int y = 0; y < texture.Height; y++)
-					for (int x = left; x < left + 46 && x < texture.Width; x++)
+				for (int y = 0; y < height; y++)
+					for (int x = left; x < left + 46 && x < width; x++)
 					{
-						int i = y * stride + x * 4;
-						if (data[i] < 200 && data[i + 1] < 200 && data[i + 2] < 200)
+						if (Grey(data, stride, x, y) < 200)
 						{
 							minX = Math.Min(minX, x - left);
 							maxX = Math.Max(maxX, x - left);
@@ -186,9 +191,63 @@ public class WindowFrameGtkTests : WpfGtkTestBase
 			Assert.Equal((18, 10, 27, 19), Extent(258));
 			Assert.Equal((18, 10, 27, 19), Extent(212));
 			Assert.Equal((19, 15, 28, 15), Extent(166));
+			Assert.SkipUnless(System.Windows.CaptionGlyphs.Outline(System.Windows.CaptionGlyphs.CloseChar) != null,
+				"No Segoe Fluent Icons or Segoe MDL2 Assets: the glyphs are the SVG fallback.");
+			// The close X is a neutral grey 1 px diagonal, dark in its core (WPF: #202123) with soft sides (#B4B5BB).
+			Assert.InRange(Grey(data, stride, 277, 11), 0x18, 0x30);
+			Assert.InRange(Grey(data, stride, 276, 11), 0xA8, 0xCC);
+			Assert.True(IsNeutral(data, stride, 277, 11));
+			// The maximize square's ends are antialiased, its edge solid (WPF: #676769 then #000000).
+			Assert.InRange(Grey(data, stride, 230, 10), 0x40, 0xC0);
+			Assert.InRange(Grey(data, stride, 233, 10), 0, 0x08);
+			// The minimize bar's ends are antialiased too.
+			Assert.InRange(Grey(data, stride, 185, 15), 0x20, 0xC0);
+			Assert.InRange(Grey(data, stride, 190, 15), 0, 0x08);
 		}
 		finally { win.Close(); }
 	});
+
+	[Fact]
+	public void An_inactive_caption_draws_the_glyphs_in_grey() => Run(() =>
+	{
+		Assert.SkipUnless(System.Windows.CaptionGlyphs.Outline(System.Windows.CaptionGlyphs.CloseChar) != null,
+			"No Segoe Fluent Icons or Segoe MDL2 Assets: the glyphs are the SVG fallback.");
+		using var gtk = new GtkDispatcherScope();
+		var win = Open(320, 320);
+		try
+		{
+			var bar = (Gtk.HeaderBar)((Gtk.Window)win.Widget).Titlebar!;
+			bar.SetStateFlags(Gtk.StateFlags.Backdrop, false);
+			GtkPump.For(300);
+			var (data, stride, _, _) = Capture(bar);
+			// #999999 at full coverage over #F3F3F3, where the active glyph is near black.
+			Assert.InRange(Grey(data, stride, 233, 10), 0x90, 0xA8);
+			Assert.InRange(Grey(data, stride, 277, 11), 0x90, 0xB0);
+		}
+		finally { win.Close(); }
+	});
+
+	static (byte[] Data, int Stride, int Width, int Height) Capture(Gtk.HeaderBar bar)
+	{
+		using var snapshot = new Gtk.Snapshot();
+		new Gtk.WidgetPaintable(bar).Snapshot(snapshot, bar.Width, bar.Height);
+		var node = snapshot.FreeToNode();
+		var texture = bar.Native!.Renderer.RenderTexture(node, node.Bounds);
+		var data = texture.Download();
+		return (data, data.Length / texture.Height, texture.Width, texture.Height);
+	}
+
+	static int Grey(byte[] data, int stride, int x, int y)
+	{
+		int i = y * stride + x * 4;
+		return (data[i] + data[i + 1] + data[i + 2]) / 3;
+	}
+
+	static bool IsNeutral(byte[] data, int stride, int x, int y)
+	{
+		int i = y * stride + x * 4;
+		return Math.Abs(data[i] - data[i + 1]) <= 2 && Math.Abs(data[i + 1] - data[i + 2]) <= 2;
+	}
 
 	static Gtk.Image? Find(Gtk.Widget widget)
 	{
