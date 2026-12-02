@@ -9,8 +9,10 @@ namespace System.Windows.Controls.Primitives;
 /// WPF's ScrollBar does.
 /// </summary>
 /// <remarks>
-/// Gap: ScrollBar still derives from Control rather than RangeBase, so its ValueChanged is a plain CLR event and
-/// there are no range-base automation peers. The template tree is built but, as the scroll bar is native, not drawn.
+/// Gaps: WPF's MaxPerpendicularDelta snap-back (a drag 150 px off the bar restores the value from drag start) needs
+/// the live mouse position and is not implemented (<c>_previousValue</c> is recorded for it). ScrollBar still derives
+/// from Control rather than RangeBase, so its ValueChanged is a plain CLR event and there are no range-base
+/// automation peers. The template tree is built but, as the scroll bar is native, not drawn.
 /// </remarks>
 public partial class ScrollBar
 {
@@ -55,29 +57,39 @@ public partial class ScrollBar
 		});
 	}
 
+	bool _hasScrolled;
+	double _previousValue;
+
+	// The scroll bar is native, so its template root is parented (for event routing) but never drawn: it is held
+	// back from Loaded, as an unselected tab's content is, so no Loaded handler or storyboard runs on undrawn elements.
+	internal override bool HoldsBackLoaded(UIElement child) =>
+		ReferenceEquals(child, TemplateRootInternal) || base.HoldsBackLoaded(child);
+
+	// As in WPF, the handlers only track state and never mark the event handled, so ancestors still see thumb drags.
 	void OnThumbDragStarted(DragStartedEventArgs e)
 	{
 		if (!ThumbIsOfTrack(e)) return;
-		e.Handled = true;
+		_hasScrolled = false;
+		_previousValue = Value;
 	}
 
 	void OnThumbDragDelta(DragDeltaEventArgs e)
 	{
 		if (!ThumbIsOfTrack(e) || Track == null) return;
 		double delta = Track.ValueFromDistance(e.HorizontalChange, e.VerticalChange);
-		if (!double.IsNaN(delta) && !double.IsInfinity(delta))
-		{
-			Value = Math.Max(Minimum, Math.Min(Maximum, Value + delta));
-			RaiseScroll(ScrollEventType.ThumbTrack, Value);
-		}
-		e.Handled = true;
+		if (double.IsNaN(delta) || double.IsInfinity(delta) || Math.Abs(delta) < 1e-10) return;
+		double newValue = Math.Max(Minimum, Math.Min(Maximum, Value + delta));
+		if (Math.Abs(newValue - Value) < 1e-10) return;
+		_hasScrolled = true;
+		Value = newValue;
+		RaiseScroll(ScrollEventType.ThumbTrack, Value);
 	}
 
 	void OnThumbDragCompleted(DragCompletedEventArgs e)
 	{
-		if (!ThumbIsOfTrack(e)) return;
+		if (!ThumbIsOfTrack(e) || !_hasScrolled) return;
+		_hasScrolled = false;
 		RaiseScroll(ScrollEventType.EndScroll, Value);
-		e.Handled = true;
 	}
 
 	bool ThumbIsOfTrack(RoutedEventArgs e) =>

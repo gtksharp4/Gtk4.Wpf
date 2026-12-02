@@ -3,7 +3,9 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Markup;
+using Gtk4.PresentationFramework.Tests.Lifecycle;
 using Xunit;
+using WpfWindow = System.Windows.Window;
 
 namespace Gtk4.PresentationFramework.Tests.Controls;
 
@@ -84,6 +86,88 @@ public class ScrollBarTrackTests : WpfGtkTestBase
 		track.Thumb!.RaiseEvent(new DragDeltaEventArgs(100000, 0));
 		Assert.Equal(90, bar.Value);
 	});
+
+	[Fact]
+	public void An_ancestor_still_sees_the_thumb_drag_events() => Run(() =>
+	{
+		var bar = Create();
+		bar.Orientation = Orientation.Horizontal;
+		var track = bar.Track!;
+		track.Measure(new Size(100, 20));
+		track.Arrange(new Rect(0, 0, 100, 20));
+		var seen = new List<string>();
+		var host = new StackPanel();
+		host.Children.Add(bar);
+		host.AddHandler(Thumb.DragStartedEvent, new DragStartedEventHandler((_, e) => seen.Add("started:" + e.Handled)));
+		host.AddHandler(Thumb.DragDeltaEvent, new DragDeltaEventHandler((_, e) => seen.Add("delta:" + e.Handled)));
+		host.AddHandler(Thumb.DragCompletedEvent, new DragCompletedEventHandler((_, e) => seen.Add("done:" + e.Handled)));
+
+		track.Thumb!.RaiseEvent(new DragStartedEventArgs(0, 0));
+		track.Thumb!.RaiseEvent(new DragDeltaEventArgs(9, 0));
+		track.Thumb!.RaiseEvent(new DragCompletedEventArgs(9, 0, false));
+		Assert.Equal(new[] { "started:False", "delta:False", "done:False" }, seen);
+	});
+
+	[Fact]
+	public void A_drag_clamped_at_Maximum_raises_no_ThumbTrack() => Run(() =>
+	{
+		var bar = Create();
+		bar.Orientation = Orientation.Horizontal;
+		bar.Value = 90;
+		var track = bar.Track!;
+		track.Measure(new Size(100, 20));
+		track.Arrange(new Rect(0, 0, 100, 20));
+		var scrolls = new List<ScrollEventType>();
+		bar.Scroll += (_, e) => scrolls.Add(e.ScrollEventType);
+
+		track.Thumb!.RaiseEvent(new DragStartedEventArgs(0, 0));
+		track.Thumb!.RaiseEvent(new DragDeltaEventArgs(50, 0));
+		track.Thumb!.RaiseEvent(new DragCompletedEventArgs(50, 0, false));
+		Assert.Equal(90, bar.Value);
+		Assert.Empty(scrolls);
+	});
+
+	[Fact]
+	public void A_drag_without_movement_raises_no_EndScroll() => Run(() =>
+	{
+		var bar = Create();
+		bar.Orientation = Orientation.Horizontal;
+		var track = bar.Track!;
+		track.Measure(new Size(100, 20));
+		track.Arrange(new Rect(0, 0, 100, 20));
+		var scrolls = new List<ScrollEventType>();
+		bar.Scroll += (_, e) => scrolls.Add(e.ScrollEventType);
+
+		track.Thumb!.RaiseEvent(new DragStartedEventArgs(0, 0));
+		track.Thumb!.RaiseEvent(new DragDeltaEventArgs(0, 0));
+		track.Thumb!.RaiseEvent(new DragCompletedEventArgs(0, 0, false));
+		Assert.Empty(scrolls);
+
+		track.Thumb!.RaiseEvent(new DragStartedEventArgs(0, 0));
+		track.Thumb!.RaiseEvent(new DragDeltaEventArgs(9, 0));
+		track.Thumb!.RaiseEvent(new DragCompletedEventArgs(9, 0, false));
+		Assert.Equal(new[] { ScrollEventType.ThumbTrack, ScrollEventType.EndScroll }, scrolls);
+	});
+
+	[Fact]
+	public void The_undrawn_template_root_is_held_back_from_Loaded() => Run(() =>
+	{
+		var bar = Create();
+		var thumb = bar.Track!.Thumb!;
+		int loaded = 0;
+		thumb.Loaded += (_, _) => loaded++;
+		var window = new WpfWindow { Width = 300, Height = 200, Content = bar };
+		try
+		{
+			window.Show();
+			Assert.True(GtkPump.Until(() => bar.IsLoaded), "the scroll bar never loaded");
+			GtkPump.For(100);
+			Assert.False(thumb.IsLoaded);
+			Assert.Equal(0, loaded);
+		}
+		finally { window.Close(); }
+	});
+
 
 	[Fact]
 	public void The_Scroll_event_is_routed() => Run(() =>

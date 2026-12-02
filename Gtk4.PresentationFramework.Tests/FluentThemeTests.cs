@@ -98,9 +98,11 @@ public class FluentThemeTests : WpfGtkTestBase
 		try
 		{
 			app.Resources.MergedDictionaries.Add(dictionary);
-			var viewer = new ScrollViewer { Content = new Border { Height = 400 } };
-			viewer.Style = Assert.IsType<Style>(viewer.TryFindResource(typeof(ScrollViewer)));
-			Assert.NotNull(viewer.Template);
+			var slider = new System.Windows.Controls.Slider();
+			Assert.Null(slider.TryFindResource(typeof(System.Windows.Controls.Slider)));
+			slider.Measure(new Size(100, 30));
+			Assert.Null(slider.Template);
+			Assert.IsType<Gtk.Scale>(slider.Widget);
 		}
 		finally { Application.ResetCurrentForTests(); }
 	});
@@ -229,7 +231,60 @@ public class FluentThemeTests : WpfGtkTestBase
 			var viewer = new ScrollViewer { Content = new Border { Height = 400 } };
 			viewer.Style = Assert.IsType<Style>(viewer.TryFindResource(typeof(ScrollViewer)));
 			Assert.NotNull(viewer.Template);
+			foreach (var (name, orientation) in new[]
+			{
+				("PART_VerticalScrollBar", Orientation.Vertical),
+				("PART_HorizontalScrollBar", Orientation.Horizontal),
+			})
+			{
+				var bar = Assert.IsType<System.Windows.Controls.Primitives.ScrollBar>(viewer.Template!.FindName(name, viewer));
+				Assert.NotNull(bar.Template);
+				Assert.True(bar.Template!.IsThemeTemplate, name + " did not get the Fluent template");
+				var track = Assert.IsType<System.Windows.Controls.Primitives.Track>(bar.Track);
+				Assert.Equal(orientation, track.Orientation);
+				Assert.Equal(bar.ViewportSize, track.ViewportSize);
+			}
 		}
 		finally { Application.ResetCurrentForTests(); }
 	});
+
+	[Theory]
+	[InlineData(Orientation.Vertical)]
+	[InlineData(Orientation.Horizontal)]
+	public void A_Fluent_ScrollBar_slot_is_the_native_bars_thickness_and_never_overflowed(Orientation orientation) =>
+		Run(() =>
+		{
+			var app = new Application();
+			var window = new Window { Width = 300, Height = 300 };
+			try
+			{
+				app.Resources.MergedDictionaries.Add(Load());
+				var bar = new System.Windows.Controls.Primitives.ScrollBar
+				{
+					Orientation = orientation, Maximum = 100, ViewportSize = 20,
+				};
+				var host = new Grid();
+				host.Children.Add(bar);
+				bar.HorizontalAlignment = orientation == Orientation.Vertical ? HorizontalAlignment.Right : HorizontalAlignment.Stretch;
+				bar.VerticalAlignment = orientation == Orientation.Vertical ? VerticalAlignment.Stretch : VerticalAlignment.Bottom;
+				window.Content = host;
+				window.Show();
+				Assert.True(Gtk4.PresentationFramework.Tests.Lifecycle.GtkPump.Until(() => bar.IsLoaded && bar.ActualWidth > 0));
+				Gtk4.PresentationFramework.Tests.Lifecycle.GtkPump.For(100);
+
+				Assert.IsType<Style>(bar.Style);
+				double thickness = orientation == Orientation.Vertical ? bar.ActualWidth : bar.ActualHeight;
+				var widget = Assert.IsType<Gtk.Scrollbar>(bar.Widget);
+				int native = orientation == Orientation.Vertical ? widget.Width : widget.Height;
+				// Gap: Fluent asks for 12 px but the native bar's own minimum (14 px under the default GTK theme) wins, so
+				// the slot grows to it. The native bar must fill exactly its slot and never overflow it.
+				Assert.Equal(Math.Max(12, native), thickness);
+				Assert.InRange(thickness, 12, 14);
+			}
+			finally
+			{
+				window.Close();
+				Application.ResetCurrentForTests();
+			}
+		});
 }
