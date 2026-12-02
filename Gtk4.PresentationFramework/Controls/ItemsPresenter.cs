@@ -12,6 +12,9 @@ namespace System.Windows.Controls;
 /// </remarks>
 public class ItemsPresenter : FrameworkElement
 {
+	/// <inheritdoc/>
+	internal override bool HostsElements => true;
+
 	Gtk.Box? _box;
 	Panel? _panel;
 

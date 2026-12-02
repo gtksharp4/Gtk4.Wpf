@@ -7,6 +7,9 @@ namespace System.Windows.Controls;
 /// </summary>
 public partial class ContentPresenter : FrameworkElement
 {
+	/// <inheritdoc/>
+	internal override bool HostsElements => true;
+
 	/// <summary>The content to present.</summary>
 	public static readonly DependencyProperty ContentProperty =
 		DependencyProperty.Register(

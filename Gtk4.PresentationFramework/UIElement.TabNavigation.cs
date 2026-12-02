@@ -4,9 +4,12 @@ namespace System.Windows;
 /// <see cref="IsTabStop"/> and <see cref="TabIndex"/> dependency properties on
 /// <see cref="UIElement"/>.
 /// <para>
-/// <b>GTK application:</b> <see cref="IsTabStop"/> and <see cref="Focusable"/> together
-/// control <c>Gtk.Widget.CanFocus</c> (<c>widget.CanFocus = IsTabStop &amp;&amp; Focusable</c>)
-/// when the backing widget is realized. <see cref="TabIndex"/> has no direct GTK per-widget
+/// <b>GTK application:</b> <see cref="IsTabStop"/> and <see cref="Focusable"/> are element-only in
+/// WPF, but GTK 4 <c>can-focus = false</c> blocks focus for the widget's whole subtree. A leaf
+/// element therefore maps them to <c>Gtk.Widget.CanFocus</c>; an element that
+/// <see cref="HostsElements">hosts other elements</see> maps them to <c>Gtk.Widget.Focusable</c>
+/// (its own focus only) and keeps <c>CanFocus</c> true so descendants stay focusable.
+/// <see cref="TabIndex"/> has no direct GTK per-widget
 /// ordering API — GTK 4 sequences focusable widgets by visual tree order. The TabIndex value
 /// is stored in the DP system and exposed for managed tab-order computation via
 /// <see cref="Input.TabOrderHelper"/>.
@@ -29,8 +32,8 @@ public abstract partial class UIElement
 
 	/// <summary>
 	/// Gets or sets whether this element is included in Tab-key navigation.
-	/// When <c>false</c>, <c>Gtk.Widget.CanFocus</c> is set to <c>false</c> on the
-	/// backing widget regardless of <see cref="Focusable"/>.
+	/// When <c>false</c>, the element's own widget cannot take focus (<c>CanFocus</c> for a leaf,
+	/// <c>Focusable</c> for a host element) regardless of <see cref="Focusable"/>.
 	/// </summary>
 	public bool IsTabStop
 	{
@@ -76,17 +79,37 @@ public abstract partial class UIElement
 
 	static void OnTabFocusabilityChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
 	{
-		if (d is UIElement el && el.IsWidgetCreated)
+		if (d is UIElement el && el.HasBackingWidget)
 			el.ApplyCanFocus(el.FocusWidget);
 	}
 
 	/// <summary>
-	/// Applies <c>widget.CanFocus = IsTabStop &amp;&amp; Focusable</c> to the focus widget.
-	/// Called on widget creation and when either DP changes.
+	/// True when the backing widget lays out other elements' widgets, so its GTK
+	/// <c>can-focus</c> must not be cleared by <see cref="Focusable"/>/<see cref="IsTabStop"/>.
+	/// </summary>
+	internal virtual bool HostsElements => false;
+
+	bool? _gtkFocusable;
+
+	/// <summary>
+	/// Applies <see cref="IsTabStop"/>/<see cref="Focusable"/> to the focus widget: a leaf gets
+	/// <c>CanFocus = IsTabStop &amp;&amp; Focusable</c>; a host gets <c>Focusable</c> instead and
+	/// <c>CanFocus</c> true (visibility still gates the subtree). Called on widget creation and
+	/// when either DP changes.
 	/// </summary>
 	void ApplyCanFocus(Gtk.Widget widget)
 	{
-		widget.CanFocus = VisibilityGtkMap.CanFocus(WidgetVisibility, IsTabStop && Focusable);
+		if (!HostsElements)
+		{
+			widget.CanFocus = VisibilityGtkMap.CanFocus(WidgetVisibility, IsTabStop && Focusable);
+			return;
+		}
+
+		// GTK can-focus gates descendants; WPF Focusable/IsTabStop are element-only, so use the
+		// per-widget focusable flag for them.
+		_gtkFocusable ??= widget.Focusable;
+		widget.Focusable = _gtkFocusable.Value && IsTabStop && Focusable;
+		widget.CanFocus = VisibilityGtkMap.CanFocus(WidgetVisibility, true);
 	}
 
 	/// <summary>

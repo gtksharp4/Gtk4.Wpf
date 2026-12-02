@@ -10,6 +10,9 @@ namespace System.Windows.Controls;
 [ContentProperty("Children")]
 public abstract partial class Panel : FrameworkElement
 {
+	/// <inheritdoc/>
+	internal override bool HostsElements => true;
+
 	/// <summary>The ordered collection of child elements.</summary>
 	public UIElementCollection Children { get; }
 

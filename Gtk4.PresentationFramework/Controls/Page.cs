@@ -12,6 +12,9 @@ namespace System.Windows.Controls;
 /// </summary>
 public partial class Page : FrameworkElement
 {
+	/// <inheritdoc/>
+	internal override bool HostsElements => true;
+
 	// ── Content DP ───────────────────────────────────────────────────────────
 
 	/// <summary>The page content.</summary>
