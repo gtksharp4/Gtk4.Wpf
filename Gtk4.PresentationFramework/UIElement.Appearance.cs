@@ -50,6 +50,7 @@ public abstract partial class UIElement
 		style.Update(BuildAppearanceCss(), BuildAppearanceRules());
 		style.UpdateChild(AppearanceChildTarget, BuildAppearanceChildRules());
 		style.UpdateExtra(AppearanceExtraTarget, BuildAppearanceExtraRules());
+		OnAppearanceRefreshed();
 	}
 
 	/// <summary>Inheriting text-property metadata for an owner; keeps the shared default and refreshes CSS.</summary>

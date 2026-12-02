@@ -18,7 +18,10 @@ public abstract partial class Control
 	static void OnTemplateChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
 	{
 		// Page shares this property (store-only there), so d is not always a Control.
-		if (d is Control control) control.OnTemplateChanged((ControlTemplate?)e.NewValue);
+		if (d is not Control control) return;
+		control.OnTemplateChanged((ControlTemplate?)e.NewValue);
+		// A theme (Fluent) template keeps the control off the Aero2 state rules.
+		control.RefreshAppearance();
 	}
 
 	/// <summary>Gets or sets the control template.</summary>
