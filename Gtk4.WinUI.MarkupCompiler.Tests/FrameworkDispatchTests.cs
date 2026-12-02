@@ -115,6 +115,18 @@ public class FrameworkDispatchTests : IDisposable
 		Assert.Contains("Gtk4Framework=WinUI", error.Message);
 	}
 
+	[Theory]
+	[InlineData("WPF")]
+	[InlineData("wpf")]
+	public void An_explicit_WPF_framework_skips_the_WinUI_code_behind_check(string framework)
+	{
+		string wpf = Write("W.xaml", $"<Window x:Class=\"A.W\" {Head}/>");
+		string cs = Write("W.xaml.cs", "#if WINUI\nusing Microsoft.UI.Xaml;\n#endif\nnamespace A { partial class W {} }");
+		var task = Task(framework, new[] { Item(wpf, "Page") }, new[] { cs }, references: false);
+
+		Assert.True(task.Execute(), string.Join("; ", _engine.Errors.Select(e => e.Message)));
+	}
+
 	[Fact]
 	public void WinUI_code_behind_is_fine_when_the_framework_is_WinUI()
 	{

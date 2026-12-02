@@ -16,7 +16,7 @@
 		<PackageOutputPath>$(XFPackageOutputPath)</PackageOutputPath>
 		<!-- See Gtk4.Wpf.csproj: restore never runs the targets that set the version. -->
 		<Version>$(VersionPrefix).$(VersionSuffix)</Version>
-		<TargetFrameworks>net8.0;net10.0</TargetFrameworks>
+		<TargetFrameworks>netstandard2.0;net8.0;net10.0</TargetFrameworks>
 		<IsPackable>true</IsPackable>
 		<EnableDefaultCompileItems>false</EnableDefaultCompileItems>
 		<IncludeBuildOutput>false</IncludeBuildOutput>
@@ -37,9 +37,10 @@
 	</ItemGroup>
 
 	<ItemGroup>
-		<!-- Empty placeholders: NU5128 wants a lib/ folder per dependency-group TFM (the net8.0 group is empty on purpose). -->
+		<!-- Empty placeholders: NU5128 wants a lib/ folder per dependency-group TFM (the netstandard2.0 and net8.0 groups are empty on purpose: net6.0/net7.0/net8.0 1.x apps restore through them). -->
 		<None Include="_._" Pack="true" PackagePath="lib/net10.0/_._" />
 		<None Include="_._" Pack="true" PackagePath="lib/net8.0/_._" />
+		<None Include="_._" Pack="true" PackagePath="lib/netstandard2.0/_._" />
 		<None Include="Gtk4.WinUI.props" Pack="true" PackagePath="build/;buildTransitive/" />
 		<None Include="Gtk4.WinUI.targets" Pack="true" PackagePath="build/;buildTransitive/" />
 		<None Include="../Gtk4.Wpf.ProjectConverter/$(BaseOutputPath)$(Configuration)/net10.0/**" Pack="true" PackagePath="tools/" />

@@ -21,6 +21,9 @@
 
   <ItemGroup>
     <ProjectReference Include="..\Gtk4.MarkupCompiler\Gtk4.MarkupCompiler.csproj" />
+    <!-- Built, not referenced: the conformance test generates and compiles the template against these real assemblies. -->
+    <ProjectReference Include="..\Gtk4.WinUI.Foundation\Gtk4.WinUI.Foundation.csproj" ReferenceOutputAssembly="false" OutputItemType="RealRuntime" />
+    <ProjectReference Include="..\Gtk4.WinUI.Xaml\Gtk4.WinUI.Xaml.csproj" ReferenceOutputAssembly="false" OutputItemType="RealRuntime" />
   </ItemGroup>
 
   <!-- The contract stub is compiled by the tests with Roslyn at run time, never into this assembly. -->
@@ -31,4 +34,8 @@
     <EmbeddedResource Include="Template/*" LogicalName="Template/%(Filename)%(Extension)" />
   </ItemGroup>
 
+
+  <Target Name="CopyRealRuntime" AfterTargets="Build">
+    <Copy SourceFiles="@(RealRuntime)" DestinationFolder="$(OutDir)real" />
+  </Target>
 </Project>

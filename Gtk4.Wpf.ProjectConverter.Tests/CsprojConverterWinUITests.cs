@@ -104,6 +104,8 @@ public sealed class CsprojConverterWinUITests : IDisposable
 	}
 
 	[Theory]
+	[InlineData("net6.0-windows10.0.19041.0")]
+	[InlineData("net7.0-windows10.0.19041.0")]
 	[InlineData("net8.0-windows10.0.19041.0")]
 	[InlineData("net9.0-windows10.0.22621.0")]
 	[InlineData("net10.0-windows10.0.26100.0")]

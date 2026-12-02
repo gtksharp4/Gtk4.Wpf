@@ -135,7 +135,7 @@ namespace Gtk4.MarkupCompiler
 				return false;
 			}
 
-			if (!winui && !ReportWinUICodeBehind())
+			if (!winui && framework.Length == 0 && !ReportWinUICodeBehind())
 			{
 				GeneratedFiles = Array.Empty<ITaskItem>();
 				return false;

@@ -338,7 +338,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 			{
 				name = name.Trim();
 				if (!_names.Add(name)) throw Err(e, "The name '" + name + "' is already used in this XAML file.");
-				if (!isRoot && _r.FindPropertyType(fq, "Name") != null && _r.IsWritable(fq, "Name"))
+				if (_r.FindPropertyType(fq, "Name") != null && _r.IsWritable(fq, "Name"))
 					Emit(v + ".Name = " + WinUIValues.Literal(name) + ";");
 				if (isRoot) return;
 				string mod = string.IsNullOrWhiteSpace(modifier) ? "" : modifier.Trim() + " ";

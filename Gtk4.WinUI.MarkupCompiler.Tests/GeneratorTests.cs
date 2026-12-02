@@ -225,6 +225,23 @@ public class GeneratorTests
 	}
 
 	[Fact]
+	public void A_name_on_a_FrameworkElement_root_sets_Name_without_a_field()
+	{
+		string code = Page("<Button/>", extraNs: "x:Name=\"ThisPage\"");
+		Assert.Contains("this.Name = \"ThisPage\";", code);
+		Assert.DoesNotContain("#pragma", code);
+		Assert.DoesNotContain("this.ThisPage", code);
+	}
+
+	[Fact]
+	public void A_name_on_a_Window_root_emits_nothing_since_Window_has_no_Name()
+	{
+		string code = Gen(Wrap("Window", "<Button/>", extraNs: "x:Name=\"Root\""), "Page");
+		Assert.DoesNotContain("this.Name", code);
+		Assert.DoesNotContain("#pragma", code);
+	}
+
+	[Fact]
 	public void No_fields_no_pragmas()
 		=> Assert.DoesNotContain("#pragma", Page("<Button/>"));
 

@@ -47,12 +47,13 @@ public class Gtk4WinUIPackedNuspecTests
 	{
 		var groups = DependencyGroups();
 
-		Assert.Equal(2, groups.Count);
+		Assert.Equal(3, groups.Count);
 
 		var net10 = groups.Single(g => ((string)g.Attribute("targetFramework")!).Contains("10.0"));
 		Assert.Equal(new[] { "Gtk4.MarkupCompiler", "Gtk4.WinUI.Foundation", "Gtk4.WinUI.Xaml" },
 			net10.Elements().Select(e => (string)e.Attribute("id")!).OrderBy(i => i, StringComparer.Ordinal).ToArray());
-		Assert.Empty(groups.Single(g => ((string)g.Attribute("targetFramework")!).Contains("8.0")).Elements());
+		foreach (var g in groups.Where(g => !((string)g.Attribute("targetFramework")!).Contains("10.0")))
+			Assert.Empty(g.Elements());
 	}
 
 	[Fact]
@@ -86,6 +87,6 @@ public class Gtk4WinUIPackedNuspecTests
 	{
 		var lib = Entries().Where(e => e.StartsWith("lib/", StringComparison.Ordinal)).OrderBy(e => e).ToArray();
 
-		Assert.Equal(new[] { "lib/net10.0/_._", "lib/net8.0/_._" }, lib.OrderBy(e => e == "lib/net10.0/_._" ? 0 : 1).ToArray());
+		Assert.Equal(new[] { "lib/net10.0/_._", "lib/net8.0/_._", "lib/netstandard2.0/_._" }, lib);
 	}
 }
