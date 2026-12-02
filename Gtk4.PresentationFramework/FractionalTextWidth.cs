@@ -47,7 +47,8 @@ static class FractionalTextWidth
 	static double WpfAdvance(Pango.Layout layout, int pangoWidth)
 	{
 		string text = layout.Text;
-		if (text.Length == 0 || text.Contains('\n')) return pangoWidth;
+		if (text.Length == 0 || text.IndexOf('
+') >= 0) return pangoWidth;
 		double sum = 0;
 		int index = 0;
 		for (int i = 0; i < text.Length; i += char.IsSurrogatePair(text, i) ? 2 : 1)
@@ -55,7 +56,7 @@ static class FractionalTextWidth
 			var pos = layout.IndexToPos(index);
 			if (pos.Width <= 0) return pangoWidth;
 			sum += Math.Round(pos.Width / PangoScale * 300) / 300;
-			index += System.Text.Encoding.UTF8.GetByteCount(text.AsSpan(i, char.IsSurrogatePair(text, i) ? 2 : 1));
+			index += System.Text.Encoding.UTF8.GetByteCount(text.Substring(i, char.IsSurrogatePair(text, i) ? 2 : 1));
 		}
 		double width = sum * PangoScale;
 		return Math.Abs(width - pangoWidth) <= PangoScale ? width : pangoWidth;

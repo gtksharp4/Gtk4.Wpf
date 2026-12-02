@@ -52,7 +52,7 @@ static class WpfTextRaster
 	/// </summary>
 	internal static bool TryPaint(Gtk.Label label, Gtk.Snapshot snapshot, double shift)
 	{
-		if (_disabled || label.Text.Length == 0 || label.UseMarkup || (label.UseUnderline && label.Text.Contains('_')) || label.Selectable ||
+		if (_disabled || label.Text.Length == 0 || label.UseMarkup || (label.UseUnderline && label.Text.IndexOf('_') >= 0) || label.Selectable ||
 			label.Attributes != null || label.ScaleFactor != 1 || label.Width <= 0 || label.Height <= 0)
 			return false;
 		var color = label.StyleColor;
