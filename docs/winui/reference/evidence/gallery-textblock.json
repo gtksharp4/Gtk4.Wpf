@@ -1,0 +1,95 @@
+{
+  "exe": "W:\\corpus\\WinUI-Gallery\\WinUIGallery\\bin\\WinUIGallery\\x64\\Release\\net10.0-windows10.0.26100.0\\win-x64\\WinUIGallery.exe",
+  "steps": [
+    "invoke:#Text",
+    "wait:2500",
+    "invoke:TextBlock",
+    "wait:2500"
+  ],
+  "windowRect": [
+    80,
+    80,
+    1280,
+    800
+  ],
+  "fullSize": [
+    1266,
+    793
+  ],
+  "clientSize": [
+    1264,
+    792
+  ],
+  "title": "WinUI Gallery",
+  "class": "WinUIDesktopWin32WindowClass",
+  "dpi": 96,
+  "scalePercent": 100,
+  "actions": [
+    "SelectionItemPattern.Select #Text",
+    "waited 2500 ms",
+    "SelectionItemPattern.Select TextBlock",
+    "waited 2500 ms"
+  ],
+  "appTookForeground": false,
+  "foregroundChangedByOtherProcesses": false,
+  "separateDesktop": true,
+  "foreground": [
+    {
+      "Label": "start",
+      "Hwnd": 4132344,
+      "Class": "Chrome_WidgetWin_1",
+      "Title": "(other process)",
+      "Pid": 23160,
+      "Utc": "2026-12-02T09:19:35.1974019Z"
+    },
+    {
+      "Label": "after-launch",
+      "Hwnd": 4132344,
+      "Class": "Chrome_WidgetWin_1",
+      "Title": "(other process)",
+      "Pid": 23160,
+      "Utc": "2026-12-02T09:19:35.2666002Z"
+    },
+    {
+      "Label": "window-found",
+      "Hwnd": 4132344,
+      "Class": "Chrome_WidgetWin_1",
+      "Title": "(other process)",
+      "Pid": 23160,
+      "Utc": "2026-12-02T09:19:38.0116406Z"
+    },
+    {
+      "Label": "after-sizing",
+      "Hwnd": 4132344,
+      "Class": "Chrome_WidgetWin_1",
+      "Title": "(other process)",
+      "Pid": 23160,
+      "Utc": "2026-12-02T09:19:43.6647332Z"
+    },
+    {
+      "Label": "before-capture",
+      "Hwnd": 4132344,
+      "Class": "Chrome_WidgetWin_1",
+      "Title": "(other process)",
+      "Pid": 23160,
+      "Utc": "2026-12-02T09:20:04.2235432Z"
+    },
+    {
+      "Label": "after-capture",
+      "Hwnd": 4132344,
+      "Class": "Chrome_WidgetWin_1",
+      "Title": "(other process)",
+      "Pid": 23160,
+      "Utc": "2026-12-02T09:20:04.3624256Z"
+    },
+    {
+      "Label": "end",
+      "Hwnd": 4132344,
+      "Class": "Chrome_WidgetWin_1",
+      "Title": "(other process)",
+      "Pid": 23160,
+      "Utc": "2026-12-02T09:20:07.4191581Z"
+    }
+  ],
+  "exitCode": 0
+}
