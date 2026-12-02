@@ -23,4 +23,8 @@
     <ProjectReference Include="..\Gtk4.Wpf\Gtk4.Wpf.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" PrivateAssets="all" />
   </ItemGroup>
 
+  <ItemGroup>
+    <None Include="WinUIFixtures/*" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
 </Project>

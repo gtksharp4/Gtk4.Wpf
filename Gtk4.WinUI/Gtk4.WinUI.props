@@ -1,0 +1,10 @@
+<Project>
+  <PropertyGroup>
+    <!-- The XAML namespace URI is shared with WPF, so the markup compiler is told which framework the XAML is. -->
+    <Gtk4Framework Condition="'$(Gtk4Framework)'==''">WinUI</Gtk4Framework>
+    <!-- Opt-out: set to 'true' to skip the automatic csproj rewrite. -->
+    <SkipGtkFormsConvert Condition="'$(SkipGtkFormsConvert)'==''">false</SkipGtkFormsConvert>
+    <!-- Opt-out: set to 'true' to stop copying <Content> files to the output. -->
+    <SkipGtkFormsCopyContent Condition="'$(SkipGtkFormsCopyContent)'==''">false</SkipGtkFormsCopyContent>
+  </PropertyGroup>
+</Project>

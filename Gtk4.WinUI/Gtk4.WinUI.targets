@@ -1,0 +1,50 @@
+<Project>
+  <!--
+    Gtk4WinUIConvertProject — runs before the first build after the consumer adds this package.
+    Collapses the Windows TFM to net10.0 and removes the Windows App SDK opt-ins (UseWinUI, MSIX tooling,
+    RuntimeIdentifier, ...) and its package references; OutputType, the manifest and the icon stay.
+
+    The converter rewrites the consumer .csproj on disk, but this build was already evaluated as a WinUI project
+    (the Windows App SDK targets are loaded), so it cannot continue. The converter returns exit code 10 when it
+    changed the project; the build stops with an actionable message and the next build evaluates the converted
+    project and compiles against Gtk4.WinUI. Exit 0 = already converted, the build proceeds.
+
+    A legacy (non-SDK-style) project is refused with exit code 20 and left untouched.
+
+    Skipped during design-time builds and when the consumer sets SkipGtkFormsConvert=true.
+  -->
+  <Target Name="Gtk4WinUIConvertProject" BeforeTargets="BeforeBuild"
+          Condition="'$(DesignTimeBuild)' != 'true' and '$(SkipGtkFormsConvert)' != 'true'">
+    <Exec Command='dotnet "$(MSBuildThisFileDirectory)../tools/Gtk4.Wpf.ProjectConverter.dll" --convert-project "$(MSBuildProjectFullPath)" --framework WinUI'
+          ContinueOnError="true">
+      <Output TaskParameter="ExitCode" PropertyName="_Gtk4WinUIConvertExitCode" />
+    </Exec>
+    <Error Condition="'$(_Gtk4WinUIConvertExitCode)' == '10'"
+           Text="Gtk4.WinUI converted '$(MSBuildProjectName)' from the Windows App SDK to the Gtk4.WinUI compatibility layer. This build was evaluated as a WinUI project; re-run the build to compile the converted project." />
+    <Error Condition="'$(_Gtk4WinUIConvertExitCode)' == '20'"
+           Text="Gtk4.WinUI cannot convert '$(MSBuildProjectName)': it is a legacy (non-SDK-style) project (ToolsVersion / Microsoft.CSharp.targets import / TargetFrameworkVersion, no Sdk attribute) that targets .NET Framework, so the layer would be compiled against the wrong framework. Convert it to an SDK-style project first (&lt;Project Sdk=&quot;Microsoft.NET.Sdk&quot;&gt; with &lt;TargetFramework&gt;net10.0&lt;/TargetFramework&gt;), then build again. The project file was not changed." />
+    <Error Condition="'$(_Gtk4WinUIConvertExitCode)' != '0' and '$(_Gtk4WinUIConvertExitCode)' != '10' and '$(_Gtk4WinUIConvertExitCode)' != '20'"
+           Text="Gtk4.WinUI project conversion failed (converter exit code $(_Gtk4WinUIConvertExitCode))." />
+  </Target>
+
+  <!--
+    The template's Assets are <Content> without CopyToOutputDirectory (the MSIX tooling that deployed them is gone),
+    yet relative URIs such as "Assets/AppIcon.ico" resolve against the application directory. Copy every project
+    <Content> item to the output, keeping its relative path or Link. Items from NuGet packages, items outside the
+    project without a Link, and items marked CopyToOutputDirectory=Never are left alone. The copies are registered
+    in FileWrites so `dotnet clean` removes them. Opt out with SkipGtkFormsCopyContent=true.
+  -->
+  <Target Name="Gtk4WinUICopyContent" AfterTargets="CopyFilesToOutputDirectory"
+          Condition="'@(Content)' != '' and '$(SkipGtkFormsCopyContent)' != 'true'">
+    <ItemGroup>
+      <_Gtk4WinUIContent Include="@(Content)"
+                         Condition="'%(Content.NuGetPackageId)' == '' and '%(Content.CopyToOutputDirectory)' != 'Never' and ('%(Content.Link)' != '' or !$([System.IO.Path]::IsPathRooted('%(Content.Identity)')))" />
+      <_Gtk4WinUIContent Rel="$([MSBuild]::ValueOrDefault('%(_Gtk4WinUIContent.Link)', '%(_Gtk4WinUIContent.RelativeDir)%(_Gtk4WinUIContent.Filename)%(_Gtk4WinUIContent.Extension)'))" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_Gtk4WinUIContent)" DestinationFiles="@(_Gtk4WinUIContent->'$(OutDir)%(Rel)')"
+          SkipUnchangedFiles="true" />
+    <ItemGroup>
+      <FileWrites Include="@(_Gtk4WinUIContent->'$(OutDir)%(Rel)')" />
+    </ItemGroup>
+  </Target>
+</Project>
