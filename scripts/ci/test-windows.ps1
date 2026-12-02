@@ -46,14 +46,23 @@ Write-Host '== pack Gtk4.Wpf =='
 dotnet pack Gtk4.Wpf/Gtk4.Wpf.csproj -c Debug --no-build
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
-# Gtk4WinUIPackedNuspecTests inspects the WinUI drop-in package. Its projects are not in the CI filter, so this pack
-# builds them (GeneratePackageOnBuild off, so the dependencies do not pack themselves).
+# Gtk4WinUIPackedNuspecTests inspects the WinUI drop-in package, packed the same way.
 Write-Host '== pack Gtk4.WinUI =='
-dotnet pack Gtk4.WinUI/Gtk4.WinUI.csproj -c Debug -p:GeneratePackageOnBuild=false
+dotnet pack Gtk4.WinUI/Gtk4.WinUI.csproj -c Debug --no-build
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
 Write-Host '== Wpf.ProjectConverter unit tests =='
 dotnet test Gtk4.Wpf.ProjectConverter.Tests -c Debug --no-build --logger trx
+if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+# The WinUI logic suites: the Foundation surface (conformance against the real WinUI metadata) and the WinUI
+# markup compiler. No GTK runtime.
+Write-Host '== WinUI Foundation unit tests =='
+dotnet test Gtk4.WinUI.Foundation.Tests -c Debug --no-build --logger trx
+if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+Write-Host '== WinUI MarkupCompiler unit tests =='
+dotnet test Gtk4.WinUI.MarkupCompiler.Tests -c Debug --no-build --logger trx
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
 # PresentationFramework hosts the real-GTK-4 renderer smoke tests; WpfGtkFixture runs them on an STA
@@ -65,4 +74,9 @@ if ($LASTEXITCODE) { exit $LASTEXITCODE }
 # The UI test driver and the sample UI tests: the same GTK thread setup, driven through UI Automation.
 Write-Host '== Wpf.Testing tests (UI driver over real GTK 4 widgets and official samples) =='
 dotnet test Gtk4.Wpf.Testing.Tests -c Debug --no-build --logger trx
+if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+# The WinUI elements on real GTK 4 widgets, on the same STA GTK thread setup.
+Write-Host '== WinUI tests (real GTK 4 widgets, STA GTK thread) =='
+dotnet test Gtk4.WinUI.Tests -c Debug --no-build --logger trx
 exit $LASTEXITCODE

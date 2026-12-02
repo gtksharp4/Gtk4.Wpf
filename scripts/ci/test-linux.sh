@@ -43,14 +43,21 @@ run_annotated "Linux MarkupCompiler.Tests" dotnet test Gtk4.MarkupCompiler.Tests
 echo "== pack Gtk4.Wpf =="
 dotnet pack Gtk4.Wpf/Gtk4.Wpf.csproj -c Debug --no-build
 
-# Gtk4WinUIPackedNuspecTests inspects the WinUI drop-in package. Its projects are not in the CI filter, so this pack
-# builds them (GeneratePackageOnBuild off, so the dependencies do not pack themselves).
+# Gtk4WinUIPackedNuspecTests inspects the WinUI drop-in package, packed the same way.
 echo "== pack Gtk4.WinUI =="
-dotnet pack Gtk4.WinUI/Gtk4.WinUI.csproj -c Debug -p:GeneratePackageOnBuild=false
+dotnet pack Gtk4.WinUI/Gtk4.WinUI.csproj -c Debug --no-build
 
 echo "== Wpf.ProjectConverter unit tests =="
 run_annotated "Linux ProjectConverter.Tests" \
 	dotnet test Gtk4.Wpf.ProjectConverter.Tests -c Debug --no-build --logger trx
+
+# The WinUI logic suites: the Foundation surface (conformance against the real WinUI metadata) and the WinUI
+# markup compiler. No GTK runtime or display.
+echo "== WinUI Foundation unit tests =="
+run_annotated "Linux WinUI.Foundation.Tests" dotnet test Gtk4.WinUI.Foundation.Tests -c Debug --no-build --logger trx
+
+echo "== WinUI MarkupCompiler unit tests =="
+run_annotated "Linux WinUI.MarkupCompiler.Tests" dotnet test Gtk4.WinUI.MarkupCompiler.Tests -c Debug --no-build --logger trx
 
 # XF_GTK_REQUIRE_NATIVE turns "no display / no GTK runtime" from a skip into a failure: both are
 # installed above, so an unusable environment means the apt or Xvfb step silently broke.
@@ -70,3 +77,12 @@ run_ui_tests() {
       dotnet test Gtk4.Wpf.Testing.Tests -c Debug --no-build --logger trx
 }
 run_annotated "Linux Wpf.Testing.Tests" run_ui_tests
+
+# The WinUI elements on real GTK 4 widgets, under the same Xvfb setup.
+echo "== WinUI tests (real GTK 4 widgets, headless under Xvfb) =="
+run_winui_tests() {
+  GDK_BACKEND=x11 XF_GTK_REQUIRE_NATIVE=1 GSETTINGS_BACKEND=memory \
+    xvfb-run -a --server-args="-screen 0 1280x1024x24" \
+      dotnet test Gtk4.WinUI.Tests -c Debug --no-build --logger trx
+}
+run_annotated "Linux WinUI.Tests" run_winui_tests

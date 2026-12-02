@@ -35,14 +35,21 @@ run_annotated "macOS MarkupCompiler.Tests" dotnet test Gtk4.MarkupCompiler.Tests
 echo "== pack Gtk4.Wpf =="
 dotnet pack Gtk4.Wpf/Gtk4.Wpf.csproj -c Debug --no-build
 
-# Gtk4WinUIPackedNuspecTests inspects the WinUI drop-in package. Its projects are not in the CI filter, so this pack
-# builds them (GeneratePackageOnBuild off, so the dependencies do not pack themselves).
+# Gtk4WinUIPackedNuspecTests inspects the WinUI drop-in package, packed the same way.
 echo "== pack Gtk4.WinUI =="
-dotnet pack Gtk4.WinUI/Gtk4.WinUI.csproj -c Debug -p:GeneratePackageOnBuild=false
+dotnet pack Gtk4.WinUI/Gtk4.WinUI.csproj -c Debug --no-build
 
 echo "== Wpf.ProjectConverter unit tests =="
 run_annotated "macOS ProjectConverter.Tests" \
 	dotnet test Gtk4.Wpf.ProjectConverter.Tests -c Debug --no-build --logger trx
+
+# The WinUI logic suites: the Foundation surface (conformance against the real WinUI metadata) and the WinUI
+# markup compiler. No GTK runtime.
+echo "== WinUI Foundation unit tests =="
+run_annotated "macOS WinUI.Foundation.Tests" dotnet test Gtk4.WinUI.Foundation.Tests -c Debug --no-build --logger trx
+
+echo "== WinUI MarkupCompiler unit tests =="
+run_annotated "macOS WinUI.MarkupCompiler.Tests" dotnet test Gtk4.WinUI.MarkupCompiler.Tests -c Debug --no-build --logger trx
 
 echo "== install the GTK 4 runtime via Homebrew =="
 brew install gtk4 >/dev/null
@@ -62,7 +69,7 @@ run_gtk_tests() {
 		XF_GTK_MAC_RUNNER=1 XF_GTK_REQUIRE_NATIVE=1 \
 		dotnet exec "$GTK_DLL" -verbose
 }
-# Both GTK suites always run (this job does not gate): a failure in the first must not hide the second.
+# Every GTK suite always runs (this job does not gate): a failure in one must not hide the others.
 gtk_rc=0
 run_annotated "macOS PresentationFramework.Tests" run_gtk_tests || gtk_rc=$?
 
@@ -76,4 +83,15 @@ run_ui_tests() {
 }
 ui_rc=0
 run_annotated "macOS Wpf.Testing.Tests" run_ui_tests || ui_rc=$?
-[ "$gtk_rc" -eq 0 ] && [ "$ui_rc" -eq 0 ]
+
+# The WinUI elements on real GTK 4 widgets, through the same thread-0 runner (Gtk4.WinUI.Tests/Program.cs).
+echo "== WinUI tests (real GTK 4 widgets, thread-0 runner over Quartz) =="
+WINUI_DLL="Gtk4.WinUI.Tests/bin/Debug/net10.0/Gtk4.WinUI.Tests.dll"
+run_winui_tests() {
+	DYLD_FALLBACK_LIBRARY_PATH="$GTK_PREFIX/lib:/usr/local/lib:/usr/lib:/lib" \
+		XF_GTK_MAC_RUNNER=1 XF_GTK_REQUIRE_NATIVE=1 \
+		dotnet exec "$WINUI_DLL" -verbose
+}
+winui_rc=0
+run_annotated "macOS WinUI.Tests" run_winui_tests || winui_rc=$?
+[ "$gtk_rc" -eq 0 ] && [ "$ui_rc" -eq 0 ] && [ "$winui_rc" -eq 0 ]

@@ -14,7 +14,14 @@
       "Gtk4.Wpf.ProjectConverter.Tests\\Gtk4.Wpf.ProjectConverter.Tests.csproj",
       "Gtk4.Wpf\\Gtk4.Wpf.csproj",
       "Gtk4.WpfSample\\Gtk4.WpfSample.csproj",
-      "Gtk4.Integration.Tests\\Gtk4.Integration.Tests.csproj"
+      "Gtk4.Integration.Tests\\Gtk4.Integration.Tests.csproj",
+      "Gtk4.WinUI.Foundation\\Gtk4.WinUI.Foundation.csproj",
+      "Gtk4.WinUI.Foundation.Tests\\Gtk4.WinUI.Foundation.Tests.csproj",
+      "Gtk4.WinUI.Xaml\\Gtk4.WinUI.Xaml.csproj",
+      "Gtk4.WinUI.Tests\\Gtk4.WinUI.Tests.csproj",
+      "Gtk4.WinUI.MarkupCompiler.Tests\\Gtk4.WinUI.MarkupCompiler.Tests.csproj",
+      "Gtk4.WinUI\\Gtk4.WinUI.csproj",
+      "Gtk4.WinUISample\\Gtk4.WinUISample.csproj"
     ]
   }
 }
