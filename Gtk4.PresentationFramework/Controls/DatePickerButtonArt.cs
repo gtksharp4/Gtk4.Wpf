@@ -38,39 +38,15 @@ static class DatePickerButtonArt
 	{
 		cr.Save();
 		cr.Translate(x, y);
-
 		cr.SetSourceRGBA(1, 1, 1, 0x11 / 255.0);
 		cr.Rectangle(0, 0, Width, Height);
 		cr.Fill();
+		cr.Restore();
 
-		// Page: white border over #1F3B53, then the 75 % black border and the white-to-grey sheen on top.
-		// The sheen's brush maps to the border's inner rect, as WPF's Border fills its background.
-		double top = HeaderHeight - 1;
-		double pageHeight = Height - top;
-		cr.SetSourceRGB(1, 1, 1);
-		cr.Rectangle(0, top, Width, pageHeight);
-		cr.Fill();
-		cr.SetSourceRGB(0x1F / 255.0, 0x3B / 255.0, 0x53 / 255.0);
-		cr.Rectangle(1, top + 1, Width - 2, pageHeight - 2);
-		cr.Fill();
+		PaintPage(cr, x, y + HeaderHeight - 1);
 
-		using (var sheen = new Cairo.LinearGradient(0.7 * Width, top + 1, 0.7 * Width, top + pageHeight - 1))
-		{
-			sheen.AddColorStop(0, new Cairo.Color(1, 1, 1, 1));
-			sheen.AddColorStop(0.375, new Cairo.Color(1, 1, 1, 0xF9 / 255.0));
-			sheen.AddColorStop(0.625, new Cairo.Color(1, 1, 1, 0xE5 / 255.0));
-			sheen.AddColorStop(1, new Cairo.Color(1, 1, 1, 0xC6 / 255.0));
-			cr.SetSource(sheen);
-			cr.Rectangle(1, top + 1, Width - 2, pageHeight - 2);
-			cr.Fill();
-		}
-		cr.SetSourceRGBA(0, 0, 0, 0xBF / 255.0);
-		cr.FillRule = Cairo.FillRule.EvenOdd;
-		cr.Rectangle(0, top, Width, pageHeight);
-		cr.Rectangle(1, top + 1, Width - 2, pageHeight - 2);
-		cr.Fill();
-		cr.FillRule = Cairo.FillRule.Winding;
-
+		cr.Save();
+		cr.Translate(x, y);
 		PaintHeader(cr);
 		PaintGlyph(cr);
 
@@ -78,6 +54,76 @@ static class DatePickerButtonArt
 		cr.Arc(Width / 2.0, HeaderHeight / 2, 1.5, 0, 2 * Math.PI);
 		cr.Fill();
 		cr.Restore();
+	}
+
+	// The page: two Borders of CornerRadius 0.5 and thickness 1 (a white border over #1F3B53, then the 75 % black
+	// border and the white-to-grey sheen on top), so the outer radius is 1 and the inner one 0. The corner pixels are
+	// sampled as WPF does at the page's fractional origin (x, y); the straight parts are exact-area. The sheen's brush
+	// maps to the border's inner rect, as WPF's Border fills its background.
+	static void PaintPage(Cairo.Context cr, double x, double y)
+	{
+		double pageHeight = Height - (HeaderHeight - 1);
+		int cellX = (int)Math.Floor(x), cellY = (int)Math.Floor(y);
+		double fx = x - cellX, fy = y - cellY;
+		var shape = new RoundedRectChrome(Width, pageHeight, 1, new[] { 1.0, 1.0, 1.0, 1.0 },
+			new[] { 0.0, 0.0, 0.0, 0.0 }, true, fx, fy);
+
+		cr.Save();
+		cr.Translate(cellX, cellY);
+		shape.ClipOutCorners(cr);
+		cr.Translate(fx, fy);
+		PaintPageLayers(cr);
+		cr.Restore();
+
+		cr.Save();
+		cr.Translate(cellX, cellY);
+		cr.SetSourceRGB(1, 1, 1);
+		shape.PaintCorners(cr, ring: true, 0, 0);
+		cr.SetSourceRGB(0x1F / 255.0, 0x3B / 255.0, 0x53 / 255.0);
+		shape.PaintCorners(cr, ring: false, 0, 0);
+		using (var sheen = Sheen(fx, fy, pageHeight))
+		{
+			cr.SetSource(sheen);
+			shape.PaintCorners(cr, ring: false, 0, 0);
+		}
+		cr.SetSourceRGBA(0, 0, 0, 0xBF / 255.0);
+		shape.PaintCorners(cr, ring: true, 0, 0);
+		cr.Restore();
+	}
+
+	static Cairo.LinearGradient Sheen(double fx, double fy, double pageHeight)
+	{
+		var sheen = new Cairo.LinearGradient(fx + 0.7 * Width, fy + 1, fx + 0.7 * Width, fy + pageHeight - 1);
+		sheen.AddColorStop(0, new Cairo.Color(1, 1, 1, 1));
+		sheen.AddColorStop(0.375, new Cairo.Color(1, 1, 1, 0xF9 / 255.0));
+		sheen.AddColorStop(0.625, new Cairo.Color(1, 1, 1, 0xE5 / 255.0));
+		sheen.AddColorStop(1, new Cairo.Color(1, 1, 1, 0xC6 / 255.0));
+		return sheen;
+	}
+
+	// The page's straight parts in the shape's own coordinates (origin at the page's top-left corner).
+	static void PaintPageLayers(Cairo.Context cr)
+	{
+		double pageHeight = Height - (HeaderHeight - 1);
+		cr.SetSourceRGB(1, 1, 1);
+		cr.Rectangle(0, 0, Width, pageHeight);
+		cr.Fill();
+		cr.SetSourceRGB(0x1F / 255.0, 0x3B / 255.0, 0x53 / 255.0);
+		cr.Rectangle(1, 1, Width - 2, pageHeight - 2);
+		cr.Fill();
+		// The cell's origin is the shape's origin here, so the sheen is built at (0, 0).
+		using (var sheen = Sheen(0, 0, pageHeight))
+		{
+			cr.SetSource(sheen);
+			cr.Rectangle(1, 1, Width - 2, pageHeight - 2);
+			cr.Fill();
+		}
+		cr.SetSourceRGBA(0, 0, 0, 0xBF / 255.0);
+		cr.FillRule = Cairo.FillRule.EvenOdd;
+		cr.Rectangle(0, 0, Width, pageHeight);
+		cr.Rectangle(1, 1, Width - 2, pageHeight - 2);
+		cr.Fill();
+		cr.FillRule = Cairo.FillRule.Winding;
 	}
 
 	// The header Rectangle: StrokeThickness 1 is drawn inside the bounds, so the geometry is inset by half of it.

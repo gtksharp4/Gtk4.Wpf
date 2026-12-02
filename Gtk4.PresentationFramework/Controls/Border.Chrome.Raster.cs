@@ -13,22 +13,31 @@ sealed class RoundedRectChrome
 	const int Samples = 8;
 
 	readonly int _width, _height;
+	readonly double _shapeWidth, _shapeHeight, _fx, _fy;
 	readonly double _t;
 	readonly double[] _outer, _inner;
 	readonly bool _hasInner;
 	readonly int[] _size = new int[4];
 
-	internal RoundedRectChrome(double width, double height, double t, double[] outer, double[] inner, bool hasInner)
+	// (fx, fy) is the shape's fractional origin inside its pixel cell: the cell is the pixel box around the shape
+	// and the corner squares are a pixel larger so the shifted corner stays inside.
+	internal RoundedRectChrome(double width, double height, double t, double[] outer, double[] inner, bool hasInner,
+		double fx = 0, double fy = 0)
 	{
-		_width = (int)Math.Round(width);
-		_height = (int)Math.Round(height);
+		bool shifted = fx != 0 || fy != 0;
+		_fx = fx;
+		_fy = fy;
+		_width = shifted ? (int)Math.Ceiling(fx + width - 1e-9) : (int)Math.Round(width);
+		_height = shifted ? (int)Math.Ceiling(fy + height - 1e-9) : (int)Math.Round(height);
+		_shapeWidth = shifted ? width : _width;
+		_shapeHeight = shifted ? height : _height;
 		_t = t;
 		_outer = outer;
 		_inner = inner;
 		_hasInner = hasInner;
 		int max = Math.Min(_width, _height) / 2;
 		for (int i = 0; i < 4; i++)
-			_size[i] = outer[i] == 0 ? 0 : Math.Min((int)Math.Ceiling(outer[i]) + 1, max);
+			_size[i] = outer[i] == 0 ? 0 : Math.Min((int)Math.Ceiling(outer[i]) + (shifted ? 2 : 1), max);
 	}
 
 	// Top-left origin of corner i's square (0 top-left, 1 top-right, 2 bottom-right, 3 bottom-left).
@@ -84,9 +93,9 @@ sealed class RoundedRectChrome
 		for (int a = 0; a < Samples; a++)
 			for (int b = 0; b < Samples; b++)
 			{
-				double x = px + (double)a / Samples, y = py + (double)b / Samples;
-				bool inOuter = Inside(x, y, 0, 0, _width, _height, _outer);
-				bool inInner = _hasInner && Inside(x, y, _t, _t, _width - _t, _height - _t, _inner);
+				double x = px + (double)a / Samples - _fx, y = py + (double)b / Samples - _fy;
+				bool inOuter = Inside(x, y, 0, 0, _shapeWidth, _shapeHeight, _outer);
+				bool inInner = _hasInner && Inside(x, y, _t, _t, _shapeWidth - _t, _shapeHeight - _t, _inner);
 				if (ring ? inOuter && !inInner : inInner) hits++;
 			}
 		return (byte)Math.Round(hits * 255.0 / (Samples * Samples));
