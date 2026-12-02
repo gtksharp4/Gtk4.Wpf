@@ -70,6 +70,48 @@ public class WindowFrameGtkTests : WpfGtkTestBase
 	});
 
 	[Fact]
+	public void An_inactive_caption_greys_the_title_and_the_glyphs() => Run(() =>
+	{
+		using var gtk = new GtkDispatcherScope();
+		var win = Open(320, 320);
+		try
+		{
+			var bar = (Gtk.HeaderBar)((Gtk.Window)win.Widget).Titlebar!;
+			var title = win.CaptionTitleLabel!;
+			var active = title.StyleContext.Color;
+			Assert.Equal(0f, active.Red);
+			bar.SetStateFlags(Gtk.StateFlags.Backdrop, false);
+			GtkPump.For(100);
+			var inactive = title.StyleContext.Color;
+			Assert.Equal(0x99 / 255f, inactive.Red, 0.01f);
+			Assert.Equal(0x99 / 255f, inactive.Green, 0.01f);
+		}
+		finally { win.Close(); }
+	});
+
+	[Fact]
+	public void The_caption_glyphs_are_one_pixel_strokes_on_pixel_centres_with_inactive_variants()
+	{
+		string css = WpfWindow.CaptionCss;
+		Assert.Contains("headerbar.wpf-caption:backdrop label.wpf-caption-title { color: #999999; }", css);
+		foreach (string state in new[] { "minimize:backdrop", "maximize:backdrop", "close:backdrop" })
+			Assert.Contains("windowcontrols button." + state + " {", css);
+		string maximize = Svg(css, "button.maximize {");
+		Assert.DoesNotContain("<rect", maximize);
+		Assert.Contains("M18.5 10.5H27.5V19.5H18.5Z", maximize);
+		Assert.Contains("M18.5 10.5L27.5 19.5M27.5 10.5L18.5 19.5", Svg(css, "button.close {"));
+		Assert.Contains("stroke='#999999'", Svg(css, "button.close:backdrop {"));
+	}
+
+	static string Svg(string css, string selector)
+	{
+		int at = css.IndexOf(selector, StringComparison.Ordinal);
+		int start = css.IndexOf("base64,", at, StringComparison.Ordinal) + 7;
+		int end = css.IndexOf('"', start);
+		return System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(css.Substring(start, end - start)));
+	}
+
+	[Fact]
 	public void The_caption_icon_is_16_px() => Run(() =>
 	{
 		using var gtk = new GtkDispatcherScope();

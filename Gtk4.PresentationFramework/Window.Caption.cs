@@ -20,6 +20,7 @@ headerbar.wpf-caption box { border-spacing: 0; }
 headerbar.wpf-caption .titlebar-icon { margin: 7px 0 0 8px; padding: 0; }
 headerbar.wpf-caption label.wpf-caption-title { margin: 0 0 0 6px; padding: 0; color: black; font-weight: 400;
 	font-family: 'Segoe UI', sans-serif; font-size: 12px; }
+headerbar.wpf-caption:backdrop label.wpf-caption-title { color: #999999; }
 headerbar.wpf-caption windowcontrols { margin: 0; padding: 0; border-spacing: 0; }
 headerbar.wpf-caption windowcontrols button { min-width: 46px; min-height: 31px; margin: 0; padding: 0;
 	border: none; border-radius: 0; box-shadow: none; background-color: transparent; color: black;
@@ -40,12 +41,19 @@ headerbar.wpf-caption windowcontrols button.close:hover { background-color: #c42
 	}
 
 	const string CaptionButton = "headerbar.wpf-caption windowcontrols button";
-	const string CloseGlyph = "<path d='M18.4 10.4L27.6 19.6M27.6 10.4L18.4 19.6'/>";
+	// Windows 11 greys an inactive window's caption glyphs; strokes sit on pixel centres so each covers one pixel.
+	internal const string InactiveGlyph = "#999999";
+	const string MinimizeGlyph = "<path d='M19 15.5H29' shape-rendering='crispEdges'/>";
+	const string MaximizeGlyph = "<path d='M18.5 10.5H27.5V19.5H18.5Z' shape-rendering='crispEdges'/>";
+	const string CloseGlyph = "<path d='M18.5 10.5L27.5 19.5M27.5 10.5L18.5 19.5'/>";
 
-	static readonly string CaptionCss = CaptionCssBase
-		+ GlyphCss(CaptionButton + ".minimize", "<path d='M19 15.5H29' shape-rendering='crispEdges'/>", "black")
-		+ GlyphCss(CaptionButton + ".maximize", "<rect x='18.5' y='10.5' width='9' height='9' rx='1.5'/>", "black")
+	internal static readonly string CaptionCss = CaptionCssBase
+		+ GlyphCss(CaptionButton + ".minimize", MinimizeGlyph, "black")
+		+ GlyphCss(CaptionButton + ".maximize", MaximizeGlyph, "black")
 		+ GlyphCss(CaptionButton + ".close", CloseGlyph, "black")
+		+ GlyphCss(CaptionButton + ".minimize:backdrop", MinimizeGlyph, InactiveGlyph)
+		+ GlyphCss(CaptionButton + ".maximize:backdrop", MaximizeGlyph, InactiveGlyph)
+		+ GlyphCss(CaptionButton + ".close:backdrop", CloseGlyph, InactiveGlyph)
 		+ GlyphCss(CaptionButton + ".close:hover", CloseGlyph, "white");
 
 	static Gtk.CssProvider? _captionProvider;
