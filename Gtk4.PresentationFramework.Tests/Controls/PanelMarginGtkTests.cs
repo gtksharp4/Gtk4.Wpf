@@ -287,7 +287,7 @@ public class PanelMarginGtkTests : WpfGtkTestBase
 	});
 
 	[Fact]
-	public void Negative_margin_in_a_box_panel_is_clamped_without_error() => Run(() =>
+	public void Negative_margin_in_a_box_panel_is_not_a_GTK_margin_and_places_the_child_outside_the_slot() => Run(() =>
 	{
 		var panel = Stack();
 		var a = Box(margin: new Thickness(-10));
@@ -299,9 +299,9 @@ public class PanelMarginGtkTests : WpfGtkTestBase
 		{
 			Assert.Equal(0, a.Widget.MarginStart);
 			Assert.Equal(0, a.Widget.MarginTop);
-			Assert.Equal(0, a.Widget.MarginEnd);
 			Assert.Equal(0, a.Widget.MarginBottom);
-			Equal(0, Bounds(a, panel).X);
+			Equal(-10, Bounds(a, panel).X);
+			Equal(-10, Bounds(a, panel).Y);
 			Assert.Equal(before, a.DesiredSize);
 		}
 		finally { window.Close(); }
