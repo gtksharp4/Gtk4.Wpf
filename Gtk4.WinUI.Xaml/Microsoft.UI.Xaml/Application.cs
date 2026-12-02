@@ -77,9 +77,12 @@ public partial class Application
 		if (_started)
 			throw new InvalidOperationException("The application is already started.");
 		_started = true;
+		System.Windows.Threading.Dispatcher? dispatcher = null;
 		try
 		{
 			System.Windows.Application.InitGtk();
+			dispatcher = System.Windows.Threading.Dispatcher.CurrentDispatcher;
+			dispatcher.UnhandledException += OnDispatcherUnhandled;
 			DispatcherQueue.CreateForCurrentThread();
 			callback(new ApplicationInitializationCallbackParams());
 			var app = _current ?? throw new InvalidOperationException(
@@ -88,10 +91,23 @@ public partial class Application
 		}
 		finally
 		{
+			if (dispatcher != null)
+				dispatcher.UnhandledException -= OnDispatcherUnhandled;
 			_current = null;
 			_started = false;
 			DispatcherQueue.ResetCurrentThread();
 		}
+	}
+
+	static void OnDispatcherUnhandled(object sender, System.Windows.Threading.DispatcherUnhandledExceptionEventArgs e)
+	{
+		var app = _current;
+		if (app?._unhandled == null)
+			return;
+		var args = new UnhandledExceptionEventArgs(e.Exception);
+		app._unhandled(app, args);
+		if (args.Handled)
+			e.Handled = true;
 	}
 
 	public void Exit()

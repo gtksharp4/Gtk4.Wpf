@@ -19,7 +19,9 @@ public class DependencyObject
 	{
 	}
 
-	public DispatcherQueue DispatcherQueue => DispatcherQueue.GetForCurrentThread()!;
+	readonly DispatcherQueue? _dispatcherQueue = DispatcherQueue.GetForCurrentThread();
+
+	public DispatcherQueue DispatcherQueue => _dispatcherQueue!;
 
 	public object GetValue(DependencyProperty dp)
 	{

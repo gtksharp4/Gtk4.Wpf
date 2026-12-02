@@ -128,7 +128,7 @@ public class FrameworkElement : UIElement
 
 	public object DataContext
 	{
-		get => GetValue(DataContextProperty);
+		get => ResolveDataContext(this)!;
 		set => SetValue(DataContextProperty, value);
 	}
 
@@ -175,6 +175,17 @@ public class FrameworkElement : UIElement
 	}
 
 	internal DependencyObject? ParentCore { get; private set; }
+
+	/// <summary>The local DataContext of <paramref name="start"/> or of its nearest ancestor that has one.</summary>
+	internal static object? ResolveDataContext(DependencyObject? start)
+	{
+		for (var node = start as FrameworkElement; node != null; node = node.ParentCore as FrameworkElement)
+		{
+			if (node.HasLocalValue(DataContextProperty))
+				return node.GetValue(DataContextProperty);
+		}
+		return null;
+	}
 
 	/// <summary>The resources set on this element, or null when none were created.</summary>
 	internal ResourceDictionary? ResourcesIfCreated => _resources;

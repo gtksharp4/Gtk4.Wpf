@@ -117,6 +117,7 @@ public class ConvertValueTests
 	[Theory]
 	[InlineData("Assets/AppIcon.ico")]
 	[InlineData("ms-appx:///Assets/AppIcon.ico")]
+	[InlineData("/Assets/AppIcon.ico")]
 	public void An_image_path_resolves_against_the_application_directory(string text)
 	{
 		var image = Assert.IsType<BitmapImage>(Convert(typeof(ImageSource), text));

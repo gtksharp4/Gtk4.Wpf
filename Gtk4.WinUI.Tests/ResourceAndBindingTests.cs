@@ -123,6 +123,39 @@ public class ResourceAndBindingTests : GtkTestBase
 	}
 
 	[Fact]
+	public void DataContext_is_inherited_at_the_API_level_and_ReadLocalValue_stays_local()
+	{
+		Run(() =>
+		{
+			var person = new Person();
+			var panel = new StackPanel { DataContext = person };
+			var button = new Button();
+			panel.Children.Add(button);
+			Assert.Same(person, button.DataContext);
+			Assert.Equal(DependencyProperty.UnsetValue, button.ReadLocalValue(FrameworkElement.DataContextProperty));
+		});
+	}
+
+	[Fact]
+	public void A_binding_on_DataContext_resolves_against_the_parent_and_follows_it()
+	{
+		Run(() =>
+		{
+			var a = new Person { Name = "A", Friend = new Person { Name = "F1" } };
+			var outer = new StackPanel { DataContext = a };
+			var inner = new StackPanel();
+			var block = new TextBlock();
+			inner.Children.Add(block);
+			outer.Children.Add(inner);
+			inner.SetBinding(FrameworkElement.DataContextProperty, new Binding { Path = new PropertyPath("Friend") });
+			block.SetBinding(TextBlock.TextProperty, new Binding { Path = new PropertyPath("Name") });
+			Assert.Same(a.Friend, inner.DataContext);
+			Assert.Equal("F1", block.Text);
+			outer.DataContext = new Person { Name = "B", Friend = new Person { Name = "F2" } };
+			Assert.Equal("F2", block.Text);
+		});
+	}
+	[Fact]
 	public void A_binding_resolves_when_the_element_is_attached_to_a_parent_with_a_DataContext()
 	{
 		Run(() =>

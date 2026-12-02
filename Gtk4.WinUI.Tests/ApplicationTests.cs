@@ -177,6 +177,39 @@ public class ApplicationTests : GtkTestBase
 	}
 
 	[Fact]
+	public void An_exception_in_a_Click_handler_reaches_UnhandledException_and_Handled_keeps_the_loop_alive()
+	{
+		Run(() =>
+		{
+			Exception? seen = null;
+			bool survived = false;
+			Application.Start(p =>
+			{
+				var app = new HelloApplication();
+				app.UnhandledException += (s, e) =>
+				{
+					seen = e.Exception;
+					e.Handled = true;
+				};
+				app.Launched = a =>
+				{
+					var button = new Microsoft.UI.Xaml.Controls.Button();
+					button.Click += (s, e) => throw new InvalidOperationException("click boom");
+					var queue = DispatcherQueue.GetForCurrentThread()!;
+					queue.TryEnqueue(() => ((System.Windows.Controls.Button)button.Peer).AutomationClick());
+					queue.TryEnqueue(() =>
+					{
+						survived = true;
+						a.Exit();
+					});
+				};
+			});
+			Assert.Equal("click boom", seen!.Message);
+			Assert.True(survived);
+		});
+	}
+
+	[Fact]
 	public void An_unhandled_exception_in_OnLaunched_ends_Start_and_is_rethrown()
 	{
 		Run(() =>

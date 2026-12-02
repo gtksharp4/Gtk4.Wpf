@@ -92,6 +92,36 @@ public class DispatcherQueueTests
 		Assert.False(qt.Queue.HasThreadAccess);
 	}
 
+
+	sealed class Probe : Microsoft.UI.Xaml.DependencyObject
+	{
+	}
+
+	[Fact]
+	public void DispatcherQueue_of_an_object_is_the_queue_of_its_creating_thread_from_any_thread()
+	{
+		using var qt = new QueueThread();
+		Probe? probe = null;
+		var created = new ManualResetEventSlim();
+		qt.Queue.TryEnqueue(() =>
+		{
+			probe = new Probe();
+			created.Set();
+		});
+		Assert.True(created.Wait(5000));
+		var seen = System.Threading.Tasks.Task.Run(() => probe!.DispatcherQueue).GetAwaiter().GetResult();
+		Assert.Same(qt.Queue, seen);
+		Assert.False(seen.HasThreadAccess);
+		int ran = -1;
+		var done = new ManualResetEventSlim();
+		Assert.True(seen.TryEnqueue(() =>
+		{
+			ran = Environment.CurrentManagedThreadId;
+			done.Set();
+		}));
+		Assert.True(done.Wait(5000));
+		Assert.Equal(qt.ThreadId, ran);
+	}
 	[Fact]
 	public void A_higher_priority_runs_before_a_lower_one_queued_earlier()
 	{

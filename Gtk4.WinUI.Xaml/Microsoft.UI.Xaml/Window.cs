@@ -65,7 +65,9 @@ public class Window
 
 	public bool Visible => _peer.IsVisible;
 
-	public DispatcherQueue DispatcherQueue => DispatcherQueue.GetForCurrentThread()!;
+	readonly DispatcherQueue? _dispatcherQueue = DispatcherQueue.GetForCurrentThread();
+
+	public DispatcherQueue DispatcherQueue => _dispatcherQueue!;
 
 	public event TypedEventHandler<object, WindowEventArgs> Closed
 	{

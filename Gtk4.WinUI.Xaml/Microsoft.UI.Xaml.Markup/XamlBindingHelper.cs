@@ -174,11 +174,16 @@ public sealed class XamlBindingHelper
 		string relative;
 		if (text.StartsWith("ms-appx:", StringComparison.OrdinalIgnoreCase))
 			relative = text.Substring("ms-appx:".Length).TrimStart('/');
-		else if (Uri.TryCreate(text, UriKind.Absolute, out var absolute) && absolute.IsAbsoluteUri
-			&& !absolute.IsFile)
-			return absolute;
-		else if (Path.IsPathRooted(text))
+		else if (text.StartsWith("file:", StringComparison.OrdinalIgnoreCase))
 			return new Uri(text);
+		else if (text.Length >= 3 && char.IsLetter(text[0]) && text[1] == ':' && (text[2] == '\\' || text[2] == '/'))
+			return new Uri(text);
+		else if (text.StartsWith("\\\\", StringComparison.Ordinal))
+			return new Uri(text);
+		else if (text.Length > 0 && (text[0] == '/' || text[0] == '\\'))
+			relative = text.Substring(1);
+		else if (Uri.TryCreate(text, UriKind.Absolute, out var absolute) && !absolute.IsFile)
+			return absolute;
 		else
 			relative = text;
 		return new Uri(Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, relative)));

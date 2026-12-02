@@ -155,17 +155,11 @@ sealed class BindingExpression : IDisposable
 				node = fe.ParentCore;
 			return node != null ? FrameworkElement.FindNameIn(node, _binding.ElementName) : null;
 		}
-		for (DependencyObject? node = _target; node != null;)
-		{
-			if (node is FrameworkElement fe)
-			{
-				if (fe.HasLocalValue(FrameworkElement.DataContextProperty))
-					return fe.DataContext;
-				node = fe.ParentCore;
-			}
-			else break;
-		}
-		return null;
+		// A binding on DataContext itself resolves against the parent's DataContext.
+		DependencyObject? start = _target;
+		if (Property == FrameworkElement.DataContextProperty)
+			start = (_target as FrameworkElement)?.ParentCore;
+		return FrameworkElement.ResolveDataContext(start);
 	}
 
 	bool TryResolve(out object? value)
