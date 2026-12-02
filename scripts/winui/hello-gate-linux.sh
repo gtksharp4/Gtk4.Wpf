@@ -11,8 +11,10 @@
 #   1. Copy the template from Gtk4.Integration.Tests/Resources/WinUI and add the Gtk4.WinUI PackageReference.
 #   2. First build (-p:EnableWindowsTargeting=true, as the project still targets net10.0-windows): the package's
 #      converter rewrites the csproj and stops the build with the re-run message.
-#      KNOWN LIMITATION: if that unconverted first build cannot run on Linux (the Windows App SDK targets are
-#      loaded before ours), the script runs the packed converter directly (the very DLL the target runs) and says so.
+#      If that unconverted first build does not convert on Linux (restore error, Windows App SDK targets loaded
+#      before ours, timeout), the script still runs the packed converter by hand so the rest is checked, but the
+#      gate is then reported as PARTIAL and the script exits 4: the real user flow is not proven.
+#      Linux users must pass -p:EnableWindowsTargeting=true on the first build of an unconverted net*-windows project.
 #   3. Second build, then run with GTK4_WINUI_SMOKE=1 and check the smoke line.
 #
 # Usage: scripts/winui/hello-gate-linux.sh            (needs docker)
@@ -66,16 +68,19 @@ EOF
 # A fresh package cache: the layer packages keep their version while the code changes.
 export NUGET_PACKAGES=/work/nuget
 
+partial=0
 echo "== first build (the package converts the project) =="
 set +e
 timeout "${WINUI_GATE_FIRST_BUILD_TIMEOUT:-300}" dotnet build HelloWinUI.csproj -p:EnableWindowsTargeting=true -nodeReuse:false >first.log 2>&1
+first_rc=$?
 set -e
 if grep -q "Gtk4.WinUI converted 'HelloWinUI'" first.log; then
   echo "The first build converted the project and asked for a re-run, as designed."
 else
-  echo "KNOWN LIMITATION: the unconverted first build did not reach the conversion target on Linux:"
-  tail -n 15 first.log
-  echo "Running the packed converter directly instead."
+  partial=1
+  echo "PARTIAL: the unconverted first build (exit code $first_rc, 124 = timed out) did not convert the project on Linux:"
+  tail -n 25 first.log; dmesg 2>/dev/null | tail -n 3 || true
+  echo "Running the packed converter by hand to check the rest; the gate cannot pass."
   # Restore the package into the cache with a throwaway net10.0 project and use its tools/ folder.
   mkdir -p /work/probe && cp nuget.config /work/probe/
   printf '<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><TargetFramework>net10.0</TargetFramework></PropertyGroup><ItemGroup><PackageReference Include="Gtk4.WinUI" Version="%s" /></ItemGroup></Project>' "$version" > /work/probe/probe.csproj
@@ -92,6 +97,7 @@ dotnet build HelloWinUI.csproj -nodeReuse:false 2>&1 | tail -n 5
 test -f bin/Debug/net10.0/Assets/AppIcon.ico
 
 if [ "$BUILD_ONLY" = 1 ]; then
+  [ "$partial" = 1 ] && { echo "GATE PARTIAL (build only): the first build did not convert; see above." >&2; exit 4; }
   echo "GATE (build only) PASSED: converted and built on Linux; the run was skipped."
   exit 0
 fi
@@ -104,6 +110,7 @@ case "$line" in
   *'title="HelloWinUI"'*names=*AppTitleBar*RootFrame*Greeting*ClickButton*texts=*'Hello, WinUI on GTK!'*) ;;
   *) echo "Unexpected smoke line: $line" >&2; exit 1 ;;
 esac
+[ "$partial" = 1 ] && { echo "GATE PARTIAL: built and ran, but the first build did not convert; see above." >&2; exit 4; }
 echo "GATE PASSED: converted, built and ran on Linux."
 INNER
 
