@@ -5,8 +5,8 @@
 	  it on GTK 4. It:
 	    1. Pulls in the Gtk4.WinUI.* runtime and the markup compiler (net10.0 only, see below).
 	    2. Packs Gtk4.WinUI.props/.targets into build/ and buildTransitive/ (NuGet imports build/$(PackageId).props|.targets).
-	    3. Packs the Gtk4.Wpf.ProjectConverter tool into tools/, which Gtk4.WinUI.targets runs with --framework WinUI
-	       to rewrite the consumer .csproj (TFM to net10.0, Windows App SDK opt-ins and packages removed).
+	    3. Packs the Gtk4.Wpf.ProjectConverter tool into tools/, which Gtk4.WinUI.targets runs in WinUI mode
+	       to rewrite the consumer .csproj (the TFM becomes net10.0, Windows App SDK opt-ins and packages removed).
 	  The package name Gtk4.WinUI is the package; the runtime assemblies are Gtk4.WinUI.Foundation and Gtk4.WinUI.Xaml.
 	-->
 	<PropertyGroup>

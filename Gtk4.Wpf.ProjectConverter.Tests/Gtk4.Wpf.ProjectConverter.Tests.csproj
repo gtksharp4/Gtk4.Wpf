@@ -21,6 +21,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Gtk4.Wpf.ProjectConverter\Gtk4.Wpf.ProjectConverter.csproj" />
     <ProjectReference Include="..\Gtk4.Wpf\Gtk4.Wpf.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" PrivateAssets="all" />
+    <ProjectReference Include="..\Gtk4.WinUI\Gtk4.WinUI.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" PrivateAssets="all" />
   </ItemGroup>
 
   <ItemGroup>
