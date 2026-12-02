@@ -1,0 +1,216 @@
+# Plan: extend Gtk4.Wpf to run unmodified WinUI 3 applications
+
+Status: proposal. Nothing here is implemented; claims about WinUI 3 are from knowledge of the Windows App SDK and
+must be checked against the SDK version chosen in phase 0.
+
+## Goal and non-goals
+
+Goal: an unmodified WinUI 3 (Windows App SDK, `Microsoft.UI.Xaml`) application - its C# code and its XAML - runs on
+the existing GTK 4 engine on Windows, Linux and macOS, with only the project file rewritten, exactly as Gtk4.Wpf does
+for WPF.
+
+Non-goals: WinRT projection of the whole Windows SDK, UWP (`Windows.UI.Xaml`), C++/WinRT apps, packaged-app (MSIX)
+identity, Windows-only APIs (Windows.Storage pickers with OS UI, notifications, background tasks). These get stubs or
+a documented "not supported" exception, not emulation.
+
+## Why this is feasible, and where it is not WPF
+
+Feasible because the layer's core idea (reimplement the framework types under their real namespaces and compile the
+untouched XAML through a System.Xaml-free markup compiler) is framework-neutral. The WPF layer already owns a
+property system, routed events, binding engine, layout, templating and a GTK renderer.
+
+Not a rename of WPF, because WinUI 3 differs structurally:
+
+| Area | WPF (done) | WinUI 3 (to do) |
+|---|---|---|
+| Namespaces | `System.Windows.*` | `Microsoft.UI.Xaml.*`, `Windows.UI.Xaml`-style value types now in `Microsoft.UI`, `Windows.Foundation` |
+| Property system | `DependencyObject` (WindowsBase) | `DependencyObject`, `DependencyProperty.Register(name, type, owner, PropertyMetadata)`, no `FrameworkPropertyMetadata`, no value-source/coercion API, `RegisterAttached` |
+| Window | `Window` is a `ContentControl` | `Window` is NOT a `UIElement`/`DependencyObject`; `Window.Content`, `AppWindow`, `Closed`, no `DataContext`, no `Resources` on the window |
+| Triggers | Style/Template `Trigger`, `DataTrigger`, `EventTrigger` | none: `VisualStateManager` (`VisualState`, `Setter`, `AdaptiveTrigger`, `StateTrigger`) |
+| Resources | `StaticResource` / `DynamicResource` | `StaticResource` / `ThemeResource` (theme dictionaries Light/Dark/HighContrast), `x:Key` lookup rules differ |
+| Binding | `Binding`, `MultiBinding`, `StringFormat`, converters `Convert(object, Type, object, CultureInfo)` | `Binding` (no MultiBinding, no StringFormat), `IValueConverter.Convert(object, Type, object, string language)`, compiled `{x:Bind}` (code-generated, default OneTime, function binding), `x:Load`, `x:Phase` |
+| Threading | `Dispatcher` | `DispatcherQueue` (`TryEnqueue`), `DispatcherQueueTimer` |
+| Layout/visuals | `Visual`, adorners, `OnRender`, `DrawingContext` | no OnRender; `Microsoft.UI.Composition` (`Visual`, `Compositor`, brushes, animations) for custom visuals; `UIElement.Shadow`, `Translation`, `ThemeShadow` |
+| Controls | large classic set | different set and templates (Fluent): `NavigationView`, `InfoBar`, `TeachingTip`, `NumberBox`, `ColorPicker`, `CalendarView`, `ItemsRepeater`, `ListView/GridView`, `ContentDialog`, `Flyout`, `CommandBar`, `TabView`, `TreeView` (own item model), `Frame`/`Page` navigation; no `DataGrid` (Community Toolkit), no `Menu` (uses `MenuBar`) |
+| Input | WPF routed events with Preview/tunnel | bubbling routed events only, no tunneling; `PointerRoutedEventArgs`, `Pointer*`, `ManipulationDelta`, `KeyboardAccelerator`, `FocusManager` |
+| Markup | WPF XAML 2006 | same `http://schemas.microsoft.com/winfx/2006/xaml/presentation` URI, but `x:Bind`, `x:DefaultBindMode`, `xmlns:muxc`, `<Application.Resources><XamlControlsResources/>`, `Page`/`App.xaml` generated entry (`App.OnLaunched`, no `StartupUri`), `x:Uid` localization |
+| Startup | `Application.Run()` from generated Main | `Application.Start(p => new App())` generated `Program.Main`; `OnLaunched(LaunchActivatedEventArgs)` creates the window |
+
+The XAML namespace URI is shared with WPF, so the markup compiler cannot pick the framework from the xmlns alone.
+Selecting the framework must come from the project (see phase 1).
+
+## Architecture decision
+
+Recommendation: a separate framework layer beside the WPF one, sharing the engine below it, not a second
+mode inside `Gtk4.PresentationFramework`.
+
+Reason: type identity is the product. WPF `System.Windows.Controls.Button` and WinUI `Microsoft.UI.Xaml.Controls.Button`
+have different base classes (WinUI `Control` has `DefaultStyleKey`, `OnApplyTemplate`; no `Focusable`, `IsTabStop`
+semantics differ), different events and different property metadata, so one class cannot be both. Aliasing would
+corrupt both APIs.
+
+Proposed split (names follow the existing `Gtk4.*` prefix):
+
+1. `Gtk4.Wpf.Core` (new, extracted): the parts with no WPF semantics - GTK application/loop host, text and font
+   shaping, ClearType-style raster (`WpfTextRaster`/`WpfTextBackdrop`), brush-to-CSS (`BrushCss`), image loading,
+   `ElementCssStyle`-style per-widget CSS providers, input controller plumbing, screenshot/snapshot support.
+   Extraction is incremental (type-forward or `InternalsVisibleTo` first), driven by what WinUI actually needs.
+2. `Gtk4.WinUI.Foundation` (new, netstandard2.0 like WindowsBase): `Windows.Foundation` (`Point`, `Size`, `Rect`,
+   `IAsyncOperation` as `Task` wrappers, `TypedEventHandler`), `Microsoft.UI` colors, `Windows.UI.Text`, property
+   engine `DependencyObject`/`DependencyProperty` with WinUI semantics (reuse the WPF engine's internals behind a
+   different public surface), `DispatcherQueue`.
+3. `Gtk4.WinUI` (new, net10.0): `Microsoft.UI.Xaml` + `Microsoft.UI.Xaml.Controls/Media/Input/Data/Navigation/
+   Documents/Automation/Shapes`, the Fluent default styles, `VisualStateManager`, `{x:Bind}` runtime, rendered on
+   GtkSharp 4 using the shared core.
+4. `Gtk4.MarkupCompiler` gains a WinUI front end (same System.Xaml-free approach): resolves types via the WinUI
+   `XmlnsDefinition`, supports `x:Bind`, `ThemeResource`, `VisualStateManager`, `x:Load`, `x:Uid`, generated `App`
+   entry.
+5. `Gtk4.WinUI.ProjectConverter` or a mode in the existing converter: strip `UseWinUI`, `WindowsAppSDK` /
+   `Microsoft.WindowsAppSDK` and `Microsoft.Windows.SDK.BuildTools` references, collapse `net*-windows10.0.*` to
+   `net10.0`, drop MSIX/`WindowsPackageType` properties, add `Gtk4.WinUI`. Same one-time, idempotent, exit-code-10
+   contract as the WPF converter.
+6. `Gtk4.WinUI` NuGet drop-in package with build props/targets (as `Gtk4.Wpf`).
+7. `Gtk4.WinUI.Testing`: the existing UI test driver generalised (locators, waits, UI Automation actions) over the
+   WinUI tree; most of it should move to the shared core.
+
+Rejected alternatives: (a) one assembly exposing both namespaces (type clashes, doubled test matrix); (b) wrapping
+real WinUI (needs WinRT/Windows, defeats the purpose); (c) Uno Platform as the engine (a different project with a
+Skia/GTK head; adopting it would replace this layer's value, and is the benchmark to compare against, see risks).
+
+## Phases
+
+Each phase ends with a measurable gate; commit at each milestone.
+
+### Phase 0 - Scope and reference (1-2 weeks)
+
+- Pick the Windows App SDK version to emulate (1.5 or later; record the exact one) and the sample corpus:
+  Microsoft `WinUI-Gallery`, `Windows-universal-samples` (WinUI 3 parts), a small private app, the Template Studio
+  default app. Corpus = the acceptance tests, as WPF-Samples is for WPF.
+- Produce an API usage census: compile the corpus against the real SDK metadata and list the types/members used, with
+  counts. This ranks work by actual usage instead of by API size.
+- Decide the Windows reference capture method (real WinUI 3 build + UI Automation + PrintWindow, as already done for
+  WPF CRM) so fidelity can be measured pixel-wise. No synthetic input on the developer machine.
+- Gate: census document, corpus builds on Windows, reference screenshots of each sample.
+
+### Phase 1 - Foundation and build pipeline (3-4 weeks)
+
+- Extract `Gtk4.Wpf.Core` as far as needed; keep the WPF suites green at every step (full WPF PresentationFramework
+  suite is the regression gate).
+- `Gtk4.WinUI.Foundation`: property engine surface, `DispatcherQueue`, value types, `Windows.Foundation` basics.
+- Project converter WinUI mode and the `Gtk4.WinUI` package skeleton; framework selection in the markup compiler by a
+  project property (`Gtk4Framework=WinUI`) set by the converter, since the xmlns is ambiguous.
+- Markup compiler: parse WinUI XAML subset (namespaces, elements, attributes, property elements, `StaticResource`,
+  `Binding`), generate `InitializeComponent`, generated `Program.Main` + `Application.Start`.
+- Gate: a "Hello World" WinUI 3 app (Window with a Button and TextBlock, `App.OnLaunched`) converts, builds and runs on
+  Windows and Linux; compiler unit tests as for WPF.
+
+### Phase 2 - Core elements, layout, input, rendering (6-8 weeks)
+
+- `UIElement`/`FrameworkElement`/`Control`/`ContentControl`/`Panel`: `Grid`, `StackPanel`, `Canvas`, `Border`,
+  `ScrollViewer`, `Viewbox`, `RelativePanel`, `VariableSizedWrapGrid`; WinUI measure/arrange (layout rounding is on by
+  default in WinUI; verify and match).
+- Input: pointer events (`PointerPressed/Moved/Released/Entered/Exited/CaptureLost`), tapped/double-tapped/right-tapped,
+  keyboard, `KeyboardAccelerator`, focus (`FocusManager`, `XYFocusKeyboardNavigation` as a later item), no tunneling.
+- `Window` (non-UIElement), `AppWindow` basics (title, size, move, presenter state), `Window.Activated`, `Closed`,
+  `SystemBackdrop`/Mica as no-op or flat fallback (document).
+- Visuals: brushes, shapes, `Image`, `TextBlock`/`RichTextBlock` (reuse text stack), `Microsoft.UI.Composition` subset
+  limited to what the corpus uses (implicit animations and `Visual.Opacity/Offset/Scale` first).
+- Resources and styling: `ResourceDictionary` with theme dictionaries, `ThemeResource`, `ElementTheme`/
+  `RequestedTheme`, `Application.Current.Resources`, `XamlControlsResources` merged by default; Fluent brushes
+  (`SystemAccentColor`, `ControlFillColorDefaultBrush`, ...) as data from the published generic.xaml values.
+- Gate: layout and input unit tests (no GTK) plus real-window tests; Gallery "Basic Input" and "Layout" pages render
+  within an agreed pixel tolerance of the reference.
+
+### Phase 3 - Styling model: VisualStateManager and templates (4-6 weeks)
+
+- `ControlTemplate`, `ContentPresenter`, `ItemsPresenter`, `TemplateBinding` (WinUI `TemplateBinding` is one-way
+  compile-time-ish; match), `{ThemeResource}` re-evaluation on theme change, `VisualStateManager` with
+  `VisualStateGroup`, `Storyboard`/`ObjectAnimationUsingKeyFrames` setters, `AdaptiveTrigger`, `StateTrigger`,
+  `Setter` value syntax in `VisualState`.
+- Pointer-over/pressed/disabled/focus states fed from real input (the same gap just found for WPF hover: states must
+  come from enter/leave/press tracking, not only from GTK CSS pseudo-classes).
+- Default Fluent control styles written as WinUI-style XAML resources and compiled by our own compiler, so templates
+  behave as in WinUI instead of being hard-coded CSS. Start with: Button, ToggleButton, CheckBox, RadioButton,
+  TextBox, PasswordBox, ComboBox, Slider, ProgressBar/Ring, ToggleSwitch, HyperlinkButton, ScrollBar.
+- Gate: control visual-state tests (state -> template parts), Gallery "Basic Input" pixel comparison.
+
+### Phase 4 - Data binding and x:Bind (4-5 weeks)
+
+- Runtime `Binding` (WinUI semantics: no `MultiBinding`, `RelativeSource` Self/TemplatedParent only, `ElementName`,
+  `UpdateSourceTrigger`, `FallbackValue`, `TargetNullValue`), `IValueConverter` with `string language`, `INotifyPropertyChanged`,
+  `INotifyCollectionChanged`, `ICollectionView` limited as in WinUI (`CollectionViewSource`).
+- `{x:Bind}`: compile-time code generation in the markup compiler (typed property paths, function binding, `Mode`
+  default OneTime, `x:DefaultBindMode`, `Bindings.Update()`, `x:Phase`, `DataTemplate x:DataType`). This is the single
+  biggest compiler item and the part with no WPF precedent.
+- `x:Load`/`x:DeferLoadStrategy`, `x:Uid` with `.resw` resources (needs a resw loader and `ResourceLoader`).
+- Gate: binding tests ported from WinUI behavior, a MVVM sample (CommunityToolkit.Mvvm works unchanged - it is plain
+  .NET) with `x:Bind` runs.
+
+### Phase 5 - Items, navigation and the Fluent control set (8-12 weeks, parallelisable by control)
+
+Order by corpus usage from the phase 0 census; expected order:
+
+1. `ListView`/`GridView`/`ItemsControl`/`ItemsRepeater` (virtualisation via `ItemsStackPanel`), `ItemsPresenter`,
+   selection modes, `ListViewItem` visual states.
+2. `NavigationView` (the signature WinUI shell; pane display modes, adaptive width), `Frame`/`Page` navigation,
+   `NavigationCacheMode`, back stack.
+3. `ContentDialog`, `Flyout`/`MenuFlyout`/`CommandBar`, `Popup`, `ToolTip`, `TeachingTip`, `InfoBar`.
+4. `TabView`, `TreeView` (WinUI item model), `Pivot`, `Expander`, `SplitView`, `NumberBox`, `AutoSuggestBox`,
+   `CalendarView/CalendarDatePicker/DatePicker/TimePicker`, `ColorPicker`, `RatingControl`, `ScrollViewer` snap points.
+5. Animations: `Storyboard`, `DoubleAnimation`, easing, connected animations (stub), `EntranceThemeTransition` and
+   other theme transitions (basic only).
+6. Selection/hover/pressed/focus visuals matching Fluent (rounded corners, accent colors, focus visual 2 px, reveal
+   effects dropped in WinUI 3 so not needed).
+- Gate per control: unit tests plus a Gallery page screenshot within tolerance; a control is "done" only with
+  visual-state coverage.
+
+### Phase 6 - Platform services and the long tail (ongoing)
+
+- `Windows.Storage` (file/folder as plain IO; pickers via GTK file chooser), `ApplicationData` local settings,
+  `Clipboard`, `DataTransfer`, drag and drop, `Launcher`, `Windows.System`, `ResourceLoader`, `AppWindow.TitleBar`
+  customisation, `ExtendsContentIntoTitleBar`.
+- Accessibility: map to the existing UI Automation layer (`AutomationProperties`, peers).
+- Unsupported-API policy: unknown WinRT types fail at compile time with a clear message from the converter's
+  analyser (preferred) rather than at runtime.
+
+## Cross-cutting work
+
+- Testing: keep the xUnit v3 / real-GTK-widget approach; new suites `Gtk4.WinUI.Tests`, `Gtk4.WinUI.MarkupCompiler.Tests`.
+  Fidelity tests against reference captures as done for CRM. Full suite is the pre-merge gate; targeted batches in
+  between, as the repo already does.
+- CI: add the WinUI suites to `.github/workflows/build-and-test.yml` per OS; the macOS job keeps its existing
+  non-gating status.
+- Packaging: same strong-name key and versioning; `Gtk4.WinUI` package id; keep `Gtk4.Wpf` and `Gtk4.WinUI`
+  installable side by side but not in the same project.
+- Docs: a support matrix (type -> status), an "unsupported WinRT API" list, and a migration note per sample.
+
+## Risks and open questions
+
+1. Reuse vs rewrite: how much of `Gtk4.PresentationFramework` can be genuinely shared. Risk of a long extraction that
+   destabilises WPF. Mitigation: extract only on demand; WPF suite green at each commit; decide at the end of phase 1
+   whether to continue extracting or fork-and-diverge for the elements layer.
+2. `x:Bind` and compiled-markup fidelity - needs full typed C# expression handling in the compiler; large and
+   error-prone. Mitigation: build on Roslyn symbols available at compile time, start with property paths.
+3. Fluent look: WinUI 3 templates are large and rely on Composition effects (acrylic, Mica, shadows, reveal). Expect
+   documented visual differences (flat fallbacks); gate on layout, state and colour, not on effects.
+4. Overlap and competition: Uno Platform already runs WinUI XAML on Skia/GTK. Before committing, decide the
+   differentiator (WPF and WinUI from one GTK 4 engine, native GTK widgets, same converter workflow) and run the phase
+   0 corpus through Uno once as a feasibility and effort benchmark.
+5. Licensing of the reference material: default Fluent styles (generic.xaml) are MIT in the WinUI repo; copying them is
+   permitted with attribution, but verify per file before vendoring.
+6. WinRT surface creep: users' apps call `Windows.*` APIs freely. The census in phase 0 decides what is in scope; the
+   rest must fail loudly at conversion time.
+7. Threading model: WinUI is STA with a `DispatcherQueue`; the macOS main-thread constraint already handled for WPF
+   applies unchanged.
+8. Effort: rough total 6-9 person-months to a credible Gallery subset, more for parity. These figures are estimates,
+   not measurements; the census in phase 0 should replace them.
+
+## First concrete steps (next two weeks)
+
+1. Phase 0 census tool and corpus selection; record the Windows App SDK version.
+2. Prototype: hello-world WinUI window through a throwaway `Gtk4.WinUI` containing only `Window`, `Button`,
+   `TextBlock`, `StackPanel`, `Application`, to prove the compiler framework-selection switch and the generated
+   `Program.Main`.
+3. Write the extraction list for `Gtk4.Wpf.Core` from the current `Gtk4.PresentationFramework` file inventory and decide
+   share-vs-fork per area.
+4. Review this plan, and settle the architecture decision (separate layer sharing a core) before any extraction.
