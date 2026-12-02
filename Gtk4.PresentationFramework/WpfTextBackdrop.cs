@@ -51,6 +51,7 @@ sealed class WpfTextBackdrop
 	{
 		var backdrop = new WpfTextBackdrop();
 		string? gridPart = null;
+		var headerState = Gtk.StateFlags.Normal;
 		for (Gtk.Widget? w = label; w != null; w = w.Parent)
 		{
 			if (w.Opacity < 1) return null;
@@ -59,14 +60,18 @@ sealed class WpfTextBackdrop
 					: w.HasCssClass(Controls.DataGrid.SelectedClass) ? Controls.DataGrid.SelectedClass
 					: Controls.DataGrid.CellClass;
 			else if (w.HasCssClass(Controls.DataGrid.HeaderClass))
-				gridPart = w.HasCssClass(Controls.DataGrid.SortedHeaderClass) ? Controls.DataGrid.SortedHeaderClass : Controls.DataGrid.HeaderClass;
+			{
+				gridPart = w.HasCssClass(Controls.DataGrid.SortedHeaderClass)
+					? Controls.DataGrid.SortedHeaderClass : Controls.DataGrid.HeaderClass;
+				headerState = w.StateFlags;
+			}
 			var owner = UIElement.OwnerOf(w);
 			Brush? brush = null;
 			if (owner != null)
 			{
 				if (owner.Opacity < 1 || owner.OpacityMask != null || owner.Effect != null) return null;
 				if (owner is Window { AllowsTransparency: true }) return null;
-				if (owner is Controls.DataGrid grid && gridPart != null) brush = grid.TextBackdropBrush(gridPart);
+				if (owner is Controls.DataGrid grid && gridPart != null) brush = grid.TextBackdropBrush(gridPart, headerState);
 				else if (owner.HasNonInheritedValue(Controls.Panel.BackgroundProperty))
 					brush = owner.GetValue(Controls.Panel.BackgroundProperty) as Brush;
 			}

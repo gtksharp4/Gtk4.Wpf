@@ -114,17 +114,31 @@ public partial class DataGrid
 
 	// The brush a cell, header or sorted header paints under its text (the chrome CSS above, as WPF brushes), for
 	// the ClearType backdrop; null for a part whose paint is not a plain gradient.
-	internal Brush? TextBackdropBrush(string part)
+	internal Brush? TextBackdropBrush(string part, Gtk.StateFlags state = Gtk.StateFlags.Normal)
 	{
 		if (part == CellClass) return RowBackground ?? Brushes.White;
 		if (part == SelectedActiveClass) return SystemColors.HighlightBrush;
 		if (part == SelectedClass) return SystemColors.InactiveSelectionHighlightBrush;
-		if (part == HeaderClass) return _headerBackdrop ??= VerticalGradient("FFFFFF", "FFFFFF", "F7F8FA", "F2F3F5");
-		if (part == SortedHeaderClass) return _sortedHeaderBackdrop ??= VerticalGradient("F2F9FC", "F2F9FC", "E1F1F9", "D8ECF6");
+		// A header's state flags follow the :hover and :active rules above (pressed wins).
+		int s = (state & Gtk.StateFlags.Active) != 0 ? 2 : (state & Gtk.StateFlags.Prelight) != 0 ? 1 : 0;
+		if (part == HeaderClass)
+			return _headerBackdrop[s] ??= s switch
+			{
+				2 => VerticalGradient("DAECFC", "DAECFC", "C4E0FC", "BBD9F6"),
+				1 => VerticalGradient("EBF4FC", "EBF4FC", "DCECFC", "D3E6F8"),
+				_ => VerticalGradient("FFFFFF", "FFFFFF", "F7F8FA", "F2F3F5"),
+			};
+		if (part == SortedHeaderClass)
+			return _sortedHeaderBackdrop[s] ??= s switch
+			{
+				2 => VerticalGradient("CDE8F6", "CDE8F6", "B9DEF1", "B0D8EE"),
+				1 => VerticalGradient("E4F3FB", "E4F3FB", "D2EAF7", "C9E5F4"),
+				_ => VerticalGradient("F2F9FC", "F2F9FC", "E1F1F9", "D8ECF6"),
+			};
 		return null;
 	}
 
-	Brush? _headerBackdrop, _sortedHeaderBackdrop;
+	readonly Brush?[] _headerBackdrop = new Brush?[3], _sortedHeaderBackdrop = new Brush?[3];
 
 	static Brush VerticalGradient(string top, string step1, string step2, string bottom)
 	{
@@ -190,6 +204,15 @@ public partial class DataGrid
 		css.Append($".{SortedHeaderClass} {{ background-image: {SortedHeaderGradient}; background-size: 100% 100%; "
 			+ "border-left: 1px solid #96D9F9; border-right: 1px solid #96D9F9; border-bottom-color: #96D9F9; "
 			+ "padding: 4px 4px 2px 4px; }\n");
+		// IsMouseOver and IsPressed of DataGridHeaderBorder: the header gradient turns blue. Equal specificity, so the
+		// later rule wins: pressed over hover, the sorted ones over the plain ones. The filler has no such state.
+		string stripes = $"{HeaderSeparatorGradient}, {HeaderSeparatorGradient}";
+		css.Append($".{HeaderClass}:not(.{HeaderFillerClass}):hover {{ background-image: {stripes}, "
+			+ $"{HeaderHoverGradient}; }}\n");
+		css.Append($".{HeaderClass}:not(.{HeaderFillerClass}):active {{ background-image: {stripes}, "
+			+ $"{HeaderPressedGradient}; }}\n");
+		css.Append($".{HeaderClass}.{SortedHeaderClass}:hover {{ background-image: {SortedHeaderHoverGradient}; }}\n");
+		css.Append($".{HeaderClass}.{SortedHeaderClass}:active {{ background-image: {SortedHeaderPressedGradient}; }}\n");
 		// A cell has WPF's 1 px transparent border and its text block a 2 px margin: 3 px on each side, the right
 		// one beside the grid line.
 		css.Append($".{CellClass} {{ {rowBackground} padding: 1px 3px; ");
@@ -209,6 +232,15 @@ public partial class DataGrid
 		"linear-gradient(to bottom, #FFFFFF 0%, #FFFFFF calc(40.91% - 0.5px), #F7F8FA calc(40.91% + 0.5px), #F2F3F5 100%)";
 	const string SortedHeaderGradient =
 		"linear-gradient(to bottom, #F2F9FC 0%, #F2F9FC calc(40.91% - 0.5px), #E1F1F9 calc(40.91% + 0.5px), #D8ECF6 100%)";
+	// Hovered and pressed headers (approximations of Aero2's DataGridHeaderBorder: light blue, darker when pressed).
+	const string HeaderHoverGradient =
+		"linear-gradient(to bottom, #EBF4FC 0%, #EBF4FC calc(40.91% - 0.5px), #DCECFC calc(40.91% + 0.5px), #D3E6F8 100%)";
+	const string HeaderPressedGradient =
+		"linear-gradient(to bottom, #DAECFC 0%, #DAECFC calc(40.91% - 0.5px), #C4E0FC calc(40.91% + 0.5px), #BBD9F6 100%)";
+	const string SortedHeaderHoverGradient =
+		"linear-gradient(to bottom, #E4F3FB 0%, #E4F3FB calc(40.91% - 0.5px), #D2EAF7 calc(40.91% + 0.5px), #C9E5F4 100%)";
+	const string SortedHeaderPressedGradient =
+		"linear-gradient(to bottom, #CDE8F6 0%, #CDE8F6 calc(40.91% - 0.5px), #B9DEF1 calc(40.91% + 0.5px), #B0D8EE 100%)";
 	const string RowHeaderBody = "linear-gradient(to right, #FFFFFF, #FFFFFF 30%, #FAFAFC 50%, #F5F6F8 70%, #F4F5F7 90%)";
 	const string RowHeaderLine =
 		"linear-gradient(to right, #F1F1F1 10%, #EEEEEF 30%, #E7E8EA 50%, #E3E4E6 70%, #DFE0E2 90%)";

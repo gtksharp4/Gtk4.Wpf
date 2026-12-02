@@ -5,6 +5,9 @@ public abstract partial class UIElement
 	/// <summary>Extra appearance rules on the widget's own node (state rules); <c>&amp;</c> is its selector.</summary>
 	internal virtual string BuildAppearanceRules() => string.Empty;
 
+	/// <summary>Called after the appearance providers are refreshed; for state that is not per-element CSS.</summary>
+	internal virtual void OnAppearanceRefreshed() { }
+
 	/// <summary>The inner widget whose CSS node paints the face, or <c>null</c> when it is the widget itself.</summary>
 	internal virtual Gtk.Widget? AppearanceChildTarget => null;
 
