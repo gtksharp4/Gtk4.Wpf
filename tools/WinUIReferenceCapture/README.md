@@ -5,7 +5,7 @@ desktop, focus or input. Windows only; not part of `Gtk4.Wpf.sln`.
 
 ## How it works
 
-1. `--separate-desktop` creates a second desktop (`CreateDesktopW`) in the interactive window station and starts
+1. The separate desktop is the default (`--separate-desktop` is accepted and does nothing extra; `--user-desktop-unsafe` opts out, and can take the foreground). It creates a second desktop (`CreateDesktopW`) in the interactive window station and starts
    the app on it (`STARTUPINFO.lpDesktop`, `SW_SHOWNOACTIVATE`). A window on another desktop cannot become the
    foreground window of the user's desktop, and the user never sees it.
 2. The window is placed with `SetWindowPos(... HWND_BOTTOM, SWP_NOACTIVATE)` at a fixed outer size.

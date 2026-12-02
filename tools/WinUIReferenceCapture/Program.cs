@@ -19,7 +19,8 @@ public static class Program
 		  --step S           UI Automation action before the capture, repeatable:
 							 invoke:NAME | invoke:#AutomationId | select:NAME | expand:NAME | wait:MS | dump:MAX
 		  --settle-ms N      wait after sizing and after the steps before the capture (default 2500)
-		  --separate-desktop  run the app on its own desktop: it can never take the user's focus
+		  --separate-desktop  (default) run the app on its own desktop: it can never take the user's focus
+		  --user-desktop-unsafe  run on the user's desktop instead; the app can steal the foreground. Only on a machine nobody works on
 		  --log FILE         JSON evidence (foreground samples, window info, steps)
 		Exit codes: 0 ok, 3 no window, 4 the launched app became the foreground window (stop and switch method), 1 usage.
 		""";
@@ -29,7 +30,7 @@ public static class Program
 		string? exe = null, appArgs = null, outFull = null, outClient = null, logPath = null;
 		int x = 80, y = 80, width = 1000, height = 700, settle = 2500;
 		var steps = new List<string>();
-		var useDesktop = false;
+		var useDesktop = true;
 		for (var i = 0; i < args.Length; i++)
 		{
 			string Next() => i + 1 < args.Length ? args[++i] : throw new ArgumentException("Missing value for " + args[i]);
@@ -47,6 +48,7 @@ public static class Program
 				case "--settle-ms": settle = int.Parse(Next()); break;
 				case "--step": steps.Add(Next()); break;
 				case "--separate-desktop": useDesktop = true; break;
+				case "--user-desktop-unsafe": useDesktop = false; break;
 				default:
 					Console.Error.WriteLine(Usage);
 					return 1;
@@ -64,11 +66,12 @@ public static class Program
 		var actions = new List<string>();
 		var exit = 0;
 		uint pid = 0;
+		var desktopHandle = IntPtr.Zero;
 		try
 		{
 			if (useDesktop)
 			{
-				var handle = CreateDesktopW(DesktopName, IntPtr.Zero, IntPtr.Zero, 0, 0x10000000, IntPtr.Zero);
+				var handle = desktopHandle = CreateDesktopW(DesktopName, IntPtr.Zero, IntPtr.Zero, 0, 0x10000000, IntPtr.Zero);
 				if (handle == IntPtr.Zero || !SetThreadDesktop(handle))
 				{
 					throw new System.ComponentModel.Win32Exception();
@@ -113,6 +116,11 @@ public static class Program
 		finally
 		{
 			Close(pid);
+			if (desktopHandle != IntPtr.Zero)
+			{
+				CloseDesktop(desktopHandle);
+			}
+
 			foreground.Sample("end");
 		}
 

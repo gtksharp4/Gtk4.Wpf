@@ -47,6 +47,34 @@ public class ApiCensusTests
 	}
 
 	[Fact]
+	public void Overrides_and_interface_implementations_of_framework_members_are_counted()
+	{
+		var run = Run("""
+			using Microsoft.UI.Xaml;
+			using Microsoft.UI.Xaml.Data;
+			class App : Application
+			{
+				protected override void OnLaunched(object args) { }
+			}
+			class Derived : App
+			{
+				protected override void OnLaunched(object args) { }
+			}
+			class Conv : IValueConverter
+			{
+				public object Convert(object value, System.Type targetType, object parameter, string language) => value;
+			}
+			""");
+
+		var launched = run.Census.Members.Find("Microsoft.UI.Xaml.Application.OnLaunched")!;
+		Assert.Equal(2, launched.Uses);
+		Assert.Contains("override", launched.Kind);
+		var convert = run.Census.Members.Find("Microsoft.UI.Xaml.Data.IValueConverter.Convert")!;
+		Assert.Equal(1, convert.Uses);
+		Assert.Contains("implements", convert.Kind);
+	}
+
+	[Fact]
 	public void Var_is_not_counted_as_a_type_use()
 	{
 		var run = Run("""

@@ -90,7 +90,8 @@ Outputs: `census.json` (every row, per-project counts) and `census.md` (ranked: 
 XAML features, types not in the 2.7.0 metadata, generated-only plumbing, out-of-scope Windows.* list).
 
 Scope: 19 projects compiled (the 20th, `CsUnpackagedAppNotifications`, did not build), 296 XAML files, 821 types
-and 2828 members from the framework assemblies (647 types and 1932 members used by hand-written code).
+and 2874 members from the framework assemblies (647 types and 1949 members used by hand-written code; overrides such as `Application.OnLaunched` and interface
+implementations such as `IValueConverter.Convert` are counted, kind `method (override)` or `(implements)`).
 Source-generator output (CsWin32, System.Text.Json, CommunityToolkit.Mvvm) is not run, which leaves 0 to 74
 compile errors per project (listed in `census.md`); this undercounts uses inside that generated code only.
 
@@ -183,10 +184,15 @@ the logs.
 
 ## 5. Gaps and deviations
 
-* `.gitignore` line 73 (`tools/`) ignores the new tool folders; they were added with `git add -f`. The orchestrator may
-  prefer a `.gitignore` exception.
+* `.gitignore` now excepts the three tool folders (bin and obj stay ignored), so new files there are tracked.
 * `CsUnpackagedAppNotifications` and the private-app slot are missing from the census; the sample cannot build without
   the Windows SDK 10.0.19041.0 platform.
+* Reference screenshots do not cover the whole corpus. Captured: the hello-world gate app and five WinUI Gallery pages.
+  Missing: all 14 WindowsAppSDK-Samples projects, the four `dotnet new` templates (`winui`, `winui-navview`,
+  `winui-mvvm`, `winui-tabview`) and `CsUnpackagedAppNotifications` (does not build). Reason: the phase-0 effort went
+  into the census and the gate app; the capture tool takes one `--exe` per image and the samples need per-app
+  UI Automation steps. The phase-0 gate "reference screenshots of each sample" is therefore only met for the hello
+  app (the phase-1 gate subject) and the Gallery pages; later phases capture each sample when they first target it.
 * Generator output is not part of the census (see section 3); `Microsoft.Windows.*` runtime projections that the samples
   pin at 2.3 to 2.4 are resolved against 2.7.0 metadata, and 40 types used by hand-written code (Gallery's experimental
   `Tabular`, `Charts` and ink types, ML types) are not in 2.7.0.

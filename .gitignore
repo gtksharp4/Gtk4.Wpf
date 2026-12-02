@@ -70,8 +70,17 @@ AndroidNative/gradlew.bat
 *.pdb
 # temporary vim files
 *.swp
-tools/
+tools/*
 !tools/mdoc/**/*
+!tools/WinUICensus/
+!tools/WinUICensus.Tests/
+!tools/WinUIReferenceCapture/
+tools/WinUICensus/bin/
+tools/WinUICensus/obj/
+tools/WinUICensus.Tests/bin/
+tools/WinUICensus.Tests/obj/
+tools/WinUIReferenceCapture/bin/
+tools/WinUIReferenceCapture/obj/
 caketools/
 *.binlog
 .ionide/**

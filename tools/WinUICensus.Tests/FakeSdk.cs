@@ -20,7 +20,15 @@ static class FakeSdk
 				public double Width { get; set; }
 				public event RoutedEventHandler Loaded;
 			}
+			public class Application { protected virtual void OnLaunched(object args) { } }
 			public class Window { public UIElement Content { get; set; } public void Activate() { } }
+		}
+		namespace Microsoft.UI.Xaml.Data
+		{
+			public interface IValueConverter
+			{
+				object Convert(object value, System.Type targetType, object parameter, string language);
+			}
 		}
 		namespace Microsoft.UI.Xaml.Controls
 		{

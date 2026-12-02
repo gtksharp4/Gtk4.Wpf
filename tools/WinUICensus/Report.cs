@@ -30,7 +30,7 @@ public static class Report
 	}
 
 	public static string ToJson(CensusResult result) =>
-		JsonSerializer.Serialize(result, new JsonSerializerOptions { WriteIndented = false });
+		JsonSerializer.Serialize(result, new JsonSerializerOptions { WriteIndented = true });
 
 	public static string ToMarkdown(CensusResult r, int topTypes = 100, int topMembers = 200, int topXaml = 60)
 	{

@@ -67,9 +67,65 @@ public sealed class ApiCensus
 				{
 					Record(project, symbol, generated);
 				}
+
+				if (node is MethodDeclarationSyntax or PropertyDeclarationSyntax or IndexerDeclarationSyntax
+					or EventDeclarationSyntax or VariableDeclaratorSyntax)
+				{
+					RecordDeclaration(project, model.GetDeclaredSymbol(node), generated);
+				}
 			}
 		}
 	}
+
+	/// <summary>Counts framework members that a declaration overrides or implements (OnLaunched, Convert, ...).</summary>
+	void RecordDeclaration(string project, ISymbol? declared, bool generated)
+	{
+		if (declared is not (IMethodSymbol or IPropertySymbol or IEventSymbol))
+		{
+			return;
+		}
+
+		var overridden = Overridden(declared);
+		while (overridden != null && !IsFrameworkAssembly(overridden.ContainingAssembly?.Name))
+		{
+			overridden = Overridden(overridden);
+		}
+
+		if (overridden != null)
+		{
+			RecordMember(project, overridden.OriginalDefinition, generated, "override");
+		}
+
+		var type = declared.ContainingType;
+		if (type == null)
+		{
+			return;
+		}
+
+		foreach (var contract in type.AllInterfaces)
+		{
+			if (!IsFrameworkAssembly(contract.ContainingAssembly?.Name))
+			{
+				continue;
+			}
+
+			foreach (var member in contract.GetMembers())
+			{
+				if (SymbolEqualityComparer.Default.Equals(type.FindImplementationForInterfaceMember(member), declared))
+				{
+					RecordMember(project, member.OriginalDefinition, generated, "implements");
+				}
+			}
+		}
+	}
+
+	static ISymbol? Overridden(ISymbol symbol) => symbol switch
+	{
+		IMethodSymbol m => m.OverriddenMethod,
+		IPropertySymbol p => p.OverriddenProperty,
+		IEventSymbol e => e.OverriddenEvent,
+		_ => null,
+	};
 
 	static ISymbol? Pick(SymbolInfo info) =>
 		info.Symbol ?? (info.CandidateSymbols.Length > 0 ? info.CandidateSymbols[0] : null);
@@ -102,7 +158,7 @@ public sealed class ApiCensus
 			type.ContainingAssembly!.Name, generated);
 	}
 
-	void RecordMember(string project, ISymbol member, bool generated)
+	void RecordMember(string project, ISymbol member, bool generated, string? role = null)
 	{
 		var type = member.ContainingType;
 		if (type == null || !IsFrameworkAssembly(type.ContainingAssembly?.Name))
@@ -113,8 +169,12 @@ public sealed class ApiCensus
 		var isCtor = member is IMethodSymbol { MethodKind: MethodKind.Constructor };
 		var name = isCtor ? ".ctor" : member.Name;
 		var kind = isCtor ? "constructor" : member.Kind.ToString().ToLowerInvariant();
-		_members.Add(TypeName(type) + "." + name, project, kind, type.ContainingNamespace?.ToDisplayString() ?? "",
-			type.ContainingAssembly!.Name, generated);
+		var usage = _members.Add(TypeName(type) + "." + name, project, kind,
+			type.ContainingNamespace?.ToDisplayString() ?? "", type.ContainingAssembly!.Name, generated);
+		if (role != null && !usage.Kind.Contains(role, StringComparison.Ordinal))
+		{
+			usage.Kind += " (" + role + ")";
+		}
 	}
 
 	static string TypeName(INamedTypeSymbol type) => type.ToDisplayString(SymbolDisplayFormat.CSharpErrorMessageFormat);
