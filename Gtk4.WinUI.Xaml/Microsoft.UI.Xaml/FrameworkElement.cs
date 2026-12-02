@@ -194,6 +194,7 @@ public class FrameworkElement : UIElement
 		_extraMargin = extra;
 		Peer.Margin = new Wpf.Thickness(
 			Margin.Left + extra.Left, Margin.Top + extra.Top, Margin.Right + extra.Right, Margin.Bottom + extra.Bottom);
+		Peer.InvalidateMeasure();
 	}
 
 	internal override void ApplyToPeer(DependencyProperty dp, object? value)

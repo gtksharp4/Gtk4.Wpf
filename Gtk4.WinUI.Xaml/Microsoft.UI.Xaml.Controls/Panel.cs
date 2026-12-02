@@ -109,9 +109,13 @@ public class StackPanel : Panel
 			((WpfC.StackPanel)Peer).Orientation =
 				(Orientation)value! == Orientation.Horizontal ? WpfC.Orientation.Horizontal : WpfC.Orientation.Vertical;
 			ApplySpacing();
+			Peer.InvalidateMeasure();
 		}
 		else if (dp == SpacingProperty)
+		{
 			ApplySpacing();
+			Peer.InvalidateMeasure();
+		}
 	}
 
 	internal override void OnChildrenChanged() => ApplySpacing();

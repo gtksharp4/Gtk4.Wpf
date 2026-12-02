@@ -79,6 +79,9 @@ public class Window
 		remove => _activatedHandlers -= value;
 	}
 
+	/// <summary>Test seam: show without taking focus.</summary>
+	internal bool NoActivate { get; set; }
+
 	internal Wpf.Window Peer => _peer;
 
 	internal UIElement? TitleBarElement { get; private set; }
@@ -101,8 +104,11 @@ public class Window
 			_registered = true;
 			Application.Current?.RegisterWindow(this);
 		}
+		if (NoActivate)
+			_peer.ShowActivated = false;
 		_peer.Show();
-		_peer.Activate();
+		if (!NoActivate)
+			_peer.Activate();
 	}
 
 	public void Close()
