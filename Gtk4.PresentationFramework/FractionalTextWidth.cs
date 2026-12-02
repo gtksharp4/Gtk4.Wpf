@@ -35,8 +35,30 @@ static class FractionalTextWidth
 	internal static (double Width, double Height)? Size(Gtk.Label label)
 	{
 		if (label.Wrap || label.Ellipsize != Pango.EllipsizeMode.None) return null;
-		label.Layout.GetExtents(out _, out var logical);
-		return (logical.Width / PangoScale, logical.Height / PangoScale);
+		var layout = label.Layout;
+		layout.GetExtents(out _, out var logical);
+		return (WpfAdvance(layout, logical.Width) / PangoScale, logical.Height / PangoScale);
+	}
+
+	// DirectWrite advances come as whole 1/300 px (measured against Segoe UI glyph advances: a WPF TextBlock is
+	// the sum of round(advance * 300) / 300 per glyph, at 9 to 20 px), where Pango keeps them at 1/1024. The width
+	// is the sum of the per-character advances (kerning included) so quantised; text it cannot take apart this way
+	// (several lines, right-to-left runs) keeps Pango's width.
+	static double WpfAdvance(Pango.Layout layout, int pangoWidth)
+	{
+		string text = layout.Text;
+		if (text.Length == 0 || text.Contains('\n')) return pangoWidth;
+		double sum = 0;
+		int index = 0;
+		for (int i = 0; i < text.Length; i += char.IsSurrogatePair(text, i) ? 2 : 1)
+		{
+			var pos = layout.IndexToPos(index);
+			if (pos.Width <= 0) return pangoWidth;
+			sum += Math.Round(pos.Width / PangoScale * 300) / 300;
+			index += System.Text.Encoding.UTF8.GetByteCount(text.AsSpan(i, char.IsSurrogatePair(text, i) ? 2 : 1));
+		}
+		double width = sum * PangoScale;
+		return Math.Abs(width - pangoWidth) <= PangoScale ? width : pangoWidth;
 	}
 
 	/// <summary>

@@ -188,4 +188,118 @@ public class DataGridFractionalWidthTests : WpfGtkTestBase
 		}
 		finally { win.Close(); }
 	});
+
+	static DataGrid GridWithHiddenLast(Visibility hidden)
+	{
+		var grid = Grid(new[] { new Row { A = "a", B = "b", C = "c" } },
+			new DataGridLength(40.3), new DataGridLength(50.5), new DataGridLength(30));
+		grid.Columns[2].Visibility = hidden;
+		grid.Width = 300; // wider than the shown columns: the filler takes the rest
+		return grid;
+	}
+
+	[Theory]
+	[InlineData(Visibility.Hidden)]
+	[InlineData(Visibility.Collapsed)]
+	public void A_trailing_non_visible_column_leaves_the_last_visible_line_whole_and_the_filler_without_a_stripe(
+		Visibility hidden) => Run(() =>
+	{
+		var grid = GridWithHiddenLast(hidden);
+		var win = new WpfWindow { Width = 600, Height = 300, Content = grid };
+		try
+		{
+			Shown(win, grid);
+			Assert.Equal(1, grid.LastColumnCoverage);
+			var body = grid._grid!;
+			Assert.True(body.GetChildAt(1, 1)!.ComputeBounds(body, out var last));
+			var (data, stride, ox, oy) = Render(body);
+			int y = (int)(last.Y + last.Height / 2) - oy;
+			Assert.Equal(0, data[y * stride + ((int)(last.X + last.Width) - 1 - ox) * 4]);
+			Assert.True(body.GetChildAt(2, 0)!.HasCssClass(DataGrid.HeaderFillerPlainClass));
+		}
+		finally { win.Close(); }
+	});
+
+	[Fact]
+	public void The_header_filler_keeps_its_separator_stripe_only_while_the_grid_has_no_rows() => Run(() =>
+	{
+		var grid = Grid(Array.Empty<Row>(), new DataGridLength(40.3), new DataGridLength(50.5));
+		var win = new WpfWindow { Width = 600, Height = 300, Content = grid };
+		try
+		{
+			Shown(win, grid);
+			Assert.False(grid._grid!.GetChildAt(2, 0)!.HasCssClass(DataGrid.HeaderFillerPlainClass));
+		}
+		finally { win.Close(); }
+	});
+
+	[Fact]
+	public void Rows_added_to_a_shown_grid_keep_the_last_line_whole_while_the_filler_has_room() => Run(() =>
+	{
+		var grid = GridWithHiddenLast(Visibility.Hidden);
+		grid.ItemsSource = Array.Empty<Row>();
+		var win = new WpfWindow { Width = 600, Height = 300, Content = grid };
+		try
+		{
+			Shown(win, grid);
+			grid.ItemsSource = new[] { new Row { A = "a", B = "b", C = "c" } };
+			GtkPump.Until(() => grid.LastColumnCoverage == 1, 3000);
+			Assert.Equal(1, grid.LastColumnCoverage);
+		}
+		finally { win.Close(); }
+	});
+
+	[Fact]
+	public void The_last_row_header_bottom_pixel_row_takes_the_rows_end_coverage() => Run(() =>
+	{
+		var grid = Grid(new[] { new Row { A = "a" }, new Row { A = "b" }, new Row { A = "c" } },
+			new DataGridLength(40.3), new DataGridLength(50.5));
+		var win = new WpfWindow { Width = 600, Height = 300, Content = grid };
+		try
+		{
+			Shown(win, grid);
+			double y = grid.LastRowCoverage;
+			Assert.True(y < 1, "the rows' height must end at a fractional edge for this test");
+			var body = grid._grid!;
+			Assert.True(body.GetChildAt(-1, 3)!.ComputeBounds(body, out var header));
+			var (data, stride, ox, oy) = Render(body);
+			int bottom = (int)(header.Y + header.Height) - 1 - oy;
+			int x = (int)header.X - ox + 2; // the line's middle stop: E7E8EA
+			Assert.True(body.GetChildAt(-1, 1)!.ComputeBounds(body, out var first));
+			int firstBottom = (int)(first.Y + first.Height) - 1 - oy;
+			// The bottom pixel row is the whole line of the other rows, taken over #F0F0F0 by the coverage: the
+			// separator's last pixel too.
+			for (int k = 0; k < 6; k++)
+			{
+				int whole = data[firstBottom * stride + ((int)header.X - ox + k) * 4];
+				int expected = (int)Math.Round(whole * y + 0xF0 * (1 - y));
+				Assert.InRange((int)data[bottom * stride + ((int)header.X - ox + k) * 4], expected - 1, expected + 1);
+			}
+			Assert.Equal(0xD5, data[(bottom - 1) * stride + ((int)header.X - ox + 5) * 4]); // the rows above stay whole
+		}
+		finally { win.Close(); }
+	});
+
+	[Theory]
+	[InlineData("forename", 50.74666667)]
+	[InlineData("phone", 33.94)]
+	[InlineData("chantal.obst@smoothies.de", 146.18)]
+	[InlineData("+49 30 12345678", 92.42333333)]
+	[InlineData("Torstr. 35", 48.48)] // kerned
+	[InlineData("Contract date", 72.01)]
+	[InlineData("The quick brown fox jumps over the lazy dog", 237.88)]
+	public void Text_width_is_the_sum_of_glyph_advances_rounded_to_a_300th_of_a_pixel_as_WPF_measures_it(
+		string text, double wpfWidth) => Run(() =>
+	{
+		// The widths are those of a WPF TextBlock in Segoe UI 12 (Pango alone gives 50.7421875 for the first).
+		var grid = Grid(new[] { new Row { A = text } }, DataGridLength.Auto);
+		var win = new WpfWindow { Width = 700, Height = 300, Content = grid };
+		try
+		{
+			Shown(win, grid);
+			var label = FindLabel(grid._grid!.GetChildAt(0, 1)!)!;
+			Assert.Equal(wpfWidth, FractionalTextWidth.Size(label)!.Value.Width, 4);
+		}
+		finally { win.Close(); }
+	});
 }

@@ -102,7 +102,7 @@ public class DataGridHeaderGradientGtkTests : WpfGtkTestBase
 	});
 
 	[Fact]
-	public void Header_filler_draws_the_right_stripe_before_the_grids_border() => Run(() =>
+	public void Header_filler_of_a_grid_with_rows_draws_no_stripe_as_in_WPF() => Run(() =>
 	{
 		var grid = StripeGrid(true);
 		var win = new WpfWindow { Width = 300, Height = 300, Content = grid };
@@ -112,9 +112,9 @@ public class DataGridHeaderGradientGtkTests : WpfGtkTestBase
 			GtkPump.Until(() => grid.Widget.IsMapped && grid.ActualWidth > 0);
 			GtkPump.For(250);
 			var filler = WidgetPixels.Capture(grid._grid!.GetChildAt(2, 0)!);
-			Assert.True(Near(filler.At(filler.Width - 1, 0), 0xF2, 0xF2, 0xF2, 3),
-				$"filler right {filler.At(filler.Width - 1, 0)}");
-			Assert.True(Near(filler.At(filler.Width - 1, filler.Height - 2), 0xDE, 0xDF, 0xE1, 2), "stripe bottom");
+			// Measured in WPF: only a grid without rows shows the filler's stripe, with or without a Hidden trailing column.
+			Assert.True(Near(filler.At(filler.Width - 1, 0), 255, 255, 255, 0), $"filler right {filler.At(filler.Width - 1, 0)}");
+			Assert.True(Near(filler.At(filler.Width - 1, filler.Height - 2), 0xF2, 0xF3, 0xF5, 2), "bottom is the plain fill");
 		}
 		finally { win.Close(); }
 	});

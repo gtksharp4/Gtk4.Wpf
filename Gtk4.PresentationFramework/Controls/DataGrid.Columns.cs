@@ -172,7 +172,9 @@ public partial class DataGrid
 		}
 		// WPF's trailing filler header takes the width the columns leave, out to the grid's right edge.
 		bool fillerExpands = !cols.Any(c => c.Width.IsStar);
-		_grid.Attach(CreateFiller(HeaderFillerClass, HeaderClass, fillerExpands), cols.Count, 0, 1, 1);
+		var headerFiller = CreateFiller(HeaderFillerClass, HeaderClass, fillerExpands);
+		if (_rows.Count > 0) headerFiller.AddCssClass(HeaderFillerPlainClass);
+		_grid.Attach(headerFiller, cols.Count, 0, 1, 1);
 		bool rowHeaders = HeadersVisibility is DataGridHeadersVisibility.All or DataGridHeadersVisibility.Row;
 		// WPF sizes the corner like the row headers, which take no width while there are no rows.
 		if (rowHeaders && _rows.Count > 0) _grid.Attach(CreateRowHeader(CornerClass), -1, 0, 1, 1);
@@ -195,7 +197,12 @@ public partial class DataGrid
 				_grid.Attach(cell, c, r + 1, 1, 1);
 			}
 			_grid.Attach(CreateFiller(CellFillerClass, CellClass, fillerExpands), cols.Count, r + 1, 1, 1);
-			if (rowHeaders) _grid.Attach(CreateRowHeader(RowHeaderClass), -1, r + 1, 1, 1);
+			if (rowHeaders)
+			{
+				var rowHeader = CreateRowHeader(RowHeaderClass);
+				if (r == rows.Count - 1) rowHeader.AddCssClass(LastRowHeaderClass);
+				_grid.Attach(rowHeader, -1, r + 1, 1, 1);
+			}
 			// Row click for selection: the gesture sits on the first cell, once per cell.
 			if (cells.Count > 0 && !cells[0].RowClickWired)
 			{
@@ -208,5 +215,6 @@ public partial class DataGrid
 		}
 		ApplyColumnWidths();
 		UpdateLastLineCoverage();
+		UpdateLastLineCoverageAfterLayout();
 	}
 }

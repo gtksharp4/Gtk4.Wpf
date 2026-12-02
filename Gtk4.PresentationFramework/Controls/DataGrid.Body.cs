@@ -47,6 +47,19 @@ public partial class DataGrid
 		UpdateChrome();
 	}
 
+	// New widgets have no allocation yet, so whether the filler has room (and the grid is taller than its rows) is only
+	// known once GTK has laid the rebuilt grid out, a frame or two later: measure again on the next few frames.
+	void UpdateLastLineCoverageAfterLayout()
+	{
+		if (_grid == null) return;
+		int ticks = 0;
+		_grid.AddTickCallback((w, clock) =>
+		{
+			UpdateLastLineCoverage();
+			return ++ticks < 10;
+		});
+	}
+
 	// A content end that rounds up leaves its last pixel covered by the fraction; one that rounds down (or is whole)
 	// ends past the line.
 	static double EndCoverage(double extent)

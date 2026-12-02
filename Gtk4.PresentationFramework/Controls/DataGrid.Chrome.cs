@@ -79,9 +79,11 @@ public partial class DataGrid
 	internal const string CellClass = "wpf-datagrid-cell";
 	internal const string HeaderFillerClass = "wpf-datagrid-header-filler";
 	internal const string HeaderFillerOnlyClass = "wpf-datagrid-header-filler-only";
+	internal const string HeaderFillerPlainClass = "wpf-datagrid-header-filler-plain";
 	internal const string CellFillerClass = "wpf-datagrid-cell-filler";
 	internal const string BodyClass = "wpf-datagrid-body";
 	internal const string RowHeaderClass = "wpf-datagrid-row-header";
+	internal const string LastRowHeaderClass = "wpf-datagrid-row-header-last";
 	internal const string CornerClass = "wpf-datagrid-corner";
 
 	// Below the element appearance CSS (600), above the theme.
@@ -137,6 +139,7 @@ public partial class DataGrid
 			+ $"{RowHeaderLine}, {RowHeaderBody}; background-size: 100% 1px, 100% 1px, 100% 100%; "
 			+ "background-position: left top, left bottom, left top; background-repeat: no-repeat; "
 			+ "border-right: 1px solid #D5D5D5; }\n");
+		if (_lastRowCoverage < 1) AppendLastRowHeader(css);
 		css.Append($".{CornerClass} {{ min-width: 6px; padding: 0; background-color: #F0F0F0; }}\n");
 		// The header gradient between 1 px separator stripes: its right one sits on the cell grid line and its left one
 		// on the first pixel of the next column, so adjacent headers show WPF's 2 px separator over the grid line and
@@ -151,6 +154,10 @@ public partial class DataGrid
 		css.Append($".{HeaderFillerClass} {{ background-image: {HeaderSeparatorGradient}, {HeaderGradient}; "
 			+ "background-size: 1px 100%, 100% 100%; background-position: right top, left top; "
 			+ "background-repeat: no-repeat; padding: 4px 0 2px; min-height: 4px; min-width: 0; }\n");
+		// While the grid has rows the filler draws no separator stripe (measured in WPF with a trailing Hidden or
+		// Collapsed column and without: only a grid with no rows shows it).
+		css.Append($".{HeaderFillerPlainClass} {{ background-image: {HeaderGradient}; background-size: 100% 100%; "
+			+ "background-position: left top; }\n");
 		// With no columns the filler is the only header: it draws its left stripe too, inside the border.
 		css.Append($".{HeaderFillerOnlyClass} {{ background-image: {HeaderSeparatorGradient}, "
 			+ $"{HeaderSeparatorGradient}, {HeaderGradient}; background-size: 1px 100%, 1px 100%, 100% 100%; "
@@ -181,6 +188,33 @@ public partial class DataGrid
 		"linear-gradient(to right, #F1F1F1 10%, #EEEEEF 30%, #E7E8EA 50%, #E3E4E6 70%, #DFE0E2 90%)";
 	const string HeaderSeparatorGradient =
 		"linear-gradient(to bottom, #F2F2F2 0%, #F0F0F0 calc(40.91% - 0.5px), #E8E9EB calc(40.91% + 0.5px), #DEDFE1 100%)";
+
+	// The last row header's bottom pixel row is clipped by WPF like the cells' bottom line: each of its colors, and
+	// the separator's last pixel, is the share the row keeps over the grid's #F0F0F0 background. The separator
+	// is a border image so that its last pixel can differ from the rest.
+	void AppendLastRowHeader(StringBuilder css)
+	{
+		double share = _lastRowCoverage;
+		string line = "linear-gradient(to right, " + string.Join(", ", RowHeaderLineStops.Select(
+			(s, i) => $"{Over(s, share)} {10 + 20 * i}%")) + ")";
+		string edge = $"linear-gradient(to bottom, #D5D5D5 calc(100% - 1px), {Over("D5D5D5", share)} calc(100% - 1px))";
+		css.Append($".{RowHeaderClass}.{LastRowHeaderClass} {{ background-image: {RowHeaderLine}, {line}, "
+			+ $"{RowHeaderBody}; border-image: {edge} 0 1 0 0 / 0 1px 0 0 stretch; }}\n");
+	}
+
+	static readonly string[] RowHeaderLineStops = { "F1F1F1", "EEEEEF", "E7E8EA", "E3E4E6", "DFE0E2" };
+
+	// A hex color drawn with the given share over #F0F0F0.
+	static string Over(string hex, double share)
+	{
+		string result = "#";
+		for (int i = 0; i < 6; i += 2)
+		{
+			int value = Convert.ToInt32(hex.Substring(i, 2), 16);
+			result += ((int)Math.Round(value * share + 0xF0 * (1 - share))).ToString("X2");
+		}
+		return result;
+	}
 
 	// A line takes the brush's color (a gradient's first stop); none is transparent.
 	static string LineColor(Brush? brush, double coverage = 1) => brush switch
