@@ -95,5 +95,20 @@ public partial class Image
 			}
 			_owner.CapMeasure(orientation, ref minimum, ref natural);
 		}
+
+		protected override void OnSnapshot(Gtk.Snapshot snapshot)
+		{
+			// GTK's picture scales a texture with its default filter; WPF's BitmapScalingMode decides it instead.
+			if (Paintable is not Gdk.Texture texture || texture.Width <= 0 || texture.Height <= 0 || Width <= 0
+				|| Height <= 0)
+			{
+				base.OnSnapshot(snapshot);
+				return;
+			}
+			var (x, y, w, h) = FitRect(_owner.Stretch, Width, Height, texture.Width, texture.Height);
+			using var rect = Graphene.Rect.Alloc();
+			rect.Init((float)x, (float)y, (float)w, (float)h);
+			snapshot.AppendScaledTexture(texture, ToScalingFilter(Media.RenderOptions.GetBitmapScalingMode(_owner)), rect);
+		}
 	}
 }

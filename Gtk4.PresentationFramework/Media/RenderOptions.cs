@@ -48,7 +48,8 @@ public enum ClearTypeHint
 
 /// <summary>
 /// Attached rendering hints. GTK renders through Cairo, which has no per-element equivalents, so the values are
-/// stored and readable but do not change drawing (a documented gap); the object model matches WPF.
+/// stored and readable and do not change drawing, except <c>BitmapScalingMode</c>, which an <see cref="Controls.Image"/>
+/// honours (a documented gap otherwise); the object model matches WPF.
 /// </summary>
 public static class RenderOptions
 {
