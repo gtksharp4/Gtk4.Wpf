@@ -1,0 +1,176 @@
+using System;
+using System.Collections.Generic;
+using System.Threading;
+using Microsoft.UI.Dispatching;
+using Windows.ApplicationModel.Activation;
+
+namespace Microsoft.UI.Xaml;
+
+public delegate void ApplicationInitializationCallback(ApplicationInitializationCallbackParams p);
+
+public sealed class ApplicationInitializationCallbackParams
+{
+	internal ApplicationInitializationCallbackParams()
+	{
+	}
+}
+
+public sealed class LaunchActivatedEventArgs
+{
+	internal LaunchActivatedEventArgs(string arguments)
+	{
+		Arguments = arguments;
+		UWPLaunchActivatedEventArgs = new Windows.ApplicationModel.Activation.LaunchActivatedEventArgs(arguments);
+	}
+
+	public string Arguments { get; }
+
+	public Windows.ApplicationModel.Activation.LaunchActivatedEventArgs UWPLaunchActivatedEventArgs { get; }
+}
+
+/// <summary>The application: owns the GLib main loop that <see cref="Start"/> runs on the calling thread.</summary>
+public partial class Application
+{
+	static Application? _current;
+	static bool _started;
+
+	readonly List<Window> _windows = new List<Window>();
+	ResourceDictionary? _resources;
+	GLib.MainLoop? _loop;
+	bool _exiting;
+	Exception? _failure;
+	UnhandledExceptionEventHandler? _unhandled;
+
+	public Application()
+	{
+		if (_current != null)
+			throw new InvalidOperationException("Only one Application can exist at a time.");
+		_current = this;
+	}
+
+	public static Application Current => _current!;
+
+	public ResourceDictionary Resources
+	{
+		get => _resources ??= new ResourceDictionary();
+		set => _resources = value;
+	}
+
+	public ApplicationTheme RequestedTheme { get; set; } = ApplicationTheme.Light;
+
+	public DispatcherShutdownMode DispatcherShutdownMode { get; set; } = DispatcherShutdownMode.OnLastWindowClose;
+
+	public event UnhandledExceptionEventHandler UnhandledException
+	{
+		add => _unhandled += value;
+		remove => _unhandled -= value;
+	}
+
+	/// <summary>
+	/// Starts the application on the calling thread, which becomes the UI thread: initialises GTK, creates the
+	/// thread's <see cref="DispatcherQueue"/>, runs <paramref name="callback"/> (which creates the application), posts
+	/// <see cref="OnLaunched"/> and runs the loop until <see cref="Exit"/> or the last window closes.
+	/// </summary>
+	public static void Start(ApplicationInitializationCallback callback)
+	{
+		if (callback == null) throw new ArgumentNullException(nameof(callback));
+		if (_started)
+			throw new InvalidOperationException("The application is already started.");
+		_started = true;
+		System.Windows.Threading.Dispatcher? dispatcher = null;
+		try
+		{
+			System.Windows.Application.InitGtk();
+			dispatcher = System.Windows.Threading.Dispatcher.CurrentDispatcher;
+			dispatcher.UnhandledException += OnDispatcherUnhandled;
+			DispatcherQueue.CreateForCurrentThread();
+			callback(new ApplicationInitializationCallbackParams());
+			var app = _current ?? throw new InvalidOperationException(
+				"The initialization callback did not create an Application.");
+			app.Run(CommandLineArguments());
+		}
+		finally
+		{
+			if (dispatcher != null)
+				dispatcher.UnhandledException -= OnDispatcherUnhandled;
+			_current = null;
+			_started = false;
+			DispatcherQueue.ResetCurrentThread();
+		}
+	}
+
+	static void OnDispatcherUnhandled(object sender, System.Windows.Threading.DispatcherUnhandledExceptionEventArgs e)
+	{
+		var app = _current;
+		if (app?._unhandled == null)
+			return;
+		var args = new UnhandledExceptionEventArgs(e.Exception);
+		app._unhandled(app, args);
+		if (args.Handled)
+			e.Handled = true;
+	}
+
+	public void Exit()
+	{
+		if (_exiting)
+			return;
+		_exiting = true;
+		foreach (var window in _windows.ToArray())
+			window.Close();
+		_loop?.Quit();
+	}
+
+	protected virtual void OnLaunched(LaunchActivatedEventArgs args)
+	{
+	}
+
+	internal void RegisterWindow(Window window) => _windows.Add(window);
+
+	internal void UnregisterWindow(Window window)
+	{
+		_windows.Remove(window);
+		if (_windows.Count == 0 && DispatcherShutdownMode == DispatcherShutdownMode.OnLastWindowClose)
+			Exit();
+	}
+
+	internal IReadOnlyList<Window> Windows => _windows;
+
+	void Run(string arguments)
+	{
+		var dispatcher = System.Windows.Threading.Dispatcher.CurrentDispatcher;
+		dispatcher.BeginInvoke(() => Guard(() => OnLaunched(new LaunchActivatedEventArgs(arguments))));
+		var smoke = SmokeProbe.FromEnvironment(this);
+		smoke?.Begin();
+		_loop = new GLib.MainLoop();
+		_loop.Run();
+		smoke?.End();
+		_loop = null;
+		if (_failure != null)
+			System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(_failure).Throw();
+	}
+
+	/// <summary>Runs <paramref name="action"/>; an exception goes to UnhandledException, then ends the loop.</summary>
+	internal void Guard(Action action)
+	{
+		try
+		{
+			action();
+		}
+		catch (Exception ex)
+		{
+			var args = new UnhandledExceptionEventArgs(ex);
+			_unhandled?.Invoke(this, args);
+			if (args.Handled)
+				return;
+			_failure = ex;
+			_exiting = false;
+			Exit();
+		}
+	}
+
+	static string CommandLineArguments()
+	{
+		var args = Environment.GetCommandLineArgs();
+		return args.Length > 1 ? string.Join(" ", args, 1, args.Length - 1) : string.Empty;
+	}
+}
