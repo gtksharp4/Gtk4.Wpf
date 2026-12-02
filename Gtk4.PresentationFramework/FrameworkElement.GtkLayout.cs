@@ -11,7 +11,7 @@ public abstract partial class FrameworkElement
 	/// <see cref="HorizontalAlignment"/>/<see cref="VerticalAlignment"/> must be mapped to the
 	/// widget's size request and GTK alignment, or they are silently ignored.
 	/// </summary>
-	private void ApplyLayoutToWidget(Gtk.Widget widget)
+	internal void ApplyLayoutToWidget(Gtk.Widget widget)
 	{
 		ApplyExplicitSize(widget);
 
@@ -28,6 +28,7 @@ public abstract partial class FrameworkElement
 
 		widget.Halign = ToGtkAlign(ha);
 		widget.Valign = ToGtkAlign(va);
+		OnLayoutAligned(widget, ha, va);
 		ApplyMarginToWidget();
 	}
 
@@ -54,6 +55,9 @@ public abstract partial class FrameworkElement
 	}
 
 	bool _sizeRequested;
+
+	/// <summary>Lets an element adjust the GTK alignment mapped from the WPF alignments.</summary>
+	internal virtual void OnLayoutAligned(Gtk.Widget widget, HorizontalAlignment ha, VerticalAlignment va) { }
 
 	// A GTK size request is a minimum: an explicit size (clamped by Min/Max, as WPF does), else MinWidth/MinHeight.
 	static int SizeRequest(double size, double min, double max)
