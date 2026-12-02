@@ -33,6 +33,7 @@
 
   <ItemGroup>
     <InternalsVisibleTo Include="Gtk4.MarkupCompiler.Tests" Key="$(Gtk4FormsPublicKey)" />
+    <InternalsVisibleTo Include="Gtk4.WinUI.MarkupCompiler.Tests" Key="$(Gtk4FormsPublicKey)" />
   </ItemGroup>
 
   <!--

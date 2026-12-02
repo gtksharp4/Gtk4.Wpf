@@ -27,7 +27,8 @@
   -->
   <ItemGroup Condition="'$(EnableDefaultXamlItems)' == 'true' and '$(EnableDefaultItems)' == 'true'
                         and '$(EnableDefaultPageItems)' != 'false'
-                        and '$(UseWPF)' != 'true' and '$(UseWindowsForms)' != 'true'">
+                        and '$(UseWPF)' != 'true' and '$(UseWindowsForms)' != 'true'
+                        and '$(UseWinUI)' != 'true'">
     <ApplicationDefinition Include="App.xaml"
                            Condition="Exists('$(MSBuildProjectDirectory)/App.xaml')" />
     <Page Include="**/*.xaml"
@@ -91,6 +92,7 @@
     <MarkupCompileTask
         XamlFiles="@(_GFWpfXamlInputs)"
         OutputDirectory="$(GFMarkupOutputDir)"
+        Framework="$(Gtk4Framework)"
         RootNamespace="$(RootNamespace)"
         ProjectDirectory="$(MSBuildProjectDirectory)"
         ReferencePaths="@(ReferencePath)"
