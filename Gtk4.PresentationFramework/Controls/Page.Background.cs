@@ -1,3 +1,4 @@
+using System.Windows.Navigation;
 using System.Windows.Documents;
 using System.Windows.Media;
 
@@ -32,8 +33,7 @@ public partial class Page
 		typeof(Page), new FrameworkPropertyMetadata(null, FrameworkPropertyMetadataOptions.AffectsMeasure));
 
 	/// <summary>Identifies the <see cref="KeepAlive"/> dependency property.</summary>
-	public static readonly DependencyProperty KeepAliveProperty = DependencyProperty.Register(
-		nameof(KeepAlive), typeof(bool), typeof(Page), new PropertyMetadata(false));
+	public static readonly DependencyProperty KeepAliveProperty = JournalEntry.KeepAliveProperty.AddOwner(typeof(Page));
 
 	/// <summary>Gets or sets the brush that fills the page.</summary>
 	public Brush? Background

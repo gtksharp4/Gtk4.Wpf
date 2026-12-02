@@ -34,8 +34,16 @@ public partial class Page : FrameworkElement
 
 	// ── Title / WindowTitle ──────────────────────────────────────────────────
 
+	/// <summary>Identifies the <see cref="Title"/> dependency property.</summary>
+	public static readonly DependencyProperty TitleProperty = DependencyProperty.Register(
+		nameof(Title), typeof(string), typeof(Page), new PropertyMetadata(string.Empty));
+
 	/// <summary>Title shown in breadcrumbs / navigation UI.</summary>
-	public string Title { get; set; } = string.Empty;
+	public string Title
+	{
+		get => (string)GetValue(TitleProperty)!;
+		set => SetValue(TitleProperty, value);
+	}
 
 	/// <summary>Sets the host window's title when this page is current.</summary>
 	public string WindowTitle { get; set; } = string.Empty;

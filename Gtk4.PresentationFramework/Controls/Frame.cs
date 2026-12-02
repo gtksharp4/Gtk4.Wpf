@@ -33,10 +33,10 @@ public partial class Frame : ContentControl
 	// ── CanGoBack / CanGoForward ──────────────────────────────────────────────
 
 	/// <summary>True when <see cref="GoBack"/> is possible.</summary>
-	public bool CanGoBack => NavigationService.CanGoBack;
+	public bool CanGoBack => (bool)GetValue(CanGoBackProperty)!;
 
 	/// <summary>True when <see cref="GoForward"/> is possible.</summary>
-	public bool CanGoForward => NavigationService.CanGoForward;
+	public bool CanGoForward => (bool)GetValue(CanGoForwardProperty)!;
 
 	// ── Source DP ─────────────────────────────────────────────────────────────
 
@@ -85,6 +85,8 @@ public partial class Frame : ContentControl
 	public Frame()
 	{
 		NavigationService.Host = this;
+		NavigationService.JournalChanged += MirrorJournal;
+		MirrorJournal();
 		NavigationService.ContentChanged += OnNavigationContentChanged;
 	}
 
