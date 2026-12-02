@@ -13,11 +13,16 @@ static class WpfTextRaster
 	// Calibrated against WPF's greyscale-equivalent weight of CRM's text (see the pixel tests).
 	internal const double Gamma = 1.6;
 	internal const double Contrast = 0.5;
+	// ClearType's own correction, fitted to the ink WPF puts on screen (PrintWindow of a software-rendered window): the
+	// summed coverage of Segoe UI 12 px black on white, white on dark brown and white on orange matches within 1 per cent.
+	internal const double ClearTypeGamma = 2.0;
+	internal const double ClearTypeContrast = 0.8;
 	const int Pad = 4;
 	const int LuminanceSteps = 32;
 	const int Subpixels = 3;
 
 	static readonly ConcurrentDictionary<int, byte[]> _tables = new();
+	static readonly ConcurrentDictionary<int, byte[]> _clearTypeTables = new();
 	// Mutable so a test can compare the stock rendering with the corrected one.
 	internal static bool StockOnly = Environment.GetEnvironmentVariable("GTK4WPF_STOCK_TEXT") == "1";
 	static readonly bool _clearTypeDisabled = Environment.GetEnvironmentVariable("GTK4WPF_GREYSCALE_TEXT") == "1";
@@ -29,20 +34,29 @@ static class WpfTextRaster
 		return _tables.GetOrAdd(step, Build);
 	}
 
-	static byte[] Build(int step)
+	/// <summary>The same for ClearType, whose correction is stronger than the greyscale one.</summary>
+	internal static byte[] ClearTypeTable(double luminance)
+	{
+		int step = (int)Math.Round(Math.Max(0, Math.Min(1, luminance)) * (LuminanceSteps - 1));
+		return _clearTypeTables.GetOrAdd(step, s => Build(s, ClearTypeGamma, ClearTypeContrast));
+	}
+
+	static byte[] Build(int step) => Build(step, Gamma, Contrast);
+
+	static byte[] Build(int step, double gamma, double contrastGain)
 	{
 		double src = step / (double)(LuminanceSteps - 1);
 		double dst = 1 - src;
-		double linSrc = Math.Pow(src, Gamma);
-		double linDst = Math.Pow(dst, Gamma);
-		double contrast = Contrast * linDst;
+		double linSrc = Math.Pow(src, gamma);
+		double linDst = Math.Pow(dst, gamma);
+		double contrast = contrastGain * linDst;
 		var table = new byte[256];
 		for (int i = 0; i < 256; i++)
 		{
 			double raw = i / 255.0;
 			double a = raw + (1 - raw) * contrast * raw;
 			double lin = linSrc * a + (1 - a) * linDst;
-			double outValue = Math.Pow(lin, 1 / Gamma);
+			double outValue = Math.Pow(lin, 1 / gamma);
 			double result = Math.Abs(src - dst) < 1e-9 ? raw : (outValue - dst) / (src - dst);
 			table[i] = (byte)Math.Round(Math.Max(0, Math.Min(1, result)) * 255);
 		}
@@ -55,15 +69,34 @@ static class WpfTextRaster
 	/// </summary>
 	internal static bool TryPaint(Gtk.Label label, Gtk.Snapshot snapshot, double shift)
 	{
-		if (StockOnly || label.Text.Length == 0 || label.UseMarkup || (label.UseUnderline && label.Text.IndexOf('_') >= 0) || label.Selectable ||
+		if (StockOnly || label.Text.Length == 0 || (label.UseMarkup && label is not IRasterMarkup { IsPaintFree: true }) || (label.UseUnderline && label.Text.IndexOf('_') >= 0) || label.Selectable ||
 			label.Attributes != null || label.ScaleFactor != 1 || label.Width <= 0 || label.Height <= 0)
 			return false;
 		var color = label.StyleColor;
 		if (color.Alpha <= 0f) return true;
 		label.GetLayoutOffsets(out int dx, out int dy);
 		var backdrop = _clearTypeDisabled || label is IGreyscaleText ? null : WpfTextBackdrop.Resolve(label);
-		Paint(snapshot, label.Layout, label.Width, label.Height, dx + shift, dy, color, backdrop);
+		// A fractional placement (a Canvas child at 10.5) would make GSK resample the painted surface, blurring the
+		// glyphs; the surface goes back to a whole pixel and the text is drawn inside it at the fractional origin.
+		double fraction = FractionalOrigin(label);
+		if (fraction == 0)
+		{
+			Paint(snapshot, label.Layout, label.Width, label.Height, dx + shift, dy, color, backdrop);
+			return true;
+		}
+		snapshot.Save();
+		snapshot.Translate(new Graphene.Point().Init((float)-fraction, 0f));
+		Paint(snapshot, label.Layout, label.Width, label.Height, dx + shift + fraction, dy, color, backdrop);
+		snapshot.Restore();
 		return true;
+	}
+
+	/// <summary>The fractional part (0 to 1) of the widget's horizontal position in its window.</summary>
+	internal static double FractionalOrigin(Gtk.Widget widget)
+	{
+		if (widget.Root is not Gtk.Widget root || !widget.TranslateCoordinates(root, 0, 0, out double x, out _)) return 0;
+		double fraction = x - Math.Floor(x);
+		return fraction < 1e-3 || fraction > 1 - 1e-3 ? 0 : fraction;
 	}
 
 	/// <summary>
@@ -121,7 +154,7 @@ static class WpfTextRaster
 	}
 
 	/// <summary>
-	/// DirectWrite's ClearType: the 3x wide coverage is filtered over five sub-pixels (1 2 3 2 1 of 9) into RGB
+	/// DirectWrite's ClearType: the 3x wide coverage is filtered over three sub-pixels (1 2 1 of 4) into RGB
 	/// coverage per pixel, corrected per channel by that channel's foreground, and composed over the backdrop. Pixels
 	/// with any coverage come out opaque (the backdrop is what is under them), the others stay transparent.
 	/// </summary>
@@ -132,7 +165,7 @@ static class WpfTextRaster
 		int stride = mask.Stride;
 		var raw = new byte[stride * height];
 		System.Runtime.InteropServices.Marshal.Copy(mask.DataPtr, raw, 0, raw.Length);
-		var tables = new[] { Table(fg.Red), Table(fg.Green), Table(fg.Blue) };
+		var tables = new[] { ClearTypeTable(fg.Red), ClearTypeTable(fg.Green), ClearTypeTable(fg.Blue) };
 		double[] fgc = { fg.Red * 255.0, fg.Green * 255.0, fg.Blue * 255.0 };
 		var result = new Cairo.ImageSurface(Cairo.Format.Argb32, width, height);
 		int outStride = result.Stride;
@@ -148,12 +181,12 @@ static class WpfTextRaster
 				{
 					int i = x * Subpixels + k;
 					int sum = 0;
-					for (int j = -2; j <= 2; j++)
+					for (int j = -1; j <= 1; j++)
 					{
 						int s = i + j;
-						if (s >= 0 && s < sw) sum += raw[line + s] * (3 - Math.Abs(j));
+						if (s >= 0 && s < sw) sum += raw[line + s] * (2 - Math.Abs(j));
 					}
-					int cov = (sum + 4) / 9;
+					int cov = (sum + 2) / 4;
 					a[k] = tables[k][cov] / 255.0 * fg.Alpha;
 					if (cov > 0) any = true;
 				}
@@ -196,4 +229,13 @@ static class WpfTextRaster
 /// </summary>
 interface IGreyscaleText
 {
+}
+
+/// <summary>
+/// A label whose markup carries only font attributes (no colours, no decorations), so the layout can be rasterised
+/// into a coverage mask and painted with the foreground like plain text.
+/// </summary>
+interface IRasterMarkup
+{
+	bool IsPaintFree { get; }
 }

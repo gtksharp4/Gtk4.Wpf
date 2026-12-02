@@ -185,7 +185,7 @@ public class EntryTextRasterGtkTests : WpfGtkTestBase
 		{
 			var edges = Edges(px, 4, 4, 116, 20);
 			Assert.True(edges.Ink > 100, $"text was drawn, ink {edges.Ink}");
-			Assert.True(edges.MaxChroma is >= 12 and <= 100, $"chroma {edges.MaxChroma}");
+			Assert.True(edges.MaxChroma is >= 12 and <= 130, $"chroma {edges.MaxChroma}");
 		}
 		finally { win.Close(); }
 	});

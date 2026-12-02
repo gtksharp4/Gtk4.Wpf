@@ -162,4 +162,152 @@ public class TextRasterTests : WpfGtkTestBase
 		var edges = Edges(Render(0.5, Brushes.Black));
 		Assert.True(edges.MaxChroma <= 3, $"chroma {edges.MaxChroma}");
 	});
+
+	// BGRA pixels of a CRM-style template Button (gradient Border, white text) over a white window.
+	static (byte[] Data, int Stride, int Width, int Height) RenderButton()
+	{
+		var button = new Button
+		{
+			Content = "Submit", Foreground = Brushes.White, Height = 20, Width = 75, FontFamily = new FontFamily("Segoe UI"),
+			Template = new ControlTemplate(typeof(Button))
+			{
+				Factory = () => new Border
+				{
+					CornerRadius = new CornerRadius(5), BorderThickness = new Thickness(1), BorderBrush = Brushes.Black,
+					Background = new LinearGradientBrush(Color.FromRgb(90, 50, 50), Color.FromRgb(50, 20, 20), 90),
+					Child = new ContentPresenter { HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center },
+				},
+			},
+		};
+		var panel = new StackPanel { HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top };
+		panel.Children.Add(button);
+		var win = new WpfWindow { Content = panel, Width = 320, Height = 120, Background = Brushes.White };
+		try
+		{
+			win.Show();
+			GtkState.Require(() => button.Widget.IsMapped && button.ActualWidth > 0, "allocated", button);
+			GtkPump.For(400);
+			int w = (int)button.ActualWidth, h = (int)button.ActualHeight;
+			using var paintable = new Gtk.WidgetPaintable(button.Widget);
+			using var snapshot = new Gtk.Snapshot();
+			paintable.Snapshot(snapshot, w, h);
+			using var node = snapshot.FreeToNode();
+			using var surface = new Cairo.ImageSurface(Cairo.Format.Argb32, w, h);
+			using (var cr = new Cairo.Context(surface))
+			{
+				cr.SetSourceRGB(1, 1, 1);
+				cr.Paint();
+				node.Draw(cr);
+			}
+			surface.Flush();
+			return (surface.Data, surface.Stride, w, h);
+		}
+		finally { win.Close(); }
+	}
+
+	[Fact]
+	public void White_text_on_a_template_Button_gradient_has_ClearType_fringes() => Run(() =>
+	{
+		var img = RenderButton();
+		int max = 0;
+		for (int y = 4; y < img.Height - 4; y++)
+			for (int x = 8; x < img.Width - 8; x++)
+			{
+				int i = y * img.Stride + x * 4;
+				int b = img.Data[i], g = img.Data[i + 1], r = img.Data[i + 2];
+				max = Math.Max(max, Math.Max(r, Math.Max(g, b)) - Math.Min(r, Math.Min(g, b)));
+			}
+		// The gradient itself has a chroma of at most ~40; fringes add more.
+		Assert.True(max > 70, $"chroma {max}");
+	});
+
+	// BGRA pixels of a Canvas holding one TextBlock at Left (the canvas widget paints its child's fractional placement).
+	static (byte[] Data, int Stride, int Width, int Height) RenderOnCanvas(double left, Color background, Color foreground,
+		bool bold = false, bool underline = false, string text = "Illlll HHH", double size = 22)
+	{
+		var tb = new TextBlock
+		{
+			Text = text, FontFamily = new FontFamily("Segoe UI"), FontSize = size,
+			Foreground = new SolidColorBrush(foreground),
+		};
+		if (bold) tb.FontWeight = FontWeights.Bold;
+		if (underline) tb.TextDecorations = TextDecorations.Underline;
+		var canvas = new Canvas { Width = 240, Height = 60, Background = new SolidColorBrush(background) };
+		Canvas.SetLeft(tb, left);
+		Canvas.SetTop(tb, 4);
+		canvas.Children.Add(tb);
+		var win = new WpfWindow { Content = canvas, Width = 300, Height = 140, Background = new SolidColorBrush(background) };
+		try
+		{
+			win.Show();
+			GtkState.Require(() => tb.Widget.IsMapped && tb.ActualWidth > 0 && canvas.Widget.Width > 0, "allocated", tb);
+			GtkPump.For(400);
+			int w = canvas.Widget.Width, h = canvas.Widget.Height;
+			using var paintable = new Gtk.WidgetPaintable(canvas.Widget);
+			using var snapshot = new Gtk.Snapshot();
+			paintable.Snapshot(snapshot, w, h);
+			using var node = snapshot.FreeToNode();
+			using var surface = new Cairo.ImageSurface(Cairo.Format.Argb32, w, h);
+			using (var cr = new Cairo.Context(surface))
+			{
+				cr.SetSourceRGB(background.R / 255.0, background.G / 255.0, background.B / 255.0);
+				cr.Paint();
+				node.Draw(cr);
+			}
+			surface.Flush();
+			return (surface.Data, surface.Stride, w, h);
+		}
+		finally { win.Close(); }
+	}
+
+	static int DarkPixels((byte[] Data, int Stride, int Width, int Height) img, int maxChannel)
+	{
+		int n = 0;
+		for (int y = 0; y < img.Height; y++)
+			for (int x = 0; x < img.Width; x++)
+			{
+				int i = y * img.Stride + x * 4;
+				if (Math.Max(img.Data[i], Math.Max(img.Data[i + 1], img.Data[i + 2])) <= maxChannel) n++;
+			}
+		return n;
+	}
+
+	[Fact]
+	public void Text_at_a_fractional_Canvas_position_is_not_resampled_into_a_blur() => Run(() =>
+	{
+		// The same glyph stems painted at 10.0 and at 10.5 keep their solid pixels: a resampled surface halves them.
+		int whole = DarkPixels(RenderOnCanvas(10, Colors.White, Colors.Black), 60);
+		int half = DarkPixels(RenderOnCanvas(10.5, Colors.White, Colors.Black), 60);
+		Assert.True(whole > 100, $"text was drawn ({whole})");
+		Assert.True(half >= whole * 0.8, $"solid pixels {half} against {whole} at the whole-pixel position");
+	});
+
+	[Fact]
+	public void A_block_underlined_bold_TextBlock_takes_the_ClearType_raster()
+	{
+		int chroma = 0;
+		Run(() =>
+		{
+			var img = RenderOnCanvas(10, Colors.White, Colors.Black, bold: true, underline: true);
+			for (int y = 0; y < img.Height; y++)
+				for (int x = 0; x < img.Width; x++)
+				{
+					int i = y * img.Stride + x * 4;
+					int b = img.Data[i], g = img.Data[i + 1], r = img.Data[i + 2];
+					chroma = Math.Max(chroma, Math.Max(r, Math.Max(g, b)) - Math.Min(r, Math.Min(g, b)));
+				}
+		});
+		// The underline is neutral grey; only the glyphs carry coloured fringes.
+		Assert.True(chroma > 60, $"chroma {chroma}");
+	}
+
+	[Fact]
+	public void ClearType_weights_white_text_on_dark_heavier_than_the_greyscale_correction()
+	{
+		var greyscale = WpfTextRaster.Table(1.0);
+		var clearType = WpfTextRaster.ClearTypeTable(1.0);
+		Assert.True(clearType[128] > greyscale[128], $"{clearType[128]} against {greyscale[128]}");
+		// Dark text on white keeps the ink WPF puts down (the table is about the same as before for black).
+		Assert.InRange(WpfTextRaster.ClearTypeTable(0.0)[128], 100, 135);
+	}
 }

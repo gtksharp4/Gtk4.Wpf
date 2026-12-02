@@ -184,7 +184,7 @@ public partial class TextBlock
 	// that does not fit is clipped, not painted over the neighbours. The CSS name keeps the theme's and the font
 	// rules' "label" selector matching the subclass.
 	[Gtk.CssName("label")]
-	sealed class SlotCappedLabel : Gtk.Label, IWidthAdjustable
+	sealed class SlotCappedLabel : Gtk.Label, IWidthAdjustable, IRasterMarkup
 	{
 		readonly TextBlock _owner;
 
@@ -196,6 +196,9 @@ public partial class TextBlock
 		}
 
 		public int WidthAdjust { get; set; }
+
+		// Plain runs under a block underline (painted separately) only carry font attributes.
+		bool IRasterMarkup.IsPaintFree => _owner.OwnsUnderline;
 
 		bool _cappedH, _cappedV;
 
