@@ -13,9 +13,6 @@ public class Page : UserControl
 	public static DependencyProperty FrameProperty { get; } = DependencyProperty.Register(
 		nameof(Frame), typeof(Frame), typeof(Page), new PropertyMetadata(null!));
 
-	public static DependencyProperty NavigationCacheModeProperty { get; } = DependencyProperty.Register(
-		nameof(NavigationCacheMode), typeof(NavigationCacheMode), typeof(Page),
-		new PropertyMetadata(NavigationCacheMode.Disabled));
 
 	public Frame Frame
 	{
@@ -23,11 +20,7 @@ public class Page : UserControl
 		internal set => SetValue(FrameProperty, value);
 	}
 
-	public NavigationCacheMode NavigationCacheMode
-	{
-		get => (NavigationCacheMode)GetValue(NavigationCacheModeProperty);
-		set => SetValue(NavigationCacheModeProperty, value);
-	}
+	public NavigationCacheMode NavigationCacheMode { get; set; }
 
 	protected virtual void OnNavigatedTo(NavigationEventArgs e)
 	{

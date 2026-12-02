@@ -27,24 +27,23 @@ public class Inline : TextElement
 [Markup.ContentProperty(Name = "Text")]
 public sealed class Run : Inline
 {
+	string _text = string.Empty;
+
 	public Run()
 	{
 	}
 
-	public static DependencyProperty TextProperty { get; } = DependencyProperty.Register(
-		nameof(Text), typeof(string), typeof(Run), new PropertyMetadata(string.Empty));
-
 	public string Text
 	{
-		get => (string)GetValue(TextProperty);
-		set => SetValue(TextProperty, value);
+		get => _text;
+		set
+		{
+			value ??= string.Empty;
+			if (_text == value) return;
+			_text = value;
+			Owner?.SyncFromInlines();
+		}
 	}
 
 	internal override WpfD.Inline CreatePeerInline() => new WpfD.Run(Text);
-
-	internal override void OnPropertyChangedCore(DependencyProperty dp, object? oldValue, object? newValue)
-	{
-		if (dp == TextProperty)
-			Owner?.SyncFromInlines();
-	}
 }

@@ -3,7 +3,7 @@ using System;
 namespace Windows.Foundation;
 
 /// <summary>A rectangle; <see cref="Empty"/> has positive infinite location and negative infinite size.</summary>
-public struct Rect : IEquatable<Rect>
+public struct Rect
 {
 	double _x;
 	double _y;
@@ -138,11 +138,11 @@ public struct Rect : IEquatable<Rect>
 
 	public void Union(Point point) => Union(new Rect(point, point));
 
-	public bool Equals(Rect other) =>
-		IsEmpty ? other.IsEmpty : _x.Equals(other._x) && _y.Equals(other._y) && _width.Equals(other._width)
-			&& _height.Equals(other._height);
+	public bool Equals(Rect value) =>
+		IsEmpty ? value.IsEmpty : _x.Equals(value._x) && _y.Equals(value._y) && _width.Equals(value._width)
+			&& _height.Equals(value._height);
 
-	public override bool Equals(object? obj) => obj is Rect other && Equals(other);
+	public override bool Equals(object? o) => o is Rect other && Equals(other);
 
 	public override int GetHashCode() =>
 		IsEmpty ? 0 : _x.GetHashCode() ^ _y.GetHashCode() ^ _width.GetHashCode() ^ _height.GetHashCode();

@@ -10,7 +10,7 @@ public enum GridUnitType
 	Star = 2,
 }
 
-public struct Thickness : IEquatable<Thickness>
+public struct Thickness
 {
 	public Thickness(double uniformLength)
 	{
@@ -33,8 +33,8 @@ public struct Thickness : IEquatable<Thickness>
 
 	public double Bottom { get; set; }
 
-	public bool Equals(Thickness other) =>
-		Left.Equals(other.Left) && Top.Equals(other.Top) && Right.Equals(other.Right) && Bottom.Equals(other.Bottom);
+	public bool Equals(Thickness thickness) =>
+		Left.Equals(thickness.Left) && Top.Equals(thickness.Top) && Right.Equals(thickness.Right) && Bottom.Equals(thickness.Bottom);
 
 	public override bool Equals(object? obj) => obj is Thickness other && Equals(other);
 
@@ -48,7 +48,7 @@ public struct Thickness : IEquatable<Thickness>
 		string.Format(CultureInfo.InvariantCulture, "{0},{1},{2},{3}", Left, Top, Right, Bottom);
 }
 
-public struct CornerRadius : IEquatable<CornerRadius>
+public struct CornerRadius
 {
 	public CornerRadius(double uniformRadius)
 	{
@@ -71,9 +71,9 @@ public struct CornerRadius : IEquatable<CornerRadius>
 
 	public double BottomLeft { get; set; }
 
-	public bool Equals(CornerRadius other) =>
-		TopLeft.Equals(other.TopLeft) && TopRight.Equals(other.TopRight)
-		&& BottomRight.Equals(other.BottomRight) && BottomLeft.Equals(other.BottomLeft);
+	public bool Equals(CornerRadius cornerRadius) =>
+		TopLeft.Equals(cornerRadius.TopLeft) && TopRight.Equals(cornerRadius.TopRight)
+		&& BottomRight.Equals(cornerRadius.BottomRight) && BottomLeft.Equals(cornerRadius.BottomLeft);
 
 	public override bool Equals(object? obj) => obj is CornerRadius other && Equals(other);
 
@@ -88,7 +88,7 @@ public struct CornerRadius : IEquatable<CornerRadius>
 		string.Format(CultureInfo.InvariantCulture, "{0},{1},{2},{3}", TopLeft, TopRight, BottomRight, BottomLeft);
 }
 
-public struct GridLength : IEquatable<GridLength>
+public struct GridLength
 {
 	readonly double _value;
 	readonly GridUnitType _type;
@@ -119,9 +119,9 @@ public struct GridLength : IEquatable<GridLength>
 
 	public static GridLength Auto { get; } = new GridLength(1, GridUnitType.Auto);
 
-	public bool Equals(GridLength other) => _type == other._type && Value.Equals(other.Value);
+	public bool Equals(GridLength gridLength) => _type == gridLength._type && Value.Equals(gridLength.Value);
 
-	public override bool Equals(object? obj) => obj is GridLength other && Equals(other);
+	public override bool Equals(object? oCompare) => oCompare is GridLength other && Equals(other);
 
 	public override int GetHashCode() => Value.GetHashCode() ^ (int)_type;
 

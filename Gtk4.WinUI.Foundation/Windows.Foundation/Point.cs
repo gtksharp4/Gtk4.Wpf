@@ -3,7 +3,7 @@ using System;
 namespace Windows.Foundation;
 
 /// <summary>An x and y coordinate pair.</summary>
-public struct Point : IEquatable<Point>
+public struct Point
 {
 	public Point(float x, float y)
 	{
@@ -21,9 +21,9 @@ public struct Point : IEquatable<Point>
 
 	public double Y { get; set; }
 
-	public bool Equals(Point other) => X.Equals(other.X) && Y.Equals(other.Y);
+	public bool Equals(Point value) => X.Equals(value.X) && Y.Equals(value.Y);
 
-	public override bool Equals(object? obj) => obj is Point other && Equals(other);
+	public override bool Equals(object? o) => o is Point other && Equals(other);
 
 	public override int GetHashCode() => X.GetHashCode() ^ Y.GetHashCode();
 

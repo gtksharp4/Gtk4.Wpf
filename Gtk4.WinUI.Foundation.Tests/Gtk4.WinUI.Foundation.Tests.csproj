@@ -9,17 +9,45 @@
     <OutputType>Exe</OutputType>
     <Nullable>enable</Nullable>
     <NoWarn>$(NoWarn);xUnit1026;xUnit1031;xUnit1051;xUnit2000;xUnit2003;xUnit2004;xUnit2007;xUnit2013;xUnit2015;xUnit2017;xUnit2021</NoWarn>
+    <!-- The real WinUI projection the surface is checked against (exact versions, see Conformance/). -->
+    <RealWinUIVersion>2.7.0</RealWinUIVersion>
+    <RealSdkNetRefVersion>10.0.26100.87</RealSdkNetRefVersion>
   </PropertyGroup>
 
   <ItemGroup>
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
     <PackageReference Include="xunit.v3" Version="3.2.2" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+    <PackageReference Include="System.Reflection.MetadataLoadContext" Version="10.0.0" />
+  </ItemGroup>
+
+  <!-- Downloaded only to be read as metadata; nothing is compiled against them. -->
+  <ItemGroup>
+    <PackageDownload Include="Microsoft.WindowsAppSDK.WinUI" Version="[$(RealWinUIVersion)]" />
+    <PackageDownload Include="Microsoft.WindowsAppSDK.InteractiveExperiences" Version="[$(RealWinUIVersion)]" />
+    <PackageDownload Include="Microsoft.Windows.SDK.NET.Ref" Version="[$(RealSdkNetRefVersion)]" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>RealWinUIDir</_Parameter1>
+      <_Parameter2>$(NuGetPackageRoot)microsoft.windowsappsdk.winui/$(RealWinUIVersion)/lib/net6.0-windows10.0.17763.0</_Parameter2>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>RealInteractiveDir</_Parameter1>
+      <_Parameter2>$(NuGetPackageRoot)microsoft.windowsappsdk.interactiveexperiences/$(RealWinUIVersion)/lib/net6.0-windows10.0.18362.0</_Parameter2>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>RealSdkDir</_Parameter1>
+      <_Parameter2>$(NuGetPackageRoot)microsoft.windows.sdk.net.ref/$(RealSdkNetRefVersion)/lib/net9.0</_Parameter2>
+    </AssemblyAttribute>
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Gtk4.WinUI.Foundation\Gtk4.WinUI.Foundation.csproj" />
     <ProjectReference Include="..\Gtk4.WindowsBase\Gtk4.WindowsBase.csproj" />
+    <!-- Read as metadata by the conformance and purity tests; no GTK code runs. -->
+    <ProjectReference Include="..\Gtk4.WinUI.Xaml\Gtk4.WinUI.Xaml.csproj" />
   </ItemGroup>
 
 </Project>

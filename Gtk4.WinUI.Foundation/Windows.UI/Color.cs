@@ -4,7 +4,7 @@ using System.Globalization;
 namespace Windows.UI;
 
 /// <summary>An ARGB colour.</summary>
-public struct Color : IEquatable<Color>
+public struct Color
 {
 	public byte A { get; set; }
 
@@ -16,9 +16,9 @@ public struct Color : IEquatable<Color>
 
 	public static Color FromArgb(byte a, byte r, byte g, byte b) => new Color { A = a, R = r, G = g, B = b };
 
-	public bool Equals(Color other) => A == other.A && R == other.R && G == other.G && B == other.B;
+	public bool Equals(Color color) => A == color.A && R == color.R && G == color.G && B == color.B;
 
-	public override bool Equals(object? obj) => obj is Color other && Equals(other);
+	public override bool Equals(object? o) => o is Color other && Equals(other);
 
 	public override int GetHashCode() => (A << 24) | (R << 16) | (G << 8) | B;
 

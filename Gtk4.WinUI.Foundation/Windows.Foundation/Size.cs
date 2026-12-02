@@ -3,7 +3,7 @@ using System;
 namespace Windows.Foundation;
 
 /// <summary>A width and height pair; <see cref="Empty"/> has negative infinite extents.</summary>
-public struct Size : IEquatable<Size>
+public struct Size
 {
 	double _width;
 	double _height;
@@ -46,9 +46,9 @@ public struct Size : IEquatable<Size>
 
 	public bool IsEmpty => _width < 0;
 
-	public bool Equals(Size other) => IsEmpty ? other.IsEmpty : _width.Equals(other._width) && _height.Equals(other._height);
+	public bool Equals(Size value) => IsEmpty ? value.IsEmpty : _width.Equals(value._width) && _height.Equals(value._height);
 
-	public override bool Equals(object? obj) => obj is Size other && Equals(other);
+	public override bool Equals(object? o) => o is Size other && Equals(other);
 
 	public override int GetHashCode() => IsEmpty ? 0 : _width.GetHashCode() ^ _height.GetHashCode();
 
