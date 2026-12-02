@@ -87,6 +87,48 @@ static class CaptionGlyphs
 		return texture.SaveToPngBytes().Data;
 	}
 
+	/// <summary>
+	/// The fallback when no icon font is installed: the glyph as WPF's 1 px strokes (minimize a line, maximize a
+	/// square, close a diagonal cross) in the button's 46x31 box, as a PNG. A raster, not an SVG: GTK decodes PNG
+	/// itself, while an SVG image needs gdk-pixbuf's librsvg loader, which a minimal Linux install lacks.
+	/// </summary>
+	internal static byte[] RenderStrokes(char glyph, Gdk.RGBA color)
+	{
+		using var surface = new Cairo.ImageSurface(Cairo.Format.Argb32, Width, Height);
+		using (var cr = new Cairo.Context(surface))
+		{
+			cr.SetSourceRGBA(color.Red, color.Green, color.Blue, color.Alpha);
+			cr.LineWidth = 1;
+			if (glyph == CloseChar)
+			{
+				cr.MoveTo(18.5, 10.5);
+				cr.LineTo(27.5, 19.5);
+				cr.MoveTo(27.5, 10.5);
+				cr.LineTo(18.5, 19.5);
+			}
+			else
+			{
+				// Lines and the square sit on pixel centres, so each covers whole pixels (SVG crispEdges).
+				cr.Antialias = Cairo.Antialias.None;
+				if (glyph == MinimizeChar)
+				{
+					cr.MoveTo(19, 15.5);
+					cr.LineTo(29, 15.5);
+				}
+				else
+					cr.Rectangle(18.5, 10.5, 9, 9);
+			}
+			cr.Stroke();
+		}
+		surface.Flush();
+		var bgra = new byte[surface.Stride * Height];
+		System.Runtime.InteropServices.Marshal.Copy(surface.DataPtr, bgra, 0, bgra.Length);
+		// Cairo's ARGB32 is premultiplied BGRA in memory on little-endian machines.
+		using var texture = new Gdk.MemoryTexture(Width, Height, Gdk.MemoryFormat.B8g8r8a8Premultiplied,
+			new GLib.Bytes(bgra), (ulong)surface.Stride);
+		return texture.SaveToPngBytes().Data;
+	}
+
 	static void AppendContour(Cairo.Context cr, List<(double X, double Y, bool On)> contour, double ox, double oy,
 		double scale)
 	{

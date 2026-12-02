@@ -90,37 +90,63 @@ public class WindowFrameGtkTests : WpfGtkTestBase
 	});
 
 	[Fact]
-	public void The_caption_glyphs_are_the_icon_font_glyphs_with_inactive_variants_and_an_SVG_fallback()
+	public void The_caption_glyphs_are_the_icon_font_glyphs_with_inactive_variants_and_a_stroke_fallback()
 	{
 		string css = WpfWindow.CaptionCss;
 		Assert.Contains("headerbar.wpf-caption:backdrop label.wpf-caption-title { color: #999999; }", css);
 		foreach (string state in new[] { "minimize:backdrop", "maximize:backdrop", "close:backdrop", "close:hover" })
 			Assert.Contains("windowcontrols button." + state + " {", css);
-		if (System.Windows.CaptionGlyphs.Outline(System.Windows.CaptionGlyphs.CloseChar) != null)
-		{
-			Assert.Contains("data:image/png;base64,", Image(css, "button.maximize {"));
-			Assert.Contains("data:image/png;base64,", Image(css, "button.close:backdrop {"));
-			return;
-		}
-		string maximize = Svg(css, "button.maximize {");
-		Assert.DoesNotContain("<rect", maximize);
-		Assert.Contains("M18.5 10.5H27.5V19.5H18.5Z", maximize);
-		Assert.Contains("M18.5 10.5L27.5 19.5M27.5 10.5L18.5 19.5", Svg(css, "button.close {"));
-		Assert.Contains("stroke='#999999'", Svg(css, "button.close:backdrop {"));
+		// Font glyphs or not, every glyph is a PNG: GTK decodes PNG itself, an SVG needs librsvg's pixbuf loader.
+		foreach (string button in new[] { "minimize {", "maximize {", "close {", "close:backdrop {", "close:hover {" })
+			Assert.Contains("data:image/png;base64,", Image(css, "button." + button));
+		Assert.DoesNotContain("svg+xml", css);
 	}
+
+	// Without an icon font the glyphs are WPF's 1 px strokes at their exact pixels (checked on every platform, since
+	// the Windows runner has the font and never needs the fallback).
+	[Fact]
+	public void The_stroke_fallback_draws_WPFs_glyph_pixels() => Run(() =>
+	{
+		var black = new Gdk.RGBA { Red = 0, Green = 0, Blue = 0, Alpha = 1 };
+		var grey = new Gdk.RGBA { Red = 0.6f, Green = 0.6f, Blue = 0.6f, Alpha = 1 };
+		var (max, stride, _) = Decode(System.Windows.CaptionGlyphs.RenderStrokes(System.Windows.CaptionGlyphs.MaximizeChar,
+			black));
+		// The square's edges are whole black pixels on columns 18 and 27, rows 10 and 19; its inside is clear.
+		foreach (var (x, y) in new[] { (18, 10), (27, 10), (18, 19), (27, 19), (22, 10), (18, 15) })
+			Assert.Equal((0, 255), (Grey(max, stride, x, y), Alpha(max, stride, x, y)));
+		Assert.Equal(0, Alpha(max, stride, 22, 15));
+		Assert.Equal(0, Alpha(max, stride, 17, 10));
+		var (min, minStride, _) = Decode(System.Windows.CaptionGlyphs.RenderStrokes(System.Windows.CaptionGlyphs.MinimizeChar,
+			black));
+		Assert.Equal(255, Alpha(min, minStride, 19, 15));
+		Assert.Equal(255, Alpha(min, minStride, 28, 15));
+		Assert.Equal(0, Alpha(min, minStride, 29, 15));
+		Assert.Equal(0, Alpha(min, minStride, 23, 14));
+		var (close, closeStride, _) = Decode(System.Windows.CaptionGlyphs.RenderStrokes(System.Windows.CaptionGlyphs.CloseChar,
+			grey));
+		// The diagonals cross at the box centre in the inactive grey (antialiased, so only the core is checked).
+		Assert.True(Alpha(close, closeStride, 23, 15) > 128);
+		Assert.True(Alpha(close, closeStride, 18, 10) > 32);
+		Assert.True(Alpha(close, closeStride, 27, 10) > 32);
+		Assert.Equal(0, Alpha(close, closeStride, 23, 11));
+	});
+
+	static (byte[] Data, int Stride, int Width) Decode(byte[] png)
+	{
+		using var texture = new Gdk.Texture(new GLib.Bytes(png));
+		Assert.Equal((46, 31), (texture.Width, texture.Height));
+		var data = texture.Download();
+		return (data, data.Length / texture.Height, texture.Width);
+	}
+
+	// Gdk.Texture.Download gives premultiplied BGRA: alpha is byte 3.
+	static int Alpha(byte[] data, int stride, int x, int y) => data[y * stride + x * 4 + 3];
 
 	static string Image(string css, string selector)
 	{
-		int at = css.IndexOf(selector, StringComparison.Ordinal);
+		// The glyph rules follow the base caption CSS, which has its own rule for some of the same selectors.
+		int at = css.LastIndexOf(selector, StringComparison.Ordinal);
 		return css.Substring(at, css.IndexOf('\n', at) - at);
-	}
-
-	static string Svg(string css, string selector)
-	{
-		int at = css.IndexOf(selector, StringComparison.Ordinal);
-		int start = css.IndexOf("base64,", at, StringComparison.Ordinal) + 7;
-		int end = css.IndexOf('"', start);
-		return System.Text.Encoding.UTF8.GetString(Convert.FromBase64String(css.Substring(start, end - start)));
 	}
 
 	[Fact]

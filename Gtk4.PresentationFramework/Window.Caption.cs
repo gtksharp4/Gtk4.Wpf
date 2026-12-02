@@ -8,7 +8,8 @@ public partial class Window
 {
 	// Windows 11's caption: 31 px, flat, the title left-aligned after a 16 px icon, 46 px wide caption buttons.
 	// Without a compositor (X11 with no compositing manager, as under Xvfb) GTK marks a decorated window solid-csd
-	// and Adwaita draws a 4 px padding and a 1 px border inside it; a WPF window has no such frame.
+	// and Adwaita draws a 4 px padding and a 1 px border inside it, with -1 px title bar margins over that border;
+	// a WPF window has no such frame.
 	const string CaptionClass = "wpf-caption";
 	const string CaptionTitleClass = "wpf-caption-title";
 	const string WindowClass = "wpf-window";
@@ -16,6 +17,7 @@ public partial class Window
 	const string CaptionCssBase = @"
 window.wpf-window, window.wpf-window.csd { border-radius: 0; }
 window.wpf-window.solid-csd { margin: 0; padding: 0; border: none; box-shadow: none; }
+window.wpf-window.solid-csd headerbar.wpf-caption { margin: 0; }
 headerbar.wpf-caption { min-height: 31px; padding: 0; border: none; border-radius: 0; box-shadow: none;
 	background: #f3f3f3; background-image: none; color: black; }
 headerbar.wpf-caption:backdrop { background: #f3f3f3; }
@@ -33,33 +35,19 @@ headerbar.wpf-caption windowcontrols button:hover { background-color: rgba(0,0,0
 headerbar.wpf-caption windowcontrols button.close:hover { background-color: #c42b1c; color: white; }
 ";
 
-	// WPF draws the caption glyphs as 1 px strokes, 10 px square, in 46x31 buttons: the symbolic icons are hidden and
-	// the glyphs are painted as the button background at their exact pixels.
-	static string GlyphCss(string selector, string body, string stroke)
-	{
-		string svg = "<svg xmlns='http://www.w3.org/2000/svg' width='46' height='31' viewBox='0 0 46 31'>"
-			+ "<g fill='none' stroke='" + stroke + "' stroke-width='1'>" + body + "</g></svg>";
-		return selector + " { background-image: url(\"data:image/svg+xml;base64,"
-			+ Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(svg)) + "\"); }\n";
-	}
-
 	const string CaptionButton = "headerbar.wpf-caption windowcontrols button";
-	// Windows 11 greys an inactive window's caption glyphs; strokes sit on pixel centres so each covers one pixel.
+	// Windows 11 greys an inactive window's caption glyphs.
 	internal const string InactiveGlyph = "#999999";
-	const string MinimizeGlyph = "<path d='M19 15.5H29' shape-rendering='crispEdges'/>";
-	const string MaximizeGlyph = "<path d='M18.5 10.5H27.5V19.5H18.5Z' shape-rendering='crispEdges'/>";
-	const string CloseGlyph = "<path d='M18.5 10.5L27.5 19.5M27.5 10.5L18.5 19.5'/>";
 
-	// With an icon font installed the glyphs are the font's (ChromeMinimize/Maximize/Close), rasterised like text over
-	// the button's background: the SVG strokes above are only the fallback.
-	static string GlyphCss(string selector, string svgBody, string stroke, char glyph, (double R, double G, double B) over)
+	// The caption glyphs are painted as the button background at their exact pixels (the symbolic icons are hidden):
+	// with an icon font installed the font's (ChromeMinimize/Maximize/Close), rasterised like text over the button's
+	// background, otherwise WPF's 1 px strokes, 10 px square. Both are PNGs, which GTK decodes on every platform.
+	static string GlyphCss(string selector, string stroke, char glyph, (double R, double G, double B) over)
 	{
 		var color = stroke == "white" ? new Gdk.RGBA { Red = 1, Green = 1, Blue = 1, Alpha = 1 }
 			: stroke == InactiveGlyph ? new Gdk.RGBA { Red = 0.6f, Green = 0.6f, Blue = 0.6f, Alpha = 1 }
 			: new Gdk.RGBA { Red = 0, Green = 0, Blue = 0, Alpha = 1 };
-		byte[]? png = CaptionGlyphs.Render(glyph, color, over);
-		if (png == null)
-			return GlyphCss(selector, svgBody, stroke);
+		byte[] png = CaptionGlyphs.Render(glyph, color, over) ?? CaptionGlyphs.RenderStrokes(glyph, color);
 		return selector + " { background-image: url(\"data:image/png;base64," + Convert.ToBase64String(png) + "\"); }\n";
 	}
 
@@ -71,15 +59,15 @@ headerbar.wpf-caption windowcontrols button.close:hover { background-color: #c42
 	static string? _captionCss;
 
 	internal static string CaptionCss => _captionCss ??= CaptionCssBase
-		+ GlyphCss(CaptionButton + ".minimize", MinimizeGlyph, "black", CaptionGlyphs.MinimizeChar, CaptionBackground)
-		+ GlyphCss(CaptionButton + ".maximize", MaximizeGlyph, "black", CaptionGlyphs.MaximizeChar, CaptionBackground)
-		+ GlyphCss(CaptionButton + ".close", CloseGlyph, "black", CaptionGlyphs.CloseChar, CaptionBackground)
-		+ GlyphCss(CaptionButton + ".minimize:backdrop", MinimizeGlyph, InactiveGlyph, CaptionGlyphs.MinimizeChar, CaptionBackground)
-		+ GlyphCss(CaptionButton + ".maximize:backdrop", MaximizeGlyph, InactiveGlyph, CaptionGlyphs.MaximizeChar, CaptionBackground)
-		+ GlyphCss(CaptionButton + ".close:backdrop", CloseGlyph, InactiveGlyph, CaptionGlyphs.CloseChar, CaptionBackground)
-		+ GlyphCss(CaptionButton + ".minimize:hover", MinimizeGlyph, "black", CaptionGlyphs.MinimizeChar, HoverBackground)
-		+ GlyphCss(CaptionButton + ".maximize:hover", MaximizeGlyph, "black", CaptionGlyphs.MaximizeChar, HoverBackground)
-		+ GlyphCss(CaptionButton + ".close:hover", CloseGlyph, "white", CaptionGlyphs.CloseChar, CloseHoverBackground);
+		+ GlyphCss(CaptionButton + ".minimize", "black", CaptionGlyphs.MinimizeChar, CaptionBackground)
+		+ GlyphCss(CaptionButton + ".maximize", "black", CaptionGlyphs.MaximizeChar, CaptionBackground)
+		+ GlyphCss(CaptionButton + ".close", "black", CaptionGlyphs.CloseChar, CaptionBackground)
+		+ GlyphCss(CaptionButton + ".minimize:backdrop", InactiveGlyph, CaptionGlyphs.MinimizeChar, CaptionBackground)
+		+ GlyphCss(CaptionButton + ".maximize:backdrop", InactiveGlyph, CaptionGlyphs.MaximizeChar, CaptionBackground)
+		+ GlyphCss(CaptionButton + ".close:backdrop", InactiveGlyph, CaptionGlyphs.CloseChar, CaptionBackground)
+		+ GlyphCss(CaptionButton + ".minimize:hover", "black", CaptionGlyphs.MinimizeChar, HoverBackground)
+		+ GlyphCss(CaptionButton + ".maximize:hover", "black", CaptionGlyphs.MaximizeChar, HoverBackground)
+		+ GlyphCss(CaptionButton + ".close:hover", "white", CaptionGlyphs.CloseChar, CloseHoverBackground);
 
 	static Gtk.CssProvider? _captionProvider;
 
