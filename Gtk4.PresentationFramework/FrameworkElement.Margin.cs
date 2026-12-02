@@ -41,6 +41,7 @@ public abstract partial class FrameworkElement
 			return;
 		}
 		ApplyGtkMargin(Widget, GtkMargin);
+		ApplyNegativeMarginCss(Widget);
 	}
 
 	/// <summary>Writes <paramref name="margin"/> onto <paramref name="widget"/>'s GTK margins.</summary>

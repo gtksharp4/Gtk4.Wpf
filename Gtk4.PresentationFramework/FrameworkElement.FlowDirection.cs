@@ -59,9 +59,11 @@ public abstract partial class FrameworkElement
 	// A widget with direction NONE takes the global default, not its parent's, so the widgets this element owns
 	// (an Entry's text child, a TextView, a DropDown's button and popover, a panel's inner boxes) get it too. The
 	// walk stops at the backing widget of another element: that element applies its own inherited value.
-	void ApplyFlowDirection(Gtk.Widget widget) => SetDirection(
-		widget, FlowDirection == FlowDirection.RightToLeft ? Gtk.TextDirection.Rtl : Gtk.TextDirection.Ltr);
-
+	void ApplyFlowDirection(Gtk.Widget widget)
+	{
+		SetDirection(widget, FlowDirection == FlowDirection.RightToLeft ? Gtk.TextDirection.Rtl : Gtk.TextDirection.Ltr);
+		ApplyNegativeMarginCss(widget);
+	}
 	void SetDirection(Gtk.Widget widget, Gtk.TextDirection direction)
 	{
 		widget.Direction = direction;
