@@ -60,13 +60,22 @@ public partial class DataGrid
 		});
 	}
 
-	// A content end that rounds up leaves its last pixel covered by the fraction; one that rounds down (or is whole)
-	// ends past the line.
-	static double EndCoverage(double extent)
+	// WPF's clip antialiasing samples each pixel at 8 fixed positions along the axis (measured with a clipped black
+	// rectangle: the coverage steps by 1/8 and a sample counts once the clip edge has passed it). A content end that
+	// rounds up leaves its last pixel covered by that share; one that rounds down (or is whole) ends past the line.
+	static readonly double[] ClipSamples = { 0.025, 0.175, 0.275, 0.425, 0.525, 0.675, 0.775, 0.925 };
+
+	internal static double EndCoverage(double extent)
 	{
 		if (double.IsNaN(extent)) return 1;
 		double fraction = extent - Math.Floor(extent);
-		return fraction >= 0.5 ? fraction : 1;
+		if (fraction < 0.5) return 1;
+		int covered = 0;
+		foreach (double sample in ClipSamples)
+		{
+			if (sample < fraction) covered++;
+		}
+		return covered / (double)ClipSamples.Length;
 	}
 
 	// The last column's right line and the last row's bottom line, thinner by their coverage. Where they meet the
@@ -81,7 +90,19 @@ public partial class DataGrid
 		string bottomColor = LineColor(HorizontalGridLinesBrush, _lastRowCoverage);
 		if (right) css.Append($"{cell}.{LastColumnClass} {{ border-right-color: {rightColor}; }}\n");
 		if (bottom) css.Append($"{cell}.{LastRowClass} {{ border-bottom-color: {bottomColor}; }}\n");
-		if (!(right || bottom) || !vertical || !horizontal || rowBackground.Contains("background-image")) return;
+		if (!vertical || !horizontal || rowBackground.Contains("background-image")) return;
+		// Where the last column's line meets a row separator WPF draws the pixel once, at the column's coverage: the
+		// cell paints both lines as backgrounds, the separator stopping short of the line's pixel column.
+		if (right)
+		{
+			string separator = LineColor(HorizontalGridLinesBrush);
+			css.Append($"{cell}.{LastColumnClass}:not(.{LastRowClass}) {{ border-right-color: transparent; "
+				+ "border-bottom-color: transparent; background-origin: border-box; background-repeat: no-repeat; "
+				+ $"background-image: linear-gradient({rightColor}, {rightColor}), "
+				+ $"linear-gradient(to left, transparent 1px, {separator} 1px); "
+				+ "background-size: 1px 100%, 100% 1px; background-position: right top, left bottom; }\n");
+		}
+		if (!(right || bottom)) return;
 		string corner = LineColor(VerticalGridLinesBrush, _lastColumnCoverage * _lastRowCoverage);
 		css.Append($"{cell}.{LastColumnClass}.{LastRowClass} {{ border-right-color: transparent; "
 			+ $"border-bottom-color: transparent; background-origin: border-box; background-repeat: no-repeat; "

@@ -133,7 +133,7 @@ public class DataGridFractionalWidthTests : WpfGtkTestBase
 		try
 		{
 			Shown(win, grid);
-			Assert.Equal(90.8, grid.FractionalContentWidth, 3); // rounds up: the line pixel keeps 0.8
+			Assert.Equal(90.8, grid.FractionalContentWidth, 3); // rounds up: the line pixel keeps 7/8 (WPF samples)
 			var body = grid._grid!;
 			Assert.True(body.GetChildAt(1, 1)!.ComputeBounds(body, out var last));
 			Assert.True(body.GetChildAt(0, 1)!.ComputeBounds(body, out var first));
@@ -141,7 +141,7 @@ public class DataGridFractionalWidthTests : WpfGtkTestBase
 			int y = (int)(last.Y + last.Height / 2) - oy;
 			int Gray(double x) => data[y * stride + ((int)x - ox) * 4];
 			Assert.Equal(0, Gray(first.X + first.Width - 1)); // an interior line stays whole
-			Assert.InRange(Gray(last.X + last.Width - 1), 49, 53); // the last one is 80% black
+			Assert.InRange(Gray(last.X + last.Width - 1), 30, 34); // the last one is 7/8 black
 		}
 		finally { win.Close(); }
 	});
@@ -173,18 +173,59 @@ public class DataGridFractionalWidthTests : WpfGtkTestBase
 		{
 			Shown(win, grid);
 			double rows = grid.FractionalRowsHeight;
-			double fraction = rows - Math.Floor(rows);
-			double y = fraction >= 0.5 ? fraction : 1;
+			double y = DataGrid.EndCoverage(rows);
 			Assert.Equal(y, grid.LastRowCoverage, 3);
 			Assert.Contains(".wpf-datagrid-cell.wpf-datagrid-last-column { border-right-color: rgba(0,0,0,", grid.ChromeCss);
 			var body = grid._grid!;
 			Assert.True(body.GetChildAt(1, 3)!.ComputeBounds(body, out var last));
 			var (data, stride, ox, oy) = Render(body);
 			int px = (int)(last.X + last.Width) - 1 - ox, py = (int)(last.Y + last.Height) - 1 - oy;
-			int expected = (int)Math.Round(255 * (1 - 0.8 * y));
+			int expected = (int)Math.Round(255 * (1 - 0.875 * y));
 			Assert.InRange((int)data[py * stride + px * 4], expected - 3, expected + 3); // corner: product
 			int bottom = (int)Math.Round(255 * (1 - y));
 			Assert.InRange((int)data[py * stride + (px - 5) * 4], bottom - 3, bottom + 3); // bottom line under the last cell
+		}
+		finally { win.Close(); }
+	});
+
+	[Theory]
+	[InlineData(30.5, 4.0 / 8)]
+	[InlineData(30.55, 5.0 / 8)]
+	[InlineData(30.7, 6.0 / 8)]
+	[InlineData(30.8, 7.0 / 8)]
+	[InlineData(616.8267, 7.0 / 8)]
+	[InlineData(30.95, 1.0)]
+	public void The_end_coverage_steps_by_eighths_as_WPFs_clip_samples_do(double extent, double expected)
+	{
+		Assert.Equal(expected, DataGrid.EndCoverage(extent), 6);
+	}
+
+	[Theory]
+	[InlineData(30.0)]
+	[InlineData(30.1)]
+	[InlineData(30.49)]
+	[InlineData(30.3)]
+	public void A_content_end_that_rounds_down_leaves_the_line_whole(double extent) =>
+		Assert.Equal(1, DataGrid.EndCoverage(extent));
+
+	[Fact]
+	public void A_row_separator_crossing_the_last_column_is_not_darker_than_the_line_above_it() => Run(() =>
+	{
+		var grid = Grid(new[] { new Row { A = "a", B = "b" }, new Row { A = "c", B = "d" }, new Row { A = "e", B = "f" } },
+			new DataGridLength(40.3), new DataGridLength(50.5));
+		var win = new WpfWindow { Width = 600, Height = 300, Content = grid };
+		try
+		{
+			Shown(win, grid);
+			Assert.True(grid.LastColumnCoverage < 1);
+			var body = grid._grid!;
+			Assert.True(body.GetChildAt(1, 1)!.ComputeBounds(body, out var cell));
+			var (data, stride, ox, oy) = Render(body);
+			int x = (int)(cell.X + cell.Width) - 1 - ox;
+			int separator = (int)(cell.Y + cell.Height) - 1 - oy;
+			int above = data[(separator - 1) * stride + x * 4];
+			Assert.True(above > 0 && above < 255);
+			Assert.InRange((int)data[separator * stride + x * 4], above - 1, above + 1);
 		}
 		finally { win.Close(); }
 	});
