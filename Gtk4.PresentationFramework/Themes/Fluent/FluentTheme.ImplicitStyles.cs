@@ -40,7 +40,7 @@ static partial class FluentTheme
 	}
 
 	// The first message of a template (or deferred template setter) of the style that fails to build. Templates a
-	// trigger sets count too: the Fluent ScrollBar style sets its Template only from its Orientation triggers.
+	// trigger sets count too: the Fluent Slider style sets its Template only from its Orientation triggers.
 	static string? TemplateFailure(Style style)
 	{
 		if (StoresTemplateOnly.Any(t => style.TargetType != null && t.IsAssignableFrom(style.TargetType)))

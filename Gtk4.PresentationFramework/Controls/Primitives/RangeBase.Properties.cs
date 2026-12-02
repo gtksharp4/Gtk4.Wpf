@@ -70,20 +70,22 @@ public abstract partial class RangeBase
 
 	static object? CoerceMaximumToMinimum(DependencyObject d, object? baseValue)
 	{
-		double max = (double)baseValue!, min = ((RangeBase)d).Minimum;
+		// Also runs for other owners of the property (Track), which do not coerce.
+		if (d is not RangeBase rangeBase) return baseValue;
+		double max = (double)baseValue!, min = rangeBase.Minimum;
 		return max < min ? min : baseValue;
 	}
 
 	internal static object? CoerceToRange(DependencyObject d, object? baseValue)
 	{
-		var range = (RangeBase)d;
+		if (d is not RangeBase range) return baseValue;
 		double value = (double)baseValue!, min = range.Minimum, max = range.Maximum;
 		return value < min ? min : value > max ? max : baseValue;
 	}
 
 	static void OnMinimumPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
 	{
-		var range = (RangeBase)d;
+		if (d is not RangeBase range) return;
 		range.CoerceValue(MaximumProperty);
 		range.CoerceValue(ValueProperty);
 		range.OnMinimumChanged((double)e.OldValue!, (double)e.NewValue!);
@@ -91,11 +93,11 @@ public abstract partial class RangeBase
 
 	static void OnMaximumPropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
 	{
-		var range = (RangeBase)d;
+		if (d is not RangeBase range) return;
 		range.CoerceValue(ValueProperty);
 		range.OnMaximumChanged((double)e.OldValue!, (double)e.NewValue!);
 	}
 
 	static void OnValuePropertyChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
-		((RangeBase)d).OnValueChanged((double)e.OldValue!, (double)e.NewValue!);
+		(d as RangeBase)?.OnValueChanged((double)e.OldValue!, (double)e.NewValue!);
 }

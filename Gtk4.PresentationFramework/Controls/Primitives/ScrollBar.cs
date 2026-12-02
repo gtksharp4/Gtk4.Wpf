@@ -18,7 +18,11 @@ public partial class ScrollBar : Control
 	// ── Scroll event ─────────────────────────────────────────────────────────
 
 	/// <summary>Raised when the user scrolls or the thumb moves.</summary>
-	public event EventHandler<ScrollEventArgs>? Scroll;
+	public event ScrollEventHandler Scroll
+	{
+		add => AddHandler(ScrollEvent, value);
+		remove => RemoveHandler(ScrollEvent, value);
+	}
 
 	/// <summary>Raised when <see cref="Value"/> changes for any reason.</summary>
 	public event EventHandler? ValueChanged;

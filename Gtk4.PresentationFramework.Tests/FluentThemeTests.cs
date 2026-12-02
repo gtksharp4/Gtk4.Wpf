@@ -88,19 +88,18 @@ public class FluentThemeTests : WpfGtkTestBase
 	[Fact]
 	public void A_style_whose_trigger_sets_an_unbuildable_template_is_skipped() => Run(() =>
 	{
-		// DefaultScrollBarStyle sets Template only from its Orientation triggers, and those templates need Track. A
-		// ScrollBar built inside the Fluent ScrollViewer template must fall back to the native one, not throw.
+		// The Slider style sets Template only from its Orientation triggers, and those templates need TickBar. A Slider
+		// inside a Fluent app must fall back to the native one, not throw.
 		var dictionary = Load();
 
-		Assert.Contains(FluentTheme.Skipped["Fluent.xaml"], s => s.StartsWith("ScrollBar => ", StringComparison.Ordinal));
-		Assert.False(dictionary.Contains(typeof(System.Windows.Controls.Primitives.ScrollBar)));
+		Assert.Contains(FluentTheme.Skipped["Fluent.xaml"], s => s.StartsWith("Slider => ", StringComparison.Ordinal));
+		Assert.False(dictionary.Contains(typeof(System.Windows.Controls.Slider)));
 		var app = new Application();
 		try
 		{
 			app.Resources.MergedDictionaries.Add(dictionary);
 			var viewer = new ScrollViewer { Content = new Border { Height = 400 } };
-			var style = Assert.IsType<Style>(viewer.TryFindResource(typeof(ScrollViewer)));
-			viewer.Style = style;
+			viewer.Style = Assert.IsType<Style>(viewer.TryFindResource(typeof(ScrollViewer)));
 			Assert.NotNull(viewer.Template);
 		}
 		finally { Application.ResetCurrentForTests(); }
@@ -185,4 +184,52 @@ public class FluentThemeTests : WpfGtkTestBase
 		Assert.Equal(claimed, FluentTheme.IsFluentUri(UnitConverters.ParseUri(uri), out bool? actualDark));
 		if (claimed) Assert.Equal(dark, actualDark);
 	}
+
+	[Fact]
+	public void The_ScrollBar_style_is_kept_now_that_Track_exists() => Run(() =>
+	{
+		var dictionary = Load();
+
+		Assert.DoesNotContain(FluentTheme.Skipped["Fluent.xaml"], s => s.StartsWith("ScrollBar => ", StringComparison.Ordinal));
+		Assert.IsType<Style>(dictionary[typeof(System.Windows.Controls.Primitives.ScrollBar)]);
+	});
+
+	[Theory]
+	[InlineData(Orientation.Vertical)]
+	[InlineData(Orientation.Horizontal)]
+	public void A_ScrollBar_gets_the_Fluent_template_with_a_Track_and_stays_native(Orientation orientation) => Run(() =>
+	{
+		var app = new Application();
+		try
+		{
+			app.Resources.MergedDictionaries.Add(Load());
+			var bar = new System.Windows.Controls.Primitives.ScrollBar { Orientation = orientation, Maximum = 10 };
+			bar.Style = Assert.IsType<Style>(bar.TryFindResource(typeof(System.Windows.Controls.Primitives.ScrollBar)));
+
+			Assert.NotNull(bar.Template);
+			Assert.True(bar.Template!.IsThemeTemplate);
+			var track = Assert.IsType<System.Windows.Controls.Primitives.Track>(bar.Track);
+			Assert.NotNull(track.Thumb);
+			Assert.NotNull(track.DecreaseRepeatButton);
+			Assert.NotNull(track.IncreaseRepeatButton);
+			Assert.Equal(orientation, track.Orientation);
+			Assert.Equal(10, track.Maximum);
+			Assert.IsType<Gtk.Scrollbar>(bar.Widget);
+		}
+		finally { Application.ResetCurrentForTests(); }
+	});
+
+	[Fact]
+	public void Fluent_ScrollViewer_templates_build_with_styled_ScrollBars() => Run(() =>
+	{
+		var app = new Application();
+		try
+		{
+			app.Resources.MergedDictionaries.Add(Load());
+			var viewer = new ScrollViewer { Content = new Border { Height = 400 } };
+			viewer.Style = Assert.IsType<Style>(viewer.TryFindResource(typeof(ScrollViewer)));
+			Assert.NotNull(viewer.Template);
+		}
+		finally { Application.ResetCurrentForTests(); }
+	});
 }

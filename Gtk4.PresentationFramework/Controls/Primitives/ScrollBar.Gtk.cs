@@ -41,8 +41,7 @@ public partial class ScrollBar
 			if (newVal != Value)
 			{
 				SetValue(ValueProperty, newVal);
-				var args = new ScrollEventArgs(ScrollEventType.ThumbTrack, newVal);
-				Scroll?.Invoke(this, args);
+				RaiseScroll(ScrollEventType.ThumbTrack, newVal);
 			}
 		}
 		finally

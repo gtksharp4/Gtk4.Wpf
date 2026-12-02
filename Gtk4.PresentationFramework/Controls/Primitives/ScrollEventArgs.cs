@@ -31,6 +31,7 @@ public class ScrollEventArgs : RoutedEventArgs
 	/// <param name="newValue">The new <see cref="ScrollBar.Value"/>.</param>
 	public ScrollEventArgs(ScrollEventType scrollEventType, double newValue)
 	{
+		RoutedEvent = ScrollBar.ScrollEvent;
 		ScrollEventType = scrollEventType;
 		NewValue = newValue;
 	}
@@ -41,3 +42,6 @@ public class ScrollEventArgs : RoutedEventArgs
 	/// <summary>Gets the new scroll value.</summary>
 	public double NewValue { get; }
 }
+
+/// <summary>Represents the method that handles <see cref="ScrollBar.ScrollEvent"/>.</summary>
+public delegate void ScrollEventHandler(object sender, ScrollEventArgs e);

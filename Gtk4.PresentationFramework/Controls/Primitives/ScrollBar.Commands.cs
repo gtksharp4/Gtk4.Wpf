@@ -76,6 +76,7 @@ public partial class ScrollBar
 
 	static ScrollBar()
 	{
+		RegisterThumbHandlers();
 		Bind(LineUpCommand, ScrollEventType.SmallDecrement, s => s.Value - s.SmallChange);
 		Bind(LineLeftCommand, ScrollEventType.SmallDecrement, s => s.Value - s.SmallChange);
 		Bind(LineDownCommand, ScrollEventType.SmallIncrement, s => s.Value + s.SmallChange);
@@ -116,6 +117,6 @@ public partial class ScrollBar
 	void ScrollTo(ScrollEventType type, double value)
 	{
 		Value = Math.Max(Minimum, Math.Min(Maximum, value));
-		Scroll?.Invoke(this, new ScrollEventArgs(type, Value));
+		RaiseScroll(type, Value);
 	}
 }
