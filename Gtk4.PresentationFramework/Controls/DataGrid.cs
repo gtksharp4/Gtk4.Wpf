@@ -172,8 +172,5 @@ public partial class DataGrid : Control
 		SelectionChanged?.Invoke(this, EventArgs.Empty);
 	}
 
-	void ApplySelectedItem(object? item)
-	{
-		// Visual highlight is Phase-2 (CSS row class); DP is updated.
-	}
+	void ApplySelectedItem(object? item) => SyncSelection();
 }

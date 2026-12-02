@@ -138,6 +138,7 @@ public partial class DataGrid
 			toRemove.Add(child);
 		foreach (var w in toRemove)
 			_grid.Remove(w);
+		_rowParts.Clear();
 
 		var cols = GetEffectiveColumns();
 		bool columnHeaders = HeadersVisibility is DataGridHeadersVisibility.All or DataGridHeadersVisibility.Column;
@@ -184,6 +185,8 @@ public partial class DataGrid
 		for (int r = 0; r < rows.Count; r++)
 		{
 			var cells = rows[r].Presenter!.Cells;
+			var parts = new List<Gtk.Widget>();
+			_rowParts.Add(parts);
 			for (int c = 0; c < cells.Count; c++)
 			{
 				var cell = cells[c].Widget;
@@ -195,26 +198,30 @@ public partial class DataGrid
 				if (c == cells.Count - 1) cell.AddCssClass(LastColumnClass);
 				if (r == rows.Count - 1) cell.AddCssClass(LastRowClass);
 				_grid.Attach(cell, c, r + 1, 1, 1);
+				parts.Add(cell);
+				// Cells are reused (same item), so one gesture per cell, wired once.
+				if (!cells[c].RowClickWired)
+				{
+					cells[c].RowClickWired = true;
+					WireRowClick(cell, rows[r].Item, cells[c]);
+				}
 			}
-			_grid.Attach(CreateFiller(CellFillerClass, CellClass, fillerExpands), cols.Count, r + 1, 1, 1);
+			var cellFiller = CreateFiller(CellFillerClass, CellClass, fillerExpands);
+			_grid.Attach(cellFiller, cols.Count, r + 1, 1, 1);
+			parts.Add(cellFiller);
+			WireRowClick(cellFiller, rows[r].Item, cells.Count > 0 ? cells[0] : null);
 			if (rowHeaders)
 			{
 				var rowHeader = CreateRowHeader(RowHeaderClass);
 				if (r == rows.Count - 1) rowHeader.AddCssClass(LastRowHeaderClass);
 				_grid.Attach(rowHeader, -1, r + 1, 1, 1);
-			}
-			// Row click for selection: the gesture sits on the first cell, once per cell.
-			if (cells.Count > 0 && !cells[0].RowClickWired)
-			{
-				cells[0].RowClickWired = true;
-				var capturedItem = rows[r].Item;
-				var click = new Gtk.GestureClick();
-				click.Pressed += (s, e) => SelectRow(capturedItem);
-				cells[0].Widget.AddController(click);
+				parts.Add(rowHeader);
+				WireRowClick(rowHeader, rows[r].Item, cells.Count > 0 ? cells[0] : null);
 			}
 		}
 		ApplyColumnWidths();
 		UpdateLastLineCoverage();
 		UpdateLastLineCoverageAfterLayout();
+		SyncSelection();
 	}
 }
