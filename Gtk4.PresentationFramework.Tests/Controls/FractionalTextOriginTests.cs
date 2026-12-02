@@ -72,4 +72,31 @@ public class FractionalTextOriginTests : WpfGtkTestBase
 		window.Close();
 		Assert.Equal(0, origin, 3);
 	});
+
+	[Theory]
+	[InlineData(HorizontalAlignment.Center)]
+	[InlineData(HorizontalAlignment.Right)]
+	public void Text_in_an_aligned_presenter_is_at_the_fractional_origin_from_the_parent_slot(HorizontalAlignment alignment)
+		=> Run(() =>
+	{
+		var presenter = new ContentPresenter { Content = Text, HorizontalAlignment = alignment };
+		var border = new Border
+		{
+			Width = 75, BorderThickness = new Thickness(1), HorizontalAlignment = HorizontalAlignment.Left,
+			Child = presenter,
+		};
+		var window = new Window { Content = new Grid { Children = { border } }, Width = 400, Height = 100 };
+		window.Show();
+		GtkPump.For(30);
+		var gtk = (Gtk.Label)presenter.Widget.FirstChild!;
+		gtk.GetLayoutOffsets(out int gtkOrigin, out _);
+		Assert.True(gtk.TranslateCoordinates(border.Widget, 0, 0, out double labelX, out _));
+		double width = FractionalTextWidth.Size(gtk)!.Value.Width;
+		double origin = labelX + gtkOrigin + FractionalTextWidth.OriginShift(gtk);
+		window.Close();
+		Assert.NotEqual(Math.Floor(width), width, 3);
+		// The frame reports its content box (75 less the border), where the child is positioned.
+		double expected = alignment == HorizontalAlignment.Center ? (73 - width) / 2 : 73 - width;
+		Assert.Equal(expected, origin, 2);
+	});
 }

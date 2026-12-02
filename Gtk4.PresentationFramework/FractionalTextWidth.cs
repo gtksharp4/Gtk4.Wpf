@@ -72,9 +72,36 @@ static class FractionalTextWidth
 		if (label.Xalign <= 0f || label.Text.Length == 0 || Size(label) is not { } size) return 0;
 		label.GetLayoutOffsets(out int gtkOrigin, out _);
 		// A label sized to its own (rounded) text is WPF's natural-size slot: exactly the text width, nothing to align.
-		double slot = Math.Abs(label.Width - size.Width) <= 0.5 ? size.Width : label.Width;
+		bool natural = Math.Abs(label.Width - size.Width) <= 0.5;
+		double slot = natural ? size.Width : label.Width;
 		double shift = label.Xalign * (slot - size.Width) - gtkOrigin;
+		if (natural && ParentSlotShift(label, size.Width, gtkOrigin) is { } placed) shift = placed;
 		return Math.Abs(shift) < 1.5 ? shift : 0;
+	}
+
+	// A label sized to its own text is placed by an ancestor widget that GTK centres or end-aligns at whole pixels
+	// (a ContentPresenter's box in a Border). WPF puts that element at the unrounded (slot - width) * alignment, so
+	// the shift is measured from the aligned ancestor: the middle of its parent (when the slot is symmetric), or its
+	// end edge, less the unrounded text width.
+	static double? ParentSlotShift(Gtk.Label label, double textWidth, int gtkOrigin)
+	{
+		Gtk.Widget child = label;
+		while (child.Parent is { } parent)
+		{
+			var align = child.Halign;
+			if (align is Gtk.Align.Center or Gtk.Align.End)
+			{
+				if (!label.TranslateCoordinates(parent, 0, 0, out double labelX, out _)
+					|| !child.TranslateCoordinates(parent, 0, 0, out double x, out _)) return null;
+				double drawn = labelX + gtkOrigin;
+				if (align == Gtk.Align.End) return x + child.Width - textWidth - drawn;
+				if (Math.Abs(2 * x + child.Width - parent.Width) > 1) return null;
+				return (parent.Width - textWidth) / 2 - drawn;
+			}
+			if (align != Gtk.Align.Fill || Math.Abs(parent.Width - child.Width) > 1) return null;
+			child = parent;
+		}
+		return null;
 	}
 
 	/// <summary>Draws a label's text at WPF's fractional origin (see <see cref="OriginShift"/>).</summary>
