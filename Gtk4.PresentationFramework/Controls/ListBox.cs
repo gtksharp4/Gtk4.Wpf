@@ -86,6 +86,7 @@ public partial class ListBox : Selector
 		_gtkListBox.RowSelected += OnGtkRowSelected;
 		_gtkListBox.SelectedRowsChanged += OnGtkSelectedRowsChanged;
 		_gtkListBox.HeaderFunc = UpdateRowHeader;
+		AttachChrome(_gtkListBox);
 		return _gtkListBox;
 	}
 
