@@ -3566,6 +3566,99 @@ only for a Shape that is the window content; lane H `RenderingPainter` reads `Vi
     (+5 skipped), PresentationFramework 7176 (+4 skipped).
   - Linux and macOS: through CI only. Samples were not re-measured.
 
+- **Round 84 - three parallel lanes: Fluent ScrollBar (a), navigation journal (b), layout tail (c) (merged).**
+- **Round 84 (lane a) - Fluent ScrollBar builds: Track, routed Thumb events (merged).**
+  - **The wall:** `Primitives.Track` did not exist, the only parse wall in the Fluent ScrollBar templates. Thumb used
+    CLR events, not WPF's routed DragStarted/DragDelta/DragCompleted, and ScrollBar had no Track plumbing.
+  - **Track (new):** Orientation, Minimum, Maximum, Value, ViewportSize and IsDirectionReversed. Thumb and the two
+    repeat buttons are visual children. Slider and scroll-bar layouts, ValueFromPoint and ValueFromDistance. Its
+    property callbacks invalidate explicitly, because the Affects* flags do nothing in this repo.
+  - **Thumb:** the three drag events are bubbling routed events with public args deriving RoutedEventArgs; added
+    `IsDragging`, `OnDraggingChanged` and `CancelDrag`. GridViewColumnHeader and GridSplitter are unchanged.
+  - **ScrollBar:** a routed `Scroll` event, `Track` found as PART_Track and bound one-way to the bar's range,
+    ViewportSize and Orientation, and class handlers that move Value on thumb drags. The Fluent ScrollBar and
+    ScrollViewer styles are no longer skipped; the native `Gtk.Scrollbar` still draws.
+  - **Review fixes:**
+    - R84A-1: the thumb handlers no longer mark the args handled. ThumbTrack is raised only when Value changes and
+      EndScroll only after a scroll.
+    - R84A-2: the ScrollViewer test now checks both bars carry the Fluent template and a Track; the Slider test
+      creates a Slider.
+    - R84A-3: a Fluent ScrollBar's slot is pinned to the native bar's thickness (GTK's 14 px minimum beats 12).
+    - R84A-4: the undrawn template root is held back from Loaded (`HoldsBackLoaded`).
+  - Gaps:
+    - ScrollBar still derives from Control, not RangeBase: its ValueChanged is a CLR event, and there is no
+      RangeBase/ScrollBar/Thumb automation peer.
+    - The Fluent ScrollBar template is built, not drawn, and renders 14 px thick, not 12.
+    - Track's 8 px minimum thumb and the nothing-to-scroll behaviour are from memory (R84A-5); the perpendicular
+      snap-back is not implemented.
+    - BindTrackProperty is one-way and binds only PART_Track (R84A-6).
+    - Slider bindings and `Primitives.TickBar` are missing, so the Fluent Slider style stays skipped.
+    - Thumb keeps the per-update GestureDrag delta; GridSplitter still has its own non-routed drag events.
+    - The ScrollHereCommand point and the forward-StaticResource-to-implicit-style drop of
+      MenuItemScrollViewerStyle remain.
+- **Round 84 (lane b) - NavigationWindow and Frame journal model (merged).**
+  - **The wall:** the journal types were missing, so the Fluent Frame and NavigationWindow styles were dropped, and
+    the NavigationService journal was a private list of content objects.
+  - **New types:** `JournalEntry` (attached Name and KeepAlive), `JournalEntryPosition`,
+    `JournalEntryUnifiedViewConverter`, `JournalEntryListConverter`, `JournalOwnership`, `CustomContentState`,
+    `IProvideCustomContentState` and `Primitives.ResizeGrip` (store-only).
+  - **Journal:** NavigationJournal holds JournalEntry slots. `RemoveBackEntry`, `AddBackEntry(CustomContentState)`,
+    custom-state capture on leaving a page and Replay on Back/Forward. BackStack, ForwardStack, CanGoBack and
+    CanGoForward are read-only DPs shared by Frame and NavigationWindow. `ShowsNavigationUI` and `Page.Title` are DPs.
+  - **Commands:** class bindings for BrowseBack, BrowseForward, Refresh, BrowseStop and NavigateJournal on both hosts.
+  - **Sample:** WPFGallery's Frame sample (FrameWindow, Page1, Page2, unmodified) runs in process
+    (`GalleryNavigationTests`). A relative Frame Source resolves by file name; Page exposes its content as a visual
+    child for UI Automation.
+  - **Review fixes:**
+    - R84B-1: a URI page keeps its instance on Back and Forward, as the layer has no journal data stream to restore
+      Journal-flagged values of a re-created page. KeepAlive is stored only.
+    - R84B-2: the Fluent Window style, its grip template and the implicit Window style stay skipped; their
+      background fallback binds static CLR properties the binding engine cannot read.
+    - R84B-3: a relative Source resolved by file name matches only when exactly one registered page has that name.
+    - R84B-4: AddBackEntry discards the forward stack.
+    - R84B-5: replaying a custom state on the same page raises Navigated and then LoadCompleted, as dotnet/wpf does.
+  - Gaps:
+    - No navigation chrome (back/forward buttons, journal dropdown) is drawn.
+    - JournalOwnership.UsesParentJournal and Automatic do not share a parent journal; NavigationUIVisibility is stored.
+    - The journal data stream (restoring Journal-flagged values on a re-created page) and KeepAlive=false are not
+      implemented.
+    - The Fluent Window style stays skipped until the binding engine reads static CLR paths.
+    - Entry names use the URI OriginalString; serialization, serializability checks and
+      RequestCustomContentStateOnAppShutdown are missing; `JournalEntry.Source` has an internal setter (R84B-7);
+      Back/Forward Navigating carries a null Uri (R84B-8); AddBackEntry accepts content without
+      IProvideCustomContentState (R84B-9).
+    - Same-named pages in different assemblies are reachable only by exact path or pack URI.
+    - The Wizard sample was not added; ExpenseItIntro is not usable (undefined `CustomNavWindowStyle`).
+- **Round 84 (lane c) - negative Margin in box panels, stretched shapes (merged).**
+  - **The wall:** a negative Margin outside Grid and Canvas was clamped to 0, and a stretched geometry shape with a
+    non-Stretch alignment was allocated 0 by GTK and drew nothing.
+  - **Negative Margin:** the negative part of Margin goes on a per-widget CSS margin (priority 601) in
+    `FrameworkElement.MarginCss.cs`, so a child in a StackPanel, DockPanel, WrapPanel or Border sits outside its
+    slot as in WPF. RTL swaps left and right, and an explicit Width/Height is reduced by the negative margin.
+  - **Stretched shapes:** a Path/Polygon/Polyline/Line with Stretch != None and a non-Stretch alignment takes
+    `Gtk.Align.Fill` on an axis with no explicit size, so the stretch matrix aligns it (`Shape.Alignment.cs`).
+  - **Tests:** `NegativeMarginGtkTests` (8) and `ShapeAlignmentGtkTests` (5).
+  - **Review fixes:**
+    - R84C-1: a Border's frame is `Overflow.Visible`, so a negative-margin child is painted and pickable;
+      ClipToBounds still clips.
+    - R84C-2: the infinite-axis shape test is renamed and skipped, as it asserted a gap as WPF behaviour.
+    - R84C-3: a negative margin is clamped to an explicit Width/Height, with Right/Bottom giving way first.
+  - Gaps:
+    - A Uniform/UniformToFill shape with one infinite axis still measures to 0.
+    - A negative margin larger than a content with no explicit size still makes GTK warn "reported min height".
+    - A clamped child sits up to (margin - size) px off WPF's position.
+    - Fractional margins round to whole pixels; WrapPanel children sit about 3 px further in.
+    - Shapes get a slot-sized hit area in that case (R84C-7).
+    - An InlineUIContainer added after the TextBlock's widget exists is still not hosted (needs a structural change).
+    - No pixel test of the overflow area.
+- **Round 84 totals.** The lanes merged with no conflicts. Gate, run on Windows on the merged `main`:
+  - Build: 0 warnings, 0 errors.
+  - Results: WindowsBase 326, MarkupCompiler 873 (+1 skipped), ProjectConverter 68, Wpf.Testing 110 (+5 skipped),
+    PresentationFramework 7507 tests (7502 passed, 5 skipped, 0 failed), run in six batches.
+  - Flakes: the local test host crashed once (0xC0000409) in the root batch, and
+    `TextScrollingTests.ScrollToEnd_right_after_AppendText...` failed once; it passed alone 3 of 3 and on the re-run.
+  - Linux and macOS: through CI only.
+
 ## Phased roadmap (after Phase 0 proves the spine)
 
 1. **Core controls, layout, binding.** `StackPanel`/`DockPanel`/`Canvas`/`WrapPanel` with WPF
@@ -3639,15 +3732,17 @@ is it worth committing to the multi-phase build toward 1:1.
 - (Round 84 lane c) A negative Margin larger than an explicit Width/Height is clamped to that size, so the child sits
   up to (margin - size) px lower than in WPF; with no explicit size it is not clamped and GTK warns "reported min
   height". A measure hook would be needed to mirror max(0, size + margin).
-- Stretch != None shapes report the slot as ActualWidth/Height.
 - External http(s) links in Frame/NavigationWindow raise NavigationFailed and stay (WPF hosts web content).
 - DrawingBrush rendering is not implemented beyond what exists (DrawingBrush fills).
 - VisualBrush as a 3D material is not rendered (Graphics/Geometry 3D pane stays dark).
 - VisualBrush self-reference via BorderBrush/Control/TextBlock brushes relies on the pixel storm breaker.
-- Negative margins outside Grid and Canvas are clamped to 0 on screen (GTK margins cannot be negative).
-- Fluent styles are skipped when they need types the layer lacks (`FluentTheme.Skipped`): ScrollBar (`Track`),
-  NavigationWindow (the journal types) and others. Built-in controls render natively, so a Fluent template is built
-  and its setters apply, but the template is not drawn.
+- Fluent styles are skipped when they need types or binding features the layer lacks (`FluentTheme.Skipped`): Slider
+  (`TickBar`), Window (static CLR binding paths), Calendar parts, Stylus, VirtualizingPanel and others. Built-in
+  controls render natively, so a Fluent template is built and its setters apply, but the template is not drawn.
+- (Round 84) ScrollBar derives from Control, not RangeBase (CLR ValueChanged, no automation peers); a Fluent ScrollBar
+  renders 14 px thick, not 12; Thumb keeps the per-update drag delta.
+- (Round 84) Navigation: no journal chrome, no parent-journal sharing (UsesParentJournal), no journal data stream
+  (KeepAlive is stored only), no journal serialization, and a relative Frame Source resolves by unique file name only.
 - BaselineAlignment other than Baseline and FlowDocument InlineUIContainers are store-only.
 - An InlineUIContainer added to a TextBlock after its widget exists is not hosted.
 - macOS/Linux GTK runs were not measured in this programme.
