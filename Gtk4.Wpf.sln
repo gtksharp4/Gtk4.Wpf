@@ -10,12 +10,12 @@ Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Solution Items", "Solution 
 		.gitignore = .gitignore
 		.gitmodules = .gitmodules
 		.github\workflows\build-and-test.yml = .github\workflows\build-and-test.yml
-		LICENSE = LICENSE
 		CLAUDE.md = CLAUDE.md
 		Directory.Build.props = Directory.Build.props
 		Directory.Build.targets = Directory.Build.targets
 		Directory.Nuget.Props = Directory.Nuget.Props
 		global.json = global.json
+		LICENSE = LICENSE
 	EndProjectSection
 EndProject
 Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Samples", "Samples", "{2EBCF073-4498-4EF0-9475-A504D166D397}"
@@ -357,6 +357,8 @@ Global
 		{A566B287-B07A-4902-AF16-079B6F44EA69} = {883F54CD-F223-4C7D-9840-8A2BE26A1A71}
 		{830E20A3-C928-31C5-FDFD-1B70085FE317} = {2515F6B0-6CA2-469B-B9DC-78704396C255}
 		{B696A716-589C-4664-9E62-F442E9CE82D1} = {98013F4F-7A74-4B69-8949-57EE3C21ED50}
+		{2A0C19F3-5F5D-4B18-AA18-15DCBE5CB406} = {98013F4F-7A74-4B69-8949-57EE3C21ED50}
+		{2427BCAC-6364-42CC-9C89-364E02FA5717} = {98013F4F-7A74-4B69-8949-57EE3C21ED50}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {F96F981E-4986-4435-A59E-5A4E4F806746}
