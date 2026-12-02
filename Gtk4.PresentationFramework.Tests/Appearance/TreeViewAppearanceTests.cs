@@ -72,7 +72,7 @@ public class TreeViewAppearanceTests : WpfGtkTestBase
 	});
 
 	[Fact]
-	public void Rows_are_16_px_apart_without_spacing() => Run(() =>
+	public void Rows_follow_each_other_without_spacing_16_px_apart_in_Segoe_UI() => Run(() =>
 	{
 		var (win, tree, items) = Shown();
 		try
@@ -81,9 +81,13 @@ public class TreeViewAppearanceTests : WpfGtkTestBase
 			double smoothies = Origin(items[1].Widget, tree.Widget).Y;
 			double notes = Origin(items[3].Widget, tree.Widget).Y;
 			double collapsed = Origin(items[4].Widget, tree.Widget).Y;
-			Assert.Equal(16, smoothies - customers);
-			Assert.Equal(16, collapsed - notes);
-			Assert.Equal(16, items[3].Widget.Height);
+			// No spacing: each row starts where the previous header row ends, whatever the font.
+			double row = items[3].Widget.Height;
+			Assert.Equal(row, smoothies - customers);
+			Assert.Equal(row, collapsed - notes);
+			// 16 px is WPF's row for Segoe UI 12 (a substitute font has another line height).
+			if (SegoeUi.Installed)
+				Assert.Equal(16, row);
 		}
 		finally { win.Close(); }
 	});
