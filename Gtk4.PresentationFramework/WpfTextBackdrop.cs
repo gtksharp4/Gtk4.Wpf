@@ -29,6 +29,8 @@ sealed class WpfTextBackdrop
 		}
 	}
 
+	static readonly SolidColorBrush _white = new(Colors.White);
+
 	// Outermost (opaque) layer first.
 	readonly List<Layer> _layers = new();
 
@@ -46,8 +48,8 @@ sealed class WpfTextBackdrop
 		return (r, g, b);
 	}
 
-	/// <summary>The backdrop under <paramref name="label"/>, or null when WPF would draw its text in greyscale.</summary>
-	internal static WpfTextBackdrop? Resolve(Gtk.Label label)
+	/// <summary>The backdrop under the widget <paramref name="label"/>, or null when WPF would draw its text in greyscale.</summary>
+	internal static WpfTextBackdrop? Resolve(Gtk.Widget label)
 	{
 		var backdrop = new WpfTextBackdrop();
 		string? gridPart = null;
@@ -74,7 +76,11 @@ sealed class WpfTextBackdrop
 				if (owner is Controls.DataGrid grid && gridPart != null) brush = grid.TextBackdropBrush(gridPart, headerState);
 				else if (owner.HasNonInheritedValue(Controls.Panel.BackgroundProperty))
 					brush = owner.GetValue(Controls.Panel.BackgroundProperty) as Brush;
+				// The Aero2 TextBox face is white (WindowBrush) unless the app sets a Background.
+				else if (owner is Controls.TextBox) brush = _white;
 			}
+			// The DatePicker's text box is filled white by its root box.
+			if (brush == null && w is Controls.DatePickerBox) brush = _white;
 			if (brush == null) continue;
 			if (!Evaluable(brush)) return null;
 			if (!label.TranslateCoordinates(w, 0, 0, out double x, out double y)) return null;

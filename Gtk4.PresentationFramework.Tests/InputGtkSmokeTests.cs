@@ -48,7 +48,7 @@ public class InputGtkSmokeTests : WpfGtkTestBase
 	public void TextBox_singleline_widget_is_GtkEntry() => Run(() =>
 	{
 		var tb = new WpfTextBox { AcceptsReturn = false };
-		Assert.IsType<Gtk.Entry>(tb.Widget);
+		Assert.IsType<RasterEntry>(tb.Widget);
 	});
 
 	// ── TextBox multiline backing widget is Gtk.ScrolledWindow ───────────────
@@ -70,7 +70,7 @@ public class InputGtkSmokeTests : WpfGtkTestBase
 		// GtkSharp4 ScrolledWindow.Child wraps in a Viewport automatically
 		var viewport = sw.Child as Gtk.Viewport;
 		var inner    = viewport?.Child ?? sw.Child;
-		Assert.IsType<Gtk.TextView>(inner);
+		Assert.IsType<RasterTextView>(inner);
 	});
 
 	// ── X2: GdkKeyMap – RaiseKeyDownForTest routes through the real managed path ─
@@ -108,7 +108,7 @@ public class InputGtkSmokeTests : WpfGtkTestBase
 		_ = tb.Widget; // realise widget (attaches controllers)
 
 		// FocusWidget should be the inner TextView, not the ScrolledWindow.
-		Assert.IsType<Gtk.TextView>(tb.FocusWidget);
+		Assert.IsType<RasterTextView>(tb.FocusWidget);
 	});
 
 	[Fact]

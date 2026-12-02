@@ -18,7 +18,8 @@ static class WpfTextRaster
 	const int Subpixels = 3;
 
 	static readonly ConcurrentDictionary<int, byte[]> _tables = new();
-	static readonly bool _disabled = Environment.GetEnvironmentVariable("GTK4WPF_STOCK_TEXT") == "1";
+	// Mutable so a test can compare the stock rendering with the corrected one.
+	internal static bool StockOnly = Environment.GetEnvironmentVariable("GTK4WPF_STOCK_TEXT") == "1";
 	static readonly bool _clearTypeDisabled = Environment.GetEnvironmentVariable("GTK4WPF_GREYSCALE_TEXT") == "1";
 
 	/// <summary>The corrected coverage (0 to 255) for each raw coverage, for a foreground of the given luminance (0 to 1).</summary>
@@ -54,15 +55,38 @@ static class WpfTextRaster
 	/// </summary>
 	internal static bool TryPaint(Gtk.Label label, Gtk.Snapshot snapshot, double shift)
 	{
-		if (_disabled || label.Text.Length == 0 || label.UseMarkup || (label.UseUnderline && label.Text.IndexOf('_') >= 0) || label.Selectable ||
+		if (StockOnly || label.Text.Length == 0 || label.UseMarkup || (label.UseUnderline && label.Text.IndexOf('_') >= 0) || label.Selectable ||
 			label.Attributes != null || label.ScaleFactor != 1 || label.Width <= 0 || label.Height <= 0)
 			return false;
 		var color = label.StyleColor;
 		if (color.Alpha <= 0f) return true;
-		int width = label.Width + 2 * Pad;
-		int height = label.Height + 2 * Pad;
 		label.GetLayoutOffsets(out int dx, out int dy);
 		var backdrop = _clearTypeDisabled || label is IGreyscaleText ? null : WpfTextBackdrop.Resolve(label);
+		Paint(snapshot, label.Layout, label.Width, label.Height, dx + shift, dy, color, backdrop);
+		return true;
+	}
+
+	/// <summary>
+	/// Paints <paramref name="layout"/> with its origin at (<paramref name="x"/>, <paramref name="y"/>) in the area of
+	/// <paramref name="width"/> by <paramref name="height"/> at the snapshot's origin: ClearType over
+	/// <paramref name="backdrop"/>, or corrected greyscale when there is none.
+	/// </summary>
+	internal static void Paint(Gtk.Snapshot snapshot, Pango.Layout layout, int width, int height, double x, double y,
+		Gdk.RGBA color, WpfTextBackdrop? backdrop) =>
+		Paint(snapshot, width, height, color, backdrop, cr =>
+		{
+			cr.MoveTo(x, y);
+			Pango.CairoHelper.ShowLayout(cr, layout);
+		});
+
+	/// <summary>
+	/// The same for text that <paramref name="show"/> draws (in black, at the area's own coordinates) into the context.
+	/// </summary>
+	internal static void Paint(Gtk.Snapshot snapshot, int width, int height, Gdk.RGBA color, WpfTextBackdrop? backdrop,
+		Action<Cairo.Context> show)
+	{
+		width += 2 * Pad;
+		height += 2 * Pad;
 		int scale = backdrop == null ? 1 : Subpixels;
 		using var surface = new Cairo.ImageSurface(Cairo.Format.A8, width * scale, height);
 		using (var cr = new Cairo.Context(surface))
@@ -76,8 +100,8 @@ static class WpfTextRaster
 			cr.FontOptions = options;
 			cr.Scale(scale, 1);
 			cr.SetSourceRGBA(0, 0, 0, 1);
-			cr.MoveTo(dx + Pad + shift, dy + Pad);
-			Pango.CairoHelper.ShowLayout(cr, label.Layout);
+			cr.Translate(Pad, Pad);
+			show(cr);
 		}
 		surface.Flush();
 		using var rect = Graphene.Rect.Alloc();
@@ -89,12 +113,11 @@ static class WpfTextRaster
 			surface.MarkDirty();
 			target.SetSourceRGBA(color.Red, color.Green, color.Blue, color.Alpha);
 			target.MaskSurface(surface, -Pad, -Pad);
-			return true;
+			return;
 		}
 		using var pixels = ClearType(surface, width, height, color, backdrop);
 		target.SetSourceSurface(pixels, -Pad, -Pad);
 		target.Paint();
-		return true;
 	}
 
 	/// <summary>

@@ -179,7 +179,7 @@ public class DatePicker : Control
 		_box = new DatePickerBox(RightDeficit, () => !string.IsNullOrEmpty(_entry?.Text));
 		ApplyChrome(_box);
 
-		_entry = new Gtk.Entry();
+		_entry = new RasterEntry();
 		ApplyChrome(_entry);
 		_entry.PlaceholderText = Watermark;
 		for (var part = _entry.FirstChild?.FirstChild; part != null; part = part.NextSibling) ApplyChrome(part);

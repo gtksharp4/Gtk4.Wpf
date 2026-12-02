@@ -25,7 +25,7 @@ public class ControlGtkSmokeTests : WpfGtkTestBase
 	public void TextBox_Widget_is_GtkEntry() => Run(() =>
 	{
 		var tb = new WpfTextBox { Text = "hi" };
-		Assert.IsType<Gtk.Entry>(tb.Widget);
+		Assert.IsType<System.Windows.Controls.RasterEntry>(tb.Widget);
 	});
 
 	[Fact]

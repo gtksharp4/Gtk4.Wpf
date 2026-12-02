@@ -20,7 +20,7 @@ public class TextBoxGtkSmokeTests : WpfGtkTestBase
 	public void SingleLine_Widget_is_GtkEntry() => Run(() =>
 	{
 		var tb = new TextBox { Text = "hi" };
-		Assert.IsType<Gtk.Entry>(tb.Widget);
+		Assert.IsType<RasterEntry>(tb.Widget);
 	});
 
 	[Fact]

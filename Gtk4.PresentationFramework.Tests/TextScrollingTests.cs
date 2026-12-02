@@ -57,7 +57,7 @@ public class TextScrollingTests : WpfGtkTestBase
 	public void TextBox_scrollbar_visibility_on_single_line_is_store_only() => Run(() =>
 	{
 		var tb = new TextBox { VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
-		Assert.IsType<Gtk.Entry>(tb.Widget);
+		Assert.IsType<RasterEntry>(tb.Widget);
 		Assert.Equal(ScrollBarVisibility.Auto, tb.VerticalScrollBarVisibility);
 	});
 

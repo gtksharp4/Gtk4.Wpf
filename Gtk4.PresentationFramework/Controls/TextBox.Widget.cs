@@ -1,4 +1,5 @@
 using System;
+using System.Windows.Media;
 
 namespace System.Windows.Controls;
 
@@ -32,7 +33,7 @@ public partial class TextBox
 
 	Gtk.Widget CreateSingleLineWidget()
 	{
-		_entry = new Gtk.Entry { Text = Text };
+		_entry = new RasterEntry { Text = Text };
 		ApplyMaxLength(MaxLength);
 		ApplyIsReadOnly(IsReadOnly);
 		ApplyTextAlignment();
@@ -44,9 +45,14 @@ public partial class TextBox
 		return _entry;
 	}
 
+	// The text colour the raster paints with. A non-solid brush or an explicit Background (which the raster hides by
+	// making the view transparent over the box's white) leaves the text to GTK.
+	Gdk.RGBA? RasterForeground() =>
+		Foreground is SolidColorBrush brush && !HasNonInheritedValue(Panel.BackgroundProperty) ? brush.ToGdkRgba() : (Gdk.RGBA?)null;
+
 	Gtk.Widget CreateMultilineWidget()
 	{
-		_textView = new Gtk.TextView { LeftMargin = 2, RightMargin = 2 };
+		_textView = new RasterTextView(RasterForeground) { LeftMargin = 2, RightMargin = 2 };
 		ApplyChrome(_textView);
 		ApplyWrapMode();
 		ApplyIsReadOnly(IsReadOnly);

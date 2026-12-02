@@ -68,7 +68,7 @@ public class ComboBoxGtkSmokeTests : WpfGtkTestBase
 	{
 		var cb = new ComboBox { IsEditable = true, ItemsSource = new[] { "a" } };
 		var box = Assert.IsType<Gtk.Box>(cb.Widget);
-		Assert.IsType<Gtk.Entry>(box.FirstChild);
+		Assert.IsType<RasterEntry>(box.FirstChild);
 	});
 
 	[Fact]
