@@ -58,7 +58,7 @@ headerbar.wpf-caption windowcontrols button.close:hover { background-color: #c42
 
 	static Gtk.CssProvider? _captionProvider;
 
-	Gtk.Label? _captionTitle;
+	CaptionLabel? _captionTitle;
 
 	static void EnsureCaptionCss()
 	{
@@ -80,7 +80,7 @@ headerbar.wpf-caption windowcontrols button.close:hover { background-color: #c42
 		bar.AddCssClass(CaptionClass);
 		// An empty title widget hides GTK's centred bold title; the label below replaces it.
 		bar.TitleWidget = new Gtk.Label();
-		_captionTitle = new Gtk.Label(Title)
+		_captionTitle = new CaptionLabel(Title)
 		{
 			Xalign = 0f,
 			Ellipsize = Pango.EllipsizeMode.End,
@@ -90,6 +90,16 @@ headerbar.wpf-caption windowcontrols button.close:hover { background-color: #c42
 	}
 
 	internal Gtk.Label? CaptionTitleLabel => _captionTitle;
+
+	// DWM draws the caption title in greyscale (see IGreyscaleText).
+	[Gtk.CssName("label")]
+	sealed class CaptionLabel : Gtk.Label, IGreyscaleText
+	{
+		internal CaptionLabel(string title) : base(title) { }
+
+		protected override void OnSnapshot(Gtk.Snapshot snapshot) =>
+			FractionalTextWidth.Snapshot(this, snapshot, base.OnSnapshot);
+	}
 
 	/// <summary>
 	/// The icon files WPF would take the default icon from: the executable of the application (the apphost next

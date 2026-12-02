@@ -112,6 +112,29 @@ public partial class DataGrid
 		widget.StyleContext.AddProvider(_chrome, ChromePriority);
 	}
 
+	// The brush a cell, header or sorted header paints under its text (the chrome CSS above, as WPF brushes), for
+	// the ClearType backdrop; null for a part whose paint is not a plain gradient.
+	internal Brush? TextBackdropBrush(string part)
+	{
+		if (part == CellClass) return RowBackground ?? Brushes.White;
+		if (part == HeaderClass) return _headerBackdrop ??= VerticalGradient("FFFFFF", "FFFFFF", "F7F8FA", "F2F3F5");
+		if (part == SortedHeaderClass) return _sortedHeaderBackdrop ??= VerticalGradient("F2F9FC", "F2F9FC", "E1F1F9", "D8ECF6");
+		return null;
+	}
+
+	Brush? _headerBackdrop, _sortedHeaderBackdrop;
+
+	static Brush VerticalGradient(string top, string step1, string step2, string bottom)
+	{
+		Color C(string hex) => Color.FromRgb(Convert.ToByte(hex.Substring(0, 2), 16), Convert.ToByte(hex.Substring(2, 2), 16),
+			Convert.ToByte(hex.Substring(4, 2), 16));
+		return new LinearGradientBrush(new GradientStopCollection
+		{
+			new GradientStop(C(top), 0), new GradientStop(C(step1), 0.4091), new GradientStop(C(step2), 0.4091),
+			new GradientStop(C(bottom), 1),
+		}, new Point(0, 0), new Point(0, 1));
+	}
+
 	void UpdateChrome()
 	{
 		if (_chrome == null) return;
