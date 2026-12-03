@@ -10,7 +10,14 @@
                 <XamlControlsResources xmlns="using:Microsoft.UI.Xaml.Controls" />
                 <!-- Other merged dictionaries here -->
             </ResourceDictionary.MergedDictionaries>
-            <!-- Other app resources here -->
+            <!-- The Windows default blue palette: the capture must not depend on the accent colour of the machine. -->
+            <Color x:Key="SystemAccentColor">#0078D4</Color>
+            <Color x:Key="SystemAccentColorLight1">#0091F8</Color>
+            <Color x:Key="SystemAccentColorLight2">#4CC2FF</Color>
+            <Color x:Key="SystemAccentColorLight3">#99EBFF</Color>
+            <Color x:Key="SystemAccentColorDark1">#005FB8</Color>
+            <Color x:Key="SystemAccentColorDark2">#003D92</Color>
+            <Color x:Key="SystemAccentColorDark3">#001A68</Color>
         </ResourceDictionary>
     </Application.Resources>
 </Application>

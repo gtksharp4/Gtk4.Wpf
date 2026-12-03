@@ -128,7 +128,7 @@
       "Class": "",
       "Title": "(other process)",
       "Pid": 0,
-      "Utc": "2026-12-03T10:32:08.6585889Z"
+      "Utc": "2026-12-03T10:52:24.2120138Z"
     },
     {
       "Label": "after-launch",
@@ -136,7 +136,7 @@
       "Class": "",
       "Title": "(other process)",
       "Pid": 0,
-      "Utc": "2026-12-03T10:32:08.6789839Z"
+      "Utc": "2026-12-03T10:52:24.2290781Z"
     },
     {
       "Label": "window-found",
@@ -144,7 +144,7 @@
       "Class": "",
       "Title": "(other process)",
       "Pid": 0,
-      "Utc": "2026-12-03T10:32:09.4178172Z"
+      "Utc": "2026-12-03T10:52:24.8605897Z"
     },
     {
       "Label": "after-sizing",
@@ -152,7 +152,7 @@
       "Class": "",
       "Title": "(other process)",
       "Pid": 0,
-      "Utc": "2026-12-03T10:32:12.471889Z"
+      "Utc": "2026-12-03T10:52:27.8843855Z"
     },
     {
       "Label": "before-capture",
@@ -160,7 +160,7 @@
       "Class": "",
       "Title": "(other process)",
       "Pid": 0,
-      "Utc": "2026-12-03T10:32:12.8262342Z"
+      "Utc": "2026-12-03T10:52:28.1104378Z"
     },
     {
       "Label": "after-capture",
@@ -168,7 +168,7 @@
       "Class": "",
       "Title": "(other process)",
       "Pid": 0,
-      "Utc": "2026-12-03T10:32:13.5900179Z"
+      "Utc": "2026-12-03T10:52:28.3894038Z"
     },
     {
       "Label": "end",
@@ -176,7 +176,7 @@
       "Class": "",
       "Title": "(other process)",
       "Pid": 0,
-      "Utc": "2026-12-03T10:32:16.6235086Z"
+      "Utc": "2026-12-03T10:52:31.4634245Z"
     }
   ],
   "exitCode": 0
