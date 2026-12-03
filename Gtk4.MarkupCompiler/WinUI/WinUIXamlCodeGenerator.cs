@@ -581,7 +581,10 @@ namespace Gtk4.MarkupCompiler.WinUI
 				string ownerFq = ResolveType(XName.Get(local.Substring(0, dot), c.Name.NamespaceName), c);
 				string prop = local.Substring(dot + 1);
 				if (ownerFq != fq && !_r.DerivesFrom(fq, ownerFq))
+				{
+					if (TryEmitAttachedPropertyElement(c, v, ownerFq, prop)) return;
 					throw Err(c, "'" + local + "' is not a property of '" + fq + "'.");
+				}
 				Type pt = _r.FindPropertyType(fq, prop);
 				if (pt == null) throw Err(c, "The property '" + prop + "' was not found on '" + fq + "'.");
 
