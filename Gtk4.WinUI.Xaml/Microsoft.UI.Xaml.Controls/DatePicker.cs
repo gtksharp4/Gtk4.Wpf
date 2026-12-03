@@ -34,12 +34,16 @@ public sealed class DatePickerSelectedValueChangedEventArgs
 
 /// <summary>
 /// Month, day and year fields that open a drop-down with one list per visible field. Date is the working date
-/// (today by default); SelectedDate is null until the user or code picks one, and the fields then show "month",
-/// "day" and "year". The two are kept equal once a date is selected. The lists scroll but do not loop; the format
+/// (the 1601-01-01 null sentinel by default); SelectedDate is null until the user or code picks one, and the fields
+/// then show "month", "day" and "year". The two are kept equal once a date is selected. The lists scroll but do not
+/// loop; the format
 /// properties and CalendarIdentifier are stored only (month names are the full culture names).
 /// </summary>
 public sealed class DatePicker : Control
 {
+	/// <summary>The "no date" value of Date (WinUI uses the WinRT DateTime zero: 1601-01-01).</summary>
+	internal static readonly DateTimeOffset NullDate = new DateTimeOffset(1601, 1, 1, 0, 0, 0, TimeSpan.Zero);
+
 	readonly StackPanel _root = new StackPanel();
 	readonly PickerText _header = new PickerText();
 	readonly StackPanel _row = new StackPanel { Orientation = Orientation.Horizontal };
@@ -78,7 +82,7 @@ public sealed class DatePicker : Control
 
 	public static DependencyProperty DateProperty { get; } = DependencyProperty.Register(
 		nameof(Date), typeof(DateTimeOffset), typeof(DatePicker),
-		new PropertyMetadata(CalendarDates.At(DateTime.Today)));
+		new PropertyMetadata(NullDate));
 
 	public static DependencyProperty DayFormatProperty { get; } = DependencyProperty.Register(
 		nameof(DayFormat), typeof(string), typeof(DatePicker), new PropertyMetadata("{day.integer}"));
@@ -261,7 +265,7 @@ public sealed class DatePicker : Control
 		if (!_syncing)
 		{
 			_syncing = true;
-			try { SelectedDate = Date; }
+			try { SelectedDate = Date == NullDate ? (DateTimeOffset?)null : Date; }
 			finally { _syncing = false; }
 		}
 		UpdateText();
@@ -273,10 +277,10 @@ public sealed class DatePicker : Control
 		var old = _previousSelected;
 		var now = SelectedDate;
 		_previousSelected = now;
-		if (!_syncing && now.HasValue)
+		if (!_syncing)
 		{
 			_syncing = true;
-			try { Date = now.Value; }
+			try { Date = now ?? NullDate; }
 			finally { _syncing = false; }
 		}
 		UpdateText();
@@ -308,7 +312,7 @@ public sealed class DatePicker : Control
 	/// <summary>Opens the drop-down on the SelectedDate, or the Date when there is none.</summary>
 	internal void OpenFlyout()
 	{
-		var start = (SelectedDate ?? Date).Date;
+		var start = (SelectedDate ?? (Date == NullDate ? CalendarDates.At(DateTime.Today) : Date)).Date;
 		int minYear = MinYear.Year;
 		int maxYear = Math.Max(minYear, MaxYear.Year);
 		start = CalendarDates.Clamp(start, new DateTime(minYear, 1, 1), new DateTime(maxYear, 12, 31));

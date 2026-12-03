@@ -19,6 +19,8 @@ public sealed class ItemCollection : IObservableVector<object>
 	object? _source;
 	NotifyCollectionChangedEventHandler? _sourceHandler;
 	VectorChangedEventHandler<object>? _vectorHandler;
+	Data.CollectionViewSource? _viewSource;
+	long _viewToken;
 
 	internal ItemCollection()
 	{
@@ -103,9 +105,14 @@ public sealed class ItemCollection : IObservableVector<object>
 	/// <summary>Follows <paramref name="source"/> (null returns to the app-filled list, emptied).</summary>
 	internal void SetSource(object? source)
 	{
-		if (source is Data.CollectionViewSource viewSource)
-			source = viewSource.View;
 		Detach();
+		if (source is Data.CollectionViewSource viewSource)
+		{
+			_viewSource = viewSource;
+			_viewToken = viewSource.RegisterPropertyChangedCallback(
+				Data.CollectionViewSource.ViewProperty, (o, p) => SetSource(viewSource));
+			source = viewSource.View;
+		}
 		_source = source;
 		_items.Clear();
 		if (source is IEnumerable enumerable)
@@ -135,6 +142,11 @@ public sealed class ItemCollection : IObservableVector<object>
 
 	void Detach()
 	{
+		if (_viewSource != null)
+		{
+			_viewSource.UnregisterPropertyChangedCallback(Data.CollectionViewSource.ViewProperty, _viewToken);
+			_viewSource = null;
+		}
 		if (_source is INotifyCollectionChanged notify && _sourceHandler != null)
 			notify.CollectionChanged -= _sourceHandler;
 		else if (_source is IObservableVector<object> vector && _vectorHandler != null)

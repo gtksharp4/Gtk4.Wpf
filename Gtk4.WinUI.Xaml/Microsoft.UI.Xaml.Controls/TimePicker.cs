@@ -34,12 +34,15 @@ public sealed class TimePickerSelectedValueChangedEventArgs
 
 /// <summary>
 /// Hour, minute and (for the 12-hour clock) AM/PM fields that open a drop-down with one list per field. Time is the
-/// working time (zero by default); SelectedTime is null until one is picked and the fields then show "hour" and
+/// working time (the null sentinel of minus one tick by default); SelectedTime is null until one is picked and the fields then show "hour" and
 /// "minute". The two are kept equal once a time is selected. Only the hour and minute of Time are shown. The lists
 /// scroll but do not loop.
 /// </summary>
 public sealed class TimePicker : Control
 {
+	/// <summary>The "no time" value of Time (WinUI uses minus one tick).</summary>
+	internal static readonly TimeSpan NullTime = new TimeSpan(-1);
+
 	static readonly string DefaultClock =
 		CultureInfo.CurrentCulture.DateTimeFormat.ShortTimePattern.Contains('H') ? "24HourClock" : "12HourClock";
 
@@ -53,7 +56,7 @@ public sealed class TimePicker : Control
 	readonly PickerPopup _flyout;
 	EventHandler<TimePickerValueChangedEventArgs>? _timeChanged;
 	TypedEventHandler<TimePicker, TimePickerSelectedValueChangedEventArgs>? _selectedTimeChanged;
-	TimeSpan _previousTime;
+	TimeSpan _previousTime = NullTime;
 	TimeSpan? _previousSelected;
 	bool _syncing;
 
@@ -93,7 +96,7 @@ public sealed class TimePicker : Control
 		nameof(SelectedTime), typeof(TimeSpan?), typeof(TimePicker), new PropertyMetadata(null!));
 
 	public static DependencyProperty TimeProperty { get; } = DependencyProperty.Register(
-		nameof(Time), typeof(TimeSpan), typeof(TimePicker), new PropertyMetadata(TimeSpan.Zero));
+		nameof(Time), typeof(TimeSpan), typeof(TimePicker), new PropertyMetadata(NullTime));
 
 	/// <summary>"12HourClock" or "24HourClock"; the culture's choice by default.</summary>
 	public string ClockIdentifier
@@ -203,7 +206,7 @@ public sealed class TimePicker : Control
 		if (!_syncing)
 		{
 			_syncing = true;
-			try { SelectedTime = Time; }
+			try { SelectedTime = Time == NullTime ? (TimeSpan?)null : Time; }
 			finally { _syncing = false; }
 		}
 		UpdateText();
@@ -215,10 +218,10 @@ public sealed class TimePicker : Control
 		var old = _previousSelected;
 		var now = SelectedTime;
 		_previousSelected = now;
-		if (!_syncing && now.HasValue)
+		if (!_syncing)
 		{
 			_syncing = true;
-			try { Time = now.Value; }
+			try { Time = now ?? NullTime; }
 			finally { _syncing = false; }
 		}
 		UpdateText();
@@ -273,7 +276,7 @@ public sealed class TimePicker : Control
 	/// <summary>Opens the drop-down on the SelectedTime, or the Time when there is none.</summary>
 	internal void OpenFlyout()
 	{
-		var start = SelectedTime ?? Time;
+		var start = SelectedTime ?? (Time == NullTime ? DateTime.Now.TimeOfDay : Time);
 		int hour = ((start.Hours % 24) + 24) % 24;
 		var minutes = Minutes;
 		int minute = Math.Abs(start.Minutes);

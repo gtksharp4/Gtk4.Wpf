@@ -113,7 +113,7 @@ public sealed partial class CalendarView
 				var item = new CalendarViewDayItem();
 				item.SetDate(CalendarDates.At(date));
 				item.Label.Text = date.Day.ToString(CultureInfo.CurrentCulture);
-				item.Changed = () => RefreshItem(item);
+				item.Changed = () => OnDayBlackoutChanged(item);
 				item.Tapped += (s, e) => OnDayTapped(item);
 				Grid.SetRow(item, w + 1);
 				Grid.SetColumn(item, c);
@@ -165,11 +165,20 @@ public sealed partial class CalendarView
 		var date = item.Date;
 		if (SelectionMode == CalendarViewSelectionMode.None || item.IsBlackout || date.Date < Min || date.Date > Max)
 			return;
-		if (SelectionMode == CalendarViewSelectionMode.Multiple && _selected.Contains(date))
+		// As in WinUI, tapping a selected day deselects it, in any mode.
+		if (_selected.Contains(date))
 			_selected.Remove(date);
+		else if (SelectionMode == CalendarViewSelectionMode.Single)
+			_selected.Force(new[] { date });
 		else
 			_selected.Add(date);
-		DayActivated?.Invoke(date);
+	}
+
+	void OnDayBlackoutChanged(CalendarViewDayItem item)
+	{
+		if (item.IsBlackout && _selected.Contains(item.Date))
+			_selected.Remove(item.Date);
+		RefreshItem(item);
 	}
 
 	void BuildYear()

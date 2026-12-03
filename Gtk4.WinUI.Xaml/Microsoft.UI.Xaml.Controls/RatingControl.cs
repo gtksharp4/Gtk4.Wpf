@@ -209,14 +209,13 @@ public sealed class RatingControl : Control
 		else if (dp == ValueProperty)
 		{
 			double v = (double)value!;
-			double clamped = double.IsNaN(v) || v < 0 ? -1 : Math.Min(v, MaxRating);
+			double clamped = double.IsNaN(v) || v < 0 ? -1 : v <= 1 ? 1 : Math.Min(v, MaxRating);
 			if (clamped != v)
 			{
 				Coerce(ValueProperty, clamped);
 				return;
 			}
 			Update();
-			_valueChanged?.Invoke(this, null!);
 		}
 		else if (dp == PlaceholderValueProperty || dp == IsReadOnlyProperty || dp == ItemInfoProperty
 			|| dp == IsEnabledProperty)
@@ -242,7 +241,6 @@ public sealed class RatingControl : Control
 		else if (dp == ValueProperty)
 		{
 			Update();
-			_valueChanged?.Invoke(this, null!);
 		}
 	}
 
@@ -267,7 +265,24 @@ public sealed class RatingControl : Control
 	{
 		if (IsReadOnly || !IsEnabled)
 			return;
-		Value = index == (int)Value && IsClearEnabled ? -1 : index;
+		SetRatingTo(index, true);
+	}
+
+	// Port of RatingControl::SetRatingTo: the only place (with the keyboard) that raises ValueChanged.
+	void SetRatingTo(double newRating, bool fromPointer)
+	{
+		double old = Value;
+		double v = Math.Clamp(newRating, 0, MaxRating);
+		if (!IsClearEnabled && v <= 0)
+			v = 1;
+		if (v == old && IsClearEnabled && (v != MaxRating || fromPointer))
+			v = -1;
+		else if (v <= 0)
+			v = -1;
+		if (v == old)
+			return;
+		Value = v;
+		_valueChanged?.Invoke(this, null!);
 	}
 
 	protected override void OnKeyDown(Microsoft.UI.Xaml.Input.KeyRoutedEventArgs e)
@@ -290,8 +305,8 @@ public sealed class RatingControl : Control
 				return;
 		}
 		double current = Value;
-		double next = current < 0 ? Math.Clamp(InitialSetValue, 1, MaxRating) : Math.Clamp(current + step, 1, MaxRating);
-		Value = next;
+		double next = current < 0 ? Math.Clamp(InitialSetValue, 1, MaxRating) : current + step;
+		SetRatingTo(next, false);
 		e.Handled = true;
 	}
 

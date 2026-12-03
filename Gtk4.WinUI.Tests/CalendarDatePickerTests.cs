@@ -93,7 +93,7 @@ public class CalendarDatePickerTests : GtkTestBase
 	}
 
 	[Fact]
-	public void Picking_the_date_that_is_already_set_still_closes_the_popup()
+	public void Tapping_the_date_that_is_already_set_clears_it_and_keeps_the_popup_open()
 	{
 		InEnglish(() =>
 		{
@@ -101,7 +101,61 @@ public class CalendarDatePickerTests : GtkTestBase
 			using var h = new LayoutHarness(p, 300, 60);
 			p.IsCalendarOpen = true;
 			Tap(p.Calendar.DayItems.First(i => i.Date.Date == new DateTime(2024, 5, 17)));
+			Assert.Null(p.Date);
+			Assert.True(p.IsCalendarOpen);
+			Tap(p.Calendar.DayItems.First(i => i.Date.Date == new DateTime(2024, 5, 18)));
+			Assert.Equal(new DateTime(2024, 5, 18), p.Date!.Value.Date);
 			Assert.False(p.IsCalendarOpen);
+		});
+	}
+
+	[Fact]
+	public void Closed_is_raised_once_for_a_light_dismiss_and_once_for_a_day_pick()
+	{
+		InEnglish(() =>
+		{
+			var p = new CalendarDatePicker { MinDate = D(2000, 1, 1), MaxDate = D(2040, 1, 1) };
+			using var h = new LayoutHarness(p, 300, 60);
+			var closed = 0;
+			p.Closed += (s, e) => closed++;
+			p.IsCalendarOpen = true;
+			p.CalendarPopup.IsOpen = false;
+			Assert.False(p.IsCalendarOpen);
+			Assert.Equal(1, closed);
+			p.IsCalendarOpen = true;
+			Tap(p.Calendar.DayItems.First(i => i.Date.Date.Day == 15 && i.Date.Date.Month == p.Calendar.Displayed.Month));
+			Assert.Equal(2, closed);
+			p.IsCalendarOpen = true;
+			p.IsCalendarOpen = false;
+			Assert.Equal(3, closed);
+		});
+	}
+
+	[Fact]
+	public void Date_is_clamped_to_MinDate_and_MaxDate()
+	{
+		InEnglish(() =>
+		{
+			var p = new CalendarDatePicker { MinDate = D(2024, 1, 1), MaxDate = D(2024, 12, 31) };
+			var changes = 0;
+			p.DateChanged += (s, e) => changes++;
+			p.Date = D(2030, 6, 1);
+			Assert.Equal(new DateTime(2024, 12, 31), p.Date!.Value.Date);
+			Assert.Equal(1, changes);
+			Assert.Equal(new DateTime(2024, 12, 31), p.Calendar.SelectedDates.Single().Date);
+			p.Date = D(1990, 6, 1);
+			Assert.Equal(new DateTime(2024, 1, 1), p.Date!.Value.Date);
+		});
+	}
+
+	[Fact]
+	public void Changing_MinDate_past_the_date_keeps_the_date()
+	{
+		InEnglish(() =>
+		{
+			var p = new CalendarDatePicker { Date = D(2024, 5, 17), MinDate = D(2000, 1, 1), MaxDate = D(2040, 1, 1) };
+			p.MinDate = D(2025, 1, 1);
+			Assert.Equal(new DateTime(2024, 5, 17), p.Date!.Value.Date);
 		});
 	}
 

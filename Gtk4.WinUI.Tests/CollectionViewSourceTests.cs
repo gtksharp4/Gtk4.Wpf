@@ -229,4 +229,45 @@ public class CollectionViewSourceTests : GtkTestBase
 			Assert.Equal(3, list.Items.Count);
 		});
 	}
+
+	[Fact]
+	public void A_ListView_bound_to_an_empty_CollectionViewSource_follows_a_later_Source()
+	{
+		Run(() =>
+		{
+			var cvs = new CollectionViewSource();
+			var list = new ListView { ItemsSource = cvs };
+			Assert.Empty(list.Items);
+			var data = new ObservableCollection<string> { "a", "b" };
+			cvs.Source = data;
+			Assert.Equal(new object[] { "a", "b" }, list.Items.ToArray());
+			data.Add("c");
+			Assert.Equal(3, list.Items.Count);
+			var groups = new ObservableCollection<Group> { new Group("G", "x", "y") };
+			cvs.IsSourceGrouped = true;
+			cvs.Source = groups;
+			Assert.Equal(new object[] { "x", "y" }, list.Items.ToArray());
+			cvs.Source = null!;
+			Assert.Empty(list.Items);
+			list.ItemsSource = null!;
+			cvs.Source = data;
+			Assert.Empty(list.Items);
+		});
+	}
+
+	[Fact]
+	public void ViewProperty_changes_are_observable()
+	{
+		Run(() =>
+		{
+			var cvs = new CollectionViewSource();
+			var seen = 0;
+			cvs.RegisterPropertyChangedCallback(CollectionViewSource.ViewProperty, (o, p) => seen++);
+			Assert.Null(cvs.GetValue(CollectionViewSource.ViewProperty));
+			cvs.Source = new[] { "a" };
+			Assert.Equal(1, seen);
+			Assert.Same(cvs.View, cvs.GetValue(CollectionViewSource.ViewProperty));
+			Assert.NotNull(cvs.View);
+		});
+	}
 }

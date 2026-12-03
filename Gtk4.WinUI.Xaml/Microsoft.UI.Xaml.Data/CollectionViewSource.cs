@@ -10,8 +10,6 @@ namespace Microsoft.UI.Xaml.Data;
 /// </summary>
 public sealed class CollectionViewSource : DependencyObject
 {
-	ICollectionView? _view;
-
 	public CollectionViewSource()
 	{
 	}
@@ -47,15 +45,15 @@ public sealed class CollectionViewSource : DependencyObject
 	}
 
 	/// <summary>The view over the source: null while there is no source.</summary>
-	public ICollectionView View => _view ??= CreateView();
+	public ICollectionView View => (ICollectionView)GetValue(ViewProperty);
 
 	internal override void OnPropertyChangedCore(DependencyProperty dp, object? oldValue, object? newValue)
 	{
 		base.OnPropertyChangedCore(dp, oldValue, newValue);
 		if (dp == SourceProperty || dp == IsSourceGroupedProperty || dp == ItemsPathProperty)
 		{
-			(_view as CollectionView)?.Dispose();
-			_view = null;
+			(GetValue(ViewProperty) as CollectionView)?.Dispose();
+			SetValue(ViewProperty, CreateView());
 		}
 	}
 

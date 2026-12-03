@@ -87,7 +87,7 @@ public class RatingControlTests : GtkTestBase
 			r.ValueChanged += (s, e) => count++;
 			r.Value = 9;
 			Assert.Equal(5, r.Value);
-			Assert.Equal(1, count);
+			Assert.Equal(0, count);
 			r.Value = -7;
 			Assert.Equal(-1, r.Value);
 			r.Value = 4;
@@ -133,7 +133,7 @@ public class RatingControlTests : GtkTestBase
 	{
 		Run(() =>
 		{
-			var r = new RatingControl { InitialSetValue = 2 };
+			var r = new RatingControl { InitialSetValue = 2, IsClearEnabled = false };
 			r.Peer.RaiseKeyDownForTest(WpfInput.Key.Right);
 			Assert.Equal(2, r.Value);
 			r.Peer.RaiseKeyDownForTest(WpfInput.Key.Right);
@@ -141,6 +141,30 @@ public class RatingControlTests : GtkTestBase
 			r.Peer.RaiseKeyDownForTest(WpfInput.Key.Left);
 			r.Peer.RaiseKeyDownForTest(WpfInput.Key.Left);
 			r.Peer.RaiseKeyDownForTest(WpfInput.Key.Left);
+			Assert.Equal(1, r.Value);
+		});
+	}
+
+	[Fact]
+	public void Left_from_one_clears_the_value_and_raises_ValueChanged_once()
+	{
+		Run(() =>
+		{
+			var r = new RatingControl { Value = 1 };
+			var count = 0;
+			r.ValueChanged += (s, e) => count++;
+			r.Peer.RaiseKeyDownForTest(WpfInput.Key.Left);
+			Assert.Equal(-1, r.Value);
+			Assert.Equal(1, count);
+		});
+	}
+
+	[Fact]
+	public void Small_positive_values_coerce_to_one()
+	{
+		Run(() =>
+		{
+			var r = new RatingControl { Value = 0.5 };
 			Assert.Equal(1, r.Value);
 		});
 	}

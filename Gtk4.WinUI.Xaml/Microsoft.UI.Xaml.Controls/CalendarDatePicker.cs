@@ -23,7 +23,7 @@ public sealed class CalendarDatePickerDateChangedEventArgs
 /// <summary>
 /// A field that shows a date (or placeholder text) and opens a <see cref="CalendarView"/> in a popup. The date is
 /// shown in the culture's short date pattern; DateFormat, CalendarIdentifier, DayOfWeekFormat, IsGroupLabelVisible
-/// and CalendarViewStyle are stored only. A date set in code is not clamped to MinDate and MaxDate.
+/// and CalendarViewStyle are stored only. A date set in code is clamped to MinDate..MaxDate.
 /// </summary>
 public sealed class CalendarDatePicker : Control
 {
@@ -41,6 +41,7 @@ public sealed class CalendarDatePicker : Control
 	TypedEventHandler<CalendarDatePicker, CalendarDatePickerDateChangedEventArgs>? _dateChanged;
 	CalendarViewDayItemChangingEventHandler? _dayItemChanging;
 	bool _syncing;
+	bool _openFailed;
 
 	public CalendarDatePicker()
 	{
@@ -54,7 +55,6 @@ public sealed class CalendarDatePicker : Control
 		_root.Children.Add(_host);
 		_root.Children.Add(_description.Presenter);
 		_calendar.SelectedDatesChanged += OnCalendarSelection;
-		_calendar.DayActivated += d => IsCalendarOpen = false;
 		_calendar.CalendarViewDayItemChanging += (s, e) => _dayItemChanging?.Invoke(_calendar, e);
 		_field.Click += (s, e) => IsCalendarOpen = !IsCalendarOpen;
 		_popup.Closed += (s, e) =>
@@ -92,7 +92,7 @@ public sealed class CalendarDatePicker : Control
 
 	public static DependencyProperty FirstDayOfWeekProperty { get; } = DependencyProperty.Register(
 		nameof(FirstDayOfWeek), typeof(GDayOfWeek), typeof(CalendarDatePicker),
-		new PropertyMetadata((GDayOfWeek)CalendarDates.CultureFirstDay));
+		PropertyMetadata.Create(() => (object)(GDayOfWeek)CalendarDates.CultureFirstDay));
 
 	public static DependencyProperty HeaderProperty { get; } = DependencyProperty.Register(
 		nameof(Header), typeof(object), typeof(CalendarDatePicker), new PropertyMetadata(null!));
@@ -118,11 +118,11 @@ public sealed class CalendarDatePicker : Control
 
 	public static DependencyProperty MaxDateProperty { get; } = DependencyProperty.Register(
 		nameof(MaxDate), typeof(DateTimeOffset), typeof(CalendarDatePicker),
-		new PropertyMetadata(CalendarView.MaxDateProperty.GetMetadata(typeof(CalendarView)).DefaultValue));
+		PropertyMetadata.Create(CalendarView.DefaultMax));
 
 	public static DependencyProperty MinDateProperty { get; } = DependencyProperty.Register(
 		nameof(MinDate), typeof(DateTimeOffset), typeof(CalendarDatePicker),
-		new PropertyMetadata(CalendarView.MinDateProperty.GetMetadata(typeof(CalendarView)).DefaultValue));
+		PropertyMetadata.Create(CalendarView.DefaultMin));
 
 	public static DependencyProperty PlaceholderTextProperty { get; } = DependencyProperty.Register(
 		nameof(PlaceholderText), typeof(string), typeof(CalendarDatePicker), new PropertyMetadata(string.Empty));
@@ -281,7 +281,18 @@ public sealed class CalendarDatePicker : Control
 	{
 		base.ApplyToPeer(dp, value);
 		if (dp == DateProperty)
+		{
+			if (value is DateTimeOffset date)
+			{
+				var clamped = CalendarDates.Clamp(date.Date, MinDate.Date, MaxDate.Date);
+				if (clamped != date.Date)
+				{
+					Date = CalendarDates.At(clamped);
+					return;
+				}
+			}
 			OnDateChanged();
+		}
 		else if (dp == PlaceholderTextProperty)
 			UpdateText();
 		else if (dp == IsCalendarOpenProperty)
@@ -319,12 +330,9 @@ public sealed class CalendarDatePicker : Control
 			_syncing = true;
 			try
 			{
-				_calendar.SelectedDates.Clear();
+				_calendar.ForceSelection(now);
 				if (now.HasValue)
-				{
-					_calendar.SelectedDates.Add(now.Value);
 					_calendar.SetDisplayDate(now.Value);
-				}
 			}
 			finally
 			{
@@ -347,18 +355,24 @@ public sealed class CalendarDatePicker : Control
 		{
 			_syncing = false;
 		}
+		// As in WinUI, picking a date closes the popup; deselecting the date keeps it open.
+		if (e.AddedDates.Count > 0)
+			IsCalendarOpen = false;
 	}
 
 	void OnOpenChanged(bool open)
 	{
-		if (open == _popup.IsOpen)
-			return;
 		if (!open)
 		{
-			_popup.IsOpen = false;
+			if (_openFailed)
+				return;
+			if (_popup.IsOpen)
+				_popup.IsOpen = false;
 			_closed?.Invoke(this, null!);
 			return;
 		}
+		if (_popup.IsOpen)
+			return;
 		_chrome.Background = FluentBrush.Get(this, "SolidBackgroundFillColorSecondaryBrush");
 		_chrome.BorderBrush = FluentBrush.Get(this, "SurfaceStrokeColorFlyoutBrush");
 		try
@@ -367,7 +381,9 @@ public sealed class CalendarDatePicker : Control
 		}
 		catch (InvalidOperationException)
 		{
-			SetValue(IsCalendarOpenProperty, false);
+			_openFailed = true;
+			try { SetValue(IsCalendarOpenProperty, false); }
+			finally { _openFailed = false; }
 			throw;
 		}
 		_opened?.Invoke(this, null!);

@@ -25,12 +25,12 @@ public class DateAndTimePickerTests : GtkTestBase
 	// ---- DatePicker ----
 
 	[Fact]
-	public void DatePicker_starts_on_today_with_no_selection_and_placeholder_fields()
+	public void DatePicker_starts_on_the_null_date_with_no_selection_and_placeholder_fields()
 	{
 		InEnglish(() =>
 		{
 			var p = new DatePicker();
-			Assert.Equal(DateTime.Today, p.Date.Date);
+			Assert.Equal(new DateTime(1601, 1, 1), p.Date.Date);
 			Assert.Null(p.SelectedDate);
 			Assert.Equal("month", p.MonthField.Content);
 			Assert.Equal("day", p.DayField.Content);
@@ -58,7 +58,7 @@ public class DateAndTimePickerTests : GtkTestBase
 			Assert.Equal("selected ->2/29/2024", log[0]);
 			p.SelectedDate = null;
 			Assert.Equal("month", p.MonthField.Content);
-			Assert.Equal(new DateTime(2025, 1, 5), p.Date.Date);
+			Assert.Equal(new DateTime(1601, 1, 1), p.Date.Date);
 		});
 	}
 
@@ -196,11 +196,39 @@ public class DateAndTimePickerTests : GtkTestBase
 			Assert.Equal(new TimeSpan(18, 45, 0), p.Time);
 			Assert.Equal(new[]
 			{
-				"selected ->09:30:00", "time 00:00:00->09:30:00", "time 09:30:00->18:45:00",
+				"selected ->09:30:00", "time -00:00:00.0000001->09:30:00", "time 09:30:00->18:45:00",
 				"selected 09:30:00->18:45:00",
 			}, log);
 			p.SelectedTime = null;
 			Assert.Equal("hour", p.HourField.Content);
+			Assert.Equal(new TimeSpan(-1), p.Time);
+		});
+	}
+
+	[Fact]
+	public void Setting_Time_to_midnight_selects_midnight()
+	{
+		InEnglish(() =>
+		{
+			var p = new TimePicker();
+			Assert.Equal(new TimeSpan(-1), p.Time);
+			Assert.Null(p.SelectedTime);
+			p.Time = TimeSpan.Zero;
+			Assert.Equal(TimeSpan.Zero, p.SelectedTime);
+			Assert.Equal("12", p.HourField.Content);
+		});
+	}
+
+	[Fact]
+	public void Setting_Date_to_today_selects_today_and_clearing_SelectedDate_restores_the_null_date()
+	{
+		InEnglish(() =>
+		{
+			var p = new DatePicker();
+			p.Date = D(DateTime.Today.Year, DateTime.Today.Month, DateTime.Today.Day);
+			Assert.Equal(DateTime.Today, p.SelectedDate!.Value.Date);
+			p.SelectedDate = null;
+			Assert.Equal(new DateTime(1601, 1, 1), p.Date.Date);
 		});
 	}
 

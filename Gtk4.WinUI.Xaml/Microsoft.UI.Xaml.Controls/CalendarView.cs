@@ -15,7 +15,9 @@ namespace Microsoft.UI.Xaml.Controls;
 /// </summary>
 public sealed partial class CalendarView : Control
 {
-	static readonly int ThisYear = DateTime.Today.Year;
+	internal static object DefaultMax() => CalendarDates.At(new DateTime(DateTime.Today.Year + 100, 12, 31));
+
+	internal static object DefaultMin() => CalendarDates.At(new DateTime(DateTime.Today.Year - 100, 1, 1));
 
 	readonly StackPanel _root = new StackPanel();
 	readonly Grid _header = new Grid();
@@ -66,7 +68,7 @@ public sealed partial class CalendarView : Control
 
 	public static DependencyProperty FirstDayOfWeekProperty { get; } = DependencyProperty.Register(
 		nameof(FirstDayOfWeek), typeof(global::Windows.Globalization.DayOfWeek), typeof(CalendarView),
-		new PropertyMetadata((global::Windows.Globalization.DayOfWeek)CalendarDates.CultureFirstDay));
+		PropertyMetadata.Create(() => (object)(global::Windows.Globalization.DayOfWeek)CalendarDates.CultureFirstDay));
 
 	public static DependencyProperty IsGroupLabelVisibleProperty { get; } = DependencyProperty.Register(
 		nameof(IsGroupLabelVisible), typeof(bool), typeof(CalendarView), new PropertyMetadata(false));
@@ -79,11 +81,11 @@ public sealed partial class CalendarView : Control
 
 	public static DependencyProperty MaxDateProperty { get; } = DependencyProperty.Register(
 		nameof(MaxDate), typeof(DateTimeOffset), typeof(CalendarView),
-		new PropertyMetadata(CalendarDates.At(new DateTime(ThisYear + 100, 12, 31))));
+		PropertyMetadata.Create(DefaultMax));
 
 	public static DependencyProperty MinDateProperty { get; } = DependencyProperty.Register(
 		nameof(MinDate), typeof(DateTimeOffset), typeof(CalendarView),
-		new PropertyMetadata(CalendarDates.At(new DateTime(ThisYear - 100, 1, 1))));
+		PropertyMetadata.Create(DefaultMin));
 
 	public static DependencyProperty NumberOfWeeksInViewProperty { get; } = DependencyProperty.Register(
 		nameof(NumberOfWeeksInView), typeof(int), typeof(CalendarView), new PropertyMetadata(6));
@@ -178,7 +180,12 @@ public sealed partial class CalendarView : Control
 	public int NumberOfWeeksInView
 	{
 		get => (int)GetValue(NumberOfWeeksInViewProperty);
-		set => SetValue(NumberOfWeeksInViewProperty, value);
+		set
+		{
+			if (value < 2 || value > 8)
+				throw new ArgumentException("NumberOfWeeksInView must be from 2 to 8.", nameof(value));
+			SetValue(NumberOfWeeksInViewProperty, value);
+		}
 	}
 
 	public CalendarViewSelectionMode SelectionMode
@@ -189,8 +196,8 @@ public sealed partial class CalendarView : Control
 
 	/// <summary>
 	/// The selected dates. Adding, removing or clearing raises <see cref="SelectedDatesChanged"/>. The list follows
-	/// SelectionMode (None keeps it empty, Single keeps the latest date) and drops dates outside MinDate..MaxDate
-	/// and duplicates.
+	/// SelectionMode: Add throws in None mode, in Single mode when a date is selected, and for a blackout day. Dates
+	/// outside MinDate..MaxDate are kept; duplicates are dropped.
 	/// </summary>
 	public IList<DateTimeOffset> SelectedDates => _selected;
 
@@ -262,8 +269,9 @@ public sealed partial class CalendarView : Control
 			throw new ArgumentOutOfRangeException(columns < 1 ? nameof(columns) : nameof(rows));
 	}
 
-	/// <summary>A selectable day was tapped (also when it was already selected).</summary>
-	internal event Action<DateTimeOffset>? DayActivated;
+	/// <summary>Replaces the selection without the checks of <see cref="SelectedDates"/> (for the date picker).</summary>
+	internal void ForceSelection(DateTimeOffset? date) =>
+		_selected.Force(date.HasValue ? new[] { date.Value } : Array.Empty<DateTimeOffset>());
 
 	internal DateTime Min => MinDate.Date;
 
@@ -387,24 +395,35 @@ public sealed partial class CalendarView : Control
 
 		IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 
-		/// <summary>Re-applies the mode and range to the current dates.</summary>
-		public void Reconcile() => Commit(new List<DateTimeOffset>(_items));
+		/// <summary>Re-applies the selection mode (None clears, Single keeps the first date).</summary>
+		public void Reconcile() => Commit(new List<DateTimeOffset>(_items), false);
 
-		void Commit(List<DateTimeOffset> target)
+		/// <summary>Replaces the selection without the WinUI insert checks (used by the control itself).</summary>
+		internal void Force(IEnumerable<DateTimeOffset> dates) => Commit(new List<DateTimeOffset>(dates), false);
+
+		void Commit(List<DateTimeOffset> target, bool validate = true)
 		{
 			var mode = _owner.SelectionMode;
-			var min = _owner.Min;
-			var max = _owner.Max;
 			var normalised = new List<DateTimeOffset>();
-			if (mode != CalendarViewSelectionMode.None)
-			{
-				foreach (var d in target)
-					if (d.Date >= min && d.Date <= max && !normalised.Any(n => n.Date == d.Date))
-						normalised.Add(d);
-				if (mode == CalendarViewSelectionMode.Single && normalised.Count > 1)
-					normalised = new List<DateTimeOffset> { normalised[normalised.Count - 1] };
-			}
+			foreach (var d in target)
+				if (!normalised.Any(n => n.Date == d.Date))
+					normalised.Add(d);
 			var added = normalised.Where(n => !_items.Any(o => o.Date == n.Date)).ToList();
+			if (validate && added.Count > 0)
+			{
+				if (mode == CalendarViewSelectionMode.None)
+					throw new InvalidOperationException("SelectedDates cannot get a date while SelectionMode is None.");
+				if (mode == CalendarViewSelectionMode.Single && normalised.Count > 1)
+					throw new InvalidOperationException("SelectedDates holds one date while SelectionMode is Single.");
+				foreach (var d in added)
+					if (_owner._days.Any(i => i.IsBlackout && i.Date.Date == d.Date))
+						throw new InvalidOperationException("A blackout date cannot be selected.");
+			}
+			if (mode == CalendarViewSelectionMode.None)
+				normalised.Clear();
+			else if (mode == CalendarViewSelectionMode.Single && normalised.Count > 1)
+				normalised.RemoveRange(1, normalised.Count - 1);
+			added = normalised.Where(n => !_items.Any(o => o.Date == n.Date)).ToList();
 			var removed = _items.Where(o => !normalised.Any(n => n.Date == o.Date)).ToList();
 			_items = normalised;
 			if (added.Count == 0 && removed.Count == 0)

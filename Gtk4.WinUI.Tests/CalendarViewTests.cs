@@ -56,8 +56,9 @@ public class CalendarViewTests : GtkTestBase
 			Assert.Equal("February 2024", c.HeaderButton.Content);
 			c.NumberOfWeeksInView = 4;
 			Assert.Equal(28, c.DayItems.Count);
-			c.NumberOfWeeksInView = 99;
-			Assert.Equal(8, c.NumberOfWeeksInView);
+			Assert.Throws<ArgumentException>(() => c.NumberOfWeeksInView = 99);
+			Assert.Throws<ArgumentException>(() => c.NumberOfWeeksInView = 1);
+			c.NumberOfWeeksInView = 8;
 			Assert.Equal(56, c.DayItems.Count);
 		});
 	}
@@ -122,10 +123,12 @@ public class CalendarViewTests : GtkTestBase
 			Assert.Equal(2, events.Count);
 			Assert.Equal(new[] { new DateTime(2024, 5, 10) }, events[1].RemovedDates.Select(d => d.Date));
 			Assert.Equal(new[] { new DateTime(2024, 5, 12) }, events[1].AddedDates.Select(d => d.Date));
-			// Tapping the selected day again keeps it selected and raises nothing.
-			Tap(c.DayItems.First(i => i.Date.Date == new DateTime(2024, 5, 12)));
-			Assert.Equal(2, events.Count);
 			Assert.Equal(2, c.DayItems.First(i => i.Date.Date == new DateTime(2024, 5, 12)).Frame.BorderThickness.Left);
+			// As in WinUI, tapping the selected day deselects it.
+			Tap(c.DayItems.First(i => i.Date.Date == new DateTime(2024, 5, 12)));
+			Assert.Empty(c.SelectedDates);
+			Assert.Equal(3, events.Count);
+			Assert.Equal(new[] { new DateTime(2024, 5, 12) }, events[2].RemovedDates.Select(d => d.Date));
 		});
 	}
 
@@ -151,7 +154,7 @@ public class CalendarViewTests : GtkTestBase
 	}
 
 	[Fact]
-	public void Programmatic_SelectedDates_changes_raise_the_event_and_obey_mode_and_range()
+	public void Programmatic_SelectedDates_changes_raise_the_event_and_obey_the_mode()
 	{
 		InEnglish(() =>
 		{
@@ -159,21 +162,73 @@ public class CalendarViewTests : GtkTestBase
 			var count = 0;
 			c.SelectedDatesChanged += (s, e) => count++;
 			c.SelectedDates.Add(D(2024, 5, 1));
-			c.SelectedDates.Add(D(2024, 5, 2));
-			Assert.Equal(new[] { new DateTime(2024, 5, 2) }, c.SelectedDates.Select(d => d.Date));
-			c.SelectedDates.Add(D(1999, 1, 1));
-			Assert.Single(c.SelectedDates);
-			Assert.Equal(2, count);
+			// Single mode with a date selected: a second Add fails like WinUI's ERROR_CALENDAR_CANNOT_SELECT_MORE_DATES.
+			Assert.Throws<InvalidOperationException>(() => c.SelectedDates.Add(D(2024, 5, 2)));
+			Assert.Equal(new[] { new DateTime(2024, 5, 1) }, c.SelectedDates.Select(d => d.Date));
+			Assert.Equal(1, count);
 			c.SelectionMode = CalendarViewSelectionMode.Multiple;
-			c.SelectedDates.Add(D(2024, 5, 2));
+			c.SelectedDates.Add(D(2024, 5, 1));
 			Assert.Single(c.SelectedDates);
 			c.SelectedDates.Add(D(2024, 5, 9));
 			Assert.Equal(2, c.SelectedDates.Count);
+			// Dates outside MinDate..MaxDate are not dropped when the range changes.
 			c.MaxDate = D(2024, 5, 5);
-			Assert.Equal(new[] { new DateTime(2024, 5, 2) }, c.SelectedDates.Select(d => d.Date));
+			Assert.Equal(2, c.SelectedDates.Count);
 			c.SelectedDates.Clear();
 			Assert.Empty(c.SelectedDates);
+			c.SelectionMode = CalendarViewSelectionMode.None;
+			Assert.Throws<InvalidOperationException>(() => c.SelectedDates.Add(D(2024, 5, 2)));
 		});
+	}
+
+	[Fact]
+	public void Switching_Multiple_to_Single_keeps_the_first_date_and_None_clears()
+	{
+		InEnglish(() =>
+		{
+			var c = Make(new DateTime(2024, 5, 1));
+			c.SelectionMode = CalendarViewSelectionMode.Multiple;
+			c.SelectedDates.Add(D(2024, 5, 3));
+			c.SelectedDates.Add(D(2024, 5, 9));
+			c.SelectionMode = CalendarViewSelectionMode.Single;
+			Assert.Equal(new[] { new DateTime(2024, 5, 3) }, c.SelectedDates.Select(d => d.Date));
+			c.SelectionMode = CalendarViewSelectionMode.None;
+			Assert.Empty(c.SelectedDates);
+		});
+	}
+
+	[Fact]
+	public void Making_a_selected_day_blackout_deselects_it_and_a_blackout_day_cannot_be_added()
+	{
+		InEnglish(() =>
+		{
+			var c = Make(new DateTime(2024, 5, 1));
+			var events = 0;
+			c.SelectedDatesChanged += (s, e) => events++;
+			c.SelectedDates.Add(D(2024, 5, 8));
+			var item = c.DayItems.First(i => i.Date.Date == new DateTime(2024, 5, 8));
+			item.IsBlackout = true;
+			Assert.Empty(c.SelectedDates);
+			Assert.Equal(2, events);
+			Assert.Throws<InvalidOperationException>(() => c.SelectedDates.Add(D(2024, 5, 8)));
+		});
+	}
+
+	[Fact]
+	public void The_default_FirstDayOfWeek_follows_the_culture_current_when_it_is_first_read()
+	{
+		var old = CultureInfo.CurrentCulture;
+		try
+		{
+			Run(() =>
+			{
+				CultureInfo.CurrentCulture = new CultureInfo("en-US");
+				Assert.Equal(global::Windows.Globalization.DayOfWeek.Sunday, new CalendarView().FirstDayOfWeek);
+				CultureInfo.CurrentCulture = new CultureInfo("de-DE");
+				Assert.Equal(global::Windows.Globalization.DayOfWeek.Monday, new CalendarView().FirstDayOfWeek);
+			});
+		}
+		finally { CultureInfo.CurrentCulture = old; }
 	}
 
 	[Fact]
