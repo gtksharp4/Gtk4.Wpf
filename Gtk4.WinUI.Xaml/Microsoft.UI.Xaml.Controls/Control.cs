@@ -158,8 +158,12 @@ public class ContentControl : Control
 	{
 		base.ApplyToPeer(dp, value);
 		if (dp == ContentProperty)
-			ContentHost.Set(this, (WpfC.ContentControl)Peer, value);
+			OnContentChanged(value);
 	}
+
+	/// <summary>Moves the new content into the peer; composite controls route it into their own template.</summary>
+	internal virtual void OnContentChanged(object? content) =>
+		ContentHost.Set(this, (WpfC.ContentControl)Peer, content);
 
 	internal override IEnumerable<DependencyObject> LogicalChildren =>
 		Content is UIElement element ? new DependencyObject[] { element } : Array.Empty<DependencyObject>();
