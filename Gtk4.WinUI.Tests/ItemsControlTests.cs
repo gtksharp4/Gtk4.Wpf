@@ -29,6 +29,8 @@ public class Person : INotifyPropertyChanged
 
 	public int Id { get; set; }
 
+	public System.Collections.Generic.List<string> Tags { get; } = new System.Collections.Generic.List<string> { "x", "y" };
+
 	public override string ToString() => "P:" + Name;
 }
 

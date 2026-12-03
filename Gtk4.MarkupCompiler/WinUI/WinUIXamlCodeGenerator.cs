@@ -175,6 +175,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 				sb.Append(ind).Append("\t}\n");
 				AppendXBindMembers(sb, ind);
 				if (_usesStaticResource) AppendResourceHelper(sb, ind);
+				AppendTemplateMembers(sb, ind);
 				sb.Append(ind).Append("}\n");
 				if (ns0 != null) sb.Append("}\n");
 				return sb.ToString();
@@ -250,6 +251,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 			{
 				if (e.Name.NamespaceName == XamlNs) return EmitXamlLiteral(e);
 				string fq = ResolveType(e.Name, e);
+				if (IsTemplateType(fq)) return EmitTemplate(e, fq);
 				if (!IsOpaque(fq) && !_r.IsInstantiable(fq))
 					throw Err(e, "The type '" + fq + "' cannot be created in XAML: it has no public parameterless constructor.");
 				string id = "__e" + (++_counter);
@@ -305,7 +307,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 						case "Name": DeclareName(e, value, v, fq, isRoot, fieldModifier); return;
 						case "Class": case "ClassModifier": case "Key": case "FieldModifier": case "Subclass": return;
 						case "Uid": return;
-						case "Phase": case "DefaultBindMode": return;
+						case "Phase": case "DefaultBindMode": case "DataType": return;
 						case "Bind": case "Load": case "DeferLoadStrategy":
 							throw Err(e, "x:" + local + " is not supported yet; use {x:Bind} as a markup extension on a "
 								+ "property or event attribute, and avoid x:Load / x:DeferLoadStrategy.");
@@ -340,7 +342,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 						EmitXBindEvent(e, v, fq, local, value);
 						return;
 					}
-					Emit(v + "." + local + " += this." + value.Trim() + ";");
+					Emit(v + "." + local + " += " + _pageExpr + "." + value.Trim() + ";");
 					return;
 				}
 				SetProperty(e, v, fq, local, value);

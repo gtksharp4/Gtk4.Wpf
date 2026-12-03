@@ -11,6 +11,7 @@ namespace Microsoft.UI.Xaml.Controls;
 /// every item eagerly: there is no virtualisation, so very long lists cost one GTK widget tree per item. Item
 /// changes of an <c>INotifyCollectionChanged</c> source are applied incrementally.
 /// </summary>
+[Markup.ContentProperty(Name = "Items")]
 public class ItemsControl : Control
 {
 	readonly ItemCollection _items = new ItemCollection();

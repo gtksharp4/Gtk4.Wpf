@@ -95,6 +95,9 @@ namespace Gtk4.MarkupCompiler.WinUI
 			_error = error;
 		}
 
+		/// <summary>The C# expression the path starts from: the page, or the data item inside a data template.</summary>
+		internal string Root { get; set; } = "this";
+
 		/// <summary>The property accesses along the path: the C# owner expression and the property name.</summary>
 		internal List<KeyValuePair<string, string>> Steps { get; } = new List<KeyValuePair<string, string>>();
 
@@ -110,7 +113,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 			_i = 0;
 			try
 			{
-				if (_s.Length == 0 || _s == ".") return "this";
+				if (_s.Length == 0 || _s == ".") return Root;
 				string expr = Chain();
 				Skip();
 				if (_i < _s.Length) throw _error("Unexpected '" + _s.Substring(_i) + "' in the binding path '" + path + "'.");
@@ -191,12 +194,12 @@ namespace Gtk4.MarkupCompiler.WinUI
 				}
 				else if (_i < _s.Length && _s[_i] == '(')
 				{
-					cur = "this." + first + Call();
+					cur = Root + "." + first + Call();
 				}
 				else
 				{
-					Steps.Add(new KeyValuePair<string, string>("this", first));
-					cur = "this." + first;
+					Steps.Add(new KeyValuePair<string, string>(Root, first));
+					cur = Root + "." + first;
 				}
 			}
 			while (true)
@@ -269,7 +272,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 				if (double.TryParse(t, NumberStyles.Float, CultureInfo.InvariantCulture, out double d))
 					return d.ToString("R", CultureInfo.InvariantCulture);
 			}
-			var nested = new XBindPathTranslator(_typeOf, _error);
+			var nested = new XBindPathTranslator(_typeOf, _error) { Root = Root };
 			string expr = nested.Translate(t);
 			Steps.AddRange(nested.Steps);
 			return expr;

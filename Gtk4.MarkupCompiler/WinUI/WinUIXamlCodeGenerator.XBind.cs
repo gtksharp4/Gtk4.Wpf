@@ -158,7 +158,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 				int modeValue = mode == "OneTime" || mode == "Default" ? 0 : mode == "OneWay" ? 1 : mode == "TwoWay" ? 2 : -1;
 				if (modeValue < 0) throw Err(e, "The binding mode '" + mode + "' is not valid.");
 
-				var translator = new XBindPathTranslator(t => TypeOf(t, e), ErrFor(e));
+				var translator = new XBindPathTranslator(t => TypeOf(t, e), ErrFor(e)) { Root = _xbindRoot };
 				string path = translator.Translate(x.Path ?? "");
 				string id = "__b" + (++_counter);
 				string dpRef = G(fq) + "." + prop + "Property";
@@ -194,15 +194,15 @@ namespace Gtk4.MarkupCompiler.WinUI
 					{
 						string back = translator.Translate(bindBack);
 						int dot = back.LastIndexOf('.');
-						string owner = dot < 0 ? "this" : back.Substring(0, dot);
+						string owner = dot < 0 ? _xbindRoot : back.Substring(0, dot);
 						string method = dot < 0 ? back : back.Substring(dot + 1);
-						bool isThis = owner.StartsWith("this", StringComparison.Ordinal);
+						bool isThis = owner.StartsWith(_xbindRoot, StringComparison.Ordinal);
 						Emit(id + ".Back = () => " + id + ".CallBack(" + (isThis ? "(object)" + owner : "null") + ", "
 							+ (isThis ? "null" : "typeof(" + owner + ")") + ", " + WinUIValues.Literal(method) + ");");
 					}
 					else
 					{
-						if (path == "this" || path.EndsWith(")", StringComparison.Ordinal))
+						if (path == _xbindRoot || path.EndsWith(")", StringComparison.Ordinal))
 							throw Err(e, "A TwoWay {x:Bind} needs a writable property path or a BindBack method.");
 						Emit(id + ".Back = () => " + id + ".AssignBack(() => " + path + ", __x => " + path + " = __x);");
 					}
@@ -224,7 +224,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 				if (handler == null)
 					throw Err(e, "The event '" + ev + "' on '" + fq + "' must be a known event to bind a method to it.");
 				var parameters = handler.GetMethod("Invoke").GetParameters();
-				var translator = new XBindPathTranslator(t => TypeOf(t, e), ErrFor(e));
+				var translator = new XBindPathTranslator(t => TypeOf(t, e), ErrFor(e)) { Root = _xbindRoot };
 				string expr = translator.Translate(x.Path ?? "");
 				int dot = expr.LastIndexOf('.');
 				if (dot < 0 || !(char.IsLetter(expr[expr.Length - 1]) || expr[expr.Length - 1] == '_'))
@@ -239,7 +239,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 					_handlerDefs.Add(new[] { handlerFq, index.ToString(), args });
 				}
 				string names = string.Join(", ", parameters.Select((p, i) => "__p" + i));
-				string guard = owner.StartsWith("this", StringComparison.Ordinal)
+				string guard = owner.StartsWith(_xbindRoot, StringComparison.Ordinal)
 					? "object __o; try { __o = " + owner + "; } catch (global::System.NullReferenceException __n) when (__n.TargetSite == null || __n.TargetSite.Name.Contains(\"b__\")) { return; } "
 						+ "if (__o == null) return; "
 					: "";
