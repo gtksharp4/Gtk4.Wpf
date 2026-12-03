@@ -13,7 +13,7 @@ namespace Microsoft.UI.Xaml.Controls;
 /// <see cref="CalendarViewDayItem"/>s; year and decade cells are plain labels. Keyboard navigation, the scrolling
 /// animation and the item-level styling brushes beyond the common ones are not provided.
 /// </summary>
-public sealed partial class CalendarView : Control
+public partial class CalendarView : Control
 {
 	internal static object DefaultMax() => CalendarDates.At(new DateTime(DateTime.Today.Year + 100, 12, 31));
 

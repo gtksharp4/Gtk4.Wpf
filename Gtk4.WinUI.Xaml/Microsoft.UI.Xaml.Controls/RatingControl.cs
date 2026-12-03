@@ -13,7 +13,7 @@ public class RatingItemInfo : DependencyObject
 }
 
 /// <summary>Glyphs (text) that draw the items of a <see cref="RatingControl"/>.</summary>
-public sealed class RatingItemFontInfo : RatingItemInfo
+public class RatingItemFontInfo : RatingItemInfo
 {
 	public RatingItemFontInfo()
 	{
@@ -83,7 +83,7 @@ public sealed class RatingItemFontInfo : RatingItemInfo
 /// <see cref="RatingItemFontInfo"/> in <see cref="ItemInfo"/>); image items are not drawn. A fractional
 /// PlaceholderValue is rounded to whole items.
 /// </summary>
-public sealed class RatingControl : Control
+public class RatingControl : Control
 {
 	const string FilledStar = "\u2605";
 	const string EmptyStar = "\u2606";

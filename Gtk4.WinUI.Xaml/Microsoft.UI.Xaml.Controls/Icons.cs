@@ -56,7 +56,7 @@ public class IconElement : FrameworkElement
 /// A glyph of an icon font. The default font is Segoe Fluent Icons (Segoe MDL2 Assets), which exists on Windows only:
 /// elsewhere the glyph shows only when the app names an installed icon font.
 /// </summary>
-public sealed class FontIcon : IconElement
+public class FontIcon : IconElement
 {
 	public FontIcon()
 	{
@@ -149,7 +149,7 @@ public sealed class SymbolIcon : IconElement
 	}
 }
 
-public sealed class SymbolIconSource : IconSource
+public class SymbolIconSource : IconSource
 {
 	public SymbolIconSource()
 	{
@@ -165,7 +165,7 @@ public sealed class SymbolIconSource : IconSource
 	}
 }
 
-public sealed class FontIconSource : IconSource
+public class FontIconSource : IconSource
 {
 	public FontIconSource()
 	{

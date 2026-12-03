@@ -15,7 +15,7 @@ public class BindingExpressionBase
 }
 
 /// <summary>The live link between a <see cref="Binding"/>, its target property and its source.</summary>
-public sealed class BindingExpression : BindingExpressionBase
+public class BindingExpression : BindingExpressionBase
 {
 	readonly DependencyObject _target;
 	readonly Binding _binding;

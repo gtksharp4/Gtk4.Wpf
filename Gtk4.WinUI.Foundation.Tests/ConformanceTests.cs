@@ -226,3 +226,49 @@ public sealed class ConformanceTests : IClassFixture<SurfaceFixture>
 			problems.Add(who + ": public but real is protected");
 	}
 }
+
+public sealed class SealednessTests : IClassFixture<SurfaceFixture>
+{
+	readonly SurfaceContext _context;
+
+	public SealednessTests(SurfaceFixture fixture)
+	{
+		_context = fixture.Context;
+	}
+
+	/// <summary>
+	/// A class sealed in the real projection must be sealed here (an app cannot subclass it on Windows, so code that
+	/// compiles here must not rely on it), and a real class an app can derive from (unsealed, with a visible
+	/// constructor) must not be sealed here.
+	/// </summary>
+	[Fact]
+	public void Classes_are_sealed_exactly_when_the_real_class_is()
+	{
+		var problems = new List<string>();
+		foreach (var ours in _context.OurTypes().Where(t => t.IsClass && !t.IsAbstract))
+		{
+			var real = _context.FindReal(ours.FullName!);
+			if (real == null || !real.IsClass || real.IsAbstract)
+				continue;
+			if (real.IsSealed && !ours.IsSealed)
+				problems.Add(ours.FullName + ": unsealed but the real class is sealed");
+			else if (!real.IsSealed && ours.IsSealed
+				&& real.GetConstructors(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance)
+					.Any(c => c.IsPublic || c.IsFamily || c.IsFamilyOrAssembly))
+				problems.Add(ours.FullName + ": sealed but the real class can be derived from");
+		}
+		Assert.True(problems.Count == 0, Environment.NewLine + string.Join(Environment.NewLine, problems));
+	}
+
+	[Fact]
+	public void Abstract_classes_are_abstract_in_the_real_projection_too()
+	{
+		var problems = _context.OurTypes()
+			.Where(t => t.IsClass && t.IsAbstract && !t.IsSealed)
+			.Select(t => (Ours: t, Real: _context.FindReal(t.FullName!)))
+			.Where(p => p.Real != null && p.Real.IsClass && !p.Real.IsAbstract)
+			.Select(p => p.Ours.FullName + ": abstract but the real class is not")
+			.ToList();
+		Assert.True(problems.Count == 0, Environment.NewLine + string.Join(Environment.NewLine, problems));
+	}
+}

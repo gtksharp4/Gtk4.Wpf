@@ -1,6 +1,6 @@
 namespace Microsoft.UI.Xaml;
 
-public sealed class ExceptionRoutedEventArgs : RoutedEventArgs
+public class ExceptionRoutedEventArgs : RoutedEventArgs
 {
 	internal ExceptionRoutedEventArgs(string errorMessage)
 	{

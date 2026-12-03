@@ -16,21 +16,21 @@ public class ConnectedAnimationConfiguration
 	}
 }
 
-public sealed class BasicConnectedAnimationConfiguration : ConnectedAnimationConfiguration
+public class BasicConnectedAnimationConfiguration : ConnectedAnimationConfiguration
 {
 	public BasicConnectedAnimationConfiguration()
 	{
 	}
 }
 
-public sealed class DirectConnectedAnimationConfiguration : ConnectedAnimationConfiguration
+public class DirectConnectedAnimationConfiguration : ConnectedAnimationConfiguration
 {
 	public DirectConnectedAnimationConfiguration()
 	{
 	}
 }
 
-public sealed class GravityConnectedAnimationConfiguration : ConnectedAnimationConfiguration
+public class GravityConnectedAnimationConfiguration : ConnectedAnimationConfiguration
 {
 	public GravityConnectedAnimationConfiguration()
 	{

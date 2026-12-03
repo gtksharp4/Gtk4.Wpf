@@ -43,7 +43,7 @@ public sealed class ColorChangedEventArgs
 /// drawn as a box. Typing a complete value in a box applies it at once. Hue is 0-359 (MinHue and MaxHue bound
 /// the slider and spectrum), saturation and value 0-100, alpha is shown as a percentage.
 /// </summary>
-public sealed class ColorPicker : Control
+public class ColorPicker : Control
 {
 	const double SpectrumSize = 256;
 

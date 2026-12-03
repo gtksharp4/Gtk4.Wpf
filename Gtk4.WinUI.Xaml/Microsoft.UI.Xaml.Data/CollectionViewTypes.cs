@@ -33,7 +33,7 @@ public interface ISupportIncrementalLoading
 	IAsyncOperation<LoadMoreItemsResult> LoadMoreItemsAsync(uint count);
 }
 
-public sealed class CurrentChangingEventArgs
+public class CurrentChangingEventArgs
 {
 	public CurrentChangingEventArgs()
 	{

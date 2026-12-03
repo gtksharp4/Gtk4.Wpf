@@ -185,7 +185,7 @@ public sealed class Polyline : Shape
 	}
 }
 
-public sealed class Path : Shape
+public class Path : Shape
 {
 	public Path()
 	{

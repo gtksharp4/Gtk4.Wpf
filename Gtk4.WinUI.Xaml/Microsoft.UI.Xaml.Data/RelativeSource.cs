@@ -7,7 +7,7 @@ public enum RelativeSourceMode
 	Self = 2,
 }
 
-public sealed class RelativeSource : DependencyObject
+public class RelativeSource : DependencyObject
 {
 	public RelativeSource()
 	{
