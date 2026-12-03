@@ -16,13 +16,23 @@ public sealed partial class WinUIAppHost
 		set => WpfAppHost.EvidenceDirectory = value;
 	}
 
+	// An element whose widget has no size of its own (a button's native widget hides under its drawn template) is
+	// captured as part of its nearest ancestor that has one.
+	static System.Windows.UIElement Drawn(System.Windows.UIElement element)
+	{
+		var current = element;
+		while (current != null && (!current.Widget.IsMapped || current.Widget.Width <= 0 || current.Widget.Height <= 0))
+			current = current.VisualParent as System.Windows.UIElement;
+		return current ?? element;
+	}
+
 	/// <summary>PNG bytes of <paramref name="element"/> (the main window by default), rendered by GTK.</summary>
 	public byte[] Screenshot(AutomationElement? element = null) => GtkThread.Invoke(() =>
 	{
 		var target = element == null ? Window.Peer
 			: element.Peer is UIElementAutomationPeer peer ? peer.Owner
 			: throw new ArgumentException("The element is not backed by an element.", nameof(element));
-		return GtkSnapshot.ToPng(target.Widget);
+		return GtkSnapshot.ToPng(Drawn(target).Widget);
 	});
 
 	/// <summary>Saves <see cref="Screenshot"/> as <c>{name}.png</c> in <see cref="EvidenceDirectory"/>.</summary>
