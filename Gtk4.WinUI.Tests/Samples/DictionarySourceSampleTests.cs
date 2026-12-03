@@ -59,6 +59,8 @@ public class DictionarySourceSampleTests : GtkTestBase
 	[Fact]
 	public void A_Source_set_in_code_loads_the_same_dictionary_and_an_unknown_one_throws()
 	{
+		// The sample must be loaded, as it is in a running app, whichever test of the class runs first.
+		Assert.NotNull(_sample.Value);
 		Run(() =>
 		{
 			var dictionary = new ResourceDictionary { Source = new Uri("ms-appx:///Styles.xaml") };
