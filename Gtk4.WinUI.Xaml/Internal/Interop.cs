@@ -27,7 +27,7 @@ static class Interop
 
 	public static Wpf.VerticalAlignment ToWpf(this VerticalAlignment a) => (Wpf.VerticalAlignment)(int)a;
 
-	public static Wpf.FontWeight ToWpf(this Windows.UI.Text.FontWeight w) =>
+	public static Wpf.FontWeight ToWpf(this global::Windows.UI.Text.FontWeight w) =>
 		Wpf.FontWeight.FromOpenTypeWeight(w.Weight);
 
 	public static Wpf.TextWrapping ToWpf(this TextWrapping w) => w switch
@@ -37,12 +37,12 @@ static class Interop
 		_ => Wpf.TextWrapping.Wrap,
 	};
 
-	public static WpfMedia.Color ToWpf(this Windows.UI.Color c) => WpfMedia.Color.FromArgb(c.A, c.R, c.G, c.B);
+	public static WpfMedia.Color ToWpf(this global::Windows.UI.Color c) => WpfMedia.Color.FromArgb(c.A, c.R, c.G, c.B);
 
 	public static WpfMedia.Brush ToWpf(this Brush? brush) => brush?.ToWpfBrush()!;
 
-	public static Windows.Foundation.Size ToWinUI(this Wpf.Size s) =>
-		new Windows.Foundation.Size(
+	public static global::Windows.Foundation.Size ToWinUI(this Wpf.Size s) =>
+		new global::Windows.Foundation.Size(
 			double.IsNaN(s.Width) || s.Width < 0 ? 0 : s.Width, double.IsNaN(s.Height) || s.Height < 0 ? 0 : s.Height);
 
 	/// <summary>An element as a WPF content object: its peer, or the value itself.</summary>

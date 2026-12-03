@@ -151,9 +151,10 @@ public class ValueTypeTests
 	}
 
 	[Fact]
-	public void Package_Current_throws_without_a_package_identity()
+	public void Package_Current_derives_an_identity_without_a_package()
 	{
-		Assert.Throws<InvalidOperationException>(() => Package.Current);
+		// Phase 6: the layer derives a stable identity for an unpackaged app instead of throwing (see PackageTests).
+		Assert.False(string.IsNullOrEmpty(Package.Current.Id.FamilyName));
 	}
 
 	[Fact]

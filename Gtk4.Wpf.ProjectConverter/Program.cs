@@ -62,8 +62,24 @@ static class Program
 			return converted ? 10 : 0;
 		}
 
+		if (args.Length > 0 && string.Equals(args[0], "--check-unsupported-apis", StringComparison.Ordinal))
+			return CheckUnsupportedApis(args);
+
 		Console.Error.WriteLine(Usage);
 		return 1;
+	}
+
+	/// <summary>--check-unsupported-apis &lt;path.csproj&gt; [--severity warning|error|none]: reports WinRT APIs the layer lacks.</summary>
+	static int CheckUnsupportedApis(string[] args)
+	{
+		if (args.Length < 2 || !File.Exists(args[1].Trim('"')))
+		{
+			Console.Error.WriteLine("--check-unsupported-apis requires an existing project file path.");
+			return 1;
+		}
+
+		var severity = args.Length >= 4 && args[2] == "--severity" ? args[3] : "warning";
+		return UnsupportedWinRtScanner.Run(Path.GetFullPath(args[1].Trim('"')), severity, Console.Out);
 	}
 
 	static bool TryParseFramework(string value, out ProjectFramework framework)
