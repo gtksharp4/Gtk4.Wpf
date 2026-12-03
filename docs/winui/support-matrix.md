@@ -32,7 +32,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.UI.Xaml.Automation` | 5 | 1 | 0 |
 | `Microsoft.UI.Xaml.Automation.Peers` | 31 | 1 | 2 |
 | `Microsoft.UI.Xaml.Automation.Provider` | 10 | 0 | 0 |
-| `Microsoft.UI.Xaml.Controls` | 178 | 21 | 147 |
+| `Microsoft.UI.Xaml.Controls` | 179 | 20 | 147 |
 | `Microsoft.UI.Xaml.Controls.AnimatedVisuals` | 0 | 0 | 7 |
 | `Microsoft.UI.Xaml.Controls.Charts` | 0 | 0 | 21 |
 | `Microsoft.UI.Xaml.Controls.Primitives` | 20 | 0 | 6 |
@@ -100,7 +100,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.UI.StartScreen` | 0 | 0 | 3 |
 | `Windows.UI.Text` | 3 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 0 | 0 | 1 |
-| **Total** | 573 | 45 | 482 |
+| **Total** | 574 | 44 | 482 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -512,7 +512,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `FontIcon` | class | implemented |  |
 | `FontIconSource` | class | implemented |  |
 | `Frame` | class | implemented |  |
-| `Grid` | class | partial | `BorderBrush`, `BorderThickness`, `CornerRadius` |
+| `Grid` | class | implemented |  |
 | `GridView` | class | implemented |  |
 | `GridViewItem` | class | implemented |  |
 | `HyperlinkButton` | class | implemented |  |
