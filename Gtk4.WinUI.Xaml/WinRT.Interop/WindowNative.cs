@@ -18,11 +18,3 @@ public static class WindowNative
 	}
 }
 
-/// <summary>Accepted and ignored: a pointer to a window needs no initialisation with the layer's windows.</summary>
-public static class InitializeWithWindow
-{
-	public static void Initialize(object target, IntPtr hwnd)
-	{
-		if (target == null) throw new ArgumentNullException(nameof(target));
-	}
-}

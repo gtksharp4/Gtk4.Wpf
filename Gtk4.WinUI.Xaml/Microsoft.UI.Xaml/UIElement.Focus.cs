@@ -129,6 +129,9 @@ public partial class UIElement
 	{
 		if (key == VirtualKey.None)
 			return false;
+		// A disabled element, and its subtree, has no accelerators.
+		if (root is UIElement { Peer.IsEnabled: false })
+			return false;
 		if (root is UIElement element && element._accelerators != null)
 		{
 			foreach (var accelerator in element._accelerators.ToArray())
@@ -161,7 +164,8 @@ public partial class UIElement
 		return false;
 	}
 
-	/// <summary>The default action of a control that is not a plain Button (a toggle, say) when an accelerator fires.</summary>
+	/// <summary>The default action of a control that is not a plain Button (a toggle, say) when an accelerator
+	/// fires.</summary>
 	internal virtual void OnAcceleratorDefault()
 	{
 	}

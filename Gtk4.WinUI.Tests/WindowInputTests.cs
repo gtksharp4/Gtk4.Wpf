@@ -88,12 +88,68 @@ public class WindowInputTests : GtkTestBase
 			window.AppWindow.Closing += (s, e) => { log.Add("closing"); e.Cancel = cancel; };
 			window.Closed += (s, e) => log.Add("closed");
 			window.AppWindow.Destroying += (s, e) => log.Add("destroying");
+			window.ExtendsContentIntoTitleBar = true;
 			window.Activate();
-			window.Close();
+			var host = Assert.IsType<WpfC.Grid>(window.Peer.Content);
+			var buttons = Assert.IsType<WpfC.StackPanel>(host.Children[1]!);
+			var close = (WpfC.Button)buttons.Children[2]!;
+			// The caption close button stands in for the system button: a close by the user.
+			close.ClickFromAccelerator();
 			Assert.Equal(new[] { "closing" }, log);
 			cancel = false;
-			window.Close();
+			close.ClickFromAccelerator();
 			Assert.Equal(new[] { "closing", "closing", "closed", "destroying" }, log);
+		});
+	}
+
+	[Fact]
+	public void Window_Close_does_not_raise_Closing_so_a_confirm_then_Close_pattern_closes()
+	{
+		Run(() =>
+		{
+			var window = NewWindow(new StackPanel());
+			int closing = 0, closed = 0;
+			window.AppWindow.Closing += (s, e) => { closing++; e.Cancel = true; };
+			window.Closed += (s, e) => closed++;
+			window.Activate();
+			window.Close();
+			Assert.Equal(0, closing);
+			Assert.Equal(1, closed);
+		});
+	}
+
+	[Fact]
+	public void AppWindow_Destroy_bypasses_Closing_and_Closed_Handled_and_keeps_subscribers()
+	{
+		Run(() =>
+		{
+			var window = NewWindow(new StackPanel());
+			int closing = 0, closed = 0;
+			window.AppWindow.Closing += (s, e) => { closing++; e.Cancel = true; };
+			window.Closed += (s, e) => { closed++; e.Handled = true; };
+			window.Activate();
+			window.AppWindow.Destroy();
+			Assert.Equal(0, closing);
+			Assert.Equal(1, closed);
+			Assert.False(window.Visible);
+		});
+	}
+
+	[Fact]
+	public void Maximize_raises_AppWindow_Changed_once()
+	{
+		Run(() =>
+		{
+			var window = NewWindow(new StackPanel());
+			try
+			{
+				window.Activate();
+				int changed = 0;
+				window.AppWindow.Changed += (s, e) => { if (e.DidPresenterChange) changed++; };
+				((OverlappedPresenter)window.AppWindow.Presenter).Maximize();
+				Assert.Equal(1, changed);
+			}
+			finally { window.Close(); }
 		});
 	}
 
@@ -350,7 +406,6 @@ public class WindowInputTests : GtkTestBase
 			Assert.Equal(IntPtr.Zero, Win32Interop.GetWindowFromWindowId(new WindowId(7)));
 			Assert.Throws<ArgumentNullException>(() => WindowNative.GetWindowHandle(null!));
 			Assert.Throws<ArgumentException>(() => WindowNative.GetWindowHandle(new object()));
-			InitializeWithWindow.Initialize(new object(), h1);
 		});
 	}
 

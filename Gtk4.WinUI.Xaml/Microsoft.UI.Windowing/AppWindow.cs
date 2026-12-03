@@ -177,8 +177,10 @@ public sealed class AppWindow
 	/// <summary>Closes the window without asking <see cref="Closing"/> handlers to cancel.</summary>
 	public void Destroy()
 	{
-		_closing = null;
-		_peer.Close();
+		if (_owner != null)
+			_owner.Destroy();
+		else
+			_peer.Close();
 	}
 
 	internal void RaiseClosing(AppWindowClosingEventArgs args) => _closing?.Invoke(this, args);

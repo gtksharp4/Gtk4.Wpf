@@ -19,6 +19,7 @@ public partial class Window
 	SystemBackdrop? _backdrop;
 	bool _registered;
 	bool _closed;
+	CloseMode _closeMode = CloseMode.User;
 	TypedEventHandler<object, WindowEventArgs>? _closedHandlers;
 	TypedEventHandler<object, WindowActivatedEventArgs>? _activatedHandlers;
 	TypedEventHandler<object, WindowVisibilityChangedEventArgs>? _visibilityChanged;
@@ -140,11 +141,36 @@ public partial class Window
 			_peer.Activate();
 	}
 
-	public void Close()
+	/// <summary>Closes the window; AppWindow.Closing is raised for a close by the user only, not for this call.</summary>
+	public void Close() => CloseWith(CloseMode.Programmatic);
+
+	/// <summary>The system close button, stood in for by the drawn caption button: a close by the user.</summary>
+	internal void CloseByUser() => CloseWith(CloseMode.User);
+
+	/// <summary>Closes without Closing and without Closed being able to cancel (AppWindow.Destroy).</summary>
+	internal void Destroy() => CloseWith(CloseMode.Destroy);
+
+	void CloseWith(CloseMode mode)
 	{
 		if (_closed)
 			return;
-		_peer.Close();
+		var previous = _closeMode;
+		_closeMode = mode;
+		try
+		{
+			_peer.Close();
+		}
+		finally
+		{
+			_closeMode = previous;
+		}
+	}
+
+	enum CloseMode
+	{
+		User,
+		Programmatic,
+		Destroy,
 	}
 
 	void RaiseActivated(WindowActivationState state) =>
@@ -152,16 +178,19 @@ public partial class Window
 
 	void OnPeerClosing(object? sender, System.ComponentModel.CancelEventArgs e)
 	{
-		var closing = new AppWindowClosingEventArgs();
-		AppWindow.RaiseClosing(closing);
-		if (closing.Cancel)
+		if (_closeMode == CloseMode.User)
 		{
-			e.Cancel = true;
-			return;
+			var closing = new AppWindowClosingEventArgs();
+			AppWindow.RaiseClosing(closing);
+			if (closing.Cancel)
+			{
+				e.Cancel = true;
+				return;
+			}
 		}
 		var args = new WindowEventArgs();
 		_closedHandlers?.Invoke(this, args);
-		if (args.Handled)
+		if (args.Handled && _closeMode != CloseMode.Destroy)
 			e.Cancel = true;
 	}
 

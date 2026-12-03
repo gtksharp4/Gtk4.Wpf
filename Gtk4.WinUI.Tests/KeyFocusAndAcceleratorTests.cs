@@ -221,6 +221,28 @@ public class KeyFocusAndAcceleratorTests : GtkTestBase
 	}
 
 	[Fact]
+	public void A_disabled_element_has_no_accelerators_and_does_not_block_an_enabled_one()
+	{
+		Run(() =>
+		{
+			var (window, panel, target, other) = AcceleratorWindow();
+			int disabledClicks = 0, enabledClicks = 0, disabledInvoked = 0;
+			target.IsEnabled = false;
+			target.Click += (s, e) => disabledClicks++;
+			var first = new KeyboardAccelerator { Key = VirtualKey.F6 };
+			first.Invoked += (s, e) => disabledInvoked++;
+			target.KeyboardAccelerators.Add(first);
+			other.Click += (s, e) => enabledClicks++;
+			other.KeyboardAccelerators.Add(new KeyboardAccelerator { Key = VirtualKey.F6 });
+
+			other.Peer.RaiseKeyDownForTest(WpfInput.Key.F6);
+			Assert.Equal(0, disabledInvoked);
+			Assert.Equal(0, disabledClicks);
+			Assert.Equal(1, enabledClicks);
+		});
+	}
+
+	[Fact]
 	public void The_Invoked_handler_runs_and_Handled_suppresses_the_default_action()
 	{
 		Run(() =>

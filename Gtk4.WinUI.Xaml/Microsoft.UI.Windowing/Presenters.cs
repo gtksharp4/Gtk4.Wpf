@@ -159,8 +159,10 @@ public sealed class OverlappedPresenter : AppWindowPresenter
 	{
 		if (Peer == null)
 			return;
+		if (Peer.WindowState == state)
+			return;
 		Peer.WindowState = state;
-		Owner?.RaiseChanged(didPresenter: true);
+		// AppWindow.Changed is raised once, from the StateChanged hook.
 	}
 
 	internal override void OnAttached() => Apply();

@@ -97,7 +97,7 @@ public partial class Window
 	{
 		var minimize = CaptionButton("\u2500", () => _peer.WindowState = Wpf.WindowState.Minimized);
 		_maximizeButton = CaptionButton("\u25A1", ToggleMaximize);
-		var close = CaptionButton("\u2715", Close);
+		var close = CaptionButton("\u2715", CloseByUser);
 		_captionButtons = new WpfC.StackPanel
 		{
 			Orientation = WpfC.Orientation.Horizontal,

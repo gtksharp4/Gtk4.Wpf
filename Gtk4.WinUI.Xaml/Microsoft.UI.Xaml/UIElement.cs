@@ -63,10 +63,10 @@ public partial class UIElement : DependencyObject
 	/// <summary>The peer property that mirrors <paramref name="dp"/> takes <paramref name="value"/>.</summary>
 	internal virtual void ApplyToPeer(DependencyProperty dp, object? value)
 	{
+		ApplyInputToPeer(dp, value);
 		if (dp == VisibilityProperty) Peer.Visibility = ((Visibility)value!).ToWpf();
 		else if (dp == OpacityProperty) Peer.Opacity = (double)value!;
 		else if (dp == IsHitTestVisibleProperty) Peer.IsHitTestVisible = (bool)value!;
-		else ApplyInputToPeer(dp, value);
 	}
 
 	internal override void OnPropertyChangedCore(DependencyProperty dp, object? oldValue, object? newValue) =>

@@ -259,4 +259,25 @@ public class PointerAndGestureTests : GtkTestBase
 			Assert.Equal(new[] { "class:pressed", "event:pressed", "class:tapped" }, probe.Log);
 		});
 	}
+
+	class CodeBehindProbe : Button
+	{
+		public List<string> Log { get; } = new List<string>();
+
+		// A code-behind handler that shares its name with the class handler virtual.
+		void OnKeyDown(object sender, KeyRoutedEventArgs e) => Log.Add("codebehind:key");
+
+		protected override void OnTapped(TappedRoutedEventArgs e) => Log.Add("class:tapped");
+	}
+
+	[Fact]
+	public void A_code_behind_handler_named_like_a_class_handler_does_not_break_construction_or_the_override()
+	{
+		Run(() =>
+		{
+			var probe = new CodeBehindProbe();
+			Press(probe);
+			Assert.Equal(new[] { "class:tapped" }, probe.Log);
+		});
+	}
 }
