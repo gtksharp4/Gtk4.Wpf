@@ -1,6 +1,6 @@
 ﻿{
     "schema":  "gtk4winui-samples-coverage/1",
-    "mainSha":  "26af4782dd48a697fa7ada9784a6a3c5bc91b965",
+    "mainSha":  "b28aae99f83c88f8a32f254c05db85f598f2628f",
     "baseMain":  "ced84284c",
     "packageVersion":  "1.0.0.26337",
     "date":  "2026-12-03",
@@ -15,9 +15,15 @@
     "headline":  {
                      "projects":  20,
                      "converted":  20,
-                     "built":  5,
-                     "smokeRun":  4,
+                     "built":  6,
+                     "smokeRun":  5,
                      "before":  {
+                                    "converted":  20,
+                                    "built":  5,
+                                    "smokeRun":  4,
+                                    "note":  "the previous round (maturity wave 1)"
+                                },
+                     "round1":  {
                                     "converted":  20,
                                     "built":  2,
                                     "smokeRun":  "not measurable (one crash at startup: TitleTextBlockStyle)"
@@ -617,5 +623,241 @@
 
                                                    ]
                     }
-                ]
+                ],
+    "round2":  {
+                   "branch":  "winui/m2-corpus",
+                   "note":  "Corpus round 1 of maturity wave 2: ResourceDictionary Source=, converter gaps, Panel borders, a few members. Per-project result after the round; \"after\" below is this table, \"before\" is the previous per-project table.",
+                   "results":  [
+                                   {
+                                       "name":  "WinUI-Gallery",
+                                       "built":  false,
+                                       "ran":  "not-run",
+                                       "firstError":  "XAML: The type \u0027TabularControlsResources\u0027 was not found in Microsoft.UI.Xaml.Controls.Tabular. Check the xmlns declaration and the type name. (line 24) (App.xaml)"
+                                   },
+                                   {
+                                       "name":  "WASDK-Samples-Windowing",
+                                       "built":  false,
+                                       "ran":  "not-run",
+                                       "firstError":  "XAML: The type \u0027ListBox\u0027 was not found in Microsoft.UI.Xaml, Microsoft.UI.Xaml.Controls, Microsoft.UI.Xaml.Controls.Primitives, Microsoft.UI.Xaml.Media, Microsoft.UI.Xaml.Media.Imaging, Microsoft.UI.Xaml.Media.Animation, Microsoft.UI.Xaml.Shapes, Microsoft.UI.Xaml.Documents, Microsoft.UI.Xaml.Data, "
+                                   },
+                                   {
+                                       "name":  "WASDK-Samples-Input",
+                                       "built":  false,
+                                       "ran":  "not-run",
+                                       "firstError":  "XAML: The property \u0027RenderTransformOrigin\u0027 was not found on \u0027Microsoft.UI.Xaml.Shapes.Ellipse\u0027. (line 44) (PointerEllipse.xaml)"
+                                   },
+                                   {
+                                       "name":  "WASDK-Samples-FocusVisualsSample",
+                                       "built":  false,
+                                       "ran":  "not-run",
+                                       "firstError":  "XAML: \u0027Control.IsTemplateFocusTarget\u0027 is not an attached property: Microsoft.UI.Xaml.Controls.Control.SetIsTemplateFocusTarget was not found. (line 20) (Themes\\Generic.xaml)"
+                                   },
+                                   {
+                                       "name":  "WASDK-Samples-CustomMediaTransportControls",
+                                       "built":  false,
+                                       "ran":  "not-run",
+                                       "firstError":  "XAML: The type \u0027MediaPlayerElement\u0027 was not found in Microsoft.UI.Xaml, Microsoft.UI.Xaml.Controls, Microsoft.UI.Xaml.Controls.Primitives, Microsoft.UI.Xaml.Media, Microsoft.UI.Xaml.Media.Imaging, Microsoft.UI.Xaml.Media.Animation, Microsoft.UI.Xaml.Shapes, Microsoft.UI.Xaml.Documents, Microsoft.UI."
+                                   },
+                                   {
+                                       "name":  "WASDK-Samples-PrintingSample",
+                                       "built":  false,
+                                       "ran":  "not-run",
+                                       "firstError":  "XAML: The type \u0027RichTextBlockOverflow\u0027 was not found in Microsoft.UI.Xaml, Microsoft.UI.Xaml.Controls, Microsoft.UI.Xaml.Controls.Primitives, Microsoft.UI.Xaml.Media, Microsoft.UI.Xaml.Media.Imaging, Microsoft.UI.Xaml.Media.Animation, Microsoft.UI.Xaml.Shapes, Microsoft.UI.Xaml.Documents, Microsoft."
+                                   },
+                                   {
+                                       "name":  "WASDK-Samples-PhotoEditor",
+                                       "built":  false,
+                                       "ran":  "not-run",
+                                       "firstError":  "XAML: The type \u0027Thumb\u0027 was not found in Microsoft.UI.Xaml, Microsoft.UI.Xaml.Controls, Microsoft.UI.Xaml.Controls.Primitives, Microsoft.UI.Xaml.Media, Microsoft.UI.Xaml.Media.Imaging, Microsoft.UI.Xaml.Media.Animation, Microsoft.UI.Xaml.Shapes, Microsoft.UI.Xaml.Documents, Microsoft.UI.Xaml.Data, Mi"
+                                   },
+                                   {
+                                       "name":  "WASDK-Samples-DeploymentManagerSample",
+                                       "built":  false,
+                                       "ran":  "not-run",
+                                       "firstError":  "CS0234: The type or namespace name \u0027WindowsAppRuntime\u0027 does not exist in the namespace \u0027Microsoft.Windows.ApplicationModel\u0027 (are you missing an assembly reference?) (C:\\wcm2\\8\\Samples\\DeploymentManager\\cs-winui\\Scenario1_GetStatus.xaml.cs)"
+                                   },
+                                   {
+                                       "name":  "WASDK-Samples-SelfContainedDeployment",
+                                       "built":  true,
+                                       "ran":  "crash",
+                                       "firstError":  ""
+                                   },
+                                   {
+                                       "name":  "WASDK-Samples-winui_desktop_packaged_app",
+                                       "built":  false,
+                                       "ran":  "not-run",
+                                       "firstError":  "CS0234: The type or namespace name \u0027Windows\u0027 does not exist in the namespace \u0027Microsoft\u0027 (are you missing an assembly reference?) (C:\\wcm2\\10\\Samples\\ResourceManagement\\cs\\cs-winui\\ClassLibrary\\Class.cs)"
+                                   },
+                                   {
+                                       "name":  "WASDK-Samples-CsWinUiDesktopActivation",
+                                       "built":  false,
+                                       "ran":  "not-run",
+                                       "firstError":  "CS0234: The type or namespace name \u0027AppLifecycle\u0027 does not exist in the namespace \u0027Microsoft.Windows\u0027 (are you missing an assembly reference?) (C:\\wcm2\\11\\Samples\\AppLifecycle\\Activation\\cs2\\cs-winui-packaged\\CsWinUiDesktopActivation\\CsWinUiDesktopActivation\\MainWindow.xaml.cs)"
+                                   },
+                                   {
+                                       "name":  "WASDK-Samples-CsUnpackagedAppNotifications",
+                                       "built":  false,
+                                       "ran":  "not-run",
+                                       "firstError":  "CS0234: The type or namespace name \u0027AppLifecycle\u0027 does not exist in the namespace \u0027Microsoft.Windows\u0027 (are you missing an assembly reference?) (C:\\wcm2\\12\\Samples\\Notifications\\App\\CsUnpackagedAppNotifications\\CsUnpackagedAppNotifications\\App.xaml.cs)"
+                                   },
+                                   {
+                                       "name":  "WASDK-Samples-TestOAuthCSharp",
+                                       "built":  false,
+                                       "ran":  "not-run",
+                                       "firstError":  "CS0234: The type or namespace name \u0027Security\u0027 does not exist in the namespace \u0027Microsoft\u0027 (are you missing an assembly reference?) (C:\\wcm2\\13\\Samples\\OAuth2Manager\\cs-winui\\TestOAuthCSharp\\MainWindow.xaml.cs)"
+                                   },
+                                   {
+                                       "name":  "WASDK-Samples-WindowsMLSample",
+                                       "built":  false,
+                                       "ran":  "not-run",
+                                       "firstError":  "CS0234: The type or namespace name \u0027ML\u0027 does not exist in the namespace \u0027Microsoft\u0027 (are you missing an assembly reference?) (C:\\wcm2\\14\\Samples\\WindowsML\\cs-winui\\MainWindow.xaml.cs)"
+                                   },
+                                   {
+                                       "name":  "WASDK-Samples-CameraCaptureUI",
+                                       "built":  false,
+                                       "ran":  "not-run",
+                                       "firstError":  "XAML: The type \u0027MediaPlayerElement\u0027 was not found in Microsoft.UI.Xaml, Microsoft.UI.Xaml.Controls, Microsoft.UI.Xaml.Controls.Primitives, Microsoft.UI.Xaml.Media, Microsoft.UI.Xaml.Media.Imaging, Microsoft.UI.Xaml.Media.Animation, Microsoft.UI.Xaml.Shapes, Microsoft.UI.Xaml.Documents, Microsoft.UI."
+                                   },
+                                   {
+                                       "name":  "WASDK-Samples-FilePickersAppSinglePackaged",
+                                       "built":  true,
+                                       "ran":  "smoke",
+                                       "firstError":  ""
+                                   },
+                                   {
+                                       "name":  "template-winui",
+                                       "built":  true,
+                                       "ran":  "smoke",
+                                       "firstError":  ""
+                                   },
+                                   {
+                                       "name":  "template-winui-navview",
+                                       "built":  true,
+                                       "ran":  "smoke",
+                                       "firstError":  ""
+                                   },
+                                   {
+                                       "name":  "template-winui-mvvm",
+                                       "built":  true,
+                                       "ran":  "smoke",
+                                       "firstError":  ""
+                                   },
+                                   {
+                                       "name":  "template-winui-tabview",
+                                       "built":  true,
+                                       "ran":  "smoke",
+                                       "firstError":  ""
+                                   }
+                               ],
+                   "topMissing":  [
+                                      {
+                                          "symbol":  "CS0234:Microsoft.Windows.AppLifecycle",
+                                          "projects":  3,
+                                          "names":  [
+                                                        "WASDK-Samples-CsWinUiDesktopActivation",
+                                                        "WASDK-Samples-CsUnpackagedAppNotifications",
+                                                        "WASDK-Samples-TestOAuthCSharp"
+                                                    ]
+                                      },
+                                      {
+                                          "symbol":  "XAML:MediaPlayerElement",
+                                          "projects":  2,
+                                          "names":  [
+                                                        "WASDK-Samples-CustomMediaTransportControls",
+                                                        "WASDK-Samples-CameraCaptureUI"
+                                                    ]
+                                      },
+                                      {
+                                          "symbol":  "CS0234:Microsoft.ML",
+                                          "projects":  1,
+                                          "names":  [
+                                                        "WASDK-Samples-WindowsMLSample"
+                                                    ]
+                                      },
+                                      {
+                                          "symbol":  "CS0234:Microsoft.Security",
+                                          "projects":  1,
+                                          "names":  [
+                                                        "WASDK-Samples-TestOAuthCSharp"
+                                                    ]
+                                      },
+                                      {
+                                          "symbol":  "CS0234:Microsoft.Windows",
+                                          "projects":  1,
+                                          "names":  [
+                                                        "WASDK-Samples-winui_desktop_packaged_app"
+                                                    ]
+                                      },
+                                      {
+                                          "symbol":  "CS0234:Microsoft.Windows.AI",
+                                          "projects":  1,
+                                          "names":  [
+                                                        "WASDK-Samples-WindowsMLSample"
+                                                    ]
+                                      },
+                                      {
+                                          "symbol":  "CS0234:Microsoft.Windows.ApplicationModel.WindowsAppRuntime",
+                                          "projects":  1,
+                                          "names":  [
+                                                        "WASDK-Samples-DeploymentManagerSample"
+                                                    ]
+                                      },
+                                      {
+                                          "symbol":  "CS0234:Microsoft.Windows.AppNotifications",
+                                          "projects":  1,
+                                          "names":  [
+                                                        "WASDK-Samples-CsUnpackagedAppNotifications"
+                                                    ]
+                                      },
+                                      {
+                                          "symbol":  "CS0234:Windows.Graphics.Imaging",
+                                          "projects":  1,
+                                          "names":  [
+                                                        "WASDK-Samples-WindowsMLSample"
+                                                    ]
+                                      },
+                                      {
+                                          "symbol":  "CS0234:Windows.Media",
+                                          "projects":  1,
+                                          "names":  [
+                                                        "WASDK-Samples-WindowsMLSample"
+                                                    ]
+                                      },
+                                      {
+                                          "symbol":  "CS0246:AppActivationArguments",
+                                          "projects":  1,
+                                          "names":  [
+                                                        "WASDK-Samples-TestOAuthCSharp"
+                                                    ]
+                                      },
+                                      {
+                                          "symbol":  "CS0246:AppNotificationActivatedEventArgs",
+                                          "projects":  1,
+                                          "names":  [
+                                                        "WASDK-Samples-CsUnpackagedAppNotifications"
+                                                    ]
+                                      },
+                                      {
+                                          "symbol":  "CS0246:DenseTensor\u003c\u003e",
+                                          "projects":  1,
+                                          "names":  [
+                                                        "WASDK-Samples-WindowsMLSample"
+                                                    ]
+                                      },
+                                      {
+                                          "symbol":  "CS0246:DeploymentResult",
+                                          "projects":  1,
+                                          "names":  [
+                                                        "WASDK-Samples-DeploymentManagerSample"
+                                                    ]
+                                      },
+                                      {
+                                          "symbol":  "CS0246:DisposableNamedOnnxValue",
+                                          "projects":  1,
+                                          "names":  [
+                                                        "WASDK-Samples-WindowsMLSample"
+                                                    ]
+                                      }
+                                  ]
+               }
 }
