@@ -296,4 +296,29 @@ public class MenuFlyoutTests : GtkTestBase
 			menu.Hide();
 		});
 	}
+
+	[Fact]
+	public void Clearing_or_replacing_items_of_a_submenu_and_a_menu_keeps_their_owners_consistent()
+	{
+		Run(() =>
+		{
+			var sub = new MenuFlyoutSubItem { Text = "More" };
+			var a = new MenuFlyoutItem { Text = "A" };
+			var b = new MenuFlyoutItem { Text = "B" };
+			sub.Items.Add(a);
+			Assert.Same(sub, a.ParentItem);
+			sub.Items[0] = b;
+			Assert.Null(a.ParentItem);
+			Assert.Same(sub, b.ParentItem);
+			sub.Items.Clear();
+			Assert.Null(b.ParentItem);
+			Assert.Null(b.Container);
+
+			var menu = new MenuFlyout();
+			menu.Items.Add(a);
+			menu.Items[0] = b;
+			Assert.Null(a.Owner);
+			Assert.Same(menu, b.Owner);
+		});
+	}
 }

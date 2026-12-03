@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Threading.Tasks;
 using System.Windows.Input;
 using Microsoft.UI.Xaml;
@@ -284,11 +285,11 @@ public class ContentDialogTests : GtkTestBase
 			dialog.PrimaryButtonClick += (s, e) => log.Add("primary");
 
 			var task = Show(dialog);
-			dialog.CardPeer!.RaiseKeyDownForTest(WpfInput.Key.Escape);
+			h.Target.Peer.RaiseKeyDownForTest(WpfInput.Key.Escape);
 			Assert.Equal(ContentDialogResult.None, task.Result);
 
 			task = Show(dialog);
-			dialog.CardPeer!.RaiseKeyDownForTest(WpfInput.Key.Enter);
+			h.Target.Peer.RaiseKeyDownForTest(WpfInput.Key.Enter);
 			Assert.Equal(ContentDialogResult.Primary, task.Result);
 			Assert.Equal(new[] { "close", "primary" }, log);
 		});
@@ -413,6 +414,82 @@ public class ContentDialogTests : GtkTestBase
 			Assert.Equal(AsyncStatus.Completed, operation.Status);
 			Assert.Equal(ContentDialogResult.Secondary, seen);
 			Assert.Equal(ContentDialogResult.Secondary, operation.GetResults());
+		});
+	}
+
+	[Fact]
+	public void Escape_closes_the_dialog_when_focus_is_on_the_element_that_opened_it()
+	{
+		Run(() =>
+		{
+			using var h = new OverlayHarness();
+			var dialog = NewDialog(h);
+			var task = Show(dialog);
+			h.Target.Peer.RaiseKeyDownForTest(WpfInput.Key.Escape);
+			Assert.True(task.IsCompleted);
+		});
+	}
+
+	[Fact]
+	public void A_dialog_declared_in_the_page_is_hidden_until_shown_and_hosts_its_content_in_the_card()
+	{
+		Run(() =>
+		{
+			using var h = new OverlayHarness();
+			var content = new TextBlock { Text = "Inline" };
+			var dialog = new ContentDialog { Title = "T", Content = content, CloseButtonText = "Close" };
+			h.Root.Children.Add(dialog);
+			Assert.Equal(System.Windows.Visibility.Collapsed, dialog.Peer.Visibility);
+			dialog.XamlRoot = h.XamlRoot;
+
+			var task = Show(dialog);
+			Assert.Equal(System.Windows.Visibility.Visible, dialog.Peer.Visibility);
+			Assert.DoesNotContain(dialog.Peer, ((System.Windows.Controls.Panel)h.Root.Peer).Children.Cast<System.Windows.UIElement>());
+			Assert.True(OverlayHarness.Pump(OverlayHarness.Settled(h.Window, content.Peer)));
+
+			dialog.Hide();
+			Assert.True(task.IsCompleted);
+			Assert.Contains(dialog.Peer, ((System.Windows.Controls.Panel)h.Root.Peer).Children.Cast<System.Windows.UIElement>());
+			Assert.Equal(System.Windows.Visibility.Collapsed, dialog.Peer.Visibility);
+			Assert.Same(h.Root, dialog.Parent);
+		});
+	}
+
+	[Fact]
+	public void An_element_title_is_shown_in_the_dialog()
+	{
+		Run(() =>
+		{
+			using var h = new OverlayHarness();
+			var title = new Border { Width = 60, Height = 20 };
+			var dialog = NewDialog(h);
+			dialog.Title = title;
+			var task = Show(dialog);
+			Assert.True(OverlayHarness.Pump(OverlayHarness.Settled(h.Window, title.Peer)));
+			Assert.Same(dialog, title.Parent);
+			dialog.Hide();
+			Assert.True(task.IsCompleted);
+			Assert.Null(title.Parent);
+		});
+	}
+
+	[Fact]
+	public void Closing_the_window_completes_the_dialog_and_a_throwing_handler_does_not_wedge_it()
+	{
+		Run(() =>
+		{
+			using var h = new OverlayHarness();
+			var dialog = NewDialog(h);
+			dialog.CloseButtonClick += (s, e) => throw new InvalidOperationException("boom");
+			var task = Show(dialog);
+			Assert.Throws<InvalidOperationException>(() => dialog.ClickButton(ContentDialogButton.Close));
+			Assert.False(task.IsCompleted);
+
+			var other = NewDialog(h);
+			Assert.Throws<InvalidOperationException>(() => { _ = other.ShowAsync(); });
+			h.Window.Close();
+			Assert.True(task.IsCompleted);
+			Assert.Equal(ContentDialogResult.None, task.Result);
 		});
 	}
 }

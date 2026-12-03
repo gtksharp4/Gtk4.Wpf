@@ -171,8 +171,12 @@ public class CommandBarTests : GtkTestBase
 			bar.OverflowButtonPeer.AutomationClick();
 			Assert.True(bar.IsOpen);
 			Assert.True(bar.OverflowMenu.IsOpen);
+			var log = new List<string>();
+			bar.Closing += (s, e) => log.Add("closing");
+			bar.Closed += (s, e) => log.Add("closed");
 			bar.OverflowMenu.Hide();
 			Assert.False(bar.IsOpen);
+			Assert.Equal(new[] { "closing", "closed" }, log);
 			bar.OverflowButtonPeer.AutomationClick();
 			Assert.True(bar.IsOpen);
 			bar.OverflowButtonPeer.AutomationClick();

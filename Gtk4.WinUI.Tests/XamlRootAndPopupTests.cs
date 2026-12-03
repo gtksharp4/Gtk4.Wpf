@@ -248,4 +248,29 @@ public class OverlayPickingTests : GtkTestBase
 			Assert.True(OverlayHarness.Pump(() => PicksTarget(h)));
 		});
 	}
+
+	[Fact]
+	public void A_popup_in_the_tree_is_placed_at_its_own_position_plus_the_offsets()
+	{
+		Run(() =>
+		{
+			using var h = new OverlayHarness();
+			var child = new Border { Width = 50, Height = 30 };
+			var popup = new Popup
+			{
+				Child = child, HorizontalOffset = 10, VerticalOffset = 6,
+				HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top,
+				Margin = new Thickness(70, 90, 0, 0),
+			};
+			h.Root.Children.Add(popup);
+			Assert.True(OverlayHarness.Pump(OverlayHarness.Settled(h.Window, h.Target.Peer)));
+			Assert.True(OverlayHarness.Pump(() => popup.Peer.HasBackingWidget && popup.Peer.Widget.IsMapped));
+			popup.IsOpen = true;
+			Assert.True(OverlayHarness.Pump(OverlayHarness.Settled(h.Window, child.Peer)));
+			var origin = OverlayAssert.Bounds(h.Window, popup.Surface!.Card!);
+			Assert.Equal(80, origin.X, 1.5);
+			Assert.Equal(96, origin.Y, 1.5);
+			popup.IsOpen = false;
+		});
+	}
 }

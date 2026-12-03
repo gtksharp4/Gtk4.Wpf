@@ -90,6 +90,11 @@ public partial class Window
 	/// <summary>Shows <paramref name="overlay"/> above the content and the overlays shown before it.</summary>
 	internal void AddOverlay(Wpf.UIElement overlay) => OverlayRoot.Children.Add(overlay);
 
+	/// <summary>True when <paramref name="overlay"/> is the topmost overlay (key handling belongs to it alone).</summary>
+	internal bool IsTopOverlay(Wpf.UIElement overlay) =>
+		_overlayRoot != null && _overlayRoot.Children.Count > 0
+		&& ReferenceEquals(_overlayRoot.Children[_overlayRoot.Children.Count - 1], overlay);
+
 	internal void RemoveOverlay(Wpf.UIElement overlay) => _overlayRoot?.Children.Remove(overlay);
 
 	/// <summary>Takes the hosted content out of the window (before it is placed again).</summary>

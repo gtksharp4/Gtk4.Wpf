@@ -102,7 +102,7 @@ public class FlyoutTests : GtkTestBase
 			using var h = new OverlayHarness();
 			var flyout = NewFlyout();
 			flyout.ShowAt(h.Target);
-			flyout.Surface!.Card!.RaiseKeyDownForTest(WpfInput.Key.Escape);
+			h.Target.Peer.RaiseKeyDownForTest(WpfInput.Key.Escape);
 			Assert.False(flyout.IsOpen);
 		});
 	}
@@ -279,5 +279,84 @@ public class FlyoutTests : GtkTestBase
 			Assert.Equal(root.Y + 70, card.Y, 1.5);
 			flyout.Hide();
 		});
+	}
+
+	[Fact]
+	public void Escape_closes_a_flyout_only_while_it_is_the_topmost_overlay()
+	{
+		Run(() =>
+		{
+			using var h = new OverlayHarness();
+			var lower = NewFlyout();
+			var upper = NewFlyout();
+			lower.ShowAt(h.Target);
+			lower.Surface!.Card!.RaiseKeyDownForTest(WpfInput.Key.Escape);
+			Assert.False(lower.IsOpen);
+
+			lower.ShowAt(h.Target);
+			var old = lower.Surface!.Card!;
+			upper.ShowAt(h.Root);
+			h.Target.Peer.RaiseKeyDownForTest(WpfInput.Key.Escape);
+			Assert.False(upper.IsOpen);
+			Assert.True(lower.IsOpen);
+			lower.Hide();
+		});
+	}
+
+	[Fact]
+	public void Flyout_and_ContextFlyout_set_through_SetValue_still_work()
+	{
+		Run(() =>
+		{
+			using var h = new OverlayHarness();
+			var flyout = NewFlyout();
+			h.Target.SetValue(Button.FlyoutProperty, flyout);
+			((System.Windows.Controls.Button)h.Target.Peer).AutomationClick();
+			Assert.True(flyout.IsOpen);
+			flyout.Hide();
+
+			var context = NewFlyout();
+			h.Root.SetValue(UIElement.ContextFlyoutProperty, context);
+			var point = new Wpf.Point(5, 5);
+			h.Root.Peer.RaiseMouseButton(WpfInput.MouseButton.Right, point, 1, true);
+			h.Root.Peer.RaiseMouseButton(WpfInput.MouseButton.Right, point, 1, false);
+			Assert.True(context.IsOpen);
+			context.Hide();
+		});
+	}
+
+	[Fact]
+	public void A_Button_Flyout_set_through_a_binding_opens_on_click()
+	{
+		Run(() =>
+		{
+			using var h = new OverlayHarness();
+			var flyout = NewFlyout();
+			var source = new Border { Tag = flyout };
+			h.Target.SetBinding(Button.FlyoutProperty,
+				new Microsoft.UI.Xaml.Data.Binding { Source = source, Path = new PropertyPath("Tag") });
+			Assert.Same(flyout, h.Target.Flyout);
+			((System.Windows.Controls.Button)h.Target.Peer).AutomationClick();
+			Assert.True(flyout.IsOpen);
+			flyout.Hide();
+		});
+	}
+
+	[Fact]
+	public void The_flyout_XamlRoot_is_the_host_while_it_is_open_and_FlyoutShowOptions_is_derivable()
+	{
+		Run(() =>
+		{
+			using var h = new OverlayHarness();
+			var flyout = NewFlyout();
+			Assert.Null(flyout.XamlRoot);
+			flyout.ShowAt(h.Target, new DerivedOptions());
+			Assert.Same(h.XamlRoot, flyout.XamlRoot);
+			flyout.Hide();
+		});
+	}
+
+	sealed class DerivedOptions : FlyoutShowOptions
+	{
 	}
 }

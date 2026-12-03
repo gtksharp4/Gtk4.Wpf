@@ -24,6 +24,7 @@ public partial class ContentDialog : ContentControl
 	{
 		((WpfC.ContentControl)Peer).HorizontalContentAlignment = Wpf.HorizontalAlignment.Stretch;
 		((WpfC.ContentControl)Peer).VerticalContentAlignment = Wpf.VerticalAlignment.Stretch;
+		Peer.Visibility = Wpf.Visibility.Collapsed;
 	}
 
 	public static DependencyProperty TitleProperty { get; } = DependencyProperty.Register(
@@ -193,6 +194,11 @@ public partial class ContentDialog : ContentControl
 	internal override void ApplyToPeer(DependencyProperty dp, object? value)
 	{
 		base.ApplyToPeer(dp, value);
+		if (dp == VisibilityProperty && !IsShown)
+		{
+			Peer.Visibility = Wpf.Visibility.Collapsed;
+			return;
+		}
 		if (dp == TitleProperty || dp == PrimaryButtonTextProperty || dp == SecondaryButtonTextProperty
 			|| dp == CloseButtonTextProperty || dp == DefaultButtonProperty || dp == IsPrimaryButtonEnabledProperty
 			|| dp == IsSecondaryButtonEnabledProperty)

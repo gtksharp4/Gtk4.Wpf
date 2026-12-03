@@ -10,7 +10,8 @@ public partial class UIElement
 	bool _contextFlyoutHooked;
 
 	public static DependencyProperty ContextFlyoutProperty { get; } = DependencyProperty.Register(
-		nameof(ContextFlyout), typeof(FlyoutBase), typeof(UIElement), new PropertyMetadata(null!));
+		nameof(ContextFlyout), typeof(FlyoutBase), typeof(UIElement),
+		new PropertyMetadata(null!, (d, e) => ((UIElement)d).ApplyContextFlyout(e.NewValue)));
 
 	/// <summary>The window host the element is in, null while it is in no window. Settable for elements not yet in one.</summary>
 	public XamlRoot XamlRoot
@@ -23,11 +24,7 @@ public partial class UIElement
 	public FlyoutBase ContextFlyout
 	{
 		get => (FlyoutBase)GetValue(ContextFlyoutProperty);
-		set
-		{
-			SetValue(ContextFlyoutProperty, value);
-			ApplyContextFlyout(value);
-		}
+		set => SetValue(ContextFlyoutProperty, value);
 	}
 
 	XamlRoot? ResolveXamlRoot()

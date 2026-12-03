@@ -97,5 +97,12 @@ public class MenuFlyout : FlyoutBase
 			base.ClearItems();
 			_owner._panel?.Children.Clear();
 		}
+
+		protected override void SetItem(int index, MenuFlyoutItemBase item)
+		{
+			if (item == null) throw new ArgumentNullException(nameof(item));
+			RemoveItem(index);
+			InsertItem(index, item);
+		}
 	}
 }

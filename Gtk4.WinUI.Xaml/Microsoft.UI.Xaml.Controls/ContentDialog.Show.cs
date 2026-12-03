@@ -25,6 +25,12 @@ public partial class ContentDialog
 	WpfC.Grid? _buttons;
 	Window? _window;
 	bool _busy;
+	WpfC.Border? _titleSlot;
+	FrameworkElement? _hostedTitle;
+	WpfC.Panel? _homePanel;
+	int _homeIndex;
+	WpfInput.KeyEventHandler? _keyHandler;
+	EventHandler? _windowClosed;
 
 	/// <summary>True while the dialog is shown.</summary>
 	internal bool IsShown => _surface != null;
@@ -63,6 +69,10 @@ public partial class ContentDialog
 		var smoke = OverlaySurface.ThemeBrush("SmokeFillColorDefaultBrush", theme, WpfMedia.Brushes.Transparent);
 		_surface = new OverlaySurface(window, smoke, null);
 		_surface.Show(_card!, null);
+		_keyHandler = OnWindowKeyDown;
+		window.Peer.AddHandler(Wpf.UIElement.KeyDownEvent, _keyHandler);
+		_windowClosed = (s, e) => FinishClose(ContentDialogResult.None);
+		window.Peer.Closed += _windowClosed;
 		RefreshChrome();
 		_opened?.Invoke(this, new ContentDialogOpenedEventArgs());
 		FocusDefaultButton();
@@ -95,7 +105,10 @@ public partial class ContentDialog
 			Margin = new Wpf.Thickness(0, 0, 0, 12),
 		};
 		_body = new WpfC.StackPanel { Margin = new Wpf.Thickness(24) };
+		_titleSlot = new WpfC.Border { Margin = new Wpf.Thickness(0, 0, 0, 12), Visibility = Wpf.Visibility.Collapsed };
 		_body.Children.Add(_titleText);
+		_body.Children.Add(_titleSlot);
+		TakeOutOfTree();
 		_body.Children.Add(Peer);
 
 		_primary = NewButton(ContentDialogButton.Primary);
@@ -135,7 +148,6 @@ public partial class ContentDialog
 			Child = layout,
 		};
 		_card.SetValue(System.Windows.Documents.TextElement.ForegroundProperty, ThemeResources.TextBrush(theme));
-		_card.KeyDown += OnCardKeyDown;
 	}
 
 	DialogButton NewButton(ContentDialogButton which)
@@ -151,6 +163,7 @@ public partial class ContentDialog
 		if (_card == null)
 			return;
 		var title = Title;
+		HostTitleElement(title as FrameworkElement);
 		if (title is string text && text.Length > 0)
 		{
 			_titleText!.Text = text;
@@ -163,6 +176,7 @@ public partial class ContentDialog
 		}
 		else
 			_titleText!.Visibility = Wpf.Visibility.Collapsed;
+		_titleSlot!.Visibility = _hostedTitle != null ? Wpf.Visibility.Visible : Wpf.Visibility.Collapsed;
 		Configure(_primary!, PrimaryButtonText, IsPrimaryButtonEnabled, ContentDialogButton.Primary);
 		Configure(_secondary!, SecondaryButtonText, IsSecondaryButtonEnabled, ContentDialogButton.Secondary);
 		Configure(_close!, CloseButtonText, true, ContentDialogButton.Close);
@@ -206,9 +220,62 @@ public partial class ContentDialog
 			target.Focus();
 	}
 
-	void OnCardKeyDown(object sender, WpfInput.KeyEventArgs e)
+	/// <summary>
+	/// A dialog declared in a page's tree is not drawn inline: it is taken out of its parent while shown (its content
+	/// goes into the card) and put back, collapsed, when it closes.
+	/// </summary>
+	void TakeOutOfTree()
 	{
-		if (e.Handled)
+		_homePanel = Wpf.Media.VisualTreeHelper.GetParent(Peer) as WpfC.Panel;
+		if (_homePanel != null)
+		{
+			_homeIndex = _homePanel.Children.IndexOf(Peer);
+			_homePanel.Children.Remove(Peer);
+		}
+		Peer.Visibility = Visibility.ToWpf();
+	}
+
+	void PutBackInTree()
+	{
+		Peer.Visibility = Wpf.Visibility.Collapsed;
+		var panel = _homePanel;
+		_homePanel = null;
+		if (panel != null)
+			panel.Children.Insert(Math.Min(_homeIndex, panel.Children.Count), Peer);
+	}
+
+	/// <summary>Hosts an element title in the title slot (null releases the previous one).</summary>
+	void HostTitleElement(FrameworkElement? title)
+	{
+		if (ReferenceEquals(_hostedTitle, title))
+			return;
+		if (_hostedTitle != null)
+		{
+			_titleSlot!.Child = null;
+			_hostedTitle.SetParentCore(null);
+		}
+		_hostedTitle = title;
+		if (title != null)
+		{
+			_titleSlot!.Child = title.Peer;
+			title.SetParentCore(this);
+		}
+	}
+
+	/// <summary>A focused button of the dialog presses itself on Enter; the default-button route must not press twice.</summary>
+	bool IsButtonInCard(object? source)
+	{
+		if (source is not System.Windows.Controls.Primitives.ButtonBase button)
+			return false;
+		for (Wpf.DependencyObject? node = button; node != null; node = WpfMedia.VisualTreeHelper.GetParent(node))
+			if (ReferenceEquals(node, _card))
+				return true;
+		return false;
+	}
+
+	void OnWindowKeyDown(object sender, WpfInput.KeyEventArgs e)
+	{
+		if (e.Handled || _card == null || _window == null || !_window.IsTopOverlay(_card))
 			return;
 		if (e.Key == WpfInput.Key.Escape)
 		{
@@ -218,7 +285,8 @@ public partial class ContentDialog
 			else
 				RequestClose(ContentDialogResult.None);
 		}
-		else if (e.Key == WpfInput.Key.Enter && DefaultButton != ContentDialogButton.None)
+		else if (e.Key == WpfInput.Key.Enter && DefaultButton != ContentDialogButton.None
+			&& !IsButtonInCard(e.OriginalSource))
 		{
 			e.Handled = true;
 			var button = DefaultButton;
@@ -246,7 +314,7 @@ public partial class ContentDialog
 			ContentDialogButton.Secondary => _secondaryClick,
 			_ => _closeClick,
 		};
-		tracker.Raise(() => handler?.Invoke(this, args), () =>
+		RaiseGuarded(tracker, () => handler?.Invoke(this, args), () =>
 		{
 			_busy = false;
 			if (args.Cancel)
@@ -259,6 +327,20 @@ public partial class ContentDialog
 				_ => ContentDialogResult.None,
 			});
 		});
+	}
+
+	/// <summary>Raises through the tracker; a handler that throws must not leave the dialog busy for good.</summary>
+	void RaiseGuarded(DeferralTracker tracker, Action raise, Action next)
+	{
+		try
+		{
+			tracker.Raise(raise, next);
+		}
+		catch
+		{
+			_busy = false;
+			throw;
+		}
 	}
 
 	void Execute(ContentDialogButton which)
@@ -291,7 +373,7 @@ public partial class ContentDialog
 		_busy = true;
 		var tracker = new DeferralTracker();
 		var args = new ContentDialogClosingEventArgs(tracker, result);
-		tracker.Raise(() => _closing?.Invoke(this, args), () =>
+		RaiseGuarded(tracker, () => _closing?.Invoke(this, args), () =>
 		{
 			_busy = false;
 			if (!args.Cancel)
@@ -308,7 +390,18 @@ public partial class ContentDialog
 		_surface = null;
 		_completion = null;
 		surface.Close();
+		if (_window != null)
+		{
+			if (_keyHandler != null)
+				_window.Peer.RemoveHandler(Wpf.UIElement.KeyDownEvent, _keyHandler);
+			if (_windowClosed != null)
+				_window.Peer.Closed -= _windowClosed;
+		}
+		_keyHandler = null;
+		_windowClosed = null;
 		_body?.Children.Remove(Peer);
+		HostTitleElement(null);
+		PutBackInTree();
 		if (_window != null)
 			_openByWindow.Remove(_window);
 		_window = null;
@@ -317,6 +410,7 @@ public partial class ContentDialog
 		completion.SetResult(result);
 	}
 }
+
 
 /// <summary>A dialog button that can be pressed from code the way a click presses it.</summary>
 sealed class DialogButton : System.Windows.Controls.Button

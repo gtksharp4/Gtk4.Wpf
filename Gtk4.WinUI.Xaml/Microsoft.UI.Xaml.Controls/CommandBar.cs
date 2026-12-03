@@ -55,6 +55,7 @@ public class CommandBar : AppBar
 			// A dismissal by the user; closing through IsOpen has raised Closed already.
 			if (!IsOpen)
 				return;
+			OnClosing(this);
 			SetOpenFromState(false);
 			OnClosed(this);
 		};

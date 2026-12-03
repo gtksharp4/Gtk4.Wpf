@@ -84,12 +84,14 @@ public static class ToolTipService
 			_hovers.Add(element, hover);
 		}
 		hover.Hide();
+		hover.DropWrapper();
 	}
 
 	sealed class Hover
 	{
 		readonly FrameworkElement _element;
 		WpfThreading.DispatcherTimer? _timer;
+		ToolTip? _wrapper;
 
 		public Hover(FrameworkElement element)
 		{
@@ -134,7 +136,7 @@ public static class ToolTipService
 			var value = _element.GetValue(ToolTipProperty);
 			if (value == null || _element.XamlRoot == null)
 				return;
-			var tip = value as ToolTip ?? new ToolTip { Content = value };
+			var tip = value as ToolTip ?? (_wrapper ??= new ToolTip { Content = value });
 			tip.Anchor = _element;
 			tip.Pointer = Pointer;
 			if (value is not ToolTip)
@@ -143,6 +145,14 @@ public static class ToolTipService
 				tip.PlacementTarget = target;
 			Open = tip;
 			tip.IsOpen = true;
+		}
+
+		/// <summary>Releases the tooltip made around a non-ToolTip value (and the value it hosts).</summary>
+		public void DropWrapper()
+		{
+			if (_wrapper != null)
+				_wrapper.Content = null!;
+			_wrapper = null;
 		}
 
 		public void Hide()

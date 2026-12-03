@@ -22,6 +22,7 @@ public class FlyoutBase : DependencyObject
 	OverlaySurface? _surface;
 	FrameworkElement? _target;
 	bool _closingNow;
+	WpfInput.KeyEventHandler? _keyHandler;
 
 	protected FlyoutBase()
 	{
@@ -175,6 +176,7 @@ public class FlyoutBase : DependencyObject
 			if (_surface != null)
 				return;
 		}
+		XamlRoot ??= xamlRoot;
 		var window = xamlRoot.Window;
 		_target = target;
 		SetValue(TargetProperty, target);
@@ -196,8 +198,9 @@ public class FlyoutBase : DependencyObject
 			? OverlaySurface.ThemeBrush("SmokeFillColorDefaultBrush", theme, WpfMedia.Brushes.Transparent)!
 			: WpfMedia.Brushes.Transparent;
 		_surface = new OverlaySurface(window, layer, Hide);
-		card.KeyDown += OnPresenterKeyDown;
 		_surface.Show(card, at);
+		_keyHandler = OnWindowKeyDown;
+		window.Peer.AddHandler(Wpf.UIElement.KeyDownEvent, _keyHandler);
 		_surface.Follow(place);
 		SetValue(IsOpenProperty, true);
 		_opened?.Invoke(this, null!);
@@ -210,15 +213,20 @@ public class FlyoutBase : DependencyObject
 			return;
 		_surface = null;
 		surface.Close();
+		if (_keyHandler != null)
+			surface.Window.Peer.RemoveHandler(Wpf.UIElement.KeyDownEvent, _keyHandler);
+		_keyHandler = null;
 		SetValue(IsOpenProperty, false);
 		OnPresenterClosed();
 		_target = null;
 		_closed?.Invoke(this, null!);
 	}
 
-	void OnPresenterKeyDown(object sender, WpfInput.KeyEventArgs e)
+	void OnWindowKeyDown(object sender, WpfInput.KeyEventArgs e)
 	{
-		if (e.Key != WpfInput.Key.Escape || e.Handled)
+		var surface = _surface;
+		if (e.Key != WpfInput.Key.Escape || e.Handled || surface?.Card == null
+			|| !surface.Window.IsTopOverlay(surface.Card))
 			return;
 		e.Handled = true;
 		Hide();

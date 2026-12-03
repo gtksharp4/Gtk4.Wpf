@@ -2,7 +2,7 @@ using Windows.Foundation;
 
 namespace Microsoft.UI.Xaml.Controls.Primitives;
 
-public sealed class FlyoutShowOptions
+public class FlyoutShowOptions
 {
 	public FlyoutShowOptions()
 	{

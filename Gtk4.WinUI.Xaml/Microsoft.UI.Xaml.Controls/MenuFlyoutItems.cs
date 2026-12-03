@@ -421,6 +421,24 @@ public sealed class MenuFlyoutSubItem : MenuFlyoutItemBase
 			item.Container = null;
 			_owner._panel?.Children.Remove(item.Peer);
 		}
+
+		protected override void ClearItems()
+		{
+			foreach (var item in this)
+			{
+				item.ParentItem = null;
+				item.Container = null;
+			}
+			base.ClearItems();
+			_owner._panel?.Children.Clear();
+		}
+
+		protected override void SetItem(int index, MenuFlyoutItemBase item)
+		{
+			if (item == null) throw new ArgumentNullException(nameof(item));
+			RemoveItem(index);
+			InsertItem(index, item);
+		}
 	}
 }
 

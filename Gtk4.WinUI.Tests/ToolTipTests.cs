@@ -206,4 +206,31 @@ public class ToolTipTests : GtkTestBase
 			finally { ToolTipService.ShowDelay = delay; }
 		});
 	}
+
+	[Fact]
+	public void An_element_valued_tooltip_can_be_shown_again()
+	{
+		Run(() =>
+		{
+			var delay = ToolTipService.ShowDelay;
+			ToolTipService.ShowDelay = TimeSpan.Zero;
+			try
+			{
+				using var h = new OverlayHarness();
+				var content = new TextBlock { Text = "Rich" };
+				ToolTipService.SetToolTip(h.Target, content);
+				for (int i = 0; i < 2; i++)
+				{
+					h.Target.Peer.SimulateMouseEnterForTest();
+					var tip = ToolTipService.OpenToolTipOf(h.Target);
+					Assert.NotNull(tip);
+					Assert.Same(content, tip!.Content);
+					Assert.True(OverlayHarness.Pump(OverlayHarness.Settled(h.Window, content.Peer)));
+					h.Target.Peer.SimulateMouseLeaveForTest();
+					Assert.Null(ToolTipService.OpenToolTipOf(h.Target));
+				}
+			}
+			finally { ToolTipService.ShowDelay = delay; }
+		});
+	}
 }
