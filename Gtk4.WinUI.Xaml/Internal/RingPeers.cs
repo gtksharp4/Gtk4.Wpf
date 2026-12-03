@@ -50,73 +50,30 @@ sealed class SpinnerPeer : WpfC.Control
 	public bool IsRingVisible => _box?.Visible ?? false;
 }
 
-/// <summary>The peer of a ToggleSwitch: a GTK switch with the on/off text beside it and a header above.</summary>
+/// <summary>
+/// The peer of a ToggleSwitch: a plain WPF control that hosts the ToggleSwitch's control template (the Fluent track and
+/// knob). It keeps the on state so a user flip (a tap, or a test) reaches the ToggleSwitch.
+/// </summary>
 sealed class SwitchPeer : WpfC.Control
 {
-	Gtk.Box? _root;
-	Gtk.Label? _header;
-	Gtk.Label? _state;
-	Gtk.Switch? _switch;
 	bool _on;
-	bool _updating;
-	string? _headerText;
-	string? _stateText = "Off";
 
 	public event Action<bool>? UserToggled;
 
-	protected override Gtk.Widget CreateWidget()
-	{
-		_root = new Gtk.Box(Gtk.Orientation.Vertical, 4);
-		_header = new Gtk.Label { Halign = Gtk.Align.Start, Xalign = 0 };
-		var row = new Gtk.Box(Gtk.Orientation.Horizontal, 12);
-		_switch = new Gtk.Switch { Valign = Gtk.Align.Center };
-		_state = new Gtk.Label { Halign = Gtk.Align.Start, Xalign = 0 };
-		row.Append(_switch);
-		row.Append(_state);
-		_root.Append(_header);
-		_root.Append(row);
-		_switch.AddNotification("active", (_, _) =>
-		{
-			if (_updating || _switch == null)
-				return;
-			_on = _switch.Active;
-			UserToggled?.Invoke(_on);
-		});
-		Apply();
-		return _root;
-	}
-
-	public void Configure(bool on, string? header, string? stateText)
-	{
-		_on = on;
-		_headerText = header;
-		_stateText = stateText;
-		if (IsWidgetCreated)
-			Apply();
-	}
-
-	void Apply()
-	{
-		if (_root == null)
-			return;
-		_updating = true;
-		try
-		{
-			_switch!.Active = _on;
-			_header!.Text = _headerText ?? string.Empty;
-			_header.Visible = !string.IsNullOrEmpty(_headerText);
-			_state!.Text = _stateText ?? string.Empty;
-			_state.Visible = !string.IsNullOrEmpty(_stateText);
-		}
-		finally { _updating = false; }
-	}
+	public void Configure(bool on) => _on = on;
 
 	/// <summary>Flips the switch as a click on it does (tests and accelerators use it).</summary>
 	public void Flip()
 	{
-		if (_switch != null)
-			_switch.Active = !_switch.Active;
+		_on = !_on;
+		UserToggled?.Invoke(_on);
 	}
 
-	public bool WidgetActive => _switch?.Active ?? _on;
+	public bool WidgetActive => _on;
+}
+
+/// <summary>The peer of a ProgressBar: the WPF progress bar with the GTK bar replaced by the control template.</summary>
+sealed class TemplatedProgressBarPeer : WpfC.ProgressBar
+{
+	internal override bool HostsTemplate => true;
 }

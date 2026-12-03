@@ -8,6 +8,15 @@ sealed class PaddedBorder : WpfC.Border
 {
 	ElementCssStyle? _style;
 
+	/// <summary>
+	/// A WinUI Border has no border until it has a thickness; the GTK theme's own frame rule must not draw one.
+	/// </summary>
+	internal override string BuildAppearanceCss()
+	{
+		string css = base.BuildAppearanceCss();
+		return css.Contains("border-width") ? css : (css + " border-width: 0;").TrimStart();
+	}
+
 	protected override Gtk.Widget CreateWidget()
 	{
 		var widget = base.CreateWidget();

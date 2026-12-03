@@ -33,11 +33,16 @@ public partial class ProgressBar : RangeBase
 
 	// ── GTK backing ─────────────────────────────────────────────────────────
 
+	// A control template can replace the GTK bar (the WinUI layer draws its own track and indicator).
+	internal virtual bool HostsTemplate => false;
+
 	Gtk.ProgressBar _bar = null!;
 
 	/// <inheritdoc/>
 	protected override Gtk.Widget CreateWidget()
 	{
+		if (HostsTemplate)
+			return base.CreateWidget();
 		_bar = new Gtk.ProgressBar();
 		ApplyState();
 		return _bar;

@@ -4,11 +4,13 @@ using WpfC = System.Windows.Controls;
 
 namespace Microsoft.UI.Xaml.Controls;
 
-public class ProgressBar : RangeBase
+public partial class ProgressBar : RangeBase
 {
 	public ProgressBar()
 	{
 		ApplyFluentLook(ThemeResources.LookupTheme);
+		SizeChanged += (s, e) => UpdateIndicator();
+		Loaded += (s, e) => UpdateIndicator();
 	}
 
 	public static DependencyProperty IsIndeterminateProperty { get; } = DependencyProperty.Register(
@@ -39,13 +41,15 @@ public class ProgressBar : RangeBase
 		set => SetValue(ShowPausedProperty, value);
 	}
 
-	internal override Wpf.FrameworkElement CreatePeer() => new WpfC.ProgressBar();
+	internal override Wpf.FrameworkElement CreatePeer() => new TemplatedProgressBarPeer();
 
 	internal override void ApplyToPeer(DependencyProperty dp, object? value)
 	{
 		base.ApplyToPeer(dp, value);
 		if (dp == IsIndeterminateProperty)
 			((WpfC.ProgressBar)Peer).IsIndeterminate = (bool)value!;
+		if (dp == IsIndeterminateProperty || dp == ValueProperty || dp == MinimumProperty || dp == MaximumProperty)
+			UpdateIndicator();
 	}
 
 	internal override void ApplyFluentLook(ElementTheme theme) =>

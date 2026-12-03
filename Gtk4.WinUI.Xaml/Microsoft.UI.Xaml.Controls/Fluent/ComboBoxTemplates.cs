@@ -19,6 +19,7 @@ static class ComboBoxTemplates
 		var style = new Style(typeof(ComboBox));
 		style.Setters.Add(new Setter(Control.TemplateProperty, Create()));
 		style.Setters.Add(new Setter(Control.PaddingProperty, new Thickness(12, 5, 0, 7)));
+		style.Setters.Add(new Setter(FrameworkElement.MinHeightProperty, 32.0));
 		style.Setters.Add(new Setter(Control.BorderThicknessProperty, new Thickness(1)));
 		style.Setters.Add(new Setter(Control.HorizontalContentAlignmentProperty, HorizontalAlignment.Stretch));
 		style.Setters.Add(new Setter(FrameworkElement.HorizontalAlignmentProperty, HorizontalAlignment.Left));
@@ -67,7 +68,7 @@ static class ComboBoxTemplates
 
 		var background = new Border { MinWidth = 64 }.Named("Background")
 			.ThemeUnlessSet(Border.BackgroundProperty, "ControlFillColorDefaultBrush", box, Control.BackgroundProperty)
-			.ThemeUnlessSet(Border.BorderBrushProperty, "ControlStrongStrokeColorDefaultBrush", box, Control.BorderBrushProperty)
+			.ThemeUnlessSet(Border.BorderBrushProperty, "ControlElevationBorderBrush", box, Control.BorderBrushProperty)
 			.Bind(Border.BorderThicknessProperty, "BorderThickness").Bind(Border.CornerRadiusProperty, "CornerRadius");
 		Place(background, 1, 0, 2);
 
@@ -110,11 +111,17 @@ static class ComboBoxTemplates
 		};
 		Place(overlay, 1, 1, 1);
 
-		var glyph = new FontIcon
+		// The chevron is drawn: the Segoe Fluent Icons font of the real glyph (E70D) is not on every platform.
+		var glyph = new Polyline
 		{
-			Glyph = "", FontSize = 12, Margin = new Thickness(0, 0, 14, 0), IsHitTestVisible = false,
+			Width = 12, Height = 12, StrokeThickness = 1, Margin = new Thickness(0, 0, 14, 0), IsHitTestVisible = false,
 			HorizontalAlignment = HorizontalAlignment.Right, VerticalAlignment = VerticalAlignment.Center,
-		}.Named("DropDownGlyph").Theme(IconElement.ForegroundProperty, "TextFillColorSecondaryBrush");
+			StrokeStartLineCap = Media.PenLineCap.Round, StrokeEndLineCap = Media.PenLineCap.Round,
+			StrokeLineJoin = Media.PenLineJoin.Round,
+		}.Named("DropDownGlyph").Theme(Shape.StrokeProperty, "TextFillColorSecondaryBrush");
+		glyph.Points.Add(new global::Windows.Foundation.Point(1.5, 3.5));
+		glyph.Points.Add(new global::Windows.Foundation.Point(6, 8));
+		glyph.Points.Add(new global::Windows.Foundation.Point(10.5, 3.5));
 		Place(glyph, 1, 1, 1);
 
 		var description = new ContentPresenter { Visibility = Visibility.Collapsed }.Named("DescriptionPresenter")
@@ -171,7 +178,7 @@ static class ComboBoxTemplates
 					ThemeSetter("Background.BorderBrush", "ControlStrokeColorDefaultBrush"),
 					ThemeSetter("HeaderContentPresenter.Foreground", "TextFillColorDisabledBrush"),
 					ThemeSetter("ContentPresenter.Foreground", "TextFillColorDisabledBrush"),
-					ThemeSetter("DropDownGlyph.Foreground", "TextFillColorDisabledBrush"))),
+					ThemeSetter("DropDownGlyph.Stroke", "TextFillColorDisabledBrush"))),
 			Group("FocusStates",
 				State("Focused",
 					ValueSetter("HighlightBackground.Opacity", 1.0), ValueSetter("Pill.Opacity", 1.0)),

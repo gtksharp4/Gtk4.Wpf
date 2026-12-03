@@ -546,7 +546,9 @@ public class NavigationViewTests : GtkTestBase
 				window.Activate();
 				Assert.True(Pump(() => view.DisplayMode == expected && content.ActualWidth > 0),
 					$"{width}: {view.ActualWidth} {view.DisplayMode}");
-				Assert.True(Pump(() => Math.Abs(content.ActualWidth - (view.ActualWidth - paneWidth)) < 1),
+				// The content card beside a pane has a 1 px left stroke, as in WinUI (NavigationViewContentGridBorderThickness).
+				double stroke = paneWidth > 0 ? 1 : 0;
+				Assert.True(Pump(() => Math.Abs(content.ActualWidth - (view.ActualWidth - paneWidth - stroke)) < 1),
 					$"{width}: content {content.ActualWidth} of {view.ActualWidth}");
 				Assert.Equal(expected == NavigationViewDisplayMode.Expanded, view.IsPaneOpen);
 			}

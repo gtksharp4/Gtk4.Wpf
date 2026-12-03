@@ -25,7 +25,8 @@ static class WpfTextRaster
 	static readonly ConcurrentDictionary<int, byte[]> _clearTypeTables = new();
 	// Mutable so a test can compare the stock rendering with the corrected one.
 	internal static bool StockOnly = Environment.GetEnvironmentVariable("GTK4WPF_STOCK_TEXT") == "1";
-	static readonly bool _clearTypeDisabled = Environment.GetEnvironmentVariable("GTK4WPF_GREYSCALE_TEXT") == "1";
+	// Greyscale everywhere: WPF with GTK4WPF_GREYSCALE_TEXT=1, and the WinUI layer (WinUI draws greyscale text).
+	internal static bool GreyscaleText = Environment.GetEnvironmentVariable("GTK4WPF_GREYSCALE_TEXT") == "1";
 
 	/// <summary>The corrected coverage (0 to 255) for each raw coverage, for a foreground of the given luminance (0 to 1).</summary>
 	internal static byte[] Table(double luminance)
@@ -75,7 +76,7 @@ static class WpfTextRaster
 		var color = label.StyleColor;
 		if (color.Alpha <= 0f) return true;
 		label.GetLayoutOffsets(out int dx, out int dy);
-		var backdrop = _clearTypeDisabled || label is IGreyscaleText ? null : WpfTextBackdrop.Resolve(label);
+		var backdrop = GreyscaleText || label is IGreyscaleText ? null : WpfTextBackdrop.Resolve(label);
 		// A fractional placement (a Canvas child at 10.5) would make GSK resample the painted surface, blurring the
 		// glyphs; the surface goes back to a whole pixel and the text is drawn inside it at the fractional origin.
 		double fraction = FractionalOrigin(label);

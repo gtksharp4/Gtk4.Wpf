@@ -74,8 +74,13 @@ public partial class Control
 			peer.ClearValue(WpfC.Control.BackgroundProperty);
 			peer.ClearValue(WpfC.Control.BorderBrushProperty);
 			peer.ClearValue(WpfC.Control.BorderThicknessProperty);
+			// Padding and content alignment belong to the template (TemplateBinding); the root fills the control.
+			peer.ClearValue(WpfC.Control.PaddingProperty);
+			peer.HorizontalContentAlignment = Wpf.HorizontalAlignment.Stretch;
+			peer.VerticalContentAlignment = Wpf.VerticalAlignment.Stretch;
 		}
 		root.SetParentCore(this);
+		ClearTemplatedHostChrome();
 		EnsureStateTracking();
 		AttachTriggers();
 		OnApplyTemplate();
@@ -115,6 +120,9 @@ public partial class Control
 			if (HasLocalValue(BorderBrushProperty) || GetValue(BorderBrushProperty) != null)
 				restored.BorderBrush = BorderBrush.ToWpf();
 			if (HasLocalValue(BorderThicknessProperty)) restored.BorderThickness = BorderThickness.ToWpf();
+			restored.Padding = Padding.ToWpf();
+			restored.HorizontalContentAlignment = HorizontalContentAlignment.ToWpf();
+			restored.VerticalContentAlignment = VerticalContentAlignment.ToWpf();
 		}
 	}
 

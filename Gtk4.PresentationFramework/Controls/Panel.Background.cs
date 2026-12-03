@@ -19,5 +19,6 @@ public abstract partial class Panel
 		set => SetValue(BackgroundProperty, value);
 	}
 
-	internal override string BuildAppearanceCss() => ElementCssStyle.Background(this);
+	internal override string BuildAppearanceCss() =>
+		ElementCssStyle.Join(ElementCssStyle.Background(this), ElementCssStyle.TextForeground(this));
 }

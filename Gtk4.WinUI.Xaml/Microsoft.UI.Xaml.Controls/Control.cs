@@ -134,14 +134,20 @@ public partial class Control : FrameworkElement
 		else if (dp == BackgroundProperty) { if (!IsTemplated) peer.Background = ((Brush?)value).ToWpf(); }
 		else if (dp == BorderBrushProperty) { if (!IsTemplated) peer.BorderBrush = ((Brush?)value).ToWpf(); }
 		else if (dp == BorderThicknessProperty) { if (!IsTemplated) peer.BorderThickness = ((Thickness)value!).ToWpf(); }
-		else if (dp == PaddingProperty) peer.Padding = ((Thickness)value!).ToWpf();
+		else if (dp == PaddingProperty) { if (!IsTemplated) peer.Padding = ((Thickness)value!).ToWpf(); }
 		else if (dp == FontSizeProperty) peer.FontSize = (double)value!;
 		else if (dp == FontWeightProperty) peer.FontWeight = ((FontWeight)value!).ToWpf();
 		else if (dp == FontFamilyProperty) ApplyFontFamily(peer, value);
 		else if (dp == HorizontalContentAlignmentProperty)
-			peer.HorizontalContentAlignment = ((HorizontalAlignment)value!).ToWpf();
+		{
+			if (!IsTemplated)
+				peer.HorizontalContentAlignment = ((HorizontalAlignment)value!).ToWpf();
+		}
 		else if (dp == VerticalContentAlignmentProperty)
-			peer.VerticalContentAlignment = ((VerticalAlignment)value!).ToWpf();
+		{
+			if (!IsTemplated)
+				peer.VerticalContentAlignment = ((VerticalAlignment)value!).ToWpf();
+		}
 		ApplyLookAfter(dp);
 	}
 }

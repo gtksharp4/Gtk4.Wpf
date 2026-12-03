@@ -843,7 +843,8 @@ public class InputControlTests : GtkTestBase
 			foreach (var control in controls)
 			{
 				var rect = harness.Allocation(control);
-				Assert.True(rect.Width > 20 && rect.Height >= 4, control.GetType().Name + " " + rect);
+				// 3 px: the real ProgressBar (and its capture in docs/winui/reference) is 3 high.
+				Assert.True(rect.Width > 20 && rect.Height >= 3, control.GetType().Name + " " + rect);
 			}
 			// The controls stack top to bottom without overlapping.
 			double bottom = 0;

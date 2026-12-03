@@ -15,7 +15,7 @@ using Microsoft.UI.Xaml.Shapes;
 namespace Microsoft.UI.Xaml;
 
 [GenericStyleProvider]
-static class FluentButtonsStyles
+static partial class FluentButtonsStyles
 {
 	public static void Register()
 	{
@@ -30,6 +30,8 @@ static class FluentButtonsStyles
 			typeof(ToggleButton), FluentButtonsData.ToggleButtonSetters, FluentButtonsData.ToggleButtonStates));
 		GenericStyles.Register(typeof(CheckBox), CheckBoxStyle);
 		GenericStyles.Register(typeof(RadioButton), RadioButtonStyle);
+		GenericStyles.Register(typeof(ToggleSwitch), ToggleSwitchStyle);
+		GenericStyles.Register(typeof(ProgressBar), ProgressBarStyle);
 	}
 
 	// ---- the building kit ----

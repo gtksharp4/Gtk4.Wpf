@@ -14,6 +14,23 @@ public sealed class ToggleSwitch : Control
 			if (IsOn != on)
 				IsOn = on;
 		};
+		Tapped += (s, e) =>
+		{
+			if (IsEnabled && !e.Handled)
+			{
+				e.Handled = true;
+				IsOn = !IsOn;
+			}
+		};
+		KeyUp += (s, e) =>
+		{
+			if (IsEnabled && !e.Handled
+				&& (e.Key == global::Windows.System.VirtualKey.Space || e.Key == global::Windows.System.VirtualKey.GamepadA))
+			{
+				e.Handled = true;
+				IsOn = !IsOn;
+			}
+		};
 		ApplyFluentLook(ThemeResources.LookupTheme);
 		Configure();
 	}
@@ -65,18 +82,38 @@ public sealed class ToggleSwitch : Control
 
 	SwitchPeer Switch => (SwitchPeer)Peer;
 
-	void Configure() => Switch.Configure(
-		IsOn, Header?.ToString(), (IsOn ? OnContent : OffContent)?.ToString());
+	void Configure() => Switch.Configure(IsOn);
 
 	internal override void OnAcceleratorDefault() => IsOn = !IsOn;
+
+	/// <summary>The check state lives in its own groups, next to the common one: On/Off and the shown content.</summary>
+	internal override void UpdateExtraStates(bool useTransitions)
+	{
+		VisualStateManager.GoToState(this, IsOn ? "On" : "Off", useTransitions);
+		VisualStateManager.GoToState(this, IsOn ? "OnContent" : "OffContent", useTransitions);
+	}
+
+	protected override void OnApplyTemplate() => UpdateHeaderVisibility();
+
+	/// <summary>The header shows only when there is one, as in the real template.</summary>
+	void UpdateHeaderVisibility()
+	{
+		if (GetTemplateChild("HeaderContentPresenter") is UIElement header)
+			header.Visibility = Header != null ? Visibility.Visible : Visibility.Collapsed;
+	}
 
 	internal override void ApplyToPeer(DependencyProperty dp, object? value)
 	{
 		base.ApplyToPeer(dp, value);
-		if (dp == IsOnProperty || dp == HeaderProperty || dp == OnContentProperty || dp == OffContentProperty)
+		if (dp == IsOnProperty || dp == OnContentProperty || dp == OffContentProperty)
 			Configure();
+		if (dp == HeaderProperty)
+			UpdateHeaderVisibility();
 		if (dp == IsOnProperty)
+		{
+			UpdateVisualState(true);
 			_toggled?.Invoke(this, new RoutedEventArgs { OriginalSource = this });
+		}
 	}
 
 	internal override void ApplyFluentLook(ElementTheme theme) => ApplyLook(

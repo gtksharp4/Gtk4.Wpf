@@ -17,68 +17,93 @@ Reproduce: `WINUI_FIDELITY_REPORT=<file> dotnet test Gtk4.WinUI.Tests --filter "
 line per case; `WINUI_FIDELITY_DUMP=<dir>` also saves what the layer rendered (and skips the Segoe UI Variable gate);
 a failing case writes `pixel-diffs/<page>-<theme>-diff.png` (reference | layer | diff) under the test output.
 
-| Control | Theme | Diff pixels | Worst delta | Bounds delta (px) |
-|---|---|---|---|---|
-| Button (normal, disabled) | Light | 673 | 154 | 1 |
-| Button | Dark | 581 | 149 | 1 |
-| ToggleButton (4 states) | Light | 6289 | 251 | 1 |
-| ToggleButton | Dark | 1570 | 206 | 1 |
-| CheckBox (5 states) | Light | 3434 | 255 | 2 |
-| CheckBox | Dark | 4256 | 255 | 2 |
-| RadioButton (4 states) | Light | 1761 | 120 | 0 |
-| RadioButton | Dark | 2105 | 189 | 0 |
-| TextBox (4 states) | Light | 3667 | 224 | 0 |
-| TextBox | Dark | 3063 | 210 | 0 |
-| ComboBox (closed, 3 states) | Light | 10758 | 225 | 26 |
-| ComboBox | Dark | 19127 | 223 | 26 |
-| Slider | Light | 3273 | 250 | 2 |
-| Slider | Dark | 3341 | 223 | 2 |
-| ToggleSwitch (4 states) | Light | 6288 | 250 | 42 |
-| ToggleSwitch | Dark | 6787 | 244 | 42 |
-| ProgressBar | Light | 4750 | 243 | 3 |
-| ProgressBar | Dark | 4752 | 223 | 3 |
-| ListView (selected item) | Light | 10527 | 243 | 0 |
-| ListView | Dark | 10572 | 223 | 0 |
-| NavigationView (Left, open) | Light | 16720 | 243 | 0 |
-| NavigationView | Dark | 75338 | 252 | 0 |
-| InfoBar (4 severities) | Light | 24523 | 245 | 6 |
-| InfoBar | Dark | 21997 | 252 | 6 |
+| Control | Theme | Diff pixels | Before (wave 1) | Worst delta | Bounds delta (px) | Bounds before |
+|---|---|---|---|---|---|---|
+| Button (normal, disabled) | Light | 305 | 673 | 52 | 1 | 1 |
+| Button | Dark | 199 | 581 | 88 | 1 | 1 |
+| ToggleButton (4 states) | Light | 827 | 6289 | 244 | 1 | 1 |
+| ToggleButton | Dark | 722 | 1570 | 206 | 1 | 1 |
+| CheckBox (5 states) | Light | 1297 | 3434 | 255 | 0 | 2 |
+| CheckBox | Dark | 1288 | 4256 | 255 | 0 | 2 |
+| RadioButton (4 states) | Light | 1120 | 1761 | 84 | 0 | 0 |
+| RadioButton | Dark | 1060 | 2105 | 129 | 0 | 0 |
+| TextBox (4 states) | Light | 3130 | 3667 | 224 | 0 | 0 |
+| TextBox | Dark | 2626 | 3063 | 210 | 0 | 0 |
+| ComboBox (closed, 3 states) | Light | 1584 | 10758 | 224 | 8 | 26 |
+| ComboBox | Dark | 1573 | 19127 | 210 | 8 | 26 |
+| Slider | Light | 3273 | 3273 | 250 | 2 | 2 |
+| Slider | Dark | 3341 | 3341 | 223 | 2 | 2 |
+| ToggleSwitch (4 states) | Light | 744 | 6288 | 217 | 1 | 42 |
+| ToggleSwitch | Dark | 721 | 6787 | 223 | 1 | 42 |
+| ProgressBar | Light | 9 | 4750 | 27 | 0 | 3 |
+| ProgressBar | Dark | 10 | 4752 | 24 | 0 | 3 |
+| ListView (selected item) | Light | 999 | 10527 | 217 | 0 | 0 |
+| ListView | Dark | 1001 | 10572 | 223 | 0 | 0 |
+| NavigationView (Left, open) | Light | 1726 | 16720 | 217 | 0 | 0 |
+| NavigationView | Dark | 1795 | 75338 | 223 | 0 | 0 |
+| InfoBar (4 severities) | Light | 2618 | 24523 | 255 | 0 | 6 |
+| InfoBar | Dark | 2516 | 21997 | 228 | 0 | 6 |
 
 ## What the measurements found
 
-Fixed with this harness (each is a real difference found by comparing against the capture):
+Wave 1 (the harness) fixed the default font size (14 px never reached the peer), the TextBox minimum height and the
+ToggleSwitch stretch. Fidelity round 1 (maturity wave 2) fixed these, each proven by its ratchet going down:
 
-* **Default font size never reached the WPF peer.** Controls, text blocks and content presenters have a default
-  `FontSize` of 14, equal to the dependency property default, so no change callback pushed it and the peer kept WPF's
-  12. All stock text rendered 14/12 too small ("Button" 36 px wide instead of 43, a button 60x29 instead of 66x32).
-  Fixed by giving the WPF window peer `FontSize` 14, so WPF inheritance supplies the default and an explicit
-  `FontSize` on a control still flows down to its text. Largest single drop:
-  Button 1119 to 581 px, geometry of Button, CheckBox, RadioButton and ListView now within 2 px.
-* **TextBox had no minimum height**: 21 px against the real 32 (`TextControlThemeMinHeight`), now a default-style
-  setter (`InputDefaultStyles`), so a user style or `ClearValue` behaves as in WinUI. TextBox Dark went from
-  27,454 to 3,082 differing pixels.
-* **ToggleSwitch stretched** across its parent (360 px wide); the real default style aligns it left, as the layer's
-  default style now does. Width delta 288
-  to 42 px.
+* **A visual state entered during construction was not painted in Light.** `DependencyObject.SetValue` pushed the new
+  local value to the peer even when a visual state or storyboard held the property, so the template's own `Background`
+  binding repainted the Normal brush over Checked/Disabled. Dark hid it (the theme refresh re-pushed every effective
+  value). Now the effective value is pushed. ToggleButton Light 6289 to 1658; CheckBox, RadioButton and ComboBox Dark
+  improved too.
+* **Text under a RequestedTheme panel was black in Dark.** A Panel or Border peer never put `TextElement.Foreground` on
+  its GTK widget (only controls did), so a `TextBlock` under a Dark `Grid` kept the GTK black. Panel and Border now emit
+  the explicit text colour and `FrameworkElement.ApplyInheritedForeground` refreshes it.
+* **Text was ClearType, WinUI's is greyscale.** The captures have no colour fringes; the WPF peers emulate ClearType.
+  The WinUI layer switches the whole process to the existing greyscale path (`WpfTextRaster.GreyscaleText`, module
+  initialiser in `Gtk4.WinUI.Xaml/Internal/GreyscaleText.cs`). Button 581 to 199.
+* **A bare Border drew the GTK theme's frame.** A WinUI Border has no border until it has a thickness; `PaddedBorder`
+  now declares `border-width: 0` when none is set.
+* **A templated control's root did not fill it.** The peer also padded and aligned the template root with the control's
+  `Padding` and content alignment (ListViewItem root 172x19 in a 200x40 item; ComboBox the same; the NavigationView
+  composite 109 px of 300). A templated control leaves both to the template. ListView 10.3k to 3.2k, ComboBox 18.8k to
+  3.7k.
+* **NavigationView**: empty header/custom/footer presenters no longer reserve a text line, the content beside a left
+  pane is a layer-fill card with the 1 px stroke and rounded top-left corner, the icon box is 48 wide (text at x=48),
+  items start 4 px below the top. Dark 75338 to 1795.
+* **ToggleSwitch** is a real Fluent template now (`OuterBorder`, `SwitchKnobBounds`, `SwitchKnob`, `SwitchKnobOn/Off`,
+  content presenters, header, the generated `CommonStates`/`ToggleStates`/`ContentStates`); a tap toggles it. 6288 to
+  744, bounds 42 to 1.
+* **ProgressBar** is a real Fluent template (1 px track, 3 px rounded indicator, a sweeping indeterminate segment) on a
+  WPF peer whose GTK bar is replaced by the template host. 4750 to 9, bounds 3 to 0.
+* **InfoBar**: 50 high (the 48 minimum sits inside the border), drawn severity icon disc with glyph, drawn close X on a
+  transparent 38x32 button, 12/14 px text gaps. 24523 to 2618, bounds 6 to 0.
+* **CheckBox**: the GTK check button hosting the template kept a 1 px margin around its empty indicator (set by the WPF
+  glyph alignment), which moved the template 2 px right. 3434 to 1297, bounds 2 to 0.
+* **ComboBox** 32 high (was 31), normal border `ControlElevationBorderBrush` (was the strong stroke), drawn chevron.
+* **ListViewItem** rows are inset (4,2,4,2) like the real selection pill, indicator on its left edge.
+* **TextBox** default style carries the real padding (10,5,6,6), a 1 px border and the corner radius.
+
+Text rasterisation (priority 5): after the greyscale switch the text residual is glyph shape and position, not the
+coverage curve. A sweep of the greyscale correction (gamma 1.4 to 2.2, contrast 0.2 to 1.2, 11 settings over the Button,
+ToggleButton, CheckBox and RadioButton pages in both themes) moved the summed difference by at most 5 per cent (best
+gamma 1.7, contrast 0.8: 6493 against 6818 for the WPF-calibrated 1.6/0.5), inside run-to-run noise for single cases, so
+the WPF calibration is kept and no text-aware tolerance was added. What is left of the text is Pango/GTK hinting and
+sub-pixel placement against DirectWrite.
 
 Open, ordered by what they cost:
 
-1. **Visual states are not painted in the default (Light) theme** when the state is entered while the control is built:
-   a `ToggleButton { IsChecked = true }` or a disabled `ToggleButton` inside `Grid > StackPanel` renders in its Normal
-   colours although `VisualState` and the template part's `Background` hold the Checked/Disabled values. The WPF peer
-   of the template's `Chrome` border keeps the Normal brush. In Dark the states paint, because the theme refresh
-   re-resolves the current states. This is why ToggleButton Light (6289) is four times ToggleButton Dark (1570); the
-   Light numbers of CheckBox, RadioButton and ToggleSwitch probably carry it too. Repro: put a checked ToggleButton in a
-   `StackPanel` in a `Grid` as window content under the default theme and capture the window. Found, not fixed (the
-   cause is in the overlay/peer path, outside this lane).
-2. **NavigationView** pane: the layer shows one stacked item with a placeholder icon where the real control lists
-   Home, Documents, Settings with Segoe Fluent Icons glyphs and a selection indicator; Dark is far worse (75k px).
-3. **ToggleSwitch** is not a Fluent control yet (no knob/track template: real has an outlined track and a dark knob
-   on the left when off).
-4. **ComboBox** is 43 px tall in the layer, 40 in real; its focus-margin UIA bounds (208 wide at x=16) are not
-   comparable and show as 26. **InfoBar**: 48 px against 50. **Slider** 34 against 32. **ProgressBar** 4 against 3.
-5. **Text**: Segoe UI Variable Text at 14 px is within a pixel in size but every glyph differs in anti-aliasing; no page
-   can reach 0 differing pixels until text is compared with a text-aware tolerance (measured, not yet decided).
+1. **Icons that need Segoe Fluent Icons** (NavigationView Home/Documents/Settings, any `SymbolIcon`/`FontIcon`): Pango's
+   Win32 font map does not offer the symbol font, so the glyph is a hex box. The WPF layer already reads the outline
+   from the font file for the caption glyphs (`TrueTypeOutline`); doing the same for `IconElement` is the next step and
+   is most of the NavigationView residual (1.7k).
+2. **TextBox** (3.1k / 2.6k): the GTK entry keeps its own padding (text at x+3, real x+11), shows no placeholder text,
+   no rounded corners and no focus bottom stroke. A TextBox template (or CSS on the entry) is needed.
+3. **Slider** (3.3k, bounds 2): still the GTK scale (thumb, track and 34 px height differ); a template needs the thumb
+   drag and keyboard handling the scale does natively.
+4. **ComboBox bounds 8**: the real UIA bounds are 208x40 at x=16 (they include the 4 px focus margin of the
+   `HighlightBackground`), the visible box is 200x32 as in the layer; not comparable, left as measured.
+5. **RadioButton / ToggleButton / Button** (about 1k, 800, 300): text and 1 px corner antialiasing, plus the radio
+   glyph's ring; the focus ring appears in a case when another application steals the desktop during the run.
+6. **Pointer-over and pressed** are still not captured or compared.
 
 ## Not captured
 
