@@ -40,7 +40,7 @@ public partial class UIElement
 		var peer = WinUIPeer;
 		if (peer == null)
 			return null;
-		// A built-in peer is a view of the engine's own peer; a user's peer is wrapped so its overrides answer.
-		return peer.IsBuiltIn ? Peer.CreateDefaultAutomationPeer() : new WinUIPeerBridge(Peer, peer);
+		// The engine tree asks the WinUI peer: its Core members (built-in or the user's override) answer.
+		return new WinUIPeerBridge(Peer, peer);
 	}
 }

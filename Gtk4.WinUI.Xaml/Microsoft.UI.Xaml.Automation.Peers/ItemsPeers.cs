@@ -1,6 +1,6 @@
-using Microsoft.UI.Xaml.Automation.Provider;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Automation.Provider;
 
 namespace Microsoft.UI.Xaml.Automation.Peers;
 
@@ -9,24 +9,27 @@ public class ItemsControlAutomationPeer : FrameworkElementAutomationPeer
 	public ItemsControlAutomationPeer(ItemsControl owner) : base(owner)
 	{
 	}
+
+	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.List;
 }
 
 public class SelectorAutomationPeer : ItemsControlAutomationPeer, ISelectionProvider
 {
+	readonly NativeProviders.SelectorSelection _selection;
+
 	public SelectorAutomationPeer(Selector owner) : base(owner)
 	{
+		_selection = new NativeProviders.SelectorSelection(owner);
 	}
 
-	public bool CanSelectMultiple => Provider<ISelectionProvider>(PatternInterface.Selection).CanSelectMultiple;
+	public bool CanSelectMultiple => _selection.CanSelectMultiple;
 
-	public bool IsSelectionRequired => Provider<ISelectionProvider>(PatternInterface.Selection).IsSelectionRequired;
+	public bool IsSelectionRequired => _selection.IsSelectionRequired;
 
-	public IRawElementProviderSimple[] GetSelection() =>
-		Provider<ISelectionProvider>(PatternInterface.Selection).GetSelection();
+	public IRawElementProviderSimple[] GetSelection() => _selection.GetSelection();
 
 	protected override object? GetPatternCore(PatternInterface patternInterface) =>
-		patternInterface == PatternInterface.Selection
-			? SelfIfSupported(patternInterface) : base.GetPatternCore(patternInterface);
+		patternInterface == PatternInterface.Selection ? this : base.GetPatternCore(patternInterface);
 }
 
 public class ListViewBaseAutomationPeer : SelectorAutomationPeer
@@ -46,40 +49,62 @@ public class ListViewAutomationPeer : ListViewBaseAutomationPeer
 /// <summary>The peer of a list item: it takes part in the list's selection (SelectionItem pattern).</summary>
 public class ListViewItemAutomationPeer : FrameworkElementAutomationPeer
 {
+	readonly NativeProviders.SelectorItemSelection _selection;
+
 	public ListViewItemAutomationPeer(ListViewItem owner) : base(owner)
 	{
+		_selection = new NativeProviders.SelectorItemSelection(owner);
 	}
+
+	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.ListItem;
+
+	protected override object? GetPatternCore(PatternInterface patternInterface) =>
+		patternInterface == PatternInterface.SelectionItem ? _selection : base.GetPatternCore(patternInterface);
 }
 
 public class ComboBoxItemAutomationPeer : FrameworkElementAutomationPeer
 {
+	readonly NativeProviders.SelectorItemSelection _selection;
+
 	public ComboBoxItemAutomationPeer(ComboBoxItem owner) : base(owner)
 	{
+		_selection = new NativeProviders.SelectorItemSelection(owner);
 	}
+
+	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.ListItem;
+
+	protected override object? GetPatternCore(PatternInterface patternInterface) =>
+		patternInterface == PatternInterface.SelectionItem ? _selection : base.GetPatternCore(patternInterface);
 }
 
 public class ComboBoxAutomationPeer : SelectorAutomationPeer, IValueProvider, IExpandCollapseProvider
 {
+	readonly NativeProviders.ComboBoxValue _value;
+	readonly NativeProviders.ComboBoxExpand _expand;
+
 	public ComboBoxAutomationPeer(ComboBox owner) : base(owner)
 	{
+		_value = new NativeProviders.ComboBoxValue(owner);
+		_expand = new NativeProviders.ComboBoxExpand(owner);
 	}
 
-	public ExpandCollapseState ExpandCollapseState =>
-		Provider<IExpandCollapseProvider>(PatternInterface.ExpandCollapse).ExpandCollapseState;
+	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.ComboBox;
 
-	public bool IsReadOnly => Provider<IValueProvider>(PatternInterface.Value).IsReadOnly;
+	public ExpandCollapseState ExpandCollapseState => _expand.ExpandCollapseState;
 
-	public string Value => Provider<IValueProvider>(PatternInterface.Value).Value;
+	public bool IsReadOnly => _value.IsReadOnly;
 
-	public void Collapse() => Provider<IExpandCollapseProvider>(PatternInterface.ExpandCollapse).Collapse();
+	public string Value => _value.Value;
 
-	public void Expand() => Provider<IExpandCollapseProvider>(PatternInterface.ExpandCollapse).Expand();
+	public void Collapse() => _expand.Collapse();
 
-	public void SetValue(string value) => Provider<IValueProvider>(PatternInterface.Value).SetValue(value);
+	public void Expand() => _expand.Expand();
+
+	public void SetValue(string value) => _value.SetValue(value);
 
 	protected override object? GetPatternCore(PatternInterface patternInterface) =>
 		patternInterface is PatternInterface.Value or PatternInterface.ExpandCollapse
-			? SelfIfSupported(patternInterface) : base.GetPatternCore(patternInterface);
+			? this : base.GetPatternCore(patternInterface);
 }
 
 public class NavigationViewAutomationPeer : FrameworkElementAutomationPeer
@@ -87,22 +112,34 @@ public class NavigationViewAutomationPeer : FrameworkElementAutomationPeer
 	public NavigationViewAutomationPeer(NavigationView owner) : base(owner)
 	{
 	}
+
+	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Pane;
 }
 
 public class NavigationViewItemAutomationPeer : FrameworkElementAutomationPeer, IExpandCollapseProvider
 {
+	readonly NativeProviders.NavigationItemExpand _expand;
+	readonly NativeProviders.NavigationItemSelection _selection;
+
 	public NavigationViewItemAutomationPeer(NavigationViewItem owner) : base(owner)
 	{
+		_expand = new NativeProviders.NavigationItemExpand(owner);
+		_selection = new NativeProviders.NavigationItemSelection(owner);
 	}
 
-	public ExpandCollapseState ExpandCollapseState =>
-		Provider<IExpandCollapseProvider>(PatternInterface.ExpandCollapse).ExpandCollapseState;
+	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.ListItem;
 
-	public void Collapse() => Provider<IExpandCollapseProvider>(PatternInterface.ExpandCollapse).Collapse();
+	public ExpandCollapseState ExpandCollapseState => _expand.ExpandCollapseState;
 
-	public void Expand() => Provider<IExpandCollapseProvider>(PatternInterface.ExpandCollapse).Expand();
+	public void Collapse() => _expand.Collapse();
 
-	protected override object? GetPatternCore(PatternInterface patternInterface) =>
-		patternInterface == PatternInterface.ExpandCollapse
-			? SelfIfSupported(patternInterface) : base.GetPatternCore(patternInterface);
+	public void Expand() => _expand.Expand();
+
+	protected override object? GetPatternCore(PatternInterface patternInterface) => patternInterface switch
+	{
+		PatternInterface.ExpandCollapse => this,
+		PatternInterface.SelectionItem => _selection,
+		PatternInterface.Invoke => _selection,
+		_ => base.GetPatternCore(patternInterface),
+	};
 }

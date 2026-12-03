@@ -1,0 +1,45 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>Gtk4.WinUI.Testing</AssemblyName>
+    <RootNamespace>Gtk4.WinUI.Testing</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <IsPackable>true</IsPackable>
+    <Version>$(VersionPrefix).$(VersionSuffix)</Version>
+    <PackageOutputPath>$(XFPackageOutputPath)</PackageOutputPath>
+    <PackageId>Gtk4.WinUI.Testing</PackageId>
+    <Description>UI test driver for WinUI 3 apps running on Gtk4.WinUI: in-process app host, locators, waits, semantic actions over UI Automation, screenshots and failure evidence, with xUnit integration. Shares its loop, locator and evidence code with Gtk4.Wpf.Testing.</Description>
+    <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3.extensibility.core" Version="3.2.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The GTK thread, waits, tree dump, actions and snapshot code are framework-neutral and live in Gtk4.Wpf.Testing. -->
+    <ProjectReference Include="..\Gtk4.Wpf.Testing\Gtk4.Wpf.Testing.csproj" />
+    <ProjectReference Include="..\Gtk4.WinUI.Foundation\Gtk4.WinUI.Foundation.csproj" />
+    <ProjectReference Include="..\Gtk4.WinUI.Xaml\Gtk4.WinUI.Xaml.csproj" />
+    <ProjectReference Include="..\Gtk4.WindowsBase\Gtk4.WindowsBase.csproj" />
+    <ProjectReference Include="..\Gtk4.PresentationFramework\Gtk4.PresentationFramework.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Gtk4.WinUI.Testing.Tests" Key="$(Gtk4FormsPublicKey)" />
+  </ItemGroup>
+
+  <!--
+    The driver reaches into Gtk4.WinUI.Xaml and PresentationFramework internals (InternalsVisibleTo), so a packed
+    dependency on them must match the build exactly.
+  -->
+  <Target Name="PinProjectReferenceVersions" AfterTargets="_GetProjectReferenceVersions">
+    <ItemGroup>
+      <_ProjectReferencesWithVersions Update="@(_ProjectReferencesWithVersions)"
+                                      ProjectVersion="[%(ProjectVersion)]" />
+    </ItemGroup>
+  </Target>
+
+</Project>

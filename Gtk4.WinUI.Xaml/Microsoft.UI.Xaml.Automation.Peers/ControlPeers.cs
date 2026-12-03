@@ -17,6 +17,8 @@ public class ButtonAutomationPeer : ButtonBaseAutomationPeer, IInvokeProvider
 	{
 	}
 
+	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Button;
+
 	public void Invoke() => Provider<IInvokeProvider>(PatternInterface.Invoke).Invoke();
 
 	protected override object? GetPatternCore(PatternInterface patternInterface) =>
@@ -29,6 +31,8 @@ public class HyperlinkButtonAutomationPeer : ButtonBaseAutomationPeer, IInvokePr
 	{
 	}
 
+	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Hyperlink;
+
 	public void Invoke() => Provider<IInvokeProvider>(PatternInterface.Invoke).Invoke();
 
 	protected override object? GetPatternCore(PatternInterface patternInterface) =>
@@ -40,6 +44,8 @@ public class ToggleButtonAutomationPeer : ButtonBaseAutomationPeer, IToggleProvi
 	public ToggleButtonAutomationPeer(ToggleButton owner) : base(owner)
 	{
 	}
+
+	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Button;
 
 	public ToggleState ToggleState => Provider<IToggleProvider>(PatternInterface.Toggle).ToggleState;
 
@@ -54,6 +60,8 @@ public class CheckBoxAutomationPeer : ToggleButtonAutomationPeer
 	public CheckBoxAutomationPeer(CheckBox owner) : base(owner)
 	{
 	}
+
+	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.CheckBox;
 }
 
 public class RadioButtonAutomationPeer : ToggleButtonAutomationPeer, ISelectionItemProvider
@@ -61,6 +69,8 @@ public class RadioButtonAutomationPeer : ToggleButtonAutomationPeer, ISelectionI
 	public RadioButtonAutomationPeer(RadioButton owner) : base(owner)
 	{
 	}
+
+	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.RadioButton;
 
 	public bool IsSelected => Provider<ISelectionItemProvider>(PatternInterface.SelectionItem).IsSelected;
 
@@ -79,25 +89,14 @@ public class RadioButtonAutomationPeer : ToggleButtonAutomationPeer, ISelectionI
 			? SelfIfSupported(patternInterface) : base.GetPatternCore(patternInterface);
 }
 
-public class ToggleSwitchAutomationPeer : FrameworkElementAutomationPeer, IToggleProvider
-{
-	public ToggleSwitchAutomationPeer(ToggleSwitch owner) : base(owner)
-	{
-	}
-
-	public ToggleState ToggleState => Provider<IToggleProvider>(PatternInterface.Toggle).ToggleState;
-
-	public void Toggle() => Provider<IToggleProvider>(PatternInterface.Toggle).Toggle();
-
-	protected override object? GetPatternCore(PatternInterface patternInterface) =>
-		patternInterface == PatternInterface.Toggle ? SelfIfSupported(patternInterface) : base.GetPatternCore(patternInterface);
-}
 
 public class TextBoxAutomationPeer : FrameworkElementAutomationPeer
 {
 	public TextBoxAutomationPeer(TextBox owner) : base(owner)
 	{
 	}
+
+	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Edit;
 }
 
 public class TextBlockAutomationPeer : FrameworkElementAutomationPeer
@@ -105,6 +104,8 @@ public class TextBlockAutomationPeer : FrameworkElementAutomationPeer
 	public TextBlockAutomationPeer(TextBlock owner) : base(owner)
 	{
 	}
+
+	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Text;
 }
 
 public class RangeBaseAutomationPeer : FrameworkElementAutomationPeer, IRangeValueProvider
@@ -137,6 +138,8 @@ public class SliderAutomationPeer : RangeBaseAutomationPeer
 	public SliderAutomationPeer(Slider owner) : base(owner)
 	{
 	}
+
+	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Slider;
 }
 
 public class ProgressBarAutomationPeer : RangeBaseAutomationPeer
@@ -144,51 +147,81 @@ public class ProgressBarAutomationPeer : RangeBaseAutomationPeer
 	public ProgressBarAutomationPeer(ProgressBar owner) : base(owner)
 	{
 	}
+
+	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.ProgressBar;
+}
+
+
+
+public class ToggleSwitchAutomationPeer : FrameworkElementAutomationPeer, IToggleProvider
+{
+	readonly NativeProviders.ToggleSwitchToggle _toggle;
+
+	public ToggleSwitchAutomationPeer(ToggleSwitch owner) : base(owner)
+	{
+		_toggle = new NativeProviders.ToggleSwitchToggle(owner);
+	}
+
+	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Button;
+
+	public ToggleState ToggleState => _toggle.ToggleState;
+
+	public void Toggle() => _toggle.Toggle();
+
+	protected override object? GetPatternCore(PatternInterface patternInterface) =>
+		patternInterface == PatternInterface.Toggle ? this : base.GetPatternCore(patternInterface);
 }
 
 public class ExpanderAutomationPeer : FrameworkElementAutomationPeer, IExpandCollapseProvider
 {
+	readonly NativeProviders.ExpanderExpand _expand;
+
 	public ExpanderAutomationPeer(Expander owner) : base(owner)
 	{
+		_expand = new NativeProviders.ExpanderExpand(owner);
 	}
 
-	public ExpandCollapseState ExpandCollapseState =>
-		Provider<IExpandCollapseProvider>(PatternInterface.ExpandCollapse).ExpandCollapseState;
+	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Group;
 
-	public void Collapse() => Provider<IExpandCollapseProvider>(PatternInterface.ExpandCollapse).Collapse();
+	public ExpandCollapseState ExpandCollapseState => _expand.ExpandCollapseState;
 
-	public void Expand() => Provider<IExpandCollapseProvider>(PatternInterface.ExpandCollapse).Expand();
+	public void Collapse() => _expand.Collapse();
+
+	public void Expand() => _expand.Expand();
 
 	protected override object? GetPatternCore(PatternInterface patternInterface) =>
-		patternInterface == PatternInterface.ExpandCollapse
-			? SelfIfSupported(patternInterface) : base.GetPatternCore(patternInterface);
+		patternInterface == PatternInterface.ExpandCollapse ? this : base.GetPatternCore(patternInterface);
 }
 
 public class ScrollViewerAutomationPeer : FrameworkElementAutomationPeer, IScrollProvider
 {
+	readonly NativeProviders.ScrollViewerScroll _scroll;
+
 	public ScrollViewerAutomationPeer(ScrollViewer owner) : base(owner)
 	{
+		_scroll = new NativeProviders.ScrollViewerScroll(owner);
 	}
 
-	public double HorizontalScrollPercent => Provider<IScrollProvider>(PatternInterface.Scroll).HorizontalScrollPercent;
+	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Pane;
 
-	public double HorizontalViewSize => Provider<IScrollProvider>(PatternInterface.Scroll).HorizontalViewSize;
+	public double HorizontalScrollPercent => _scroll.HorizontalScrollPercent;
 
-	public bool HorizontallyScrollable => Provider<IScrollProvider>(PatternInterface.Scroll).HorizontallyScrollable;
+	public double HorizontalViewSize => _scroll.HorizontalViewSize;
 
-	public double VerticalScrollPercent => Provider<IScrollProvider>(PatternInterface.Scroll).VerticalScrollPercent;
+	public bool HorizontallyScrollable => _scroll.HorizontallyScrollable;
 
-	public double VerticalViewSize => Provider<IScrollProvider>(PatternInterface.Scroll).VerticalViewSize;
+	public double VerticalScrollPercent => _scroll.VerticalScrollPercent;
 
-	public bool VerticallyScrollable => Provider<IScrollProvider>(PatternInterface.Scroll).VerticallyScrollable;
+	public double VerticalViewSize => _scroll.VerticalViewSize;
+
+	public bool VerticallyScrollable => _scroll.VerticallyScrollable;
 
 	public void Scroll(ScrollAmount horizontalAmount, ScrollAmount verticalAmount) =>
-		Provider<IScrollProvider>(PatternInterface.Scroll).Scroll(horizontalAmount, verticalAmount);
+		_scroll.Scroll(horizontalAmount, verticalAmount);
 
 	public void SetScrollPercent(double horizontalPercent, double verticalPercent) =>
-		Provider<IScrollProvider>(PatternInterface.Scroll).SetScrollPercent(horizontalPercent, verticalPercent);
+		_scroll.SetScrollPercent(horizontalPercent, verticalPercent);
 
 	protected override object? GetPatternCore(PatternInterface patternInterface) =>
-		patternInterface == PatternInterface.Scroll
-			? SelfIfSupported(patternInterface) : base.GetPatternCore(patternInterface);
+		patternInterface == PatternInterface.Scroll ? this : base.GetPatternCore(patternInterface);
 }

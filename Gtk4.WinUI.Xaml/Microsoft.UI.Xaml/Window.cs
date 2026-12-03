@@ -113,7 +113,7 @@ public partial class Window
 	}
 
 	/// <summary>Test seam: show without taking focus.</summary>
-	internal bool NoActivate { get; set; }
+	internal bool NoActivate { get => _noActivate; set => _noActivate = value; }
 
 	internal Wpf.Window Peer => _peer;
 

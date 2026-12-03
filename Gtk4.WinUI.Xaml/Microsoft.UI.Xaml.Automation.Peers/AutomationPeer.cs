@@ -29,8 +29,6 @@ public class AutomationPeer : DependencyObject
 	/// <summary>The peer that stands for this one in the engine's UI Automation tree.</summary>
 	internal WpfPeers.AutomationPeer? EngineOrBridge => Bridge ?? Engine;
 
-	internal bool IsBuiltIn => GetType().Assembly == typeof(AutomationPeer).Assembly;
-
 	public AutomationPeer? EventsSource
 	{
 		get => _eventsSource;
@@ -231,9 +229,6 @@ public class AutomationPeer : DependencyObject
 			return null;
 		if (engine is WinUIPeerBridge bridge)
 			return bridge.Peer;
-		if (engine is WpfPeers.UIElementAutomationPeer ue && UIElement.OwnerOf(ue.Owner) is { } element
-			&& element.WinUIPeer is { } own && own.Engine == engine)
-			return own;
 		return _wrappers.GetValue(engine, e => new EnginePeerWrapper(e));
 	}
 
