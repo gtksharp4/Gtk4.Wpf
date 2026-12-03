@@ -54,6 +54,20 @@ sealed class OverlaySurface
 
 	public void Move(Wpf.Point at) => Place(at);
 
+	/// <summary>
+	/// Places the card again whenever its real size is known or changes: the size measured before the widget exists
+	/// differs from the allocated one, and Top, Left and right-aligned placements depend on it.
+	/// </summary>
+	public void Follow(Func<Wpf.Size, Wpf.Point> place)
+	{
+		var card = _card!;
+		card.SizeChanged += (s, e) =>
+		{
+			if (IsShown)
+				Place(place(e.NewSize));
+		};
+	}
+
 	void Place(Wpf.Point? at)
 	{
 		var card = _card!;

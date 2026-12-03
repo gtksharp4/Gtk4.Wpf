@@ -4,7 +4,7 @@ using WpfC = System.Windows.Controls;
 
 namespace Microsoft.UI.Xaml.Controls;
 
-public class Button : ButtonBase
+public partial class Button : ButtonBase
 {
 	public Button()
 	{

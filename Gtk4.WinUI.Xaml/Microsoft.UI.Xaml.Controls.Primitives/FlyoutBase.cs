@@ -188,7 +188,8 @@ public class FlyoutBase : DependencyObject
 		if (options != null && options.Position != null && mode == FlyoutPlacementMode.Auto)
 			mode = PositionPlacement;
 		double gap = options?.Position != null ? 0 : Gap;
-		var at = OverlayPlacement.Compute(mode, rect, card.DesiredSize, bounds, gap, true);
+		Func<Wpf.Size, Wpf.Point> place = size => OverlayPlacement.Compute(mode, rect, size, bounds, gap, true);
+		var at = place(card.DesiredSize);
 
 		var theme = OverlaySurface.ThemeOf(target);
 		WpfMedia.Brush layer = LightDismissOverlayMode == LightDismissOverlayMode.On
@@ -197,6 +198,7 @@ public class FlyoutBase : DependencyObject
 		_surface = new OverlaySurface(window, layer, Hide);
 		card.KeyDown += OnPresenterKeyDown;
 		_surface.Show(card, at);
+		_surface.Follow(place);
 		SetValue(IsOpenProperty, true);
 		_opened?.Invoke(this, null!);
 	}
