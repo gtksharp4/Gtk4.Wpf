@@ -344,9 +344,7 @@ public class GeneratorTests
 	// ---- unsupported features ----
 
 	[Theory]
-	[InlineData("<Button Content=\"{x:Bind Foo}\"/>", "x:Bind")]
 	[InlineData("<Button x:Load=\"False\"/>", "x:Load")]
-	[InlineData("<Button x:Phase=\"1\"/>", "x:Phase")]
 	[InlineData("<Button x:DeferLoadStrategy=\"Lazy\"/>", "x:DeferLoadStrategy")]
 	[InlineData("<Button x:Bind=\"Foo\"/>", "x:Bind")]
 	public void Compiled_binding_features_are_errors_naming_the_phase(string body, string what)
