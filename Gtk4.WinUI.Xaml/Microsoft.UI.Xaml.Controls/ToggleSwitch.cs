@@ -9,6 +9,7 @@ public sealed class ToggleSwitch : Control
 	public ToggleSwitch()
 	{
 		HorizontalContentAlignment = HorizontalAlignment.Left;
+		HorizontalAlignment = HorizontalAlignment.Left; // the default style of the real control
 		Switch.UserToggled += on =>
 		{
 			if (IsOn != on)
