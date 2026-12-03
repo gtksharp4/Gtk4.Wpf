@@ -105,6 +105,29 @@ The macOS CI job does not gate (`continue-on-error`): on the hosted runner the t
 a time, with App Nap off (measured by the `GtkPump STALL` lines, ~135 per run), so a different time-bounded test
 fails each run. Read its failures against the stall lines before treating one as a regression.
 
+
+### Known flakes and the host crash
+
+- `TextScrollingTests` (for example `ScrollToEnd_right_after_AppendText_scrolls_to_the_bottom_and_ScrollToHome_back`)
+  is timing-dependent: it fails in some full runs and passes alone.
+- `CommandWeakRequeryTests.Disposing_Button_unsubscribes_from_CanExecuteChanged` and
+  `Disposing_MenuItem_unsubscribes_from_CanExecuteChanged` depend on GC timing (a weak handler must be collected); they
+  fail on a loaded machine (seen on macOS) and pass alone.
+- Linux uses the distro GTK (4.14 on Ubuntu 24.04), Windows the gvsbuild 4.22. A horizontal `Gtk.FlowBox` (the
+  `WrapPanel`) measured with no for-size reports one child per line on 4.14, so a `WrapPanel` row in a `ContextMenu` is
+  taller and narrower there; `ContextMenuAero2GtkTests` gates those assertions with `GtkVersion.FlowBoxMeasuresOneLine`.
+- Native host crash (0xC0000005, `ExecutionEngineException`) of a full `Gtk4.PresentationFramework.Tests` run, seen
+  intermittently on Windows (about 6 minutes in, a different test each time, with other GTK processes on the desktop).
+  The crash dumps show it is not managed memory: the faulting thread is the GTK thread inside
+  `g_main_context_iteration` -> `gsk_cairo_renderer_render` -> `gsk_outset_shadow_node_draw` ->
+  `gsk_cairo_blur_finish_drawing` -> `cairo_set_source_rgba` with a NULL `cairo_t*` (4 of 5 dumps; the fifth is
+  `gdk_win32_clipdrop_transmute_contentformat` in a clipboard render). That is GTK 4.22's cairo renderer: when the A8
+  blur surface cannot be created `gsk_cairo_blur_start_drawing` returns a nil context and `finish_drawing` dereferences
+  its missing user data. It is not a finalizer-thread unref and not a double-disposed surface in this repository. It did
+  not reproduce in five later full runs (three direct, one in parallel pair, one through `dotnet test`), so no code fix
+  is claimed. The suite also leaks toplevel windows (about 790 and 2.6 GB working set by the end of a run). To analyse a
+  crash: `dotnet test ... --blame-crash`, then `cdbX64 -z <dump> -c ".ecxr; kn 40"` (WinDbg from winget; `dotnet-dump`
+  shows no native frames).
 CI is `.github/workflows/build-and-test.yml` (Windows, Linux, macOS); per-OS logic lives in
 `scripts/ci/test-{windows,linux,macos}`.
 
