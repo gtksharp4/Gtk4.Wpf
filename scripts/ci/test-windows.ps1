@@ -61,6 +61,11 @@ Write-Host '== WinUI Foundation unit tests =='
 dotnet test Gtk4.WinUI.Foundation.Tests -c Debug --no-build --logger trx
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
+# The WPF layer public API against the real Microsoft.WindowsDesktop.App.Ref metadata.
+Write-Host '== Wpf.Conformance tests =='
+dotnet test Gtk4.Wpf.Conformance.Tests -c Debug --no-build --logger trx
+if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
 Write-Host '== WinUI MarkupCompiler unit tests =='
 dotnet test Gtk4.WinUI.MarkupCompiler.Tests -c Debug --no-build --logger trx
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
@@ -100,8 +105,8 @@ foreach ($proj in "Gtk4.WindowsBase", "Gtk4.PresentationFramework", "Gtk4.Markup
 	if ($LASTEXITCODE) { exit $LASTEXITCODE }
 }
 
-Write-Host "== Integration tests (WinUI drop-in conversion, build and run) =="
-# The WPF counterpart (WpfConversionBuildAndRunTests) is left out: its sample build fails in the MarkupCompileTask host
-# (MSB4216) independently of the CI wiring, a known gap tracked outside this step.
-dotnet test Gtk4.Integration.Tests -c Debug --no-build --logger trx --filter "FullyQualifiedName~WinUIConversionBuildAndRunTests"
+Write-Host "== Integration tests (WinUI and WPF drop-in conversion, build and run) =="
+# Both drop-in tests run (the WPF one builds the sample through BuildRunner, which scrubs the MSBUILD*/VSTEST*
+# variables of the test host: they caused MSB4216 in the markup compiler task host).
+dotnet test Gtk4.Integration.Tests -c Debug --no-build --logger trx --filter "FullyQualifiedName~ConversionBuildAndRunTests"
 exit $LASTEXITCODE

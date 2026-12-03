@@ -48,6 +48,10 @@ run_annotated "macOS ProjectConverter.Tests" \
 echo "== WinUI Foundation unit tests =="
 run_annotated "macOS WinUI.Foundation.Tests" dotnet test Gtk4.WinUI.Foundation.Tests -c Debug --no-build --logger trx
 
+# The WPF layer public API against the real Microsoft.WindowsDesktop.App.Ref metadata (restores on any OS).
+echo "== Wpf.Conformance tests =="
+run_annotated "macOS Wpf.Conformance.Tests" dotnet test Gtk4.Wpf.Conformance.Tests -c Debug --no-build --logger trx
+
 echo "== WinUI MarkupCompiler unit tests =="
 run_annotated "macOS WinUI.MarkupCompiler.Tests" dotnet test Gtk4.WinUI.MarkupCompiler.Tests -c Debug --no-build --logger trx
 
