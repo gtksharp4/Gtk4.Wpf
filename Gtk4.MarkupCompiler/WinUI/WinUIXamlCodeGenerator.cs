@@ -252,6 +252,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 			{
 				if (e.Name.NamespaceName == XamlNs) return EmitXamlLiteral(e);
 				string fq = ResolveType(e.Name, e);
+				if (TryEmitEnumElement(e, fq, out string enumExpression)) return enumExpression;
 				if (IsControlTemplate(fq)) return EmitControlTemplate(e, fq);
 				if (IsTemplateType(fq)) return EmitTemplate(e, fq);
 				if (!IsOpaque(fq) && !_r.IsInstantiable(fq))
