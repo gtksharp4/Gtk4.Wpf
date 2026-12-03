@@ -52,19 +52,27 @@ static class ResourceStore
 		languages.Add("en");
 		if (Directory.Exists(strings))
 		{
-			var folders = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+			// On a case-sensitive file system "en-US" and "en-us" are two folders: every variant is a candidate.
+			var folders = new Dictionary<string, List<string>>(StringComparer.OrdinalIgnoreCase);
 			var ordered = new List<string>(Directory.GetDirectories(strings));
 			ordered.Sort(StringComparer.OrdinalIgnoreCase);
 			foreach (string directory in ordered)
 			{
 				string name = Path.GetFileName(directory);
-				if (!folders.ContainsKey(name))
-					folders[name] = directory;
+				if (!folders.TryGetValue(name, out var variants))
+					folders[name] = variants = new List<string>();
+				variants.Add(directory);
 			}
 			foreach (string language in languages)
 			{
-				if (folders.TryGetValue(language, out string? folder) && File.Exists(Path.Combine(folder, map + ".resw")))
-					return Path.Combine(folder, map + ".resw");
+				if (!folders.TryGetValue(language, out var variants))
+					continue;
+				foreach (string folder in variants)
+				{
+					string path = Path.Combine(folder, map + ".resw");
+					if (File.Exists(path))
+						return path;
+				}
 			}
 			foreach (string directory in ordered)
 			{
