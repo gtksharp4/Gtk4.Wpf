@@ -24,4 +24,12 @@ public class EnumElementTests
 				+ "</Button></StackPanel>"));
 		Assert.Contains("Nope", ex.Message);
 	}
+
+	[Fact]
+	public void A_keyed_enum_resource_is_allowed()
+	{
+		string code = Page("<Page.Resources><ElementTheme x:Key=\"T\">Dark</ElementTheme></Page.Resources>"
+			+ "<StackPanel/>");
+		Assert.Contains("[\"T\"] = global::Microsoft.UI.Xaml.ElementTheme.Dark", code);
+	}
 }

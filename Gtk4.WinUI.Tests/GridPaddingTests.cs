@@ -77,4 +77,28 @@ public class GridPaddingTests : GtkTestBase
 			Assert.True(LayoutHarness.Pump(() => System.Math.Abs(harness.Allocation(child).X) < 1), "padding not removed");
 		});
 	}
+
+	[Fact]
+	public void Rows_and_spans_past_the_definitions_stay_inside_the_padding()
+	{
+		Run(() =>
+		{
+			var far = Box();
+			var spanning = Box();
+			var grid = new Grid { Padding = new Thickness(10, 20, 30, 40) };
+			grid.RowDefinitions.Add(new RowDefinition());
+			grid.RowDefinitions.Add(new RowDefinition());
+			grid.Children.Add(far);
+			grid.Children.Add(spanning);
+			Grid.SetRow(far, 5);
+			Grid.SetRowSpan(spanning, 3);
+			using var harness = new LayoutHarness(grid, 300, 200);
+			var a = harness.Allocation(far);
+			var b = harness.Allocation(spanning);
+			Assert.Equal(20 + (200 - 60) / 2.0, a.Y, 1);
+			Assert.Equal((200 - 60) / 2.0, a.Height, 1);
+			Assert.Equal(20, b.Y, 1);
+			Assert.Equal(200 - 60, b.Height, 1);
+		});
+	}
 }

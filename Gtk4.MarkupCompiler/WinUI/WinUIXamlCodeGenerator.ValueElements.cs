@@ -14,7 +14,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 				expression = null;
 				System.Type enumType = _r.FindEnumType(fq);
 				if (enumType == null) return false;
-				if (e.HasAttributes && e.Attributes().Any(a => !a.IsNamespaceDeclaration))
+				if (e.HasAttributes && e.Attributes().Any(a => !a.IsNamespaceDeclaration && a.Name.NamespaceName != XamlNs))
 					throw Err(e, "The enum '" + fq + "' takes its value as text content, not as attributes.");
 				expression = WinUIValues.Convert(e.Value.Trim(), enumType, _r, ErrFor(e));
 				return true;

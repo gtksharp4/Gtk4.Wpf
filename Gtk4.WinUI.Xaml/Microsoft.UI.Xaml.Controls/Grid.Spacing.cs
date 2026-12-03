@@ -92,6 +92,18 @@ public partial class Grid
 		int column = (int)element.GetValue(ColumnProperty);
 		int rowSpan = (int)element.GetValue(RowSpanProperty);
 		int columnSpan = (int)element.GetValue(ColumnSpanProperty);
+		if (grid?.RowsPadded == true)
+		{
+			int rowCount = System.Math.Max(1, grid.RowDefinitions.Count);
+			row = System.Math.Min(System.Math.Max(row, 0), rowCount - 1);
+			rowSpan = System.Math.Min(System.Math.Max(rowSpan, 1), rowCount - row);
+		}
+		if (grid?.ColumnsPadded == true)
+		{
+			int columnCount = System.Math.Max(1, grid.ColumnDefinitions.Count);
+			column = System.Math.Min(System.Math.Max(column, 0), columnCount - 1);
+			columnSpan = System.Math.Min(System.Math.Max(columnSpan, 1), columnCount - column);
+		}
 		var peer = element.Peer;
 		int rowOffset = grid?.RowsPadded == true ? 1 : 0;
 		int columnOffset = grid?.ColumnsPadded == true ? 1 : 0;

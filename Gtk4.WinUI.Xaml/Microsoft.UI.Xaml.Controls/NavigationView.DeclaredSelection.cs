@@ -23,7 +23,12 @@ public partial class NavigationView
 	bool DeferSelectionEvent(NavigationViewSelectionChangedEventArgs args)
 	{
 		if (!_deferSelectionEvent)
+		{
+			// A later selection supersedes the held-back one.
+			_deferredSelectionArgs = null;
+			Loaded -= RaiseDeferredSelection;
 			return false;
+		}
 		_deferredSelectionArgs = args;
 		return true;
 	}
@@ -33,7 +38,7 @@ public partial class NavigationView
 		Loaded -= RaiseDeferredSelection;
 		var args = _deferredSelectionArgs;
 		_deferredSelectionArgs = null;
-		if (args != null)
+		if (args != null && ReferenceEquals(args.SelectedItem, SelectedItem))
 			_selectionChanged?.Invoke(this, args);
 	}
 }
