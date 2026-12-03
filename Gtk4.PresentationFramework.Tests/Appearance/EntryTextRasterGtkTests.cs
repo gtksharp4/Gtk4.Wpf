@@ -35,6 +35,9 @@ public class EntryTextRasterGtkTests : WpfGtkTestBase
 		WidgetPixels px, int x0, int y0, int x1, int y1)
 	{
 		int lr = 0, lb = 0, rr = 0, rb = 0, max = 0, ink = 0;
+		// A TextBox captured on its own is its content box (114x22 for 120x24), narrower than the scan.
+		x1 = Math.Min(x1, px.Width);
+		y1 = Math.Min(y1, px.Height);
 		for (int y = y0; y < y1; y++)
 		{
 			int first = -1, last = -1;
