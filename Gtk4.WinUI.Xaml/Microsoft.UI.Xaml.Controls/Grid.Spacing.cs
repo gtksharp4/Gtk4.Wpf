@@ -24,6 +24,8 @@ public partial class Grid
 			RebuildColumns();
 			PlaceChildren();
 		}
+		else if (dp == PaddingProperty)
+			OnPaddingChanged();
 	}
 
 	internal override void OnChildrenChanged() => PlaceChildren();
@@ -36,12 +38,18 @@ public partial class Grid
 	{
 		var rows = ((WpfC.Grid)Peer).RowDefinitions;
 		rows.Clear();
+		if (RowsPadded)
+			rows.Add(new WpfC.RowDefinition { Height = new Wpf.GridLength(Padding.Top) });
+		if (RowDefinitions.Count == 0 && RowsPadded)
+			rows.Add(new WpfC.RowDefinition());
 		for (int i = 0; i < RowDefinitions.Count; i++)
 		{
 			if (i > 0 && RowsSpaced)
 				rows.Add(new WpfC.RowDefinition { Height = new Wpf.GridLength(RowSpacing) });
 			rows.Add(RowDefinitions[i].Peer);
 		}
+		if (RowsPadded)
+			rows.Add(new WpfC.RowDefinition { Height = new Wpf.GridLength(Padding.Bottom) });
 		Peer.InvalidateMeasure();
 	}
 
@@ -49,12 +57,18 @@ public partial class Grid
 	{
 		var columns = ((WpfC.Grid)Peer).ColumnDefinitions;
 		columns.Clear();
+		if (ColumnsPadded)
+			columns.Add(new WpfC.ColumnDefinition { Width = new Wpf.GridLength(Padding.Left) });
+		if (ColumnDefinitions.Count == 0 && ColumnsPadded)
+			columns.Add(new WpfC.ColumnDefinition());
 		for (int i = 0; i < ColumnDefinitions.Count; i++)
 		{
 			if (i > 0 && ColumnsSpaced)
 				columns.Add(new WpfC.ColumnDefinition { Width = new Wpf.GridLength(ColumnSpacing) });
 			columns.Add(ColumnDefinitions[i].Peer);
 		}
+		if (ColumnsPadded)
+			columns.Add(new WpfC.ColumnDefinition { Width = new Wpf.GridLength(Padding.Right) });
 		Peer.InvalidateMeasure();
 	}
 
@@ -79,8 +93,10 @@ public partial class Grid
 		int rowSpan = (int)element.GetValue(RowSpanProperty);
 		int columnSpan = (int)element.GetValue(ColumnSpanProperty);
 		var peer = element.Peer;
-		WpfC.Grid.SetRow(peer, rows ? row * 2 : row);
-		WpfC.Grid.SetColumn(peer, columns ? column * 2 : column);
+		int rowOffset = grid?.RowsPadded == true ? 1 : 0;
+		int columnOffset = grid?.ColumnsPadded == true ? 1 : 0;
+		WpfC.Grid.SetRow(peer, rowOffset + (rows ? row * 2 : row));
+		WpfC.Grid.SetColumn(peer, columnOffset + (columns ? column * 2 : column));
 		WpfC.Grid.SetRowSpan(peer, rows ? rowSpan * 2 - 1 : rowSpan);
 		WpfC.Grid.SetColumnSpan(peer, columns ? columnSpan * 2 - 1 : columnSpan);
 	}

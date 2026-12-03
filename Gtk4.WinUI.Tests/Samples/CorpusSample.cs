@@ -1,0 +1,79 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using System.Runtime.Loader;
+using Gtk4.MarkupCompiler.WinUI;
+using Microsoft.CodeAnalysis;
+using Microsoft.CodeAnalysis.CSharp;
+using Microsoft.UI.Xaml;
+using Xunit;
+
+namespace Gtk4.WinUI.Tests.Samples;
+
+/// <summary>
+/// Compiles pages of the pinned WinUI corpus (the submodules under samples/) unmodified, in process: each XAML file
+/// goes through the markup compiler, then the generated code and the original code-behind are compiled with Roslyn
+/// against the layer's real runtime and loaded. The tests skip when the submodule is not checked out.
+/// </summary>
+static class CorpusSample
+{
+	const string GlobalUsings = "global using global::System; global using global::System.Collections.Generic; "
+		+ "global using global::System.IO; global using global::System.Linq; global using global::System.Threading; "
+		+ "global using global::System.Threading.Tasks;";
+
+	/// <summary>The directory of a corpus project (relative to the repository root), or a skip when it is absent.</summary>
+	public static string Directory(string relative)
+	{
+		for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir != null; dir = dir.Parent)
+		{
+			string candidate = Path.Combine(dir.FullName, relative.Replace('/', Path.DirectorySeparatorChar));
+			if (System.IO.Directory.Exists(candidate))
+				return candidate;
+			// The repository root is where samples/ and the solution live: stop looking above it.
+			if (File.Exists(Path.Combine(dir.FullName, "Gtk4.Wpf.sln")))
+				break;
+		}
+		Assert.Skip("The corpus submodule is not checked out: git submodule update --init " + relative.Split('/')[0] + "/"
+			+ relative.Split('/')[1]);
+		return "";
+	}
+
+	/// <summary>Generates and compiles the given XAML pages (item type Page) plus code files; returns the assembly.</summary>
+	public static Assembly Compile(string dir, string rootNamespace, IEnumerable<string> xamlFiles,
+		IEnumerable<string> codeFiles)
+	{
+		var ct = TestContext.Current.CancellationToken;
+		var sources = new List<string>();
+		using (var generator = new WinUIXamlCodeGenerator { ItemType = "Page" })
+		{
+			generator.SetReferencePaths(new[]
+			{
+				typeof(Microsoft.UI.Xaml.Controls.Page).Assembly.Location, typeof(DependencyObject).Assembly.Location,
+			});
+			foreach (string xaml in xamlFiles)
+			{
+				string path = Path.Combine(dir, xaml);
+				string? generated = generator.Generate(File.ReadAllText(path), out _, path, rootNamespace);
+				if (generated != null)
+					sources.Add(generated);
+			}
+		}
+		sources.AddRange(codeFiles.Select(f => File.ReadAllText(Path.Combine(dir, f))));
+		var trees = new List<SyntaxTree> { CSharpSyntaxTree.ParseText(GlobalUsings, cancellationToken: ct) };
+		trees.AddRange(sources.Select(s => CSharpSyntaxTree.ParseText(s, cancellationToken: ct)));
+		var references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator)
+			.Where(p => !Path.GetFileName(p).StartsWith("Microsoft.CodeAnalysis", StringComparison.Ordinal))
+			.Select(p => (MetadataReference)MetadataReference.CreateFromFile(p));
+		var compilation = CSharpCompilation.Create("Corpus" + Guid.NewGuid().ToString("N"), trees, references,
+			new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary,
+				nullableContextOptions: NullableContextOptions.Disable));
+		using var stream = new MemoryStream();
+		var result = compilation.Emit(stream, cancellationToken: ct);
+		Assert.True(result.Success, string.Join(Environment.NewLine,
+			result.Diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error)));
+		stream.Position = 0;
+		return AssemblyLoadContext.Default.LoadFromStream(stream);
+	}
+}
