@@ -78,3 +78,20 @@ public class TemplatedCheckBoxLayoutTests : GtkTestBase
 		});
 	}
 }
+
+public class ComboBoxLookTests : GtkTestBase
+{
+	[Fact]
+	public void A_closed_ComboBox_is_32_high_with_a_drawn_chevron()
+	{
+		Run(() =>
+		{
+			var combo = new ComboBox { Width = 200, PlaceholderText = "Pick one" };
+			combo.Items.Add("Alpha");
+			using var harness = new LayoutHarness(new StackPanel { Children = { combo } }, 300, 100);
+			Assert.Equal(32, harness.Allocation(combo).Height, 1);
+			var glyph = FrameworkElement.FindNameIn(combo.TemplateRoot!, "DropDownGlyph");
+			Assert.IsType<Microsoft.UI.Xaml.Shapes.Polyline>(glyph);
+		});
+	}
+}
