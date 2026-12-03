@@ -114,6 +114,8 @@ public sealed class ScrollViewer : ContentControl
 			{
 				// The peer event bubbles; WinUI's ViewChanged is not routed.
 				if (!ReferenceEquals(e.OriginalSource, Scroller)) return;
+				// ViewChanged reports the view moving, not the content or the viewport changing size.
+				if (e.HorizontalChange == 0 && e.VerticalChange == 0) return;
 				_viewChanged?.Invoke(this, new ScrollViewerViewChangedEventArgs { IsIntermediate = false });
 			};
 		}

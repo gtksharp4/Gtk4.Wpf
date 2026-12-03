@@ -10,7 +10,7 @@ namespace Microsoft.UI.Xaml.Controls;
 
 /// <summary>A list of commands shown in a flyout, as a menu.</summary>
 [Markup.ContentProperty(Name = "Items")]
-public class MenuFlyout : FlyoutBase
+public partial class MenuFlyout : FlyoutBase
 {
 	readonly ItemList _items;
 	WpfC.StackPanel? _panel;

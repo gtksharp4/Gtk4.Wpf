@@ -64,7 +64,7 @@ public partial class ContentDialog
 		_window = window;
 		_openByWindow[window] = this;
 		_completion = new TaskCompletionSource<ContentDialogResult>();
-		var theme = OverlaySurface.ThemeOf(window.Content);
+		var theme = DialogTheme(window.Content);
 		BuildCard(theme);
 		var smoke = OverlaySurface.ThemeBrush("SmokeFillColorDefaultBrush", theme, WpfMedia.Brushes.Transparent);
 		_surface = new OverlaySurface(window, smoke, null);
@@ -133,10 +133,24 @@ public partial class ContentDialog
 			Child = _buttons,
 		};
 		var layout = new WpfC.Grid();
-		layout.RowDefinitions.Add(new WpfC.RowDefinition { Height = Wpf.GridLength.Auto });
+		layout.RowDefinitions.Add(new WpfC.RowDefinition { Height = new Wpf.GridLength(1, Wpf.GridUnitType.Star) });
 		layout.RowDefinitions.Add(new WpfC.RowDefinition { Height = Wpf.GridLength.Auto });
 		WpfC.Grid.SetRow(footer, 1);
-		layout.Children.Add(_body);
+		// Tall content scrolls instead of pushing the buttons out of the window.
+		var scroller = new WpfC.ScrollViewer
+		{
+			VerticalScrollBarVisibility = WpfC.ScrollBarVisibility.Auto,
+			HorizontalScrollBarVisibility = WpfC.ScrollBarVisibility.Disabled,
+			Content = _body,
+			Focusable = false,
+		};
+		// Short content takes its natural height; the card's MaxHeight caps it and then the body scrolls.
+		if (scroller.Widget is Gtk.ScrolledWindow scrolled)
+		{
+			scrolled.PropagateNaturalHeight = true;
+			scrolled.PropagateNaturalWidth = false;
+		}
+		layout.Children.Add(scroller);
 		layout.Children.Add(footer);
 
 		_card = new WpfC.Border
@@ -148,6 +162,7 @@ public partial class ContentDialog
 			MinWidth = 320,
 			MaxWidth = FullSizeDesired ? 1000 : 548,
 			MaxHeight = 756,
+			MinHeight = FullSizeDesired ? System.Math.Min(756, System.Math.Max(0, (_window?.OverlaySize.Height ?? 756) - 48)) : 0,
 			Child = layout,
 		};
 		_card.SetValue(System.Windows.Documents.TextElement.ForegroundProperty, ThemeResources.TextBrush(theme));
@@ -183,7 +198,7 @@ public partial class ContentDialog
 		Configure(_primary!, PrimaryButtonText, IsPrimaryButtonEnabled, ContentDialogButton.Primary);
 		Configure(_secondary!, SecondaryButtonText, IsSecondaryButtonEnabled, ContentDialogButton.Secondary);
 		Configure(_close!, CloseButtonText, true, ContentDialogButton.Close);
-		var theme = OverlaySurface.ThemeOf(_window?.Content);
+		var theme = DialogTheme(_window?.Content);
 		foreach (var (button, which) in new[]
 			{ (_primary!, ContentDialogButton.Primary), (_secondary!, ContentDialogButton.Secondary),
 				(_close!, ContentDialogButton.Close) })

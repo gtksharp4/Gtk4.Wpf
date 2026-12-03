@@ -505,6 +505,7 @@ public partial class NavigationView : ContentControl
 					nvi.IsChildSelected = item != null && !ReferenceEquals(c.DataItem, item)
 						&& Walk(c.ChildContainers).Any(x => ReferenceEquals(x.DataItem, item));
 			}
+			_selectedHasContainer = item != null && ContainerFromMenuItem(item) != null;
 			if (item != null && ContainerFromMenuItem(item) is NavigationViewItemBase selected)
 				ExpandAncestors(selected);
 		}
@@ -571,6 +572,11 @@ public partial class NavigationView : ContentControl
 	{
 		if (_updatingSelection)
 			return;
+		if (SelectedItemWentAway())
+		{
+			SelectedItem = null!;
+			return;
+		}
 		if (SelectedItem == null)
 			SelectDeclaredItem();
 		else

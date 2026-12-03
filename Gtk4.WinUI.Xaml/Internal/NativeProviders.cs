@@ -12,7 +12,7 @@ namespace Microsoft.UI.Xaml.Automation;
 /// The patterns of controls whose state lives in the WinUI control (selection, expansion, toggle switches) rather
 /// than in the engine element behind it, so they act on the WinUI control's own properties.
 /// </summary>
-static class NativeProviders
+static partial class NativeProviders
 {
 	public static void RequireEnabled(UIElement element)
 	{
