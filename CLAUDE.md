@@ -143,7 +143,7 @@ fails each run. Read its failures against the stall lines before treating one as
   proven to be the only one: (1) the suite wrote text, files, audio and images to the real desktop clipboard
   (`TextBox.Copy`, `Clipboard.Clear`, `SetFileDropList`), which a clipboard manager then renders while the next test
   runs; the test assembly now turns the native clipboard side-channel off (`GtkClipboardBackend.NativeEnabled`,
-  `NativeClipboardGuard`; `XF_GTK_NATIVE_CLIPBOARD=1` restores it); (2) a closed `Window` only hid its native toplevel,
+  `NativeClipboardGuard`; `XF_GTK_NATIVE_CLIPBOARD=1` restores it; it covers only the layer's backend, GTK's own text-widget copy/cut/paste actions on a selection bypass it); (2) a closed `Window` only hid its native toplevel,
   so closed windows and their surfaces piled up (about 790 per run, up to 2.9 GB working set, which makes the blur
   surface allocation fail); `Window.Close` now destroys the toplevel (`Window.Destroy.cs`) and the fixture destroys
   every window a test leaves shown. Three consecutive full runs after the change had no crash.

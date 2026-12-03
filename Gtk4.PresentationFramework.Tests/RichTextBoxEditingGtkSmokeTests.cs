@@ -67,7 +67,7 @@ public class RichTextBoxEditingGtkSmokeTests : WpfGtkTestBase
 		var buf = TextViewOf(rtb).Buffer;
 		var end = buf.EndIter;
 		buf.Insert(ref end, "content");
-		rtb.SelectAll();
+		// Empty selection: GTK's own copy/cut/paste actions would reach the desktop clipboard.
 
 		var ex = Record.Exception(() =>
 		{

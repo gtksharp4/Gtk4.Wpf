@@ -12,7 +12,9 @@ using Xunit.v3;
 /// Accounts for the GTK toplevel windows a test leaves alive, then destroys them so they cannot pile up (a full run
 /// used to end with about 790 live windows and close to 3 GB of working set, and a late native crash in the GTK 4.22
 /// cairo renderer was seen only on such a loaded process). The per-class totals are written to stderr when the run
-/// ends and to the file named by XF_GTK_LEAK_REPORT, if set. A "hidden" window was never shown or is a cached helper.
+/// ends and to the file named by XF_GTK_LEAK_REPORT, if set.
+/// A test's windows are reaped when the next test begins, so the class Dispose can still close them; the last test of a run is not reaped.
+/// A "hidden" window was never shown or is a cached helper.
 /// </summary>
 [AttributeUsage(AttributeTargets.Assembly)]
 sealed class WindowLeakCheckAttribute : BeforeAfterTestAttribute
@@ -25,7 +27,10 @@ sealed class WindowLeakCheckAttribute : BeforeAfterTestAttribute
 
 static class LeakLedger
 {
-	[ThreadStatic] static HashSet<IntPtr>? _before;
+	// The reap is deferred to the next Begin: After runs before the class Dispose, which may still close the windows
+	// the test showed, so they must not be counted or destroyed yet.
+	static HashSet<IntPtr>? _before;
+	static string? _pendingClass;
 	static readonly object _lock = new object();
 	static readonly Dictionary<string, (int Tests, int Visible, int Hidden)> _byClass =
 		new Dictionary<string, (int, int, int)>();
@@ -37,13 +42,22 @@ static class LeakLedger
 	public static void Begin()
 	{
 		if (!Active) return;
+		ReapPending();
 		_before = WpfGtkFixture.Instance.Invoke(() => Gtk.Window.ListToplevels().Select(w => w.Handle).ToHashSet());
 	}
 
 	public static void End(string className)
 	{
 		if (!Active || _before == null) return;
+		_pendingClass = className;
+	}
+
+	static void ReapPending()
+	{
 		var before = _before;
+		var className = _pendingClass;
+		_pendingClass = null;
+		if (before == null || className == null) return;
 		var (visible, hidden) = WpfGtkFixture.Instance.Invoke(() => Reap(before));
 		lock (_lock)
 		{

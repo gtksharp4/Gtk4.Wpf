@@ -42,7 +42,7 @@ public class WindowDestroyOnCloseGtkTests : WpfGtkTestBase
 	});
 
 	[Fact]
-	public void The_window_manager_close_path_does_not_destroy_twice() => Run(() =>
+	public void The_window_manager_close_path_unregisters_the_toplevel() => Run(() =>
 	{
 		var win = new WpfWindow();
 		win.Show();
