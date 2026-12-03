@@ -616,6 +616,19 @@ The root fix was visual-state values held under a local write; the rest are in `
 - Depth for the six controls under 20.
 - The remaining window leaks.
 
+**First CI run of the programme (run 47154684014, workflow_dispatch: the push created no run):**
+- **Linux:** everything passed except 2 WinUI tests. Passing included PresentationFramework 7516 (27 skipped,
+  Segoe-gated) with no host crash, WinUI.Testing, the WPF conformance, the census and the WinUI drop-in gate (the
+  template converted, built and ran under Xvfb).
+- **Windows:** everything passed except 1 WinUI test.
+- **Fixes:**
+  - Case-variant language folders on a case-sensitive file system (`ResourceLoader`).
+  - An engine fix: a Border with an explicit size caps its child's natural size, as WPF does. A fallback icon glyph had
+    widened the InfoBadge.
+  - `TabView` equal widths recomputed when the footer is measured after the strip (a timing race on the runner).
+- **WPF fidelity gaps found on the way (not fixed):** the GTK frame behind a Border adds about 8 px of chrome around
+  a child that WPF does not, and `Border.Padding` is stored but not applied in GTK.
+
 ## Risks and open questions
 
 1. Reuse vs rewrite: how much of `Gtk4.PresentationFramework` can be genuinely shared. Risk of a long extraction that
