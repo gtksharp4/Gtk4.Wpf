@@ -1,0 +1,163 @@
+{
+  "exe": "C:\\CommonLibrary\\wt\\winui-m1-pixel-harness\\docs\\winui\\reference\\app\\bin\\x64\\Release\\net10.0-windows10.0.26100.0\\win-x64\\ReferenceApp.exe",
+  "steps": [],
+  "controls": [
+    {
+      "id": "Value30",
+      "type": "Slider",
+      "name": "",
+      "enabled": true,
+      "x": 80,
+      "y": 20,
+      "width": 240,
+      "height": 32
+    },
+    {
+      "id": "Disabled",
+      "type": "Slider",
+      "name": "",
+      "enabled": false,
+      "x": 80,
+      "y": 64,
+      "width": 240,
+      "height": 32
+    },
+    {
+      "id": "TitleBar",
+      "type": "TitleBar",
+      "name": "ReferenceApp slider Light",
+      "enabled": true,
+      "x": 0,
+      "y": -23,
+      "width": 584,
+      "height": 23
+    },
+    {
+      "id": "SystemMenuBar",
+      "type": "MenuBar",
+      "name": "System Menu Bar",
+      "enabled": true,
+      "x": 0,
+      "y": -23,
+      "width": 22,
+      "height": 22
+    },
+    {
+      "id": "Item 1",
+      "type": "MenuItem",
+      "name": "System",
+      "enabled": true,
+      "x": 0,
+      "y": -23,
+      "width": 22,
+      "height": 22
+    },
+    {
+      "id": "Minimize",
+      "type": "Button",
+      "name": "Minimize",
+      "enabled": true,
+      "x": 445,
+      "y": -30,
+      "width": 47,
+      "height": 30
+    },
+    {
+      "id": "Maximize",
+      "type": "Button",
+      "name": "Maximize",
+      "enabled": true,
+      "x": 492,
+      "y": -30,
+      "width": 46,
+      "height": 30
+    },
+    {
+      "id": "Close",
+      "type": "Button",
+      "name": "Close",
+      "enabled": true,
+      "x": 538,
+      "y": -30,
+      "width": 47,
+      "height": 30
+    }
+  ],
+  "windowRect": [
+    80,
+    80,
+    600,
+    500
+  ],
+  "fullSize": [
+    586,
+    493
+  ],
+  "title": "ReferenceApp slider Light",
+  "class": "WinUIDesktopWin32WindowClass",
+  "dpi": 96,
+  "scalePercent": 100,
+  "actions": [],
+  "appTookForeground": false,
+  "foregroundChangedByOtherProcesses": false,
+  "separateDesktop": true,
+  "foreground": [
+    {
+      "Label": "start",
+      "Hwnd": 0,
+      "Class": "",
+      "Title": "(other process)",
+      "Pid": 0,
+      "Utc": "2026-12-03T10:31:53.3345792Z"
+    },
+    {
+      "Label": "after-launch",
+      "Hwnd": 0,
+      "Class": "",
+      "Title": "(other process)",
+      "Pid": 0,
+      "Utc": "2026-12-03T10:31:53.3536474Z"
+    },
+    {
+      "Label": "window-found",
+      "Hwnd": 0,
+      "Class": "",
+      "Title": "(other process)",
+      "Pid": 0,
+      "Utc": "2026-12-03T10:31:53.9617964Z"
+    },
+    {
+      "Label": "after-sizing",
+      "Hwnd": 0,
+      "Class": "",
+      "Title": "(other process)",
+      "Pid": 0,
+      "Utc": "2026-12-03T10:31:56.9751477Z"
+    },
+    {
+      "Label": "before-capture",
+      "Hwnd": 0,
+      "Class": "",
+      "Title": "(other process)",
+      "Pid": 0,
+      "Utc": "2026-12-03T10:31:57.1242976Z"
+    },
+    {
+      "Label": "after-capture",
+      "Hwnd": 0,
+      "Class": "",
+      "Title": "(other process)",
+      "Pid": 0,
+      "Utc": "2026-12-03T10:31:57.4068042Z"
+    },
+    {
+      "Label": "end",
+      "Hwnd": 0,
+      "Class": "",
+      "Title": "(other process)",
+      "Pid": 0,
+      "Utc": "2026-12-03T10:32:00.4482299Z"
+    }
+  ],
+  "exitCode": 0
+}

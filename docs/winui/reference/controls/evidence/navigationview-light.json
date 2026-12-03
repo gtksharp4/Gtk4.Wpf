@@ -1,0 +1,203 @@
+{
+  "exe": "C:\\CommonLibrary\\wt\\winui-m1-pixel-harness\\docs\\winui\\reference\\app\\bin\\x64\\Release\\net10.0-windows10.0.26100.0\\win-x64\\ReferenceApp.exe",
+  "steps": [],
+  "controls": [
+    {
+      "id": "NavigationView",
+      "type": "Custom",
+      "name": "Content",
+      "enabled": true,
+      "x": 0,
+      "y": 0,
+      "width": 400,
+      "height": 300
+    },
+    {
+      "id": "PaneRoot",
+      "type": "Window",
+      "name": "",
+      "enabled": true,
+      "x": 0,
+      "y": 0,
+      "width": 200,
+      "height": 300
+    },
+    {
+      "id": "MenuItemsScrollViewer",
+      "type": "Pane",
+      "name": "",
+      "enabled": true,
+      "x": 0,
+      "y": 4,
+      "width": 200,
+      "height": 288
+    },
+    {
+      "id": "MenuItemsHost",
+      "type": "Group",
+      "name": "",
+      "enabled": true,
+      "x": 4,
+      "y": 6,
+      "width": 192,
+      "height": 116
+    },
+    {
+      "id": "FooterItemsScrollViewer",
+      "type": "Pane",
+      "name": "",
+      "enabled": true,
+      "x": 2147483559,
+      "y": 2147483536,
+      "width": -2147483648,
+      "height": -2147483648
+    },
+    {
+      "id": "FooterMenuItemsHost",
+      "type": "Group",
+      "name": "",
+      "enabled": true,
+      "x": 2147483559,
+      "y": 2147483536,
+      "width": -2147483648,
+      "height": -2147483648
+    },
+    {
+      "id": "TitleBar",
+      "type": "TitleBar",
+      "name": "ReferenceApp navigationview Light",
+      "enabled": true,
+      "x": 0,
+      "y": -23,
+      "width": 584,
+      "height": 23
+    },
+    {
+      "id": "SystemMenuBar",
+      "type": "MenuBar",
+      "name": "System Menu Bar",
+      "enabled": true,
+      "x": 0,
+      "y": -23,
+      "width": 22,
+      "height": 22
+    },
+    {
+      "id": "Item 1",
+      "type": "MenuItem",
+      "name": "System",
+      "enabled": true,
+      "x": 0,
+      "y": -23,
+      "width": 22,
+      "height": 22
+    },
+    {
+      "id": "Minimize",
+      "type": "Button",
+      "name": "Minimize",
+      "enabled": true,
+      "x": 445,
+      "y": -30,
+      "width": 47,
+      "height": 30
+    },
+    {
+      "id": "Maximize",
+      "type": "Button",
+      "name": "Maximize",
+      "enabled": true,
+      "x": 492,
+      "y": -30,
+      "width": 46,
+      "height": 30
+    },
+    {
+      "id": "Close",
+      "type": "Button",
+      "name": "Close",
+      "enabled": true,
+      "x": 538,
+      "y": -30,
+      "width": 47,
+      "height": 30
+    }
+  ],
+  "windowRect": [
+    80,
+    80,
+    600,
+    500
+  ],
+  "fullSize": [
+    586,
+    493
+  ],
+  "title": "ReferenceApp navigationview Light",
+  "class": "WinUIDesktopWin32WindowClass",
+  "dpi": 96,
+  "scalePercent": 100,
+  "actions": [],
+  "appTookForeground": false,
+  "foregroundChangedByOtherProcesses": false,
+  "separateDesktop": true,
+  "foreground": [
+    {
+      "Label": "start",
+      "Hwnd": 0,
+      "Class": "",
+      "Title": "(other process)",
+      "Pid": 0,
+      "Utc": "2026-12-03T10:32:55.423081Z"
+    },
+    {
+      "Label": "after-launch",
+      "Hwnd": 0,
+      "Class": "",
+      "Title": "(other process)",
+      "Pid": 0,
+      "Utc": "2026-12-03T10:32:55.4382962Z"
+    },
+    {
+      "Label": "window-found",
+      "Hwnd": 0,
+      "Class": "",
+      "Title": "(other process)",
+      "Pid": 0,
+      "Utc": "2026-12-03T10:32:55.8570875Z"
+    },
+    {
+      "Label": "after-sizing",
+      "Hwnd": 0,
+      "Class": "",
+      "Title": "(other process)",
+      "Pid": 0,
+      "Utc": "2026-12-03T10:32:58.9378675Z"
+    },
+    {
+      "Label": "before-capture",
+      "Hwnd": 0,
+      "Class": "",
+      "Title": "(other process)",
+      "Pid": 0,
+      "Utc": "2026-12-03T10:32:59.1035966Z"
+    },
+    {
+      "Label": "after-capture",
+      "Hwnd": 0,
+      "Class": "",
+      "Title": "(other process)",
+      "Pid": 0,
+      "Utc": "2026-12-03T10:32:59.188265Z"
+    },
+    {
+      "Label": "end",
+      "Hwnd": 0,
+      "Class": "",
+      "Title": "(other process)",
+      "Pid": 0,
+      "Utc": "2026-12-03T10:33:02.2234266Z"
+    }
+  ],
+  "exitCode": 0
+}

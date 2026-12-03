@@ -1,0 +1,343 @@
+{
+  "exe": "C:\\CommonLibrary\\wt\\winui-m1-pixel-harness\\docs\\winui\\reference\\app\\bin\\x64\\Release\\net10.0-windows10.0.26100.0\\win-x64\\ReferenceApp.exe",
+  "steps": [],
+  "controls": [
+    {
+      "id": "Informational",
+      "type": "StatusBar",
+      "name": "",
+      "enabled": true,
+      "x": 20,
+      "y": 20,
+      "width": 360,
+      "height": 50
+    },
+    {
+      "id": "StandardIcon",
+      "type": "Text",
+      "name": "Informational icon",
+      "enabled": true,
+      "x": 37,
+      "y": 37,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "id": "Title",
+      "type": "Text",
+      "name": "Informational",
+      "enabled": true,
+      "x": 67,
+      "y": 35,
+      "width": 87,
+      "height": 19
+    },
+    {
+      "id": "Message",
+      "type": "Text",
+      "name": "Message text.",
+      "enabled": true,
+      "x": 166,
+      "y": 35,
+      "width": 85,
+      "height": 19
+    },
+    {
+      "id": "CloseButton",
+      "type": "Button",
+      "name": "Close",
+      "enabled": true,
+      "x": 336,
+      "y": 26,
+      "width": 38,
+      "height": 38
+    },
+    {
+      "id": "Success",
+      "type": "StatusBar",
+      "name": "",
+      "enabled": true,
+      "x": 20,
+      "y": 82,
+      "width": 360,
+      "height": 50
+    },
+    {
+      "id": "StandardIcon",
+      "type": "Text",
+      "name": "Success icon",
+      "enabled": true,
+      "x": 37,
+      "y": 99,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "id": "Title",
+      "type": "Text",
+      "name": "Success",
+      "enabled": true,
+      "x": 67,
+      "y": 97,
+      "width": 49,
+      "height": 19
+    },
+    {
+      "id": "Message",
+      "type": "Text",
+      "name": "Message text.",
+      "enabled": true,
+      "x": 128,
+      "y": 97,
+      "width": 85,
+      "height": 19
+    },
+    {
+      "id": "CloseButton",
+      "type": "Button",
+      "name": "Close",
+      "enabled": true,
+      "x": 336,
+      "y": 88,
+      "width": 38,
+      "height": 38
+    },
+    {
+      "id": "Warning",
+      "type": "StatusBar",
+      "name": "",
+      "enabled": true,
+      "x": 20,
+      "y": 144,
+      "width": 360,
+      "height": 50
+    },
+    {
+      "id": "StandardIcon",
+      "type": "Text",
+      "name": "Warning icon",
+      "enabled": true,
+      "x": 37,
+      "y": 161,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "id": "Title",
+      "type": "Text",
+      "name": "Warning",
+      "enabled": true,
+      "x": 67,
+      "y": 159,
+      "width": 54,
+      "height": 19
+    },
+    {
+      "id": "Message",
+      "type": "Text",
+      "name": "Message text.",
+      "enabled": true,
+      "x": 133,
+      "y": 159,
+      "width": 85,
+      "height": 19
+    },
+    {
+      "id": "CloseButton",
+      "type": "Button",
+      "name": "Close",
+      "enabled": true,
+      "x": 336,
+      "y": 150,
+      "width": 38,
+      "height": 38
+    },
+    {
+      "id": "Error",
+      "type": "StatusBar",
+      "name": "",
+      "enabled": true,
+      "x": 20,
+      "y": 206,
+      "width": 360,
+      "height": 50
+    },
+    {
+      "id": "StandardIcon",
+      "type": "Text",
+      "name": "Error icon",
+      "enabled": true,
+      "x": 37,
+      "y": 223,
+      "width": 16,
+      "height": 16
+    },
+    {
+      "id": "Title",
+      "type": "Text",
+      "name": "Error",
+      "enabled": true,
+      "x": 67,
+      "y": 221,
+      "width": 32,
+      "height": 19
+    },
+    {
+      "id": "Message",
+      "type": "Text",
+      "name": "Message text.",
+      "enabled": true,
+      "x": 111,
+      "y": 221,
+      "width": 85,
+      "height": 19
+    },
+    {
+      "id": "CloseButton",
+      "type": "Button",
+      "name": "Close",
+      "enabled": true,
+      "x": 336,
+      "y": 212,
+      "width": 38,
+      "height": 38
+    },
+    {
+      "id": "TitleBar",
+      "type": "TitleBar",
+      "name": "ReferenceApp infobar Dark",
+      "enabled": true,
+      "x": 0,
+      "y": -23,
+      "width": 584,
+      "height": 23
+    },
+    {
+      "id": "SystemMenuBar",
+      "type": "MenuBar",
+      "name": "System Menu Bar",
+      "enabled": true,
+      "x": 0,
+      "y": -23,
+      "width": 22,
+      "height": 22
+    },
+    {
+      "id": "Item 1",
+      "type": "MenuItem",
+      "name": "System",
+      "enabled": true,
+      "x": 0,
+      "y": -23,
+      "width": 22,
+      "height": 22
+    },
+    {
+      "id": "Minimize",
+      "type": "Button",
+      "name": "Minimize",
+      "enabled": true,
+      "x": 445,
+      "y": -30,
+      "width": 47,
+      "height": 30
+    },
+    {
+      "id": "Maximize",
+      "type": "Button",
+      "name": "Maximize",
+      "enabled": true,
+      "x": 492,
+      "y": -30,
+      "width": 46,
+      "height": 30
+    },
+    {
+      "id": "Close",
+      "type": "Button",
+      "name": "Close",
+      "enabled": true,
+      "x": 538,
+      "y": -30,
+      "width": 47,
+      "height": 30
+    }
+  ],
+  "windowRect": [
+    80,
+    80,
+    600,
+    500
+  ],
+  "fullSize": [
+    586,
+    493
+  ],
+  "title": "ReferenceApp infobar Dark",
+  "class": "WinUIDesktopWin32WindowClass",
+  "dpi": 96,
+  "scalePercent": 100,
+  "actions": [],
+  "appTookForeground": false,
+  "foregroundChangedByOtherProcesses": false,
+  "separateDesktop": true,
+  "foreground": [
+    {
+      "Label": "start",
+      "Hwnd": 0,
+      "Class": "",
+      "Title": "(other process)",
+      "Pid": 0,
+      "Utc": "2026-12-03T10:33:17.3865323Z"
+    },
+    {
+      "Label": "after-launch",
+      "Hwnd": 0,
+      "Class": "",
+      "Title": "(other process)",
+      "Pid": 0,
+      "Utc": "2026-12-03T10:33:17.4012951Z"
+    },
+    {
+      "Label": "window-found",
+      "Hwnd": 0,
+      "Class": "",
+      "Title": "(other process)",
+      "Pid": 0,
+      "Utc": "2026-12-03T10:33:17.8271Z"
+    },
+    {
+      "Label": "after-sizing",
+      "Hwnd": 0,
+      "Class": "",
+      "Title": "(other process)",
+      "Pid": 0,
+      "Utc": "2026-12-03T10:33:20.9284004Z"
+    },
+    {
+      "Label": "before-capture",
+      "Hwnd": 0,
+      "Class": "",
+      "Title": "(other process)",
+      "Pid": 0,
+      "Utc": "2026-12-03T10:33:21.0931924Z"
+    },
+    {
+      "Label": "after-capture",
+      "Hwnd": 0,
+      "Class": "",
+      "Title": "(other process)",
+      "Pid": 0,
+      "Utc": "2026-12-03T10:33:21.3576673Z"
+    },
+    {
+      "Label": "end",
+      "Hwnd": 0,
+      "Class": "",
+      "Title": "(other process)",
+      "Pid": 0,
+      "Utc": "2026-12-03T10:33:24.3990969Z"
+    }
+  ],
+  "exitCode": 0
+}

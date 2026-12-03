@@ -1,0 +1,183 @@
+{
+  "exe": "C:\\CommonLibrary\\wt\\winui-m1-pixel-harness\\docs\\winui\\reference\\app\\bin\\x64\\Release\\net10.0-windows10.0.26100.0\\win-x64\\ReferenceApp.exe",
+  "steps": [],
+  "controls": [
+    {
+      "id": "Unchecked",
+      "type": "Button",
+      "name": "Toggle",
+      "enabled": true,
+      "x": 20,
+      "y": 20,
+      "width": 66,
+      "height": 32
+    },
+    {
+      "id": "Checked",
+      "type": "Button",
+      "name": "Checked",
+      "enabled": true,
+      "x": 20,
+      "y": 64,
+      "width": 77,
+      "height": 32
+    },
+    {
+      "id": "Disabled",
+      "type": "Button",
+      "name": "Disabled",
+      "enabled": false,
+      "x": 20,
+      "y": 108,
+      "width": 78,
+      "height": 32
+    },
+    {
+      "id": "DisabledChecked",
+      "type": "Button",
+      "name": "Disabled on",
+      "enabled": false,
+      "x": 20,
+      "y": 152,
+      "width": 98,
+      "height": 32
+    },
+    {
+      "id": "TitleBar",
+      "type": "TitleBar",
+      "name": "ReferenceApp togglebutton Light",
+      "enabled": true,
+      "x": 0,
+      "y": -23,
+      "width": 584,
+      "height": 23
+    },
+    {
+      "id": "SystemMenuBar",
+      "type": "MenuBar",
+      "name": "System Menu Bar",
+      "enabled": true,
+      "x": 0,
+      "y": -23,
+      "width": 22,
+      "height": 22
+    },
+    {
+      "id": "Item 1",
+      "type": "MenuItem",
+      "name": "System",
+      "enabled": true,
+      "x": 0,
+      "y": -23,
+      "width": 22,
+      "height": 22
+    },
+    {
+      "id": "Minimize",
+      "type": "Button",
+      "name": "Minimize",
+      "enabled": true,
+      "x": 445,
+      "y": -30,
+      "width": 47,
+      "height": 30
+    },
+    {
+      "id": "Maximize",
+      "type": "Button",
+      "name": "Maximize",
+      "enabled": true,
+      "x": 492,
+      "y": -30,
+      "width": 46,
+      "height": 30
+    },
+    {
+      "id": "Close",
+      "type": "Button",
+      "name": "Close",
+      "enabled": true,
+      "x": 538,
+      "y": -30,
+      "width": 47,
+      "height": 30
+    }
+  ],
+  "windowRect": [
+    80,
+    80,
+    600,
+    500
+  ],
+  "fullSize": [
+    586,
+    493
+  ],
+  "title": "ReferenceApp togglebutton Light",
+  "class": "WinUIDesktopWin32WindowClass",
+  "dpi": 96,
+  "scalePercent": 100,
+  "actions": [],
+  "appTookForeground": false,
+  "foregroundChangedByOtherProcesses": false,
+  "separateDesktop": true,
+  "foreground": [
+    {
+      "Label": "start",
+      "Hwnd": 0,
+      "Class": "",
+      "Title": "(other process)",
+      "Pid": 0,
+      "Utc": "2026-12-03T10:30:33.1632379Z"
+    },
+    {
+      "Label": "after-launch",
+      "Hwnd": 0,
+      "Class": "",
+      "Title": "(other process)",
+      "Pid": 0,
+      "Utc": "2026-12-03T10:30:33.1799219Z"
+    },
+    {
+      "Label": "window-found",
+      "Hwnd": 0,
+      "Class": "",
+      "Title": "(other process)",
+      "Pid": 0,
+      "Utc": "2026-12-03T10:30:33.8130032Z"
+    },
+    {
+      "Label": "after-sizing",
+      "Hwnd": 0,
+      "Class": "",
+      "Title": "(other process)",
+      "Pid": 0,
+      "Utc": "2026-12-03T10:30:36.8308409Z"
+    },
+    {
+      "Label": "before-capture",
+      "Hwnd": 0,
+      "Class": "",
+      "Title": "(other process)",
+      "Pid": 0,
+      "Utc": "2026-12-03T10:30:37.0263388Z"
+    },
+    {
+      "Label": "after-capture",
+      "Hwnd": 0,
+      "Class": "",
+      "Title": "(other process)",
+      "Pid": 0,
+      "Utc": "2026-12-03T10:30:37.0789256Z"
+    },
+    {
+      "Label": "end",
+      "Hwnd": 0,
+      "Class": "",
+      "Title": "(other process)",
+      "Pid": 0,
+      "Utc": "2026-12-03T10:30:40.1305407Z"
+    }
+  ],
+  "exitCode": 0
+}

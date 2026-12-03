@@ -32,7 +32,7 @@ static class ReferenceCaptures
 	public static string Key(string page, string theme) => page + "-" + theme.ToLowerInvariant();
 
 	public static string ImagePath(string page, string theme) =>
-		Path.Combine(Directory, Key(page, theme) + "-client.png");
+		Path.Combine(Directory, Key(page, theme) + ".png");
 
 	public static IReadOnlyList<ControlBounds> Bounds(string page, string theme)
 	{

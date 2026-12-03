@@ -350,8 +350,9 @@ public class ContentDialogTests : GtkTestBase
 			Assert.True(OverlayHarness.Pump(OverlayHarness.Settled(h.Window, dialog.CardPeer!)));
 			var card = OverlayAssert.Bounds(h.Window, dialog.CardPeer!);
 			var area = OverlayAssert.Bounds(h.Window, dialog.Surface!.Layer!);
-			Assert.Equal(area.X + (area.Width - card.Width) / 2, card.X, 1);
-			Assert.Equal(area.Y + (area.Height - card.Height) / 2, card.Y, 1);
+			// GTK allocates whole pixels: an odd card height centers to a half pixel that is rounded down.
+			Assert.Equal(area.X + (area.Width - card.Width) / 2, card.X, 0.5);
+			Assert.Equal(area.Y + (area.Height - card.Height) / 2, card.Y, 0.5);
 			dialog.Hide();
 			Assert.True(task.IsCompleted);
 		});

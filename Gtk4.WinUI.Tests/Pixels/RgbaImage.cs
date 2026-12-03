@@ -107,10 +107,12 @@ sealed class RgbaImage
 	/// <summary>The part of the image inside the rectangle (clipped to the image).</summary>
 	public RgbaImage Crop(int x, int y, int width, int height)
 	{
+		var right = (int)Math.Min(Width, (long)x + width);
+		var bottom = (int)Math.Min(Height, (long)y + height);
 		x = Math.Max(0, x);
 		y = Math.Max(0, y);
-		width = Math.Min(width, Width - x);
-		height = Math.Min(height, Height - y);
+		width = Math.Max(0, right - x);
+		height = Math.Max(0, bottom - y);
 		var data = new byte[width * height * 4];
 		for (var row = 0; row < height; row++)
 		{
