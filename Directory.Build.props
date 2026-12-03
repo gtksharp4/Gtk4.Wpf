@@ -133,6 +133,9 @@
     <PackageRequireLicenseAcceptance>true</PackageRequireLicenseAcceptance>
     <IncludeSymbols>true</IncludeSymbols>
     <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+    <!-- Net4x.CleanCache defaults this to true, which maps source paths to /_/ and breaks the tests that read their
+         own source through [CallerFilePath]. Set here first, so the package keeps it off; -p: still turns it on. -->
+    <ContinuousIntegrationBuild Condition="'$(ContinuousIntegrationBuild)' == ''">false</ContinuousIntegrationBuild>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="Net4x.CleanCache" Version="1.0.0" />
