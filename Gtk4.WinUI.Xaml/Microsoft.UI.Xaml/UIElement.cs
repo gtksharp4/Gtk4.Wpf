@@ -8,18 +8,16 @@ using Wpf = System.Windows;
 namespace Microsoft.UI.Xaml;
 
 /// <summary>A WinUI element, rendered through an internal WPF peer from the presentation layer.</summary>
-public class UIElement : DependencyObject
+public partial class UIElement : DependencyObject
 {
 	static readonly ConditionalWeakTable<Wpf.DependencyObject, UIElement> _owners =
 		new ConditionalWeakTable<Wpf.DependencyObject, UIElement>();
-
-	TappedEventHandler? _tapped;
-	bool _tappedHooked;
 
 	internal UIElement()
 	{
 		Peer = CreatePeer();
 		_owners.Add(Peer, this);
+		HookAll(ClassHandlerHooks);
 	}
 
 	public static DependencyProperty VisibilityProperty { get; } = DependencyProperty.Register(
@@ -53,18 +51,6 @@ public class UIElement : DependencyObject
 
 	public Size RenderSize => Peer.RenderSize.ToWinUI();
 
-	public event TappedEventHandler Tapped
-	{
-		add
-		{
-			_tapped += value;
-			if (_tappedHooked) return;
-			_tappedHooked = true;
-			Peer.MouseLeftButtonUp += OnPeerMouseUp;
-		}
-		remove => _tapped -= value;
-	}
-
 	/// <summary>The WPF element that does the layout and drawing of this element.</summary>
 	internal Wpf.FrameworkElement Peer { get; }
 
@@ -80,6 +66,7 @@ public class UIElement : DependencyObject
 		if (dp == VisibilityProperty) Peer.Visibility = ((Visibility)value!).ToWpf();
 		else if (dp == OpacityProperty) Peer.Opacity = (double)value!;
 		else if (dp == IsHitTestVisibleProperty) Peer.IsHitTestVisible = (bool)value!;
+		else ApplyInputToPeer(dp, value);
 	}
 
 	internal override void OnPropertyChangedCore(DependencyProperty dp, object? oldValue, object? newValue) =>
@@ -96,14 +83,6 @@ public class UIElement : DependencyObject
 	public void InvalidateArrange() => Peer.InvalidateArrange();
 
 	public void UpdateLayout() => Peer.UpdateLayout();
-
-	void OnPeerMouseUp(object sender, Wpf.Input.MouseButtonEventArgs e)
-	{
-		var args = new TappedRoutedEventArgs { Source = e, OriginalSource = this };
-		_tapped?.Invoke(this, args);
-		if (args.Handled)
-			e.Handled = true;
-	}
 
 	/// <summary>The elements below this one in the logical tree, in tree order.</summary>
 	internal virtual IEnumerable<DependencyObject> LogicalChildren => Array.Empty<DependencyObject>();

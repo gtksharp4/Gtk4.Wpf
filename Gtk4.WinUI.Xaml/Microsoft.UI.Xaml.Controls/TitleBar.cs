@@ -5,6 +5,7 @@ using Windows.Foundation;
 using Wpf = System.Windows;
 using WpfC = System.Windows.Controls;
 using WpfImaging = System.Windows.Media.Imaging;
+using WpfShell = System.Windows.Shell;
 
 namespace Microsoft.UI.Xaml.Controls;
 
@@ -32,6 +33,9 @@ public class TitleBar : Control
 		_title.Margin = new Wpf.Thickness(8, 0, 0, 0);
 		_back.Click += (s, e) => _backRequested?.Invoke(this, null!);
 		_toggle.Click += (s, e) => _paneToggleRequested?.Invoke(this, null!);
+		// The buttons stay clickable when the title bar is the drag area of a window that extends into it.
+		WpfShell.WindowChrome.SetIsHitTestVisibleInChrome(_back, true);
+		WpfShell.WindowChrome.SetIsHitTestVisibleInChrome(_toggle, true);
 		Rebuild();
 	}
 
