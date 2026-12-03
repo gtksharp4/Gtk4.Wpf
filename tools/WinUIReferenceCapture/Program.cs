@@ -21,12 +21,14 @@ public static class Program
 		  --settle-ms N      wait after sizing and after the steps before the capture (default 2500)
 		  --separate-desktop  (default) run the app on its own desktop: it can never take the user's focus
 		  --user-desktop-unsafe  run on the user's desktop instead; the app can steal the foreground. Only on a machine nobody works on
+		  --bounds           record the UIA bounds of every element with an AutomationId (client pixels) in the evidence
 		  --log FILE         JSON evidence (foreground samples, window info, steps)
 		Exit codes: 0 ok, 3 no window, 4 the launched app became the foreground window (stop and switch method), 1 usage.
 		""";
 
 	public static int Main(string[] args)
 	{
+		var bounds = false;
 		string? exe = null, appArgs = null, outFull = null, outClient = null, logPath = null;
 		int x = 80, y = 80, width = 1000, height = 700, settle = 2500;
 		var steps = new List<string>();
@@ -47,6 +49,7 @@ public static class Program
 				case "--height": height = int.Parse(Next()); break;
 				case "--settle-ms": settle = int.Parse(Next()); break;
 				case "--step": steps.Add(Next()); break;
+				case "--bounds": bounds = true; break;
 				case "--separate-desktop": useDesktop = true; break;
 				case "--user-desktop-unsafe": useDesktop = false; break;
 				default:
@@ -102,6 +105,13 @@ public static class Program
 				if (steps.Count > 0)
 				{
 					Thread.Sleep(settle);
+				}
+
+				if (bounds)
+				{
+					var origin = new POINT();
+					ClientToScreen(hwnd, ref origin);
+					info["controls"] = Uia.Bounds(hwnd, origin.X, origin.Y);
 				}
 
 				foreground.Sample("before-capture");
