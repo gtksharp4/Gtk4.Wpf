@@ -5,7 +5,7 @@ using Wpf = System.Windows;
 
 namespace Microsoft.UI.Xaml;
 
-public class FrameworkElement : UIElement
+public partial class FrameworkElement : UIElement
 {
 	ResourceDictionary? _resources;
 	RoutedEventHandler? _loaded;

@@ -92,73 +92,52 @@ public class StackPanel : Panel
 		set => SetValue(SpacingProperty, value);
 	}
 
-	/// <summary>Stored only: the WPF stack panel has no padding (a documented gap).</summary>
 	public Thickness Padding
 	{
 		get => (Thickness)GetValue(PaddingProperty);
 		set => SetValue(PaddingProperty, value);
 	}
 
-	internal override Wpf.FrameworkElement CreatePeer() => new WpfC.StackPanel();
+	internal override Wpf.FrameworkElement CreatePeer() => new SpacedStackPanel();
 
 	internal override void ApplyToPeer(DependencyProperty dp, object? value)
 	{
 		base.ApplyToPeer(dp, value);
+		var peer = (SpacedStackPanel)Peer;
 		if (dp == OrientationProperty)
 		{
-			((WpfC.StackPanel)Peer).Orientation =
+			peer.Orientation =
 				(Orientation)value! == Orientation.Horizontal ? WpfC.Orientation.Horizontal : WpfC.Orientation.Vertical;
-			ApplySpacing();
-			Peer.InvalidateMeasure();
+			peer.InvalidateMeasure();
 		}
-		else if (dp == SpacingProperty)
-		{
-			ApplySpacing();
-			Peer.InvalidateMeasure();
-		}
-	}
-
-	internal override void OnChildrenChanged() => ApplySpacing();
-
-	// WPF's StackPanel has no spacing, so every child but the first gets the gap as extra margin.
-	void ApplySpacing()
-	{
-		double gap = Spacing;
-		bool horizontal = Orientation == Orientation.Horizontal;
-		for (int i = 0; i < Children.Count; i++)
-		{
-			if (Children[i] is not FrameworkElement child)
-				continue;
-			child.SetExtraMargin(i == 0 || gap == 0
-				? default
-				: horizontal ? new Thickness(gap, 0, 0, 0) : new Thickness(0, gap, 0, 0));
-		}
+		else if (dp == SpacingProperty) peer.Spacing = (double)value!;
+		else if (dp == PaddingProperty) peer.Padding = ((Thickness)value!).ToWpf();
 	}
 }
 
-public class Grid : Panel
+public partial class Grid : Panel
 {
 	public Grid()
 	{
 		RowDefinitions = new RowDefinitionCollection(
-			(i, d) => { ((WpfC.Grid)Peer).RowDefinitions.Insert(i, d.Peer); d.Owner = this; },
-			(i, d) => { ((WpfC.Grid)Peer).RowDefinitions.Remove(d.Peer); d.Owner = null; });
+			(i, d) => { d.Owner = this; RebuildRows(); },
+			(i, d) => { d.Owner = null; RebuildRows(); });
 		ColumnDefinitions = new ColumnDefinitionCollection(
-			(i, d) => { ((WpfC.Grid)Peer).ColumnDefinitions.Insert(i, d.Peer); d.Owner = this; },
-			(i, d) => { ((WpfC.Grid)Peer).ColumnDefinitions.Remove(d.Peer); d.Owner = null; });
+			(i, d) => { d.Owner = this; RebuildColumns(); },
+			(i, d) => { d.Owner = null; RebuildColumns(); });
 	}
 
 	public static DependencyProperty RowProperty { get; } = DependencyProperty.RegisterAttached(
-		"Row", typeof(int), typeof(Grid), new PropertyMetadata(0, (d, e) => Apply(d, p => WpfC.Grid.SetRow(p, (int)e.NewValue))));
+		"Row", typeof(int), typeof(Grid), new PropertyMetadata(0, (d, e) => Place(d)));
 
 	public static DependencyProperty ColumnProperty { get; } = DependencyProperty.RegisterAttached(
-		"Column", typeof(int), typeof(Grid), new PropertyMetadata(0, (d, e) => Apply(d, p => WpfC.Grid.SetColumn(p, (int)e.NewValue))));
+		"Column", typeof(int), typeof(Grid), new PropertyMetadata(0, (d, e) => Place(d)));
 
 	public static DependencyProperty RowSpanProperty { get; } = DependencyProperty.RegisterAttached(
-		"RowSpan", typeof(int), typeof(Grid), new PropertyMetadata(1, (d, e) => Apply(d, p => WpfC.Grid.SetRowSpan(p, (int)e.NewValue))));
+		"RowSpan", typeof(int), typeof(Grid), new PropertyMetadata(1, (d, e) => Place(d)));
 
 	public static DependencyProperty ColumnSpanProperty { get; } = DependencyProperty.RegisterAttached(
-		"ColumnSpan", typeof(int), typeof(Grid), new PropertyMetadata(1, (d, e) => Apply(d, p => WpfC.Grid.SetColumnSpan(p, (int)e.NewValue))));
+		"ColumnSpan", typeof(int), typeof(Grid), new PropertyMetadata(1, (d, e) => Place(d)));
 
 	public static DependencyProperty RowSpacingProperty { get; } = DependencyProperty.Register(
 		nameof(RowSpacing), typeof(double), typeof(Grid), new PropertyMetadata(0.0));
@@ -170,14 +149,12 @@ public class Grid : Panel
 
 	public ColumnDefinitionCollection ColumnDefinitions { get; }
 
-	/// <summary>Stored only: the WPF grid has no cell spacing.</summary>
 	public double RowSpacing
 	{
 		get => (double)GetValue(RowSpacingProperty);
 		set => SetValue(RowSpacingProperty, value);
 	}
 
-	/// <summary>Stored only: the WPF grid has no cell spacing.</summary>
 	public double ColumnSpacing
 	{
 		get => (double)GetValue(ColumnSpacingProperty);
@@ -205,12 +182,6 @@ public class Grid : Panel
 
 	static FrameworkElement Check(FrameworkElement element) =>
 		element ?? throw new ArgumentNullException(nameof(element));
-
-	static void Apply(DependencyObject d, Action<Wpf.UIElement> apply)
-	{
-		if (d is UIElement element)
-			apply(element.Peer);
-	}
 
 	internal override Wpf.FrameworkElement CreatePeer() => new WpfC.Grid();
 }

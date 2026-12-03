@@ -80,7 +80,7 @@ public class LayoutAndPropertyTests : GtkTestBase
 	}
 
 	[Fact]
-	public void A_child_removed_from_a_StackPanel_loses_the_spacing_margin()
+	public void StackPanel_Spacing_is_not_folded_into_the_Margin_of_its_children()
 	{
 		Run(() =>
 		{
@@ -89,7 +89,8 @@ public class LayoutAndPropertyTests : GtkTestBase
 			var b = new Rectangle { Margin = new Thickness(1) };
 			panel.Children.Add(a);
 			panel.Children.Add(b);
-			Assert.Equal(11.0, b.Peer.Margin.Top);
+			Assert.Equal(1.0, b.Peer.Margin.Top);
+			Assert.Equal(10.0, ((SpacedStackPanel)panel.Peer).Spacing);
 			panel.Children.Remove(b);
 			Assert.Equal(1.0, b.Peer.Margin.Top);
 			Assert.Null(b.Parent);

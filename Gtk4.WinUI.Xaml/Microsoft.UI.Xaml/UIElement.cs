@@ -8,7 +8,7 @@ using Wpf = System.Windows;
 namespace Microsoft.UI.Xaml;
 
 /// <summary>A WinUI element, rendered through an internal WPF peer from the presentation layer.</summary>
-public class UIElement : DependencyObject
+public partial class UIElement : DependencyObject
 {
 	static readonly ConditionalWeakTable<Wpf.DependencyObject, UIElement> _owners =
 		new ConditionalWeakTable<Wpf.DependencyObject, UIElement>();
@@ -20,6 +20,7 @@ public class UIElement : DependencyObject
 	{
 		Peer = CreatePeer();
 		_owners.Add(Peer, this);
+		Peer.UseLayoutRounding = true;
 	}
 
 	public static DependencyProperty VisibilityProperty { get; } = DependencyProperty.Register(
@@ -80,6 +81,7 @@ public class UIElement : DependencyObject
 		if (dp == VisibilityProperty) Peer.Visibility = ((Visibility)value!).ToWpf();
 		else if (dp == OpacityProperty) Peer.Opacity = (double)value!;
 		else if (dp == IsHitTestVisibleProperty) Peer.IsHitTestVisible = (bool)value!;
+		else if (dp == UseLayoutRoundingProperty) Peer.UseLayoutRounding = (bool)value!;
 	}
 
 	internal override void OnPropertyChangedCore(DependencyProperty dp, object? oldValue, object? newValue) =>
