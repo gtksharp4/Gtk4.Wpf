@@ -159,7 +159,14 @@ public class Selector : ItemsControl
 		int index = (int)e.NewValue;
 		if (index >= owner.Items.Count)
 		{
-			owner._pendingIndex = index;
+			// An index past the end of a non-empty list selects nothing; an empty one waits for its items.
+			if (owner.Items.Count == 0)
+			{
+				owner._pendingIndex = index;
+				return;
+			}
+			owner.SetSelection(Array.Empty<int>());
+			owner.SyncProperties();
 			return;
 		}
 		owner.SetSelection(index < 0 ? Array.Empty<int>() : new[] { index });

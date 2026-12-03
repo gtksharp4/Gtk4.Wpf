@@ -72,16 +72,23 @@ public class ListViewAutomationPeer : ListViewBaseAutomationPeer
 public class ListViewItemAutomationPeer : FrameworkElementAutomationPeer
 {
 	readonly NativeProviders.SelectorItemSelection _selection;
+	readonly NativeProviders.ListItemInvoke _invoke;
 
 	public ListViewItemAutomationPeer(ListViewItem owner) : base(owner)
 	{
 		_selection = new NativeProviders.SelectorItemSelection(owner);
+		_invoke = new NativeProviders.ListItemInvoke(owner);
 	}
 
 	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.ListItem;
 
-	protected override object? GetPatternCore(PatternInterface patternInterface) =>
-		patternInterface == PatternInterface.SelectionItem ? _selection : base.GetPatternCore(patternInterface);
+	protected override object? GetPatternCore(PatternInterface patternInterface) => patternInterface switch
+	{
+		PatternInterface.SelectionItem => _selection,
+		PatternInterface.Invoke when _invoke.IsAvailable => _invoke,
+		PatternInterface.ScrollItem => _invoke,
+		_ => base.GetPatternCore(patternInterface),
+	};
 }
 
 public class ComboBoxItemAutomationPeer : FrameworkElementAutomationPeer

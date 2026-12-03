@@ -30,7 +30,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.UI.Windowing` | 9 | 2 | 5 |
 | `Microsoft.UI.Xaml` | 59 | 6 | 18 |
 | `Microsoft.UI.Xaml.Automation` | 5 | 1 | 0 |
-| `Microsoft.UI.Xaml.Automation.Peers` | 31 | 1 | 2 |
+| `Microsoft.UI.Xaml.Automation.Peers` | 38 | 1 | 2 |
 | `Microsoft.UI.Xaml.Automation.Provider` | 10 | 0 | 0 |
 | `Microsoft.UI.Xaml.Controls` | 178 | 21 | 147 |
 | `Microsoft.UI.Xaml.Controls.AnimatedVisuals` | 0 | 0 | 7 |
@@ -100,7 +100,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.UI.StartScreen` | 0 | 0 | 3 |
 | `Windows.UI.Text` | 3 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 0 | 0 | 1 |
-| **Total** | 573 | 45 | 482 |
+| **Total** | 580 | 45 | 482 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -391,11 +391,15 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ComboBoxItemAutomationPeer` | class | implemented |  |
 | `ExpanderAutomationPeer` | class | implemented |  |
 | `FrameworkElementAutomationPeer` | class | implemented |  |
+| `GridViewAutomationPeer` | class | implemented |  |
+| `GridViewItemAutomationPeer` | class | implemented |  |
 | `HyperlinkButtonAutomationPeer` | class | implemented |  |
 | `ItemsControlAutomationPeer` | class | implemented |  |
 | `ListViewAutomationPeer` | class | implemented |  |
 | `ListViewBaseAutomationPeer` | class | implemented |  |
 | `ListViewItemAutomationPeer` | class | implemented |  |
+| `MenuBarAutomationPeer` | class | implemented |  |
+| `MenuBarItemAutomationPeer` | class | implemented |  |
 | `NavigationViewAutomationPeer` | class | implemented |  |
 | `NavigationViewItemAutomationPeer` | class | implemented |  |
 | `PatternInterface` | enum | implemented |  |
@@ -405,10 +409,13 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ScrollViewerAutomationPeer` | class | implemented |  |
 | `SelectorAutomationPeer` | class | implemented |  |
 | `SliderAutomationPeer` | class | implemented |  |
+| `TabViewAutomationPeer` | class | implemented |  |
+| `TabViewItemAutomationPeer` | class | implemented |  |
 | `TextBlockAutomationPeer` | class | implemented |  |
 | `TextBoxAutomationPeer` | class | implemented |  |
 | `ToggleButtonAutomationPeer` | class | implemented |  |
 | `ToggleSwitchAutomationPeer` | class | implemented |  |
+| `TreeViewItemAutomationPeer` | class | implemented |  |
 
 ## Microsoft.UI.Xaml.Automation.Provider
 
