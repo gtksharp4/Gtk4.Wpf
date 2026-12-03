@@ -10,6 +10,7 @@ namespace Microsoft.UI.Xaml.Controls;
 /// One top-level menu of a <see cref="MenuBar"/>: a title that opens a MenuFlyout of its Items. Access keys are not
 /// implemented.
 /// </summary>
+[Markup.ContentProperty(Name = "Items")]
 public class MenuBarItem : Control
 {
 	readonly MenuFlyout _flyout = new MenuFlyout { Placement = FlyoutPlacementMode.BottomEdgeAlignedLeft };
@@ -103,6 +104,7 @@ public class MenuBarItem : Control
 /// open menu are not handled here (menu item navigation is not implemented), and hovering another title does not
 /// switch an open menu because the open menu's overlay captures the pointer.
 /// </summary>
+[Markup.ContentProperty(Name = "Items")]
 public class MenuBar : Control
 {
 	readonly StackPanel _row = new StackPanel { Orientation = Orientation.Horizontal };

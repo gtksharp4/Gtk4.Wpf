@@ -17,6 +17,7 @@ namespace Microsoft.UI.Xaml.Controls;
 /// and tear-out, the add-tab button overflow and TabViewTemplateSettings are not implemented (CanReorderTabs,
 /// CanDragTabs, AllowDropTabs and CanTearOutTabs are stored).
 /// </summary>
+[Markup.ContentProperty(Name = "TabItems")]
 public partial class TabView : Control
 {
 	readonly ItemCollection _items = new ItemCollection();
