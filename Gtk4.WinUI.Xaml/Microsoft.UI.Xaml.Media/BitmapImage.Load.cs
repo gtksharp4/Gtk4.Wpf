@@ -17,6 +17,8 @@ public sealed partial class BitmapImage
 	RoutedEventHandler? _opened;
 	ExceptionRoutedEventHandler? _failed;
 	WpfMedia.ImageSource? _peer;
+	bool _pending;
+	string? _error;
 
 	public static DependencyProperty DecodePixelHeightProperty { get; } = DependencyProperty.Register(
 		nameof(DecodePixelHeight), typeof(int), typeof(BitmapImage), new PropertyMetadata(0));
@@ -38,14 +40,59 @@ public sealed partial class BitmapImage
 
 	public event RoutedEventHandler ImageOpened
 	{
-		add => _opened += value;
+		add
+		{
+			_opened += value;
+			DeliverIfNoQueue();
+		}
 		remove => _opened -= value;
 	}
 
 	public event ExceptionRoutedEventHandler ImageFailed
 	{
-		add => _failed += value;
+		add
+		{
+			_failed += value;
+			DeliverIfNoQueue();
+		}
 		remove => _failed -= value;
+	}
+
+	// WinUI loads asynchronously: the result is delivered through the dispatcher queue, so a handler added right
+	// after the URI was set still hears it. Without a queue (before Application.Start) it is delivered as soon as a
+	// handler for it exists.
+	void Complete(string? error)
+	{
+		_pending = true;
+		_error = error;
+		var queue = DispatcherQueue;
+		if (queue != null && queue.TryEnqueue(Deliver))
+			return;
+		Deliver();
+	}
+
+	void DeliverIfNoQueue()
+	{
+		if (_pending && DispatcherQueue == null)
+			Deliver();
+	}
+
+	void Deliver()
+	{
+		if (!_pending)
+			return;
+		if (_error == null)
+		{
+			if (_opened == null) return;
+			_pending = false;
+			_opened(this, new RoutedEventArgs { OriginalSource = this });
+		}
+		else
+		{
+			if (_failed == null) return;
+			_pending = false;
+			_failed(this, new ExceptionRoutedEventArgs(_error));
+		}
 	}
 
 	internal override WpfMedia.ImageSource? PeerSource => _peer;
@@ -89,17 +136,7 @@ public sealed partial class BitmapImage
 			error = e.Message;
 		}
 		RaisePeerSourceChanged();
-		// WinUI loads asynchronously, so a handler added right after the URI was set still hears the result.
-		Action raise = () =>
-		{
-			if (error == null)
-				_opened?.Invoke(this, new RoutedEventArgs { OriginalSource = this });
-			else
-				_failed?.Invoke(this, new ExceptionRoutedEventArgs(error));
-		};
-		var queue = DispatcherQueue;
-		if (queue == null || !queue.TryEnqueue(() => raise()))
-			raise();
+		Complete(error);
 	}
 
 	/// <summary>The file a ms-appx:///, relative or file URI names; the app directory is the package root.</summary>

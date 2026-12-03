@@ -37,6 +37,11 @@ public class Inline : TextElement
 	{
 	}
 
+	/// <summary>Adds the text of this inline (and its children) to <paramref name="text"/>.</summary>
+	internal virtual void AppendText(StringBuilder text)
+	{
+	}
+
 	internal virtual WpfD.Inline CreatePeerInline() => new WpfD.Run();
 
 	internal override void OnPropertyChangedCore(DependencyProperty dp, object? oldValue, object? newValue) =>
@@ -63,6 +68,8 @@ public sealed class Run : Inline
 			Owner?.Invoke();
 		}
 	}
+
+	internal override void AppendText(StringBuilder text) => text.Append(Text);
 
 	internal override WpfD.Inline CreatePeerInline()
 	{

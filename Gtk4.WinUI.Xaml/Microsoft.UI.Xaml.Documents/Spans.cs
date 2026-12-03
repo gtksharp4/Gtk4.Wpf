@@ -24,6 +24,12 @@ public class Span : Inline
 			inline.Owner = Owner;
 	}
 
+	internal override void AppendText(System.Text.StringBuilder text)
+	{
+		foreach (var inline in Inlines)
+			inline.AppendText(text);
+	}
+
 	internal virtual WpfD.Span CreatePeerSpan() => new WpfD.Span();
 
 	internal sealed override WpfD.Inline CreatePeerInline()
@@ -68,6 +74,8 @@ public sealed class LineBreak : Inline
 	public LineBreak()
 	{
 	}
+
+	internal override void AppendText(System.Text.StringBuilder text) => text.Append((char)10);
 
 	internal override WpfD.Inline CreatePeerInline() => new WpfD.LineBreak();
 }

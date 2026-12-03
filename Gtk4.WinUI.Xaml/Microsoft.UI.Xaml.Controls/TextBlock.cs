@@ -114,8 +114,7 @@ public sealed partial class TextBlock : FrameworkElement
 			peer.Inlines.Clear();
 			foreach (var inline in Inlines)
 			{
-				if (inline is Run run)
-					text.Append(run.Text);
+				inline.AppendText(text);
 				peer.Inlines.Add(inline.CreatePeerInline());
 			}
 			SetValue(TextProperty, text.ToString());
