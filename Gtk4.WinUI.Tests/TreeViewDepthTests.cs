@@ -193,6 +193,26 @@ public class TreeViewDepthTests : GtkTestBase
 	}
 
 	[Fact]
+	public void Select_through_automation_is_one_selection_change_and_None_mode_refuses_it()
+	{
+		Run(() =>
+		{
+			var view = Sample();
+			var changes = 0;
+			view.SelectionChanged += (s, e) => changes++;
+			var item = (TreeViewItem)view.ContainerFromNode(view.RootNodes[1]);
+			var peer = Microsoft.UI.Xaml.Automation.Peers.FrameworkElementAutomationPeer.CreatePeerForElement(item);
+			var select = (Microsoft.UI.Xaml.Automation.Provider.ISelectionItemProvider)peer.GetPattern(
+				Microsoft.UI.Xaml.Automation.Peers.PatternInterface.SelectionItem)!;
+			select.Select();
+			Assert.Equal(1, changes);
+			Assert.Same(view.RootNodes[1], view.SelectedNode);
+			view.SelectionMode = TreeViewSelectionMode.None;
+			Assert.Throws<System.InvalidOperationException>(() => select.Select());
+		});
+	}
+
+	[Fact]
 	public void A_disabled_row_cannot_be_tapped_into_the_selection()
 	{
 		Run(() =>

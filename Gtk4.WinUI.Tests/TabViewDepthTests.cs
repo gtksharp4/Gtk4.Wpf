@@ -169,6 +169,26 @@ public class TabViewDepthTests : GtkTestBase
 	}
 
 	[Fact]
+	public void Equal_width_tabs_leave_room_for_the_strip_footer()
+	{
+		Run(() =>
+		{
+			var view = View(Tab("A"), Tab("B"), Tab("C"));
+			view.IsAddTabButtonVisible = false;
+			view.Width = 500;
+			view.HorizontalAlignment = HorizontalAlignment.Left;
+			view.TabStripFooter = new Border { Width = 100, Height = 20 };
+			using var h = new LayoutHarness(view, 700, 200);
+			Assert.True(LayoutHarness.Pump(() => view.TabElement(2).Peer.ActualWidth > 0));
+			var footer = (Border)view.TabStripFooter;
+			Assert.True(LayoutHarness.Pump(() => footer.Peer.ActualWidth > 0));
+			footer.Peer.Widget.ComputeBounds(h.Window.Peer.Widget, out var f);
+			view.Peer.Widget.ComputeBounds(h.Window.Peer.Widget, out var v);
+			Assert.True(f.X + f.Width <= v.X + v.Width + 1.5, "footer is outside the TabView");
+		});
+	}
+
+	[Fact]
 	public void The_selected_tab_is_drawn_differently_from_the_others()
 	{
 		Run(() =>

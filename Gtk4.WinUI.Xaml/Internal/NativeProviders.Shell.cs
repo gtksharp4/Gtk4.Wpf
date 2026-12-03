@@ -129,14 +129,15 @@ static partial class NativeProviders
 		public void Select()
 		{
 			RequireEnabled(_item);
-			if (_item.Owner is { } tree && _item.Node != null)
-				tree.SelectedNodes.Clear();
-			Add();
+			RequireSelectable();
+			if (_item.Owner is { } tree && _item.Node is { } node)
+				tree.SelectedNode = node;
 		}
 
 		public void AddToSelection()
 		{
 			RequireEnabled(_item);
+			RequireSelectable();
 			if (_item.Owner is { SelectionMode: not TreeViewSelectionMode.Multiple } tree
 				&& tree.SelectedNodes.Count > 0 && !IsSelected)
 				throw new InvalidOperationException("The tree allows only one selected item.");
@@ -148,6 +149,12 @@ static partial class NativeProviders
 			RequireEnabled(_item);
 			if (_item.Owner is { } tree && _item.Node is { } node)
 				tree.SelectedNodes.Remove(node);
+		}
+
+		void RequireSelectable()
+		{
+			if (_item.Owner is { SelectionMode: TreeViewSelectionMode.None })
+				throw new InvalidOperationException("The tree does not allow selection.");
 		}
 
 		void Add()

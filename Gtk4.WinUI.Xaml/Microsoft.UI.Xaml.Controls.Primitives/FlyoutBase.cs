@@ -238,7 +238,9 @@ public class FlyoutBase : DependencyObject
 	void OnWindowKeyDown(object sender, WpfInput.KeyEventArgs e)
 	{
 		var surface = _surface;
-		if (!e.Handled && surface?.Card != null && (surface.Window.IsTopOverlay(surface.Card) || OwnsTopOverlay(surface.Window)) && HandleMenuKey(Microsoft.UI.Xaml.Input.KeyMap.ToVirtualKey(e.Key)))
+		bool top = surface?.Card != null
+			&& (surface.Window.IsTopOverlay(surface.Card) || OwnsTopOverlay(surface.Window));
+		if (!e.Handled && top && HandleMenuKey(Microsoft.UI.Xaml.Input.KeyMap.ToVirtualKey(e.Key)))
 		{
 			e.Handled = true;
 			return;

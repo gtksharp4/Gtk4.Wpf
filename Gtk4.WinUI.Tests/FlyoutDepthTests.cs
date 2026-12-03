@@ -286,6 +286,34 @@ public class FlyoutDepthTests : GtkTestBase
 	}
 
 	[Fact]
+	public void Entering_and_leaving_a_submenu_moves_keyboard_focus()
+	{
+		Run(() =>
+		{
+			using var h = new OverlayHarness();
+			var sub = new MenuFlyoutSubItem { Text = "More" };
+			var first = new MenuFlyoutItem { Text = "One" };
+			var second = new MenuFlyoutItem { Text = "Two" };
+			sub.Items.Add(first);
+			sub.Items.Add(second);
+			var menu = new MenuFlyout();
+			menu.Items.Add(sub);
+			menu.ShowAt(h.Target);
+			Press(h, WpfInput.Key.Down);
+			Press(h, WpfInput.Key.Right);
+			Assert.True(sub.IsSubmenuOpen);
+			Assert.True(OverlayHarness.Pump(() => first.Peer.IsKeyboardFocused));
+			Press(h, WpfInput.Key.Down);
+			Assert.Same(second, menu.KeyItem);
+			Assert.True(OverlayHarness.Pump(() => second.Peer.IsKeyboardFocused));
+			Press(h, WpfInput.Key.Left);
+			Assert.False(sub.IsSubmenuOpen);
+			Assert.True(OverlayHarness.Pump(() => sub.Peer.IsKeyboardFocused));
+			menu.Hide();
+		});
+	}
+
+	[Fact]
 	public void Space_toggles_a_ToggleMenuFlyoutItem_and_the_keyboard_state_resets_between_openings()
 	{
 		Run(() =>

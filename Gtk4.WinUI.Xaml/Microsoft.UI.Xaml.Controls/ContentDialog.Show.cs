@@ -137,13 +137,20 @@ public partial class ContentDialog
 		layout.RowDefinitions.Add(new WpfC.RowDefinition { Height = Wpf.GridLength.Auto });
 		WpfC.Grid.SetRow(footer, 1);
 		// Tall content scrolls instead of pushing the buttons out of the window.
-		layout.Children.Add(new WpfC.ScrollViewer
+		var scroller = new WpfC.ScrollViewer
 		{
 			VerticalScrollBarVisibility = WpfC.ScrollBarVisibility.Auto,
 			HorizontalScrollBarVisibility = WpfC.ScrollBarVisibility.Disabled,
 			Content = _body,
 			Focusable = false,
-		});
+		};
+		// Short content takes its natural height; the card's MaxHeight caps it and then the body scrolls.
+		if (scroller.Widget is Gtk.ScrolledWindow scrolled)
+		{
+			scrolled.PropagateNaturalHeight = true;
+			scrolled.PropagateNaturalWidth = false;
+		}
+		layout.Children.Add(scroller);
 		layout.Children.Add(footer);
 
 		_card = new WpfC.Border

@@ -162,6 +162,27 @@ public class ContentDialogDepthTests : GtkTestBase
 	}
 
 	[Fact]
+	public void Short_content_takes_its_natural_height_without_scrolling()
+	{
+		Run(() =>
+		{
+			using var h = new OverlayHarness(800, 600);
+			var dialog = Dialog(h);
+			var lines = new StackPanel();
+			for (var i = 0; i < 4; i++)
+				lines.Children.Add(new TextBlock { Text = "Line " + i });
+			dialog.Content = lines;
+			_ = Show(dialog);
+			Assert.True(OverlayHarness.Pump(() => lines.Peer.ActualHeight > 0));
+			var scroller = (System.Windows.Controls.ScrollViewer)((System.Windows.Controls.Grid)dialog.CardPeer!.Child!)
+				.Children[0];
+			Assert.Equal(0, scroller.ScrollableHeight, 1);
+			Assert.True(scroller.ActualHeight >= lines.Peer.ActualHeight - 1);
+			dialog.Hide();
+		});
+	}
+
+	[Fact]
 	public void Tall_content_does_not_push_the_card_out_of_the_window()
 	{
 		Run(() =>
@@ -172,6 +193,9 @@ public class ContentDialogDepthTests : GtkTestBase
 			_ = Show(dialog);
 			Assert.True(OverlayHarness.Pump(() => dialog.CardPeer!.ActualHeight > 0));
 			Assert.True(dialog.CardPeer!.ActualHeight <= 400);
+			var window = h.Window;
+			var footer = OverlayAssert.Bounds(window, dialog.PrimaryButtonPeer!);
+			Assert.True(footer.Bottom <= 400.5, "footer buttons are outside the window");
 			dialog.Hide();
 		});
 	}

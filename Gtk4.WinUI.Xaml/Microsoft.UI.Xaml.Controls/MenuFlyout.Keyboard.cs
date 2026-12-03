@@ -54,6 +54,9 @@ public partial class MenuFlyout
 				{
 					sub.ToggleSubmenu();
 					_keyRow[sub] = 0;
+					var inner = Rows(sub.Items);
+					if (inner.Count > 0)
+						Focused(inner[0]);
 					return true;
 				}
 				return false;
@@ -61,6 +64,7 @@ public partial class MenuFlyout
 				if (owner != null)
 				{
 					owner.CloseSubmenu();
+					owner.Peer.Focus();
 					return true;
 				}
 				return false;

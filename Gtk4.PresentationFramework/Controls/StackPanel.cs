@@ -47,9 +47,16 @@ public partial class StackPanel : Panel
 		// A child inserted before others goes to its logical place in the box, not at the end.
 		int at = Children.IndexOf(child);
 		if (at < 0 || at == Children.Count - 1)
+		{
 			_box!.Add(child.Widget);
-		else
-			_box!.InsertChildAfter(child.Widget, at == 0 ? null : Children[at - 1].Widget);
+			return;
+		}
+		// The nearest earlier sibling actually packed in this box is the anchor; none means the front.
+		Gtk.Widget? previous = null;
+		for (int i = at - 1; i >= 0 && previous == null; i--)
+			if (Children[i].Widget.Parent == _box)
+				previous = Children[i].Widget;
+		_box!.InsertChildAfter(child.Widget, previous);
 	}
 
 	/// <inheritdoc/>
