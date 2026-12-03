@@ -64,7 +64,7 @@ public partial class ContentDialog
 		_window = window;
 		_openByWindow[window] = this;
 		_completion = new TaskCompletionSource<ContentDialogResult>();
-		var theme = OverlaySurface.ThemeOf(window.Content);
+		var theme = DialogTheme(window.Content);
 		BuildCard(theme);
 		var smoke = OverlaySurface.ThemeBrush("SmokeFillColorDefaultBrush", theme, WpfMedia.Brushes.Transparent);
 		_surface = new OverlaySurface(window, smoke, null);
@@ -133,10 +133,17 @@ public partial class ContentDialog
 			Child = _buttons,
 		};
 		var layout = new WpfC.Grid();
-		layout.RowDefinitions.Add(new WpfC.RowDefinition { Height = Wpf.GridLength.Auto });
+		layout.RowDefinitions.Add(new WpfC.RowDefinition { Height = new Wpf.GridLength(1, Wpf.GridUnitType.Star) });
 		layout.RowDefinitions.Add(new WpfC.RowDefinition { Height = Wpf.GridLength.Auto });
 		WpfC.Grid.SetRow(footer, 1);
-		layout.Children.Add(_body);
+		// Tall content scrolls instead of pushing the buttons out of the window.
+		layout.Children.Add(new WpfC.ScrollViewer
+		{
+			VerticalScrollBarVisibility = WpfC.ScrollBarVisibility.Auto,
+			HorizontalScrollBarVisibility = WpfC.ScrollBarVisibility.Disabled,
+			Content = _body,
+			Focusable = false,
+		});
 		layout.Children.Add(footer);
 
 		_card = new WpfC.Border
@@ -183,7 +190,7 @@ public partial class ContentDialog
 		Configure(_primary!, PrimaryButtonText, IsPrimaryButtonEnabled, ContentDialogButton.Primary);
 		Configure(_secondary!, SecondaryButtonText, IsSecondaryButtonEnabled, ContentDialogButton.Secondary);
 		Configure(_close!, CloseButtonText, true, ContentDialogButton.Close);
-		var theme = OverlaySurface.ThemeOf(_window?.Content);
+		var theme = DialogTheme(_window?.Content);
 		foreach (var (button, which) in new[]
 			{ (_primary!, ContentDialogButton.Primary), (_secondary!, ContentDialogButton.Secondary),
 				(_close!, ContentDialogButton.Close) })
