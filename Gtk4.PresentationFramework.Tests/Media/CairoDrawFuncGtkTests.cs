@@ -82,8 +82,14 @@ public class CairoDrawFuncGtkTests : WpfGtkTestBase
 		var captured = new StringWriter();
 		try
 		{
-			GC.Collect();
-			GC.WaitForPendingFinalizers();
+			// Only this element's surfaces may be finalised inside the capture: first let GTK destroy windows left by
+			// earlier tests (the leak fixture reaps them during pumps) and finalise everything already unreachable.
+			GtkPump.For(200);
+			for (int i = 0; i < 2; i++)
+			{
+				GC.Collect();
+				GC.WaitForPendingFinalizers();
+			}
 			Console.SetError(captured);
 			var seen = Repaint(element, invalidate);
 			AssertAllDisposed(seen);
