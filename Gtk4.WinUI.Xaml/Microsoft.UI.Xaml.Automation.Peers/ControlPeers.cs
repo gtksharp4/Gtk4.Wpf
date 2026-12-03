@@ -47,9 +47,28 @@ public class ToggleButtonAutomationPeer : ButtonBaseAutomationPeer, IToggleProvi
 
 	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Button;
 
-	public ToggleState ToggleState => Provider<IToggleProvider>(PatternInterface.Toggle).ToggleState;
+	// A RadioButton peer is a toggle provider by type but exposes the SelectionItem pattern only: it answers from the
+	// owner then.
+	bool EngineToggles => Engine?.GetPattern(System.Windows.Automation.Peers.PatternInterface.Toggle) != null;
 
-	public void Toggle() => Provider<IToggleProvider>(PatternInterface.Toggle).Toggle();
+	public ToggleState ToggleState => EngineToggles
+		? Provider<IToggleProvider>(PatternInterface.Toggle).ToggleState
+		: ((ToggleButton)Owner).IsChecked switch
+		{
+			true => ToggleState.On,
+			false => ToggleState.Off,
+			_ => ToggleState.Indeterminate,
+		};
+
+	public void Toggle()
+	{
+		if (EngineToggles)
+			Provider<IToggleProvider>(PatternInterface.Toggle).Toggle();
+		else if (IsEnabled())
+			((ToggleButton)Owner).Toggle();
+		else
+			throw new System.Windows.Automation.ElementNotEnabledException();
+	}
 
 	protected override object? GetPatternCore(PatternInterface patternInterface) =>
 		patternInterface == PatternInterface.Toggle ? SelfIfSupported(patternInterface) : base.GetPatternCore(patternInterface);

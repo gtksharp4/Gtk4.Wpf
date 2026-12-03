@@ -15,6 +15,8 @@ static class DefaultAutomationPeers
 		RadioButton r => new RadioButtonAutomationPeer(r),
 		ToggleButton t => new ToggleButtonAutomationPeer(t),
 		ToggleSwitch s => new ToggleSwitchAutomationPeer(s),
+		PasswordBox p => new PasswordBoxAutomationPeer(p),
+		NumberBox n => new NumberBoxAutomationPeer(n),
 		TextBox t => new TextBoxAutomationPeer(t),
 		TextBlock t => new TextBlockAutomationPeer(t),
 		Slider s => new SliderAutomationPeer(s),

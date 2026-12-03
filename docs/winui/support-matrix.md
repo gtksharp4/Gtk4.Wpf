@@ -28,9 +28,9 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.UI.System` | 0 | 0 | 1 |
 | `Microsoft.UI.Text` | 1 | 0 | 9 |
 | `Microsoft.UI.Windowing` | 9 | 2 | 5 |
-| `Microsoft.UI.Xaml` | 59 | 6 | 18 |
+| `Microsoft.UI.Xaml` | 60 | 6 | 18 |
 | `Microsoft.UI.Xaml.Automation` | 5 | 1 | 0 |
-| `Microsoft.UI.Xaml.Automation.Peers` | 31 | 1 | 2 |
+| `Microsoft.UI.Xaml.Automation.Peers` | 33 | 1 | 2 |
 | `Microsoft.UI.Xaml.Automation.Provider` | 10 | 0 | 0 |
 | `Microsoft.UI.Xaml.Controls` | 178 | 21 | 147 |
 | `Microsoft.UI.Xaml.Controls.AnimatedVisuals` | 0 | 0 | 7 |
@@ -100,7 +100,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.UI.StartScreen` | 0 | 0 | 3 |
 | `Windows.UI.Text` | 3 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 0 | 0 | 1 |
-| **Total** | 573 | 45 | 482 |
+| **Total** | 576 | 45 | 482 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -294,6 +294,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `DependencyProperty` | class | implemented |  |
 | `DependencyPropertyChangedCallback` | class | implemented |  |
 | `DependencyPropertyChangedEventArgs` | class | implemented |  |
+| `DependencyPropertyChangedEventHandler` | class | implemented |  |
 | `DispatcherShutdownMode` | enum | implemented |  |
 | `DispatcherTimer` | class | unsupported |  |
 | `DragEventArgs` | class | unsupported |  |
@@ -398,6 +399,8 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ListViewItemAutomationPeer` | class | implemented |  |
 | `NavigationViewAutomationPeer` | class | implemented |  |
 | `NavigationViewItemAutomationPeer` | class | implemented |  |
+| `NumberBoxAutomationPeer` | class | implemented |  |
+| `PasswordBoxAutomationPeer` | class | implemented |  |
 | `PatternInterface` | enum | implemented |  |
 | `ProgressBarAutomationPeer` | class | implemented |  |
 | `RadioButtonAutomationPeer` | class | implemented |  |
