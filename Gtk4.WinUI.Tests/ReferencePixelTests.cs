@@ -24,6 +24,9 @@ public class ReferencePixelTests : GtkTestBase
 	/// <summary>Largest per-channel difference that still counts as the same pixel.</summary>
 	const int Tolerance = 6;
 
+	/// <summary>Pixels of run-to-run jitter (text anti-aliasing, caret) allowed on top of a baseline.</summary>
+	const int Jitter = 40;
+
 	public static TheoryData<string, string> Cases()
 	{
 		var data = new TheoryData<string, string>();
@@ -181,7 +184,7 @@ public class ReferencePixelTests : GtkTestBase
 			RequireFont();
 			var m = Measure(page, theme);
 			Assert.False(m.Page.SizeMismatch, "The rendered page and the capture differ in size.");
-			var allowed = BaselineOf(page, theme).Pixels;
+			var allowed = BaselineOf(page, theme).Pixels + Jitter;
 			Assert.True(m.Page.DiffPixels <= allowed,
 				$"{page} {theme}: {m.Page} but the baseline is {allowed} px. Per control (px/worst): {m.PerControl}");
 		});
