@@ -7,7 +7,7 @@ namespace Microsoft.UI.Xaml.Automation;
 /// Accessibility attributes for an element. Each is mirrored onto the element's presentation peer, where the
 /// UI Automation layer and the GTK accessibility tree read it.
 /// </summary>
-public sealed class AutomationProperties
+public sealed partial class AutomationProperties
 {
 	AutomationProperties()
 	{

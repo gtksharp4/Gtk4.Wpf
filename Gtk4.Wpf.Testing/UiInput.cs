@@ -13,11 +13,16 @@ namespace Gtk4.Wpf.Testing;
 /// </summary>
 public sealed partial class UiInput
 {
-	readonly WpfAppHost _host;
+	readonly Func<UIElement> _window;
 
-	internal UiInput(WpfAppHost host)
+	internal UiInput(WpfAppHost host) : this(() => host.Window)
 	{
-		_host = host;
+	}
+
+	/// <summary>Routed input for another host (the WinUI driver): <paramref name="window"/> is the main window.</summary>
+	internal UiInput(Func<UIElement> window)
+	{
+		_window = window;
 		Keyboard = new KeyboardInput(this);
 		Mouse = new MouseInput(this);
 	}
@@ -36,7 +41,7 @@ public sealed partial class UiInput
 			"The element is disabled and receives no input: " + target.GetType().Name);
 
 	internal UIElement Resolve(AutomationElement? element) => GtkThread.Invoke(() =>
-		element == null ? _host.Window
+		element == null ? _window()
 			: element.Peer is UIElementAutomationPeer peer ? peer.Owner
 			: throw new ArgumentException("The element is not backed by a WPF UIElement.", nameof(element)));
 
@@ -72,6 +77,6 @@ public sealed partial class UiInput
 
 		UIElement Target(AutomationElement? explicitTarget) =>
 			explicitTarget != null ? _input.Resolve(explicitTarget)
-				: System.Windows.Input.Keyboard.FocusedElement as UIElement ?? _input._host.Window;
+				: System.Windows.Input.Keyboard.FocusedElement as UIElement ?? _input._window();
 	}
 }

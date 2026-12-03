@@ -21,7 +21,9 @@
       "Gtk4.WinUI.Tests\\Gtk4.WinUI.Tests.csproj",
       "Gtk4.WinUI.MarkupCompiler.Tests\\Gtk4.WinUI.MarkupCompiler.Tests.csproj",
       "Gtk4.WinUI\\Gtk4.WinUI.csproj",
-      "Gtk4.WinUISample\\Gtk4.WinUISample.csproj"
+      "Gtk4.WinUISample\\Gtk4.WinUISample.csproj",
+      "Gtk4.WinUI.Testing\\Gtk4.WinUI.Testing.csproj",
+      "Gtk4.WinUI.Testing.Tests\\Gtk4.WinUI.Testing.Tests.csproj"
     ]
   }
 }

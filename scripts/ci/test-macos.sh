@@ -98,4 +98,15 @@ run_winui_tests() {
 }
 winui_rc=0
 run_annotated "macOS WinUI.Tests" run_winui_tests || winui_rc=$?
-[ "$gtk_rc" -eq 0 ] && [ "$ui_rc" -eq 0 ] && [ "$winui_rc" -eq 0 ]
+
+# The WinUI UI test driver and its UI tests, through the same thread-0 runner (Gtk4.WinUI.Testing.Tests/Program.cs).
+echo "== WinUI.Testing tests (UI driver, thread-0 runner over Quartz) =="
+WINUI_UI_DLL="Gtk4.WinUI.Testing.Tests/bin/Debug/net10.0/Gtk4.WinUI.Testing.Tests.dll"
+run_winui_ui_tests() {
+	DYLD_FALLBACK_LIBRARY_PATH="$GTK_PREFIX/lib:/usr/local/lib:/usr/lib:/lib" \
+		XF_GTK_MAC_RUNNER=1 XF_GTK_REQUIRE_NATIVE=1 \
+		dotnet exec "$WINUI_UI_DLL" -verbose
+}
+winui_ui_rc=0
+run_annotated "macOS WinUI.Testing.Tests" run_winui_ui_tests || winui_ui_rc=$?
+[ "$gtk_rc" -eq 0 ] && [ "$ui_rc" -eq 0 ] && [ "$winui_rc" -eq 0 ] && [ "$winui_ui_rc" -eq 0 ]

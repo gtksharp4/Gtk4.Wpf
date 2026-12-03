@@ -45,7 +45,7 @@ public sealed partial class WpfAppHost
 		}
 	}
 
-	static string EvidencePath(string name, string extension)
+	internal static string EvidencePath(string name, string extension)
 	{
 		Directory.CreateDirectory(EvidenceDirectory);
 		foreach (char bad in Path.GetInvalidFileNameChars())
