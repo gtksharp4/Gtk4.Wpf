@@ -139,7 +139,7 @@ public partial class Control : FrameworkElement
 }
 
 [Markup.ContentProperty(Name = "Content")]
-public class ContentControl : Control
+public partial class ContentControl : Control
 {
 	public ContentControl()
 	{
@@ -157,12 +157,11 @@ public class ContentControl : Control
 	internal override void ApplyToPeer(DependencyProperty dp, object? value)
 	{
 		base.ApplyToPeer(dp, value);
-		if (dp == ContentProperty)
-			ContentHost.Set(this, (WpfC.ContentControl)Peer, value);
+		if (dp == ContentProperty || IsContentTemplateProperty(dp))
+			PresentContent(Content);
 	}
 
-	internal override IEnumerable<DependencyObject> LogicalChildren =>
-		Content is UIElement element ? new DependencyObject[] { element } : Array.Empty<DependencyObject>();
+	internal override IEnumerable<DependencyObject> LogicalChildren => LogicalContentChildren();
 }
 
 /// <summary>Moves a content value into a WPF content peer and keeps the logical parent link.</summary>

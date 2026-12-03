@@ -1,0 +1,98 @@
+using Wpf = System.Windows;
+using WpfC = System.Windows.Controls;
+
+namespace Microsoft.UI.Xaml.Controls;
+
+/// <summary>The panel of a ListView. No virtualisation: it lays every container out, like a StackPanel.</summary>
+public sealed class ItemsStackPanel : Panel
+{
+	public ItemsStackPanel()
+	{
+	}
+
+	public static DependencyProperty OrientationProperty { get; } = DependencyProperty.Register(
+		nameof(Orientation), typeof(Orientation), typeof(ItemsStackPanel), new PropertyMetadata(Orientation.Vertical));
+
+	public Orientation Orientation
+	{
+		get => (Orientation)GetValue(OrientationProperty);
+		set => SetValue(OrientationProperty, value);
+	}
+
+	internal override Wpf.FrameworkElement CreatePeer() => new SpacedStackPanel();
+
+	internal override void ApplyToPeer(DependencyProperty dp, object? value)
+	{
+		base.ApplyToPeer(dp, value);
+		if (dp == OrientationProperty)
+		{
+			((SpacedStackPanel)Peer).Orientation =
+				(Orientation)value! == Orientation.Horizontal ? WpfC.Orientation.Horizontal : WpfC.Orientation.Vertical;
+			Peer.InvalidateMeasure();
+		}
+	}
+}
+
+/// <summary>
+/// The panel of a GridView: containers flow along <see cref="Orientation"/> and wrap. ItemWidth and ItemHeight give
+/// every cell a size. MaximumRowsOrColumns is stored only; the group and sticky-header properties are not offered.
+/// </summary>
+public class ItemsWrapGrid : Panel
+{
+	public ItemsWrapGrid()
+	{
+		((WpfC.WrapPanel)Peer).Orientation = WpfC.Orientation.Vertical;
+	}
+
+	public static DependencyProperty OrientationProperty { get; } = DependencyProperty.Register(
+		nameof(Orientation), typeof(Orientation), typeof(ItemsWrapGrid), new PropertyMetadata(Orientation.Vertical));
+
+	public static DependencyProperty ItemWidthProperty { get; } = DependencyProperty.Register(
+		nameof(ItemWidth), typeof(double), typeof(ItemsWrapGrid), new PropertyMetadata(double.NaN));
+
+	public static DependencyProperty ItemHeightProperty { get; } = DependencyProperty.Register(
+		nameof(ItemHeight), typeof(double), typeof(ItemsWrapGrid), new PropertyMetadata(double.NaN));
+
+	public static DependencyProperty MaximumRowsOrColumnsProperty { get; } = DependencyProperty.Register(
+		nameof(MaximumRowsOrColumns), typeof(int), typeof(ItemsWrapGrid), new PropertyMetadata(-1));
+
+	public Orientation Orientation
+	{
+		get => (Orientation)GetValue(OrientationProperty);
+		set => SetValue(OrientationProperty, value);
+	}
+
+	public double ItemWidth
+	{
+		get => (double)GetValue(ItemWidthProperty);
+		set => SetValue(ItemWidthProperty, value);
+	}
+
+	public double ItemHeight
+	{
+		get => (double)GetValue(ItemHeightProperty);
+		set => SetValue(ItemHeightProperty, value);
+	}
+
+	public int MaximumRowsOrColumns
+	{
+		get => (int)GetValue(MaximumRowsOrColumnsProperty);
+		set => SetValue(MaximumRowsOrColumnsProperty, value);
+	}
+
+	internal override Wpf.FrameworkElement CreatePeer() => new WpfC.WrapPanel();
+
+	internal override void ApplyToPeer(DependencyProperty dp, object? value)
+	{
+		base.ApplyToPeer(dp, value);
+		var peer = (WpfC.WrapPanel)Peer;
+		if (dp == OrientationProperty)
+		{
+			peer.Orientation =
+				(Orientation)value! == Orientation.Horizontal ? WpfC.Orientation.Horizontal : WpfC.Orientation.Vertical;
+			peer.InvalidateMeasure();
+		}
+		else if (dp == ItemWidthProperty) peer.ItemWidth = (double)value!;
+		else if (dp == ItemHeightProperty) peer.ItemHeight = (double)value!;
+	}
+}
