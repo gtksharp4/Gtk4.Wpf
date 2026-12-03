@@ -136,4 +136,24 @@ public class BreadcrumbAndBadgeTests : GtkTestBase
 			Assert.Equal(5, badge.Value);
 		});
 	}
+
+	// Windows has a narrow Segoe Fluent Icons glyph, Linux falls back to a wide one; a long glyph string makes the
+	// icon wider than the badge on any OS, and the badge must still be WinUI's 16x16 circle.
+	[Fact]
+	public void InfoBadge_with_a_wide_icon_glyph_stays_a_16_px_circle()
+	{
+		Run(() =>
+		{
+			var (host, badge) = BadgeHost(new InfoBadge
+			{
+				IconSource = new FontIconSource { Glyph = new string('W', 12), FontFamily = new Microsoft.UI.Xaml.Media.FontFamily("Not An Installed Font") },
+			});
+			using var h = new LayoutHarness(host, 200, 100);
+			Assert.True(LayoutHarness.Pump(() => badge.Peer.Widget.IsMapped && h.Allocation(badge).Width > 0));
+			LayoutHarness.Pump(() => false, 300);
+			var circle = h.Allocation(badge);
+			Assert.Equal(16, circle.Width, 1);
+			Assert.Equal(16, circle.Height, 1);
+		});
+	}
 }
