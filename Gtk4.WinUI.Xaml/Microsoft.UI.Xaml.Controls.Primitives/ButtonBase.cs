@@ -55,8 +55,16 @@ public partial class ButtonBase : ContentControl
 	internal override void ApplyToPeer(DependencyProperty dp, object? value)
 	{
 		base.ApplyToPeer(dp, value);
-		if (dp == CommandProperty) ((WpfP.ButtonBase)Peer).Command = (ICommand?)value;
-		else if (dp == CommandParameterProperty) ((WpfP.ButtonBase)Peer).CommandParameter = value;
+		if (dp == CommandProperty)
+		{
+			((WpfP.ButtonBase)Peer).Command = (ICommand?)value;
+			WatchCommand((ICommand?)value);
+		}
+		else if (dp == CommandParameterProperty)
+		{
+			((WpfP.ButtonBase)Peer).CommandParameter = value;
+			OnEffectiveEnabledChanged();
+		}
 		else ApplyStateToPeer(dp, value);
 	}
 }

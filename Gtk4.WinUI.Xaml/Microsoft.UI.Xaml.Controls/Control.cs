@@ -126,6 +126,7 @@ public partial class Control : FrameworkElement
 		if (dp == IsEnabledProperty)
 		{
 			Peer.IsEnabled = (bool)value!;
+			OnEffectiveEnabledChanged();
 			ApplyLookAfter(dp);
 			return;
 		}

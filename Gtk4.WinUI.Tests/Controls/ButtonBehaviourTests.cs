@@ -368,6 +368,10 @@ public class ButtonBehaviourTests : GtkTestBase
 			Host(b);
 			var log = new List<bool>();
 			b.IsEnabledChanged += (s, e) => log.Add((bool)e.NewValue);
+			b.IsEnabled = false;
+			Assert.Equal(new[] { false }, log);
+			b.IsEnabled = true;
+			Assert.Equal(new[] { false, true }, log);
 			command.Allowed = false;
 			command.Changed();
 			Assert.False(b.IsEnabled);
@@ -375,12 +379,12 @@ public class ButtonBehaviourTests : GtkTestBase
 			command.Allowed = true;
 			command.Changed();
 			Assert.True(b.IsEnabled);
-			Assert.Equal(new[] { false, true }, log);
+			Assert.Equal(new[] { false, true, false, true }, log);
 		});
 	}
 
 	[Fact]
-	public void IsEnabled_two_way_binds_and_a_local_false_survives_a_re_enabled_parent()
+	public void IsEnabled_one_way_binds_to_its_source()
 	{
 		Run(() =>
 		{
@@ -391,6 +395,62 @@ public class ButtonBehaviourTests : GtkTestBase
 			Assert.True(b.IsEnabled);
 			model.On = false;
 			Assert.False(b.IsEnabled);
+		});
+	}
+
+	[Fact]
+	public void A_local_false_survives_a_disabled_and_re_enabled_parent_and_raises_every_change()
+	{
+		Run(() =>
+		{
+			var b = new Button { Content = "x" };
+			var parent = new ContentControl { Content = b, IsEnabled = false };
+			Host(parent);
+			var log = new List<bool>();
+			b.IsEnabledChanged += (s, e) => log.Add((bool)e.NewValue);
+			b.IsEnabled = false;
+			Assert.Equal(new[] { false }, log);
+			parent.IsEnabled = true;
+			Assert.False(b.IsEnabled);
+			Assert.Equal("Disabled", Current(b, "CommonStates"));
+			b.IsEnabled = true;
+			Assert.True(b.IsEnabled);
+			Assert.Equal(new[] { false, true }, log);
+		});
+	}
+
+	[Fact]
+	public void A_command_button_and_a_plain_button_agree_under_a_disabled_parent()
+	{
+		Run(() =>
+		{
+			var withCommand = new Button { Content = "a", Command = new CountingCommand() };
+			var plain = new Button { Content = "b" };
+			var panel = new StackPanel();
+			panel.Children.Add(withCommand);
+			panel.Children.Add(plain);
+			var parent = new ContentControl { Content = panel, IsEnabled = false };
+			Host(parent);
+			Assert.True(withCommand.IsEnabled);
+			Assert.True(plain.IsEnabled);
+			Assert.Equal(Current(plain, "CommonStates"), Current(withCommand, "CommonStates"));
+		});
+	}
+
+	[Fact]
+	public void Clearing_the_command_re_enables_a_button_it_had_disabled()
+	{
+		Run(() =>
+		{
+			var command = new CountingCommand();
+			var b = new Button { Content = "x", Command = command };
+			Host(b);
+			Assert.True(b.IsEnabled);
+			command.Allowed = false;
+			command.Changed();
+			Assert.False(b.IsEnabled);
+			b.Command = null!;
+			Assert.True(b.IsEnabled);
 		});
 	}
 }

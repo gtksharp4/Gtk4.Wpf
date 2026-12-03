@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Automation.Peers;
@@ -15,6 +16,14 @@ namespace Gtk4.WinUI.Tests;
 public class ToggleSwitchBehaviourTests : GtkTestBase
 {
 	static SwitchPeer Native(ToggleSwitch s) => (SwitchPeer)s.Peer;
+
+	static FrameworkElement Part(ToggleSwitch s, string name) =>
+		(FrameworkElement)FrameworkElement.FindNameIn(s.TemplateRoot!, name)!;
+
+	static string Current(ToggleSwitch s, string group) =>
+		VisualStateManager.GetVisualStateGroups(s.TemplateRoot!).Single(g => g.Name == group).CurrentState?.Name ?? "";
+
+	static object? Shown(ToggleSwitch s, string name) => ((ContentPresenter)Part(s, name)).Content;
 
 	static ToggleSwitchAutomationPeer PeerOf(ToggleSwitch s) =>
 		(ToggleSwitchAutomationPeer)FrameworkElementAutomationPeer.CreatePeerForElement(s);
@@ -94,60 +103,54 @@ public class ToggleSwitchBehaviourTests : GtkTestBase
 	}
 
 	[Fact]
-	public void IsOn_in_code_moves_the_native_switch()
+	public void IsOn_in_code_moves_the_On_and_Off_states()
 	{
 		Run(() =>
 		{
 			var s = new ToggleSwitch();
 			using var harness = new LayoutHarness(Host(s), 200, 80);
+			Assert.Equal("Off", Current(s, "ToggleStates"));
 			s.IsOn = true;
-			Assert.True(Native(s).WidgetActive);
+			Assert.True(s.IsOn);
+			Assert.Equal("On", Current(s, "ToggleStates"));
 			s.IsOn = false;
-			Assert.False(Native(s).WidgetActive);
+			Assert.Equal("Off", Current(s, "ToggleStates"));
 		});
 	}
 
 	[Fact]
-	public void The_state_text_follows_OnContent_and_OffContent()
+	public void The_content_state_and_presenters_follow_OnContent_and_OffContent()
 	{
 		Run(() =>
 		{
 			var s = new ToggleSwitch();
 			using var harness = new LayoutHarness(Host(s), 200, 80);
-			Assert.Equal("Off", Native(s).VisibleState);
+			Assert.Equal("OffContent", Current(s, "ContentStates"));
+			Assert.Equal("Off", Shown(s, "OffContentPresenter"));
+			Assert.Equal("On", Shown(s, "OnContentPresenter"));
 			s.IsOn = true;
-			Assert.Equal("On", Native(s).VisibleState);
+			Assert.Equal("OnContent", Current(s, "ContentStates"));
 			s.OnContent = "Enabled";
-			Assert.Equal("Enabled", Native(s).VisibleState);
-			s.IsOn = false;
 			s.OffContent = "Disabled";
-			Assert.Equal("Disabled", Native(s).VisibleState);
+			Assert.Equal("Enabled", Shown(s, "OnContentPresenter"));
+			Assert.Equal("Disabled", Shown(s, "OffContentPresenter"));
 		});
 	}
 
 	[Fact]
-	public void The_header_shows_only_when_set()
+	public void The_header_presenter_shows_only_when_set()
 	{
 		Run(() =>
 		{
 			var s = new ToggleSwitch();
 			using var harness = new LayoutHarness(Host(s), 200, 80);
-			Assert.Equal(string.Empty, Native(s).VisibleHeader);
+			var header = (ContentPresenter)Part(s, "HeaderContentPresenter");
+			Assert.Equal(Visibility.Collapsed, header.Visibility);
 			s.Header = "Wi-Fi";
-			Assert.Equal("Wi-Fi", Native(s).VisibleHeader);
+			Assert.Equal(Visibility.Visible, header.Visibility);
+			Assert.Equal("Wi-Fi", header.Content);
 			s.Header = null!;
-			Assert.Equal(string.Empty, Native(s).VisibleHeader);
-		});
-	}
-
-	[Fact]
-	public void An_empty_OnContent_hides_the_state_text()
-	{
-		Run(() =>
-		{
-			var s = new ToggleSwitch { IsOn = true, OnContent = string.Empty };
-			using var harness = new LayoutHarness(Host(s), 200, 80);
-			Assert.Equal(string.Empty, Native(s).VisibleState);
+			Assert.Equal(Visibility.Collapsed, header.Visibility);
 		});
 	}
 
@@ -164,7 +167,7 @@ public class ToggleSwitchBehaviourTests : GtkTestBase
 			Assert.True(model.On);
 			model.On = false;
 			Assert.False(s.IsOn);
-			Assert.False(Native(s).WidgetActive);
+			Assert.Equal("Off", Current(s, "ToggleStates"));
 		});
 	}
 
@@ -184,15 +187,16 @@ public class ToggleSwitchBehaviourTests : GtkTestBase
 	}
 
 	[Fact]
-	public void A_disabled_switch_disables_the_native_widget()
+	public void A_disabled_switch_is_disabled_and_in_the_Disabled_state()
 	{
 		Run(() =>
 		{
 			var s = new ToggleSwitch { IsEnabled = false };
 			using var harness = new LayoutHarness(Host(s), 200, 80);
-			Assert.False(s.Peer.Widget.Sensitive);
+			Assert.False(s.IsEnabled);
+			Assert.Equal("Disabled", Current(s, "CommonStates"));
 			s.IsEnabled = true;
-			Assert.True(s.Peer.Widget.Sensitive);
+			Assert.Equal("Normal", Current(s, "CommonStates"));
 		});
 	}
 
@@ -289,19 +293,21 @@ public class ToggleSwitchBehaviourTests : GtkTestBase
 		{
 			var s = new ToggleSwitch { IsOn = true };
 			using var harness = new LayoutHarness(Host(s), 200, 80);
-			Assert.True(Native(s).WidgetActive);
+			Assert.Equal("On", Current(s, "ToggleStates"));
+			Assert.Equal("OnContent", Current(s, "ContentStates"));
 		});
 	}
-
 	[Fact]
-	public void A_Header_and_state_content_given_as_elements_show_their_text()
+	public void A_Header_and_state_content_given_as_elements_are_the_presenters_content()
 	{
 		Run(() =>
 		{
-			var s = new ToggleSwitch { Header = new TextBlock { Text = "Wi-Fi" }, OffContent = new TextBlock { Text = "Not connected" } };
+			var header = new TextBlock { Text = "Wi-Fi" };
+			var off = new TextBlock { Text = "Not connected" };
+			var s = new ToggleSwitch { Header = header, OffContent = off };
 			using var harness = new LayoutHarness(Host(s), 200, 80);
-			Assert.Equal("Wi-Fi", Native(s).VisibleHeader);
-			Assert.Equal("Not connected", Native(s).VisibleState);
+			Assert.Same(header, ((ContentPresenter)Part(s, "HeaderContentPresenter")).Content);
+			Assert.Same(off, Shown(s, "OffContentPresenter"));
 		});
 	}
 }

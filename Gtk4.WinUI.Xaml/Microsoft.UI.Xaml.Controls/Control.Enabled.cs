@@ -21,7 +21,7 @@ public partial class Control
 	/// <summary>The engine peer holds the coerced value; a change of it is a change of <see cref="IsEnabled"/>.</summary>
 	void HookEffectiveEnabled() => Peer.IsEnabledChanged += (s, e) => OnEffectiveEnabledChanged();
 
-	void OnEffectiveEnabledChanged()
+	internal void OnEffectiveEnabledChanged()
 	{
 		var enabled = EffectiveEnabled;
 		if (enabled == _lastEnabled)
