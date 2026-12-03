@@ -626,8 +626,24 @@ The root fix was visual-state values held under a local write; the rest are in `
   - An engine fix: a Border with an explicit size caps its child's natural size, as WPF does. A fallback icon glyph had
     widened the InfoBadge.
   - `TabView` equal widths recomputed when the footer is measured after the strip (a timing race on the runner).
-- **WPF fidelity gaps found on the way (not fixed):** the GTK frame behind a Border adds about 8 px of chrome around
-  a child that WPF does not, and `Border.Padding` is stored but not applied in GTK.
+- **WPF fidelity gaps found on the way:**
+  - Fixed: the theme gave the GTK frame behind a Border a 1 px border and a label inside it a 4 px margin (WPF has
+    neither), so a fixed-size Border grew past its size.
+  - Still open: `Border.Padding` is stored but not applied in GTK, and a Border with a `BorderThickness` comes out
+    narrower than its `Width` (40 with a 2 px thickness gave 36).
+
+**CI status after the fixes (run 47188350756 on d1922e86b):**
+- Windows and Linux green: criterion #1 is met.
+- Further fixes on the way:
+  - the Border theme chrome (above);
+  - an order-dependent Cairo leak-warning test;
+  - the WinUI pixel ratchets now capture a settled frame (InfoBar Dark measured 3641 once on the runner);
+  - the macOS job limit raised to 75 minutes (with the WinUI suites it outgrew 45).
+- macOS (non-gating) completed in 39 minutes with 68 stall lines:
+  - PresentationFramework: the four long-standing Quartz pixel and metric failures plus `FractionalTextOrigin`.
+  - WinUI 1317 of 1318: `ContentDialogTests.An_element_title_is_shown_in_the_dialog` failed in both macOS runs, so
+    it is a real macOS item (the title element never settles on Quartz). Open.
+  - WinUI.Testing 36 and Wpf.Testing 115 pass.
 
 ## Risks and open questions
 
