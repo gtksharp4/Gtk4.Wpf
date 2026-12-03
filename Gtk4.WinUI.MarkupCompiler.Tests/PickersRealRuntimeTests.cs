@@ -20,6 +20,7 @@ public class PickersRealRuntimeTests
                       IsCalendarOpen=""False""/>
   <DatePicker Header=""Birthday"" DayVisible=""False"" Orientation=""Horizontal"" SelectedDateChanged=""OnSelected""/>
   <TimePicker ClockIdentifier=""24HourClock"" MinuteIncrement=""15"" Time=""12:30:00"" SelectedTimeChanged=""OnTime""/>
+  <ColorPicker IsAlphaEnabled="True" IsMoreButtonVisible="True" ColorSpectrumComponents="HueValue" MaxHue="300" ColorChanged="OnColor"/>
   <ListView ItemsSource=""{x:Bind Grouped}""/>
 </StackPanel>";
 
@@ -37,6 +38,7 @@ public class PickersRealRuntimeTests
 			+ "void OnDay(CalendarView s, CalendarViewDayItemChangingEventArgs e) { } "
 			+ "void OnDateChanged(CalendarDatePicker s, CalendarDatePickerDateChangedEventArgs e) { } "
 			+ "void OnSelected(DatePicker s, DatePickerSelectedValueChangedEventArgs e) { } "
+			+ "void OnColor(ColorPicker s, ColorChangedEventArgs e) { } "
 			+ "void OnTime(TimePicker s, TimePickerSelectedValueChangedEventArgs e) { } } }";
 		AssertCompiles(code, behind);
 	}
