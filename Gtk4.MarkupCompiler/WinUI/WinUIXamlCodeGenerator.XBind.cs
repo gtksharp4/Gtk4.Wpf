@@ -71,6 +71,26 @@ namespace Gtk4.MarkupCompiler.WinUI
 				Emit("__GFSet(() => " + probe + ", __x => " + probe + " = __x, " + value + ");");
 			}
 
+			// A property element of a project type, <local:Control.Prop>...</local:Control.Prop>: one unkeyed child is
+			// assigned, keyed children are indexed in and other children added; the C# compiler checks which applies.
+			void EmitOpaquePropertyElement(XElement c, string v, string fq, string prop, List<Item> items)
+			{
+				string target = v + "." + prop;
+				if (items.Count == 1 && items[0].Text != null)
+				{
+					EmitOpaqueProperty(c, v, fq, prop, items[0].Text);
+					return;
+				}
+				bool single = items.Count == 1 && items[0].Element.Attribute(XName.Get("Key", XamlNs)) == null;
+				foreach (Item i in items)
+				{
+					if (i.Element == null) throw Err(c, "The property '" + prop + "' of '" + fq + "' cannot mix text and elements.");
+					if (single) Emit(target + " = " + EmitObject(i.Element) + ";");
+					else if (i.Element.Attribute(XName.Get("Key", XamlNs)) != null) AddKeyed(c, target, i);
+					else Emit(target + ".Add(" + EmitObject(i.Element) + ");");
+				}
+			}
+
 			// ---- x:DefaultBindMode ----
 
 			void PushDefaultBindMode(XElement e)

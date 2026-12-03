@@ -27,6 +27,8 @@ namespace Gtk4.MarkupCompiler.WinUI
 			Ui, Ui + ".Controls", Ui + ".Controls.Primitives", Ui + ".Media", Ui + ".Media.Imaging",
 			Ui + ".Media.Animation", Ui + ".Shapes", Ui + ".Documents", Ui + ".Data", Ui + ".Input",
 			Ui + ".Navigation", Ui + ".Automation",
+			// WinUI's XAML type system also maps Windows.UI.Color into the default namespace (<Color x:Key=...>).
+			"Windows.UI",
 		};
 
 		DpSymbolResolver _resolver = new DpSymbolResolver(null);
@@ -258,6 +260,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 				if (e.Name.NamespaceName == XamlNs) return EmitXamlLiteral(e);
 				string fq = ResolveType(e.Name, e);
 				if (TryEmitEnumElement(e, fq, out string enumExpression)) return enumExpression;
+				if (TryEmitValueTextElement(e, fq, out string valueExpression)) return valueExpression;
 				if (IsControlTemplate(fq)) return EmitControlTemplate(e, fq);
 				if (IsTemplateType(fq)) return EmitTemplate(e, fq);
 				if (!IsOpaque(fq) && !_r.IsInstantiable(fq))
@@ -618,7 +621,9 @@ namespace Gtk4.MarkupCompiler.WinUI
 				string prop = local.Substring(dot + 1);
 				bool attached = ownerFq != fq && !_r.DerivesFrom(fq, ownerFq);
 				Type pt = attached ? null : _r.FindPropertyType(fq, prop);
-				if (pt == null && !attached) throw Err(c, "The property '" + prop + "' was not found on '" + fq + "'.");
+				bool opaque = !attached && IsOpaque(fq);
+				if (pt == null && !attached && !opaque)
+					throw Err(c, "The property '" + prop + "' was not found on '" + fq + "'.");
 
 				var items = new List<Item>();
 				var text = new StringBuilder();
@@ -637,6 +642,11 @@ namespace Gtk4.MarkupCompiler.WinUI
 				if (last.Trim().Length > 0) items.Add(new Item { Text = last });
 				if (items.Count == 0) return;
 				if (items.Count == 1 && items[0].Text != null) items[0].Text = items[0].Text.Trim();
+				if (opaque)
+				{
+					EmitOpaquePropertyElement(c, v, fq, prop, items);
+					return;
+				}
 				if (attached)
 				{
 					// A settable attached property takes its single child as the value; a get-only one is a collection.

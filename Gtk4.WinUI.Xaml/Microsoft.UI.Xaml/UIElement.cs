@@ -69,6 +69,8 @@ public partial class UIElement : DependencyObject
 		if (dp == VisibilityProperty) Peer.Visibility = ((Visibility)value!).ToWpf();
 		else if (dp == OpacityProperty) Peer.Opacity = (double)value!;
 		else if (dp == IsHitTestVisibleProperty) Peer.IsHitTestVisible = (bool)value!;
+		else if (dp == RenderTransformOriginProperty)
+			Peer.RenderTransformOrigin = new Wpf.Point(((Point)value!).X, ((Point)value!).Y);
 	}
 
 	internal override void OnPropertyChangedCore(DependencyProperty dp, object? oldValue, object? newValue) =>

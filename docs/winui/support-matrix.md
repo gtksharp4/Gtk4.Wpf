@@ -339,7 +339,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `TextTrimming` | enum | implemented |  |
 | `TextWrapping` | enum | implemented |  |
 | `Thickness` | struct | implemented |  |
-| `UIElement` | class | partial | `AllowDrop`, `AllowDropProperty`, `BringIntoViewRequested`, `CenterPoint`, `ContextRequested`, `DragEnter`, `DragOver`, `Drop`, `ManipulationCompleted`, `ManipulationDelta`, `ManipulationInertiaStarting`, `ManipulationMode (listed)`, `ManipulationStarted`, `OpacityTransition`, `PreviewKeyDown`, `PreviewKeyUp`, `ProtectedCursor`, `RenderTransform (listed)`, `RenderTransformOrigin`, `Rotation`, `RotationTransition`, `Scale`, `ScaleTransition`, `StartAnimation (listed)`, `StartBringIntoView (listed)`, `TransformToVisual`, `Transitions`, `Translation (listed)`, `TranslationTransition` |
+| `UIElement` | class | partial | `AllowDrop`, `AllowDropProperty`, `BringIntoViewRequested`, `CenterPoint`, `ContextRequested`, `DragEnter`, `DragOver`, `Drop`, `ManipulationCompleted`, `ManipulationDelta`, `ManipulationInertiaStarting`, `ManipulationMode (listed)`, `ManipulationStarted`, `OpacityTransition`, `PreviewKeyDown`, `PreviewKeyUp`, `ProtectedCursor`, `RenderTransform (listed)`, `Rotation`, `RotationTransition`, `Scale`, `ScaleTransition`, `StartAnimation (listed)`, `StartBringIntoView (listed)`, `TransformToVisual`, `Transitions`, `Translation (listed)`, `TranslationTransition` |
 | `UnhandledExceptionEventArgs` | class | implemented |  |
 | `UnhandledExceptionEventHandler` | class | implemented |  |
 | `Vector3Transition` | class | unsupported |  |
