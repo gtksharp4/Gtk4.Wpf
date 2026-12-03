@@ -71,3 +71,9 @@ sealed class SwitchPeer : WpfC.Control
 
 	public bool WidgetActive => _on;
 }
+
+/// <summary>The peer of a ProgressBar: the WPF progress bar with the GTK bar replaced by the control template.</summary>
+sealed class TemplatedProgressBarPeer : WpfC.ProgressBar
+{
+	internal override bool HostsTemplate => true;
+}

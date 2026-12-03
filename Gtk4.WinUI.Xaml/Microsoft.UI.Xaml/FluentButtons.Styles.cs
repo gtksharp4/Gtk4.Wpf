@@ -31,6 +31,7 @@ static partial class FluentButtonsStyles
 		GenericStyles.Register(typeof(CheckBox), CheckBoxStyle);
 		GenericStyles.Register(typeof(RadioButton), RadioButtonStyle);
 		GenericStyles.Register(typeof(ToggleSwitch), ToggleSwitchStyle);
+		GenericStyles.Register(typeof(ProgressBar), ProgressBarStyle);
 	}
 
 	// ---- the building kit ----
