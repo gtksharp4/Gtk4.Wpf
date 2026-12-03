@@ -100,9 +100,13 @@ public abstract partial class AutomationPeer : DispatcherObject
 
 	public bool HasKeyboardFocus() => HasKeyboardFocusCore();
 
-	public bool IsContentElement() => IsContentElementCore();
+	public bool IsContentElement() => ResolveIsContentElement();
 
-	public bool IsControlElement() => IsControlElementCore();
+	public bool IsControlElement() => ResolveIsControlElement();
+
+	internal virtual bool ResolveIsContentElement() => IsContentElementCore();
+
+	internal virtual bool ResolveIsControlElement() => IsControlElementCore();
 
 	public bool IsDialog() => IsDialogCore();
 

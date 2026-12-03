@@ -45,6 +45,13 @@ public partial class UIElementAutomationPeer : AutomationPeer
 
 	protected override bool IsControlElementCore() => true;
 
+	// An element's AccessibilityView (set by the WinUI layer) decides the control and content views.
+	internal override bool ResolveIsControlElement() =>
+		AutomationProperties.AccessibilityViewOf(Owner) is { } view ? view != 0 : base.ResolveIsControlElement();
+
+	internal override bool ResolveIsContentElement() =>
+		AutomationProperties.AccessibilityViewOf(Owner) is { } view ? view == 2 : base.ResolveIsContentElement();
+
 	protected override bool IsPasswordCore() => false;
 
 	protected override bool IsRequiredForFormCore() => AutomationProperties.GetIsRequiredForForm(Owner);

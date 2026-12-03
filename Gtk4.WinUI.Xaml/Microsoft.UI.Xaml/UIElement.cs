@@ -19,6 +19,7 @@ public partial class UIElement : DependencyObject
 		_owners.Add(Peer, this);
 		Peer.UseLayoutRounding = true;
 		HookAll(ClassHandlerHooks);
+		InitAutomation();
 	}
 
 	public static DependencyProperty VisibilityProperty { get; } = DependencyProperty.Register(

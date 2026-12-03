@@ -17,7 +17,17 @@ public abstract partial class UIElement
 	internal AutomationPeer? ExistingAutomationPeer => _automationPeer;
 
 	// Like WPF, a null result is not cached, so a later call asks again.
-	internal AutomationPeer? GetAutomationPeer() => _automationPeer ??= OnCreateAutomationPeer();
+	internal AutomationPeer? GetAutomationPeer() =>
+		_automationPeer ??= AutomationPeerFactory?.Invoke(this) ?? OnCreateAutomationPeer();
+
+	/// <summary>
+	/// Lets a layer built on this element (the WinUI elements) supply the peer instead of
+	/// <see cref="OnCreateAutomationPeer"/>; a <c>null</c> result falls back to it.
+	/// </summary>
+	internal Func<UIElement, AutomationPeer?>? AutomationPeerFactory { get; set; }
+
+	/// <summary>The peer <see cref="OnCreateAutomationPeer"/> makes, uncached.</summary>
+	internal AutomationPeer? CreateDefaultAutomationPeer() => OnCreateAutomationPeer();
 
 	/// <summary>
 	/// Called from <see cref="OnWidgetCreated"/>: pushes <see cref="AutomationProperties"/> values and, when
