@@ -5,7 +5,7 @@ using Wpf = System.Windows;
 
 namespace Microsoft.UI.Xaml;
 
-public class FrameworkElement : UIElement
+public partial class FrameworkElement : UIElement
 {
 	ResourceDictionary? _resources;
 	RoutedEventHandler? _loaded;
@@ -197,6 +197,7 @@ public class FrameworkElement : UIElement
 			return;
 		ParentCore = parent;
 		RefreshBindings();
+		RefreshActualTheme();
 	}
 
 	/// <summary>Margin added by a parent layout (StackPanel spacing) on top of <see cref="Margin"/>.</summary>
@@ -221,6 +222,7 @@ public class FrameworkElement : UIElement
 		else if (dp == HorizontalAlignmentProperty) Peer.HorizontalAlignment = ((HorizontalAlignment)value!).ToWpf();
 		else if (dp == VerticalAlignmentProperty) Peer.VerticalAlignment = ((VerticalAlignment)value!).ToWpf();
 		else if (dp == DataContextProperty) RefreshBindingsInSubtree();
+		else if (dp == RequestedThemeProperty) RefreshActualTheme();
 	}
 
 	public object FindName(string name)

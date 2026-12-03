@@ -79,6 +79,7 @@ public sealed class XamlBindingHelper
 		if (type == typeof(Brush) || type == typeof(SolidColorBrush)) return new SolidColorBrush(ParseColor(text));
 		if (type == typeof(Uri)) return new Uri(text, UriKind.RelativeOrAbsolute);
 		if (type == typeof(FontWeight)) return ParseFontWeight(text);
+		if (VisualConverters.TryParse(type, text, out var visual)) return visual!;
 		if (type == typeof(ImageSource) || type == typeof(BitmapImage) || type == typeof(BitmapSource))
 			return new BitmapImage(ResolveImageUri(text));
 		throw new XamlParseException($"Cannot convert '{text}' to {type.Name}.");

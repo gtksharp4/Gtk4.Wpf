@@ -1,0 +1,122 @@
+using System;
+using System.Collections.Generic;
+using Microsoft.UI.Xaml.Media;
+using Windows.UI;
+
+namespace Microsoft.UI.Xaml;
+
+/// <summary>
+/// The Fluent theme resources a WinUI 3 app finds without defining them: colours and brushes (from the published
+/// control resources, see FluentResources.Data.cs), the accent colours, theme fonts and text sizes. The accent palette
+/// is the Windows 11 default blue; it is not read from the system.
+/// </summary>
+static partial class FluentResources
+{
+	internal readonly struct Entry
+	{
+		public Entry(string key, uint argb, string? reference = null, double opacity = 1, bool brush = false)
+		{
+			Key = key;
+			Argb = argb;
+			Reference = reference;
+			Opacity = opacity;
+			Brush = brush;
+		}
+
+		public string Key { get; }
+
+		public uint Argb { get; }
+
+		public string? Reference { get; }
+
+		public double Opacity { get; }
+
+		public bool Brush { get; }
+	}
+
+	static readonly object Gate = new object();
+	static Dictionary<string, object>? _light;
+	static Dictionary<string, object>? _dark;
+
+	static Color Argb(uint v) => Color.FromArgb((byte)(v >> 24), (byte)(v >> 16), (byte)(v >> 8), (byte)v);
+
+	static readonly (string Key, uint Argb)[] Accents =
+	{
+		("SystemAccentColor", 0xFF0078D4),
+		("SystemAccentColorLight1", 0xFF0091F8),
+		("SystemAccentColorLight2", 0xFF4CC2FF),
+		("SystemAccentColorLight3", 0xFF99EBFF),
+		("SystemAccentColorDark1", 0xFF005FB8),
+		("SystemAccentColorDark2", 0xFF003D92),
+		("SystemAccentColorDark3", 0xFF001A68),
+	};
+
+	/// <summary>The resource <paramref name="key"/> under <paramref name="theme"/> (Light, else Dark).</summary>
+	public static bool TryGet(object key, ElementTheme theme, out object value)
+	{
+		value = null!;
+		if (key is not string name)
+			return false;
+		return Table(theme == ElementTheme.Light).TryGetValue(name, out value!);
+	}
+
+	/// <summary>Copies the Light and Dark ("Default") resources into the theme dictionaries of <paramref name="target"/>.</summary>
+	public static void Populate(ResourceDictionary target)
+	{
+		target.ThemeDictionaries["Default"] = ToDictionary(Table(false));
+		target.ThemeDictionaries["Light"] = ToDictionary(Table(true));
+	}
+
+	static ResourceDictionary ToDictionary(Dictionary<string, object> table)
+	{
+		var dictionary = new ResourceDictionary();
+		foreach (var pair in table)
+			dictionary[pair.Key] = pair.Value;
+		return dictionary;
+	}
+
+	static Dictionary<string, object> Table(bool light)
+	{
+		lock (Gate)
+		{
+			if (light)
+				return _light ??= Build(LightEntries, DefaultEntries);
+			return _dark ??= Build(DefaultEntries, null);
+		}
+	}
+
+	static Dictionary<string, object> Build(Entry[] entries, Entry[]? fallback)
+	{
+		var table = new Dictionary<string, object>(StringComparer.Ordinal);
+		foreach (var accent in Accents)
+			table[accent.Key] = Argb(accent.Argb);
+		var all = new List<Entry>();
+		// The base entries first: a theme dictionary overrides them.
+		if (fallback != null) all.AddRange(fallback);
+		all.AddRange(entries);
+		var ordered = new Dictionary<string, Entry>(StringComparer.Ordinal);
+		foreach (var e in all) ordered[e.Key] = e;
+		foreach (var e in ordered.Values)
+			if (!e.Brush) table[e.Key] = Argb(e.Argb);
+		foreach (var e in ordered.Values)
+		{
+			if (!e.Brush) continue;
+			var color = e.Reference == null ? Argb(e.Argb)
+				: table.TryGetValue(e.Reference, out var c) && c is Color referenced ? referenced : default;
+			var brush = new SolidColorBrush(color);
+			if (e.Opacity != 1) brush.Opacity = e.Opacity;
+			table[e.Key] = brush;
+		}
+		table["ContentControlThemeFontFamily"] = FontFamily.XamlAutoFontFamily;
+		table["SymbolThemeFontFamily"] = new FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets");
+		table["ControlContentThemeFontSize"] = 14.0;
+		table["CaptionTextBlockFontSize"] = 12.0;
+		table["BodyTextBlockFontSize"] = 14.0;
+		table["BodyLargeTextBlockFontSize"] = 18.0;
+		table["SubtitleTextBlockFontSize"] = 20.0;
+		table["TitleTextBlockFontSize"] = 28.0;
+		table["TitleLargeTextBlockFontSize"] = 40.0;
+		table["DisplayTextBlockFontSize"] = 68.0;
+		return table;
+	}
+}

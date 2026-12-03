@@ -20,7 +20,36 @@ public class Brush : DependencyObject
 		set => SetValue(OpacityProperty, value);
 	}
 
-	internal virtual WpfMedia.Brush? ToWpfBrush() => null;
+	WpfMedia.Brush? _peerBrush;
+
+	/// <summary>The persistent WPF brush: shared by every element that uses this brush and updated in place.</summary>
+	internal WpfMedia.Brush? ToWpfBrush() => _peerBrush ??= Refresh(CreatePeerBrush());
+
+	internal virtual WpfMedia.Brush? CreatePeerBrush() => null;
+
+	/// <summary>Copies the state of this brush onto <paramref name="peer"/>.</summary>
+	internal virtual void UpdatePeerBrush(WpfMedia.Brush peer)
+	{
+	}
+
+	internal void RefreshPeerBrush()
+	{
+		if (_peerBrush != null)
+			Refresh(_peerBrush);
+	}
+
+	internal override void OnPropertyChangedCore(DependencyProperty dp, object? oldValue, object? newValue) =>
+		RefreshPeerBrush();
+
+	WpfMedia.Brush? Refresh(WpfMedia.Brush? peer)
+	{
+		if (peer != null)
+		{
+			peer.Opacity = Opacity;
+			UpdatePeerBrush(peer);
+		}
+		return peer;
+	}
 }
 
 [Markup.ContentProperty(Name = "Color")]
@@ -44,16 +73,13 @@ public sealed class SolidColorBrush : Brush
 		set => SetValue(ColorProperty, value);
 	}
 
-	internal override WpfMedia.Brush? ToWpfBrush()
-	{
-		var brush = new WpfMedia.SolidColorBrush(Color.ToWpf());
-		if (Opacity != 1.0)
-			brush.Opacity = Opacity;
-		return brush;
-	}
+	internal override WpfMedia.Brush? CreatePeerBrush() => new WpfMedia.SolidColorBrush();
+
+	internal override void UpdatePeerBrush(WpfMedia.Brush peer) =>
+		((WpfMedia.SolidColorBrush)peer).Color = Color.ToWpf();
 }
 
-public class ImageSource : DependencyObject
+public partial class ImageSource : DependencyObject
 {
 	internal ImageSource()
 	{

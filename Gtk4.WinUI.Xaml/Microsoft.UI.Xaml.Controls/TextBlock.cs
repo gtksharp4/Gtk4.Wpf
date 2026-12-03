@@ -9,15 +9,16 @@ using WpfC = System.Windows.Controls;
 namespace Microsoft.UI.Xaml.Controls;
 
 [Markup.ContentProperty(Name = "Inlines")]
-public sealed class TextBlock : FrameworkElement
+public sealed partial class TextBlock : FrameworkElement
 {
 	bool _syncing;
 
 	public TextBlock()
 	{
 		Inlines = new InlineCollection(
-			(i, inline) => { inline.Owner = this; SyncFromInlines(); },
+			(i, inline) => { inline.Owner = SyncFromInlines; SyncFromInlines(); },
 			(i, inline) => { inline.Owner = null; SyncFromInlines(); });
+		InitText();
 	}
 
 	public static DependencyProperty TextProperty { get; } = DependencyProperty.Register(
@@ -81,9 +82,10 @@ public sealed class TextBlock : FrameworkElement
 			peer.Text = (string)value!;
 		}
 		else if (dp == FontSizeProperty) peer.FontSize = (double)value!;
-		else if (dp == ForegroundProperty) peer.Foreground = ((Brush?)value).ToWpf();
+		else if (dp == ForegroundProperty) ApplyForeground(peer);
 		else if (dp == FontWeightProperty) peer.FontWeight = ((FontWeight)value!).ToWpf();
 		else if (dp == TextWrappingProperty) peer.TextWrapping = ((TextWrapping)value!).ToWpf();
+		else ApplyTextExtras(peer, dp, value);
 	}
 
 	// Setting Text replaces the inlines by a single run, as in WinUI.

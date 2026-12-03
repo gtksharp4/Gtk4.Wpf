@@ -36,6 +36,7 @@ public partial class Application
 
 	readonly List<Window> _windows = new List<Window>();
 	ResourceDictionary? _resources;
+	ApplicationTheme _requestedTheme = ApplicationTheme.Light;
 	GLib.MainLoop? _loop;
 	bool _exiting;
 	Exception? _failure;
@@ -52,11 +53,24 @@ public partial class Application
 
 	public ResourceDictionary Resources
 	{
-		get => _resources ??= new ResourceDictionary();
-		set => _resources = value;
+		get => _resources ??= new ResourceDictionary { UseFluentFallback = true };
+		set
+		{
+			if (value != null) value.UseFluentFallback = true;
+			_resources = value;
+		}
 	}
 
-	public ApplicationTheme RequestedTheme { get; set; } = ApplicationTheme.Light;
+	public ApplicationTheme RequestedTheme
+	{
+		get => _requestedTheme;
+		set
+		{
+			if (_requestedTheme == value) return;
+			_requestedTheme = value;
+			ThemeResources.NotifyApplicationThemeChanged();
+		}
+	}
 
 	public DispatcherShutdownMode DispatcherShutdownMode { get; set; } = DispatcherShutdownMode.OnLastWindowClose;
 

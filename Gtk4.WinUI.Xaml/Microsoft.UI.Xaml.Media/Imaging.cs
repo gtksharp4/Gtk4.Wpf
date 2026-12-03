@@ -2,14 +2,14 @@ using System;
 
 namespace Microsoft.UI.Xaml.Media.Imaging;
 
-public class BitmapSource : ImageSource
+public partial class BitmapSource : ImageSource
 {
 	protected BitmapSource()
 	{
 	}
 }
 
-public sealed class BitmapImage : BitmapSource
+public sealed partial class BitmapImage : BitmapSource
 {
 	public BitmapImage()
 	{

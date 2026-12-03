@@ -62,14 +62,18 @@ public class ResourceDictionary : DependencyObject, IDictionary<object, object>
 			if (_themes.TryGetValue(theme, out var dictionary) && dictionary is ResourceDictionary rd
 				&& rd.Lookup(key, out value, depth + 1))
 				return true;
+		if (depth == 0 && UseFluentFallback && FluentResources.TryGet(key, ThemeResources.LookupTheme, out value))
+			return true;
 		value = null!;
 		return false;
 	}
 
+	/// <summary>Lookups that find nothing fall back to the built-in Fluent resources (the application dictionary).</summary>
+	internal bool UseFluentFallback { get; set; }
+
 	static IEnumerable<string> ActiveThemes()
 	{
-		var theme = Application.Current?.RequestedTheme ?? ApplicationTheme.Light;
-		yield return theme == ApplicationTheme.Dark ? "Dark" : "Light";
+		yield return ThemeResources.LookupTheme == ElementTheme.Dark ? "Dark" : "Light";
 		yield return "Default";
 	}
 

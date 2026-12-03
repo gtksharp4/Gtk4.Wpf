@@ -10,7 +10,7 @@ namespace Microsoft.UI.Xaml;
 
 /// <summary>A top-level window: not an element, it hosts one through its content.</summary>
 [Markup.ContentProperty(Name = "Content")]
-public class Window
+public partial class Window
 {
 	readonly Wpf.Window _peer = new Wpf.Window();
 	UIElement? _content;
@@ -23,6 +23,7 @@ public class Window
 	public Window()
 	{
 		AppWindow = new AppWindow(_peer);
+		InitTheme();
 		_peer.Closing += OnPeerClosing;
 		_peer.Closed += OnPeerClosed;
 		_peer.Activated += (s, e) => RaiseActivated(WindowActivationState.CodeActivated);
