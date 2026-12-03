@@ -180,4 +180,41 @@ namespace TestApp
 			"<ItemsControl><ItemsControl.ItemTemplate><DataTemplate Foo=\"1\"><TextBlock/></DataTemplate>"
 			+ "</ItemsControl.ItemTemplate></ItemsControl>"));
 	}
+
+	[Fact]
+	public void Data_and_control_templates_nest_with_their_own_names()
+	{
+		string code = Compiles(@"
+<StackPanel>
+	<StackPanel.Resources>
+		<ControlTemplate x:Key=""Chrome"" TargetType=""ContentControl"">
+			<Border x:Name=""Frame"">
+				<ItemsControl x:Name=""List"" ItemsSource=""{Binding}"">
+					<ItemsControl.ItemTemplate>
+						<DataTemplate>
+							<TextBlock x:Name=""Row"" Text=""{Binding}""/>
+						</DataTemplate>
+					</ItemsControl.ItemTemplate>
+				</ItemsControl>
+			</Border>
+		</ControlTemplate>
+	</StackPanel.Resources>
+	<ListView x:Name=""PeopleList"" ItemsSource=""{x:Bind People}"">
+		<ListView.ItemTemplate>
+			<DataTemplate x:DataType=""local:Person"">
+				<Button x:Name=""Pick"" Click=""Handle"" Content=""{x:Bind Name}"">
+					<Button.Template>
+						<ControlTemplate TargetType=""Button"">
+							<Border x:Name=""Frame""><ContentPresenter Content=""{TemplateBinding Content}""/></Border>
+						</ControlTemplate>
+					</Button.Template>
+				</Button>
+			</DataTemplate>
+		</ListView.ItemTemplate>
+	</ListView>
+</StackPanel>");
+		Assert.Contains("CreateControlTemplate(", code);
+		Assert.Contains("CreateDataTemplate(", code);
+		Assert.DoesNotContain(" Frame;", code);
+	}
 }
