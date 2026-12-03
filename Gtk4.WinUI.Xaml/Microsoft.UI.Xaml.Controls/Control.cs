@@ -7,7 +7,7 @@ using WpfC = System.Windows.Controls;
 
 namespace Microsoft.UI.Xaml.Controls;
 
-public class Control : FrameworkElement
+public partial class Control : FrameworkElement
 {
 	protected Control()
 	{

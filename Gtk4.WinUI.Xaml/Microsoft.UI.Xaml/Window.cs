@@ -2,31 +2,40 @@ using System;
 using System.Collections.Generic;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Windowing;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using Windows.Foundation;
 using Wpf = System.Windows;
+using WpfInput = System.Windows.Input;
 
 namespace Microsoft.UI.Xaml;
 
 /// <summary>A top-level window: not an element, it hosts one through its content.</summary>
 [Markup.ContentProperty(Name = "Content")]
-public class Window
+public partial class Window
 {
 	readonly Wpf.Window _peer = new Wpf.Window();
 	UIElement? _content;
-	string _title = string.Empty;
+	SystemBackdrop? _backdrop;
 	bool _registered;
 	bool _closed;
+	CloseMode _closeMode = CloseMode.User;
 	TypedEventHandler<object, WindowEventArgs>? _closedHandlers;
 	TypedEventHandler<object, WindowActivatedEventArgs>? _activatedHandlers;
+	TypedEventHandler<object, WindowVisibilityChangedEventArgs>? _visibilityChanged;
+	TypedEventHandler<object, WindowSizeChangedEventArgs>? _sizeChanged;
 
 	public Window()
 	{
-		AppWindow = new AppWindow(_peer);
+		Handle = WindowRegistry.Register(this);
+		AppWindow = new AppWindow(_peer, this);
 		_peer.Closing += OnPeerClosing;
 		_peer.Closed += OnPeerClosed;
 		_peer.Activated += (s, e) => RaiseActivated(WindowActivationState.CodeActivated);
 		_peer.Deactivated += (s, e) => RaiseActivated(WindowActivationState.Deactivated);
+		_peer.IsVisibleChanged += OnPeerVisibleChanged;
+		_peer.SizeChanged += OnPeerSizeChanged;
+		_peer.KeyDown += OnPeerKeyDown;
 	}
 
 	/// <summary>Always null in desktop WinUI.</summary>
@@ -39,25 +48,30 @@ public class Window
 		{
 			if (ReferenceEquals(_content, value))
 				return;
-			_peer.Content = value?.Peer;
 			_content = value;
+			AttachContent();
 		}
 	}
 
 	public string Title
 	{
-		get => _title;
-		set
-		{
-			_title = value ?? string.Empty;
-			_peer.Title = _title;
-		}
+		get => _peer.Title ?? string.Empty;
+		set => _peer.Title = value ?? string.Empty;
 	}
 
-	public bool ExtendsContentIntoTitleBar { get; set; }
-
-	/// <summary>Accepted and ignored: GTK has no Mica backdrop.</summary>
-	public SystemBackdrop SystemBackdrop { get; set; } = null!;
+	/// <summary>
+	/// A flat colour stands in for the backdrop material: GTK has no Mica or acrylic. The colour approximates the
+	/// material for the application theme and is painted behind the content.
+	/// </summary>
+	public SystemBackdrop SystemBackdrop
+	{
+		get => _backdrop!;
+		set
+		{
+			_backdrop = value;
+			_peer.Background = BackdropFallback.BrushFor(value);
+		}
+	}
 
 	public AppWindow AppWindow { get; }
 
@@ -81,12 +95,25 @@ public class Window
 		remove => _activatedHandlers -= value;
 	}
 
+	public event TypedEventHandler<object, WindowVisibilityChangedEventArgs> VisibilityChanged
+	{
+		add => _visibilityChanged += value;
+		remove => _visibilityChanged -= value;
+	}
+
+	public event TypedEventHandler<object, WindowSizeChangedEventArgs> SizeChanged
+	{
+		add => _sizeChanged += value;
+		remove => _sizeChanged -= value;
+	}
+
 	/// <summary>Test seam: show without taking focus.</summary>
 	internal bool NoActivate { get; set; }
 
 	internal Wpf.Window Peer => _peer;
 
-	internal UIElement? TitleBarElement { get; private set; }
+	/// <summary>The stable native handle value of this window (see <c>WindowNative</c>).</summary>
+	internal IntPtr Handle { get; }
 
 	internal IEnumerable<DependencyObject> LogicalChildren
 	{
@@ -109,34 +136,93 @@ public class Window
 		if (NoActivate)
 			_peer.ShowActivated = false;
 		_peer.Show();
+		AppWindow.ApplyPendingPosition();
 		if (!NoActivate)
 			_peer.Activate();
 	}
 
-	public void Close()
+	/// <summary>Closes the window; AppWindow.Closing is raised for a close by the user only, not for this call.</summary>
+	public void Close() => CloseWith(CloseMode.Programmatic);
+
+	/// <summary>The system close button, stood in for by the drawn caption button: a close by the user.</summary>
+	internal void CloseByUser() => CloseWith(CloseMode.User);
+
+	/// <summary>Closes without Closing and without Closed being able to cancel (AppWindow.Destroy).</summary>
+	internal void Destroy() => CloseWith(CloseMode.Destroy);
+
+	void CloseWith(CloseMode mode)
 	{
 		if (_closed)
 			return;
-		_peer.Close();
+		var previous = _closeMode;
+		_closeMode = mode;
+		try
+		{
+			_peer.Close();
+		}
+		finally
+		{
+			_closeMode = previous;
+		}
 	}
 
-	public void SetTitleBar(UIElement titleBar) => TitleBarElement = titleBar;
+	enum CloseMode
+	{
+		User,
+		Programmatic,
+		Destroy,
+	}
 
 	void RaiseActivated(WindowActivationState state) =>
 		_activatedHandlers?.Invoke(this, new WindowActivatedEventArgs(state));
 
 	void OnPeerClosing(object? sender, System.ComponentModel.CancelEventArgs e)
 	{
+		if (_closeMode == CloseMode.User)
+		{
+			var closing = new AppWindowClosingEventArgs();
+			AppWindow.RaiseClosing(closing);
+			if (closing.Cancel)
+			{
+				e.Cancel = true;
+				return;
+			}
+		}
 		var args = new WindowEventArgs();
 		_closedHandlers?.Invoke(this, args);
-		if (args.Handled)
+		if (args.Handled && _closeMode != CloseMode.Destroy)
 			e.Cancel = true;
 	}
 
 	void OnPeerClosed(object? sender, EventArgs e)
 	{
 		_closed = true;
+		AppWindow.RaiseDestroying();
 		if (_registered)
 			Application.Current?.UnregisterWindow(this);
+	}
+
+	void OnPeerVisibleChanged(object sender, Wpf.DependencyPropertyChangedEventArgs e)
+	{
+		bool visible = e.NewValue is true;
+		_visibilityChanged?.Invoke(this, new WindowVisibilityChangedEventArgs(visible));
+		AppWindow.RaiseChanged(didVisibility: true);
+	}
+
+	void OnPeerSizeChanged(object sender, Wpf.SizeChangedEventArgs e)
+	{
+		_sizeChanged?.Invoke(this, new WindowSizeChangedEventArgs(new Size(e.NewSize.Width, e.NewSize.Height)));
+		AppWindow.RaiseChanged(didSize: true);
+	}
+
+	// Keyboard accelerators of any element in the window run when no element handled the key.
+	void OnPeerKeyDown(object sender, WpfInput.KeyEventArgs e)
+	{
+		if (_content == null || e.Handled)
+			return;
+		var key = KeyMap.ToVirtualKey(e.SystemKey != WpfInput.Key.None ? e.SystemKey : e.Key);
+		var source = e.OriginalSource is Wpf.DependencyObject d ? UIElement.OwnerOf(d) : null;
+		if (UIElement.ProcessAccelerators(_content, key, KeyMap.ToModifiers(WpfInput.Keyboard.Modifiers), source))
+			e.Handled = true;
 	}
 }
