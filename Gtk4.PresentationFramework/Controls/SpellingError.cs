@@ -3,7 +3,7 @@ using System.Collections.Generic;
 namespace System.Windows.Controls;
 
 /// <summary>Describes a misspelled word. No instance is produced: spelling is not checked on GTK.</summary>
-public sealed class SpellingError
+public class SpellingError
 {
 	internal SpellingError() { }
 

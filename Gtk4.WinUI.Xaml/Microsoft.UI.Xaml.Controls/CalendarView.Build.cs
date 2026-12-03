@@ -4,7 +4,7 @@ using Microsoft.UI.Xaml.Media;
 
 namespace Microsoft.UI.Xaml.Controls;
 
-public sealed partial class CalendarView
+public partial class CalendarView
 {
 	const double CellSize = 40;
 

@@ -8,7 +8,7 @@ namespace System.Windows.Media;
 /// One colour-stop in a gradient: an offset in [0,1] and a colour.
 /// Mirrors <c>System.Windows.Media.GradientStop</c>.
 /// </summary>
-public class GradientStop
+public sealed class GradientStop
 {
 	/// <summary>Creates a default stop (black at offset 0).</summary>
 	public GradientStop() { }
@@ -27,7 +27,7 @@ public class GradientStop
 /// An ordered collection of <see cref="GradientStop"/> instances.
 /// Mirrors <c>System.Windows.Media.GradientStopCollection</c>.
 /// </summary>
-public class GradientStopCollection : List<GradientStop>
+public sealed class GradientStopCollection : List<GradientStop>
 {
 	/// <summary>Creates an empty collection.</summary>
 	public GradientStopCollection() { }

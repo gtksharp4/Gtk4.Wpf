@@ -7,7 +7,7 @@ namespace System.Windows.Shapes;
 /// Draws a closed polygon defined by a collection of points.
 /// Mirrors <c>System.Windows.Shapes.Polygon</c>.
 /// </summary>
-public class Polygon : Shape
+public sealed class Polygon : Shape
 {
 	/// <summary>Identifies <see cref="Points"/>.</summary>
 	public static readonly DependencyProperty PointsProperty = DependencyProperty.Register(

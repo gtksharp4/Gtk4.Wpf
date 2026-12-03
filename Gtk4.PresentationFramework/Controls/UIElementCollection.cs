@@ -9,7 +9,7 @@ namespace System.Windows.Controls;
 /// <see cref="Panel"/>. Adding or removing elements calls back into the owner panel
 /// so the GTK widget tree stays in sync.
 /// </summary>
-public sealed class UIElementCollection : IList<UIElement>
+public class UIElementCollection : IList<UIElement>
 {
 	readonly List<UIElement> _items = new List<UIElement>();
 	readonly Action<UIElement> _added;

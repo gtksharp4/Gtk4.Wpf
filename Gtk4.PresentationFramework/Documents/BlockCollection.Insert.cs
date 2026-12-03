@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace System.Windows.Documents;
 
-public sealed partial class BlockCollection
+public partial class BlockCollection
 {
 	/// <summary>The first block, or null when the collection is empty.</summary>
 	public Block? FirstBlock => _items.Count == 0 ? null : _items[0];

@@ -4,7 +4,7 @@ namespace System.Windows.Media;
 /// Scales content by <see cref="ScaleX"/> and <see cref="ScaleY"/> around a centre point.
 /// Mirrors <c>System.Windows.Media.ScaleTransform</c>.
 /// </summary>
-public class ScaleTransform : Transform
+public sealed class ScaleTransform : Transform
 {
 	/// <summary>Creates a transform.</summary>
 	public ScaleTransform(double scaleX = 1.0, double scaleY = 1.0, double centerX = 0.0, double centerY = 0.0)

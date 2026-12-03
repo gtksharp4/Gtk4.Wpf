@@ -39,7 +39,7 @@ public sealed class DatePickerSelectedValueChangedEventArgs
 /// loop; the format
 /// properties and CalendarIdentifier are stored only (month names are the full culture names).
 /// </summary>
-public sealed class DatePicker : Control
+public class DatePicker : Control
 {
 	/// <summary>The "no date" value of Date (WinUI uses the WinRT DateTime zero: 1601-01-01).</summary>
 	internal static readonly DateTimeOffset NullDate = new DateTimeOffset(1601, 1, 1, 0, 0, 0, TimeSpan.Zero);

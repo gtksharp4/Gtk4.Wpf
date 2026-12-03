@@ -36,7 +36,7 @@ public abstract partial class Transform : GeneralTransform
 /// A transform that wraps a raw <see cref="Matrix"/>.
 /// Mirrors <c>System.Windows.Media.MatrixTransform</c>.
 /// </summary>
-public class MatrixTransform : Transform
+public sealed class MatrixTransform : Transform
 {
 	/// <summary>Creates an identity matrix transform.</summary>
 	public MatrixTransform() : this(Matrix.Identity) { }
@@ -65,7 +65,7 @@ public class MatrixTransform : Transform
 /// Translates (moves) content by <see cref="X"/> and <see cref="Y"/>.
 /// Mirrors <c>System.Windows.Media.TranslateTransform</c>.
 /// </summary>
-public class TranslateTransform : Transform
+public sealed class TranslateTransform : Transform
 {
 	/// <summary>Creates a translate transform.</summary>
 	public TranslateTransform(double x = 0, double y = 0)

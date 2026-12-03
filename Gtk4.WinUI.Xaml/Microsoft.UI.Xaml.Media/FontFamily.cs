@@ -3,7 +3,7 @@ using System;
 namespace Microsoft.UI.Xaml.Media;
 
 /// <summary>A font family name, or a comma-separated list of fallbacks.</summary>
-public sealed class FontFamily
+public class FontFamily
 {
 	public FontFamily(string familyName)
 	{

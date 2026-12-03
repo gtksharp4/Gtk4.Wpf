@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace System.Windows.Documents;
 
-public sealed partial class AdornerLayer
+public partial class AdornerLayer
 {
 	// Adorners whose widget is currently an overlay child, with the handlers that re-place them.
 	readonly Dictionary<Adorner, Tracker> _placed = new();

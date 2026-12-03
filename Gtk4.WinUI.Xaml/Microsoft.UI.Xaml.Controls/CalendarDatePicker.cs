@@ -25,7 +25,7 @@ public sealed class CalendarDatePickerDateChangedEventArgs
 /// shown in the culture's short date pattern; DateFormat, CalendarIdentifier, DayOfWeekFormat, IsGroupLabelVisible
 /// and CalendarViewStyle are stored only. A date set in code is clamped to MinDate..MaxDate.
 /// </summary>
-public sealed class CalendarDatePicker : Control
+public class CalendarDatePicker : Control
 {
 	readonly StackPanel _root = new StackPanel();
 	readonly PickerText _header = new PickerText();

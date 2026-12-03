@@ -22,7 +22,7 @@ public enum RelativeSourceMode
 /// <see cref="RelativeSourceMode.TemplatedParent"/>, and
 /// <see cref="RelativeSourceMode.PreviousData"/>.
 /// </summary>
-public sealed class RelativeSource
+public class RelativeSource
 {
 	/// <summary>Mode used by this instance.</summary>
 	public RelativeSourceMode Mode

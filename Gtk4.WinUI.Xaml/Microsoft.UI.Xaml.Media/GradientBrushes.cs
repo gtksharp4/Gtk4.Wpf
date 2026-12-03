@@ -390,7 +390,7 @@ public class XamlCompositionBrushBase : Brush
 /// The radial gradient, drawn by the WPF radial gradient brush. Without a composition engine the brush is flat for
 /// <see cref="InterpolationSpace"/> and the stops are interpolated in sRGB.
 /// </summary>
-public sealed class RadialGradientBrush : XamlCompositionBrushBase
+public class RadialGradientBrush : XamlCompositionBrushBase
 {
 	public RadialGradientBrush()
 	{
@@ -486,7 +486,7 @@ public sealed class RadialGradientBrush : XamlCompositionBrushBase
 /// Acrylic needs a backdrop to blur, which GTK does not offer: the brush is the tint colour at the tint opacity,
 /// or the fallback colour when <see cref="AlwaysUseFallback"/> is set.
 /// </summary>
-public sealed class AcrylicBrush : XamlCompositionBrushBase
+public class AcrylicBrush : XamlCompositionBrushBase
 {
 	public AcrylicBrush()
 	{

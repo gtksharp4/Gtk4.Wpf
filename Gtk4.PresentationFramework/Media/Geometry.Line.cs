@@ -6,7 +6,7 @@ namespace System.Windows.Media;
 /// A line segment geometry from one point to another.
 /// Mirrors <c>System.Windows.Media.LineGeometry</c>.
 /// </summary>
-public class LineGeometry : Geometry
+public sealed class LineGeometry : Geometry
 {
 	/// <summary>Creates a default line.</summary>
 	public LineGeometry() { }

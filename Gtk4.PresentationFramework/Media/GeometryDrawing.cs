@@ -12,7 +12,7 @@ namespace System.Windows.Media;
 /// <b>Object-model only:</b> all properties are available without a GTK surface.
 /// <see cref="Pen"/> is not a <see cref="Freezable"/> here, so its changes do not propagate.
 /// </remarks>
-public class GeometryDrawing : Drawing
+public sealed class GeometryDrawing : Drawing
 {
 	readonly FreezableChildWatcher _watcher;
 

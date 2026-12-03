@@ -4,7 +4,7 @@ using System.Collections.ObjectModel;
 namespace System.Windows;
 
 /// <summary>Collection of <see cref="SetterBase"/> items.</summary>
-public class SetterBaseCollection : Collection<SetterBase>
+public sealed class SetterBaseCollection : Collection<SetterBase>
 {
 	bool _sealed;
 

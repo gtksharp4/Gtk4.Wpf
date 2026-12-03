@@ -5,7 +5,7 @@ using System.Windows.Markup;
 namespace System.Windows.Media;
 
 /// <summary>Maps Unicode ranges to a target family for composite fonts. Stored only: GTK does no composition.</summary>
-public sealed class FontFamilyMap
+public class FontFamilyMap
 {
 	/// <summary>Space-separated Unicode ranges such as <c>0000-00FF</c>.</summary>
 	public string? Unicode { get; set; }

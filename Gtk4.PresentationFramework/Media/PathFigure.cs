@@ -7,7 +7,7 @@ namespace System.Windows.Media;
 /// A sub-path within a <see cref="PathGeometry"/>: a start point and a list of segments.
 /// Mirrors <c>System.Windows.Media.PathFigure</c>.
 /// </summary>
-public class PathFigure
+public sealed class PathFigure
 {
 	Point _startPoint;
 	bool _isClosed;

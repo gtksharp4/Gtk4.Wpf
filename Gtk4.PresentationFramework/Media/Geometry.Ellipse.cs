@@ -6,7 +6,7 @@ namespace System.Windows.Media;
 /// An ellipse (or circle) geometry.
 /// Mirrors <c>System.Windows.Media.EllipseGeometry</c>.
 /// </summary>
-public class EllipseGeometry : Geometry
+public sealed class EllipseGeometry : Geometry
 {
 	/// <summary>Creates a default ellipse.</summary>
 	public EllipseGeometry() { }

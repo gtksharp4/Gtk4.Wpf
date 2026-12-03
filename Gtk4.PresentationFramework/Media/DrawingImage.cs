@@ -7,7 +7,7 @@ namespace System.Windows.Media;
 /// <remarks>
 /// <b>Object-model only:</b> the <c>Image</c> control does not paint a <see cref="DrawingImage"/> yet.
 /// </remarks>
-public class DrawingImage : ImageSource
+public sealed class DrawingImage : ImageSource
 {
 	Drawing? _drawing;
 

@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace System.Windows.Documents;
 
-public sealed partial class TextPointer
+public partial class TextPointer
 {
 	/// <summary>The number of text characters next to this pointer in <paramref name="direction"/>.</summary>
 	public int GetTextRunLength(LogicalDirection direction)

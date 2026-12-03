@@ -6,7 +6,7 @@ namespace System.Windows.Media;
 /// An ordered collection of <see cref="PathSegment"/> objects; every edit raises the owner's change notification.
 /// Mirrors <c>System.Windows.Media.PathSegmentCollection</c>.
 /// </summary>
-public class PathSegmentCollection : Collection<PathSegment>
+public sealed class PathSegmentCollection : Collection<PathSegment>
 {
 	internal Action? Changed;
 

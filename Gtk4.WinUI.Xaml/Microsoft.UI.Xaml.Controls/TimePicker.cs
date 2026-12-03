@@ -38,7 +38,7 @@ public sealed class TimePickerSelectedValueChangedEventArgs
 /// "minute". The two are kept equal once a time is selected. Only the hour and minute of Time are shown. The lists
 /// scroll but do not loop.
 /// </summary>
-public sealed class TimePicker : Control
+public class TimePicker : Control
 {
 	/// <summary>The "no time" value of Time (WinUI uses minus one tick).</summary>
 	internal static readonly TimeSpan NullTime = new TimeSpan(-1);

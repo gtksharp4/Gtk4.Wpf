@@ -1,6 +1,6 @@
 namespace System.Windows.Documents;
 
-public sealed partial class AdornerLayer
+public partial class AdornerLayer
 {
 	Gdk.FrameClock? _frameClock;
 

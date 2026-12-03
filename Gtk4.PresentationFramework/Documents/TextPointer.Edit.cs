@@ -1,6 +1,6 @@
 namespace System.Windows.Documents;
 
-public sealed partial class TextPointer
+public partial class TextPointer
 {
 	/// <summary>
 	/// Inserts text at this position: into the Run there, else into a new Run (a new Paragraph between blocks).

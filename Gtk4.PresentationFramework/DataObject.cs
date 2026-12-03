@@ -8,7 +8,7 @@ namespace System.Windows;
 /// <see cref="DataFormats.UnicodeText"/> is supported; arbitrary object serialization
 /// is NOT supported (data is returned as-is; no cross-process marshalling).
 /// </summary>
-public class DataObject : IDataObject
+public sealed class DataObject : IDataObject
 {
 	// ── Storage ───────────────────────────────────────────────────────────────
 

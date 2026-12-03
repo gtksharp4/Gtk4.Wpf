@@ -7,7 +7,7 @@ namespace System.Windows.Input;
 /// Attach to <see cref="System.Windows.UIElement.CommandBindings"/> so
 /// <see cref="CommandManager"/> can route <c>Execute</c>/<c>CanExecute</c> calls.
 /// </summary>
-public sealed class CommandBinding
+public class CommandBinding
 {
 	/// <summary>The command this binding handles.</summary>
 	public ICommand Command { get; }

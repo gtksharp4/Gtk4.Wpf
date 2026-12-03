@@ -8,7 +8,7 @@ namespace System.Windows;
 /// Converts a <see cref="Rect"/> to and from text ("x,y,width,height" or "Empty").
 /// Mirrors <c>System.Windows.RectConverter</c>.
 /// </summary>
-public class RectConverter : TypeConverter
+public sealed class RectConverter : TypeConverter
 {
 	/// <inheritdoc/>
 	public override bool CanConvertFrom(ITypeDescriptorContext? context, Type sourceType) =>

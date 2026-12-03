@@ -224,6 +224,7 @@ public partial class FrameworkElement : UIElement
 		else if (dp == MarginProperty) SetExtraMargin(_extraMargin);
 		else if (dp == HorizontalAlignmentProperty) Peer.HorizontalAlignment = ((HorizontalAlignment)value!).ToWpf();
 		else if (dp == VerticalAlignmentProperty) Peer.VerticalAlignment = ((VerticalAlignment)value!).ToWpf();
+		else if (dp == FlowDirectionProperty) ApplyFlowDirection(value);
 		else if (dp == DataContextProperty) { RefreshBindingsInSubtree(); RaiseDataContextChanged(); }
 		else if (dp == RequestedThemeProperty) { RefreshActualTheme(); ApplyThemeForeground(); }
 		else if (dp == StyleProperty) RefreshStyle();

@@ -12,7 +12,7 @@ public abstract class TriggerAction
 }
 
 /// <summary>Collection of <see cref="TriggerAction"/> items.</summary>
-public class TriggerActionCollection : List<TriggerAction> { }
+public sealed class TriggerActionCollection : List<TriggerAction> { }
 
 /// <summary>
 /// Event trigger: when <see cref="RoutedEvent"/> fires on the target, runs <see cref="Actions"/>.

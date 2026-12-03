@@ -7,7 +7,7 @@ namespace System.Windows.Media.Animation;
 /// A <see cref="Clock"/> that produces animated values for one <see cref="AnimationTimeline"/>
 /// and writes them to the properties it is applied to.
 /// </summary>
-public sealed class AnimationClock : Clock
+public class AnimationClock : Clock
 {
 	readonly List<(DependencyObject Target, DependencyProperty Property)> _attachments =
 		new List<(DependencyObject, DependencyProperty)>();

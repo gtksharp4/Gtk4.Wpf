@@ -127,7 +127,7 @@ public partial class TextRange
 /// The current selection of a <see cref="Controls.RichTextBox"/>. Covers the whole document until
 /// <see cref="TextRange.Select"/> narrows it; it does not follow the GTK caret.
 /// </summary>
-public class TextSelection : TextRange
+public sealed class TextSelection : TextRange
 {
 	internal TextSelection(Controls.RichTextBox owner) : base(owner) { }
 }

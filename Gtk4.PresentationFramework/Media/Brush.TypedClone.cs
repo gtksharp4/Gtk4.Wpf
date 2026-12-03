@@ -31,7 +31,7 @@ public abstract partial class GradientBrush
 }
 
 /// <summary>Typed clone members of <see cref="LinearGradientBrush"/>.</summary>
-public partial class LinearGradientBrush
+public sealed partial class LinearGradientBrush
 {
 	/// <summary>Creates a modifiable clone.</summary>
 	public new LinearGradientBrush Clone() => (LinearGradientBrush)base.Clone();
@@ -41,7 +41,7 @@ public partial class LinearGradientBrush
 }
 
 /// <summary>Typed clone members of <see cref="RadialGradientBrush"/>.</summary>
-public partial class RadialGradientBrush
+public sealed partial class RadialGradientBrush
 {
 	/// <summary>Creates a modifiable clone.</summary>
 	public new RadialGradientBrush Clone() => (RadialGradientBrush)base.Clone();

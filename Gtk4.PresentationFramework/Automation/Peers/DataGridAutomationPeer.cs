@@ -10,7 +10,7 @@ namespace System.Windows.Automation.Peers;
 /// peers derive from <see cref="GridPartAutomationPeer"/> instead of <c>ItemAutomationPeer</c>, and rows
 /// are cached per item reference (a repeated item shares one peer).
 /// </summary>
-public class DataGridAutomationPeer : FrameworkElementAutomationPeer, IGridProvider, ITableProvider,
+public sealed class DataGridAutomationPeer : FrameworkElementAutomationPeer, IGridProvider, ITableProvider,
 	ISelectionProvider
 {
 	readonly Dictionary<object, DataGridItemAutomationPeer> _rows =

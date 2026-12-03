@@ -6,7 +6,7 @@ namespace System.Windows.Data;
 /// <see cref="FrameworkElement.GetBindingExpression"/> and
 /// <see cref="FrameworkElement.SetBinding(DependencyProperty, Binding)"/>.
 /// </summary>
-public class BindingExpression : BindingExpressionBase
+public sealed class BindingExpression : BindingExpressionBase
 {
 	readonly WeakReference<DependencyObject> _targetRef;
 	readonly DependencyProperty _dp;

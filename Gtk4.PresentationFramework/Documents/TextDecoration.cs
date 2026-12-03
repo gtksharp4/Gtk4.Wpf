@@ -38,7 +38,7 @@ public enum TextDecorationUnit
 /// used by <see cref="Media.TextFormatting.TextLine"/>; the other renderers draw a decoration from its
 /// <see cref="Location"/> alone.
 /// </summary>
-public class TextDecoration : Animatable
+public sealed class TextDecoration : Animatable
 {
 	/// <summary>Identifies the Location property (default Underline).</summary>
 	public static readonly DependencyProperty LocationProperty = DependencyProperty.Register(

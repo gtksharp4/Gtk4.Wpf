@@ -7,7 +7,7 @@ namespace System.Windows.Media;
 /// A physical face of a font as GTK sees it. Pango exposes family, face, style, weight, stretch and metrics;
 /// the font name-table strings it does not expose (copyright, designer, licence, ...) are empty dictionaries.
 /// </summary>
-public sealed partial class GlyphTypeface
+public partial class GlyphTypeface
 {
 	readonly Typeface _typeface;
 	readonly string _family;

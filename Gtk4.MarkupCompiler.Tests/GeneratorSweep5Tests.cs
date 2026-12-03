@@ -220,12 +220,15 @@ public class GeneratorSweep5Tests : Sweep3Base
 	[Fact]
 	public void Combined_geometry_exists_at_run_time_with_its_mode_and_children()
 	{
-		object root = GeneratorSweep4RuntimeTests.Run("<Path " + Head + " x:Class=\"App.C\"><Path.Data>"
+		// The real Path is sealed, so it cannot be an x:Class root: the path sits in a Canvas.
+		object root = GeneratorSweep4RuntimeTests.Run("<Canvas " + Head + " x:Class=\"App.C\"><Path><Path.Data>"
 			+ "<CombinedGeometry GeometryCombineMode=\"Xor\"><CombinedGeometry.Geometry1>"
 			+ "<EllipseGeometry RadiusX=\"5\" RadiusY=\"5\"/></CombinedGeometry.Geometry1>"
 			+ "<CombinedGeometry.Geometry2><RectangleGeometry Rect=\"0,0,4,4\"/></CombinedGeometry.Geometry2>"
-			+ "</CombinedGeometry></Path.Data></Path>");
-		object data = GeneratorSweep4RuntimeTests.Prop(root, "Data");
+			+ "</CombinedGeometry></Path.Data></Path></Canvas>");
+		object path = ((System.Collections.IEnumerable)GeneratorSweep4RuntimeTests.Prop(root, "Children"))
+			.Cast<object>().First();
+		object data = GeneratorSweep4RuntimeTests.Prop(path, "Data");
 
 		Assert.Equal("CombinedGeometry", data.GetType().Name);
 		Assert.Equal("Xor", GeneratorSweep4RuntimeTests.Prop(data, "GeometryCombineMode").ToString());

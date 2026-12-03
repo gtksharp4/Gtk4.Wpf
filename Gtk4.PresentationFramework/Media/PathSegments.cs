@@ -30,7 +30,7 @@ public abstract class PathSegment
 /// A straight-line segment to a point.
 /// Mirrors <c>System.Windows.Media.LineSegment</c>.
 /// </summary>
-public class LineSegment : PathSegment
+public sealed class LineSegment : PathSegment
 {
 	/// <summary>Creates a default line segment.</summary>
 	public LineSegment() { }
@@ -58,7 +58,7 @@ public class LineSegment : PathSegment
 /// A cubic Bézier segment.
 /// Mirrors <c>System.Windows.Media.BezierSegment</c>.
 /// </summary>
-public class BezierSegment : PathSegment
+public sealed class BezierSegment : PathSegment
 {
 	/// <summary>Creates an empty Bézier segment.</summary>
 	public BezierSegment() { }
@@ -93,7 +93,7 @@ public class BezierSegment : PathSegment
 /// Mirrors <c>System.Windows.Media.QuadraticBezierSegment</c>.
 /// Internally converted to a cubic Bézier for Cairo rendering.
 /// </summary>
-public class QuadraticBezierSegment : PathSegment
+public sealed class QuadraticBezierSegment : PathSegment
 {
 	/// <summary>Creates an empty quadratic Bézier segment.</summary>
 	public QuadraticBezierSegment() { }

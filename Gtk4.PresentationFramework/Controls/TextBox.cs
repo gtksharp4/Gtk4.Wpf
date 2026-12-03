@@ -142,7 +142,7 @@ public partial class TextBox : Primitives.TextBoxBase
 }
 
 /// <summary>Event data for <see cref="TextBox.TextChanged"/>.</summary>
-public sealed class TextChangedEventArgs : EventArgs
+public class TextChangedEventArgs : EventArgs
 {
 	/// <summary>The text box whose text changed.</summary>
 	public TextBox Source { get; }

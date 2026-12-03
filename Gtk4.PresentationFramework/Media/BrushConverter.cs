@@ -9,7 +9,7 @@ namespace System.Windows.Media;
 /// Converts text ("Red", "#AARRGGBB", "sc#a,r,g,b") to a <see cref="SolidColorBrush"/> and a solid brush back to
 /// "#AARRGGBB". Named colours return one frozen, cached brush per name, like WPF's known-colour brushes.
 /// </summary>
-public class BrushConverter : TypeConverter
+public sealed class BrushConverter : TypeConverter
 {
 	static readonly ConcurrentDictionary<string, SolidColorBrush> _known =
 		new ConcurrentDictionary<string, SolidColorBrush>(StringComparer.OrdinalIgnoreCase);

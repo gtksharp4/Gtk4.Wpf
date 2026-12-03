@@ -4,7 +4,7 @@ using System.Windows.Markup;
 namespace System.Windows.Media;
 
 /// <summary>Describes one face of a <see cref="FontFamily"/>: its style, weight, stretch and metrics.</summary>
-public sealed class FamilyTypeface : IEquatable<FamilyTypeface>
+public class FamilyTypeface : IEquatable<FamilyTypeface>
 {
 	/// <summary>Creates a Normal/Normal/Normal face description.</summary>
 	public FamilyTypeface()

@@ -1,7 +1,7 @@
 namespace System.Windows;
 
 /// <summary>Data for <see cref="FrameworkElement.RequestBringIntoViewEvent"/>.</summary>
-public sealed class RequestBringIntoViewEventArgs : RoutedEventArgs
+public class RequestBringIntoViewEventArgs : RoutedEventArgs
 {
 	/// <summary>Creates the arguments for a request to bring <paramref name="child"/> into view.</summary>
 	internal RequestBringIntoViewEventArgs(DependencyObject child, Rect rectangle)

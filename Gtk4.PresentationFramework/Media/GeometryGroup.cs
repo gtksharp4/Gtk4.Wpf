@@ -9,7 +9,7 @@ namespace System.Windows.Media;
 /// An ordered, mutable collection of <see cref="Geometry"/> objects.
 /// Mirrors <c>System.Windows.Media.GeometryCollection</c>.
 /// </summary>
-public class GeometryCollection : Collection<Geometry>
+public sealed class GeometryCollection : Collection<Geometry>
 {
 	internal Action? BeforeChange;
 	internal Action<Geometry?, Geometry?>? ItemChanged;
@@ -61,7 +61,7 @@ public class GeometryCollection : Collection<Geometry>
 /// changing a child raises <c>Changed</c>.
 /// </remarks>
 [ContentProperty("Children")]
-public class GeometryGroup : Geometry
+public sealed class GeometryGroup : Geometry
 {
 	/// <summary>The geometries combined by this group.</summary>
 	public GeometryCollection Children
