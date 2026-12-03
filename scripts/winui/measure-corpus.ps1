@@ -61,6 +61,12 @@ if ($Pack) {
 		& dotnet build (Join-Path $repo $p) -c Release -nodeReuse:false | Select-Object -Last 3
 	}
 }
+# A snapshot of the feed: other builds in the repo (they pack on build) must not change packages mid-measurement.
+$snapshot = Join-Path $Work 'feed'
+Remove-Item $snapshot -Recurse -Force -ErrorAction SilentlyContinue
+New-Item -ItemType Directory -Force $snapshot | Out-Null
+Copy-Item (Join-Path $feed '*.nupkg') $snapshot
+$feed = $snapshot
 $pkg = Get-ChildItem $feed -Filter 'Gtk4.WinUI.*.nupkg' | Where-Object { $_.Name -match '^Gtk4\.WinUI\.\d+\.\d+\.\d+\.\d+\.nupkg$' } |
 	Sort-Object { [version]($_.Name -replace '^Gtk4\.WinUI\.|\.nupkg$', '') } | Select-Object -Last 1
 if (-not $pkg) { throw "No Gtk4.WinUI package in $feed; run with -Pack." }
@@ -97,11 +103,13 @@ function Get-Diagnostics([string]$LogFile) {
 	if (-not (Test-Path $LogFile)) { return $list }
 	foreach ($line in Get-Content $LogFile) {
 		if ($line -match '^(?<file>.*?)\((?<ln>\d+),(?<col>\d+)\): (?<sev>error|warning) (?<code>[A-Za-z]+\d+): (?<msg>.*?)(?: \[[^\]]+\])?$' `
-			-or $line -match '^(?<file>.*?): (?<sev>error|warning) (?<code>[A-Za-z]+\d+): (?<msg>.*?)(?: \[[^\]]+\])?$') {
-			$key = "$($Matches.sev)|$($Matches.code)|$($Matches.msg)|$($Matches.file)"
+			-or $line -match '^(?<file>.*?) ?: (?<sev>error|warning)(?: (?<code>[A-Za-z]+\d+))? ?: (?<msg>.*?)(?: \[[^\]]+\])?$') {
+			# The markup compiler reports "file : error : message" without a code: it is listed as XAML.
+			$code = if ($Matches.code) { $Matches.code } else { 'XAML' }
+			$key = "$($Matches.sev)|$code|$($Matches.msg)|$($Matches.file)"
 			if ($seen.ContainsKey($key)) { continue }
 			$seen[$key] = 1
-			$list += [pscustomobject]@{ severity = $Matches.sev; code = $Matches.code; message = $Matches.msg.Trim(); file = ($Matches.file -replace '^.*?[\\/]wc[\\/]\d+[\\/]', '') }
+			$list += [pscustomobject]@{ severity = $Matches.sev; code = $code; message = $Matches.msg.Trim(); file = ($Matches.file -replace '^.*?[\\/]wc[\\/]\d+[\\/]', '') }
 		}
 	}
 	return $list
@@ -121,6 +129,12 @@ function Get-MissingSymbols($Diagnostics) {
 			'^CS0115$' { if ($m -match "no suitable method found to override") { $k = ($m -replace ': no suitable.*', '') } }
 			'^CS0012$' { if ($m -match "type '([^']+)'") { $k = $Matches[1] } }
 			'^GTK4WINUI001$' { if ($m -match "'([^']+)'") { $k = $Matches[1] } }
+			'^XAML$' {
+				if ($m -match "The type '([^']+)' was not found") { $k = $Matches[1] }
+				elseif ($m -match "property '([^']+)' of '([^']+)' is read-only") { $k = "$($Matches[2]).$($Matches[1]) (read-only)" }
+				elseif ($m -match "property '([^']+)' was not found on '([^']+)'") { $k = "$($Matches[2]).$($Matches[1])" }
+				elseif ($m -match "'([^']+)' is not a property of '([^']+)'") { $k = "$($Matches[2]).$($Matches[1])" }
+			}
 		}
 		if ($k) { [void]$keys.Add("$($d.code):$k") }
 	}
@@ -196,7 +210,7 @@ RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends libgtk-
 '@ | Set-Content $df -Encoding ASCII
 		& docker build -q -t $image -f $df $Work | Out-Null
 	}
-	$inner = 'cp -r /app /tmp/app && cd /tmp/app && xvfb-run -a --server-args="-screen 0 1280x1024x24" env GDK_BACKEND=x11 NO_AT_BRIDGE=1 GTK4_WINUI_SMOKE=1 timeout ' + $TimeoutSec + ' dotnet "' + $Dll + '"'
+	$inner = 'cp -r /app /tmp/app && cd /tmp/app && xvfb-run -a --server-args=''-screen 0 1280x1024x24'' env GDK_BACKEND=x11 NO_AT_BRIDGE=1 GTK4_WINUI_SMOKE=1 timeout ' + $TimeoutSec + ' dotnet ''' + $Dll + ''''
 	$env:MSYS_NO_PATHCONV = '1'
 	return Invoke-Bounded 'docker' @('run', '--rm', '-v', "${OutDir}:/app:ro", $image, 'bash', '-c', $inner) $Work $Log ($TimeoutSec + 120)
 }

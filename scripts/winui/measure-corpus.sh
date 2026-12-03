@@ -42,6 +42,8 @@ manifest="$repo/tools/WinUICensus/corpus.json"
 command -v jq >/dev/null || { echo "jq is required" >&2; exit 2; }
 mkdir -p "$work" "$out"
 
+# A snapshot of the feed: other builds in the repo (they pack on build) must not change packages mid-measurement.
+rm -rf "$work/feed"; mkdir -p "$work/feed"; cp "$feed"/*.nupkg "$work/feed"/ 2>/dev/null; feed="$work/feed"
 version="$(ls "$feed"/Gtk4.WinUI.[0-9]*.nupkg 2>/dev/null | sed -E 's#.*/Gtk4\.WinUI\.([0-9.]+)\.nupkg#\1#' | sort -V | tail -1)"
 [ -n "$version" ] || { echo "No Gtk4.WinUI package in $feed (see measure-corpus.ps1 -Pack)." >&2; exit 2; }
 echo "Gtk4.WinUI $version"
@@ -62,7 +64,7 @@ write_nuget() { # $1 path
 
 # diagnostics LOG -> unique "severity|code|message|file" lines
 diagnostics() {
-  sed -nE 's#^(.*)\(([0-9]+),([0-9]+)\): (error|warning) ([A-Za-z]+[0-9]+): (.*)$#\4|\5|\6|\1#p; t; s#^(.*): (error|warning) ([A-Za-z]+[0-9]+): (.*)$#\2|\3|\4|\1#p' "$1" \
+  sed -nE 's#^(.*)\(([0-9]+),([0-9]+)\): (error|warning) ([A-Za-z]+[0-9]+): (.*)$#\4|\5|\6|\1#p; t; s#^(.*): (error|warning) ([A-Za-z]+[0-9]+): (.*)$#\2|\3|\4|\1#p; t; s#^(.*) : (error|warning) : (.*)$#\2|XAML|\3|\1#p' "$1" \
     | sed -E 's# \[[^]]*\]\|#|#; s# \[[^]]*\]$##' | sort -u
 }
 
@@ -74,6 +76,11 @@ missing() {
       CS0234) k="$(printf '%s' "$msg" | sed -nE "s/.*'([^']+)' does not exist in the namespace '([^']+)'.*/\2.\1/p")" ;;
       CS1061|CS0117) k="$(printf '%s' "$msg" | sed -nE "s/.*'([^']+)' does not contain a definition for '([^']+)'.*/\1.\2/p")" ;;
       CS0535|CS0534) k="$(printf '%s' "$msg" | sed -nE "s/.*does not implement (inherited abstract|interface) member '([^']+)'.*/\2/p")" ;;
+      XAML)
+        k="$(printf '%s' "$msg" | sed -nE "s/^The type '([^']+)' was not found.*/\1/p")"
+        [ -z "$k" ] && k="$(printf '%s' "$msg" | sed -nE "s/.*property '([^']+)' of '([^']+)' is read-only.*/\2.\1 (read-only)/p")"
+        [ -z "$k" ] && k="$(printf '%s' "$msg" | sed -nE "s/.*property '([^']+)' was not found on '([^']+)'.*/\2.\1/p")"
+        [ -z "$k" ] && k="$(printf '%s' "$msg" | sed -nE "s/.*'([^']+)' is not a property of '([^']+)'.*/\2.\1/p")" ;;
       *) k="" ;;
     esac
     [ -n "$k" ] && echo "$code:$k"
