@@ -154,6 +154,17 @@ public class FlyoutBase : DependencyObject
 	internal virtual Wpf.FrameworkElement BuildPresenter(FrameworkElement target) =>
 		throw new InvalidOperationException("A FlyoutBase has no content; use a Flyout or a MenuFlyout.");
 
+	/// <summary>A key pressed while the flyout is the top overlay; true when it was used (menus navigate).</summary>
+	internal virtual bool HandleMenuKey(WpfInput.Key key) => false;
+
+	/// <summary>Whether the top overlay of the window is one the flyout opened itself (a submenu).</summary>
+	internal virtual bool OwnsTopOverlay(Window window) => false;
+
+	/// <summary>Called when the flyout closed, to drop any keyboard state.</summary>
+	internal virtual void OnKeyboardReset()
+	{
+	}
+
 	/// <summary>Called after the card is removed.</summary>
 	internal virtual void OnPresenterClosed()
 	{
@@ -218,6 +229,7 @@ public class FlyoutBase : DependencyObject
 			surface.Window.Peer.RemoveHandler(Wpf.UIElement.KeyDownEvent, _keyHandler);
 		_keyHandler = null;
 		SetValue(IsOpenProperty, false);
+		OnKeyboardReset();
 		OnPresenterClosed();
 		_target = null;
 		_closed?.Invoke(this, null!);
@@ -226,6 +238,11 @@ public class FlyoutBase : DependencyObject
 	void OnWindowKeyDown(object sender, WpfInput.KeyEventArgs e)
 	{
 		var surface = _surface;
+		if (!e.Handled && surface?.Card != null && (surface.Window.IsTopOverlay(surface.Card) || OwnsTopOverlay(surface.Window)) && HandleMenuKey(e.Key))
+		{
+			e.Handled = true;
+			return;
+		}
 		if (e.Key != WpfInput.Key.Escape || e.Handled || surface?.Card == null
 			|| !surface.Window.IsTopOverlay(surface.Card))
 			return;
