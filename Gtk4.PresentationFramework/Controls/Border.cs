@@ -13,6 +13,9 @@ namespace System.Windows.Controls;
 [ContentProperty("Child")]
 public partial class Border : FrameworkElement
 {
+	/// <inheritdoc/>
+	internal override bool HostsElements => true;
+
 	// ── Child DP ─────────────────────────────────────────────────────────────
 
 	/// <summary>The single child element.</summary>

@@ -72,7 +72,7 @@ public abstract partial class UIElement : Media.Visual
 		// Implemented in UIElement.Appearance.cs.
 		ApplyAppearanceOnCreated(widget);
 
-		// Apply IsTabStop/Focusable → widget.CanFocus.
+		// Apply IsTabStop/Focusable → widget.CanFocus (leaf) or widget.Focusable (host).
 		// Implemented in UIElement.TabNavigation.cs.
 		ApplyTabNavigationOnCreated(widget);
 
@@ -109,7 +109,7 @@ public abstract partial class UIElement : Media.Visual
 
 	/// <summary>
 	/// Called from <see cref="OnWidgetCreated"/> to apply <see cref="IsTabStop"/> and
-	/// <see cref="Focusable"/> → <c>widget.CanFocus</c>.
+	/// <see cref="Focusable"/> → <c>widget.CanFocus</c> (leaf) or <c>widget.Focusable</c> (host).
 	/// Implemented in <c>UIElement.TabNavigation.cs</c>.
 	/// </summary>
 	partial void ApplyTabNavigationOnCreated(Gtk.Widget widget);

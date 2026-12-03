@@ -10,6 +10,9 @@ namespace System.Windows.Controls;
 [ContentProperty("Content")]
 public partial class ContentControl : Control
 {
+	/// <inheritdoc/>
+	internal override bool HostsElements => true;
+
 	/// <summary>The content of this control.</summary>
 	public static readonly DependencyProperty ContentProperty =
 		DependencyProperty.Register(

@@ -18,8 +18,8 @@ public abstract partial class UIElement : IInputElement
 
 	static void OnFocusabilityChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
 	{
-		// Re-evaluate widget.CanFocus when Focusable changes (see UIElement.TabNavigation.cs).
-		if (d is UIElement el && el.IsWidgetCreated)
+		// Re-apply widget focus flags when Focusable changes (see UIElement.TabNavigation.cs).
+		if (d is UIElement el && el.HasBackingWidget)
 			el.ApplyCanFocus(el.FocusWidget);
 	}
 
