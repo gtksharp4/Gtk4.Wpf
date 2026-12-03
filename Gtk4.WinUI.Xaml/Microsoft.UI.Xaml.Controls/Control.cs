@@ -125,6 +125,7 @@ public partial class Control : FrameworkElement
 		if (dp == IsEnabledProperty)
 		{
 			Peer.IsEnabled = (bool)value!;
+			ApplyLookAfter(dp);
 			return;
 		}
 		if (Peer is not WpfC.Control peer)
@@ -140,6 +141,7 @@ public partial class Control : FrameworkElement
 			peer.HorizontalContentAlignment = ((HorizontalAlignment)value!).ToWpf();
 		else if (dp == VerticalContentAlignmentProperty)
 			peer.VerticalContentAlignment = ((VerticalAlignment)value!).ToWpf();
+		ApplyLookAfter(dp);
 	}
 }
 

@@ -22,9 +22,11 @@ public sealed class BindingExpression : BindingExpressionBase
 	readonly BindingPath _path;
 	readonly List<Action> _unsubscribe = new List<Action>();
 	long _targetToken;
+	Action? _detachFocus;
 	bool _disposed;
 	bool _oneTimeDone;
 	bool _pushing;
+	bool _dirty;
 	object? _dataItem;
 
 	internal BindingExpression(DependencyObject target, DependencyProperty property, Binding binding)
@@ -60,12 +62,22 @@ public sealed class BindingExpression : BindingExpressionBase
 		if (_targetToken != 0)
 			_target.UnregisterPropertyChangedCallback(Property, _targetToken);
 		_targetToken = 0;
+		_detachFocus?.Invoke();
+		_detachFocus = null;
 	}
 
 	internal void Start()
 	{
 		if (_binding.Mode == BindingMode.TwoWay && _binding.UpdateSourceTrigger != UpdateSourceTrigger.Explicit)
-			_targetToken = _target.RegisterPropertyChangedCallback(Property, (o, p) => OnTargetChanged());
+		{
+			if (LostFocusTrigger.Applies(_target, Property, _binding.UpdateSourceTrigger))
+			{
+				_targetToken = _target.RegisterPropertyChangedCallback(Property, (o, p) => _dirty |= !_pushing);
+				_detachFocus = LostFocusTrigger.Attach((UIElement)_target, WriteBackIfDirty);
+			}
+			else
+				_targetToken = _target.RegisterPropertyChangedCallback(Property, (o, p) => OnTargetChanged());
+		}
 		Refresh();
 	}
 
@@ -228,8 +240,15 @@ public sealed class BindingExpression : BindingExpressionBase
 			_target.ClearValue(Property);
 	}
 
+	void WriteBackIfDirty()
+	{
+		if (_dirty)
+			WriteBack();
+	}
+
 	void WriteBack()
 	{
+		_dirty = false;
 		object? owner = ResolveSource();
 		if (owner == null)
 			return;
