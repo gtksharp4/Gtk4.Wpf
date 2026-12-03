@@ -469,6 +469,66 @@ Where WinUI is ahead, and the matching reverse actions for WPF:
   `Microsoft.WindowsDesktop.App.Ref`.
 - WinUI's reference captures are reproducible with an in-repo tool; WPF's are not.
 
+### Maturity wave 1 (five lanes, same loop; Opus integration step)
+
+**Gate (Windows, the merged head d186f9836):**
+- WindowsBase 326; MarkupCompiler 876 (1 skipped); ProjectConverter 157.
+- WinUI.Foundation 125; WinUI.MarkupCompiler 147; WinUI 853 plus the 10 corpus sample tests (they need the corpus
+  submodules checked out); WinUI.Testing 36.
+- Wpf.Testing 110 (5 skipped by design); WinUICensus 20; the new WPF conformance tests 3.
+- PresentationFramework 7523 passed in one full run, with no host crash this time. Its two failures were the
+  `TextScrollingTests` flake and a stale `IsSealed` assertion, which the conformance fixes made wrong (fixed).
+- None of the new CI steps has run in CI yet: nothing is pushed.
+
+**Checklist after the wave:**
+- **#1 CI completeness:**
+  - Linux runs every suite and fails at the end.
+  - The census tests and the drop-in gates are in the scripts. The Windows WinUI drop-in test fails rather than skips
+    under `XF_GTK_REQUIRE_NATIVE`.
+  - `ContextMenuAero2GtkTests` is gated to the GTK version, keeping the 4.14 values as assertions.
+  - Open: a green CI run, which needs a push.
+- **#2 census:** the top 100 types, and their members with 3 or more uses, are implemented or listed as unsupported,
+  and a Foundation test enforces it. Support matrix (`docs/winui/support-matrix.md`): 573 implemented, 45 partial,
+  482 unsupported.
+- **#3 per-control depth:** not addressed yet.
+- **#4/#5 reference pixels:**
+  - 24 cases (12 controls in Light and Dark) captured from real WinUI 2.7.0 on a separate desktop
+    (`docs/winui/reference/controls`) and compared in `Gtk4.WinUI.Tests` as ratchets (a baseline plus a jitter
+    budget). The measured table is in `docs/winui/fidelity.md`.
+  - Bounds are within 0-2 px for Button, ToggleButton, CheckBox, RadioButton, TextBox, Slider, ListView and
+    NavigationView. Off by more: ProgressBar 3, InfoBar 6, ComboBox 26, ToggleSwitch 42.
+  - Differing pixels range from Button 673 / 581 to NavigationView Dark 75,338.
+- **#6 samples in CI and #15 test driver:**
+  - Automation peers for the main controls; `Gtk4.WinUI.Testing` (app host, locators, waits, UIA actions, evidence)
+    with 36 tests; 10 in-process corpus sample tests.
+  - The corpus is pinned as submodules with `update = none` (check out with `--init --checkout`).
+- **#7 corpus measurement:** `docs/winui/samples-coverage.md` records 20 of 20 convert, 5 build and 4 run (the
+  templates). The largest hidden blocker is `ResourceDictionary Source=`, which is silently ignored in 9 projects.
+- **#10 font gating:** the pixel tests are gated on Segoe UI Variable.
+- **#13 docs:** `CLAUDE.md` describes the WinUI layer and has recounted suites and a flakes and host-crash section.
+- **WPF reverse gap:**
+  - `Gtk4.Wpf.Conformance.Tests` checks the layer against `Microsoft.WindowsDesktop.App.Ref`. New drift fails the
+    test; the 5,742 known differences are listed in `docs/wpf-known-differences.txt`, among them 3,790 missing
+    members.
+  - The test project is not in the solution or CI yet.
+
+**Native crash:** analysed but not fixed. A GTK 4.22 cairo blur `finish_drawing` call with a NULL `cairo_t`, and a
+separate clipboard crash (see `CLAUDE.md`). The suite also leaks about 790 windows per run.
+
+**Next (maturity wave 2):**
+- The fidelity round: visual states not painted when entered during construction under Light; the NavigationView
+  pane; a Fluent ToggleSwitch template; the ComboBox, InfoBar, Slider and ProgressBar height deltas.
+- The corpus round:
+  - `ResourceDictionary Source=`.
+  - Converter gaps: `TargetFramework`, `ProjectReference`s, WinUI NuGet libraries.
+  - `Panel` border properties.
+  - Re-measure the corpus.
+- Per-control depth: 20 or more behaviour tests per top-15 control, and the missing automation peers.
+- Stability: the native crash fixes and the window leak; `WpfConversionBuildAndRunTests` (MSB4216); the conformance
+  project in CI.
+- Pending decisions by the user: pushing, so that CI validates the work, and a private WinUI app for the CRM-style
+  real-app phase.
+
 ## Risks and open questions
 
 1. Reuse vs rewrite: how much of `Gtk4.PresentationFramework` can be genuinely shared. Risk of a long extraction that
