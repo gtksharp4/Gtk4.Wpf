@@ -115,6 +115,13 @@ static class Behaviour
 		return ((Microsoft.UI.Xaml.Media.SolidColorBrush)brush).Color;
 	}
 
+	/// <summary>The colour of an engine brush (what the theme pushes into native peers).</summary>
+	public static Windows.UI.Color PeerColor(System.Windows.Media.Brush? brush)
+	{
+		var c = ((System.Windows.Media.SolidColorBrush)brush!).Color;
+		return Windows.UI.Color.FromArgb(c.A, c.R, c.G, c.B);
+	}
+
 	public static Windows.UI.Color ColorOf(Microsoft.UI.Xaml.Media.Brush? brush) =>
 		((Microsoft.UI.Xaml.Media.SolidColorBrush)brush!).Color;
 }
