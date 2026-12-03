@@ -22,6 +22,7 @@ public sealed class BindingExpression : BindingExpressionBase
 	readonly BindingPath _path;
 	readonly List<Action> _unsubscribe = new List<Action>();
 	long _targetToken;
+	Action? _detachFocus;
 	bool _disposed;
 	bool _oneTimeDone;
 	bool _pushing;
@@ -57,12 +58,19 @@ public sealed class BindingExpression : BindingExpressionBase
 		if (_targetToken != 0)
 			_target.UnregisterPropertyChangedCallback(Property, _targetToken);
 		_targetToken = 0;
+		_detachFocus?.Invoke();
+		_detachFocus = null;
 	}
 
 	internal void Start()
 	{
 		if (_binding.Mode == BindingMode.TwoWay && _binding.UpdateSourceTrigger != UpdateSourceTrigger.Explicit)
-			_targetToken = _target.RegisterPropertyChangedCallback(Property, (o, p) => OnTargetChanged());
+		{
+			if (LostFocusTrigger.Applies(_target, Property, _binding.UpdateSourceTrigger))
+				_detachFocus = LostFocusTrigger.Attach((UIElement)_target, WriteBack);
+			else
+				_targetToken = _target.RegisterPropertyChangedCallback(Property, (o, p) => OnTargetChanged());
+		}
 		Refresh();
 	}
 
