@@ -262,6 +262,9 @@ public sealed partial class CalendarView : Control
 			throw new ArgumentOutOfRangeException(columns < 1 ? nameof(columns) : nameof(rows));
 	}
 
+	/// <summary>A selectable day was tapped (also when it was already selected).</summary>
+	internal event Action<DateTimeOffset>? DayActivated;
+
 	internal DateTime Min => MinDate.Date;
 
 	internal DateTime Max => MaxDate.Date;

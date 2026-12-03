@@ -169,6 +169,7 @@ public sealed partial class CalendarView
 			_selected.Remove(date);
 		else
 			_selected.Add(date);
+		DayActivated?.Invoke(date);
 	}
 
 	void BuildYear()
