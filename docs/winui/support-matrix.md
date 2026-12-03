@@ -40,7 +40,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.UI.Xaml.Data` | 18 | 0 | 0 |
 | `Microsoft.UI.Xaml.Documents` | 14 | 0 | 3 |
 | `Microsoft.UI.Xaml.Hosting` | 0 | 0 | 1 |
-| `Microsoft.UI.Xaml.Input` | 25 | 0 | 15 |
+| `Microsoft.UI.Xaml.Input` | 28 | 0 | 14 |
 | `Microsoft.UI.Xaml.Markup` | 3 | 1 | 9 |
 | `Microsoft.UI.Xaml.Media` | 26 | 2 | 13 |
 | `Microsoft.UI.Xaml.Media.Animation` | 54 | 0 | 4 |
@@ -100,7 +100,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.UI.StartScreen` | 0 | 0 | 3 |
 | `Windows.UI.Text` | 3 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 0 | 0 | 1 |
-| **Total** | 574 | 44 | 482 |
+| **Total** | 577 | 44 | 481 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -934,7 +934,9 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `GettingFocusEventArgs` | class | implemented |  |
 | `HoldingEventHandler` | class | implemented |  |
 | `HoldingRoutedEventArgs` | class | implemented |  |
-| `InputScope` | class | unsupported |  |
+| `InputScope` | class | implemented |  |
+| `InputScopeName` | class | implemented |  |
+| `InputScopeNameValue` | enum | implemented |  |
 | `KeyEventHandler` | class | implemented |  |
 | `KeyRoutedEventArgs` | class | implemented |  |
 | `KeyboardAccelerator` | class | implemented |  |
