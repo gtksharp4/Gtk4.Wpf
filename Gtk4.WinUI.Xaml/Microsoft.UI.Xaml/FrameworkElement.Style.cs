@@ -13,6 +13,7 @@ namespace Microsoft.UI.Xaml;
 public partial class FrameworkElement
 {
 	Style? _appliedStyle;
+	Style? _appliedGeneric;
 	Dictionary<DependencyProperty, Setter>? _appliedSetters;
 
 	public static DependencyProperty StyleProperty { get; } = DependencyProperty.Register(
@@ -70,11 +71,13 @@ public partial class FrameworkElement
 
 	void ApplyStyle(Style? style)
 	{
-		if (ReferenceEquals(style, _appliedStyle))
+		var generic = TextGenericStyles.Find(this);
+		if (ReferenceEquals(style, _appliedStyle) && ReferenceEquals(generic, _appliedGeneric))
 			return;
 		_appliedStyle = style;
+		_appliedGeneric = generic;
 		style?.Seal();
-		var next = style?.Flatten() ?? new Dictionary<DependencyProperty, Setter>();
+		var next = TextGenericStyles.Layer(generic, style?.Flatten());
 		if (_appliedSetters != null)
 			foreach (var dp in _appliedSetters.Keys)
 				if (!next.ContainsKey(dp))

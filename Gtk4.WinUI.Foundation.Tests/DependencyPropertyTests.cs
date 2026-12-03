@@ -171,6 +171,7 @@ public class DependencyPropertyTests
 	[Fact]
 	public void Registering_a_name_twice_for_an_owner_throws()
 	{
+		_ = Probe.NumberProperty;
 		Assert.Throws<ArgumentException>(() => DependencyProperty.Register(
 			"Number", typeof(int), typeof(Probe), new PropertyMetadata(0)));
 	}

@@ -15,7 +15,7 @@ namespace Microsoft.UI.Xaml.Controls;
 /// selection, drag and reorder, incremental loading, semantic zoom, grouping and the multi-select checkbox are not
 /// implemented.
 /// </summary>
-public class ListViewBase : Selector
+public partial class ListViewBase : Selector
 {
 	readonly SelectedItemList _selectedItems;
 	ItemClickEventHandler? _itemClick;
@@ -137,6 +137,7 @@ public class ListViewBase : Selector
 		int index = IndexFromContainer(container);
 		if (index < 0)
 			return;
+		_focusIndex = index;
 		if (IsItemClickEnabled)
 			_itemClick?.Invoke(this, new ItemClickEventArgs { ClickedItem = Items[index], OriginalSource = container });
 		var selected = SelectedIndexes;
@@ -219,6 +220,7 @@ public class ListViewBase : Selector
 		else if (mode == ListViewSelectionMode.Single && owner.SelectedIndexes.Count > 1)
 			owner.SetSelection(owner.SelectedIndexes.Take(1).ToList());
 		owner._anchor = -1;
+		owner.RefreshItemStates();
 	}
 
 	static void OnHeaderFooterChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -321,9 +323,7 @@ public class ListViewItem : SelectorItem
 {
 	public ListViewItem()
 	{
-		Padding = new Thickness(16, 0, 12, 0);
-		MinWidth = 88;
-		MinHeight = 40;
+		RefreshStyle();
 	}
 }
 
@@ -332,10 +332,6 @@ public class GridViewItem : SelectorItem
 {
 	public GridViewItem()
 	{
-		Margin = new Thickness(0, 0, 4, 4);
-		Padding = new Thickness(0);
-		MinWidth = 44;
-		MinHeight = 44;
-		HorizontalContentAlignment = HorizontalAlignment.Center;
+		RefreshStyle();
 	}
 }

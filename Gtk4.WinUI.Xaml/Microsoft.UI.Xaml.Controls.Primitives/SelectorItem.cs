@@ -10,14 +10,12 @@ namespace Microsoft.UI.Xaml.Controls.Primitives;
 /// unless the item has a Background of its own. Pointer-over, pressed and focus visuals and the selection indicator
 /// pill need the visual states of the templating phase and are not drawn.
 /// </summary>
-public class SelectorItem : ContentControl
+public partial class SelectorItem : ContentControl
 {
 	bool _fromOwner;
 
 	protected SelectorItem()
 	{
-		HorizontalContentAlignment = HorizontalAlignment.Stretch;
-		VerticalContentAlignment = VerticalAlignment.Center;
 	}
 
 	public static DependencyProperty IsSelectedProperty { get; } = DependencyProperty.Register(
@@ -93,6 +91,11 @@ public class SelectorItem : ContentControl
 
 	void UpdateVisual()
 	{
+		if (IsTemplated)
+		{
+			UpdateVisualState(true);
+			return;
+		}
 		var peer = (Wpf.Controls.Control)Peer;
 		if (IsSelected && !HasLocalValue(BackgroundProperty)
 			&& FluentResources.TryGet("SubtleFillColorSecondaryBrush", ActualTheme, out object brush))
