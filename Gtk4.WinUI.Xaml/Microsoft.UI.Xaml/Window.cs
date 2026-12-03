@@ -27,7 +27,8 @@ public partial class Window
 
 	public Window()
 	{
-		Handle = WindowRegistry.Register(this);
+		// A WinUI window has its HWND from construction on; realizing the GTK window creates it without showing it.
+		Handle = WindowRegistry.Register(this, OperatingSystem.IsWindows() ? _peer.EnsureNativeHandle() : IntPtr.Zero);
 		RegisterPeerOwner();
 		AppWindow = new AppWindow(_peer, this);
 		InitTheme();

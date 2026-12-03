@@ -99,14 +99,18 @@ internal sealed partial class ElementCssStyle
 		return same ? null : brush;
 	}
 
-	/// <summary>Border brush + thickness (shared by Control and Border via AddOwner'd DPs).</summary>
-	internal static string Border(DependencyObject d)
+	/// <summary>
+	/// Border brush + thickness (shared by Control and Border via AddOwner'd DPs). <paramref name="styleThickness"/> is
+	/// the thickness the control's Aero2 style sets, used when the element sets none.
+	/// </summary>
+	internal static string Border(DependencyObject d, Thickness? styleThickness = null)
 	{
 		var brush = Explicit(d, Controls.Border.BorderBrushProperty) as Brush;
 		bool thickness = d.HasNonInheritedValue(Controls.Border.BorderThicknessProperty);
 		if (brush == null && !thickness) return string.Empty;
 		var thicknessValue = d.GetValue(Controls.Border.BorderThicknessProperty);
-		string width = BrushCss.BorderWidth(thicknessValue is Thickness t ? t : default);
+		var used = thickness || styleThickness == null ? (thicknessValue is Thickness t ? t : default) : styleThickness.Value;
+		string width = BrushCss.BorderWidth(used);
 		string color = BrushCss.BorderColor(brush);
 		// No brush: keep the width but draw nothing (the theme frame rule would otherwise paint).
 		return Join(width, "border-style: solid; " + (color.Length > 0 ? color : "border-color: transparent;"));

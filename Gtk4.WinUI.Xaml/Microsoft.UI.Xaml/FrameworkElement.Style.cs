@@ -48,6 +48,12 @@ public partial class FrameworkElement
 				fe.RefreshStylesInSubtree();
 	}
 
+	/// <summary>
+	/// Set on an element a control builds in code where WinUI's template has a different element type: an implicit
+	/// style for this element's type would reach a part that has no such element in WinUI. The default style still applies.
+	/// </summary>
+	internal bool IgnoresImplicitStyle { get; set; }
+
 	internal void RefreshStyle() =>
 		ApplyStyle(
 			HasLocalValue(StyleProperty) ? (Style?)GetValue(StyleProperty) : FindImplicitStyle(),
@@ -55,6 +61,8 @@ public partial class FrameworkElement
 
 	Style? FindImplicitStyle()
 	{
+		if (IgnoresImplicitStyle)
+			return null;
 		var type = GetType();
 		var keys = new List<object> { type };
 		if (this is Control control && control.DefaultStyleKeyCore is { } defaultKey && !Equals(defaultKey, type))

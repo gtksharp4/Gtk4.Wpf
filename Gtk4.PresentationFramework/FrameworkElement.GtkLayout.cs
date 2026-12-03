@@ -39,8 +39,8 @@ public abstract partial class FrameworkElement
 	/// </summary>
 	protected virtual void ApplyExplicitSize(Gtk.Widget widget)
 	{
-		int w = SizeRequest(Width, MinWidth, MaxWidth);
-		int h = SizeRequest(Height, MinHeight, MaxHeight);
+		int w = RequestedWidth();
+		int h = RequestedHeight();
 		if (w >= 0 || h >= 0)
 		{
 			widget.SetSizeRequest(w, h);
@@ -58,6 +58,26 @@ public abstract partial class FrameworkElement
 
 	/// <summary>Lets an element adjust the GTK alignment mapped from the WPF alignments.</summary>
 	internal virtual void OnLayoutAligned(Gtk.Widget widget, HorizontalAlignment ha, VerticalAlignment va) { }
+
+	/// <summary>
+	/// Space the widget adds outside its size request that WPF counts inside Width/Height: a TextBlock's Padding,
+	/// which GTK carries as label margins. The request is reduced by it, so the element still takes Width/Height.
+	/// </summary>
+	internal virtual Thickness SizeRequestInset => default;
+
+	int RequestedWidth()
+	{
+		var inset = SizeRequestInset;
+		return Shrink(SizeRequest(Width, MinWidth, MaxWidth), inset.Left + inset.Right);
+	}
+
+	int RequestedHeight()
+	{
+		var inset = SizeRequestInset;
+		return Shrink(SizeRequest(Height, MinHeight, MaxHeight), inset.Top + inset.Bottom);
+	}
+
+	static int Shrink(int request, double inset) => request < 0 ? request : Math.Max(0, request - (int)Math.Round(inset));
 
 	// A GTK size request is a minimum: an explicit size (clamped by Min/Max, as WPF does), else MinWidth/MinHeight.
 	static int SizeRequest(double size, double min, double max)

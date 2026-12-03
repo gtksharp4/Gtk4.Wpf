@@ -113,6 +113,32 @@ public class BorderCornerPixelGtkTests : WpfGtkTestBase
 	});
 
 	[Fact]
+	public void Unset_CornerRadius_paints_square_corners() => Run(() =>
+	{
+		// WPF's default CornerRadius is 0: the corner pixels are the border colour, not the theme frame's rounding.
+		var border = new Border
+		{
+			Width = 60, Height = 20, HorizontalAlignment = HorizontalAlignment.Left,
+			VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(10),
+			BorderThickness = new Thickness(1), BorderBrush = Brushes.Black, Background = Brushes.Red,
+		};
+		var host = new Grid { Background = Brushes.White, Width = 80, Height = 40 };
+		host.Children.Add(border);
+		var win = new WpfWindow { Width = 300, Height = 200, Content = host };
+		try
+		{
+			win.Show();
+			GtkPump.Until(() => host.Widget.IsMapped && host.ActualWidth > 0);
+			GtkPump.For(250);
+			var px = WidgetPixels.Capture(host.Widget);
+			foreach (var (x, y) in new[] { (10, 10), (69, 10), (69, 29), (10, 29) })
+				Assert.Equal((0, 0, 0), px.At(x, y));
+			Assert.Equal((255, 0, 0), px.At(11, 11));
+		}
+		finally { win.Close(); }
+	});
+
+	[Fact]
 	public void Straight_edges_and_interior_are_not_inset_or_clipped() => Run(() =>
 	{
 		var px = Render();

@@ -67,8 +67,12 @@ public partial class Border
 			_frame.Overflow = _defaultOverflow.Value;
 			_defaultOverflow = null;
 		}
-		string radius = HasNonInheritedValue(CornerRadiusProperty) ? BrushCss.BorderRadius(CornerRadius, BorderThickness) : string.Empty;
-		return ElementCssStyle.Join(ElementCssStyle.Background(this), ElementCssStyle.Border(this), radius,
-			ElementCssStyle.TextForeground(this));
+		string background = ElementCssStyle.Background(this);
+		string border = ElementCssStyle.Border(this);
+		// An unset CornerRadius is square in WPF; once the frame paints, Gtk.Frame would round it with the theme's radius.
+		bool paints = background.Length > 0 || border.Length > 0;
+		string radius = HasNonInheritedValue(CornerRadiusProperty) || paints
+			? BrushCss.BorderRadius(CornerRadius, BorderThickness) : string.Empty;
+		return ElementCssStyle.Join(background, border, radius, ElementCssStyle.TextForeground(this));
 	}
 }

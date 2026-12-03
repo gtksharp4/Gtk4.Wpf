@@ -86,7 +86,25 @@ public partial class TextBlock
 			new PropertyMetadata(default(Thickness), OnPaddingChanged));
 
 	static void OnPaddingChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
-		=> ((TextBlock)d).ApplyPadding();
+	{
+		var tb = (TextBlock)d;
+		// The size request depends on the padding (SizeRequestInset); re-laying out also re-applies the padding.
+		if (tb.HasBackingWidget) tb.ApplyLayoutToWidget(tb.Widget);
+		else tb.ApplyPadding();
+	}
+
+	// Without an inline host the label is the widget and its padding margins lie outside its size request; with one,
+	// the host takes the request and the padded label sits inside it.
+	internal override Thickness SizeRequestInset
+	{
+		get
+		{
+			if (_label == null || _inlineOverlay != null) return default;
+			var p = Padding;
+			return new Thickness(Math.Max(0, Math.Round(p.Left)), Math.Max(0, Math.Round(p.Top)),
+				Math.Max(0, Math.Round(p.Right)), Math.Max(0, Math.Round(p.Bottom)));
+		}
+	}
 
 	/// <summary>Gets or sets the padding inside the text block.</summary>
 	public Thickness Padding

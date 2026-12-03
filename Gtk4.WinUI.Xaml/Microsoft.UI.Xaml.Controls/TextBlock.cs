@@ -38,7 +38,7 @@ public sealed partial class TextBlock : FrameworkElement
 
 	public string Text
 	{
-		get => (string)GetValue(TextProperty);
+		get => (string?)GetValue(TextProperty) ?? string.Empty; // a binding may push null; an HSTRING is never null
 		set => SetValue(TextProperty, value ?? string.Empty);
 	}
 
@@ -78,8 +78,10 @@ public sealed partial class TextBlock : FrameworkElement
 		{
 			if (_syncing)
 				return;
-			ReplaceInlines((string)value!);
-			peer.Text = (string)value!;
+			// A binding whose source value is null clears the text, as in WinUI.
+			string text = (string?)value ?? string.Empty;
+			ReplaceInlines(text);
+			peer.Text = text;
 		}
 		else if (dp == FontSizeProperty) peer.FontSize = (double)value!;
 		else if (dp == ForegroundProperty) ApplyForeground(peer);
