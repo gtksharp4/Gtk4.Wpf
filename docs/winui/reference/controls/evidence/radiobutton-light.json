@@ -1,0 +1,183 @@
+{
+  "exe": "C:\\CommonLibrary\\wt\\winui-m1-pixel-harness\\docs\\winui\\reference\\app\\bin\\x64\\Release\\net10.0-windows10.0.26100.0\\win-x64\\ReferenceApp.exe",
+  "steps": [],
+  "controls": [
+    {
+      "id": "Unchecked",
+      "type": "RadioButton",
+      "name": "Unchecked",
+      "enabled": true,
+      "x": 20,
+      "y": 20,
+      "width": 120,
+      "height": 32
+    },
+    {
+      "id": "Checked",
+      "type": "RadioButton",
+      "name": "Checked",
+      "enabled": true,
+      "x": 20,
+      "y": 64,
+      "width": 120,
+      "height": 32
+    },
+    {
+      "id": "Disabled",
+      "type": "RadioButton",
+      "name": "Disabled",
+      "enabled": false,
+      "x": 20,
+      "y": 108,
+      "width": 120,
+      "height": 32
+    },
+    {
+      "id": "DisabledChecked",
+      "type": "RadioButton",
+      "name": "Disabled checked",
+      "enabled": false,
+      "x": 20,
+      "y": 152,
+      "width": 136,
+      "height": 32
+    },
+    {
+      "id": "TitleBar",
+      "type": "TitleBar",
+      "name": "ReferenceApp radiobutton Light",
+      "enabled": true,
+      "x": 0,
+      "y": -23,
+      "width": 584,
+      "height": 23
+    },
+    {
+      "id": "SystemMenuBar",
+      "type": "MenuBar",
+      "name": "System Menu Bar",
+      "enabled": true,
+      "x": 0,
+      "y": -23,
+      "width": 22,
+      "height": 22
+    },
+    {
+      "id": "Item 1",
+      "type": "MenuItem",
+      "name": "System",
+      "enabled": true,
+      "x": 0,
+      "y": -23,
+      "width": 22,
+      "height": 22
+    },
+    {
+      "id": "Minimize",
+      "type": "Button",
+      "name": "Minimize",
+      "enabled": true,
+      "x": 445,
+      "y": -30,
+      "width": 47,
+      "height": 30
+    },
+    {
+      "id": "Maximize",
+      "type": "Button",
+      "name": "Maximize",
+      "enabled": true,
+      "x": 492,
+      "y": -30,
+      "width": 46,
+      "height": 30
+    },
+    {
+      "id": "Close",
+      "type": "Button",
+      "name": "Close",
+      "enabled": true,
+      "x": 538,
+      "y": -30,
+      "width": 47,
+      "height": 30
+    }
+  ],
+  "windowRect": [
+    80,
+    80,
+    600,
+    500
+  ],
+  "fullSize": [
+    586,
+    493
+  ],
+  "title": "ReferenceApp radiobutton Light",
+  "class": "WinUIDesktopWin32WindowClass",
+  "dpi": 96,
+  "scalePercent": 100,
+  "actions": [],
+  "appTookForeground": false,
+  "foregroundChangedByOtherProcesses": false,
+  "separateDesktop": true,
+  "foreground": [
+    {
+      "Label": "start",
+      "Hwnd": 0,
+      "Class": "",
+      "Title": "(other process)",
+      "Pid": 0,
+      "Utc": "2026-12-03T10:51:22.8828666Z"
+    },
+    {
+      "Label": "after-launch",
+      "Hwnd": 0,
+      "Class": "",
+      "Title": "(other process)",
+      "Pid": 0,
+      "Utc": "2026-12-03T10:51:22.8991127Z"
+    },
+    {
+      "Label": "window-found",
+      "Hwnd": 0,
+      "Class": "",
+      "Title": "(other process)",
+      "Pid": 0,
+      "Utc": "2026-12-03T10:51:23.3792078Z"
+    },
+    {
+      "Label": "after-sizing",
+      "Hwnd": 0,
+      "Class": "",
+      "Title": "(other process)",
+      "Pid": 0,
+      "Utc": "2026-12-03T10:51:26.4062852Z"
+    },
+    {
+      "Label": "before-capture",
+      "Hwnd": 0,
+      "Class": "",
+      "Title": "(other process)",
+      "Pid": 0,
+      "Utc": "2026-12-03T10:51:26.5641941Z"
+    },
+    {
+      "Label": "after-capture",
+      "Hwnd": 0,
+      "Class": "",
+      "Title": "(other process)",
+      "Pid": 0,
+      "Utc": "2026-12-03T10:51:26.7995518Z"
+    },
+    {
+      "Label": "end",
+      "Hwnd": 0,
+      "Class": "",
+      "Title": "(other process)",
+      "Pid": 0,
+      "Utc": "2026-12-03T10:51:29.8540871Z"
+    }
+  ],
+  "exitCode": 0
+}

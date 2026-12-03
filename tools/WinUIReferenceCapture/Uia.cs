@@ -73,4 +73,37 @@ static class Uia
 				throw new InvalidOperationException($"{verb} is not supported by {target}");
 		}
 	}
+
+	/// <summary>
+	/// Every element with an AutomationId: control type and bounds in client-area pixels (the origin is the client
+	/// rectangle's top left, the same origin as the client PNG). Read-only UI Automation, no input.
+	/// </summary>
+	public static List<Dictionary<string, object?>> Bounds(IntPtr hwnd, int originX, int originY)
+	{
+		var result = new List<Dictionary<string, object?>>();
+		var all = AutomationElement.FromHandle(hwnd).FindAll(TreeScope.Descendants, Condition.TrueCondition);
+		foreach (AutomationElement element in all)
+		{
+			var c = element.Current;
+			if (c.AutomationId.Length == 0)
+			{
+				continue;
+			}
+
+			var r = c.BoundingRectangle;
+			result.Add(new Dictionary<string, object?>
+			{
+				["id"] = c.AutomationId,
+				["type"] = c.ControlType.ProgrammaticName.Replace("ControlType.", ""),
+				["name"] = c.Name,
+				["enabled"] = c.IsEnabled,
+				["x"] = (int)Math.Round(r.X) - originX,
+				["y"] = (int)Math.Round(r.Y) - originY,
+				["width"] = (int)Math.Round(r.Width),
+				["height"] = (int)Math.Round(r.Height),
+			});
+		}
+
+		return result;
+	}
 }

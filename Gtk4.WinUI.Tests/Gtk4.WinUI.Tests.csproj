@@ -31,4 +31,9 @@
     <ProjectReference Include="..\Gtk4.PresentationFramework\Gtk4.PresentationFramework.csproj" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- The page builder shared with the real WinUI reference app (docs/winui/reference/app). -->
+    <Compile Include="..\docs\winui\reference\app\ReferencePages.cs" Link="Pixels\ReferencePages.cs" />
+  </ItemGroup>
+
 </Project>

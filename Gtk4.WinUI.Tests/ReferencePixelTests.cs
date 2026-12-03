@@ -1,0 +1,208 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Text;
+using Gtk4.WinUI.Tests.Pixels;
+using Microsoft.UI.Xaml;
+using ReferenceApp;
+using Xunit;
+
+namespace Gtk4.WinUI.Tests;
+
+/// <summary>
+/// Renders each reference page (the same C# tree the real WinUI 3 reference app shows) through the layer in a real GTK
+/// window and compares it with the capture of real WinUI under docs/winui/reference/controls: the pixels of the page
+/// and the bounds of every control (UI Automation bounds of the real app). The layer does not match yet, so each case
+/// is held to the baseline measured in docs/winui/fidelity.md: it may get better, never worse. Set
+/// WINUI_FIDELITY_REPORT to a file to append one measurement line per case (the numbers of fidelity.md), and
+/// WINUI_FIDELITY_DUMP to a directory to also save what the layer rendered (this also skips the font gate).
+/// </summary>
+public class ReferencePixelTests : GtkTestBase
+{
+	/// <summary>Largest per-channel difference that still counts as the same pixel.</summary>
+	const int Tolerance = 6;
+
+	/// <summary>Pixels of run-to-run jitter (text anti-aliasing, caret) allowed on top of a baseline.</summary>
+	const int Jitter = 40;
+
+	public static TheoryData<string, string> Cases()
+	{
+		var data = new TheoryData<string, string>();
+		foreach (var page in ReferencePage.Names)
+			foreach (var theme in new[] { "Light", "Dark" })
+				data.Add(page, theme);
+		return data;
+	}
+
+	sealed record Rendered(RgbaImage Image, Dictionary<string, (int X, int Y, int W, int H)> Bounds);
+
+	static Rendered Render(ReferencePage page)
+	{
+		var window = new Window { NoActivate = true, Content = page.Root };
+		try
+		{
+			window.Activate();
+			Assert.True(Pump(() => page.Root.Peer.Widget.IsMapped && page.Root.Peer.Widget.Width > 0), "not laid out");
+			// The reference app was never given focus: drop the focus the activation gave the first control.
+			System.Windows.Input.Keyboard.ClearFocus();
+			Pump(() => false, 700);
+			var pixels = WidgetPixels.Capture(page.Root.Peer.Widget);
+			var rgba = new byte[pixels.Width * pixels.Height * 4];
+			for (var y = 0; y < pixels.Height; y++)
+				for (var x = 0; x < pixels.Width; x++)
+				{
+					var p = pixels.At(x, y);
+					var i = (y * pixels.Width + x) * 4;
+					rgba[i] = p.R;
+					rgba[i + 1] = p.G;
+					rgba[i + 2] = p.B;
+					rgba[i + 3] = 255;
+				}
+
+			var bounds = new Dictionary<string, (int, int, int, int)>();
+			foreach (var control in page.Controls)
+				if (control.Value.Peer.Widget.ComputeBounds(page.Root.Peer.Widget, out var b))
+					bounds[control.Key] = ((int)Math.Round(b.X), (int)Math.Round(b.Y), (int)Math.Round(b.Width),
+						(int)Math.Round(b.Height));
+			return new Rendered(new RgbaImage(pixels.Width, pixels.Height, rgba), bounds);
+		}
+		finally
+		{
+			window.Close();
+		}
+	}
+
+	sealed record Measurement(
+		PixelDiff Page, string PerControl, int GeometryDelta, string GeometryDetail, string Missing);
+
+	static Measurement Measure(string pageName, string themeName)
+	{
+		var theme = Enum.Parse<ElementTheme>(themeName);
+		var page = ReferencePage.Build(pageName, theme);
+		var tracked = new HashSet<string>(page.Controls.Select(c => c.Key));
+		var rendered = Render(page);
+		var actual = rendered.Image;
+		var dump = Environment.GetEnvironmentVariable("WINUI_FIDELITY_DUMP");
+		if (!string.IsNullOrEmpty(dump))
+			actual.Save(Path.Combine(dump, ReferenceCaptures.Key(pageName, themeName) + "-actual.png"));
+		var reference = RgbaImage.Load(ReferenceCaptures.ImagePath(pageName, themeName))
+			.Crop(0, 0, (int)ReferencePage.Width, (int)ReferencePage.Height);
+		var diff = PixelCompare.Compare(reference, actual, Tolerance);
+		var perControl = new StringBuilder();
+		var geometry = new StringBuilder();
+		var evidence = ReferenceCaptures.Bounds(pageName, themeName);
+		var missing = tracked.Where(id => !evidence.Any(c => c.Id == id) || !rendered.Bounds.ContainsKey(id))
+			.OrderBy(id => id, StringComparer.Ordinal).ToList();
+		var worstGeometry = 0;
+		if (!diff.SizeMismatch)
+		{
+			foreach (var c in evidence.Where(c => tracked.Contains(c.Id)))
+			{
+				var d = PixelCompare.Compare(reference.Crop(c.X, c.Y, c.Width, c.Height),
+					actual.Crop(c.X, c.Y, c.Width, c.Height), Tolerance);
+				perControl.Append(CultureInfo.InvariantCulture, $"{c.Id}={d.DiffPixels}/{d.WorstDelta}; ");
+				if (rendered.Bounds.TryGetValue(c.Id, out var b))
+				{
+					var delta = new[] { b.X - c.X, b.Y - c.Y, b.W - c.Width, b.H - c.Height }.Max(Math.Abs);
+					worstGeometry = Math.Max(worstGeometry, delta);
+					geometry.Append(CultureInfo.InvariantCulture,
+						$"{c.Id}: real {c.X},{c.Y} {c.Width}x{c.Height}, layer {b.X},{b.Y} {b.W}x{b.H}; ");
+				}
+			}
+
+			if (diff.DiffPixels > 0)
+			{
+				var dir = Path.Combine(AppContext.BaseDirectory, "pixel-diffs");
+				PixelCompare.SideBySide(reference, actual, diff.DiffImage!)
+					.Save(Path.Combine(dir, ReferenceCaptures.Key(pageName, themeName) + "-diff.png"));
+			}
+		}
+
+		var report = Environment.GetEnvironmentVariable("WINUI_FIDELITY_REPORT");
+		if (!string.IsNullOrEmpty(report))
+		{
+			lock (typeof(ReferencePixelTests))
+				File.AppendAllText(report, string.Join("|", pageName, themeName, diff.SizeMismatch ? -1 : diff.DiffPixels,
+					diff.WorstDelta, diff.Width * diff.Height, worstGeometry, perControl.ToString().Trim(),
+					geometry.ToString().Trim()) + Environment.NewLine);
+		}
+
+		return new Measurement(diff, perControl.ToString(), worstGeometry, geometry.ToString(),
+			string.Join(", ", missing));
+	}
+
+	static void RequireFont()
+	{
+		if (Environment.GetEnvironmentVariable("WINUI_FIDELITY_DUMP") == null)
+			WinUiFont.Require();
+	}
+
+	/// <summary>
+	/// The baseline of docs/winui/fidelity.md: the pixels that differ (past <see cref="Tolerance"/>) and the largest
+	/// bounds difference in pixels, measured when the harness was added. Lower these when the layer improves.
+	/// </summary>
+	static readonly Dictionary<string, (int Pixels, int Geometry)> Baseline = new()
+	{
+		["button-dark"] = (581, 1),
+		["button-light"] = (673, 1),
+		["checkbox-dark"] = (4256, 2),
+		["checkbox-light"] = (3434, 2),
+		["combobox-dark"] = (19127, 26),
+		["combobox-light"] = (10758, 26),
+		["infobar-dark"] = (21997, 6),
+		["infobar-light"] = (24523, 6),
+		["listview-dark"] = (10572, 0),
+		["listview-light"] = (10527, 0),
+		["navigationview-dark"] = (75338, 0),
+		["navigationview-light"] = (16720, 0),
+		["progressbar-dark"] = (4752, 3),
+		["progressbar-light"] = (4750, 3),
+		["radiobutton-dark"] = (2105, 0),
+		["radiobutton-light"] = (1761, 0),
+		["slider-dark"] = (3341, 2),
+		["slider-light"] = (3273, 2),
+		["textbox-dark"] = (3063, 0),
+		["textbox-light"] = (3667, 0),
+		["togglebutton-dark"] = (1570, 1),
+		["togglebutton-light"] = (6289, 1),
+		["toggleswitch-dark"] = (6787, 42),
+		["toggleswitch-light"] = (6288, 42),
+	};
+
+	static (int Pixels, int Geometry) BaselineOf(string page, string theme) =>
+		Baseline.TryGetValue(ReferenceCaptures.Key(page, theme), out var b)
+			? b : throw new InvalidOperationException("No baseline for " + page + " " + theme + " in fidelity.md.");
+
+	[Theory]
+	[MemberData(nameof(Cases))]
+	public void The_page_pixels_are_no_further_from_real_WinUI_than_the_baseline(string page, string theme)
+	{
+		Run(() =>
+		{
+			RequireFont();
+			var m = Measure(page, theme);
+			Assert.False(m.Page.SizeMismatch, "The rendered page and the capture differ in size.");
+			var allowed = BaselineOf(page, theme).Pixels + Jitter;
+			Assert.True(m.Page.DiffPixels <= allowed,
+				$"{page} {theme}: {m.Page} but the baseline is {allowed} px. Per control (px/worst): {m.PerControl}");
+		});
+	}
+
+	[Theory]
+	[MemberData(nameof(Cases))]
+	public void The_control_bounds_are_no_further_from_real_WinUI_than_the_baseline(string page, string theme)
+	{
+		Run(() =>
+		{
+			RequireFont();
+			var m = Measure(page, theme);
+			Assert.False(m.Page.SizeMismatch, "The rendered page and the capture differ in size: no geometry was compared.");
+			Assert.True(m.Missing.Length == 0, $"{page} {theme}: no bounds in the capture or in the layer for: {m.Missing}.");
+			var allowed = BaselineOf(page, theme).Geometry;
+			Assert.True(m.GeometryDelta <= allowed,
+				$"{page} {theme}: bounds differ by up to {m.GeometryDelta} px but the baseline is {allowed}. {m.GeometryDetail}");
+		});
+	}
+}

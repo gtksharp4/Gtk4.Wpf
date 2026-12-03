@@ -31,3 +31,23 @@ Notes:
   because of the invisible resize borders.
 * The window background is a flat light grey. Whether that is the Mica base colour or `PrintWindow` leaving the
   backdrop out was not determined, so do not treat the exact grey as a pixel reference.
+
+## Control captures (`controls/`)
+
+`controls/<page>-<light|dark>.png` is one census control per page (Button, ToggleButton, CheckBox, RadioButton,
+TextBox, ComboBox, Slider, ToggleSwitch, ProgressBar, ListView, NavigationView, InfoBar), each with its disabled and
+checked/selected variants, 400x300 at 96 DPI; `controls/evidence/<page>-<theme>.json` has the foreground samples
+(`appTookForeground` is `false` for all 24) and the UI Automation bounds of every control with an AutomationId, in
+pixels from the page's top left. The app is `docs/winui/reference/app` (Windows App SDK 2.7.0, unpackaged,
+self-contained, not in the solution); its page tree is `ReferencePages.cs`, which `Gtk4.WinUI.Tests` compiles too, so
+the layer renders exactly what the real app shows. Re-create with `tools/WinUIReferenceCapture/capture-controls.sh`.
+
+* The image is the page root rendered by the app itself with `RenderTargetBitmap` (`--rtb`). `PrintWindow` of the
+  window comes out blank while the Windows session is locked (checked 2026-12-03: `LogonUI.exe` running,
+  `OpenInputDesktop` denied; even the pristine hello app captured blank), `RenderTargetBitmap` does not depend on it.
+  `RenderTargetBitmap` excludes popups, so ContentDialog is not captured.
+* The page background is the explicit `ApplicationPageBackgroundThemeBrush` value (F3F3F3 / 202020), and the accent
+  palette is pinned to the Windows default blue in the app's `App.xaml`, so the captures do not depend on the
+  machine's accent colour (the first capture showed this machine's #3B5D92).
+* Pointer-over and pressed need input that UI Automation cannot produce: not captured.
+* Measurements against the layer: `docs/winui/fidelity.md`.
