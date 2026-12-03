@@ -326,12 +326,23 @@ public class GeneratorTests
 		=> Assert.Contains("new global::Microsoft.UI.Xaml.Data.Binding());", Page("<TextBlock Text=\"{Binding}\"/>"));
 
 	[Fact]
+	public void RelativeSource_in_a_binding_emits_the_mode()
+		=> Assert.Contains("RelativeSource = new global::Microsoft.UI.Xaml.Data.RelativeSource { Mode = "
+			+ "global::Microsoft.UI.Xaml.Data.RelativeSourceMode.Self }",
+			Page("<TextBlock Tag=\"t\" Text=\"{Binding Tag, RelativeSource={RelativeSource Self}}\"/>"));
+
+	[Fact]
+	public void RelativeSource_FindAncestor_is_an_error()
+		=> Assert.Contains("not supported", Fails(Wrap("Page",
+			"<TextBlock Text=\"{Binding Tag, RelativeSource={RelativeSource Mode=FindAncestor}}\"/>")).Message);
+
+	[Fact]
 	public void Binding_to_a_non_dependency_property_is_an_error()
 		=> Assert.Contains("not a dependency property", Fails(Wrap("Page", "<TextBlock FontSize=\"{Binding X}\"/>")).Message);
 
 	[Fact]
 	public void An_unsupported_binding_member_is_an_error()
-		=> Assert.Contains("RelativeSource", Fails(Wrap("Page", "<TextBlock Text=\"{Binding RelativeSource=Self}\"/>")).Message);
+		=> Assert.Contains("IsAsync", Fails(Wrap("Page", "<TextBlock Text=\"{Binding IsAsync=True}\"/>")).Message);
 
 	[Fact]
 	public void x_Null_emits_null()
@@ -344,16 +355,14 @@ public class GeneratorTests
 	// ---- unsupported features ----
 
 	[Theory]
-	[InlineData("<Button Content=\"{x:Bind Foo}\"/>", "x:Bind")]
 	[InlineData("<Button x:Load=\"False\"/>", "x:Load")]
-	[InlineData("<Button x:Phase=\"1\"/>", "x:Phase")]
 	[InlineData("<Button x:DeferLoadStrategy=\"Lazy\"/>", "x:DeferLoadStrategy")]
 	[InlineData("<Button x:Bind=\"Foo\"/>", "x:Bind")]
-	public void Compiled_binding_features_are_errors_naming_the_phase(string body, string what)
+	public void Unsupported_load_and_attribute_bind_features_are_errors(string body, string what)
 	{
 		string message = Fails(Wrap("Page", body)).Message;
 		Assert.Contains(what, message);
-		Assert.Contains("phase 4", message);
+		Assert.Contains("not supported", message);
 	}
 
 	[Fact]
@@ -362,11 +371,11 @@ public class GeneratorTests
 			extraNs: "xmlns:w=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation?IsApiContractPresent(Windows.Foundation.UniversalApiContract, 7)\"")).Message);
 
 	[Fact]
-	public void x_Uid_is_ignored_with_a_message()
+	public void x_Uid_emits_a_resource_lookup_per_text_property()
 	{
 		string xaml = Wrap("Page", "<Button x:Uid=\"Hello\"/>");
-		Assert.DoesNotContain("Uid", Gen(xaml, "Page"));
-		Assert.Contains(Messages(xaml, "Page"), m => m.Contains("x:Uid"));
+		string code = Gen(xaml, "Page");
+		Assert.Contains("__GFUid(() => __e1.Content, __x => __e1.Content = __x, \"Hello.Content\");", code);
 	}
 
 	[Fact]

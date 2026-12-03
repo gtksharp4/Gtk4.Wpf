@@ -242,14 +242,4 @@ public class ResourceAndBindingTests : GtkTestBase
 		});
 	}
 
-	[Fact]
-	public void TwoWay_throws_NotSupportedException_naming_the_phase()
-	{
-		Run(() =>
-		{
-			var ex = Assert.Throws<NotSupportedException>(() =>
-				new TextBlock().SetBinding(TextBlock.TextProperty, new Binding { Mode = BindingMode.TwoWay }));
-			Assert.Contains("phase 4", ex.Message);
-		});
-	}
 }

@@ -173,6 +173,8 @@ namespace Microsoft.UI.Xaml.Data
 {
 	public class BindingBase : DependencyObject { public BindingBase() { } }
 	public enum BindingMode { OneWay = 1, OneTime = 2, TwoWay = 3 }
+	public enum RelativeSourceMode { None = 0, TemplatedParent = 1, Self = 2 }
+	public sealed class RelativeSource : DependencyObject { public RelativeSource() { } public RelativeSourceMode Mode { get; set; } }
 	public enum UpdateSourceTrigger { Default = 0, PropertyChanged = 1, Explicit = 2, LostFocus = 3 }
 	public interface IValueConverter
 	{
@@ -192,6 +194,7 @@ namespace Microsoft.UI.Xaml.Data
 		public object FallbackValue { get; set; }
 		public object TargetNullValue { get; set; }
 		public UpdateSourceTrigger UpdateSourceTrigger { get; set; }
+		public RelativeSource RelativeSource { get; set; }
 	}
 	public sealed class BindingOperations
 	{
