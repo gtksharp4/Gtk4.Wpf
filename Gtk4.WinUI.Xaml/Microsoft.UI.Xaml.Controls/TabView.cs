@@ -89,6 +89,7 @@ public partial class TabView : Control
 		_root.Children.Add(_contentBorder);
 		ContentHost.Set(this, (System.Windows.Controls.ContentControl)Peer, _root);
 		KeyDown += OnTabViewKeyDown;
+		_stripGrid.SizeChanged += (s, e) => ApplyEqualWidths();
 		UpdateLook();
 	}
 
@@ -611,6 +612,7 @@ public partial class TabView : Control
 	{
 		for (int i = 0; i < _cells.Count; i++)
 			_cells[i].Update(i == _selectedIndex);
+		ApplyEqualWidths();
 	}
 
 	void UpdateLook()
