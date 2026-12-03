@@ -24,14 +24,14 @@ namespace Gtk4.MarkupCompiler.WinUI
 		public ISet<string> ProjectXamlFiles { get; set; }
 
 		/// <summary>
-		/// The project-relative paths of the dictionaries some <c>Source</c> refers to. When set, only these are compiled
-		/// as dictionaries; when null every dictionary root without <c>x:Class</c> is.
+		/// The project-relative paths of the dictionaries some <c>Source</c> refers to: only these are compiled as
+		/// dictionaries (a root without <c>x:Class</c> is otherwise skipped, as before). Null, when not prepared, compiles none.
 		/// </summary>
 		public ISet<string> ReferencedDictionaries { get; set; }
 
 		string _currentXamlPath;
 
-		/// <summary>Sets <see cref="ProjectXamlFiles"/> and <see cref="ReferencedDictionaries"/> from the XAML files of a build.</summary>
+		/// <summary>Sets the project and referenced-dictionary sets from the build's XAML files.</summary>
 		public void PrepareProject(IEnumerable<string> xamlPaths, string projectDirectory)
 		{
 			ProjectDirectory = projectDirectory;
@@ -125,7 +125,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 			return result;
 		}
 
-		/// <summary>The project-relative dictionary paths the XAML text refers to through <c>Source</c> (unresolved ones are left out).</summary>
+		/// <summary>The dictionary paths the XAML refers to through <c>Source</c> (unresolved ones are left out).</summary>
 		public static IEnumerable<string> FindDictionarySources(string xaml, string xamlKey)
 		{
 			XDocument doc;
@@ -146,7 +146,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 			if (!_resolver.HasReferences) return null;
 			if (!_resolver.DerivesFrom(ResolveDictionaryRoot(root), Ui + ".ResourceDictionary")) return null;
 			string key = KeyOf(xamlPath);
-			if (ReferencedDictionaries != null && !ReferencedDictionaries.Contains(key)) return null;
+			if (ReferencedDictionaries == null || !ReferencedDictionaries.Contains(key)) return null;
 			var name = new StringBuilder("__Dictionary_");
 			foreach (char c in key) name.Append(char.IsLetterOrDigit(c) ? c : '_');
 			className = DictionaryNamespace + "." + name;

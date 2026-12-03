@@ -16,6 +16,7 @@ public class DictionarySourceTests
 	{
 		using var gen = new WinUIXamlCodeGenerator { ItemType = "Page" };
 		gen.SetReferencePaths(RealFixture.RealPaths);
+		gen.ReferencedDictionaries = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { key };
 		if (projectFiles.Length > 0)
 			gen.ProjectXamlFiles = new HashSet<string>(projectFiles, StringComparer.OrdinalIgnoreCase);
 		return gen.Generate(xaml, out _, key, "TestApp");
@@ -90,7 +91,7 @@ public class DictionarySourceTests
 	}
 
 	[Fact]
-	public void Only_the_referenced_dictionaries_are_compiled_when_the_project_is_known()
+	public void Only_the_referenced_dictionaries_are_compiled()
 	{
 		using var gen = new WinUIXamlCodeGenerator { ItemType = "Page" };
 		gen.SetReferencePaths(RealFixture.RealPaths);
