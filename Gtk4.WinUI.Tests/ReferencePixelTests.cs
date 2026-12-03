@@ -167,8 +167,8 @@ public class ReferencePixelTests : GtkTestBase
 		["textbox-light"] = (3607, 0),
 		["togglebutton-dark"] = (722, 1),
 		["togglebutton-light"] = (827, 1),
-		["toggleswitch-dark"] = (6787, 42),
-		["toggleswitch-light"] = (6288, 42),
+		["toggleswitch-dark"] = (721, 1),
+		["toggleswitch-light"] = (744, 1),
 	};
 
 	static (int Pixels, int Geometry) BaselineOf(string page, string theme) =>
