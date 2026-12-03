@@ -250,6 +250,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 			{
 				if (e.Name.NamespaceName == XamlNs) return EmitXamlLiteral(e);
 				string fq = ResolveType(e.Name, e);
+				if (IsControlTemplate(fq)) return EmitControlTemplate(e, fq);
 				if (!IsOpaque(fq) && !_r.IsInstantiable(fq))
 					throw Err(e, "The type '" + fq + "' cannot be created in XAML: it has no public parameterless constructor.");
 				string id = "__e" + (++_counter);
@@ -257,7 +258,10 @@ namespace Gtk4.MarkupCompiler.WinUI
 				if (scope) _scopes.Add(id);
 				var lines = new List<string>();
 				_out.Push(lines);
+				string styleTarget = StyleTarget(e, fq);
+				if (styleTarget != null) _styleTargets.Push(styleTarget);
 				ProcessElement(e, id, fq, false);
+				if (styleTarget != null) _styleTargets.Pop();
 				_out.Pop();
 				if (scope) _scopes.RemoveAt(_scopes.Count - 1);
 				if (lines.Count == 0) return "new " + G(fq) + "()";
@@ -284,8 +288,10 @@ namespace Gtk4.MarkupCompiler.WinUI
 			{
 				string fieldModifier = (string)e.Attribute(XName.Get("FieldModifier", XamlNs));
 				PushDefaultBindMode(e);
+				bool isSetter = IsSetter(fq);
+				if (isSetter) EmitSetterAttributes(e, v);
 				// RequestedTheme goes last so the {ThemeResource} handlers are registered before the theme flips.
-				foreach (XAttribute a in e.Attributes().OrderBy(IsRequestedTheme))
+				foreach (XAttribute a in e.Attributes().OrderBy(IsRequestedTheme).Where(a => !isSetter || !IsSetterAttribute(a)))
 					ProcessAttribute(e, a, v, fq, isRoot, fieldModifier);
 				ProcessContent(e, v, fq);
 				EmitUid(e, v, fq);
@@ -349,7 +355,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 			void DeclareName(XElement e, string name, string v, string fq, bool isRoot, string modifier)
 			{
 				name = name.Trim();
-				if (!_names.Add(name)) throw Err(e, "The name '" + name + "' is already used in this XAML file.");
+				if (!(InTemplate ? _templateNames.Peek() : _names).Add(name)) throw Err(e, "The name '" + name + "' is already used in this XAML file.");
 				if (_r.FindPropertyType(fq, "Name") != null && _r.IsWritable(fq, "Name"))
 					Emit(v + ".Name = " + WinUIValues.Literal(name) + ";");
 				else if (IsOpaque(fq))
@@ -357,7 +363,9 @@ namespace Gtk4.MarkupCompiler.WinUI
 					_usesNameSetter = true;
 					Emit("__GFSetName(" + v + ", " + WinUIValues.Literal(name) + ");");
 				}
-				if (isRoot) return;
+				else if (NamesThroughHook(fq))
+					Emit(Runtime + ".SetName(" + v + ", " + WinUIValues.Literal(name) + ");");
+				if (isRoot || InTemplate) return;
 				string mod = string.IsNullOrWhiteSpace(modifier) ? "" : modifier.Trim() + " ";
 				_fields.Add(new[] { mod, G(fq), name });
 				Emit("this." + name + " = " + v + ";");
@@ -365,6 +373,18 @@ namespace Gtk4.MarkupCompiler.WinUI
 
 			void SetProperty(XElement e, string v, string fq, string prop, string text)
 			{
+				if (IsDeferredTemplateProperty(fq, prop) && _r.FindPropertyType(fq, prop) == null)
+				{
+					NoteDeferred(fq, prop);
+					return;
+				}
+				if (InTemplate && IsXBind(text, e))
+					throw Err(e, "{x:Bind} inside a ControlTemplate is not supported yet; use {TemplateBinding} or {Binding}.");
+				if (IsTemplateBinding(text, e))
+				{
+					EmitTemplateBinding(e, v, fq, prop, text);
+					return;
+				}
 				if (IsXBind(text, e))
 				{
 					EmitXBindProperty(e, v, fq, prop, text);
@@ -404,6 +424,8 @@ namespace Gtk4.MarkupCompiler.WinUI
 			string ValueExpr(string text, Type type, XElement ctx)
 			{
 				string trimmed = text.Trim();
+				if (type != null && type.FullName == "System.Type" && !WinUIMarkupExtension.IsExtension(trimmed))
+					return TypeofExpr(text, ctx);
 				if (WinUIMarkupExtension.IsExtension(trimmed))
 					return ExtensionExpr(WinUIMarkupExtension.Parse(trimmed), type, ctx);
 				if (text.StartsWith("{}", StringComparison.Ordinal)) text = text.Substring(2);
@@ -439,6 +461,8 @@ namespace Gtk4.MarkupCompiler.WinUI
 							throw Err(ctx, "{RelativeSource " + mode + "} is not supported: WinUI only has Self and TemplatedParent.");
 						return "new " + WinUIValues.Xaml + "Data.RelativeSource { Mode = " + WinUIValues.Xaml
 							+ "Data.RelativeSourceMode." + mode + " }";
+					case "TemplateBinding":
+						return BindingObject(ctx, me, true);
 					case "x:Null":
 						return "null";
 					case "x:Bind":
@@ -525,8 +549,9 @@ namespace Gtk4.MarkupCompiler.WinUI
 				if (item.Element == null) throw Err(owner, "A resource dictionary cannot contain text.");
 				string key = (string)item.Element.Attribute(XName.Get("Key", XamlNs));
 				if (key == null) key = (string)item.Element.Attribute(XName.Get("Name", XamlNs));
-				if (key == null) throw Err(item.Element, "Every resource needs an x:Key.");
-				Emit(target + "[" + WinUIValues.Literal(key) + "] = " + EmitObject(item.Element) + ";");
+				string keyExpr = key != null ? WinUIValues.Literal(key) : ImplicitKey(item.Element);
+				if (keyExpr == null) throw Err(item.Element, "Every resource needs an x:Key.");
+				Emit(target + "[" + keyExpr + "] = " + EmitObject(item.Element) + ";");
 			}
 
 			void AddContent(XElement owner, string v, string fq, string prop, bool isCollection, List<Item> items)
@@ -580,10 +605,9 @@ namespace Gtk4.MarkupCompiler.WinUI
 				int dot = local.IndexOf('.');
 				string ownerFq = ResolveType(XName.Get(local.Substring(0, dot), c.Name.NamespaceName), c);
 				string prop = local.Substring(dot + 1);
-				if (ownerFq != fq && !_r.DerivesFrom(fq, ownerFq))
-					throw Err(c, "'" + local + "' is not a property of '" + fq + "'.");
-				Type pt = _r.FindPropertyType(fq, prop);
-				if (pt == null) throw Err(c, "The property '" + prop + "' was not found on '" + fq + "'.");
+				bool attached = ownerFq != fq && !_r.DerivesFrom(fq, ownerFq);
+				Type pt = attached ? null : _r.FindPropertyType(fq, prop);
+				if (pt == null && !attached) throw Err(c, "The property '" + prop + "' was not found on '" + fq + "'.");
 
 				var items = new List<Item>();
 				var text = new StringBuilder();
@@ -602,6 +626,11 @@ namespace Gtk4.MarkupCompiler.WinUI
 				if (last.Trim().Length > 0) items.Add(new Item { Text = last });
 				if (items.Count == 0) return;
 				if (items.Count == 1 && items[0].Text != null) items[0].Text = items[0].Text.Trim();
+				if (attached)
+				{
+					if (TryAttachedCollection(c, v, fq, ownerFq, prop, items)) return;
+					throw Err(c, "'" + local + "' is not a property of '" + fq + "'.");
+				}
 
 				bool singleDictionary = items.Count == 1 && items[0].Element != null && CanAssign(items[0].Element, pt);
 				if (!singleDictionary && IsResourceDictionary(pt))
