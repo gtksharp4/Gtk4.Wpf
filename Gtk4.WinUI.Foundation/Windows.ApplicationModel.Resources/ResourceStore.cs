@@ -50,15 +50,23 @@ static class ResourceStore
 			languages.Add(culture.Name);
 		languages.Add("en-US");
 		languages.Add("en");
-		foreach (string language in languages)
-		{
-			string path = Path.Combine(strings, language, map + ".resw");
-			if (File.Exists(path))
-				return path;
-		}
 		if (Directory.Exists(strings))
 		{
-			foreach (string directory in Directory.GetDirectories(strings))
+			var folders = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+			var ordered = new List<string>(Directory.GetDirectories(strings));
+			ordered.Sort(StringComparer.OrdinalIgnoreCase);
+			foreach (string directory in ordered)
+			{
+				string name = Path.GetFileName(directory);
+				if (!folders.ContainsKey(name))
+					folders[name] = directory;
+			}
+			foreach (string language in languages)
+			{
+				if (folders.TryGetValue(language, out string? folder) && File.Exists(Path.Combine(folder, map + ".resw")))
+					return Path.Combine(folder, map + ".resw");
+			}
+			foreach (string directory in ordered)
 			{
 				string path = Path.Combine(directory, map + ".resw");
 				if (File.Exists(path))

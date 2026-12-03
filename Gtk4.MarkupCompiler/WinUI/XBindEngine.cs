@@ -42,7 +42,7 @@ sealed class __GFBindings
 			object value = null;
 			bool ok;
 			try { value = Get(); ok = true; }
-			catch (global::System.NullReferenceException) { ok = false; }
+			catch (global::System.NullReferenceException ex) when (IsPathNull(ex)) { ok = false; }
 			if (Mode != 0 && Owner.Tracking) Track();
 			_applying = true;
 			try
@@ -60,6 +60,19 @@ sealed class __GFBindings
 				}
 			}
 			finally { _applying = false; }
+		}
+
+		// A null step in a binding path throws from the generated lambda itself; a null reference thrown inside user
+		// code (a getter, a bound function, a handler owner) is a real bug and must not be swallowed.
+		internal static bool IsPathNull(global::System.NullReferenceException ex)
+		{
+			global::System.Reflection.MethodBase top = ex.TargetSite;
+			if (top == null) return true;
+			if (top.Name.IndexOf(""b__"", global::System.StringComparison.Ordinal) < 0
+				&& top.Name.IndexOf(""g__"", global::System.StringComparison.Ordinal) < 0) return false;
+			for (global::System.Type t = top.DeclaringType; t != null; t = t.DeclaringType)
+				if (t == typeof(__GFBindings).DeclaringType) return true;
+			return false;
 		}
 
 		internal static bool IsConversion(global::System.Exception ex)
@@ -88,7 +101,7 @@ sealed class __GFBindings
 				if (ConvertBack != null) value = ConvertBack(value, typeof(T));
 				set(To<T>(value));
 			}
-			catch (global::System.Exception ex) when (IsConversion(ex) || ex is global::System.NullReferenceException) { }
+			catch (global::System.Exception ex) when (IsConversion(ex) || (ex is global::System.NullReferenceException && IsPathNull((global::System.NullReferenceException)ex))) { }
 		}
 
 		internal void CallBack(object owner, global::System.Type type, string method)
@@ -116,7 +129,7 @@ sealed class __GFBindings
 				{
 					object owner;
 					try { owner = step.Owner(); }
-					catch (global::System.NullReferenceException) { owner = null; }
+					catch (global::System.NullReferenceException ex) when (IsPathNull(ex)) { owner = null; }
 					if (owner == null) break;
 					Watch(owner, step.Name);
 				}

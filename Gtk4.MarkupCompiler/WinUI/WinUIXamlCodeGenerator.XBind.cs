@@ -31,7 +31,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 
 			static bool IsFrameworkNamespace(string ns)
 				=> ns.StartsWith("Microsoft.UI.", StringComparison.Ordinal) || ns == "Microsoft.UI"
-					|| ns.StartsWith("Windows.", StringComparison.Ordinal) || ns.StartsWith("System", StringComparison.Ordinal);
+					|| ns.StartsWith("Windows.", StringComparison.Ordinal) || ns == "System" || ns.StartsWith("System.", StringComparison.Ordinal);
 
 			// A type of a using:/clr-namespace: namespace that no reference declares belongs to the project itself. Its
 			// members are unknown to the generator, so it is created with its default constructor and its attributes
@@ -240,7 +240,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 				}
 				string names = string.Join(", ", parameters.Select((p, i) => "__p" + i));
 				string guard = owner.StartsWith("this", StringComparison.Ordinal)
-					? "object __o; try { __o = " + owner + "; } catch (global::System.NullReferenceException) { return; } "
+					? "object __o; try { __o = " + owner + "; } catch (global::System.NullReferenceException __n) when (__n.TargetSite == null || __n.TargetSite.Name.Contains(\"b__\")) { return; } "
 						+ "if (__o == null) return; "
 					: "";
 				Emit(v + "." + ev + " += (" + names + ") => { " + guard + "__GFHandler" + index + "(" + expr + ")(" + names

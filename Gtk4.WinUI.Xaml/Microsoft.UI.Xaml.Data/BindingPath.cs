@@ -165,6 +165,8 @@ sealed class BindingPath
 	static PropertyInfo? FindIndexer(Type type, string index, out object? key)
 	{
 		key = null;
+		PropertyInfo? text = null;
+		bool numeric = int.TryParse(index, NumberStyles.Integer, CultureInfo.InvariantCulture, out _);
 		foreach (var property in type.GetProperties(Instance))
 		{
 			var parameters = property.GetIndexParameters();
@@ -172,17 +174,16 @@ sealed class BindingPath
 				continue;
 			var parameterType = parameters[0].ParameterType;
 			if (parameterType == typeof(string))
-			{
-				key = index;
-				return property;
-			}
-			if (parameterType.IsPrimitive && int.TryParse(index, NumberStyles.Integer, CultureInfo.InvariantCulture, out _))
+				text ??= property;
+			else if (numeric && parameterType.IsPrimitive)
 			{
 				key = Convert.ChangeType(index, parameterType, CultureInfo.InvariantCulture);
 				return property;
 			}
 		}
-		return null;
+		if (text != null)
+			key = index;
+		return text;
 	}
 
 	/// <summary>Converts a source or target value to <paramref name="type"/> the way a binding does.</summary>

@@ -197,6 +197,27 @@ public class BindingRuntimeTests : GtkTestBase
 		});
 	}
 
+
+	sealed class TwoIndexers
+	{
+		public string this[string key] => "string:" + key;
+		public string this[int index] => "int:" + index;
+	}
+
+	[Fact]
+	public void A_numeric_index_prefers_the_integer_indexer()
+	{
+		Run(() =>
+		{
+			var block = new TextBlock();
+			block.SetBinding(TextBlock.TextProperty,
+				new Binding { Source = new TwoIndexers(), Path = new PropertyPath("[0]") });
+			Assert.Equal("int:0", block.Text);
+			block.SetBinding(TextBlock.TextProperty,
+				new Binding { Source = new TwoIndexers(), Path = new PropertyPath("[abc]") });
+			Assert.Equal("string:abc", block.Text);
+		});
+	}
 	[Fact]
 	public void Indexers_follow_the_collection_and_dictionary_keys_work()
 	{

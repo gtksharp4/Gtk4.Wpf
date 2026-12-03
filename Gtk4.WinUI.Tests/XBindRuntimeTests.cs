@@ -101,6 +101,37 @@ namespace GenApp
 		});
 	}
 
+
+	[Fact]
+	public void RelativeSource_Self_binds_in_xaml()
+	{
+		var type = GeneratedPage.Build(GeneratedPage.Xaml(
+			"<TextBlock x:Name=\"T\" Tag=\"viaTag\" Text=\"{Binding Tag, RelativeSource={RelativeSource Self}}\"/>"),
+			"namespace GenApp { public partial class Sample : Microsoft.UI.Xaml.Controls.Page "
+			+ "{ public Sample() { InitializeComponent(); } } }");
+		Run(() =>
+		{
+			var page = (FrameworkElement)Activator.CreateInstance(type)!;
+			Assert.Equal("viaTag", Field(page, "T").Text);
+		});
+	}
+
+	[Fact]
+	public void A_null_reference_thrown_by_user_code_is_not_swallowed_by_a_binding()
+	{
+		var type = GeneratedPage.Build(GeneratedPage.Xaml(
+			"<TextBlock x:Name=\"T\" Text=\"{x:Bind local:Bugs.Boom('x'), FallbackValue='hidden'}\"/>"),
+			"namespace GenApp { public static class Bugs { public static string Boom(string s) "
+			+ "{ string t = null; return t.Length.ToString(); } } "
+			+ "public partial class Sample : Microsoft.UI.Xaml.Controls.Page { public Sample() { InitializeComponent(); } } }");
+		Run(() =>
+		{
+			var ex = Assert.ThrowsAny<Exception>(() => Activator.CreateInstance(type));
+			Exception? inner = ex;
+			while (inner != null && inner is not NullReferenceException) inner = inner.InnerException;
+			Assert.NotNull(inner);
+		});
+	}
 	[Fact]
 	public void An_event_binding_calls_the_view_model_and_is_a_no_op_without_one()
 	{

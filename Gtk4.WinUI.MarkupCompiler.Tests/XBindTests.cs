@@ -201,6 +201,10 @@ namespace TestApp
 			+ "<TextBlock Text=\"{Binding Name, Converter={StaticResource up}}\"/>");
 	}
 
+
+	[Fact]
+	public void A_project_namespace_that_merely_starts_with_System_is_a_project_type()
+		=> Assert.Contains("global::SystemMonitor.Gauge", Gen(Page("<s:Gauge/>", "xmlns:s=\"using:SystemMonitor\"")));
 	[Fact]
 	public void A_framework_namespace_typo_is_still_an_error()
 		=> Assert.Contains("Nope", Assert.Throws<XamlCodeGeneratorException>(

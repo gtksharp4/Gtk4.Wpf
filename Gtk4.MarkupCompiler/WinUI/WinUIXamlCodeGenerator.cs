@@ -241,7 +241,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 				}
 				if (TryProjectType(name, nss, out string projectFq)) return projectFq;
 				throw Err(at, "The type '" + name.LocalName + "' was not found in " + string.Join(", ", nss)
-					+ ". Types declared in the project itself are not resolved yet.");
+					+ ". Check the xmlns declaration and the type name.");
 			}
 
 			void Emit(string line) => _out.Peek().Add(line);
@@ -306,8 +306,8 @@ namespace Gtk4.MarkupCompiler.WinUI
 						case "Uid": return;
 						case "Phase": case "DefaultBindMode": return;
 						case "Bind": case "Load": case "DeferLoadStrategy":
-							throw Err(e, "x:" + local + " is not supported yet: compiled bindings, x:Load and x:Phase "
-								+ "arrive with phase 4.");
+							throw Err(e, "x:" + local + " is not supported yet; use {x:Bind} as a markup extension on a "
+								+ "property or event attribute, and avoid x:Load / x:DeferLoadStrategy.");
 					}
 					throw Err(e, "The XAML directive 'x:" + local + "' is not supported.");
 				}
@@ -431,10 +431,17 @@ namespace Gtk4.MarkupCompiler.WinUI
 						string call = "__GFStaticResource(" + string.Join(", ", args) + ")";
 						Type unwrapped = WinUIValues.Unwrap(type);
 						return unwrapped == null || unwrapped.FullName == "System.Object" ? call : "(" + WinUIValues.Global(type) + ")" + call;
+					case "RelativeSource":
+						string mode = me.Positional.Count > 0 ? me.Positional[0]
+							: me.Named.Where(n => n.Key == "Mode").Select(n => n.Value).FirstOrDefault();
+						if (mode != "Self" && mode != "TemplatedParent")
+							throw Err(ctx, "{RelativeSource " + mode + "} is not supported: WinUI only has Self and TemplatedParent.");
+						return "new " + WinUIValues.Xaml + "Data.RelativeSource { Mode = " + WinUIValues.Xaml
+							+ "Data.RelativeSourceMode." + mode + " }";
 					case "x:Null":
 						return "null";
 					case "x:Bind":
-						throw Err(ctx, "{x:Bind} is not supported yet: compiled bindings arrive with phase 4.");
+						throw Err(ctx, "{x:Bind} is only supported directly on a property or event attribute.");
 					case "Binding":
 						throw Err(ctx, "{Binding} can only be set directly on a property of a framework element.");
 				}

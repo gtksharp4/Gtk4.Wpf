@@ -38,6 +38,28 @@ public class ResourceLoaderTests : GtkTestBase
 		Assert.Equal("plain value", windows.GetStringForUri(new Uri("ms-resource:///Resources/Plain")));
 	}
 
+
+	[Fact]
+	public void Language_folders_match_case_insensitively_and_prefer_en_US_over_other_languages()
+	{
+		string strings = Path.Combine(AppContext.BaseDirectory, "Strings");
+		foreach (string lang in new[] { "de-de", "en-us", "fr-fr" })
+		{
+			Directory.CreateDirectory(Path.Combine(strings, lang));
+			File.WriteAllText(Path.Combine(strings, lang, "Cased.resw"),
+				"<root><data name=\"Lang\"><value>" + lang + "</value></data></root>");
+		}
+		var culture = System.Globalization.CultureInfo.CurrentUICulture;
+		System.Globalization.CultureInfo.CurrentUICulture = new System.Globalization.CultureInfo("it-IT");
+		try
+		{
+			Assert.Equal("en-us", new WinLoader("Cased").GetString("Lang"));
+		}
+		finally
+		{
+			System.Globalization.CultureInfo.CurrentUICulture = culture;
+		}
+	}
 	[Fact]
 	public void x_Uid_sets_the_properties_that_have_resources_and_resources_win_over_markup()
 	{
