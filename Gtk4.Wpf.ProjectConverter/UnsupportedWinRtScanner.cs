@@ -136,7 +136,7 @@ static class UnsupportedWinRtScanner
 		}
 	}
 
-	/// <summary>Scans every .cs file under the project directory, skipping build output.</summary>
+	/// <summary>Scans every .cs file under the project directory, skipping build output and hidden folders.</summary>
 	public static IReadOnlyList<Finding> ScanProject(string projectFile)
 	{
 		var root = Path.GetDirectoryName(Path.GetFullPath(projectFile))!;
@@ -171,7 +171,7 @@ static class UnsupportedWinRtScanner
 		.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
 		.SkipLast(1)
 		.Any(s => IsOutputSegment(s)
-			|| s == ".git" || s == "node_modules");
+			|| s.StartsWith(".", StringComparison.Ordinal) || s == "node_modules");
 
 	static bool IsOutputSegment(string s) =>
 		s.Equals("bin", StringComparison.OrdinalIgnoreCase) || s.Equals("obj", StringComparison.OrdinalIgnoreCase)
