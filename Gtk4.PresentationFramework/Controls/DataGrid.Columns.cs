@@ -154,7 +154,8 @@ public partial class DataGrid
 			return;
 		}
 
-		// Header row (with sort click handlers). Each header is a label: DataGridColumnHeader is object model only.
+		// Header row (with sort click handlers). Each header is a label, presented for its DataGridColumnHeader.
+		var headers = HeaderContainers;
 		for (int c = 0; c < cols.Count; c++)
 		{
 			var col = cols[c];
@@ -170,6 +171,11 @@ public partial class DataGrid
 			}
 			_grid.Attach(headerCell, c, 0, 1, 1);
 			AttachHeaderClick(hdr, col);
+			if (c < headers.Count && headers[c].Column == col)
+			{
+				headers[c].PresentedWidget = hdr;
+				AttachHeaderSecondaryClick(hdr, headers[c]);
+			}
 		}
 		// WPF's trailing filler header takes the width the columns leave, out to the grid's right edge.
 		bool fillerExpands = !cols.Any(c => c.Width.IsStar);

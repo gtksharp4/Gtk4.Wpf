@@ -51,6 +51,10 @@ public abstract partial class FrameworkElement
 		RegisterContextMenuClassHandlers();
 	}
 
+	/// <summary>The on-screen widget a context menu opened for this element anchors to: its widget, unless another
+	/// widget presents the element (a DataGrid draws its column headers itself).</summary>
+	internal virtual Gtk.Widget PopupAnchorWidget => Widget;
+
 	internal override void OnContextMenuRequested(Point position)
 	{
 		var args = new ContextMenuEventArgs(this, opening: true, position.X, position.Y);

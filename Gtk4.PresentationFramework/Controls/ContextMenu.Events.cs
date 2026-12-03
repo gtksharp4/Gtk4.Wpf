@@ -39,8 +39,9 @@ public partial class ContextMenu
 			_placementTargetSet = true;
 		}
 		// A popover needs a rooted parent; without a window only the open state is recorded.
-		if (target.Widget.Root != null)
-			Open(target.Widget);
+		var anchor = target.PopupAnchorWidget;
+		if (anchor.Root != null)
+			Open(anchor);
 		else
 			MarkOpenWithoutPopup();
 		RaiseEvent(new RoutedEventArgs(OpenedEvent));
