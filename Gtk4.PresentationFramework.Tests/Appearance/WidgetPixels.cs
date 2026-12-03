@@ -86,5 +86,7 @@ sealed class WidgetPixels
 		return (_data[i + 2], _data[i + 1], _data[i]);
 	}
 
+	internal int AlphaAt(int x, int y) => _data[y * _stride + x * 4 + 3];
+
 	internal (int R, int G, int B) Center => At(Width / 2, Height / 2);
 }

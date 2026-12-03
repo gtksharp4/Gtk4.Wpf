@@ -35,10 +35,19 @@ public partial class TextBox
 		_entry.AddCssClass(ExplicitHeightClass);
 	}
 
+	// GtkText asks for a natural width of 150 px whatever the size request, so a TextBox with Width="140" stood 156 px
+	// wide wherever its parent had room. With an explicit Width the natural width falls to the minimum, which the size
+	// request sets to that Width; -1 restores GTK's default.
+	void ApplyExplicitWidth()
+	{
+		if (_entry != null) _entry.MaxWidthChars = double.IsNaN(Width) ? -1 : 0;
+	}
+
 	/// <inheritdoc/>
 	protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)
 	{
 		base.OnPropertyChanged(e);
 		if (e.Property == HeightProperty) ApplyExplicitHeight();
+		if (e.Property == WidthProperty) ApplyExplicitWidth();
 	}
 }

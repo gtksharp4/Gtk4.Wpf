@@ -42,6 +42,7 @@ public partial class TextBox
 		AttachEnterBeforeWidget(_entry);
 		ApplyChrome(_entry);
 		ApplyExplicitHeight();
+		ApplyExplicitWidth();
 		return _entry;
 	}
 

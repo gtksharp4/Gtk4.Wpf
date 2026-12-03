@@ -95,8 +95,11 @@ public partial class ContextMenu : ItemsControl
 	/// <inheritdoc/>
 	protected override Gtk.Widget CreateItemsWidget()
 	{
-		_itemsBox = new Gtk.Box(Gtk.Orientation.Vertical, 2);
-		_popover = new Gtk.Popover { Child = _itemsBox };
+		EnsureChrome();
+		_itemsBox = new Gtk.Box(Gtk.Orientation.Vertical, 0);
+		_itemsBox.AddCssClass(ChromeClass);
+		_popover = new Gtk.Popover { Child = _itemsBox, HasArrow = false };
+		_popover.AddCssClass(ChromeClass);
 		_popover.Closed += OnPopoverClosed;
 		// Return the box as the "items widget"; the popover wraps it.
 		return _itemsBox;
@@ -107,7 +110,17 @@ public partial class ContextMenu : ItemsControl
 	internal Gtk.Popover? GtkPopover => _popover;
 
 	/// <inheritdoc/>
-	protected override void AddItemWidget(Gtk.Widget w) => _itemsBox!.Add(w);
+	protected override void AddItemWidget(Gtk.Widget w)
+	{
+		// A menu item is a flat Aero2 row here (its container, the item or a presenter of it, was just added).
+		for (int i = 0; ContainerAt(i) is { } container; i++)
+		{
+			if (container.Widget.Handle != w.Handle) continue;
+			var item = container as MenuItem ?? (container as ContentPresenter)?.Content as MenuItem;
+			item?.ApplyMenuRowChrome();
+		}
+		_itemsBox!.Add(w);
+	}
 
 	/// <inheritdoc/>
 	protected override void RemoveItemWidget(Gtk.Widget w) => _itemsBox!.Remove(w);
@@ -116,13 +129,18 @@ public partial class ContextMenu : ItemsControl
 	/// Opens the context menu anchored to <paramref name="parentWidget"/>.
 	/// Sets <see cref="IsOpen"/> = <c>true</c>.
 	/// </summary>
-	public void Open(Gtk.Widget parentWidget)
+	public void Open(Gtk.Widget parentWidget) => Open(parentWidget, null);
+
+	/// <summary>Opens the menu anchored to <paramref name="parentWidget"/>, with its top-left corner at
+	/// <paramref name="point"/> (in that widget's coordinates) when the placement is the mouse point.</summary>
+	internal void Open(Gtk.Widget parentWidget, Point? point)
 	{
 		// Ensure the widget tree is built.
 		_ = Widget;
 		if (_popover == null) return;
 		if (_popover.Parent is { } current && current.Handle != parentWidget.Handle) _popover.Unparent();
 		if (_popover.Parent == null) _popover.Parent = parentWidget;
+		ApplyPlacement(_popover, parentWidget, point);
 		ShowPopover();
 	}
 
