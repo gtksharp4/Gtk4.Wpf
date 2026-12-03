@@ -11,6 +11,7 @@ public partial class Control : FrameworkElement
 {
 	protected Control()
 	{
+		HookEffectiveEnabled();
 	}
 
 	public static DependencyProperty ForegroundProperty { get; } = DependencyProperty.Register(
@@ -92,7 +93,7 @@ public partial class Control : FrameworkElement
 
 	public bool IsEnabled
 	{
-		get => (bool)GetValue(IsEnabledProperty);
+		get => Peer.IsEnabled;
 		set => SetValue(IsEnabledProperty, value);
 	}
 
