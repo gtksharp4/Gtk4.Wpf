@@ -229,6 +229,32 @@ static class NativeProviders
 		}
 	}
 
+	/// <summary>RangeValue of a number box: its value within Minimum and Maximum; the value is clamped as typed text is.</summary>
+	public sealed class NumberBoxRange : IRangeValueProvider
+	{
+		readonly NumberBox _box;
+
+		public NumberBoxRange(NumberBox box) => _box = box;
+
+		public bool IsReadOnly => false;
+
+		public double LargeChange => _box.LargeChange;
+
+		public double Maximum => _box.Maximum;
+
+		public double Minimum => _box.Minimum;
+
+		public double SmallChange => _box.SmallChange;
+
+		public double Value => _box.Value;
+
+		public void SetValue(double value)
+		{
+			RequireEnabled(_box);
+			_box.Value = value;
+		}
+	}
+
 	public sealed class ScrollViewerScroll : IScrollProvider
 	{
 		const double NoScroll = -1;
