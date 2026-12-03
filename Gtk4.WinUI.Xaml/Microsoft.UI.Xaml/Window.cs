@@ -31,6 +31,7 @@ public partial class Window
 		RegisterPeerOwner();
 		AppWindow = new AppWindow(_peer, this);
 		InitTheme();
+		_peer.FontSize = 14; // the WinUI default, inherited by the WPF peers (WPF's own is 12)
 		_peer.Closing += OnPeerClosing;
 		_peer.Closed += OnPeerClosed;
 		_peer.Activated += (s, e) => RaiseActivated(WindowActivationState.CodeActivated);

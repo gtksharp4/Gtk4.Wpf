@@ -71,12 +71,15 @@ public class ReferencePixelTests : GtkTestBase
 		}
 	}
 
-	sealed record Measurement(PixelDiff Page, string PerControl, int GeometryDelta, string GeometryDetail);
+	sealed record Measurement(
+		PixelDiff Page, string PerControl, int GeometryDelta, string GeometryDetail, string Missing);
 
 	static Measurement Measure(string pageName, string themeName)
 	{
 		var theme = Enum.Parse<ElementTheme>(themeName);
-		var rendered = Render(ReferencePage.Build(pageName, theme));
+		var page = ReferencePage.Build(pageName, theme);
+		var tracked = new HashSet<string>(page.Controls.Select(c => c.Key));
+		var rendered = Render(page);
 		var actual = rendered.Image;
 		var dump = Environment.GetEnvironmentVariable("WINUI_FIDELITY_DUMP");
 		if (!string.IsNullOrEmpty(dump))
@@ -86,10 +89,13 @@ public class ReferencePixelTests : GtkTestBase
 		var diff = PixelCompare.Compare(reference, actual, Tolerance);
 		var perControl = new StringBuilder();
 		var geometry = new StringBuilder();
+		var evidence = ReferenceCaptures.Bounds(pageName, themeName);
+		var missing = tracked.Where(id => !evidence.Any(c => c.Id == id) || !rendered.Bounds.ContainsKey(id))
+			.OrderBy(id => id, StringComparer.Ordinal).ToList();
 		var worstGeometry = 0;
 		if (!diff.SizeMismatch)
 		{
-			foreach (var c in ReferenceCaptures.Bounds(pageName, themeName))
+			foreach (var c in evidence.Where(c => tracked.Contains(c.Id)))
 			{
 				var d = PixelCompare.Compare(reference.Crop(c.X, c.Y, c.Width, c.Height),
 					actual.Crop(c.X, c.Y, c.Width, c.Height), Tolerance);
@@ -120,7 +126,8 @@ public class ReferencePixelTests : GtkTestBase
 					geometry.ToString().Trim()) + Environment.NewLine);
 		}
 
-		return new Measurement(diff, perControl.ToString(), worstGeometry, geometry.ToString());
+		return new Measurement(diff, perControl.ToString(), worstGeometry, geometry.ToString(),
+			string.Join(", ", missing));
 	}
 
 	static void RequireFont()
@@ -135,30 +142,30 @@ public class ReferencePixelTests : GtkTestBase
 	/// </summary>
 	static readonly Dictionary<string, (int Pixels, int Geometry)> Baseline = new()
 	{
-		["button-dark"] = (602, 1),
-		["button-light"] = (696, 1),
-		["checkbox-dark"] = (4351, 2),
-		["checkbox-light"] = (3512, 2),
-		["combobox-dark"] = (19519, 26),
-		["combobox-light"] = (10983, 26),
-		["infobar-dark"] = (22446, 6),
-		["infobar-light"] = (25023, 6),
-		["listview-dark"] = (10793, 0),
-		["listview-light"] = (10747, 0),
-		["navigationview-dark"] = (76854, 0),
-		["navigationview-light"] = (17064, 0),
-		["progressbar-dark"] = (4857, 3),
-		["progressbar-light"] = (4855, 3),
-		["radiobutton-dark"] = (2157, 0),
-		["radiobutton-light"] = (1806, 0),
-		["slider-dark"] = (3417, 2),
-		["slider-light"] = (3348, 2),
-		["textbox-dark"] = (3153, 0),
-		["textbox-light"] = (3750, 0),
-		["togglebutton-dark"] = (1611, 1),
-		["togglebutton-light"] = (6424, 1),
-		["toggleswitch-dark"] = (6932, 42),
-		["toggleswitch-light"] = (6423, 42),
+		["button-dark"] = (581, 1),
+		["button-light"] = (673, 1),
+		["checkbox-dark"] = (4256, 2),
+		["checkbox-light"] = (3434, 2),
+		["combobox-dark"] = (19127, 26),
+		["combobox-light"] = (10758, 26),
+		["infobar-dark"] = (21997, 6),
+		["infobar-light"] = (24523, 6),
+		["listview-dark"] = (10572, 0),
+		["listview-light"] = (10527, 0),
+		["navigationview-dark"] = (75338, 0),
+		["navigationview-light"] = (16720, 0),
+		["progressbar-dark"] = (4752, 3),
+		["progressbar-light"] = (4750, 3),
+		["radiobutton-dark"] = (2105, 0),
+		["radiobutton-light"] = (1761, 0),
+		["slider-dark"] = (3341, 2),
+		["slider-light"] = (3273, 2),
+		["textbox-dark"] = (3063, 0),
+		["textbox-light"] = (3667, 0),
+		["togglebutton-dark"] = (1570, 1),
+		["togglebutton-light"] = (6289, 1),
+		["toggleswitch-dark"] = (6787, 42),
+		["toggleswitch-light"] = (6288, 42),
 	};
 
 	static (int Pixels, int Geometry) BaselineOf(string page, string theme) =>
@@ -188,6 +195,8 @@ public class ReferencePixelTests : GtkTestBase
 		{
 			RequireFont();
 			var m = Measure(page, theme);
+			Assert.False(m.Page.SizeMismatch, "The rendered page and the capture differ in size: no geometry was compared.");
+			Assert.True(m.Missing.Length == 0, $"{page} {theme}: no bounds in the capture or in the layer for: {m.Missing}.");
 			var allowed = BaselineOf(page, theme).Geometry;
 			Assert.True(m.GeometryDelta <= allowed,
 				$"{page} {theme}: bounds differ by up to {m.GeometryDelta} px but the baseline is {allowed}. {m.GeometryDetail}");

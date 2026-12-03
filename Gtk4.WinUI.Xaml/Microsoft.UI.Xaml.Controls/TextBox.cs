@@ -15,7 +15,6 @@ public class TextBox : Control
 	public TextBox()
 	{
 		HorizontalContentAlignment = HorizontalAlignment.Left;
-		MinHeight = 32; // TextControlThemeMinHeight
 		var peer = (WpfC.TextBox)Peer;
 		peer.TextChanged += (s, e) => OnPeerTextChanged();
 		peer.SelectionChanged += (s, e) => _selectionChanged?.Invoke(this, new RoutedEventArgs { OriginalSource = this });
