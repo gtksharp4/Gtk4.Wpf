@@ -29,6 +29,7 @@ public partial class Window
 	{
 		Handle = WindowRegistry.Register(this);
 		AppWindow = new AppWindow(_peer, this);
+		InitTheme();
 		_peer.Closing += OnPeerClosing;
 		_peer.Closed += OnPeerClosed;
 		_peer.Activated += (s, e) => RaiseActivated(WindowActivationState.CodeActivated);
@@ -69,7 +70,7 @@ public partial class Window
 		set
 		{
 			_backdrop = value;
-			_peer.Background = BackdropFallback.BrushFor(value);
+			ApplyThemeBackground();
 		}
 	}
 

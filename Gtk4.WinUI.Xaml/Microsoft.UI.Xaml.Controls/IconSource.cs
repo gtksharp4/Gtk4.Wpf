@@ -34,11 +34,12 @@ public class ImageIconSource : IconSource
 	}
 }
 
-/// <summary>The Fluent control resources; the layer's controls carry their own styling, so it only holds the flag.</summary>
+/// <summary>The Fluent theme colours, brushes and fonts as theme dictionaries; the layer's controls carry their own styling.</summary>
 public sealed class XamlControlsResources : ResourceDictionary
 {
 	public XamlControlsResources()
 	{
+		FluentResources.Populate(this);
 	}
 
 	public bool UseCompactResources { get; set; }

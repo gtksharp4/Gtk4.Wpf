@@ -13,7 +13,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 	/// fixed ordered list of <c>Microsoft.UI.Xaml.*</c> namespaces) and emits the <c>InitializeComponent</c> partial
 	/// class, plus the <c>Program.Main</c> for an <c>ApplicationDefinition</c>. No System.Xaml dependency.
 	/// </summary>
-	public sealed class WinUIXamlCodeGenerator : IDisposable
+	public sealed partial class WinUIXamlCodeGenerator : IDisposable
 	{
 		const string PresentationNs = "http://schemas.microsoft.com/winfx/2006/xaml/presentation";
 		const string XamlNs = "http://schemas.microsoft.com/winfx/2006/xaml";
@@ -88,7 +88,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 			return null;
 		}
 
-		sealed class Session
+		sealed partial class Session
 		{
 			readonly WinUIXamlCodeGenerator _g;
 			readonly DpSymbolResolver _r;
@@ -279,7 +279,8 @@ namespace Gtk4.MarkupCompiler.WinUI
 			void ProcessElement(XElement e, string v, string fq, bool isRoot)
 			{
 				string fieldModifier = (string)e.Attribute(XName.Get("FieldModifier", XamlNs));
-				foreach (XAttribute a in e.Attributes())
+				// RequestedTheme goes last so the {ThemeResource} handlers are registered before the theme flips.
+				foreach (XAttribute a in e.Attributes().OrderBy(IsRequestedTheme))
 					ProcessAttribute(e, a, v, fq, isRoot, fieldModifier);
 				ProcessContent(e, v, fq);
 			}
@@ -360,7 +361,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 					}
 				}
 				if (!_r.IsWritable(fq, prop)) throw Err(e, "The property '" + prop + "' of '" + fq + "' is read-only.");
-				Emit(v + "." + prop + " = " + ValueExpr(text, pt, e) + ";");
+				EmitPropertyAssignment(e, v, fq, prop, pt, text);
 			}
 
 			// The markup-extension name without its prefix, after checking an x: prefix really is the XAML namespace.
@@ -396,8 +397,8 @@ namespace Gtk4.MarkupCompiler.WinUI
 						if (name == "ThemeResource" && !_themeNoted)
 						{
 							_themeNoted = true;
-							_g._messages.Add("{ThemeResource} is resolved once, like {StaticResource}: theme switching "
-								+ "of resources arrives with phase 3.");
+							_g._messages.Add("{ThemeResource} on a property of an element follows theme changes; elsewhere (dictionaries, setters) "
+								+ "it is resolved once, like {StaticResource}.");
 						}
 						_usesStaticResource = true;
 						var args = new List<string> { WinUIValues.Literal(key) };

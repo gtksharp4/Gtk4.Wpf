@@ -6,7 +6,7 @@ using WpfD = System.Windows.Documents;
 
 namespace Microsoft.UI.Xaml.Documents;
 
-public class TextElement : DependencyObject
+public partial class TextElement : DependencyObject
 {
 	internal TextElement()
 	{
@@ -15,13 +15,37 @@ public class TextElement : DependencyObject
 
 public class Inline : TextElement
 {
+	Action? _owner;
+
 	internal Inline()
 	{
 	}
 
-	internal TextBlock? Owner { get; set; }
+	/// <summary>Called when the inlines changed: the text control (or block) the inline belongs to.</summary>
+	internal Action? Owner
+	{
+		get => _owner;
+		set
+		{
+			_owner = value;
+			OnOwnerChanged();
+		}
+	}
+
+	/// <summary>A nested inline (a Span's child) is owned by the same text control as its parent.</summary>
+	internal virtual void OnOwnerChanged()
+	{
+	}
+
+	/// <summary>Adds the text of this inline (and its children) to <paramref name="text"/>.</summary>
+	internal virtual void AppendText(StringBuilder text)
+	{
+	}
 
 	internal virtual WpfD.Inline CreatePeerInline() => new WpfD.Run();
+
+	internal override void OnPropertyChangedCore(DependencyProperty dp, object? oldValue, object? newValue) =>
+		_owner?.Invoke();
 }
 
 [Markup.ContentProperty(Name = "Text")]
@@ -41,9 +65,16 @@ public sealed class Run : Inline
 			value ??= string.Empty;
 			if (_text == value) return;
 			_text = value;
-			Owner?.SyncFromInlines();
+			Owner?.Invoke();
 		}
 	}
 
-	internal override WpfD.Inline CreatePeerInline() => new WpfD.Run(Text);
+	internal override void AppendText(StringBuilder text) => text.Append(Text);
+
+	internal override WpfD.Inline CreatePeerInline()
+	{
+		var run = new WpfD.Run(Text);
+		ApplyTextProperties(run);
+		return run;
+	}
 }

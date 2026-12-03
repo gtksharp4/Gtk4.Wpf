@@ -4,7 +4,7 @@ using WpfS = System.Windows.Shapes;
 
 namespace Microsoft.UI.Xaml.Shapes;
 
-public class Shape : FrameworkElement
+public partial class Shape : FrameworkElement
 {
 	protected Shape()
 	{
@@ -43,6 +43,7 @@ public class Shape : FrameworkElement
 	{
 		base.ApplyToPeer(dp, value);
 		var peer = (WpfS.Shape)Peer;
+		ApplyStrokeToPeer(peer, dp, value);
 		if (dp == FillProperty) peer.Fill = ((Brush?)value).ToWpf();
 		else if (dp == StrokeProperty) peer.Stroke = ((Brush?)value).ToWpf();
 		else if (dp == StrokeThicknessProperty) peer.StrokeThickness = (double)value!;
