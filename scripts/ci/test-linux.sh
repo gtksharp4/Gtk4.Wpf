@@ -47,7 +47,7 @@ run_annotated "Linux MarkupCompiler.Tests" dotnet test Gtk4.MarkupCompiler.Tests
 echo "== pack Gtk4.Wpf =="
 dotnet pack Gtk4.Wpf/Gtk4.Wpf.csproj -c Debug --no-build
 
-# Gtk4WinUIPackedNuspecTests inspects the WinUI drop-in package, packed the same way. The drop-in end-to-end gate
+# The drop-in end-to-end gate
 # below restores Gtk4.WinUI from this feed, so its dependency packages are packed too (a multi-targeted project
 # packs from its own outer pack; --no-build reuses the build above).
 echo "== pack the Gtk4.WinUI dependencies =="

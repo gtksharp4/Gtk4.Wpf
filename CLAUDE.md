@@ -105,7 +105,6 @@ The macOS CI job does not gate (`continue-on-error`): on the hosted runner the t
 a time, with App Nap off (measured by the `GtkPump STALL` lines, ~135 per run), so a different time-bounded test
 fails each run. Read its failures against the stall lines before treating one as a regression.
 
-
 ### Known flakes and the host crash
 
 - `TextScrollingTests` (for example `ScrollToEnd_right_after_AppendText_scrolls_to_the_bottom_and_ScrollToHome_back`)
@@ -125,9 +124,10 @@ fails each run. Read its failures against the stall lines before treating one as
   blur surface cannot be created `gsk_cairo_blur_start_drawing` returns a nil context and `finish_drawing` dereferences
   its missing user data. It is not a finalizer-thread unref and not a double-disposed surface in this repository. It did
   not reproduce in five later full runs (three direct, one in parallel pair, one through `dotnet test`), so no code fix
-  is claimed. The suite also leaks toplevel windows (about 790 and 2.6 GB working set by the end of a run). To analyse a
+  is claimed. The suite also leaks toplevel windows (about 790 and up to 2.9 GB working set by the end of a run). To analyse a
   crash: `dotnet test ... --blame-crash`, then `cdbX64 -z <dump> -c ".ecxr; kn 40"` (WinDbg from winget; `dotnet-dump`
   shows no native frames).
+
 CI is `.github/workflows/build-and-test.yml` (Windows, Linux, macOS); per-OS logic lives in
 `scripts/ci/test-{windows,linux,macos}`.
 

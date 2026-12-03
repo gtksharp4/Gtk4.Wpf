@@ -116,6 +116,12 @@ public class ContextMenuAero2GtkTests : WpfGtkTestBase
 			// WPF: 39 px from the frame to the content (here 140 + 40), 54 px from it to the frame end.
 			Assert.Equal(39 + 140 + 40 + 54, width);
 		}
+		else
+		{
+			// Known one-child-per-line gap on GTK < 4.22 (values seen on 4.14); update when it is fixed.
+			Assert.Equal(85, rows);
+			Assert.Equal(233, width);
+		}
 	});
 
 	[Fact]
@@ -140,5 +146,7 @@ public class ContextMenuAero2GtkTests : WpfGtkTestBase
 		// No padding around the children: the line is as tall as its tallest child.
 		if (GtkVersion.FlowBoxMeasuresOneLine)
 			Assert.Equal(rowHeight, panelHeight);
+		else
+			Assert.True(panelHeight > rowHeight, $"expected one child per line, panel height {panelHeight}");
 	});
 }
