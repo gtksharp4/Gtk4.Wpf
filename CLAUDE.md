@@ -18,8 +18,9 @@ Lineage: this started as a fork of `xamarin/Xamarin.Forms` (the GTK leg) and onc
 full Xamarin.Forms→GTK 4 port. That port has been **removed** — the repository is now the WPF-on-GTK layer
 and the WinUI-on-GTK layer built on it. Branch/history notes for the earlier prune live under `docs/plans/`.
 
-**Solution:** `Gtk4.Wpf.sln` is the only solution in the tree, with 22 projects (12 product + 10 test) plus the
-WPF-Samples `HelloWorld`; `Gtk4.Wpf.Conformance.Tests` is one more test project that is not in the solution (see
+**Solution:** `Gtk4.Wpf.sln` is the only solution in the tree, with 23 projects (12 product + 11 test, the last being
+`Gtk4.Wpf.Conformance.Tests`) plus the
+WPF-Samples `HelloWorld`; every test project is in the solution (see
 Tests). Project/package names use the `Gtk4.*` prefix; the reimplemented WPF types keep their
 `System.Windows.*` namespaces (that identity is the whole point — it is what lets WPF code compile
 unchanged).
@@ -82,7 +83,7 @@ included). `tools/WinUICensus.Tests` (the census tool, not in the solution) also
 | `Gtk4.WinUI.Tests` | ~860 | **yes** | WinUI controls, binding, templates, navigation, dialogs on **real GTK 4 widgets**; the pixel ratchet against real WinUI captures; corpus pages compiled in process (skip without the `samples/` submodules) |
 | `Gtk4.WinUI.MarkupCompiler.Tests` | ~150 | no GTK | the WinUI XAML front end: generator output, Roslyn compile against the real runtime, framework dispatch |
 | `Gtk4.WinUI.Testing.Tests` | ~36 | **yes** | the WinUI UI test driver and automation peers: a catalog page, custom peers, the template app (`Gtk4.WinUISample`) |
-| `Gtk4.Wpf.Conformance.Tests` | 3 | no GTK | the WPF layer's public API against the real `Microsoft.WindowsDesktop.App.Ref` assemblies; new drift fails (not in the solution) |
+| `Gtk4.Wpf.Conformance.Tests` | 3 | no GTK | the WPF layer's public API against the real `Microsoft.WindowsDesktop.App.Ref` assemblies; new drift fails (in the solution, and run by all three CI scripts) |
 
 ```powershell
 dotnet test Gtk4.Wpf.sln                              # everything
@@ -93,8 +94,9 @@ dotnet test Gtk4.PresentationFramework.Tests --no-build
 The suites marked "no GTK" need no GTK runtime or display (the converter suite needs an SDK on PATH). `PresentationFramework.Tests`
 drives real GTK 4 widgets. `Integration.Tests` needs the packages already packed in the repo `Packages/` feed and
 the native GTK runtime; its window detection is Windows-only. Windows CI packs them and runs only
-`WinUIConversionBuildAndRunTests` (it fails instead of skipping under `XF_GTK_REQUIRE_NATIVE=1`); the WPF test is
-**not** in CI (its sample build fails in the MarkupCompileTask host, MSB4216). Linux CI runs the WinUI drop-in gate
+`WinUIConversionBuildAndRunTests` and `WpfConversionBuildAndRunTests` (both fail instead of skipping under
+`XF_GTK_REQUIRE_NATIVE=1`; the build goes through `BuildRunner`, which scrubs the `MSBUILD*`/`VSTEST*` variables of the test
+host, the cause of MSB4216 in the MarkupCompileTask host). Linux CI runs the WinUI drop-in gate
 as `scripts/winui/hello-gate-linux.sh` in Docker.
 
 ### GTK renderer tests
@@ -132,17 +134,26 @@ fails each run. Read its failures against the stall lines before treating one as
   `WrapPanel`) measured with no for-size reports one child per line on 4.14, so a `WrapPanel` row in a `ContextMenu` is
   taller and narrower there; `ContextMenuAero2GtkTests` gates those assertions with `GtkVersion.FlowBoxMeasuresOneLine`.
 - Native host crash (0xC0000005, `ExecutionEngineException`) of a full `Gtk4.PresentationFramework.Tests` run, seen
-  intermittently on Windows (about 6 minutes in, a different test each time, with other GTK processes on the desktop).
-  The crash dumps show it is not managed memory: the faulting thread is the GTK thread inside
-  `g_main_context_iteration` -> `gsk_cairo_renderer_render` -> `gsk_outset_shadow_node_draw` ->
-  `gsk_cairo_blur_finish_drawing` -> `cairo_set_source_rgba` with a NULL `cairo_t*` (4 of 5 dumps; the fifth is
-  `gdk_win32_clipdrop_transmute_contentformat` in a clipboard render). That is GTK 4.22's cairo renderer: when the A8
-  blur surface cannot be created `gsk_cairo_blur_start_drawing` returns a nil context and `finish_drawing` dereferences
-  its missing user data. It is not a finalizer-thread unref and not a double-disposed surface in this repository. It did
-  not reproduce in five later full runs (three direct, one in parallel pair, one through `dotnet test`), so no code fix
-  is claimed. The suite also leaks toplevel windows (about 790 and up to 2.9 GB working set by the end of a run). To analyse a
-  crash: `dotnet test ... --blame-crash`, then `cdbX64 -z <dump> -c ".ecxr; kn 40"` (WinDbg from winget; `dotnet-dump`
-  shows no native frames).
+  intermittently on Windows (a different test each time, with other GTK processes on the desktop). The dumps show it is
+  not managed memory: the faulting thread is the GTK thread inside `g_main_context_iteration` ->
+  `gsk_cairo_renderer_render` -> `gsk_outset_shadow_node_draw` -> `gsk_cairo_blur_finish_drawing` ->
+  `cairo_set_source_rgba` with a NULL `cairo_t*` (4 of 5 dumps; GTK 4.22's cairo renderer dereferences the missing
+  context when the A8 blur surface cannot be created), or `gdk_win32_clipdrop_transmute_contentformat` after
+  `g_utf8_to_utf16: assertion 'str != NULL'` (a clipboard render). Two layer-side triggers are removed, neither can be
+  proven to be the only one: (1) the suite wrote text, files, audio and images to the real desktop clipboard
+  (`TextBox.Copy`, `Clipboard.Clear`, `SetFileDropList`), which a clipboard manager then renders while the next test
+  runs; the test assembly now turns the native clipboard side-channel off (`GtkClipboardBackend.NativeEnabled`,
+  `NativeClipboardGuard`; `XF_GTK_NATIVE_CLIPBOARD=1` restores it); (2) a closed `Window` only hid its native toplevel,
+  so closed windows and their surfaces piled up (about 790 per run, up to 2.9 GB working set, which makes the blur
+  surface allocation fail); `Window.Close` now destroys the toplevel (`Window.Destroy.cs`) and the fixture destroys
+  every window a test leaves shown. Three consecutive full runs after the change had no crash.
+- Window leak accounting: `WindowLeakCheck` (assembly attribute) counts the toplevels each test leaves alive, destroys
+  the shown ones and prints the per-class totals at the end of a run (also to the file named by `XF_GTK_LEAK_REPORT`,
+  rewritten every 250 tests so a crash keeps it). Hidden toplevels are not destroyed: some are process-wide helpers
+  (the detached-source host's `Bare` window), and destroying them hangs later tests. The remainder are tests that
+  create a window and never show or close it.
+- To analyse a crash: `dotnet test ... --blame-crash`, then `cdbX64 -z <dump> -c ".ecxr; kn 40"` (WinDbg from winget;
+  `dotnet-dump` shows no native frames).
 
 CI is `.github/workflows/build-and-test.yml` (Windows, Linux, macOS); per-OS logic lives in
 `scripts/ci/test-{windows,linux,macos}`.
@@ -214,8 +225,8 @@ Suites: `Gtk4.WinUI.Foundation.Tests`, `Gtk4.WinUI.Tests` (real GTK widgets, sam
 with the real `Microsoft.WindowsDesktop.App.Ref` reference assemblies (kinds, bases, interfaces, sealedness, member
 signatures). The accepted differences are the lines of `docs/wpf-known-differences.txt`; a new difference fails the
 test, and so does a listed one that no longer exists. `docs/wpf-conformance.md` is the measured summary. Regenerate
-both with `GTK4_UPDATE_WPF_CONFORMANCE=1 dotnet test Gtk4.Wpf.Conformance.Tests`. The project is not yet in
-`Gtk4.Wpf.sln` (and so not in CI): run it by project path.
+both with `GTK4_UPDATE_WPF_CONFORMANCE=1 dotnet test Gtk4.Wpf.Conformance.Tests`. The project is in `Gtk4.Wpf.sln`, the
+cross-platform filter and the Windows, Linux and macOS CI scripts.
 
 ## Architecture
 
