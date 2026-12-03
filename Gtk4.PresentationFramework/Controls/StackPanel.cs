@@ -44,7 +44,12 @@ public partial class StackPanel : Panel
 	/// <inheritdoc/>
 	protected override void AddChildWidget(UIElement child)
 	{
-		_box!.Add(child.Widget);
+		// A child inserted before others goes to its logical place in the box, not at the end.
+		int at = Children.IndexOf(child);
+		if (at < 0 || at == Children.Count - 1)
+			_box!.Add(child.Widget);
+		else
+			_box!.InsertChildAfter(child.Widget, at == 0 ? null : Children[at - 1].Widget);
 	}
 
 	/// <inheritdoc/>
