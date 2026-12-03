@@ -45,6 +45,8 @@ sealed class StoryboardRun
 
 	Slot? Resolve(Timeline leaf)
 	{
+		if (Storyboard.DirectTargetOf(leaf) is { } direct)
+			return new Slot { Leaf = leaf, Path = direct };
 		string path = Storyboard.GetTargetProperty(leaf);
 		if (string.IsNullOrEmpty(path))
 			return null;

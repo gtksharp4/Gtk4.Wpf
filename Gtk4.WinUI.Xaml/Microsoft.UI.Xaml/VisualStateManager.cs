@@ -147,8 +147,10 @@ public sealed class VisualState : DependencyObject
 			try
 			{
 				object? value = BindingPath.Coerce(slot.Property.PropertyType, slot.Wrap?.Invoke(setter.Value) ?? setter.Value);
+				object? before = slot.Owner.GetValue(slot.Property);
 				slot.Owner.SetOverlayValue(slot.Property, setter, value);
 				_held.Add((slot.Owner, slot.Property));
+				_heldBefore.Add(before);
 				_heldKeys.Add(setter);
 			}
 			catch (Exception e) when (e is ArgumentException or InvalidCastException or FormatException)
@@ -171,6 +173,17 @@ public sealed class VisualState : DependencyObject
 	}
 
 	readonly List<Setter> _heldKeys = new List<Setter>();
+	readonly List<object?> _heldBefore = new List<object?>();
+
+	/// <summary>What the setters hold, with the value each property had before the state set it.</summary>
+	internal IEnumerable<(DependencyObject Owner, DependencyProperty Property, object? Before)> HeldSlots
+	{
+		get
+		{
+			for (int i = 0; i < _held.Count; i++)
+				yield return (_held[i].Owner, _held[i].Property, _heldBefore[i]);
+		}
+	}
 
 	internal void Deactivate()
 	{
@@ -180,6 +193,7 @@ public sealed class VisualState : DependencyObject
 			_held[i].Owner.ClearOverlayValue(_held[i].Property, _heldKeys[i]);
 		_held.Clear();
 		_heldKeys.Clear();
+		_heldBefore.Clear();
 	}
 
 	static PropertyPathResolver? ResolveTarget(Setter setter, FrameworkElement root)
@@ -383,16 +397,20 @@ public class VisualStateManager : DependencyObject
 			return true;
 		var old = group.CurrentState;
 		RaiseCurrentStateChanging(group, old!, state, control);
+		var transition = useTransitions ? group.FindTransition(old?.Name, state.Name) : null;
+		bool generated = GeneratedTransitions.IsGenerated(transition);
+		var from = generated ? GeneratedTransitions.Snapshot(old) : null;
 		group.RunningTransition?.Stop();
 		group.RunningTransition = null;
 		old?.Deactivate();
-		var transition = useTransitions ? group.FindTransition(old?.Name, state.Name) : null;
-		var playing = transition?.Storyboard;
 		// The setters apply at once; the state's storyboard and the Changed event wait for the transition to end.
-		state.Activate(templateRoot, startStoryboard: playing == null);
+		state.Activate(templateRoot, startStoryboard: !generated && transition?.Storyboard == null);
 		group.CurrentState = state;
+		var playing = generated ? GeneratedTransitions.Build(transition!, from!, state) : transition?.Storyboard;
 		if (playing == null)
 		{
+			if (generated)
+				state.StartStoryboard(templateRoot);
 			RaiseCurrentStateChanged(group, old!, state, control);
 			return true;
 		}

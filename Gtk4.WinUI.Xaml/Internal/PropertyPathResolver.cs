@@ -43,6 +43,11 @@ sealed class PropertyPathResolver
 		return false;
 	}
 
+	/// <summary>A slot on a known property, for animations the layer generates itself.</summary>
+	public static PropertyPathResolver ForProperty(
+		DependencyObject owner, DependencyProperty property, Func<object?, object?>? wrap = null) =>
+		new PropertyPathResolver { Owner = owner, Property = property, Wrap = wrap };
+
 	public static PropertyPathResolver? Resolve(DependencyObject target, string path)
 	{
 		var segments = Split(path);
