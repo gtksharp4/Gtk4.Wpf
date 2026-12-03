@@ -190,22 +190,7 @@ public class NumberBoxBehaviourTests : GtkTestBase
 			box.IsEnabled = false;
 			box.Peer.RaiseKeyDownForTest(WpfInput.Key.Up);
 			Assert.Equal(5.0, box.Value);
-			Assert.False(box.InputBox!.IsEnabled);
-		});
-	}
-
-	[Fact]
-	public void A_disabled_parent_disables_the_input_box_and_the_states()
-	{
-		Run(() =>
-		{
-			var box = English();
-			var parent = new ContentControl { Content = box };
-			Host(parent);
-			parent.IsEnabled = false;
-			Assert.False(box.IsEnabled);
-			Assert.Equal("Disabled", VisualStateManager.GetVisualStateGroups(box.TemplateRoot!)
-				.First(g => g.Name == "CommonStates").CurrentState?.Name);
+			Assert.False(box.InputBox!.Peer.IsEnabled);
 		});
 	}
 

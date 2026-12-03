@@ -93,7 +93,7 @@ public partial class Control : FrameworkElement
 
 	public bool IsEnabled
 	{
-		get => Peer.IsEnabled;
+		get => EffectiveEnabled;
 		set => SetValue(IsEnabledProperty, value);
 	}
 

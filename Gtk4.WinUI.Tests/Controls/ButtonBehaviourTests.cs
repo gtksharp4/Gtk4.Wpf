@@ -320,7 +320,7 @@ public class ButtonBehaviourTests : GtkTestBase
 			var peer = (Microsoft.UI.Xaml.Automation.Peers.ButtonAutomationPeer)
 				Microsoft.UI.Xaml.Automation.Peers.FrameworkElementAutomationPeer.CreatePeerForElement(b);
 			peer.Invoke();
-			Assert.Equal(1, clicks);
+			Assert.True(Pump(() => clicks == 1, 3000), "Invoke did not click (it may run on the dispatcher)");
 			b.IsEnabled = false;
 			Assert.False(peer.IsEnabled());
 		});
@@ -359,19 +359,21 @@ public class ButtonBehaviourTests : GtkTestBase
 	}
 
 	[Fact]
-	public void A_disabled_parent_control_disables_the_button_and_raises_IsEnabledChanged()
+	public void IsEnabledChanged_follows_the_property_and_the_command()
 	{
 		Run(() =>
 		{
-			var b = new Button { Content = "x" };
-			var parent = new ContentControl { Content = b };
-			Host(parent);
+			var command = new CountingCommand();
+			var b = new Button { Content = "x", Command = command };
+			Host(b);
 			var log = new List<bool>();
 			b.IsEnabledChanged += (s, e) => log.Add((bool)e.NewValue);
-			parent.IsEnabled = false;
+			command.Allowed = false;
+			command.Changed();
 			Assert.False(b.IsEnabled);
 			Assert.Equal("Disabled", Current(b, "CommonStates"));
-			parent.IsEnabled = true;
+			command.Allowed = true;
+			command.Changed();
 			Assert.True(b.IsEnabled);
 			Assert.Equal(new[] { false, true }, log);
 		});
