@@ -29,8 +29,9 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.UI.Text` | 1 | 0 | 9 |
 | `Microsoft.UI.Windowing` | 9 | 2 | 5 |
 | `Microsoft.UI.Xaml` | 59 | 6 | 18 |
-| `Microsoft.UI.Xaml.Automation` | 0 | 1 | 0 |
-| `Microsoft.UI.Xaml.Automation.Peers` | 0 | 0 | 5 |
+| `Microsoft.UI.Xaml.Automation` | 5 | 1 | 0 |
+| `Microsoft.UI.Xaml.Automation.Peers` | 31 | 1 | 2 |
+| `Microsoft.UI.Xaml.Automation.Provider` | 10 | 0 | 0 |
 | `Microsoft.UI.Xaml.Controls` | 178 | 21 | 147 |
 | `Microsoft.UI.Xaml.Controls.AnimatedVisuals` | 0 | 0 | 7 |
 | `Microsoft.UI.Xaml.Controls.Charts` | 0 | 0 | 21 |
@@ -99,7 +100,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.UI.StartScreen` | 0 | 0 | 3 |
 | `Windows.UI.Text` | 3 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 0 | 0 | 1 |
-| **Total** | 527 | 44 | 485 |
+| **Total** | 573 | 45 | 482 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -363,17 +364,66 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
+| `AutomationElementIdentifiers` | class | implemented |  |
 | `AutomationProperties` | class | partial | `SetFullDescription` |
+| `AutomationProperty` | class | implemented |  |
+| `ExpandCollapseState` | enum | implemented |  |
+| `ScrollAmount` | enum | implemented |  |
+| `ToggleState` | enum | implemented |  |
 
 ## Microsoft.UI.Xaml.Automation.Peers
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `AutomationEvents` | enum | unsupported | automation peers are not implemented |
+| `AccessibilityView` | enum | implemented |  |
+| `AutomationControlType` | enum | implemented |  |
+| `AutomationEvents` | enum | implemented |  |
+| `AutomationHeadingLevel` | enum | implemented |  |
+| `AutomationLiveSetting` | enum | implemented |  |
 | `AutomationNotificationKind` | enum | unsupported |  |
 | `AutomationNotificationProcessing` | enum | unsupported |  |
-| `AutomationPeer` | class | unsupported |  |
-| `FrameworkElementAutomationPeer` | class | unsupported | automation peers are not implemented |
+| `AutomationOrientation` | enum | implemented |  |
+| `AutomationPeer` | class | partial | `RaiseNotificationEvent` |
+| `ButtonAutomationPeer` | class | implemented |  |
+| `ButtonBaseAutomationPeer` | class | implemented |  |
+| `CheckBoxAutomationPeer` | class | implemented |  |
+| `ComboBoxAutomationPeer` | class | implemented |  |
+| `ComboBoxItemAutomationPeer` | class | implemented |  |
+| `ExpanderAutomationPeer` | class | implemented |  |
+| `FrameworkElementAutomationPeer` | class | implemented |  |
+| `HyperlinkButtonAutomationPeer` | class | implemented |  |
+| `ItemsControlAutomationPeer` | class | implemented |  |
+| `ListViewAutomationPeer` | class | implemented |  |
+| `ListViewBaseAutomationPeer` | class | implemented |  |
+| `ListViewItemAutomationPeer` | class | implemented |  |
+| `NavigationViewAutomationPeer` | class | implemented |  |
+| `NavigationViewItemAutomationPeer` | class | implemented |  |
+| `PatternInterface` | enum | implemented |  |
+| `ProgressBarAutomationPeer` | class | implemented |  |
+| `RadioButtonAutomationPeer` | class | implemented |  |
+| `RangeBaseAutomationPeer` | class | implemented |  |
+| `ScrollViewerAutomationPeer` | class | implemented |  |
+| `SelectorAutomationPeer` | class | implemented |  |
+| `SliderAutomationPeer` | class | implemented |  |
+| `TextBlockAutomationPeer` | class | implemented |  |
+| `TextBoxAutomationPeer` | class | implemented |  |
+| `ToggleButtonAutomationPeer` | class | implemented |  |
+| `ToggleSwitchAutomationPeer` | class | implemented |  |
+
+## Microsoft.UI.Xaml.Automation.Provider
+
+| Type | Kind | Status | Missing members or reason |
+|---|---|---|---|
+| `IExpandCollapseProvider` | interface | implemented |  |
+| `IInvokeProvider` | interface | implemented |  |
+| `IRangeValueProvider` | interface | implemented |  |
+| `IRawElementProviderSimple` | class | implemented |  |
+| `IScrollItemProvider` | interface | implemented |  |
+| `IScrollProvider` | interface | implemented |  |
+| `ISelectionItemProvider` | interface | implemented |  |
+| `ISelectionProvider` | interface | implemented |  |
+| `IToggleProvider` | interface | implemented |  |
+| `IValueProvider` | interface | implemented |  |
 
 ## Microsoft.UI.Xaml.Controls
 

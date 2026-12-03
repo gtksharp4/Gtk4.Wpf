@@ -37,7 +37,7 @@ a rule is missing from the table below.
 | `Windows.ApplicationModel` | `Package.Current` (identity derived from the entry assembly), `PackageId`, `PackageVersion` |
 | `Windows.ApplicationModel.DataTransfer` | `Clipboard`, `DataPackage`, `DataPackageView`, `StandardDataFormats` (text, HTML, RTF, URI, custom formats) |
 | `Windows.System` | `Launcher` (URI, file, folder over `Gtk.UriLauncher`/`Gtk.FileLauncher`), `LauncherOptions` (accepted, ignored) |
-| `Microsoft.UI.Xaml.Automation` | `AutomationProperties` `Name`, `AutomationId`, `HelpText`, `LabeledBy` |
+| `Microsoft.UI.Xaml.Automation` | `AutomationProperties` `Name`, `AutomationId`, `HelpText`, `LabeledBy`, `AccessibilityView`, `LiveSetting`; `Automation.Peers` (`AutomationPeer`, `FrameworkElementAutomationPeer` and the stock control peers) and the common `Automation.Provider` patterns, served to the UI Automation tree |
 
 Differences from Windows that apps can see:
 
@@ -145,8 +145,6 @@ Microsoft.Windows.AppLifecycle.AppActivationArguments | activation arguments com
 Windows.Media.Core.MediaSource | media playback is not implemented
 Windows.Foundation.Metadata.ApiInformation | feature detection against Windows API contracts has no meaning off Windows
 Microsoft.UI.Xaml.Hosting.ElementCompositionPreview | the Composition visual layer is not implemented
-Microsoft.UI.Xaml.Automation.Peers.FrameworkElementAutomationPeer | automation peers are not implemented
-Microsoft.UI.Xaml.Automation.Peers.AutomationEvents | automation peers are not implemented
 Microsoft.UI.Composition.Visual | the Composition visual layer is not implemented
 Windows.Storage.Streams.RandomAccessStreamReference | RandomAccessStreamReference is not implemented
 Windows.Graphics.Imaging.BitmapDecoder | WinRT imaging is not implemented
