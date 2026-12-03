@@ -71,6 +71,9 @@ internal sealed partial class ElementCssStyle
 	internal static string Background(DependencyObject d) =>
 		BrushCss.Background(Explicit(d, Controls.Panel.BackgroundProperty) as Brush);
 
+	/// <summary>The text colour a panel or border sets for its descendants (GTK inherits <c>color</c>).</summary>
+	internal static string TextForeground(DependencyObject d) => BrushCss.Foreground(ExplicitForeground(d));
+
 	internal static string Text(DependencyObject d) => Join(
 		BrushCss.Foreground(ExplicitForeground(d)),
 		FontCss.Build(

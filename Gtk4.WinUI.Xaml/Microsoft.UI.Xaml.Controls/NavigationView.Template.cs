@@ -148,6 +148,9 @@ public partial class NavigationView
 		_rootGrid.Children.Add(_contentArea);
 		_rootGrid.Children.Add(_paneBorder);
 		ContentHost.Set(this, (System.Windows.Controls.ContentControl)Peer, _rootGrid);
+		// The composite fills the control: the peer presenter aligns its child by the WPF content alignment (Top).
+		((System.Windows.Controls.ContentControl)Peer).VerticalContentAlignment = System.Windows.VerticalAlignment.Stretch;
+		((System.Windows.Controls.ContentControl)Peer).HorizontalContentAlignment = System.Windows.HorizontalAlignment.Stretch;
 		_templateBuilt = true;
 		UpdateTemplate();
 	}

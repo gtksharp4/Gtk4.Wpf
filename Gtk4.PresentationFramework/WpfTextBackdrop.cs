@@ -51,6 +51,7 @@ sealed class WpfTextBackdrop
 	/// <summary>The backdrop under the widget <paramref name="label"/>, or null when WPF would draw its text in greyscale.</summary>
 	internal static WpfTextBackdrop? Resolve(Gtk.Widget label)
 	{
+		if (WpfTextRaster.GreyscaleText) return null;
 		var backdrop = new WpfTextBackdrop();
 		string? gridPart = null;
 		var headerState = Gtk.StateFlags.Normal;
