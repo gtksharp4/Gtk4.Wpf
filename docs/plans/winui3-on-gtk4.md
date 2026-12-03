@@ -1,6 +1,6 @@
 # Plan: extend Gtk4.Wpf to run unmodified WinUI 3 applications
 
-Status: phases 0 and 1 implemented (census, runtime, converter, markup compiler and package; the unmodified `dotnet new winui` template converts, builds and runs on Windows and Linux; see Progress). Phases 2 onward are proposals; claims about WinUI 3 beyond the 2.7.0 metadata are from knowledge of the Windows App SDK.
+Status: phases 0 and 1 implemented (census, runtime, converter, markup compiler and package; the unmodified `dotnet new winui` template converts, builds and runs on Windows and Linux; see Progress). Wave 1 of phases 2, 4 and 6 is merged (layout, input and window, visuals and theming, binding and `x:Bind`, platform services); each has open gaps listed in Progress. Phases 3 and 5 are not started. Claims about WinUI 3 beyond the 2.7.0 metadata are from knowledge of the Windows App SDK.
 
 ## Goal and non-goals
 
@@ -278,6 +278,72 @@ Order by corpus usage from the phase 0 census; expected order:
   `ControlTemplate`/`VisualState`/`Storyboard` and `TemplateBinding`; `ThemeResource` and `ElementTheme`; user types in
   XAML (`local:`) and loose `ResourceDictionary` roots; `x:Bind` (the largest binding item, phase 3) and TwoWay
   binding; a GTK custom title bar for `TitleBar`; a small `Windows.Storage`.
+- **Wave 1 (phases 2, 4 and 6; five parallel worktree lanes, each implement → Opus review → fix; merged into `main`
+  in the order platform, layout, input, visuals, binding).** WinUI suites after the merge: Foundation 112,
+  MarkupCompiler 115, WinUI 223 (from 45, 90 and 69). WPF gate unchanged: WindowsBase 326, MarkupCompiler 873
+  (1 skipped), ProjectConverter 156, PresentationFramework 7481 passed and 9 skipped (one known flake,
+  `TextScrollingTests`, passed on re-run). No lane changed PresentationFramework or WindowsBase.
+  - **Layout (phase 2):**
+    - **Done:** StackPanel `Padding`/`Spacing` rendered, with no spacing around collapsed children; Grid
+      `RowSpacing`/`ColumnSpacing` via spacer tracks; Canvas; Border (sealed, `CornerRadius`, `Padding`); ScrollViewer
+      (sealed; `ViewChanged` not routed from nested viewers; `ChangeView`); layout rounding on by default;
+      `LayoutUpdated` with a null sender; `SizeChanged`, `Loaded`/`Unloaded`.
+    - **Gaps:** `Viewbox` (the WPF peer does not scale), `RelativePanel`, `VariableSizedWrapGrid`; `MaxWidth`/`MaxHeight`
+      on stretched elements; ScrollViewer zoom, snap points and inertia; `ActualOffset`/`ActualSize`; the
+      `SetExtraMargin` leftovers in FrameworkElement.
+  - **Input and window (phase 2):**
+    - **Done:** pointer events with `PointerRoutedEventArgs`/`PointerPoint` and capture; `Tapped`/`DoubleTapped`/
+      `RightTapped`; key events with `VirtualKey`, bubbling only; `KeyboardAccelerator`; focus (`Focus(FocusState)`,
+      `FocusManager` Next/Previous).
+    - **Done (window):** `Window` events; a GTK custom title bar for `ExtendsContentIntoTitleBar`/`SetTitleBar` (no more
+      duplicated caption); `AppWindow` resize, move, presenters and `Closing`; flat `SystemBackdrop` fallbacks that
+      follow the theme; `WindowNative.GetWindowHandle`.
+    - **Gaps:**
+      - Events: no routed-event statics, `AddHandler(handledEventsToo)`, `Holding`/`PointerCanceled` or key repeat
+        (the engine `KeyEventArgs` has no `IsRepeat`).
+      - Focus: spatial (XY) focus and `GettingFocus`/`LosingFocus`.
+      - Window: the drag region is the whole caption strip; caption buttons have no Fluent states; `AppWindow.Position`
+        only works on Windows.
+  - **Visuals and theming (phase 2):**
+    - **Done:** brushes; shapes; `Image`/`BitmapImage` (ms-appx, relative, file); TextBlock inlines; RichTextBlock;
+      `FontIcon`/`SymbolIcon`; `ThemeDictionaries`/`MergedDictionaries`.
+    - **Done (theming):** `{ThemeResource}` re-evaluated on theme change (`RequestedTheme` emitted last so handlers see
+      the flip); `ElementTheme`/`RequestedTheme`/`ActualTheme`; `XamlControlsResources` with the Fluent colour and brush
+      data (MIT attribution); text Foreground inherited from the themed window.
+    - **Gaps:** `Source=` resource-dictionary files; `ThemeResource` in setters and dictionary entries; `Style`/`Setter`
+      and the text styles; HighContrast selection; controls do not take theme colours yet; editing a brush in use does
+      not repaint by itself; Composition left out (census: only `MicaKind`).
+  - **Binding and markup (phase 4):**
+    - **Done:** runtime TwoWay/OneWay/OneTime binding with `UpdateSourceTrigger`, `ElementName`, `RelativeSource`,
+      indexers, converters (`string language`), `FallbackValue`/`TargetNullValue`; project types in XAML
+      (`using:` xmlns).
+    - **Done (x:Bind):** code generation with typed paths, OneTime default, OneWay/TwoWay tracking,
+      `x:DefaultBindMode`, function bindings, `BindBack`, event binding and `Bindings.Update()`. Also `x:Uid` with
+      `.resw` and both `ResourceLoader`s, and `x:Phase` accepted.
+    - **Gaps:** `x:Load`/`x:DeferLoadStrategy` (still errors); `x:Bind` in `DataTemplate`/`x:DataType` (no
+      DataTemplate yet); `CollectionViewSource`; LostFocus trigger (no TextBox); TemplatedParent (no templates);
+      tracking through indexers; the converted-package path of an `x:Bind` app not run end to end.
+  - **Platform services (phase 6):**
+    - **Done:** `Windows.Storage` (`StorageFile`/`StorageFolder`, `FileIO`/`PathIO`, `ApplicationData` folders and
+      settings) and the pickers over GTK file dialogs, both API families. Also `Clipboard`/`DataPackage` text,
+      `Launcher`, `Package.Current`, `AutomationProperties` (Name, AutomationId, HelpText, LabeledBy).
+    - **Done (unsupported APIs):** the `GTK4WINUI001` check of unsupported WinRT namespaces, run by the package targets;
+      the list is in [docs/winui/unsupported-apis.md](../winui/unsupported-apis.md).
+    - **Gaps:** pickers open unparented until the resolver is wired to window handles; the real GTK launch, dialog and
+      clipboard paths are compile-checked only; no `IBuffer`/`DataReader` streams; `AccessibilityView` and automation
+      peers; `DeploymentManager` listed as unsupported, not shimmed.
+  - **Merge fixes:**
+    - The window background now has one owner: a set `SystemBackdrop`, else the theme surface.
+    - `Windows.UI`/`Windows.Foundation` references inside `Microsoft.UI.Xaml` code are `global::`-qualified, because
+      the new `Microsoft.Windows.*` namespaces captured them.
+    - The binding lane's attribute handling and the theming lane's attribute order are combined in the WinUI generator.
+    - Duplicate `RealFoundationDir` removed.
+    - `Net4x.CleanCache` (added to `Directory.Build.props` on `main`) was a dependency of every package; it is now
+      `PrivateAssets="all"`.
+  - **Next (wave 2):** phase 3 (`Style`/`Setter`, `ControlTemplate`/`ContentPresenter`/`TemplateBinding`,
+    `VisualStateManager` fed from real input, Fluent default styles for the basic input controls), then phase 5
+    (items controls and `DataTemplate`, which unblocks `x:Bind` in templates, `NavigationView`, dialogs and flyouts,
+    the rest of the Fluent set, ordered by the census).
 
 ## Risks and open questions
 
