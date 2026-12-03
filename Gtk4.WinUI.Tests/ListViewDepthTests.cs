@@ -342,8 +342,10 @@ public class ListViewDepthTests : GtkTestBase
 
 	static object ColorOf(ListViewItem item)
 	{
-		var root = item.TemplateRoot as Border;
-		return (root?.Background as Microsoft.UI.Xaml.Media.SolidColorBrush)?.Color ?? default(Windows.UI.Color);
+		// The selection plate is the template part "Root", a sibling of the layout under the template's overlay grid.
+		var root = FrameworkElement.FindNameIn(item.TemplateRoot!, "Root") as Border;
+		Assert.NotNull(root);
+		return (root.Background as Microsoft.UI.Xaml.Media.SolidColorBrush)?.Color ?? default(Windows.UI.Color);
 	}
 
 	[Fact]
