@@ -6,18 +6,16 @@ namespace Microsoft.UI.Xaml.Controls.Primitives;
 
 /// <summary>
 /// A container of a <see cref="Selector"/>. <see cref="IsSelected"/> follows the owner's selection and, set directly,
-/// changes it. A selected item takes the Fluent selected background (SubtleFillColorSecondaryBrush of the theme)
-/// unless the item has a Background of its own. Pointer-over, pressed and focus visuals and the selection indicator
-/// pill need the visual states of the templating phase and are not drawn.
+/// changes it. A templated item (the Fluent default templates) shows selection, pointer-over, pressed and focus through
+/// the visual states of its template; an untemplated one takes the Fluent selected background of the theme on its peer
+/// unless it has a Background of its own.
 /// </summary>
-public class SelectorItem : ContentControl
+public partial class SelectorItem : ContentControl
 {
 	bool _fromOwner;
 
 	protected SelectorItem()
 	{
-		HorizontalContentAlignment = HorizontalAlignment.Stretch;
-		VerticalContentAlignment = VerticalAlignment.Center;
 	}
 
 	public static DependencyProperty IsSelectedProperty { get; } = DependencyProperty.Register(
@@ -93,6 +91,11 @@ public class SelectorItem : ContentControl
 
 	void UpdateVisual()
 	{
+		if (IsTemplated)
+		{
+			UpdateVisualState(true);
+			return;
+		}
 		var peer = (Wpf.Controls.Control)Peer;
 		if (IsSelected && !HasLocalValue(BackgroundProperty)
 			&& FluentResources.TryGet("SubtleFillColorSecondaryBrush", ActualTheme, out object brush))

@@ -36,11 +36,13 @@ static class GenericStyles
 	{
 		if (element is not Control control)
 			return null;
-		var start = control.DefaultStyleKeyCore as Type ?? control.GetType();
-		// A user subclass inherits the style of the stock control it derives from; a stock control has its own style
-		// or none (as in WinUI, where each stock control sets its own default style key), so the walk stops there.
+		// An explicit DefaultStyleKey names the style; no base type is tried. Without one, a user subclass
+		// inherits the style of the stock control it derives from. A stock control has its own style or none
+		// (in WinUI each stock control sets its own key), so the walk stops at the first type of this assembly.
+		if (control.DefaultStyleKeyCore is Type key)
+			return Get(key);
 		var layer = typeof(GenericStyles).Assembly;
-		for (var type = start; type != null && type != typeof(object); type = type.BaseType)
+		for (var type = control.GetType(); type != null && type != typeof(object); type = type.BaseType)
 		{
 			var style = Get(type);
 			if (style != null || type.Assembly == layer)

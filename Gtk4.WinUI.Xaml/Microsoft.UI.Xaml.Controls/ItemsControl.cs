@@ -12,7 +12,7 @@ namespace Microsoft.UI.Xaml.Controls;
 /// changes of an <c>INotifyCollectionChanged</c> source are applied incrementally.
 /// </summary>
 [Markup.ContentProperty(Name = "Items")]
-public class ItemsControl : Control
+public partial class ItemsControl : Control
 {
 	readonly ItemCollection _items = new ItemCollection();
 	readonly List<DependencyObject> _containers = new List<DependencyObject>();
@@ -258,6 +258,7 @@ public class ItemsControl : Control
 	{
 		var container = IsItemItsOwnContainerOverride(item) ? (DependencyObject)item : GetContainerForItemOverride();
 		PrepareContainerForItemOverride(container, item);
+		ApplyContainerStyle(container);
 		return container;
 	}
 
