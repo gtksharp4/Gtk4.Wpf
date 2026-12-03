@@ -79,12 +79,9 @@ static class ComboBoxTemplates
 		Place(pill, 1, 0, 1);
 
 		var placeholder = new TextBlock()
-			.Theme(TextBlock.ForegroundProperty, "TextFillColorPrimaryBrush").Bind(TextBlock.TextProperty, "PlaceholderText");
-		box.RegisterPropertyChangedCallback(ComboBox.PlaceholderForegroundProperty, (o, p) =>
-		{
-			if (box.PlaceholderForeground != null)
-				placeholder.Foreground = box.PlaceholderForeground;
-		});
+			.ThemeUnlessSet(
+				TextBlock.ForegroundProperty, "TextFillColorSecondaryBrush", box, ComboBox.PlaceholderForegroundProperty)
+			.Bind(TextBlock.TextProperty, "PlaceholderText");
 		box.PlaceholderPart = placeholder;
 		var presenter = new ContentPresenter { Content = placeholder }.Named("ContentPresenter")
 			.ThemeUnlessSet(ContentPresenter.ForegroundProperty, "TextFillColorPrimaryBrush", box, Control.ForegroundProperty)
@@ -98,7 +95,7 @@ static class ComboBoxTemplates
 			Padding = new Thickness(11, 5, 38, 6), Visibility = Visibility.Collapsed,
 			Background = Transparent(), BorderBrush = Transparent(), VerticalAlignment = VerticalAlignment.Stretch,
 		}.Named("EditableText").Bind(TextBox.TextProperty, "Text", Data.BindingMode.TwoWay, Data.UpdateSourceTrigger.PropertyChanged)
-			.Bind(TextBox.PlaceholderTextProperty, "PlaceholderText").Bind(TextBox.HeaderProperty, "Header");
+			.Bind(TextBox.PlaceholderTextProperty, "PlaceholderText");
 		Place(editable, 1, 0, 2);
 
 		var overlay = new Border
@@ -152,8 +149,8 @@ static class ComboBoxTemplates
 		}
 
 		UpdateVisibility();
-		box.RegisterPropertyChangedCallback(ComboBox.HeaderProperty, (o, p) => UpdateVisibility());
-		box.RegisterPropertyChangedCallback(ComboBox.DescriptionProperty, (o, p) => UpdateVisibility());
+		box.OnPropertyChanged(root, ComboBox.HeaderProperty, UpdateVisibility);
+		box.OnPropertyChanged(root, ComboBox.DescriptionProperty, UpdateVisibility);
 
 		return root.Groups(
 			Group("CommonStates",
@@ -206,7 +203,7 @@ static class ComboBoxTemplates
 		inner.Children.Add(pill);
 		inner.Children.Add(presenter);
 
-		VisualState Item(string name, string background, string border, string foreground, bool selected)
+		VisualState Item(string name, string background, string foreground, bool selected)
 		{
 			var setters = new System.Collections.Generic.List<Setter>
 			{
@@ -220,14 +217,14 @@ static class ComboBoxTemplates
 
 		return root.Groups(Group("CommonStates",
 			State("Normal"),
-			Item("PointerOver", "SubtleFillColorSecondaryBrush", "SubtleFillColorSecondaryBrush", "TextFillColorPrimaryBrush", false),
-			Item("Disabled", "SubtleFillColorDisabledBrush", "SubtleFillColorDisabledBrush", "TextFillColorDisabledBrush", false),
-			Item("Pressed", "SubtleFillColorTertiaryBrush", "SubtleFillColorTertiaryBrush", "TextFillColorSecondaryBrush", false),
-			Item("Selected", "SubtleFillColorSecondaryBrush", "SubtleFillColorSecondaryBrush", "TextFillColorPrimaryBrush", true),
-			Item("SelectedUnfocused", "SubtleFillColorTertiaryBrush", "SubtleFillColorTransparentBrush", "TextFillColorPrimaryBrush", true),
-			Item("SelectedDisabled", "SubtleFillColorSecondaryBrush", "SubtleFillColorSecondaryBrush", "TextFillColorDisabledBrush", true),
-			Item("SelectedPointerOver", "SubtleFillColorTertiaryBrush", "SubtleFillColorTertiaryBrush", "TextFillColorPrimaryBrush", true),
-			Item("SelectedPressed", "SubtleFillColorSecondaryBrush", "SubtleFillColorSecondaryBrush", "TextFillColorSecondaryBrush", true)));
+			Item("PointerOver", "SubtleFillColorSecondaryBrush", "TextFillColorPrimaryBrush", false),
+			Item("Disabled", "SubtleFillColorDisabledBrush", "TextFillColorDisabledBrush", false),
+			Item("Pressed", "SubtleFillColorTertiaryBrush", "TextFillColorSecondaryBrush", false),
+			Item("Selected", "SubtleFillColorSecondaryBrush", "TextFillColorPrimaryBrush", true),
+			Item("SelectedUnfocused", "SubtleFillColorTertiaryBrush", "TextFillColorPrimaryBrush", true),
+			Item("SelectedDisabled", "SubtleFillColorSecondaryBrush", "TextFillColorDisabledBrush", true),
+			Item("SelectedPointerOver", "SubtleFillColorTertiaryBrush", "TextFillColorPrimaryBrush", true),
+			Item("SelectedPressed", "SubtleFillColorSecondaryBrush", "TextFillColorSecondaryBrush", true)));
 	});
 
 	static void Place(FrameworkElement element, int row, int column, int columnSpan)

@@ -43,8 +43,35 @@ static class FluentKit
 
 		Apply();
 		element.ActualThemeChanged += (s, e) => Apply();
-		owner.RegisterPropertyChangedCallback(ownerProperty, (o, p) => Apply());
+		owner.OnPropertyChanged(element, ownerProperty, Apply);
 		return element;
+	}
+
+	/// <summary>
+	/// Runs <paramref name="action"/> when <paramref name="property"/> of the templated <paramref name="owner"/> changes,
+	/// for as long as <paramref name="part"/> belongs to the owner's current template: the first change after the template
+	/// was replaced unregisters the callback, so that a discarded template is not kept alive and updated.
+	/// </summary>
+	public static void OnPropertyChanged(
+		this Control owner, FrameworkElement part, DependencyProperty property, Action action)
+	{
+		long token = 0;
+		token = owner.RegisterPropertyChangedCallback(property, (o, p) =>
+		{
+			var root = owner.TemplateRoot;
+			if (root != null)
+			{
+				var top = part;
+				while (!ReferenceEquals(top, root) && top.ParentCore is FrameworkElement parent)
+					top = parent;
+				if (!ReferenceEquals(top, root))
+				{
+					owner.UnregisterPropertyChangedCallback(property, token);
+					return;
+				}
+			}
+			action();
+		});
 	}
 
 	/// <summary>A OneWay <c>{TemplateBinding}</c> of <paramref name="source"/> on the templated parent.</summary>
@@ -91,7 +118,7 @@ static class FluentKit
 
 	/// <summary>A setter of "Part.Property" to the theme resource <paramref name="key"/>.</summary>
 	public static Setter ThemeSetter(string target, string key) =>
-		new Setter { Target = new TargetPropertyPath { Path = new PropertyPath(target) }, ThemeKey = key };
+		new Setter { Target = new TargetPropertyPath { Path = new PropertyPath(target) }, Value = new ThemeRef(key) };
 
 	public static Setter ValueSetter(string target, object value) =>
 		new Setter { Target = new TargetPropertyPath { Path = new PropertyPath(target) }, Value = value };

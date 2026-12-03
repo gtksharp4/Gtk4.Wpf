@@ -21,6 +21,7 @@ public class FluentLookLayerTests : GtkTestBase
 		Run(() =>
 		{
 			var check = new CheckBox { Content = "c" };
+			new StackPanel().Children.Add(check);
 			var themed = PeerForeground(check);
 			var style = new Style(typeof(CheckBox));
 			style.Setters.Add(new Setter(Control.ForegroundProperty, Brush(255, 0, 0)));

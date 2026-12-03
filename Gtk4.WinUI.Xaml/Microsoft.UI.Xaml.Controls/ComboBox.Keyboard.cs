@@ -35,10 +35,7 @@ public partial class ComboBox
 	{
 		if (e.Key == VirtualKey.Enter)
 		{
-			var args = new ComboBoxTextSubmittedEventArgs(Text);
-			_textSubmitted?.Invoke(this, args);
-			if (!args.Handled)
-				SelectMatchingText(Text);
+			CommitText();
 			IsDropDownOpen = false;
 			e.Handled = true;
 		}

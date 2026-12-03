@@ -56,7 +56,7 @@ public partial class SelectorItem
 	bool _keyFocused;
 
 	// The groups of the list item templates; a template without them (ComboBoxItem) ignores the calls.
-	void UpdateExtraStates(bool useTransitions)
+	internal override void UpdateExtraStates(bool useTransitions)
 	{
 		var owner = ItemsControl.ItemsControlFromItemContainer(this) as ListViewBase;
 		var mode = owner?.SelectionMode ?? ListViewSelectionMode.None;

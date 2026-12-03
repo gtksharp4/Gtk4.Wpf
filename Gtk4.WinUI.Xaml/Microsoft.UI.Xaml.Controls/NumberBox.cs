@@ -35,6 +35,7 @@ public class NumberBox : Control
 	TextBox? _input;
 	Popup? _popup;
 	bool _syncing;
+	bool _valueUpdating;
 	INumberFormatter2? _defaultFormatter;
 
 	public NumberBox()
@@ -271,12 +272,16 @@ public class NumberBox : Control
 	internal void Step(double delta)
 	{
 		Commit();
-		double value = double.IsNaN(Value) ? 0 : Value;
-		double next = value + delta;
-		if (next > Maximum)
-			next = IsWrapEnabled && value >= Maximum ? Minimum : Maximum;
-		else if (next < Minimum)
-			next = IsWrapEnabled && value <= Minimum ? Maximum : Minimum;
+		if (double.IsNaN(Value))
+			return;
+		double next = Value + delta;
+		if (IsWrapEnabled)
+		{
+			if (next > Maximum)
+				next = Minimum;
+			else if (next < Minimum)
+				next = Maximum;
+		}
 		Value = next;
 	}
 
@@ -331,21 +336,29 @@ public class NumberBox : Control
 	static void OnValueChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
 	{
 		var box = (NumberBox)d;
+		if (box._valueUpdating)
+			return;
 		double old = (double)e.OldValue;
 		double value = (double)e.NewValue;
-		if (!double.IsNaN(value) && (value > box.Maximum || value < box.Minimum))
+		box._valueUpdating = true;
+		try
 		{
-			box.Value = Math.Max(box.Minimum, Math.Min(box.Maximum, value));
-			return;
+			// Coerce in place; the event reports the value before the set and the one the box ends up with.
+			if (!double.IsNaN(value) && (value > box.Maximum || value < box.Minimum))
+			{
+				value = Math.Max(box.Minimum, Math.Min(box.Maximum, value));
+				box.Value = value;
+			}
+			box._syncing = true;
+			try { box.Text = box.Format(value); }
+			finally { box._syncing = false; }
+			box.PushText();
+			box.UpdateVisualState(false);
+			bool same = old.Equals(value) || (double.IsNaN(old) && double.IsNaN(value));
+			if (!same)
+				box._valueChanged?.Invoke(box, new NumberBoxValueChangedEventArgs(old, value));
 		}
-		if (double.IsNaN(old) && double.IsNaN(value))
-			return;
-		box._syncing = true;
-		try { box.Text = box.Format(value); }
-		finally { box._syncing = false; }
-		box.PushText();
-		box.UpdateVisualState(false);
-		box._valueChanged?.Invoke(box, new NumberBoxValueChangedEventArgs(old, value));
+		finally { box._valueUpdating = false; }
 	}
 
 	static void OnRangeChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)

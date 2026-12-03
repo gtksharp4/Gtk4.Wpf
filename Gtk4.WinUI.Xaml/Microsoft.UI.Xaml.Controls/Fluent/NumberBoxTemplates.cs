@@ -90,8 +90,8 @@ static class NumberBoxTemplates
 		}
 
 		UpdateVisibility();
-		box.RegisterPropertyChangedCallback(NumberBox.HeaderProperty, (o, p) => UpdateVisibility());
-		box.RegisterPropertyChangedCallback(NumberBox.DescriptionProperty, (o, p) => UpdateVisibility());
+		box.OnPropertyChanged(root, NumberBox.HeaderProperty, UpdateVisibility);
+		box.OnPropertyChanged(root, NumberBox.DescriptionProperty, UpdateVisibility);
 
 		return root.Groups(
 			Group("CommonStates", State("Normal"), State("Disabled")),

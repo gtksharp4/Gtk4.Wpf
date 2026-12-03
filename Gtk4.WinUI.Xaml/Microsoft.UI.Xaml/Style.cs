@@ -38,9 +38,6 @@ public sealed class Setter : SetterBase
 	public static DependencyProperty ValueProperty { get; } = DependencyProperty.Register(
 		nameof(Value), typeof(object), typeof(Setter), new PropertyMetadata(null!));
 
-	/// <summary>A Fluent theme resource key: a visual state resolves it for the theme of its target on activation.</summary>
-	internal string? ThemeKey { get; set; }
-
 	DependencyProperty? _property;
 	TargetPropertyPath? _target;
 

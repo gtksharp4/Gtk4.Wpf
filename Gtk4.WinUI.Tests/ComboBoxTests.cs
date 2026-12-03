@@ -416,16 +416,51 @@ public class ComboBoxTests : GtkTestBase
 			Assert.Equal(Visibility.Collapsed, ((ContentPresenter)Part(box, "ContentPresenter")!).Visibility);
 			box.SelectedIndex = 0;
 			Assert.Equal("Apple", editor.Text);
-			editor.Text = "Cherry";
-			Assert.Equal("Cherry", box.Text);
-			Assert.Equal(2, box.SelectedIndex);
-			editor.Text = "Durian";
-			Assert.Equal("Durian", box.Text);
 			var submitted = new List<string>();
 			box.TextSubmitted += (s, e) => submitted.Add(e.Text);
+			// Typing does not select: the selection follows the text only when it is committed.
+			editor.Text = "cherry";
+			Assert.Equal("cherry", box.Text);
+			Assert.Equal(0, box.SelectedIndex);
+			// Enter on text that is an item selects it (with the item's own spelling) and submits nothing.
+			editor.Peer.RaiseKeyDownForTest(WpfInput.Key.Return);
+			Assert.Equal(2, box.SelectedIndex);
+			Assert.Equal("Cherry", box.Text);
+			Assert.Empty(submitted);
+			// Text that is no item is submitted, once, on Enter and again not on leaving the box.
+			editor.Text = "Durian";
+			Assert.Equal("Durian", box.Text);
+			Assert.Equal(2, box.SelectedIndex);
 			editor.Peer.RaiseKeyDownForTest(WpfInput.Key.Return);
 			Assert.Equal(new[] { "Durian" }, submitted);
+			Assert.Equal(2, box.SelectedIndex);
 			Assert.Equal("Durian", box.Text);
+		});
+	}
+
+	[Fact]
+	public void Leaving_an_editable_box_commits_its_text_the_same_way()
+	{
+		Run(() =>
+		{
+			var box = Fruit();
+			box.IsEditable = true;
+			var editor = (TextBox)Part(box, "EditableText")!;
+			var other = new TextBox();
+			var submitted = new List<string>();
+			box.TextSubmitted += (s, e) => submitted.Add(e.Text);
+			Assert.True(editor.Focus(FocusState.Programmatic));
+			editor.Text = "cherry";
+			Assert.Equal(-1, box.SelectedIndex);
+			Assert.True(other.Focus(FocusState.Programmatic));
+			Assert.Equal(2, box.SelectedIndex);
+			Assert.Empty(submitted);
+			Assert.True(editor.Focus(FocusState.Programmatic));
+			editor.Text = "Durian";
+			Assert.True(other.Focus(FocusState.Programmatic));
+			Assert.Equal(new[] { "Durian" }, submitted);
+			Assert.Equal(2, box.SelectedIndex);
+			other.Peer.SetFocusedInternal(false);
 		});
 	}
 

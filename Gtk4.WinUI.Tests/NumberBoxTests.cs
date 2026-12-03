@@ -147,6 +147,52 @@ public class NumberBoxTests : GtkTestBase
 	}
 
 	[Fact]
+	public void Stepping_wraps_as_soon_as_a_bound_is_passed_and_does_nothing_on_an_empty_box()
+	{
+		Run(() =>
+		{
+			var box = English();
+			box.Minimum = 0;
+			box.Maximum = 10;
+			box.IsWrapEnabled = true;
+			box.Value = 8;
+			box.Step(5);
+			Assert.Equal(0.0, box.Value);
+			box.Value = 2;
+			box.Step(-5);
+			Assert.Equal(10.0, box.Value);
+			box.IsWrapEnabled = false;
+			box.Step(5);
+			Assert.Equal(10.0, box.Value);
+			var empty = English();
+			empty.Step(1);
+			Assert.True(double.IsNaN(empty.Value));
+		});
+	}
+
+	[Fact]
+	public void ValueChanged_reports_the_value_before_the_set_and_the_coerced_one_once()
+	{
+		Run(() =>
+		{
+			var box = English();
+			box.Minimum = 0;
+			box.Maximum = 100;
+			box.Value = 5;
+			var events = new List<(double Old, double New)>();
+			box.ValueChanged += (s, e) => events.Add((e.OldValue, e.NewValue));
+			box.Value = 150;
+			Assert.Equal(100.0, box.Value);
+			Assert.Equal(new[] { (5.0, 100.0) }, events);
+			box.Value = 150;
+			Assert.Equal(100.0, box.Value);
+			Assert.Single(events);
+			box.Value = -3;
+			Assert.Equal(new[] { (5.0, 100.0), (100.0, 0.0) }, events);
+		});
+	}
+
+	[Fact]
 	public void Stepping_commits_pending_text_first()
 	{
 		Run(() =>

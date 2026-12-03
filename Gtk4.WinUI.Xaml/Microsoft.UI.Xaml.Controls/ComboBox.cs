@@ -27,6 +27,7 @@ public partial class ComboBox : Selector
 	FrameworkElement? _dropDownGlyph;
 	int _highlight = -1;
 	bool _syncingText;
+	string? _submittedText;
 	string _search = string.Empty;
 	DateTime _searchTime;
 
@@ -246,7 +247,10 @@ public partial class ComboBox : Selector
 			_popup.Closed += OnPopupClosed;
 		}
 		if (_editor != null)
+		{
 			_editor.KeyDown += OnEditorKeyDown;
+			_editor.LostFocus += (s, e) => CommitText();
+		}
 		UpdateSelectionBox();
 		UpdateEditableParts();
 		SyncPopup();
@@ -276,20 +280,37 @@ public partial class ComboBox : Selector
 	static void OnTextChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
 	{
 		var box = (ComboBox)d;
-		if (!box._syncingText && box.IsEditable)
-			box.SelectMatchingText((string)e.NewValue);
+		if (!box._syncingText)
+			box._submittedText = null;
 	}
 
-	// An item whose text equals the typed text is the selection; no match leaves the selection as it is.
-	void SelectMatchingText(string text)
+	// Commit of the typed text (Enter, or leaving the editor): text that matches an item selects it and raises nothing;
+	// other text is submitted once to TextSubmitted and leaves the selection as it is.
+	void CommitText()
+	{
+		if (!IsEditable)
+			return;
+		string text = Text;
+		int match = IndexOfText(text);
+		if (match >= 0)
+		{
+			_submittedText = null;
+			if (match != SelectedIndex)
+				SelectedIndex = match;
+			return;
+		}
+		if (text == _submittedText)
+			return;
+		_submittedText = text;
+		_textSubmitted?.Invoke(this, new ComboBoxTextSubmittedEventArgs(text));
+	}
+
+	int IndexOfText(string text)
 	{
 		for (int i = 0; i < Items.Count; i++)
 			if (string.Equals(TextOf(Items[i]), text, StringComparison.CurrentCultureIgnoreCase))
-			{
-				if (i != SelectedIndex)
-					SelectedIndex = i;
-				return;
-			}
+				return i;
+		return -1;
 	}
 
 	void SyncPopup()

@@ -376,4 +376,31 @@ public class ListItemTemplateTests : GtkTestBase
 	{
 		public string Text { get; set; } = string.Empty;
 	}
+
+	sealed class OwnRow : ListViewItem
+	{
+		public OwnRow() { DefaultStyleKey = typeof(OwnRow); }
+	}
+
+	sealed class InheritingRow : ListViewItem
+	{
+	}
+
+	[Fact]
+	public void A_subclass_with_its_own_DefaultStyleKey_is_not_templated_as_its_base()
+	{
+		Run(() =>
+		{
+			Assert.NotNull(new ListViewItem { Content = "a" }.TemplateRoot);
+			Assert.NotNull(new InheritingRow { Content = "a" }.TemplateRoot);
+			// The default style is resolved again when the item is parented, by its DefaultStyleKey.
+			var own = new OwnRow { Content = "a" };
+			var inheriting = new InheritingRow { Content = "a" };
+			var panel = new StackPanel();
+			panel.Children.Add(own);
+			panel.Children.Add(inheriting);
+			Assert.Null(own.TemplateRoot);
+			Assert.NotNull(inheriting.TemplateRoot);
+		});
+	}
 }

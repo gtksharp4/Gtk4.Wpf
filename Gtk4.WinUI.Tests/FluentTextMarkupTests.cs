@@ -6,7 +6,9 @@ using Xunit;
 
 namespace Gtk4.WinUI.Tests;
 
-/// <summary>ComboBox, NumberBox and ListView written in XAML, compiled by the markup compiler and run on the real runtime.</summary>
+/// <summary>
+/// ComboBox, NumberBox and ListView written in XAML, compiled by the markup compiler and run on the real runtime.
+/// </summary>
 public class FluentTextMarkupTests : GtkTestBase
 {
 	const string Code = @"

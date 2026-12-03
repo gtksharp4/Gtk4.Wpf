@@ -11,6 +11,8 @@ namespace Gtk4.WinUI.Tests;
 
 public class ListViewTests : GtkTestBase
 {
+	static Windows.UI.Color Color(object? brush) => ((Microsoft.UI.Xaml.Media.SolidColorBrush)brush!).Color;
+
 	static ListView Make(params string[] items)
 	{
 		var list = new ListView();
@@ -250,16 +252,17 @@ public class ListViewTests : GtkTestBase
 			var other = (Border)FrameworkElement.FindNameIn(Row(list, 1).TemplateRoot!, "Root")!;
 			Assert.True(FluentResources.TryGet("SubtleFillColorSecondaryBrush", ElementTheme.Light, out var selected));
 			Assert.True(FluentResources.TryGet("SubtleFillColorTransparentBrush", ElementTheme.Light, out var normal));
-			Assert.Equal(((Microsoft.UI.Xaml.Media.SolidColorBrush)selected).Color, ((Microsoft.UI.Xaml.Media.SolidColorBrush)root.Background).Color);
-			Assert.Equal(((Microsoft.UI.Xaml.Media.SolidColorBrush)normal).Color, ((Microsoft.UI.Xaml.Media.SolidColorBrush)other.Background).Color);
+			Assert.Equal(Color(selected), Color(root.Background));
+			Assert.Equal(Color(normal), Color(other.Background));
 			list.SelectedIndex = 1;
-			Assert.Equal(((Microsoft.UI.Xaml.Media.SolidColorBrush)normal).Color, ((Microsoft.UI.Xaml.Media.SolidColorBrush)root.Background).Color);
-			Assert.Equal(((Microsoft.UI.Xaml.Media.SolidColorBrush)selected).Color, ((Microsoft.UI.Xaml.Media.SolidColorBrush)other.Background).Color);
+			Assert.Equal(Color(normal), Color(root.Background));
+			Assert.Equal(Color(selected), Color(other.Background));
 
 			// A Background of the item's own shows while it is not selected (the selected state draws the selection).
-			var own = new ListViewItem { Content = "own", Background = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Red) };
+			var red = new Microsoft.UI.Xaml.Media.SolidColorBrush(Microsoft.UI.Colors.Red);
+			var own = new ListViewItem { Content = "own", Background = red };
 			var ownRoot = (Border)FrameworkElement.FindNameIn(own.TemplateRoot!, "Root")!;
-			Assert.Equal(Microsoft.UI.Colors.Red, ((Microsoft.UI.Xaml.Media.SolidColorBrush)ownRoot.Background).Color);
+			Assert.Equal(Microsoft.UI.Colors.Red, Color(ownRoot.Background));
 		});
 	}
 

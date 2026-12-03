@@ -74,19 +74,22 @@ public class RepeatButton : ButtonBase
 		_button.AddController(pressCtrl);
 
 		PresentAtCreation();
+		ApplyTemplateRoot();
 		return _button;
 	}
 
 	internal override bool GtkWidgetReady => _button != null;
 
+	internal override Gtk.Widget? NativeButton => _button;
+
 	internal override void SetGtkLabel(string mnemonic)
 	{
-		if (_button != null) _button.Label = mnemonic;
+		if (_button != null && !IsTemplateRootHosted) _button.Label = mnemonic;
 	}
 
 	internal override void SetGtkChild(Gtk.Widget? child)
 	{
-		if (_button != null) _button.Child = child!;
+		if (_button != null && !IsTemplateRootHosted) _button.Child = child!;
 	}
 
 	void OnGtkPressed(object o, Gtk.PressedArgs e)

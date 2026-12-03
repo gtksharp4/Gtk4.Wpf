@@ -35,7 +35,6 @@ public partial class ItemsControl
 	static void OnItemContainerStyleChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
 	{
 		var owner = (ItemsControl)d;
-		var old = owner._appliedContainerStyle;
 		owner._appliedContainerStyle = (Style?)e.OldValue;
 		foreach (var container in owner.Containers)
 			owner.ApplyContainerStyle(container);

@@ -30,7 +30,8 @@ public partial class ContentControl
 
 	/// <summary>The root of the realised template, or null when the content is not templated.</summary>
 	public UIElement ContentTemplateRoot =>
-		(_templateRoot ?? (TemplateRoot == null ? null : FindNameIn(TemplateRoot, "ContentPresenter") as ContentPresenter)?.ContentTemplateRootCore)!;
+		(_templateRoot ?? (TemplateRoot == null ? null
+			: FindNameIn(TemplateRoot, "ContentPresenter") as ContentPresenter)?.ContentTemplateRootCore)!;
 
 	/// <summary>Replaces the content shown by the peer: the realised template, the element itself or its text.</summary>
 	internal virtual void PresentContent(object? value)

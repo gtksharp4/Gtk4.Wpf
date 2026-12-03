@@ -146,9 +146,7 @@ public sealed class VisualState : DependencyObject
 				continue;
 			try
 			{
-				object? raw = setter.ThemeKey != null
-					&& FluentResources.TryGet(setter.ThemeKey, ThemeOf(slot.Owner), out var themed)
-					? themed : setter.Value;
+				object raw = setter.Value is ThemeRef themed ? themed.Resolve(root)! : setter.Value;
 				object? value = BindingPath.Coerce(slot.Property.PropertyType, slot.Wrap?.Invoke(raw) ?? raw);
 				slot.Owner.SetOverlayValue(slot.Property, setter, value);
 				_held.Add((slot.Owner, slot.Property));
@@ -184,9 +182,6 @@ public sealed class VisualState : DependencyObject
 		_held.Clear();
 		_heldKeys.Clear();
 	}
-
-	static ElementTheme ThemeOf(DependencyObject owner) =>
-		owner is FrameworkElement element ? element.ActualTheme : ThemeResources.AppTheme;
 
 	static PropertyPathResolver? ResolveTarget(Setter setter, FrameworkElement root)
 	{
