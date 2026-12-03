@@ -38,6 +38,33 @@ public class ReferencePixelTests : GtkTestBase
 
 	sealed record Rendered(RgbaImage Image, Dictionary<string, (int X, int Y, int W, int H)> Bounds);
 
+	// A slow runner may still be applying a theme or layout pass after the fixed wait: capture until two consecutive
+	// captures are identical (bounded), so the ratchet compares the settled frame, not a frame in flight.
+	static WidgetPixels SettledCapture(Gtk.Widget widget)
+	{
+		var previous = WidgetPixels.Capture(widget);
+		for (int attempt = 0; attempt < 20; attempt++)
+		{
+			Pump(() => false, 100);
+			var current = WidgetPixels.Capture(widget);
+			if (SamePixels(previous, current))
+				return current;
+			previous = current;
+		}
+		return previous;
+	}
+
+	static bool SamePixels(WidgetPixels a, WidgetPixels b)
+	{
+		if (a.Width != b.Width || a.Height != b.Height)
+			return false;
+		for (int y = 0; y < a.Height; y++)
+			for (int x = 0; x < a.Width; x++)
+				if (a.At(x, y) != b.At(x, y))
+					return false;
+		return true;
+	}
+
 	static Rendered Render(ReferencePage page)
 	{
 		var window = new Window { NoActivate = true, Content = page.Root };
@@ -48,7 +75,7 @@ public class ReferencePixelTests : GtkTestBase
 			// The reference app was never given focus: drop the focus the activation gave the first control.
 			System.Windows.Input.Keyboard.ClearFocus();
 			Pump(() => false, 700);
-			var pixels = WidgetPixels.Capture(page.Root.Peer.Widget);
+			var pixels = SettledCapture(page.Root.Peer.Widget);
 			var rgba = new byte[pixels.Width * pixels.Height * 4];
 			for (var y = 0; y < pixels.Height; y++)
 				for (var x = 0; x < pixels.Width; x++)
