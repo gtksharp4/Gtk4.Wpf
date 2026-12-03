@@ -61,12 +61,12 @@ public partial class UIElement
 	}
 
 	/// <summary>
-	/// Moves keyboard focus here. False when the element cannot take it: not focusable, disabled or collapsed.
+	/// Moves keyboard focus here. False when the element cannot take it: not a control, disabled or collapsed.
 	/// <paramref name="value"/> becomes <see cref="FocusState"/>; Unfocused is not a state a caller can ask for.
 	/// </summary>
 	public bool Focus(FocusState value)
 	{
-		if (value == FocusState.Unfocused)
+		if (value == FocusState.Unfocused || this is not Controls.Control)
 			return false;
 		Hook(InputHook.Focus);
 		_requestedFocusState = value;
@@ -100,7 +100,7 @@ public partial class UIElement
 
 	/// <summary>Whether keyboard focus can be given to this element by tabbing.</summary>
 	internal bool IsFocusCandidate =>
-		IsTabStop && Peer.Focusable && Peer.IsEnabled && Visibility == Visibility.Visible;
+		this is Controls.Control && IsTabStop && Peer.Focusable && Peer.IsEnabled && Visibility == Visibility.Visible;
 
 	/// <summary>The focus candidates at and below <paramref name="scope"/>, in tree order.</summary>
 	internal static IEnumerable<UIElement> FocusCandidates(DependencyObject scope)
