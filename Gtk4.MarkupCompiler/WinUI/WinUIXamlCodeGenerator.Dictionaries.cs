@@ -29,7 +29,20 @@ namespace Gtk4.MarkupCompiler.WinUI
 		/// </summary>
 		public ISet<string> ReferencedDictionaries { get; set; }
 
+		/// <summary>The assembly name: <c>ms-appx:///&lt;AssemblyName&gt;/path</c> names a file of this project.</summary>
+		public string AssemblyName { get; set; }
+
 		string _currentXamlPath;
+
+		// A library addresses its own files as <AssemblyName>/<path>, unless such a folder exists in the project.
+		string StripAssemblyName(string resolved)
+		{
+			if (string.IsNullOrEmpty(AssemblyName) || resolved == null) return resolved;
+			string prefix = AssemblyName + "/";
+			if (!resolved.StartsWith(prefix, StringComparison.OrdinalIgnoreCase)) return resolved;
+			if (ProjectXamlFiles != null && ProjectXamlFiles.Contains(resolved)) return resolved;
+			return resolved.Substring(prefix.Length);
+		}
 
 		/// <summary>Sets the project and referenced-dictionary sets from the build's XAML files.</summary>
 		public void PrepareProject(IEnumerable<string> xamlPaths, string projectDirectory)
@@ -50,7 +63,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 				}
 			}
 			ProjectXamlFiles = files;
-			ReferencedDictionaries = referenced;
+			ReferencedDictionaries = new HashSet<string>(referenced.Select(StripAssemblyName), StringComparer.OrdinalIgnoreCase);
 		}
 
 		string KeyOf(string xamlPath)
@@ -167,7 +180,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 			internal string _dictionaryKey;
 			string _xamlPath => _g._currentXamlPath;
 
-			string ClassModifiers => _dictionaryKey == null ? "" : "public sealed ";
+			string ClassModifiers => _dictionaryKey == null ? "" : "internal sealed ";
 
 			void AppendDictionaryHeader(StringBuilder sb)
 			{
@@ -197,14 +210,18 @@ namespace Gtk4.MarkupCompiler.WinUI
 					return true;
 				}
 				if (_g.ProjectXamlFiles != null)
-					resolved = _g.ProjectXamlFiles.FirstOrDefault(k => string.Equals(k, resolved,
+				{
+					string wanted = _g.StripAssemblyName(resolved);
+					resolved = _g.ProjectXamlFiles.FirstOrDefault(k => string.Equals(k, wanted,
 						StringComparison.OrdinalIgnoreCase));
+				}
 				if (resolved == null)
 					throw Err(e, "The ResourceDictionary Source '" + text.Trim() + "' does not resolve to a XAML file of the "
 						+ "project (it is not among the Page items).");
 				var sb = new StringBuilder("__Dictionary_");
 				foreach (char c in resolved) sb.Append(char.IsLetterOrDigit(c) ? c : '_');
 				Emit(v + ".MergedDictionaries.Add(new global::" + DictionaryNamespace + "." + sb + "());");
+				Emit(v + ".Source = new global::System.Uri(" + WinUIValues.Literal("ms-appx:///" + resolved) + ");");
 				return true;
 			}
 		}

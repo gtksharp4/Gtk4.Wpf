@@ -79,6 +79,14 @@ public sealed class XamlBindingHelper
 		if (type == typeof(Brush) || type == typeof(SolidColorBrush)) return new SolidColorBrush(ParseColor(text));
 		if (type == typeof(Uri)) return new Uri(text, UriKind.RelativeOrAbsolute);
 		if (type == typeof(FontWeight)) return ParseFontWeight(text);
+		if (type == typeof(Microsoft.UI.Xaml.Input.InputScope))
+		{
+			var scope = new Microsoft.UI.Xaml.Input.InputScope();
+			scope.Names.Add(new Microsoft.UI.Xaml.Input.InputScopeName(
+				(Microsoft.UI.Xaml.Input.InputScopeNameValue)Enum.Parse(
+					typeof(Microsoft.UI.Xaml.Input.InputScopeNameValue), text.Trim(), true)));
+			return scope;
+		}
 		if (VisualConverters.TryParse(type, text, out var visual)) return visual!;
 		if (StylingConverters.TryParse(type, text, out var styling)) return styling!;
 		if (type == typeof(ImageSource) || type == typeof(BitmapImage) || type == typeof(BitmapSource))

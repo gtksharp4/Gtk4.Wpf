@@ -43,6 +43,9 @@ public class DictionarySourceSampleTests : GtkTestBase
 			{
 				try
 				{
+					var merged = Assert.Single(app.Resources.MergedDictionaries);
+					Assert.Equal("ms-appx:///Styles.xaml", merged.Source.OriginalString);
+					Assert.Single(merged.MergedDictionaries);
 					Assert.True(app.Resources.TryGetValue("SymbolButton", out var style));
 					Assert.Equal(typeof(ToggleButton), Assert.IsType<Style>(style).TargetType);
 				}

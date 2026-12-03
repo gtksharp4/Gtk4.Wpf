@@ -118,4 +118,33 @@ public class DictionarySourceTests
 		var found = new List<string>(WinUIXamlCodeGenerator.FindDictionarySources(Merging("../A/B.xaml"), "C/D.xaml"));
 		Assert.Equal(new[] { "A/B.xaml" }, found);
 	}
+
+	[Fact]
+	public void The_generated_dictionary_is_internal_and_the_source_is_kept()
+	{
+		string dictionary = Gen(Dictionary, "Resources/Styles.xaml");
+		Assert.Contains("internal sealed partial class __Dictionary_Resources_Styles_xaml", dictionary);
+		string code = Gen(Merging("ms-appx:///Resources/Styles.xaml"), "Page.xaml", "Page.xaml", "Resources/Styles.xaml");
+		Assert.Contains(".Source = new global::System.Uri(\"ms-appx:///Resources/Styles.xaml\");", code);
+		RealFixture.AssertCompiles(code, dictionary);
+	}
+
+	[Fact]
+	public void A_library_can_address_its_own_file_through_its_assembly_name()
+	{
+		using var gen = new WinUIXamlCodeGenerator { ItemType = "Page", AssemblyName = "MyLib" };
+		gen.SetReferencePaths(RealFixture.RealPaths);
+		gen.ProjectXamlFiles = new HashSet<string>(new[] { "Page.xaml", "Styles/X.xaml" }, StringComparer.OrdinalIgnoreCase);
+		gen.ReferencedDictionaries = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "Styles/X.xaml" };
+		string code = gen.Generate(Merging("ms-appx:///MyLib/Styles/X.xaml"), out _, "Page.xaml", "TestApp");
+		Assert.Contains("new global::Gtk4.WinUI.Generated.__Dictionary_Styles_X_xaml()", code);
+	}
+
+	[Fact]
+	public void A_text_box_input_scope_attribute_compiles()
+	{
+		string code = Gen(RealFixture.Page("<TextBox InputScope=\"Number\"/>"), "Page.xaml");
+		Assert.Contains("InputScope", code);
+		RealFixture.AssertCompiles(code);
+	}
 }

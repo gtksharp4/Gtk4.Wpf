@@ -29,9 +29,9 @@ public partial class FrameworkElement
 
 	void ApplyAllowFocusOnInteraction(bool allow)
 	{
-		if (Peer.IsWidgetCreated)
+		if (Peer.HasBackingWidget || Peer.IsWidgetCreated)
 		{
-			Peer.Widget.FocusOnClick = allow;
+			SetFocusOnClick(Peer.Widget, Peer.FocusWidget, allow);
 			return;
 		}
 		// The widget does not exist yet: apply the value once it does.
@@ -39,9 +39,18 @@ public partial class FrameworkElement
 		onLoaded = (s, e) =>
 		{
 			Peer.Loaded -= onLoaded;
-			if (Peer.IsWidgetCreated)
-				Peer.Widget.FocusOnClick = AllowFocusOnInteraction;
+			if (Peer.HasBackingWidget || Peer.IsWidgetCreated)
+				SetFocusOnClick(Peer.Widget, Peer.FocusWidget, AllowFocusOnInteraction);
 		};
 		Peer.Loaded += onLoaded;
+	}
+
+	// A composite widget (Gtk.Entry) takes the click in its delegate Gtk.Text, which has its own focus-on-click flag.
+	static void SetFocusOnClick(Gtk.Widget widget, Gtk.Widget focus, bool allow)
+	{
+		widget.FocusOnClick = allow;
+		focus.FocusOnClick = allow;
+		if (focus is Gtk.IEditable editable && editable.Delegate is Gtk.Widget inner)
+			inner.FocusOnClick = allow;
 	}
 }

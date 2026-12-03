@@ -39,6 +39,9 @@ namespace Gtk4.MarkupCompiler
 		/// <summary>Namespace for classes generated from XAML files without <c>x:Class</c>.</summary>
 		public string RootNamespace { get; set; }
 
+		/// <summary>The assembly name (WinUI: <c>ms-appx:///AssemblyName/path</c> addresses a file of the project).</summary>
+		public string AssemblyName { get; set; }
+
 		/// <summary>Directory under which generated <c>.g.cs</c> files are written.</summary>
 		[Required]
 		public string OutputDirectory { get; set; }
@@ -174,6 +177,7 @@ namespace Gtk4.MarkupCompiler
 				}
 			}
 
+			if (winui) winuiGenerator.AssemblyName = AssemblyName;
 			if (winui) winuiGenerator.PrepareProject(System.Linq.Enumerable.Select(XamlFiles, i => i.ItemSpec), ProjectDirectory);
 
 			foreach (ITaskItem item in XamlFiles)

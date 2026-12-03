@@ -94,6 +94,7 @@
         OutputDirectory="$(GFMarkupOutputDir)"
         Framework="$(Gtk4Framework)"
         RootNamespace="$(RootNamespace)"
+        AssemblyName="$(AssemblyName)"
         ProjectDirectory="$(MSBuildProjectDirectory)"
         ReferencePaths="@(ReferencePath)"
         CompileFiles="@(Compile)">

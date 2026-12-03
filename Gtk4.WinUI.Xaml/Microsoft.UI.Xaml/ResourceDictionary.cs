@@ -27,9 +27,12 @@ public class ResourceDictionary : DependencyObject, IDictionary<object, object>
 		set
 		{
 			_source = value;
-			var loaded = value == null ? null : DictionarySources.Load(value);
-			if (loaded != null)
-				_merged.Add(loaded);
+			if (value == null)
+				return;
+			var type = DictionarySources.FindType(value);
+			// Compiled XAML sets Source after merging the generated dictionary: do not load it twice.
+			if (type != null && !_merged.Exists(d => d.GetType() == type))
+				_merged.Add((ResourceDictionary)Activator.CreateInstance(type)!);
 		}
 	}
 
