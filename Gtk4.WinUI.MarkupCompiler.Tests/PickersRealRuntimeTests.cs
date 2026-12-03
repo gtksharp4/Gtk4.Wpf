@@ -20,7 +20,7 @@ public class PickersRealRuntimeTests
                       IsCalendarOpen=""False""/>
   <DatePicker Header=""Birthday"" DayVisible=""False"" Orientation=""Horizontal"" SelectedDateChanged=""OnSelected""/>
   <TimePicker ClockIdentifier=""24HourClock"" MinuteIncrement=""15"" Time=""12:30:00"" SelectedTimeChanged=""OnTime""/>
-  <ColorPicker IsAlphaEnabled="True" IsMoreButtonVisible="True" ColorSpectrumComponents="HueValue" MaxHue="300" ColorChanged="OnColor"/>
+  <ColorPicker IsAlphaEnabled=""True"" IsMoreButtonVisible=""True"" ColorSpectrumComponents=""HueValue"" MaxHue=""300"" ColorChanged=""OnColor""/>
   <ListView ItemsSource=""{x:Bind Grouped}""/>
 </StackPanel>";
 
