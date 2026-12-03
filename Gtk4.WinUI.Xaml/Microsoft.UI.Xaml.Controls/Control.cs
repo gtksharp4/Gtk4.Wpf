@@ -137,6 +137,7 @@ public partial class Control : FrameworkElement
 		else if (dp == PaddingProperty) peer.Padding = ((Thickness)value!).ToWpf();
 		else if (dp == FontSizeProperty) peer.FontSize = (double)value!;
 		else if (dp == FontWeightProperty) peer.FontWeight = ((FontWeight)value!).ToWpf();
+		else if (dp == FontFamilyProperty) ApplyFontFamily(peer, value);
 		else if (dp == HorizontalContentAlignmentProperty)
 			peer.HorizontalContentAlignment = ((HorizontalAlignment)value!).ToWpf();
 		else if (dp == VerticalContentAlignmentProperty)

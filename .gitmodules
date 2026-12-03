@@ -6,3 +6,11 @@
 	path = WPF-Samples-GTK4
 	url = https://github.com/pieroviano/WPF-Samples.git
 	branch = gtk4
+[submodule "WinUI-Gallery"]
+	path = samples/WinUI-Gallery
+	url = https://github.com/microsoft/WinUI-Gallery
+	update = none
+[submodule "WindowsAppSDK-Samples"]
+	path = samples/WindowsAppSDK-Samples
+	url = https://github.com/microsoft/WindowsAppSDK-Samples
+	update = none

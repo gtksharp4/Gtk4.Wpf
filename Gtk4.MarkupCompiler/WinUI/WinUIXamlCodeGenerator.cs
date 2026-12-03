@@ -252,6 +252,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 			{
 				if (e.Name.NamespaceName == XamlNs) return EmitXamlLiteral(e);
 				string fq = ResolveType(e.Name, e);
+				if (TryEmitEnumElement(e, fq, out string enumExpression)) return enumExpression;
 				if (IsControlTemplate(fq)) return EmitControlTemplate(e, fq);
 				if (IsTemplateType(fq)) return EmitTemplate(e, fq);
 				if (!IsOpaque(fq) && !_r.IsInstantiable(fq))
@@ -279,7 +280,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 				switch (e.Name.LocalName)
 				{
 					case "String": return WinUIValues.Literal(e.Value);
-					case "Double": return WinUIValues.Convert(text, typeof(double), _r, ErrFor(e));
+					case "Double": return "(double)" + WinUIValues.Convert(text, typeof(double), _r, ErrFor(e));
 					case "Int32": return WinUIValues.Convert(text, typeof(int), _r, ErrFor(e));
 					case "Boolean": return WinUIValues.Convert(text, typeof(bool), _r, ErrFor(e));
 					case "Null": return "null";
@@ -409,6 +410,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 						return;
 					}
 				}
+				if (TryEmitGridDefinitions(e, v, fq, prop, text)) return;
 				if (!_r.IsWritable(fq, prop)) throw Err(e, "The property '" + prop + "' of '" + fq + "' is read-only.");
 				EmitPropertyAssignment(e, v, fq, prop, pt, text);
 			}

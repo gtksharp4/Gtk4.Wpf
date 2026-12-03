@@ -146,7 +146,7 @@ public class GeneratorTests
 
 	[Fact]
 	public void A_read_only_property_attribute_is_an_error()
-		=> Assert.Contains("read-only", Fails(Wrap("Page", "<Grid RowDefinitions=\"x\"/>")).Message);
+		=> Assert.Contains("read-only", Fails(Wrap("Page", "<Grid Children=\"x\"/>")).Message);
 
 	// ---- literals ----
 
@@ -285,7 +285,7 @@ public class GeneratorTests
 		string code = Gen(Wrap("Application", "<Application.Resources><ResourceDictionary><x:String x:Key=\"S\">v</x:String>"
 			+ "<x:Double x:Key=\"D\">2</x:Double></ResourceDictionary></Application.Resources>", "A.B"), "Page");
 		Assert.Contains("[\"S\"] = \"v\";", code);
-		Assert.Contains("[\"D\"] = 2;", code);
+		Assert.Contains("[\"D\"] = (double)2;", code);
 		Assert.Contains("x:Key", Fails(Wrap("Application", "<Application.Resources><ResourceDictionary><SolidColorBrush/></ResourceDictionary></Application.Resources>", "A.B")).Message);
 	}
 
