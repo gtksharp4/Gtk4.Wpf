@@ -76,6 +76,8 @@ namespace Microsoft.UI.Xaml
 		public object Tag { get; set; }
 		public object DataContext { get; set; }
 		public ElementTheme RequestedTheme { get; set; }
+		public ElementTheme ActualTheme { get; }
+		public event Windows.Foundation.TypedEventHandler<FrameworkElement, object> ActualThemeChanged;
 		ResourceDictionary _resources;
 		public ResourceDictionary Resources { get => _resources ??= new ResourceDictionary(); set => _resources = value; }
 		public event RoutedEventHandler Loaded;
