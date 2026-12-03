@@ -180,6 +180,34 @@ public class ListItemTemplateTests : GtkTestBase
 		});
 	}
 
+	[Fact]
+	public void ItemContainerStyle_applies_to_containers_follows_changes_and_yields_to_a_style_of_their_own()
+	{
+		Run(() =>
+		{
+			var first = new Style(typeof(ListViewItem));
+			first.Setters.Add(new Setter(FrameworkElement.HeightProperty, 61.0));
+			var second = new Style(typeof(ListViewItem));
+			second.Setters.Add(new Setter(FrameworkElement.HeightProperty, 72.0));
+			var own = new Style(typeof(ListViewItem));
+			own.Setters.Add(new Setter(FrameworkElement.HeightProperty, 33.0));
+			var list = new ListView { ItemContainerStyle = first };
+			list.Items.Add("a");
+			list.Items.Add(new ListViewItem { Content = "own", Style = own });
+			Assert.Equal(61.0, Row(list, 0).Height);
+			Assert.Equal(33.0, Row(list, 1).Height);
+			list.ItemContainerStyle = second;
+			Assert.Equal(72.0, Row(list, 0).Height);
+			Assert.Equal(33.0, Row(list, 1).Height);
+			list.Items.Add("c");
+			Assert.Equal(72.0, Row(list, 2).Height);
+			list.ItemContainerStyle = null!;
+			Assert.True(double.IsNaN(Row(list, 0).Height));
+			Assert.Equal(33.0, Row(list, 1).Height);
+			Assert.NotNull(Row(list, 0).TemplateRoot);
+		});
+	}
+
 	// ---- keyboard selection ----
 
 	[Fact]
