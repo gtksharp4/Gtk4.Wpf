@@ -166,6 +166,27 @@ public class ComboBoxTests : GtkTestBase
 	}
 
 	[Fact]
+	public void Opening_the_drop_down_keeps_keyboard_focus_on_the_box_so_its_keys_still_work()
+	{
+		Run(() =>
+		{
+			using var h = new OverlayHarness();
+			var box = Fruit();
+			box.SelectionChangedTrigger = ComboBoxSelectionChangedTrigger.Always;
+			box.SelectedIndex = 0;
+			h.Root.Children.Add(box);
+			OverlayHarness.Pump(() => box.Peer.IsLoaded);
+			box.Focus(FocusState.Programmatic);
+			box.IsDropDownOpen = true;
+			Assert.True(box.Peer.IsKeyboardFocusWithin);
+			// A key goes to whatever has focus; it must reach the box's key handling.
+			var focused = Assert.IsAssignableFrom<System.Windows.UIElement>(WpfInput.Keyboard.FocusedElement);
+			focused.RaiseKeyDownForTest(WpfInput.Key.Down);
+			Assert.Equal(1, box.SelectedIndex);
+		});
+	}
+
+	[Fact]
 	public void A_popup_closed_from_outside_resets_IsDropDownOpen()
 	{
 		Run(() =>

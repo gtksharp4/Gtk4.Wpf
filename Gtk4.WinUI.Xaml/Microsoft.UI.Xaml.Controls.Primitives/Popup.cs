@@ -138,6 +138,12 @@ public sealed class Popup : FrameworkElement
 	/// <summary>The overlay card while open (tests).</summary>
 	internal OverlaySurface? Surface => _surface;
 
+	/// <summary>
+	/// Whether opening a light-dismiss popup moves keyboard focus into it. Off for a part whose owner keeps the
+	/// keyboard while it is open (the ComboBox list, driven by the keys the box receives).
+	/// </summary>
+	internal bool TakesFocus { get; set; } = true;
+
 	static void OnChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
 	{
 		var popup = (Popup)d;
@@ -179,7 +185,8 @@ public sealed class Popup : FrameworkElement
 		_surface = new OverlaySurface(xamlRoot.Window, layer, () => IsOpen = false);
 		_surface.Show(wrapper, Position(xamlRoot.Window, wrapper));
 		_surface.Follow(size => Position(xamlRoot.Window, wrapper, size));
-		_surface.EnsureFocusInside();
+		if (TakesFocus)
+			_surface.EnsureFocusInside();
 		_opened?.Invoke(this, null!);
 	}
 

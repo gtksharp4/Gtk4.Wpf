@@ -136,7 +136,10 @@ static class ComboBoxTemplates
 			HorizontalAlignment = HorizontalAlignment.Stretch,
 		}.Named("PopupBorder").Theme(Border.BackgroundProperty, "SolidBackgroundFillColorSecondaryBrush")
 			.Theme(Border.BorderBrushProperty, "SurfaceStrokeColorFlyoutBrush");
-		var popup = new Primitives.Popup { Child = popupBorder, IsLightDismissEnabled = true }.Named("Popup");
+		var popup = new Primitives.Popup
+		{
+			Child = popupBorder, IsLightDismissEnabled = true, TakesFocus = false,
+		}.Named("Popup");
 
 		foreach (var element in new FrameworkElement[]
 			{ header, highlight, background, pill, presenter, editable, overlay, glyph, description, popup })
