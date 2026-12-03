@@ -15,6 +15,9 @@ static class InputDefaultStyles
 		{
 			var style = new Style(typeof(TextBox));
 			style.Setters.Add(new Setter(FrameworkElement.MinHeightProperty, 32.0)); // TextControlThemeMinHeight
+			style.Setters.Add(new Setter(Control.PaddingProperty, new Thickness(10, 5, 6, 6))); // TextControlThemePadding
+			style.Setters.Add(new Setter(Control.BorderThicknessProperty, new Thickness(1)));
+			style.Setters.Add(new Setter(Control.CornerRadiusProperty, new CornerRadius(4)));
 			return style;
 		});
 		GenericStyles.Register(typeof(ToggleSwitch), () =>
