@@ -52,6 +52,8 @@ public partial class Window
 			_content = value;
 			AttachContent();
 			(value as FrameworkElement)?.RefreshStylesInSubtree();
+			if (value is FrameworkElement content && value is not Microsoft.UI.Xaml.Controls.Control)
+				StateTriggerHost.Hook(content, null, () => content);
 		}
 	}
 

@@ -87,8 +87,13 @@ sealed class StoryboardRun
 	public void Seek(TimeSpan offset)
 	{
 		Elapsed = offset < TimeSpan.Zero ? TimeSpan.Zero : offset;
-		if (State == ClockState.Filling && !_completed)
+		// Seeking a filling storyboard back inside its active period resumes it.
+		if (State == ClockState.Filling && _completed && !_storyboard.Map(Elapsed).IsDone)
+		{
+			_completed = false;
 			State = ClockState.Active;
+			AnimationClock.Add(this);
+		}
 		Apply();
 	}
 

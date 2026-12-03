@@ -16,12 +16,18 @@ public class FrameworkTemplate : DependencyObject
 	}
 
 	/// <summary>Builds the tree for the given templated parent (the control, or the data item holder).</summary>
-	internal Func<DependencyObject?, FrameworkElement>? Factory { get; set; }
+	internal Func<DependencyObject?, FrameworkElement>? TreeFactory { get; set; }
+
+	/// <summary>
+	/// Builds one fresh tree per call without a templated parent (data templates, items panels); Instantiate falls
+	/// back to it, for a FrameworkElement result, when no <see cref="TreeFactory"/> is set.
+	/// </summary>
+	internal Func<DependencyObject?>? Factory { get; set; }
 
 	/// <summary>Builds one instance of the template for <paramref name="templatedParent"/>; null when empty.</summary>
 	internal FrameworkElement? Instantiate(DependencyObject? templatedParent)
 	{
-		var root = Factory?.Invoke(templatedParent);
+		var root = TreeFactory != null ? TreeFactory(templatedParent) : Factory?.Invoke() as FrameworkElement;
 		if (root == null)
 			return null;
 		Stamp(root, templatedParent);

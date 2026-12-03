@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using Microsoft.UI.Xaml.Input;
 using Wpf = System.Windows;
@@ -18,8 +19,6 @@ public partial class Control
 	bool _stateTracking;
 	bool _pointerOver;
 	bool _pressed;
-	Microsoft.UI.Xaml.Window? _triggerWindow;
-	Action? _triggerWindowDetach;
 
 	public static DependencyProperty TemplateProperty { get; } = DependencyProperty.Register(
 		nameof(Template), typeof(ControlTemplate), typeof(Control), new PropertyMetadata(null!));
@@ -92,6 +91,8 @@ public partial class Control
 		DetachTriggers();
 		foreach (var group in VisualStateManager.GroupsOf(_templateRoot) ?? new System.Collections.Generic.List<VisualStateGroup>())
 		{
+			group.RunningTransition?.Stop();
+			group.RunningTransition = null;
 			group.CurrentState?.Deactivate();
 			group.CurrentState = null!;
 		}
@@ -138,7 +139,7 @@ public partial class Control
 		GotFocus += (s, e) => UpdateVisualState(true);
 		LostFocus += (s, e) => UpdateVisualState(true);
 		RegisterPropertyChangedCallback(IsEnabledProperty, (o, p) => UpdateVisualState(true));
-		Loaded += (s, e) => AttachTriggers();
+
 	}
 
 	/// <summary>Moves the common and focus states to what the tracked input says; derived controls add their own.</summary>
@@ -157,65 +158,25 @@ public partial class Control
 
 	// ---- state triggers ----
 
-	void AttachTriggers()
-	{
-		DetachTriggers();
-		var groups = VisualStateManager.GroupsOf(_templateRoot);
-		if (groups == null || groups.Count == 0)
-			return;
-		var window = FindWindow();
-		foreach (var group in groups)
-			foreach (var state in group.States)
-				foreach (var trigger in state.StateTriggers)
-					trigger.ActiveChanged += ReevaluateTriggers;
-		if (window != null)
-		{
-			global::Windows.Foundation.TypedEventHandler<object, WindowSizeChangedEventArgs> handler = (s, e) => PushWindowSize(e.Size.Width, e.Size.Height);
-			window.SizeChanged += handler;
-			_triggerWindow = window;
-			_triggerWindowDetach = () => window.SizeChanged -= handler;
-			PushWindowSize(window.Bounds.Width, window.Bounds.Height);
-		}
-		ReevaluateTriggers();
-	}
+	void AttachTriggers() => StateTriggerHost.Hook(this, this, () => VisualStateRoot);
 
-	void DetachTriggers()
-	{
-		_triggerWindowDetach?.Invoke();
-		_triggerWindowDetach = null;
-		_triggerWindow = null;
-		var groups = VisualStateManager.GroupsOf(_templateRoot);
-		if (groups == null)
-			return;
-		foreach (var group in groups)
-			foreach (var state in group.States)
-				foreach (var trigger in state.StateTriggers)
-					trigger.ActiveChanged -= ReevaluateTriggers;
-	}
+	void DetachTriggers() => StateTriggerHost.Release(this);
 
-	void PushWindowSize(double width, double height)
-	{
-		foreach (var group in VisualStateManager.GroupsOf(_templateRoot) ?? new System.Collections.Generic.List<VisualStateGroup>())
-			foreach (var state in group.States)
-				foreach (var trigger in state.StateTriggers.OfType<AdaptiveTrigger>())
-					trigger.SetWindowSize(width, height);
-	}
+	/// <summary>Called when a UserControl's content changes: its content element carries the state groups.</summary>
+	internal void HookContentStateTriggers() => AttachTriggers();
 
-	void ReevaluateTriggers()
-	{
-		foreach (var group in VisualStateManager.GroupsOf(_templateRoot) ?? new System.Collections.Generic.List<VisualStateGroup>())
-		{
-			var picked = group.PickTriggered();
-			if (picked != null && !ReferenceEquals(picked, group.CurrentState))
-				VisualStateManager.GoToState(this, picked.Name, true);
-		}
-	}
+	/// <summary>The children the logical walks see for a templated control: the template tree, else none.</summary>
+	internal IEnumerable<DependencyObject>? TemplateChildren =>
+		_templateRoot == null ? null : new DependencyObject[] { _templateRoot };
 
-	Microsoft.UI.Xaml.Window? FindWindow()
+	/// <summary>
+	/// The elements of the control's own content, not of its template: the name scope of a templated control is
+	/// the content, the names inside the template belong to the template.
+	/// </summary>
+	internal IEnumerable<DependencyObject> ContentChildren => this switch
 	{
-		DependencyObject top = this;
-		while (top is FrameworkElement fe && fe.ParentCore != null)
-			top = fe.ParentCore;
-		return WindowRegistry.Live().FirstOrDefault(w => ReferenceEquals(w.Content, top));
-	}
+		ContentControl { Content: UIElement element } => new DependencyObject[] { element },
+		UserControl { Content: { } element } => new DependencyObject[] { element },
+		_ => Array.Empty<DependencyObject>(),
+	};
 }

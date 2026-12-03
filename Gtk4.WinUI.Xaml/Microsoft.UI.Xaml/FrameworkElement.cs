@@ -241,6 +241,7 @@ public partial class FrameworkElement : UIElement
 			return fe;
 		IEnumerable<DependencyObject> children = node switch
 		{
+			Microsoft.UI.Xaml.Controls.Control { IsTemplated: true } control => control.ContentChildren,
 			UIElement element => element.LogicalChildren,
 			_ => Array.Empty<DependencyObject>(),
 		};

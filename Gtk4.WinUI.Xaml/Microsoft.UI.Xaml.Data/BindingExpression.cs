@@ -37,6 +37,9 @@ public sealed class BindingExpression : BindingExpressionBase
 
 	internal DependencyProperty Property { get; }
 
+	/// <summary>True for a binding a Style owns: it writes the style layer, below any local value.</summary>
+	internal bool StyleLayer { get; set; }
+
 	/// <summary>The data item the binding resolved its source from (the DataContext, Source or named element).</summary>
 	public object DataItem => _dataItem!;
 
@@ -193,20 +196,36 @@ public sealed class BindingExpression : BindingExpressionBase
 		try
 		{
 			if (result == null && Property.PropertyType.IsValueType && Nullable.GetUnderlyingType(Property.PropertyType) == null)
-				_target.ClearValue(Property);
+				ClearTarget();
 			else
-				_target.SetValue(Property, BindingPath.Coerce(Property.PropertyType, result)!);
+				SetTarget(BindingPath.Coerce(Property.PropertyType, result)!);
 		}
 		catch (Exception ex) when (ex is Markup.XamlParseException or ArgumentException or InvalidCastException
 			or FormatException)
 		{
 			if (_binding.FallbackValue != DependencyProperty.UnsetValue)
-				_target.SetValue(Property, _binding.FallbackValue);
+				SetTarget(_binding.FallbackValue);
 		}
 		finally
 		{
 			_pushing = was;
 		}
+	}
+
+	void SetTarget(object? value)
+	{
+		if (StyleLayer)
+			_target.SetStyleValue(Property, value);
+		else
+			_target.SetValue(Property, value!);
+	}
+
+	void ClearTarget()
+	{
+		if (StyleLayer)
+			_target.ClearStyleValue(Property);
+		else
+			_target.ClearValue(Property);
 	}
 
 	void WriteBack()

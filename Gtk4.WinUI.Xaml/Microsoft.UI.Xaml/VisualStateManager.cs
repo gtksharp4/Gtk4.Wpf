@@ -134,7 +134,7 @@ public sealed class VisualState : DependencyObject
 	public Storyboard Storyboard { get; set; } = null!;
 
 	/// <summary>Puts the setters in the animation overlay and starts the storyboard, resolving names inside <paramref name="root"/>.</summary>
-	internal void Activate(FrameworkElement root)
+	internal void Activate(FrameworkElement root, bool startStoryboard = true)
 	{
 		Deactivate();
 		foreach (var item in Setters)
@@ -156,12 +156,18 @@ public sealed class VisualState : DependencyObject
 				System.Diagnostics.Debug.WriteLine("VisualState " + Name + ": cannot set " + slot.Property + ": " + e.Message);
 			}
 		}
-		if (Storyboard != null)
-		{
-			Storyboard.NameScopeRoot = root;
-			Storyboard.Begin();
-			_running = Storyboard;
-		}
+		if (startStoryboard)
+			StartStoryboard(root);
+	}
+
+	/// <summary>Starts the state's storyboard; split from Activate so a transition can run first.</summary>
+	internal void StartStoryboard(FrameworkElement root)
+	{
+		if (Storyboard == null)
+			return;
+		Storyboard.NameScopeRoot = root;
+		Storyboard.Begin();
+		_running = Storyboard;
 	}
 
 	readonly List<Setter> _heldKeys = new List<Setter>();
@@ -210,6 +216,9 @@ public sealed class VisualStateGroup : DependencyObject
 	public IList<VisualState> States { get; } = new List<VisualState>();
 
 	public IList<VisualTransition> Transitions { get; } = new List<VisualTransition>();
+
+	/// <summary>The transition storyboard of this group that is still playing.</summary>
+	internal Storyboard? RunningTransition { get; set; }
 
 	public VisualState CurrentState { get; internal set; } = null!;
 
@@ -303,8 +312,6 @@ public class VisualStateManager : DependencyObject
 
 	static readonly VisualStateManager _default = new VisualStateManager();
 
-	Storyboard? _transition;
-
 	public VisualStateManager()
 	{
 	}
@@ -333,7 +340,12 @@ public class VisualStateManager : DependencyObject
 	{
 		if (control == null) throw new ArgumentNullException(nameof(control));
 		if (stateName == null) throw new ArgumentNullException(nameof(stateName));
-		var root = control.VisualStateRoot;
+		return GoToState(control.VisualStateRoot, control, stateName, useTransitions);
+	}
+
+	/// <summary>Moves the groups on <paramref name="root"/>; the control is null for states on a plain element.</summary>
+	internal static bool GoToState(FrameworkElement? root, Control? control, string stateName, bool useTransitions)
+	{
 		var groups = GroupsOf(root);
 		if (groups != null)
 		{
@@ -343,10 +355,10 @@ public class VisualStateManager : DependencyObject
 				if (state == null)
 					continue;
 				var manager = GetCustomVisualStateManager(root!) ?? _default;
-				return manager.GoToStateCore(control, root!, stateName, group, state, useTransitions);
+				return manager.GoToStateCore(control!, root!, stateName, group, state, useTransitions);
 			}
 		}
-		return control.GoToElementState(stateName, useTransitions);
+		return control != null && control.GoToElementState(stateName, useTransitions);
 	}
 
 	protected void RaiseCurrentStateChanging(
@@ -371,19 +383,34 @@ public class VisualStateManager : DependencyObject
 			return true;
 		var old = group.CurrentState;
 		RaiseCurrentStateChanging(group, old!, state, control);
-		_transition?.Stop();
-		_transition = null;
+		group.RunningTransition?.Stop();
+		group.RunningTransition = null;
 		old?.Deactivate();
 		var transition = useTransitions ? group.FindTransition(old?.Name, state.Name) : null;
-		if (transition?.Storyboard != null)
-		{
-			_transition = transition.Storyboard;
-			_transition.NameScopeRoot = templateRoot;
-			_transition.Begin();
-		}
-		state.Activate(templateRoot);
+		var playing = transition?.Storyboard;
+		// The setters apply at once; the state's storyboard and the Changed event wait for the transition to end.
+		state.Activate(templateRoot, startStoryboard: playing == null);
 		group.CurrentState = state;
-		RaiseCurrentStateChanged(group, old!, state, control);
+		if (playing == null)
+		{
+			RaiseCurrentStateChanged(group, old!, state, control);
+			return true;
+		}
+		group.RunningTransition = playing;
+		playing.NameScopeRoot = templateRoot;
+		EventHandler<object>? done = null;
+		done = (s, e) =>
+		{
+			playing.Completed -= done;
+			if (!ReferenceEquals(group.RunningTransition, playing))
+				return;
+			group.RunningTransition = null;
+			playing.Stop();
+			state.StartStoryboard(templateRoot);
+			RaiseCurrentStateChanged(group, old!, state, control);
+		};
+		playing.Completed += done;
+		playing.Begin();
 		return true;
 	}
 }

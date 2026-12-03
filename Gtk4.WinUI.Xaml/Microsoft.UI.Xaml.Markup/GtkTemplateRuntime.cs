@@ -17,7 +17,7 @@ public static class GtkTemplateRuntime
 	public static ControlTemplate CreateControlTemplate(Type targetType, Func<DependencyObject?, FrameworkElement> factory)
 	{
 		if (factory == null) throw new ArgumentNullException(nameof(factory));
-		return new ControlTemplate { TargetType = targetType, Factory = factory };
+		return new ControlTemplate { TargetType = targetType, TreeFactory = factory };
 	}
 
 	/// <summary>Sets the x:Name of an object that has no writable Name (visual states and groups).</summary>

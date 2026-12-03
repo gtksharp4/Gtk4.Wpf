@@ -78,13 +78,17 @@ public partial class FrameworkElement
 		if (_appliedSetters != null)
 			foreach (var dp in _appliedSetters.Keys)
 				if (!next.ContainsKey(dp))
+				{
+					BindingOperations.ClearStyleBinding(this, dp);
 					ClearStyleValue(dp);
+				}
 		_appliedSetters = next;
 		foreach (var pair in next)
 		{
 			object value = pair.Value.Value;
+			BindingOperations.ClearStyleBinding(this, pair.Key);
 			if (value is Binding binding)
-				BindingOperations.SetBinding(this, pair.Key, binding);
+				BindingOperations.SetStyleBinding(this, pair.Key, binding);
 			else
 				SetStyleValue(pair.Key, BindingPath.Coerce(pair.Key.PropertyType, value));
 		}

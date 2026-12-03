@@ -92,6 +92,9 @@ public class Timeline : DependencyObject
 	internal TimeSpan IterationDuration => Duration.HasTimeSpan ? Duration.TimeSpan : AutomaticDuration;
 
 	/// <summary>How the timeline's own clock maps a parent time to a position inside one iteration.</summary>
+	// FromSeconds truncates 0.1 s to 999999 ticks on some runtimes, which stops an animation just short of its end.
+	static TimeSpan Ticks(double seconds) => TimeSpan.FromTicks((long)Math.Round(seconds * TimeSpan.TicksPerSecond));
+
 	internal TimelinePosition Map(TimeSpan parentTime)
 	{
 		var begin = BeginTime ?? TimeSpan.Zero;
@@ -114,13 +117,16 @@ public class Timeline : DependencyObject
 		if (t >= total)
 		{
 			double end = total % play;
+			// total = play * count leaves a rounding remainder (0.1 * 3 % 0.1 is 2.8e-17): treat it as a whole number.
+			if (end < 1e-9 * play || play - end < 1e-9 * play)
+				end = 0;
 			double final = reverse ? (end == 0 ? 0 : (end > iteration ? play - end : end))
 				: (end == 0 ? iteration : end);
-			return TimelinePosition.Done(TimeSpan.FromSeconds(final));
+			return TimelinePosition.Done(Ticks(final));
 		}
 		double pos = t % play;
 		double local = reverse && pos > iteration ? play - pos : pos;
-		return TimelinePosition.Running(TimeSpan.FromSeconds(local));
+		return TimelinePosition.Running(Ticks(local));
 	}
 
 	/// <summary>The end of the timeline in its parent's time, or null when it never ends.</summary>
