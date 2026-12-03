@@ -42,7 +42,7 @@ public static class WindowsRuntimeStreamExtensions
 	static StreamRandomAccessStream Wrap(Stream stream)
 	{
 		if (stream == null) throw new ArgumentNullException(nameof(stream));
-		return new StreamRandomAccessStream(stream);
+		return new StreamRandomAccessStream(stream, "", stream.CanSeek ? () => new SharedStreamView(stream) : null);
 	}
 }
 
@@ -57,8 +57,7 @@ public static class WindowsRuntimeStorageExtensions
 		if (windowsRuntimeFile == null) throw new ArgumentNullException(nameof(windowsRuntimeFile));
 		return Task.Run<Stream>(() =>
 		{
-			var stream = new FileStream(windowsRuntimeFile.Path, FileMode.OpenOrCreate, FileAccess.Write, FileShare.Read);
-			stream.SetLength(0);
+			var stream = new FileStream(windowsRuntimeFile.Path, FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.Read);
 			return stream;
 		});
 	}

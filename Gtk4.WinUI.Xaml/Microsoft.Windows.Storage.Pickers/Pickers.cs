@@ -79,7 +79,7 @@ public sealed class FileOpenPicker
 	public PickerViewMode ViewMode { get; set; }
 
 	public IAsyncOperation<PickFileResult> PickSingleFileAsync() => Pick(false)
-		.ContinueWith(t => t.Result.FirstOrDefault()!).AsAsyncOperation();
+		.ThenAsync(t => t.FirstOrDefault()!).AsAsyncOperation();
 
 	public IAsyncOperation<IReadOnlyList<PickFileResult>> PickMultipleFilesAsync() => Pick(true).AsAsyncOperation();
 
@@ -95,8 +95,8 @@ public sealed class FileOpenPicker
 			Filters = filters,
 			FilterIndex = Math.Max(0, Math.Min(InitialFileTypeIndex, filters.Count - 1)),
 		};
-		return PickerRequests.Show(request, _windowId).ContinueWith(t =>
-			(IReadOnlyList<PickFileResult>)(t.Result ?? new string[0]).Select(p => new PickFileResult(p)).ToList());
+		return PickerRequests.Show(request, _windowId).ThenAsync(t =>
+			(IReadOnlyList<PickFileResult>)(t ?? new string[0]).Select(p => new PickFileResult(p)).ToList());
 	}
 
 	string StartFolder() => !string.IsNullOrEmpty(SuggestedStartFolder) ? SuggestedStartFolder
@@ -150,8 +150,8 @@ public sealed class FileSavePicker
 			Filters = filters,
 			FilterIndex = Math.Max(0, Math.Min(InitialFileTypeIndex, filters.Count - 1)),
 		};
-		return PickerRequests.Show(request, _windowId).ContinueWith(t =>
-			t.Result is { Length: > 0 } paths ? new PickFileResult(Complete(paths[0])) : null!).AsAsyncOperation();
+		return PickerRequests.Show(request, _windowId).ThenAsync(t =>
+			t is { Length: > 0 } paths ? new PickFileResult(Complete(paths[0])) : null!).AsAsyncOperation();
 	}
 
 	string Complete(string path) =>
@@ -185,7 +185,7 @@ public sealed class FolderPicker
 	public PickerViewMode ViewMode { get; set; }
 
 	public IAsyncOperation<PickFolderResult> PickSingleFolderAsync() => Pick(false)
-		.ContinueWith(t => t.Result.FirstOrDefault()!).AsAsyncOperation();
+		.ThenAsync(t => t.FirstOrDefault()!).AsAsyncOperation();
 
 	public IAsyncOperation<IReadOnlyList<PickFolderResult>> PickMultipleFoldersAsync() => Pick(true).AsAsyncOperation();
 
@@ -201,7 +201,7 @@ public sealed class FolderPicker
 			InitialDirectory = folder,
 			Multiselect = multiple,
 		};
-		return PickerRequests.Show(request, _windowId).ContinueWith(t =>
-			(IReadOnlyList<PickFolderResult>)(t.Result ?? new string[0]).Select(p => new PickFolderResult(p)).ToList());
+		return PickerRequests.Show(request, _windowId).ThenAsync(t =>
+			(IReadOnlyList<PickFolderResult>)(t ?? new string[0]).Select(p => new PickFolderResult(p)).ToList());
 	}
 }

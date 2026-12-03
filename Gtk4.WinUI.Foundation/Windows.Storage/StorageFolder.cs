@@ -110,13 +110,13 @@ public sealed class StorageFolder : IStorageFolder, IEquatable<StorageFolder>
 	public bool IsOfType(StorageItemTypes type) => type == StorageItemTypes.Folder;
 
 	public bool IsEqual(IStorageItem item) =>
-		item is StorageFolder other && string.Equals(other.Path, _path, StringComparison.OrdinalIgnoreCase);
+		item is StorageFolder other && string.Equals(other.Path, _path, StoragePaths.PathComparison);
 
 	public bool Equals(StorageFolder? other) => other != null && IsEqual(other);
 
 	public override bool Equals(object? obj) => Equals(obj as StorageFolder);
 
-	public override int GetHashCode() => StringComparer.OrdinalIgnoreCase.GetHashCode(_path);
+	public override int GetHashCode() => StoragePaths.PathComparer.GetHashCode(_path);
 
 	static StorageFolder Existing(string path)
 	{

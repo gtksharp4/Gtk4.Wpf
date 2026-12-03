@@ -6,6 +6,14 @@ namespace Windows.Storage;
 /// <summary>Path rules shared by the storage types: absolute paths, <c>ms-appx</c> and <c>ms-appdata</c> URIs.</summary>
 static class StoragePaths
 {
+	/// <summary>Windows and macOS file systems are case-insensitive by default; Linux is not.</summary>
+	public static readonly StringComparison PathComparison =
+		global::System.Runtime.InteropServices.RuntimeInformation.IsOSPlatform(global::System.Runtime.InteropServices.OSPlatform.Linux)
+			? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
+
+	public static readonly StringComparer PathComparer =
+		PathComparison == StringComparison.Ordinal ? StringComparer.Ordinal : StringComparer.OrdinalIgnoreCase;
+
 	/// <summary>Resolves a path or an <c>ms-appx:///</c> / <c>ms-appdata:///</c> URI to a file system path.</summary>
 	public static string Resolve(string pathOrUri)
 	{
@@ -56,7 +64,7 @@ static class StoragePaths
 		var full = Path.GetFullPath(Path.Combine(root, relative));
 		var prefix = Path.GetFullPath(root).TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
 			+ Path.DirectorySeparatorChar;
-		if (!full.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+		if (!full.StartsWith(prefix, PathComparison))
 			throw new ArgumentException("The path leaves its folder.", nameof(relative));
 		return full;
 	}

@@ -92,7 +92,7 @@ sealed class SettingsValues : IPropertySet
 
 	public object this[string key]
 	{
-		get => Read()[key];
+		get => Read().TryGetValue(key, out var found) ? found : null!;
 		set
 		{
 			Check(value);

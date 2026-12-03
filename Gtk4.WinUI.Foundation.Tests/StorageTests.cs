@@ -185,9 +185,65 @@ public sealed class StorageTests : IDisposable
 		using (var stream = await file.OpenStreamForReadAsync())
 			Assert.Equal(4, stream.Length);
 		using (var stream = await file.OpenStreamForWriteAsync())
-			Assert.Equal(0, stream.Length);
+			Assert.Equal(4, stream.Length);
 	}
 
+
+	[Fact]
+	public async Task OpenStreamForWriteAsync_keeps_existing_content_and_overwrites_in_place()
+	{
+		var file = await (await Root()).CreateFileAsync("w.txt");
+		File.WriteAllText(file.Path, "HELLO WORLD");
+		using (var stream = await file.OpenStreamForWriteAsync())
+		{
+			Assert.True(stream.CanRead);
+			Assert.Equal(11, stream.Length);
+			stream.Write(new[] { (byte)'h' }, 0, 1);
+		}
+		Assert.Equal("hELLO WORLD", File.ReadAllText(file.Path));
+	}
+
+	[Fact]
+	public void GetOutputStreamAt_writes_into_the_same_in_memory_store()
+	{
+		using var memory = new InMemoryRandomAccessStream();
+		using (var output = memory.GetOutputStreamAt(0).AsStreamForWrite())
+			output.Write(new byte[] { 1, 2, 3 }, 0, 3);
+		Assert.Equal(3ul, memory.Size);
+		var read = new byte[3];
+		var stream = memory.AsStream();
+		stream.Position = 0;
+		Assert.Equal(3, stream.Read(read, 0, 3));
+		Assert.Equal(new byte[] { 1, 2, 3 }, read);
+		using var input = memory.GetInputStreamAt(1).AsStreamForRead();
+		Assert.Equal(2, input.Read(read, 0, 3));
+		Assert.Equal(2, read[0]);
+	}
+
+	[Fact]
+	public void AsRandomAccessStream_over_a_seekable_stream_supports_positioned_views()
+	{
+		var source = new MemoryStream();
+		source.Write(new byte[] { 5, 6, 7 }, 0, 3);
+		using var ras = source.AsRandomAccessStream();
+		using var input = ras.GetInputStreamAt(2).AsStreamForRead();
+		Assert.Equal(7, input.ReadByte());
+		using var output = ras.GetOutputStreamAt(3).AsStreamForWrite();
+		output.WriteByte(8);
+		Assert.Equal(new byte[] { 5, 6, 7, 8 }, source.ToArray());
+	}
+
+	[Fact]
+	public async Task A_path_that_differs_only_in_case_cannot_reach_a_sibling_folder_on_Linux()
+	{
+		var app = Path.Combine(_root, "app");
+		Directory.CreateDirectory(app);
+		Directory.CreateDirectory(Path.Combine(_root, "App"));
+		File.WriteAllText(Path.Combine(_root, "App", "f.txt"), "x");
+		var folder = await StorageFolder.GetFolderFromPathAsync(app);
+		if (System.Runtime.InteropServices.RuntimeInformation.IsOSPlatform(System.Runtime.InteropServices.OSPlatform.Linux))
+			await Assert.ThrowsAsync<ArgumentException>(async () => await folder.GetFileAsync("../App/f.txt"));
+	}
 	[Fact]
 	public void InMemoryRandomAccessStream_round_trips_through_a_Stream()
 	{

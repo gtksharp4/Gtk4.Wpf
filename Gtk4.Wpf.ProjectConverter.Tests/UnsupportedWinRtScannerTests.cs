@@ -101,6 +101,18 @@ public class UnsupportedWinRtScannerTests : IDisposable
 	}
 
 	[Fact]
+	public void A_project_scan_does_not_skip_folders_that_merely_start_with_bin_or_obj()
+	{
+		Directory.CreateDirectory(Path.Combine(_dir, "Bindings"));
+		File.WriteAllText(Path.Combine(_dir, "App.csproj"), "<Project />");
+		File.WriteAllText(Path.Combine(_dir, "Bindings", "B.cs"), "using Windows.Web.Http;");
+
+		var findings = UnsupportedWinRtScanner.ScanProject(Path.Combine(_dir, "App.csproj"));
+
+		Assert.Single(findings);
+	}
+
+	[Fact]
 	public void A_project_scan_skips_build_output_and_orders_files()
 	{
 		Directory.CreateDirectory(Path.Combine(_dir, "obj", "x"));

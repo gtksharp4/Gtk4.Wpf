@@ -170,8 +170,12 @@ static class UnsupportedWinRtScanner
 	static bool IsBuildOutput(string relativePath) => relativePath
 		.Split(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar)
 		.SkipLast(1)
-		.Any(s => s.StartsWith("bin", StringComparison.OrdinalIgnoreCase) || s.StartsWith("obj", StringComparison.OrdinalIgnoreCase)
+		.Any(s => IsOutputSegment(s)
 			|| s == ".git" || s == "node_modules");
+
+	static bool IsOutputSegment(string s) =>
+		s.Equals("bin", StringComparison.OrdinalIgnoreCase) || s.Equals("obj", StringComparison.OrdinalIgnoreCase)
+		|| s.StartsWith("bin-", StringComparison.OrdinalIgnoreCase) || s.StartsWith("obj-", StringComparison.OrdinalIgnoreCase);
 
 	static string StripComments(string line, ref bool inBlockComment)
 	{

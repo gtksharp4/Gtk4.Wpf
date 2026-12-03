@@ -125,7 +125,7 @@ public sealed class InMemoryRandomAccessStream : IRandomAccessStream
 	public InMemoryRandomAccessStream()
 	{
 		var memory = new MemoryStream();
-		_inner = new StreamRandomAccessStream(memory, "", () => CopyOf(memory));
+		_inner = new StreamRandomAccessStream(memory, "", () => new SharedStreamView(memory));
 	}
 
 	internal Stream Stream => _inner.Stream;
@@ -152,5 +152,4 @@ public sealed class InMemoryRandomAccessStream : IRandomAccessStream
 
 	public void Dispose() => _inner.Dispose();
 
-	static Stream CopyOf(MemoryStream memory) => new MemoryStream(memory.ToArray(), 0, (int)memory.Length, true);
 }

@@ -139,13 +139,13 @@ public sealed class StorageFile : IStorageFile, IEquatable<StorageFile>
 	public bool IsOfType(StorageItemTypes type) => type == StorageItemTypes.File;
 
 	public bool IsEqual(IStorageItem item) =>
-		item is StorageFile other && string.Equals(other.Path, Path, StringComparison.OrdinalIgnoreCase);
+		item is StorageFile other && string.Equals(other.Path, Path, StoragePaths.PathComparison);
 
 	public bool Equals(StorageFile? other) => other != null && IsEqual(other);
 
 	public override bool Equals(object? obj) => Equals(obj as StorageFile);
 
-	public override int GetHashCode() => StringComparer.OrdinalIgnoreCase.GetHashCode(Path);
+	public override int GetHashCode() => StoragePaths.PathComparer.GetHashCode(Path);
 
 	static StorageFile Existing(string path)
 	{

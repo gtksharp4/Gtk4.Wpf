@@ -50,7 +50,7 @@ public sealed class FileOpenPicker
 	public PickerViewMode ViewMode { get; set; }
 
 	public IAsyncOperation<StorageFile> PickSingleFileAsync() => Pick(false)
-		.ContinueWith(t => t.Result.FirstOrDefault()!).AsAsyncOperation();
+		.ThenAsync(t => t.FirstOrDefault()!).AsAsyncOperation();
 
 	public IAsyncOperation<IReadOnlyList<StorageFile>> PickMultipleFilesAsync() => Pick(true).AsAsyncOperation();
 
@@ -63,8 +63,8 @@ public sealed class FileOpenPicker
 			Multiselect = multiple,
 			Filters = PickerRequests.Filter(FileTypeFilter),
 		};
-		return PickerRequests.Show(request, this).ContinueWith(t =>
-			(IReadOnlyList<StorageFile>)(t.Result ?? new string[0]).Select(p => new StorageFile(p)).ToList());
+		return PickerRequests.Show(request, this).ThenAsync(t =>
+			(IReadOnlyList<StorageFile>)(t ?? new string[0]).Select(p => new StorageFile(p)).ToList());
 	}
 }
 
@@ -96,9 +96,9 @@ public sealed class FileSavePicker
 			FileName = SuggestedFileName,
 			Filters = PickerRequests.Choices(FileTypeChoices),
 		};
-		return PickerRequests.Show(request, this).ContinueWith(t =>
+		return PickerRequests.Show(request, this).ThenAsync(t =>
 		{
-			if (t.Result is not { Length: > 0 } paths)
+			if (t is not { Length: > 0 } paths)
 				return null!;
 			var path = Complete(paths[0]);
 			if (!File.Exists(path))
@@ -138,7 +138,7 @@ public sealed class FolderPicker
 			Kind = FileDialogKind.Folder,
 			InitialDirectory = PickerRequests.Location((int)SuggestedStartLocation),
 		};
-		return PickerRequests.Show(request, this).ContinueWith(t =>
-			t.Result is { Length: > 0 } paths ? new StorageFolder(paths[0]) : null!).AsAsyncOperation();
+		return PickerRequests.Show(request, this).ThenAsync(t =>
+			t is { Length: > 0 } paths ? new StorageFolder(paths[0]) : null!).AsAsyncOperation();
 	}
 }

@@ -50,6 +50,12 @@ public sealed class ApplicationDataTests : IDisposable
 	}
 
 	[Fact]
+	public void Reading_a_missing_setting_returns_null()
+	{
+		Assert.Null(_data.LocalSettings.Values["missing"]);
+	}
+
+	[Fact]
 	public void Settings_store_the_supported_types_and_persist()
 	{
 		var values = _data.LocalSettings.Values;
