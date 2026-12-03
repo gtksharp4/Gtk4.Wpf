@@ -32,7 +32,8 @@ public class BringIntoViewTests : WpfGtkTestBase
 		Assert.Same(run, args.TargetObject);
 		Assert.Equal(new Rect(1, 2, 3, 4), args.TargetRect);
 		Assert.Same(FrameworkElement.RequestBringIntoViewEvent, args.RoutedEvent);
-		Assert.True(typeof(RequestBringIntoViewEventArgs).IsSealed);
+		// Real WPF leaves it derivable (protected InvokeEventHandler override); see Wpf.Conformance.Tests.
+		Assert.False(typeof(RequestBringIntoViewEventArgs).IsSealed);
 	}
 
 	[Fact]
