@@ -53,7 +53,9 @@ static class CorpusSample
 			{
 				typeof(Microsoft.UI.Xaml.Controls.Page).Assembly.Location, typeof(DependencyObject).Assembly.Location,
 			});
-			foreach (string xaml in xamlFiles)
+			var xamlList = xamlFiles.ToList();
+			generator.PrepareProject(xamlList.Select(x => Path.Combine(dir, x)), dir);
+			foreach (string xaml in xamlList)
 			{
 				string path = Path.Combine(dir, xaml);
 				string? generated = generator.Generate(File.ReadAllText(path), out _, path, rootNamespace);
