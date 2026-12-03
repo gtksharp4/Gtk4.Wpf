@@ -82,7 +82,7 @@ public class XamlRootAndPopupTests : GtkTestBase
 			Assert.True(popup.IsOpen);
 			Assert.Equal(1, h.Window.OverlayCount);
 			Assert.Equal(new[] { "opened" }, log);
-			Assert.True(OverlayHarness.Pump(() => child.Peer.ActualWidth > 0 && child.Peer.Widget.IsMapped));
+			Assert.True(OverlayHarness.Pump(OverlayHarness.Settled(h.Window, child.Peer)));
 			var origin = OverlayAssert.Bounds(h.Window, popup.Surface!.Card!);
 			Assert.Equal(30, origin.X, 1);
 			Assert.Equal(50, origin.Y, 1);
@@ -119,7 +119,7 @@ public class XamlRootAndPopupTests : GtkTestBase
 				XamlRoot = h.XamlRoot,
 			};
 			popup.IsOpen = true;
-			Assert.True(OverlayHarness.Pump(() => child.Peer.ActualWidth > 0 && child.Peer.Widget.IsMapped));
+			Assert.True(OverlayHarness.Pump(OverlayHarness.Settled(h.Window, child.Peer)));
 			var target = OverlayAssert.Bounds(h.Window, h.Target.Peer);
 			var at = OverlayAssert.Bounds(h.Window, popup.Surface!.Card!);
 			Assert.Equal(PopupPlacementMode.Bottom, popup.ActualPlacement);
@@ -205,7 +205,7 @@ public class OverlayPickingTests : GtkTestBase
 			Assert.True(PicksTarget(h));
 			var popup = new Popup { Child = new Border { Width = 40, Height = 20 }, XamlRoot = h.XamlRoot };
 			popup.IsOpen = true;
-			Assert.True(OverlayHarness.Pump(() => popup.Surface!.Card!.Widget.IsMapped));
+			Assert.True(OverlayHarness.Pump(OverlayHarness.Settled(h.Window, popup.Surface!.Card!)));
 			Assert.True(PicksTarget(h));
 		});
 	}

@@ -59,7 +59,7 @@ public class CommandBarTests : GtkTestBase
 			Assert.False(add.IsInOverflow);
 			Assert.False(separator.IsInOverflow);
 
-			Assert.True(OverlayHarness.Pump(() => delete.Peer.ActualWidth > 0 && delete.Peer.Widget.IsMapped));
+			Assert.True(OverlayHarness.Pump(OverlayHarness.Settled(h.Window, delete.Peer)));
 			var a = OverlayAssert.Bounds(h.Window, add.Peer);
 			var s = OverlayAssert.Bounds(h.Window, separator.Peer);
 			var d = OverlayAssert.Bounds(h.Window, delete.Peer);
@@ -145,7 +145,7 @@ public class CommandBarTests : GtkTestBase
 			bar.Closing += (s, e) => log.Add("closing");
 			bar.Closed += (s, e) => log.Add("closed");
 
-			Assert.True(OverlayHarness.Pump(() => bar.Peer.ActualWidth > 0 && bar.Peer.Widget.IsMapped));
+			Assert.True(OverlayHarness.Pump(OverlayHarness.Settled(h.Window, bar.Peer)));
 			bar.IsOpen = true;
 			Assert.True(bar.OverflowMenu.IsOpen);
 			Assert.Equal(new[] { "opening", "opened" }, log);
@@ -167,7 +167,7 @@ public class CommandBarTests : GtkTestBase
 			using var h = new OverlayHarness();
 			var bar = NewBar(h);
 			bar.SecondaryCommands.Add(new AppBarButton { Label = "One" });
-			Assert.True(OverlayHarness.Pump(() => bar.Peer.ActualWidth > 0 && bar.Peer.Widget.IsMapped));
+			Assert.True(OverlayHarness.Pump(OverlayHarness.Settled(h.Window, bar.Peer)));
 			bar.OverflowButtonPeer.AutomationClick();
 			Assert.True(bar.IsOpen);
 			Assert.True(bar.OverflowMenu.IsOpen);
@@ -188,10 +188,10 @@ public class CommandBarTests : GtkTestBase
 			using var h = new OverlayHarness();
 			var bar = NewBar(h, VerticalAlignment.Top);
 			bar.SecondaryCommands.Add(new AppBarButton { Label = "One" });
-			Assert.True(OverlayHarness.Pump(() => bar.Peer.ActualWidth > 0 && bar.Peer.Widget.IsMapped));
+			Assert.True(OverlayHarness.Pump(OverlayHarness.Settled(h.Window, bar.Peer)));
 			bar.IsOpen = true;
 			var card = ((Microsoft.UI.Xaml.Controls.Primitives.FlyoutBase)bar.OverflowMenu).Surface!.Card!;
-			Assert.True(OverlayHarness.Pump(() => card.ActualWidth > 0 && card.Widget.IsMapped));
+			Assert.True(OverlayHarness.Pump(OverlayHarness.Settled(h.Window, card)));
 			var barBounds = OverlayAssert.Bounds(h.Window, bar.Peer);
 			// The card is placed again once its real width is known.
 			Assert.True(OverlayHarness.Pump(() =>
@@ -213,7 +213,7 @@ public class CommandBarTests : GtkTestBase
 			bar.Content = title;
 			var add = new AppBarButton { Label = "Add" };
 			bar.PrimaryCommands.Add(add);
-			Assert.True(OverlayHarness.Pump(() => add.Peer.ActualWidth > 0 && add.Peer.Widget.IsMapped && title.Peer.Widget.IsMapped));
+			Assert.True(OverlayHarness.Pump(OverlayHarness.Settled(h.Window, add.Peer)) && OverlayHarness.Pump(OverlayHarness.Settled(h.Window, title.Peer)));
 			Assert.True(OverlayAssert.Bounds(h.Window, title.Peer).X < OverlayAssert.Bounds(h.Window, add.Peer).X);
 			Assert.Same(bar, add.Parent);
 		});

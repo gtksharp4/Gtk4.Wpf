@@ -46,6 +46,35 @@ sealed class OverlayHarness : IDisposable
 		Assert.True(LayoutHarness.Pump(() => element.Peer.ActualWidth > 0 && element.Peer.Widget.IsMapped),
 			"The element was not laid out.");
 
+
+	/// <summary>
+	/// A condition that holds once <paramref name="element"/> is mapped with a real size and its position has not moved
+	/// for a short while (GTK first allocates a new widget at a placeholder size, and an overlay is placed again once
+	/// its size is known).
+	/// </summary>
+	public static Func<bool> Settled(Window window, System.Windows.FrameworkElement element)
+	{
+		Windows.Foundation.Rect? last = null;
+		DateTime since = DateTime.UtcNow;
+		return () =>
+		{
+			if (!element.HasBackingWidget || !element.Widget.IsMapped
+				|| !element.Widget.ComputeBounds(window.Peer.Widget, out var b) || b.Width <= 8 || b.Height <= 4)
+			{
+				last = null;
+				return false;
+			}
+			var now = new Windows.Foundation.Rect(b.X, b.Y, b.Width, b.Height);
+			if (last != now)
+			{
+				last = now;
+				since = DateTime.UtcNow;
+				return false;
+			}
+			return DateTime.UtcNow - since > TimeSpan.FromMilliseconds(80);
+		};
+	}
+
 	public void Dispose() => Window.Close();
 }
 

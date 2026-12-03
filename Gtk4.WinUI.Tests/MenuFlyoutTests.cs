@@ -198,13 +198,13 @@ public class MenuFlyoutTests : GtkTestBase
 			menu.Items.Add(new MenuFlyoutItem { Text = "First" });
 			menu.Items.Add(sub);
 			menu.ShowAt(h.Target);
-			Assert.True(OverlayHarness.Pump(() => sub.ButtonPeer.ActualWidth > 0 && sub.ButtonPeer.Widget.IsMapped));
+			Assert.True(OverlayHarness.Pump(OverlayHarness.Settled(h.Window, sub.ButtonPeer)));
 			Assert.False(sub.IsSubmenuOpen);
 
 			sub.ButtonPeer.AutomationClick();
 			Assert.True(sub.IsSubmenuOpen);
 			Assert.True(menu.IsOpen);
-			Assert.True(OverlayHarness.Pump(() => sub.Submenu!.Card!.ActualWidth > 0 && sub.Submenu.Card.Widget.IsMapped));
+			Assert.True(OverlayHarness.Pump(OverlayHarness.Settled(h.Window, sub.Submenu!.Card!)));
 			var item = OverlayAssert.Bounds(h.Window, sub.ButtonPeer);
 			var submenu = OverlayAssert.Bounds(h.Window, sub.Submenu!.Card!);
 			Assert.True(submenu.X >= item.Right - 1.5, $"the submenu is at {submenu}, the item at {item}");
@@ -248,11 +248,11 @@ public class MenuFlyoutTests : GtkTestBase
 			menu.ShowAt(h.Target);
 			var late = new MenuFlyoutItem { Text = "Late" };
 			menu.Items.Add(late);
-			Assert.True(OverlayHarness.Pump(() => late.ButtonPeer.ActualWidth > 0 && late.ButtonPeer.Widget.IsMapped));
+			Assert.True(OverlayHarness.Pump(OverlayHarness.Settled(h.Window, late.ButtonPeer)));
 			menu.Hide();
 			menu.Items.Remove(first);
 			menu.ShowAt(h.Target);
-			Assert.True(OverlayHarness.Pump(() => late.ButtonPeer.ActualWidth > 0 && late.ButtonPeer.Widget.IsMapped));
+			Assert.True(OverlayHarness.Pump(OverlayHarness.Settled(h.Window, late.ButtonPeer)));
 			menu.Hide();
 		});
 	}
@@ -266,7 +266,7 @@ public class MenuFlyoutTests : GtkTestBase
 			var menu = new MenuFlyout();
 			menu.Items.Add(new MenuFlyoutItem { Text = "One" });
 			menu.ShowAt(h.Target, new Point(10, 12));
-			Assert.True(OverlayHarness.Pump(() => menu.Surface!.Card!.ActualWidth > 0 && menu.Surface.Card.Widget.IsMapped));
+			Assert.True(OverlayHarness.Pump(OverlayHarness.Settled(h.Window, menu.Surface!.Card!)));
 			var target = OverlayAssert.Bounds(h.Window, h.Target.Peer);
 			var card = OverlayAssert.Bounds(h.Window, menu.Surface!.Card!);
 			Assert.Equal(target.X + 10, card.X, 1.5);
@@ -288,7 +288,7 @@ public class MenuFlyoutTests : GtkTestBase
 			h.Target.Peer.RaiseMouseButton(WpfInput.MouseButton.Right, point, 1, true);
 			h.Target.Peer.RaiseMouseButton(WpfInput.MouseButton.Right, point, 1, false);
 			Assert.True(menu.IsOpen);
-			Assert.True(OverlayHarness.Pump(() => menu.Surface!.Card!.ActualWidth > 0 && menu.Surface.Card.Widget.IsMapped));
+			Assert.True(OverlayHarness.Pump(OverlayHarness.Settled(h.Window, menu.Surface!.Card!)));
 			var target = OverlayAssert.Bounds(h.Window, h.Target.Peer);
 			var card = OverlayAssert.Bounds(h.Window, menu.Surface!.Card!);
 			Assert.Equal(target.X + 6, card.X, 1.5);

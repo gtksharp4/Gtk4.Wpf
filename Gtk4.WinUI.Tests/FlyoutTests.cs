@@ -16,8 +16,8 @@ public class FlyoutTests : GtkTestBase
 	static Flyout NewFlyout(double width = 120, double height = 40) =>
 		new Flyout { Content = new Border { Width = width, Height = height } };
 
-	static void Settle(Flyout flyout) =>
-		Assert.True(OverlayHarness.Pump(() => flyout.Surface!.Card!.ActualWidth > 0 && flyout.Surface.Card.Widget.IsMapped));
+	static void Settle(OverlayHarness h, Flyout flyout) =>
+		Assert.True(OverlayHarness.Pump(OverlayHarness.Settled(h.Window, flyout.Surface!.Card!)));
 
 	[Fact]
 	public void ShowAt_raises_Opening_then_Opened_and_Hide_raises_Closing_then_Closed()
@@ -115,7 +115,7 @@ public class FlyoutTests : GtkTestBase
 			using var h = new OverlayHarness();
 			var flyout = NewFlyout(80, 30);
 			flyout.ShowAt(h.Target);
-			Settle(flyout);
+			Settle(h, flyout);
 			var target = OverlayAssert.Bounds(h.Window, h.Target.Peer);
 			var card = OverlayAssert.Bounds(h.Window, flyout.Surface!.Card!);
 			Assert.Equal(target.Y - 4, card.Bottom, 1.5);
@@ -123,7 +123,7 @@ public class FlyoutTests : GtkTestBase
 
 			flyout.Placement = FlyoutPlacementMode.Bottom;
 			flyout.ShowAt(h.Target);
-			Settle(flyout);
+			Settle(h, flyout);
 			card = OverlayAssert.Bounds(h.Window, flyout.Surface!.Card!);
 			Assert.Equal(target.Bottom + 4, card.Y, 1.5);
 			flyout.Hide();
@@ -141,7 +141,7 @@ public class FlyoutTests : GtkTestBase
 			var flyout = NewFlyout(100, 30);
 			flyout.Placement = FlyoutPlacementMode.Top;
 			flyout.ShowAt(h.Target);
-			Settle(flyout);
+			Settle(h, flyout);
 			var card = OverlayAssert.Bounds(h.Window, flyout.Surface!.Card!);
 			Assert.True(card.X >= 0 && card.Y >= 0, $"the card is at {card}");
 			flyout.Hide();
@@ -238,7 +238,7 @@ public class FlyoutTests : GtkTestBase
 			Assert.True(flyout.IsOpen);
 			Assert.False(outer.IsOpen);
 			Assert.Same(h.Target, flyout.Target);
-			Settle(flyout);
+			Settle(h, flyout);
 			var target = OverlayAssert.Bounds(h.Window, h.Target.Peer);
 			var card = OverlayAssert.Bounds(h.Window, flyout.Surface!.Card!);
 			Assert.Equal(target.X + 7, card.X, 1.5);
@@ -272,7 +272,7 @@ public class FlyoutTests : GtkTestBase
 			using var h = new OverlayHarness();
 			var flyout = NewFlyout(50, 20);
 			flyout.ShowAt(h.Root, new FlyoutShowOptions { Position = new Point(60, 70), Placement = FlyoutPlacementMode.BottomEdgeAlignedLeft });
-			Settle(flyout);
+			Settle(h, flyout);
 			var card = OverlayAssert.Bounds(h.Window, flyout.Surface!.Card!);
 			var root = OverlayAssert.Bounds(h.Window, h.Root.Peer);
 			Assert.Equal(root.X + 60, card.X, 1.5);

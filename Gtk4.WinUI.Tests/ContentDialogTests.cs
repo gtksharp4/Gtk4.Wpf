@@ -326,13 +326,13 @@ public class ContentDialogTests : GtkTestBase
 			var dialog = NewDialog(h);
 			var body = (TextBlock)dialog.Content;
 			var task = Show(dialog);
-			Assert.True(OverlayHarness.Pump(() => body.Peer.ActualWidth > 0 && body.Peer.Widget.IsMapped));
+			Assert.True(OverlayHarness.Pump(OverlayHarness.Settled(h.Window, body.Peer)));
 			Assert.NotNull(body.XamlRoot);
 			dialog.Hide();
 			Assert.True(task.IsCompleted);
 			// The same dialog shows again with its content.
 			var again = Show(dialog);
-			Assert.True(OverlayHarness.Pump(() => body.Peer.ActualWidth > 0 && body.Peer.Widget.IsMapped));
+			Assert.True(OverlayHarness.Pump(OverlayHarness.Settled(h.Window, body.Peer)));
 			dialog.Hide();
 			Assert.True(again.IsCompleted);
 		});
@@ -346,7 +346,7 @@ public class ContentDialogTests : GtkTestBase
 			using var h = new OverlayHarness();
 			var dialog = NewDialog(h);
 			var task = Show(dialog);
-			Assert.True(OverlayHarness.Pump(() => dialog.CardPeer!.ActualWidth > 0 && dialog.CardPeer.Widget.IsMapped));
+			Assert.True(OverlayHarness.Pump(OverlayHarness.Settled(h.Window, dialog.CardPeer!)));
 			var card = OverlayAssert.Bounds(h.Window, dialog.CardPeer!);
 			var area = OverlayAssert.Bounds(h.Window, dialog.Surface!.Layer!);
 			Assert.Equal(area.X + (area.Width - card.Width) / 2, card.X, 1);

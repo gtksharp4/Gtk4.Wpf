@@ -132,7 +132,7 @@ public class ToolTipTests : GtkTestBase
 				h.Target.Peer.SimulateMouseEnterForTest();
 				Assert.True(tip.IsOpen);
 				Assert.Equal(1, opened);
-				Assert.True(OverlayHarness.Pump(() => tip.Surface!.Card!.ActualWidth > 0 && tip.Surface.Card.Widget.IsMapped));
+				Assert.True(OverlayHarness.Pump(OverlayHarness.Settled(h.Window, tip.Surface!.Card!)));
 				var target = OverlayAssert.Bounds(h.Window, h.Target.Peer);
 				var card = OverlayAssert.Bounds(h.Window, tip.Surface!.Card!);
 				Assert.Equal(target.Bottom + 4, card.Y, 1.5);
@@ -158,7 +158,7 @@ public class ToolTipTests : GtkTestBase
 				h.Target.Peer.SimulateMouseEnterForTest();
 				var tip = ToolTipService.OpenToolTipOf(h.Target)!;
 				Assert.Equal(PlacementMode.Right, tip.Placement);
-				Assert.True(OverlayHarness.Pump(() => tip.Surface!.Card!.ActualWidth > 0 && tip.Surface.Card.Widget.IsMapped));
+				Assert.True(OverlayHarness.Pump(OverlayHarness.Settled(h.Window, tip.Surface!.Card!)));
 				var target = OverlayAssert.Bounds(h.Window, h.Target.Peer);
 				var card = OverlayAssert.Bounds(h.Window, tip.Surface!.Card!);
 				Assert.Equal(target.Right + 4, card.X, 1.5);
