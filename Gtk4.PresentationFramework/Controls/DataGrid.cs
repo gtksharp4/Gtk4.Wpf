@@ -131,7 +131,11 @@ public partial class DataGrid : Control
 		AttachChrome(_scroll, ChromeClass);
 		AttachChrome(_grid, BodyClass);
 		SyncScrollerSizing();
-		Columns.CollectionChanged += (s, e) => Rebuild();
+		Columns.CollectionChanged += (s, e) =>
+		{
+			// The grid moving its generated columns in or out of Columns is already part of a build.
+			if (!_syncingGeneratedColumns) Rebuild();
+		};
 		Rebuild();
 		return _scroll;
 	}

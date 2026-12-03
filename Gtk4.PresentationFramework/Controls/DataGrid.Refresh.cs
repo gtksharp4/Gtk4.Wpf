@@ -13,9 +13,9 @@ public partial class DataGrid
 		_containersDirty = true;
 		if (e.Action == NotifyCollectionChangedAction.Reset)
 		{
+			// Generated columns are members of Columns too, so whatever left Columns is no longer owned.
 			foreach (var old in _ownedColumns.ToArray())
-				if (_autoColumns == null || !_autoColumns.Contains(old)) Disown(old);
-			_ownedColumns.RemoveAll(c => _autoColumns == null || !_autoColumns.Contains(c));
+				if (!Columns.Contains(old)) Disown(old);
 			foreach (var column in Columns) Own(column);
 			return;
 		}

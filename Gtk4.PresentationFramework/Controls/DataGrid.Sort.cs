@@ -67,10 +67,6 @@ public partial class DataGrid
 		foreach (var col in Columns)
 			if (!ReferenceEquals(col, sortColumn))
 				col.SortDirection = null;
-		if (_autoColumns != null)
-			foreach (var col in _autoColumns)
-				if (!ReferenceEquals(col, sortColumn))
-					col.SortDirection = null;
 
 		sortColumn.SortDirection = next;
 		ApplySort(sortColumn, next);
@@ -119,5 +115,17 @@ public partial class DataGrid
 		var click = new Gtk.GestureClick();
 		click.Pressed += (s, e) => ToggleSort(column);
 		header.AddController(click);
+	}
+
+	// A right click on a drawn header is the DataGridColumnHeader's: its mouse events and ContextMenuOpening start
+	// there and bubble to the grid, and its ContextMenu opens (the grid's own controller then skips the event).
+	static void AttachHeaderSecondaryClick(Gtk.Widget widget, DataGridColumnHeader header)
+	{
+		var click = new Gtk.GestureClick { Button = 3 };
+		click.Pressed += (s, e) =>
+			header.DispatchGtkButton(GetEventKey(s), 3, new Point(e.X, e.Y), e.NPress, pressed: true);
+		click.Released += (s, e) =>
+			header.DispatchGtkButton(GetEventKey(s), 3, new Point(e.X, e.Y), e.NPress, pressed: false);
+		widget.AddController(click);
 	}
 }

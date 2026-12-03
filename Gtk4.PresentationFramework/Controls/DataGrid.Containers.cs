@@ -58,17 +58,34 @@ public partial class DataGrid
 		var columns = GetEffectiveColumns();
 		if (ContainersCurrent(columns)) return;
 		foreach (var old in _rowContainers) old.LogicalParent = null;
-		foreach (var old in _headerContainers) old.LogicalParent = null;
 		_rowContainers.Clear();
-		_headerContainers.Clear();
 		foreach (var item in _rows)
 			_rowContainers.Add(CreateRow(item, columns));
-		foreach (var column in columns)
-			_headerContainers.Add(CreateHeader(column));
+		// Headers survive row changes, as in WPF, so what an app set on them (ContextMenu, Background) stays.
+		if (_headerContainers.Count != columns.Count || !_builtColumns.SequenceEqual(columns))
+		{
+			foreach (var old in _headerContainers)
+			{
+				old.LogicalParent = null;
+				old.PresentedWidget = null;
+			}
+			_headerContainers.Clear();
+			foreach (var column in columns)
+				_headerContainers.Add(CreateHeader(column));
+		}
+		else
+		{
+			foreach (var header in _headerContainers)
+				header.Content = header.Column!.Header;
+		}
 		_builtColumns = new List<DataGridColumn>(columns);
 		_containersDirty = false;
 		_generator?.RaiseStatusChanged();
 	}
+
+	// The column headers, then the rows, as in WPF's visual tree (so VisualTreeHelper reaches a DataGridColumnHeader).
+	internal override IEnumerable<UIElement> VisualChildren =>
+		base.VisualChildren.Concat(HeaderContainers).Concat(RowContainers);
 
 	DataGridRow CreateRow(object? item, IReadOnlyList<DataGridColumn> columns)
 	{

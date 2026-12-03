@@ -63,7 +63,7 @@ public abstract partial class UIElement
 	/// The GDK event a GTK controller is currently handling, as a <see cref="MouseEventKey"/>;
 	/// <see langword="null"/> when there is none.
 	/// </summary>
-	static MouseEventKey? GetEventKey(object controller)
+	internal static MouseEventKey? GetEventKey(object controller)
 	{
 		if (controller is not Gtk.EventController c) return null;
 		var ev = c.CurrentEvent;
