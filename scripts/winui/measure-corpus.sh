@@ -143,7 +143,7 @@ measure() { # $1 index, $2 entry json
     else
       local od dll; od="$(dirname "$rc")"; dll="$(basename "$rc" .runtimeconfig.json).dll"
       ( cd "$od" && xvfb-run -a --server-args="-screen 0 1280x1024x24" env GDK_BACKEND=x11 NO_AT_BRIDGE=1 GTK4_WINUI_SMOKE=1 \
-          timeout "$run_timeout" dotnet "$dll" ) > "$logs/run.log" 2>&1
+          timeout "$run_timeout" dotnet "$dll"; echo "smoke-exit=$?" ) > "$logs/run.log" 2>&1
       smoke="$(grep -m1 '^GTK4-WINUI-SMOKE title=' "$logs/run.log" || true)"
       if [ -n "$smoke" ]; then ran=smoke
       elif grep -q 'GTK4-WINUI-SMOKE timeout' "$logs/run.log"; then ran=no-window; crash="no window mapped within 20 s"

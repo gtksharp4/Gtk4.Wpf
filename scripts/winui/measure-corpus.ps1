@@ -1,4 +1,4 @@
-<#
+﻿<#
 .SYNOPSIS
   Measures the WinUI corpus (tools/WinUICensus/corpus.json: 20 projects, 19 of which the census compiled) against the
   Gtk4.WinUI layer: convert, build, run, and the missing-API list. Output: <Out>\results.json plus per-project logs.
@@ -40,6 +40,7 @@ param(
 	[ValidateSet('Docker', 'Local', 'None')][string]$RunMode = 'Docker',
 	[int]$BuildTimeoutSec = 900,
 	[int]$RunTimeoutSec = 60,
+	[string]$Feed = "",
 	[switch]$Pack,
 	[switch]$KeepWork
 )
@@ -47,7 +48,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 if (-not $Out) { $Out = Join-Path $Work 'out' }
-$feed = Join-Path $repo 'Packages'
+$feed = if ($Feed) { $Feed } else { Join-Path $repo "Packages" }
 $vendored = Join-Path $repo 'build\gtksharp4-packages'
 $manifest = Get-Content (Join-Path $repo 'tools\WinUICensus\corpus.json') -Raw | ConvertFrom-Json
 $hostPackages = if ($env:NUGET_PACKAGES) { $env:NUGET_PACKAGES } else { Join-Path $env:USERPROFILE '.nuget\packages' }
@@ -76,25 +77,27 @@ Write-Host "Gtk4.WinUI $version"
 Get-ChildItem $privatePackages -Directory -Filter 'gtk4.*' -ErrorAction SilentlyContinue | Remove-Item -Recurse -Force
 
 function Invoke-Bounded([string]$File, [string[]]$Arguments, [string]$Dir, [string]$Log, [int]$TimeoutSec, [hashtable]$Env = @{}) {
-	# Returns the exit code, -1 on timeout. Output (stdout+stderr) goes to $Log.
-	$saved = @{}
-	foreach ($k in $Env.Keys) { $saved[$k] = [Environment]::GetEnvironmentVariable($k); [Environment]::SetEnvironmentVariable($k, $Env[$k]) }
-	try {
-		$errLog = "$Log.err"
-		$quoted = ($Arguments | ForEach-Object { if ($_ -match '[\s"]') { '"' + ($_ -replace '"', '\"') + '"' } else { $_ } }) -join ' '
-		$p = Start-Process -FilePath $File -ArgumentList $quoted -WorkingDirectory $Dir -NoNewWindow -PassThru `
-			-RedirectStandardOutput $Log -RedirectStandardError $errLog
-		$null = $p.Handle
-		if (-not $p.WaitForExit($TimeoutSec * 1000)) {
-			& taskkill /PID $p.Id /T /F | Out-Null
-			Add-Content $Log '[timed out]'
-			$code = -1
-		}
-		else { $p.WaitForExit(); $code = $p.ExitCode }
-		if (Test-Path $errLog) { Get-Content $errLog | Add-Content $Log; Remove-Item $errLog }
-		return $code
+	# Returns the exit code, -1 on timeout. Output (stdout+stderr) goes to $Log. Standard input is closed, so nothing waits on it.
+	$quoted = ($Arguments | ForEach-Object { if ($_ -match '[\s"]') { '"' + ($_ -replace '"', '\"') + '"' } else { $_ } }) -join ' '
+	$psi = New-Object System.Diagnostics.ProcessStartInfo $File
+	$psi.Arguments = $quoted; $psi.WorkingDirectory = $Dir; $psi.UseShellExecute = $false
+	$psi.RedirectStandardOutput = $true; $psi.RedirectStandardError = $true; $psi.RedirectStandardInput = $true
+	foreach ($k in $Env.Keys) {
+		if ($null -eq $Env[$k]) { [void]$psi.EnvironmentVariables.Remove($k) } else { $psi.EnvironmentVariables[$k] = [string]$Env[$k] }
 	}
-	finally { foreach ($k in $saved.Keys) { [Environment]::SetEnvironmentVariable($k, $saved[$k]) } }
+	Set-Content "$Log.cmd" "$File $quoted"
+	$p = [System.Diagnostics.Process]::Start($psi)
+	$p.StandardInput.Close()
+	$so = $p.StandardOutput.ReadToEndAsync(); $se = $p.StandardError.ReadToEndAsync()
+	$timedOut = -not $p.WaitForExit($TimeoutSec * 1000)
+	if ($timedOut) { & taskkill /PID $p.Id /T /F | Out-Null; $code = -1 } else { $p.WaitForExit(); $code = $p.ExitCode }
+	[void]$so.Wait(15000); [void]$se.Wait(15000)
+	$text = ''
+	if ($so.IsCompleted) { $text += $so.Result }
+	if ($se.IsCompleted) { $text += $se.Result }
+	if ($timedOut) { $text += "`n[timed out]`n" }
+	Set-Content $Log $text -Encoding UTF8
+	return $code
 }
 
 function Get-Diagnostics([string]$LogFile) {
@@ -210,9 +213,8 @@ RUN apt-get update -qq && apt-get install -y -qq --no-install-recommends libgtk-
 '@ | Set-Content $df -Encoding ASCII
 		& docker build -q -t $image -f $df $Work | Out-Null
 	}
-	$inner = 'cp -r /app /tmp/app && cd /tmp/app && xvfb-run -a --server-args=''-screen 0 1280x1024x24'' env GDK_BACKEND=x11 NO_AT_BRIDGE=1 GTK4_WINUI_SMOKE=1 timeout ' + $TimeoutSec + ' dotnet ''' + $Dll + ''''
-	$env:MSYS_NO_PATHCONV = '1'
-	return Invoke-Bounded 'docker' @('run', '--rm', '-v', "${OutDir}:/app:ro", $image, 'bash', '-c', $inner) $Work $Log ($TimeoutSec + 120)
+	$inner = 'cp -r /app /tmp/app && cd /tmp/app && xvfb-run -a --server-args=''-screen 0 1280x1024x24'' env GDK_BACKEND=x11 NO_AT_BRIDGE=1 GTK4_WINUI_SMOKE=1 timeout ' + $TimeoutSec + ' dotnet ''' + $Dll + '''; echo smoke-exit=$?'
+	return Invoke-Bounded 'docker' @('run', '--rm', '--init', '-v', "${OutDir}:/app:ro", $image, 'bash', '-c', $inner) $Work $Log ($TimeoutSec + 120)
 }
 
 $entries = @($manifest.projects)
