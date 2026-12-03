@@ -88,7 +88,7 @@ public class NavigationViewItem : NavigationViewItemBase
 		VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(4, 0, 0, 0),
 		Visibility = Visibility.Collapsed,
 	};
-	readonly Border _iconHost = new Border { Width = 40, HorizontalAlignment = HorizontalAlignment.Left };
+	readonly Border _iconHost = new Border { Width = 48, HorizontalAlignment = HorizontalAlignment.Left };
 	readonly ContentPresenter _presenter = new ContentPresenter
 	{
 		VerticalAlignment = VerticalAlignment.Center, VerticalContentAlignment = VerticalAlignment.Center,
