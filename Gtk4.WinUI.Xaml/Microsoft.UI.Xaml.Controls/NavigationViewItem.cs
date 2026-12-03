@@ -188,7 +188,7 @@ public class NavigationViewItem : NavigationViewItemBase
 		set => SetValue(IsChildSelectedProperty, value);
 	}
 
-	/// <summary>Always false: the children are realized as soon as they are added.</summary>
+	/// <summary>Shows the chevron and lets the item expand with no children yet; Expanding then supplies them.</summary>
 	public bool HasUnrealizedChildren
 	{
 		get => (bool)GetValue(HasUnrealizedChildrenProperty);
@@ -217,10 +217,12 @@ public class NavigationViewItem : NavigationViewItemBase
 
 	internal bool HasChildren => _children.Count > 0;
 
+	internal bool CanExpand => HasChildren || HasUnrealizedChildren;
+
 	/// <summary>The element a tap on the item lands on (the item row, without the child items).</summary>
 	internal UIElement TapTarget => _row;
 
-	internal override void OnContentChanged(object? content) => _presenter.Content = content!;
+	internal override void PresentContent(object? content) => _presenter.Content = content!;
 
 	internal override void OnAttached()
 	{
@@ -239,11 +241,12 @@ public class NavigationViewItem : NavigationViewItemBase
 			_iconHost.Child = (IconElement)value!;
 		else if (dp == IsExpandedProperty)
 		{
-			UpdateVisual();
 			if ((bool)value!) Owner?.OnItemExpanding(this);
 			else Owner?.OnItemCollapsed(this);
+			UpdateVisual();
 		}
-		else if (dp == IsSelectedProperty || dp == IsChildSelectedProperty || dp == IsEnabledProperty)
+		else if (dp == IsSelectedProperty || dp == IsChildSelectedProperty || dp == IsEnabledProperty
+			|| dp == HasUnrealizedChildrenProperty)
 			UpdateVisual();
 		else if (dp == MenuItemsSourceProperty)
 			WatchSource(value);
@@ -283,7 +286,7 @@ public class NavigationViewItem : NavigationViewItemBase
 			: FluentBrush.Transparent;
 		_indicator.Background = FluentBrush.Get(this, "AccentFillColorDefaultBrush");
 		_indicator.Visibility = selected ? Visibility.Visible : Visibility.Collapsed;
-		_chevron.Visibility = HasChildren && !IsCompactMode ? Visibility.Visible : Visibility.Collapsed;
+		_chevron.Visibility = CanExpand && !IsCompactMode ? Visibility.Visible : Visibility.Collapsed;
 		_chevron.Text = IsExpanded ? "\u2303" : "\u2304";
 		_presenter.Visibility = IsCompactMode ? Visibility.Collapsed : Visibility.Visible;
 		_childPanel.Visibility = IsExpanded && HasChildren && !IsCompactMode ? Visibility.Visible : Visibility.Collapsed;
@@ -308,7 +311,7 @@ public class NavigationViewItemHeader : NavigationViewItemBase
 
 	internal override IEnumerable<DependencyObject> LogicalChildren => new DependencyObject[] { _root };
 
-	internal override void OnContentChanged(object? content) => _presenter.Content = content!;
+	internal override void PresentContent(object? content) => _presenter.Content = content!;
 
 	internal override void OnAttached() =>
 		_root.Visibility = IsCompactMode ? Visibility.Collapsed : Visibility.Visible;
@@ -327,7 +330,7 @@ public class NavigationViewItemSeparator : NavigationViewItemBase
 
 	internal override IEnumerable<DependencyObject> LogicalChildren => new DependencyObject[] { _line };
 
-	internal override void OnContentChanged(object? content)
+	internal override void PresentContent(object? content)
 	{
 	}
 

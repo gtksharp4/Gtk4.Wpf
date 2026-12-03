@@ -297,6 +297,39 @@ public class FrameNavigationTests : GtkTestBase
 	}
 
 	[Fact]
+	public void A_cached_page_is_reused_when_navigating_to_its_type_again()
+	{
+		Run(() =>
+		{
+			Log.Clear();
+			var frame = new Frame();
+			frame.Navigate(typeof(RequiredPage));
+			var first = frame.Content;
+			frame.Navigate(typeof(SecondPage));
+			frame.Navigate(typeof(RequiredPage));
+			Assert.Equal(1, Log.Count(l => l == "RequiredPage.ctor"));
+			Assert.Same(first, frame.Content);
+		});
+	}
+
+	[Fact]
+	public void SetNavigationState_with_suppressNavigate_does_not_keep_a_page_of_another_type()
+	{
+		Run(() =>
+		{
+			var frame = new Frame();
+			frame.Navigate(typeof(FirstPage));
+			var other = new Frame();
+			other.Navigate(typeof(SecondPage));
+			frame.SetNavigationState(other.GetNavigationState(), true);
+			Assert.Null(frame.Content);
+			frame.Navigate(typeof(FirstPage));
+			frame.GoBack();
+			Assert.IsType<SecondPage>(frame.Content);
+		});
+	}
+
+	[Fact]
 	public void The_navigation_state_round_trips_the_history_and_simple_parameters()
 	{
 		Run(() =>

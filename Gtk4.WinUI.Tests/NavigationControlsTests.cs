@@ -153,6 +153,35 @@ public class NavigationControlsTests : GtkTestBase
 	}
 
 	[Fact]
+	public void An_Overlay_pane_with_Right_placement_is_laid_out_at_the_right_edge()
+	{
+		Run(() =>
+		{
+			var pane = new Border { Name = "Pane" };
+			var split = new SplitView
+			{
+				DisplayMode = SplitViewDisplayMode.Overlay, PanePlacement = SplitViewPanePlacement.Right,
+				OpenPaneLength = 150, IsPaneOpen = true, Pane = pane, Content = new Border(),
+			};
+			using var h = new LayoutHarness(split, 500, 200);
+			Assert.True(LayoutHarness.Pump(() => Math.Abs(h.Allocation(pane).X - 350) < 3), "the pane is not at the right");
+			Assert.InRange(h.Allocation(pane).Width, 147, 153);
+		});
+	}
+
+	[Fact]
+	public void InfoBar_Content_is_laid_out_inside_the_bar()
+	{
+		Run(() =>
+		{
+			var extra = new Border { Height = 20, Width = 100 };
+			var bar = new InfoBar { IsOpen = true, Title = "T", Content = extra };
+			using var h = new LayoutHarness(bar, 500, 200);
+			Assert.True(LayoutHarness.Pump(() => h.Allocation(extra).Width > 0), "the content has no allocation");
+		});
+	}
+
+	[Fact]
 	public void InfoBar_opens_closes_and_reports_why()
 	{
 		Run(() =>

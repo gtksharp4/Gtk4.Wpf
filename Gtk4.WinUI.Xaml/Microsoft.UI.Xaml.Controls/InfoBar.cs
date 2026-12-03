@@ -81,11 +81,19 @@ public class InfoBar : Control
 		_grid.ColumnDefinitions.Add(new ColumnDefinition());
 		_grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 		_grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+		_grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+		_grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 		Grid.SetColumn(_text, 1);
+		Grid.SetColumn(_content, 1);
+		Grid.SetRow(_content, 1);
+		Grid.SetColumnSpan(_content, 2);
+		_content.Margin = new Thickness(12, 0, 12, 12);
+		_content.Visibility = Visibility.Collapsed;
 		Grid.SetColumn(_actionHost, 2);
 		Grid.SetColumn(_close, 3);
 		_grid.Children.Add(_icon);
 		_grid.Children.Add(_text);
+		_grid.Children.Add(_content);
 		_grid.Children.Add(_actionHost);
 		_grid.Children.Add(_close);
 		_frame.Child = _grid;
@@ -234,7 +242,11 @@ public class InfoBar : Control
 		base.ApplyToPeer(dp, value);
 		if (dp == IsOpenProperty) OnIsOpenChanged((bool)value!);
 		else if (dp == ActionButtonProperty) _actionHost.Child = (UIElement)value!;
-		else if (dp == ContentProperty) _content.Content = value!;
+		else if (dp == ContentProperty)
+		{
+			_content.Content = value!;
+			_content.Visibility = value != null ? Visibility.Visible : Visibility.Collapsed;
+		}
 		else if (dp == TitleProperty || dp == MessageProperty || dp == SeverityProperty || dp == IsClosableProperty
 			|| dp == IsIconVisibleProperty || dp == IconSourceProperty)
 			Update();

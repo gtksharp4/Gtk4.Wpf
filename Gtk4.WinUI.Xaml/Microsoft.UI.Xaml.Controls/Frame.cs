@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Reflection;
+using System.Runtime.ExceptionServices;
 using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.UI.Xaml.Navigation;
 
@@ -18,6 +19,7 @@ public class Frame : ContentControl
 {
 	readonly NotifyingList<PageStackEntry> _back;
 	readonly NotifyingList<PageStackEntry> _forward;
+	readonly Dictionary<Type, Page> _pageCache = new Dictionary<Type, Page>();
 	PageStackEntry? _currentEntry;
 	NavigatedEventHandler? _navigated;
 	NavigatingCancelEventHandler? _navigating;
@@ -191,6 +193,11 @@ public class Frame : ContentControl
 			return;
 		if (suppressNavigate)
 		{
+			if (Content is Page shown && shown.GetType() != current.SourcePageType)
+			{
+				shown.Frame = null!;
+				Content = null!;
+			}
 			_currentEntry = current;
 			SetValue(CurrentSourcePageTypeProperty, current.SourcePageType);
 			SetValue(SourcePageTypeProperty, current.SourcePageType);
@@ -221,7 +228,7 @@ public class Frame : ContentControl
 		Page page;
 		try
 		{
-			page = target?.CachedPage ?? CreatePage(type);
+			page = target?.CachedPage ?? FindCachedPage(type) ?? CreatePage(type);
 		}
 		catch (Exception ex)
 		{
@@ -246,7 +253,13 @@ public class Frame : ContentControl
 		{
 			oldPage.RaiseNavigatedFrom(args);
 			if (oldEntry != null)
-				oldEntry.CachedPage = oldPage.NavigationCacheMode != NavigationCacheMode.Disabled ? oldPage : null;
+			{
+				bool cache = oldPage.NavigationCacheMode != NavigationCacheMode.Disabled;
+				if (cache)
+					_pageCache[oldPage.GetType()] = oldPage;
+				if (oldEntry.SourcePageType == oldPage.GetType())
+					oldEntry.CachedPage = cache ? oldPage : null;
+			}
 		}
 		_currentEntry = entry;
 		if (!ReferenceEquals(oldPage, page))
@@ -266,6 +279,10 @@ public class Frame : ContentControl
 		return true;
 	}
 
+	Page? FindCachedPage(Type type) =>
+		_pageCache.TryGetValue(type, out var cached) && cached.NavigationCacheMode != NavigationCacheMode.Disabled
+			? cached : null;
+
 	static Page CreatePage(Type type)
 	{
 		try
@@ -274,7 +291,8 @@ public class Frame : ContentControl
 		}
 		catch (TargetInvocationException ex) when (ex.InnerException != null)
 		{
-			throw ex.InnerException;
+			ExceptionDispatchInfo.Capture(ex.InnerException).Throw();
+			throw;
 		}
 	}
 
@@ -310,6 +328,10 @@ public class Frame : ContentControl
 			if (++kept > CacheSize)
 				entry.CachedPage = null;
 		}
+		var held = new HashSet<Page>(_back.Concat(_forward).Select(e => e.CachedPage).Where(p => p != null)!);
+		foreach (var type in _pageCache.Where(p => p.Value.NavigationCacheMode != NavigationCacheMode.Required
+			&& !held.Contains(p.Value)).Select(p => p.Key).ToList())
+			_pageCache.Remove(type);
 	}
 
 	static class NavigationState

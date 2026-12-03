@@ -39,6 +39,8 @@ public partial class NavigationView : ContentControl
 	bool _updatingSelection;
 	bool _updatingPane;
 	double _width = double.NaN;
+	bool _widthApplied;
+	bool _forceClosed;
 
 	public NavigationView()
 	{
@@ -407,14 +409,24 @@ public partial class NavigationView : ContentControl
 		var old = DisplayMode;
 		if (old != mode)
 			SetValue(DisplayModeProperty, mode);
-		if (PaneDisplayMode == NavigationViewPaneDisplayMode.Auto && !double.IsNaN(_width))
-			SetPaneOpenInternal(mode == NavigationViewDisplayMode.Expanded);
+		if (PaneDisplayMode == NavigationViewPaneDisplayMode.Auto && !double.IsNaN(_width)
+			&& (old != mode || !_widthApplied))
+		{
+			_widthApplied = true;
+			SetPaneOpenInternal(mode == NavigationViewDisplayMode.Expanded && !_forceClosed);
+		}
 		UpdateTemplate();
 		if (old != mode && raise)
 			_displayModeChanged?.Invoke(this, new NavigationViewDisplayModeChangedEventArgs { DisplayMode = mode });
 	}
 
 	void OnPaneDisplayModeChanged(NavigationViewPaneDisplayMode mode)
+	{
+		_widthApplied = false;
+		OnPaneDisplayModeChangedCore(mode);
+	}
+
+	void OnPaneDisplayModeChangedCore(NavigationViewPaneDisplayMode mode)
 	{
 		ApplyDisplayMode(ComputeDisplayMode(_width), true);
 		if (mode == NavigationViewPaneDisplayMode.Left) SetPaneOpenInternal(true);
@@ -438,6 +450,7 @@ public partial class NavigationView : ContentControl
 			UpdateTemplate();
 			return;
 		}
+		_forceClosed = false;
 		if (open)
 		{
 			_paneOpening?.Invoke(this, null!);
@@ -452,6 +465,7 @@ public partial class NavigationView : ContentControl
 			SetPaneOpenInternal(true);
 			return;
 		}
+		_forceClosed = DisplayMode == NavigationViewDisplayMode.Expanded;
 		UpdateTemplate();
 		_paneClosed?.Invoke(this, null!);
 	}
@@ -529,7 +543,7 @@ public partial class NavigationView : ContentControl
 		{
 			if (item.SelectsOnInvoked && !ReferenceEquals(SelectedItem, data))
 				SelectedItem = data;
-			if (item.HasChildren)
+			if (item.CanExpand)
 				item.IsExpanded = !item.IsExpanded;
 		}
 		if (IsPaneOverlay && IsPaneOpen)

@@ -476,7 +476,46 @@ public class NavigationViewTests : GtkTestBase
 			Assert.Same(view, ((FrameworkElement)content).Parent is { } p ? FindOwner(p) : null);
 			Assert.Equal(Visibility.Visible, view.HeaderHost.Visibility);
 			view.AlwaysShowHeader = false;
+			view.PaneDisplayMode = NavigationViewPaneDisplayMode.LeftMinimal;
+			Assert.Equal(Visibility.Visible, view.HeaderHost.Visibility);
+			view.PaneDisplayMode = NavigationViewPaneDisplayMode.Left;
 			Assert.Equal(Visibility.Collapsed, view.HeaderHost.Visibility);
+		});
+	}
+
+	[Fact]
+	public void A_pane_closed_by_the_user_stays_closed_while_the_window_is_resized_in_Expanded_mode()
+	{
+		Run(() =>
+		{
+			var view = new NavigationView();
+			view.OnWidthChanged(1200);
+			Assert.True(view.IsPaneOpen);
+			Click(view.ToggleButton);
+			Assert.False(view.IsPaneOpen);
+			view.OnWidthChanged(1250);
+			Assert.False(view.IsPaneOpen);
+			view.OnWidthChanged(800);
+			view.OnWidthChanged(1250);
+			Assert.False(view.IsPaneOpen);
+			Click(view.ToggleButton);
+			view.OnWidthChanged(1300);
+			Assert.True(view.IsPaneOpen);
+		});
+	}
+
+	[Fact]
+	public void An_item_with_unrealized_children_expands_and_lets_Expanding_supply_them()
+	{
+		Run(() =>
+		{
+			var parent = Item("Parent");
+			parent.HasUnrealizedChildren = true;
+			var view = View(parent);
+			view.Expanding += (s, e) => parent.MenuItems.Add(Item("Child"));
+			Tap(parent);
+			Assert.True(parent.IsExpanded);
+			Assert.Single(parent.MenuItems);
 		});
 	}
 

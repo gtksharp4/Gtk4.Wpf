@@ -215,8 +215,8 @@ public class SplitView : Control
 		_paneHost.Visibility = paneWidth > 0 ? Visibility.Visible : Visibility.Collapsed;
 		_paneHost.Width = paneWidth;
 		_paneHost.HorizontalAlignment = left ? HorizontalAlignment.Left : HorizontalAlignment.Right;
-		Grid.SetColumn(_paneHost, nearIndex);
 		bool spans = overlay && open;
+		Grid.SetColumn(_paneHost, spans ? 0 : nearIndex);
 		Grid.SetColumnSpan(_paneHost, spans ? 2 : 1);
 		bool contentBeside = inline > 0;
 		Grid.SetColumn(_contentHost, contentBeside ? (left ? 1 : 0) : 0);

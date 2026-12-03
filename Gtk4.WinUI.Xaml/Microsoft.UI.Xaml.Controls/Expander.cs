@@ -115,7 +115,7 @@ public class Expander : ContentControl
 
 	internal override IEnumerable<DependencyObject> LogicalChildren => new DependencyObject[] { _frame };
 
-	internal override void OnContentChanged(object? content) => _content.Content = content!;
+	internal override void PresentContent(object? content) => _content.Content = content!;
 
 	internal override void OnActualThemeChangedCore(ElementTheme theme) => Update();
 

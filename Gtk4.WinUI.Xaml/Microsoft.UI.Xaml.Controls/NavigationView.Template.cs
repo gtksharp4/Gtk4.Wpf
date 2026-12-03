@@ -44,6 +44,10 @@ public partial class NavigationView
 	readonly StackPanel _footerPanel = new StackPanel();
 	readonly Grid _contentArea = new Grid();
 	readonly Border _headerHost = new Border { Visibility = Visibility.Collapsed };
+	readonly TextBlock _headerText = new TextBlock
+	{
+		FontSize = 28, FontWeight = new FontWeight(600), Margin = new Thickness(24, 8, 24, 8),
+	};
 	readonly Border _overlayHost = new Border();
 	readonly ContentPresenter _contentPresenter = new ContentPresenter
 	{
@@ -74,7 +78,7 @@ public partial class NavigationView
 
 	internal override IEnumerable<DependencyObject> LogicalChildren => new DependencyObject[] { _rootGrid };
 
-	internal override void OnContentChanged(object? content) => _contentPresenter.Content = content!;
+	internal override void PresentContent(object? content) => _contentPresenter.Content = content!;
 
 	internal override void OnActualThemeChangedCore(ElementTheme theme)
 	{
@@ -237,7 +241,8 @@ public partial class NavigationView
 		foreach (var c in _menu) c.Attach(this, 0, compact);
 		foreach (var c in _footer) c.Attach(this, 0, compact);
 		_settingsItem.Attach(this, 0, compact);
-		FillFooter(false);
+		if (!FooterMatches())
+			FillFooter(false);
 
 		// Back and toggle buttons.
 		bool minimalBar = DisplayMode == NavigationViewDisplayMode.Minimal && !top && !overlay;
@@ -266,7 +271,7 @@ public partial class NavigationView
 	void UpdateHeader()
 	{
 		object? header = Header;
-		bool show = header != null && AlwaysShowHeader;
+		bool show = header != null && (AlwaysShowHeader || DisplayMode == NavigationViewDisplayMode.Minimal);
 		_headerHost.Visibility = show ? Visibility.Visible : Visibility.Collapsed;
 		if (!show)
 		{
@@ -276,11 +281,11 @@ public partial class NavigationView
 		if (header is UIElement element)
 			Place(_headerHost, element);
 		else
-			_headerHost.Child = new TextBlock
-			{
-				Text = header!.ToString() ?? string.Empty, FontSize = 28, FontWeight = new FontWeight(600),
-				Margin = new Thickness(24, 8, 24, 8),
-			};
+		{
+			_headerText.Text = header!.ToString() ?? string.Empty;
+			if (!ReferenceEquals(_headerHost.Child, _headerText))
+				_headerHost.Child = _headerText;
+		}
 	}
 
 	void FillItems(StackPanel panel, List<NavigationViewItemBase> containers)
@@ -291,6 +296,18 @@ public partial class NavigationView
 		foreach (var c in containers)
 			c.Attach(this, 0, _visual == PaneVisual.Strip);
 		OnTreeChanged();
+	}
+
+	bool FooterMatches()
+	{
+		var children = _footerPanel.Children;
+		int n = 0;
+		foreach (var c in _footer)
+			if (n >= children.Count || !ReferenceEquals(children[n++], c))
+				return false;
+		if (IsSettingsVisible && (n >= children.Count || !ReferenceEquals(children[n++], _settingsItem)))
+			return false;
+		return n == children.Count;
 	}
 
 	void FillFooter() => FillFooter(true);
