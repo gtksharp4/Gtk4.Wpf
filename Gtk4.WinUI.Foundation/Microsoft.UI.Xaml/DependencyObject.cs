@@ -42,7 +42,8 @@ public partial class DependencyObject
 				$"Cannot assign a {value?.GetType().Name ?? "null"} to {dp}, which is a {dp.PropertyType.Name}.");
 		object? old = Effective(dp);
 		(_local ??= new Dictionary<DependencyProperty, object?>())[dp] = value;
-		Changed(dp, old, value);
+		// The effective value: a held overlay (a visual state, a storyboard) stays on top of the new local value.
+		Changed(dp, old, Effective(dp));
 	}
 
 	public void ClearValue(DependencyProperty dp)

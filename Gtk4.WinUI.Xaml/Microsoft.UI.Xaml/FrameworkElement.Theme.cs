@@ -81,6 +81,8 @@ public partial class FrameworkElement
 			Peer.ClearValue(WpfDoc.TextElement.ForegroundProperty);
 		else
 			Peer.SetValue(WpfDoc.TextElement.ForegroundProperty, ThemeResources.TextBrush(RequestedTheme));
+		// A Panel or Border peer puts the colour on its widget (GTK inherits it) only when its appearance is refreshed.
+		Peer.RefreshAppearance();
 	}
 
 	void ApplyThemeForeground()

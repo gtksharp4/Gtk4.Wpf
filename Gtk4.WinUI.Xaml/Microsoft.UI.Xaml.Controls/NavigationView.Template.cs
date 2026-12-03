@@ -43,6 +43,7 @@ public partial class NavigationView
 	readonly StackPanel _menuPanel = new StackPanel();
 	readonly StackPanel _footerPanel = new StackPanel();
 	readonly Grid _contentArea = new Grid();
+	readonly Border _contentHost = new Border();
 	readonly Border _headerHost = new Border { Visibility = Visibility.Collapsed };
 	readonly TextBlock _headerText = new TextBlock
 	{
@@ -145,9 +146,13 @@ public partial class NavigationView
 		_contentArea.Children.Add(_overlayHost);
 		_contentArea.Children.Add(_contentPresenter);
 
-		_rootGrid.Children.Add(_contentArea);
+		_contentHost.Child = _contentArea;
+		_rootGrid.Children.Add(_contentHost);
 		_rootGrid.Children.Add(_paneBorder);
 		ContentHost.Set(this, (System.Windows.Controls.ContentControl)Peer, _rootGrid);
+		// The composite fills the control: the peer presenter aligns its child by the WPF content alignment (Top).
+		((System.Windows.Controls.ContentControl)Peer).VerticalContentAlignment = System.Windows.VerticalAlignment.Stretch;
+		((System.Windows.Controls.ContentControl)Peer).HorizontalContentAlignment = System.Windows.HorizontalAlignment.Stretch;
 		_templateBuilt = true;
 		UpdateTemplate();
 	}
@@ -204,17 +209,17 @@ public partial class NavigationView
 			_paneBorder.HorizontalAlignment = HorizontalAlignment.Stretch;
 			_paneColumn.Width = new GridLength(0);
 			_topRow.Height = GridLength.Auto;
-			Grid.SetColumn(_contentArea, 0);
-			Grid.SetColumnSpan(_contentArea, 2);
-			Grid.SetRow(_contentArea, 1);
-			Grid.SetRowSpan(_contentArea, 1);
+			Grid.SetColumn(_contentHost, 0);
+			Grid.SetColumnSpan(_contentHost, 2);
+			Grid.SetRow(_contentHost, 1);
+			Grid.SetRowSpan(_contentHost, 1);
 		}
 		else
 		{
 			_topRow.Height = new GridLength(0);
 			Grid.SetRowSpan(_paneBorder, 2);
-			Grid.SetRow(_contentArea, 0);
-			Grid.SetRowSpan(_contentArea, 2);
+			Grid.SetRow(_contentHost, 0);
+			Grid.SetRowSpan(_contentHost, 2);
 			if (overlay)
 			{
 				Grid.SetColumnSpan(_paneBorder, 2);
@@ -231,8 +236,8 @@ public partial class NavigationView
 					: strip ? CompactPaneLength : 0);
 			}
 			bool contentBesidePane = _paneColumn.Width.Value > 0;
-			Grid.SetColumn(_contentArea, contentBesidePane ? 1 : 0);
-			Grid.SetColumnSpan(_contentArea, contentBesidePane ? 1 : 2);
+			Grid.SetColumn(_contentHost, contentBesidePane ? 1 : 0);
+			Grid.SetColumnSpan(_contentHost, contentBesidePane ? 1 : 2);
 		}
 
 		// The items: orientation, compactness, host.
@@ -261,6 +266,9 @@ public partial class NavigationView
 		_toggleButton.Visibility = IsPaneToggleButtonVisible && !top && IsPaneVisible ? Visibility.Visible
 			: Visibility.Collapsed;
 		_minimalBarHost.Visibility = minimalBar ? Visibility.Visible : Visibility.Collapsed;
+		// With no back or toggle button the real pane still starts its items 4 px below the top edge.
+		_menuScroll.Margin = _backButton.Visibility == Visibility.Visible || _toggleButton.Visibility == Visibility.Visible
+			? default : new Thickness(0, 4, 0, 0);
 
 		// Pane text and custom content, hidden in the compact strip.
 		_paneTitleText.Text = PaneTitle;
@@ -268,6 +276,18 @@ public partial class NavigationView
 		_paneHeaderPresenter.Content = (strip ? null : PaneHeader)!;
 		_paneCustomPresenter.Content = (strip ? null : PaneCustomOrSuggest())!;
 		_paneFooterPresenter.Content = (strip ? null : PaneFooter)!;
+
+		// An empty presenter still measures one text line: collapse it so the items start at the top of the pane.
+		_paneHeaderPresenter.Visibility = _paneHeaderPresenter.Content != null ? Visibility.Visible : Visibility.Collapsed;
+		_paneCustomPresenter.Visibility = _paneCustomPresenter.Content != null ? Visibility.Visible : Visibility.Collapsed;
+		_paneFooterPresenter.Visibility = _paneFooterPresenter.Content != null ? Visibility.Visible : Visibility.Collapsed;
+
+		// Beside a left pane the content is a card: a layer fill under a stroke with a rounded top-left corner.
+		bool card = !top && paneShown && _paneColumn.Width.Value > 0;
+		_contentHost.Background = card ? FluentBrush.Get(this, "LayerFillColorDefaultBrush") : FluentBrush.Transparent;
+		_contentHost.BorderBrush = FluentBrush.Get(this, "CardStrokeColorDefaultBrush");
+		_contentHost.BorderThickness = card ? new Thickness(1, 1, 0, 0) : default;
+		_contentHost.CornerRadius = card ? new CornerRadius(8, 0, 0, 0) : default;
 
 		UpdateHeader();
 		Place(_overlayHost, ContentOverlay);

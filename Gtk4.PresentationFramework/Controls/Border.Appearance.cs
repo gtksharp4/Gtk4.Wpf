@@ -59,7 +59,8 @@ public partial class Border
 				_frame.Overflow = Gtk.Overflow.Visible;
 				_frame.QueueDraw();
 			}
-			return BrushCss.BorderWidth(BorderThickness) + " border-style: solid; border-color: transparent;";
+			return ElementCssStyle.Join(BrushCss.BorderWidth(BorderThickness) + " border-style: solid; border-color: transparent;",
+				ElementCssStyle.TextForeground(this));
 		}
 		if (_frame != null && _defaultOverflow != null)
 		{
@@ -67,6 +68,7 @@ public partial class Border
 			_defaultOverflow = null;
 		}
 		string radius = HasNonInheritedValue(CornerRadiusProperty) ? BrushCss.BorderRadius(CornerRadius, BorderThickness) : string.Empty;
-		return ElementCssStyle.Join(ElementCssStyle.Background(this), ElementCssStyle.Border(this), radius);
+		return ElementCssStyle.Join(ElementCssStyle.Background(this), ElementCssStyle.Border(this), radius,
+			ElementCssStyle.TextForeground(this));
 	}
 }
