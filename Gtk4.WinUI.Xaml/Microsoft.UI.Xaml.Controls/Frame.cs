@@ -30,6 +30,9 @@ public class Frame : ContentControl
 	{
 		_back = new NotifyingList<PageStackEntry>(UpdateStackProperties);
 		_forward = new NotifyingList<PageStackEntry>(UpdateStackProperties);
+		// The default style of the real Frame stretches the page to the frame.
+		HorizontalContentAlignment = HorizontalAlignment.Stretch;
+		VerticalContentAlignment = VerticalAlignment.Stretch;
 	}
 
 	public static DependencyProperty SourcePageTypeProperty { get; } = DependencyProperty.Register(
