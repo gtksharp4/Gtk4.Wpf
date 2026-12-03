@@ -45,6 +45,9 @@ sealed class OverlaySurface
 		if (IsShown)
 			return;
 		_card = card;
+		// A modal or light-dismiss overlay traps Tab: it cycles inside the card, not out to the content behind.
+		if (_layer != null)
+			KeyboardNavigation.SetTabNavigation(card, KeyboardNavigationMode.Cycle);
 		Place(at);
 		if (_layer != null)
 			_window.AddOverlay(_layer);

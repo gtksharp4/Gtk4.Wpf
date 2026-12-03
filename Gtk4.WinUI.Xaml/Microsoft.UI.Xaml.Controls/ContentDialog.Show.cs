@@ -109,6 +109,8 @@ public partial class ContentDialog
 		_body.Children.Add(_titleText);
 		_body.Children.Add(_titleSlot);
 		TakeOutOfTree();
+		// The dialog itself is not a tab stop; Tab visits its buttons and content.
+		Peer.Focusable = false;
 		_body.Children.Add(Peer);
 
 		_primary = NewButton(ContentDialogButton.Primary);
