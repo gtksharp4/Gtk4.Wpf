@@ -115,6 +115,18 @@ public abstract partial class FrameworkElement
 			if (!double.IsNaN(size))
 				limit = size;
 		}
+		else if (Parent is Controls.Border border)
+		{
+			// WPF measures a Border's child inside the Border's size less its border and padding.
+			double size = horizontal ? border.Width : border.Height;
+			if (!double.IsNaN(size))
+			{
+				Thickness b = border.BorderThickness, p = border.Padding;
+				limit = Math.Max(0, size - (horizontal
+					? b.Left + b.Right + p.Left + p.Right
+					: b.Top + b.Bottom + p.Top + p.Bottom));
+			}
+		}
 		if (double.IsPositiveInfinity(limit)) return limit;
 		var margin = Margin;
 		return Math.Max(0, limit - (horizontal ? margin.Left + margin.Right : margin.Top + margin.Bottom));
@@ -130,6 +142,8 @@ public abstract partial class FrameworkElement
 		if (parent is Controls.Panel panel)
 			foreach (var child in panel.Children)
 				(child as FrameworkElement)?.QueueSlotResize();
+		else if (parent is Controls.Border border)
+			(border.Child as FrameworkElement)?.QueueSlotResize();
 	}
 
 
