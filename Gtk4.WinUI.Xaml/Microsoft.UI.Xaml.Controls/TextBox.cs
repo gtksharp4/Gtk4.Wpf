@@ -217,8 +217,12 @@ public class TextBox : Control
 	internal override void ApplyFluentLook(ElementTheme theme)
 	{
 		if (IsEnabled)
-			ApplyLook(theme, "TextFillColorPrimaryBrush", "ControlFillColorDefaultBrush", "ControlStrongStrokeColorDefaultBrush");
+			ApplyLook(
+				theme, "TextFillColorPrimaryBrush", "ControlFillColorDefaultBrush",
+				"ControlStrongStrokeColorDefaultBrush");
 		else
-			ApplyLook(theme, "TextFillColorDisabledBrush", "ControlFillColorDisabledBrush", "ControlStrokeColorDefaultBrush");
+			ApplyLook(
+				theme, "TextFillColorDisabledBrush", "ControlFillColorDisabledBrush",
+				"ControlStrokeColorDefaultBrush");
 	}
 }

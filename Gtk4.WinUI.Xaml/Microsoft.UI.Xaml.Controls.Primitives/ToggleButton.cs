@@ -99,10 +99,16 @@ public class ToggleButton : ButtonBase
 	internal override void ApplyFluentLook(ElementTheme theme)
 	{
 		if (!IsEnabled)
-			ApplyLook(theme, "TextFillColorDisabledBrush", "ControlFillColorDisabledBrush", "ControlStrokeColorDefaultBrush");
+			ApplyLook(
+				theme, "TextFillColorDisabledBrush", "ControlFillColorDisabledBrush",
+				"ControlStrokeColorDefaultBrush");
 		else if (IsChecked != false)
-			ApplyLook(theme, "TextOnAccentFillColorPrimaryBrush", "AccentFillColorDefaultBrush", "AccentFillColorDefaultBrush");
+			ApplyLook(
+				theme, "TextOnAccentFillColorPrimaryBrush", "AccentFillColorDefaultBrush",
+				"AccentFillColorDefaultBrush");
 		else
-			ApplyLook(theme, "TextFillColorPrimaryBrush", "ControlFillColorDefaultBrush", "ControlStrokeColorDefaultBrush");
+			ApplyLook(
+				theme, "TextFillColorPrimaryBrush", "ControlFillColorDefaultBrush",
+				"ControlStrokeColorDefaultBrush");
 	}
 }

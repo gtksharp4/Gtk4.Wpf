@@ -52,7 +52,7 @@ public sealed class PasswordBox : Control
 		set => SetValue(PasswordCharProperty, value);
 	}
 
-	/// <summary>Peek shows the reveal button, Hidden does not; Visible (plain text) is not supported by GTK's entry.</summary>
+	/// <summary>Peek shows the reveal button, Hidden does not; Visible (plain text) is unsupported by GTK.</summary>
 	public PasswordRevealMode PasswordRevealMode
 	{
 		get => (PasswordRevealMode)GetValue(PasswordRevealModeProperty);
@@ -138,8 +138,12 @@ public sealed class PasswordBox : Control
 	internal override void ApplyFluentLook(ElementTheme theme)
 	{
 		if (IsEnabled)
-			ApplyLook(theme, "TextFillColorPrimaryBrush", "ControlFillColorDefaultBrush", "ControlStrongStrokeColorDefaultBrush");
+			ApplyLook(
+				theme, "TextFillColorPrimaryBrush", "ControlFillColorDefaultBrush",
+				"ControlStrongStrokeColorDefaultBrush");
 		else
-			ApplyLook(theme, "TextFillColorDisabledBrush", "ControlFillColorDisabledBrush", "ControlStrokeColorDefaultBrush");
+			ApplyLook(
+				theme, "TextFillColorDisabledBrush", "ControlFillColorDisabledBrush",
+				"ControlStrokeColorDefaultBrush");
 	}
 }

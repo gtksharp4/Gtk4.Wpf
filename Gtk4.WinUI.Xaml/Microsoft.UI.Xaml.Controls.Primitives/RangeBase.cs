@@ -25,6 +25,12 @@ public class RangeBase : Control
 {
 	RangeBaseValueChangedEventHandler? _valueChanged;
 	bool _syncing;
+	bool _applying;
+	bool _adjusting;
+	double _adjustFrom;
+
+	/// <summary>The peer of a bare RangeBase subclass; derived controls override it with their own.</summary>
+	internal override System.Windows.FrameworkElement CreatePeer() => new System.Windows.Controls.ProgressBar();
 
 	protected RangeBase()
 	{
@@ -98,8 +104,35 @@ public class RangeBase : Control
 	{
 	}
 
+	/// <summary>
+	/// The value a change made by the user (not through a property) is adjusted to; Slider snaps it to its step.
+	/// </summary>
+	internal virtual double AdjustUserValue(double value) => value;
+
 	void OnPeerValueChanged(double oldValue, double newValue)
 	{
+		if (_adjusting)
+		{
+			// The peer change that carries the adjusted value: report it from the value before the user's change.
+			oldValue = _adjustFrom;
+			if (oldValue == newValue)
+			{
+				SyncFromPeer();
+				return;
+			}
+		}
+		else if (!_applying && !_syncing)
+		{
+			double adjusted = AdjustUserValue(newValue);
+			if (adjusted != newValue)
+			{
+				_adjusting = true;
+				_adjustFrom = oldValue;
+				try { ((WpfP.RangeBase)Peer).Value = adjusted; }
+				finally { _adjusting = false; }
+				return;
+			}
+		}
 		SyncFromPeer();
 		OnValueChanged(oldValue, newValue);
 		_valueChanged?.Invoke(this, new RangeBaseValueChangedEventArgs(oldValue, newValue) { OriginalSource = this });
@@ -131,9 +164,14 @@ public class RangeBase : Control
 		{
 			double oldMinimum = peer.Minimum;
 			double oldMaximum = peer.Maximum;
-			if (dp == MinimumProperty) peer.Minimum = (double)value!;
-			else if (dp == MaximumProperty) peer.Maximum = (double)value!;
-			else peer.Value = (double)value!;
+			_applying = true;
+			try
+			{
+				if (dp == MinimumProperty) peer.Minimum = (double)value!;
+				else if (dp == MaximumProperty) peer.Maximum = (double)value!;
+				else peer.Value = (double)value!;
+			}
+			finally { _applying = false; }
 			SyncFromPeer();
 			if (dp == MinimumProperty) OnMinimumChanged(oldMinimum, peer.Minimum);
 			else if (dp == MaximumProperty) OnMaximumChanged(oldMaximum, peer.Maximum);

@@ -26,6 +26,7 @@ public sealed class BindingExpression : BindingExpressionBase
 	bool _disposed;
 	bool _oneTimeDone;
 	bool _pushing;
+	bool _dirty;
 	object? _dataItem;
 
 	internal BindingExpression(DependencyObject target, DependencyProperty property, Binding binding)
@@ -67,7 +68,10 @@ public sealed class BindingExpression : BindingExpressionBase
 		if (_binding.Mode == BindingMode.TwoWay && _binding.UpdateSourceTrigger != UpdateSourceTrigger.Explicit)
 		{
 			if (LostFocusTrigger.Applies(_target, Property, _binding.UpdateSourceTrigger))
-				_detachFocus = LostFocusTrigger.Attach((UIElement)_target, WriteBack);
+			{
+				_targetToken = _target.RegisterPropertyChangedCallback(Property, (o, p) => _dirty |= !_pushing);
+				_detachFocus = LostFocusTrigger.Attach((UIElement)_target, WriteBackIfDirty);
+			}
 			else
 				_targetToken = _target.RegisterPropertyChangedCallback(Property, (o, p) => OnTargetChanged());
 		}
@@ -215,8 +219,15 @@ public sealed class BindingExpression : BindingExpressionBase
 		}
 	}
 
+	void WriteBackIfDirty()
+	{
+		if (_dirty)
+			WriteBack();
+	}
+
 	void WriteBack()
 	{
+		_dirty = false;
 		object? owner = ResolveSource();
 		if (owner == null)
 			return;

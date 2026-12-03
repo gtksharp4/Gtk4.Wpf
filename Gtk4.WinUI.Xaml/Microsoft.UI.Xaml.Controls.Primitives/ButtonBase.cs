@@ -8,6 +8,9 @@ public partial class ButtonBase : ContentControl
 {
 	RoutedEventHandler? _click;
 
+	/// <summary>The peer of a bare ButtonBase subclass; derived controls override it with their own.</summary>
+	internal override Wpf.FrameworkElement CreatePeer() => new Wpf.Controls.Button();
+
 	protected ButtonBase()
 	{
 		HookPressState();

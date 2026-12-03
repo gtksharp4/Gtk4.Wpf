@@ -29,20 +29,28 @@ public partial class Control
 			ApplyFluentLook(ActualTheme);
 	}
 
-	/// <summary>Applies the given theme resource keys to the foreground, background and border brush not set locally.</summary>
+	/// <summary>
+	/// Applies the given theme resource keys to the foreground, background and border brush that nothing else sets.
+	/// </summary>
 	internal void ApplyLook(ElementTheme theme, string? foreground, string? background, string? border)
 	{
 		if (Peer is not WpfC.Control peer)
 			return;
-		if (foreground != null && !HasLocalValue(ForegroundProperty))
-			peer.Foreground = LookBrush(foreground, theme)!;
-		if (background != null && !HasLocalValue(BackgroundProperty))
-			peer.Background = LookBrush(background, theme)!;
-		if (border != null && !HasLocalValue(BorderBrushProperty))
-			peer.BorderBrush = LookBrush(border, theme)!;
+		if (foreground != null && !HasBrushValue(ForegroundProperty) && LookBrush(foreground, theme) is { } fg)
+			peer.Foreground = fg;
+		if (background != null && !HasBrushValue(BackgroundProperty) && LookBrush(background, theme) is { } bg)
+			peer.Background = bg;
+		if (border != null && !HasBrushValue(BorderBrushProperty) && LookBrush(border, theme) is { } bd)
+			peer.BorderBrush = bd;
 	}
 
-	/// <summary>The theme brush for <paramref name="key"/> as a peer brush; null when the resource does not exist.</summary>
+	/// <summary>
+	/// Whether a brush property holds a value other than its default: set locally, by a style setter or by a visual
+	/// state. The look only fills in what none of those provide.
+	/// </summary>
+	bool HasBrushValue(DependencyProperty dp) => HasLocalValue(dp) || GetValue(dp) != null;
+
+	/// <summary>The theme brush for <paramref name="key"/> as a peer brush; null when no such resource.</summary>
 	internal static WpfM.Brush? LookBrush(string key, ElementTheme theme)
 	{
 		if (key == Transparent)

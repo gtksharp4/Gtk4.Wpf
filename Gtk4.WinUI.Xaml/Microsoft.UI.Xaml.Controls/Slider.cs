@@ -1,3 +1,4 @@
+using System;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Wpf = System.Windows;
 using WpfC = System.Windows.Controls;
@@ -22,7 +23,7 @@ public class Slider : RangeBase
 		nameof(TickFrequency), typeof(double), typeof(Slider), new PropertyMetadata(0.0));
 
 	public static DependencyProperty TickPlacementProperty { get; } = DependencyProperty.Register(
-		nameof(TickPlacement), typeof(TickPlacement), typeof(Slider), new PropertyMetadata(TickPlacement.Outside));
+		nameof(TickPlacement), typeof(TickPlacement), typeof(Slider), new PropertyMetadata(TickPlacement.Inline));
 
 	public static DependencyProperty SnapsToProperty { get; } = DependencyProperty.Register(
 		nameof(SnapsTo), typeof(SliderSnapsTo), typeof(Slider), new PropertyMetadata(SliderSnapsTo.StepValues));
@@ -102,6 +103,16 @@ public class Slider : RangeBase
 			ApplySnapping(peer);
 	}
 
+	/// <summary>A value the user moves the thumb to snaps to the step, as the WinUI slider does.</summary>
+	internal override double AdjustUserValue(double value)
+	{
+		double step = StepFrequency;
+		if (SnapsTo != SliderSnapsTo.StepValues || !(step > 0))
+			return value;
+		double snapped = Minimum + Math.Round((value - Minimum) / step) * step;
+		return Math.Max(Minimum, Math.Min(Maximum, snapped));
+	}
+
 	// One peer property drives both the snapping step and the tick marks: the step wins for StepValues.
 	void ApplySnapping(WpfC.Slider peer)
 	{
@@ -122,6 +133,7 @@ public class Slider : RangeBase
 			TickPlacement.TopLeft => WpfP.TickPlacement.TopLeft,
 			TickPlacement.None => WpfP.TickPlacement.None,
 			TickPlacement.Outside => WpfP.TickPlacement.Both,
+			TickPlacement.Inline => WpfP.TickPlacement.BottomRight,
 			_ => WpfP.TickPlacement.BottomRight,
 		};
 	}

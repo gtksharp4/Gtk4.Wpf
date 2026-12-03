@@ -41,8 +41,12 @@ public sealed class RepeatButton : ButtonBase
 	internal override void ApplyFluentLook(ElementTheme theme)
 	{
 		if (IsEnabled)
-			ApplyLook(theme, "TextFillColorPrimaryBrush", "ControlFillColorDefaultBrush", "ControlStrokeColorDefaultBrush");
+			ApplyLook(
+				theme, "TextFillColorPrimaryBrush", "ControlFillColorDefaultBrush",
+				"ControlStrokeColorDefaultBrush");
 		else
-			ApplyLook(theme, "TextFillColorDisabledBrush", "ControlFillColorDisabledBrush", "ControlStrokeColorDefaultBrush");
+			ApplyLook(
+				theme, "TextFillColorDisabledBrush", "ControlFillColorDisabledBrush",
+				"ControlStrokeColorDefaultBrush");
 	}
 }
