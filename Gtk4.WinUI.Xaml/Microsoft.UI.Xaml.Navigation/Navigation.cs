@@ -34,4 +34,6 @@ public sealed class NavigationEventArgs
 	public NavigationMode NavigationMode { get; internal set; }
 
 	public Uri Uri { get; set; } = null!;
+
+	public Microsoft.UI.Xaml.Media.Animation.NavigationTransitionInfo NavigationTransitionInfo { get; internal set; } = null!;
 }
