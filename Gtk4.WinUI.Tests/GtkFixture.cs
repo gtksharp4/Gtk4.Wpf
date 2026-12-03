@@ -67,7 +67,10 @@ sealed class GtkFixture
 	{
 		try
 		{
-			Gtk.Application.Init();
+			// The layer's init, as Application.Start does: GTK plus the dispatcher and DispatcherTimer bridges to
+			// the GLib loop. A bare Gtk.Application.Init left the timers on their fire-once default until some
+			// test started an Application, so timer-driven behaviour depended on test order.
+			System.Windows.Application.InitGtk();
 			return null;
 		}
 		catch (DllNotFoundException e) { return NoRuntime(e.Message); }
