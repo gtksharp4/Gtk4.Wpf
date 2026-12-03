@@ -93,6 +93,8 @@ public class Selector : ItemsControl
 	internal void SetSelection(IEnumerable<int> indexes)
 	{
 		var target = indexes.Where(i => i >= 0 && i < Items.Count).Distinct().OrderBy(i => i).ToList();
+		if (!SelectionEnabled)
+			target.Clear();
 		if (!AllowsMultipleSelection && target.Count > 1)
 			target = target.Take(1).ToList();
 		var removed = _selected.Except(target).ToList();
@@ -100,7 +102,10 @@ public class Selector : ItemsControl
 		_pendingIndex = -1;
 		_pendingItem = null;
 		if (removed.Count == 0 && added.Count == 0)
+		{
+			SyncProperties();
 			return;
+		}
 		_selected.Clear();
 		_selected.AddRange(target);
 		foreach (int i in removed.Concat(added))
@@ -109,15 +114,6 @@ public class Selector : ItemsControl
 		var addedItems = added.Select(ItemAtOrNull).ToList();
 		SyncProperties();
 		_selectionChanged?.Invoke(this, new SelectionChangedEventArgs(removedItems, addedItems));
-	}
-
-	/// <summary>Removes the selection entries whose item no longer exists, reporting them as removed.</summary>
-	internal void SetSelectionRemoved(IList<int> removed, IList<object> removedItems)
-	{
-		foreach (int i in removed)
-			_selected.Remove(i);
-		SyncProperties();
-		_selectionChanged?.Invoke(this, new SelectionChangedEventArgs(removedItems, new List<object>()));
 	}
 
 	object ItemAtOrNull(int index) => index >= 0 && index < Items.Count ? Items[index] : null!;
@@ -231,12 +227,16 @@ public class Selector : ItemsControl
 		selectorItem.SetSelectedFromOwner(_selected.Contains(index));
 	}
 
-	internal override void OnItemsSynchronized(
+	// Selected indexes lost by the change in progress; reported once the containers are in place.
+	readonly List<int> _lostIndexes = new List<int>();
+	readonly List<object> _lostItems = new List<object>();
+
+	internal override void OnItemsSynchronizing(
 		IVectorChangedEventArgs e, object? oldItem, IReadOnlyList<object>? oldItems)
 	{
 		int index = (int)e.Index;
-		var removed = new List<int>();
-		var removedItems = new List<object>();
+		_lostIndexes.Clear();
+		_lostItems.Clear();
 		switch (e.CollectionChange)
 		{
 			case CollectionChange.ItemInserted:
@@ -245,33 +245,39 @@ public class Selector : ItemsControl
 						_selected[i]++;
 				break;
 			case CollectionChange.ItemRemoved:
-				if (_selected.Contains(index))
-				{
-					removed.Add(index);
-					removedItems.Add(oldItem!);
-				}
-				for (int i = 0; i < _selected.Count; i++)
-					if (_selected[i] > index)
-						_selected[i]--;
-				break;
 			case CollectionChange.ItemChanged:
-				if (_selected.Contains(index))
+				if (_selected.Remove(index))
 				{
-					removed.Add(index);
-					removedItems.Add(oldItem!);
+					_lostIndexes.Add(index);
+					_lostItems.Add(oldItem!);
 				}
+				if (e.CollectionChange == CollectionChange.ItemRemoved)
+					for (int i = 0; i < _selected.Count; i++)
+						if (_selected[i] > index)
+							_selected[i]--;
 				break;
 			default:
-				foreach (int i in _selected)
+				for (int i = 0; i < _selected.Count; i++)
 				{
-					removed.Add(i);
-					if (oldItems != null && i < oldItems.Count)
-						removedItems.Add(oldItems[i]);
+					_lostIndexes.Add(_selected[i]);
+					if (oldItems != null && _selected[i] < oldItems.Count)
+						_lostItems.Add(oldItems[_selected[i]]);
 				}
+				_selected.Clear();
 				break;
 		}
-		if (removed.Count > 0)
-			SetSelectionRemoved(removed, removedItems);
+	}
+
+	internal override void OnItemsSynchronized(IVectorChangedEventArgs e)
+	{
+		SyncProperties();
+		if (_lostIndexes.Count > 0)
+		{
+			var lost = _lostItems.ToList();
+			_lostIndexes.Clear();
+			_lostItems.Clear();
+			_selectionChanged?.Invoke(this, new SelectionChangedEventArgs(lost, new List<object>()));
+		}
 		ApplyPending();
 	}
 

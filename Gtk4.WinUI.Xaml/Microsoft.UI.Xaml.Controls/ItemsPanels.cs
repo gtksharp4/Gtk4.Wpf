@@ -92,7 +92,26 @@ public class ItemsWrapGrid : Panel
 				(Orientation)value! == Orientation.Horizontal ? WpfC.Orientation.Horizontal : WpfC.Orientation.Vertical;
 			peer.InvalidateMeasure();
 		}
-		else if (dp == ItemWidthProperty) peer.ItemWidth = (double)value!;
-		else if (dp == ItemHeightProperty) peer.ItemHeight = (double)value!;
+		else if (dp == ItemWidthProperty || dp == ItemHeightProperty)
+		{
+			peer.ItemWidth = ItemWidth;
+			peer.ItemHeight = ItemHeight;
+			ApplyItemSize();
+		}
+	}
+
+	internal override void OnChildrenChanged() => ApplyItemSize();
+
+	// The GTK flow box sizes cells by their content, so a fixed cell size is imposed on each child instead.
+	void ApplyItemSize()
+	{
+		foreach (var child in Children)
+		{
+			if (child is not FrameworkElement element)
+				continue;
+			element.Peer.Width = double.IsNaN(ItemWidth) ? element.Width : ItemWidth;
+			element.Peer.Height = double.IsNaN(ItemHeight) ? element.Height : ItemHeight;
+		}
+		Peer.InvalidateMeasure();
 	}
 }

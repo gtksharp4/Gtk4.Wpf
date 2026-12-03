@@ -175,11 +175,39 @@ public class ListViewBase : Selector
 
 	public void ScrollIntoView(object item) => ScrollIntoView(item, ScrollIntoViewAlignment.Default);
 
-	/// <summary>Brings the item's container into view; there are no virtualised containers to realise first.</summary>
+	/// <summary>
+	/// Scrolls the item's container into view (to the leading edge for <see cref="ScrollIntoViewAlignment.Leading"/>).
+	/// There are no virtualised containers to realise first. Before the control is loaded the scroll waits for it.
+	/// </summary>
 	public void ScrollIntoView(object item, ScrollIntoViewAlignment alignment)
 	{
-		if (item != null && ContainerFromItem(item) is UIElement container)
-			container.Peer.BringIntoView();
+		if (item == null || ContainerFromItem(item) is not UIElement container)
+			return;
+		if (TryScrollTo(container, alignment))
+			return;
+		if (Peer.IsLoaded)
+			return;
+		void OnLoaded(object? s, Wpf.RoutedEventArgs e)
+		{
+			Peer.Loaded -= OnLoaded;
+			Peer.Dispatcher.BeginInvoke(
+				new Action(() => TryScrollTo(container, alignment)), Wpf.Threading.DispatcherPriority.ApplicationIdle);
+		}
+		Peer.Loaded += OnLoaded;
+	}
+
+	bool TryScrollTo(UIElement container, ScrollIntoViewAlignment alignment)
+	{
+		var scroll = (WpfC.ScrollViewer)Peer;
+		if (!container.Peer.IsLoaded || !Presenter.Peer.IsLoaded
+			|| !container.Peer.Widget.ComputeBounds(Presenter.Peer.Widget, out var bounds))
+			return false;
+		double Target(double start, double size, double offset, double viewport) =>
+			alignment == ScrollIntoViewAlignment.Leading || start < offset ? start
+				: start + size > offset + viewport ? start + size - viewport : offset;
+		scroll.ScrollToVerticalOffset(Target(bounds.Y, bounds.Height, scroll.VerticalOffset, scroll.ViewportHeight));
+		scroll.ScrollToHorizontalOffset(Target(bounds.X, bounds.Width, scroll.HorizontalOffset, scroll.ViewportWidth));
+		return true;
 	}
 
 	static void OnSelectionModeChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)

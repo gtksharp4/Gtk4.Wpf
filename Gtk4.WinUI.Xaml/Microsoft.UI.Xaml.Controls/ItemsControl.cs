@@ -175,9 +175,17 @@ public class ItemsControl : Control
 	{
 	}
 
-	/// <summary>Called after the items collection changed and the containers were synchronised.</summary>
-	internal virtual void OnItemsSynchronized(
+	/// <summary>
+	/// Called before the containers follow a change of the items: the old item of a removal or replacement, or all old
+	/// items of a reset, are still known here.
+	/// </summary>
+	internal virtual void OnItemsSynchronizing(
 		IVectorChangedEventArgs e, object? oldItem, IReadOnlyList<object>? oldItems)
+	{
+	}
+
+	/// <summary>Called after the containers were synchronised with the items.</summary>
+	internal virtual void OnItemsSynchronized(IVectorChangedEventArgs e)
 	{
 	}
 
@@ -280,24 +288,32 @@ public class ItemsControl : Control
 		IReadOnlyList<object>? oldItems = null;
 		switch (e.CollectionChange)
 		{
+			case CollectionChange.ItemRemoved:
+			case CollectionChange.ItemChanged:
+				oldItem = _containerItems[index];
+				break;
+			case CollectionChange.Reset:
+				oldItems = _containerItems.ToArray();
+				break;
+		}
+		OnItemsSynchronizing(e, oldItem, oldItems);
+		switch (e.CollectionChange)
+		{
 			case CollectionChange.ItemInserted:
 				InsertContainer(index);
 				break;
 			case CollectionChange.ItemRemoved:
-				oldItem = _containerItems[index];
 				RemoveContainer(index);
 				break;
 			case CollectionChange.ItemChanged:
-				oldItem = _containerItems[index];
 				RemoveContainer(index);
 				InsertContainer(index);
 				break;
 			default:
-				oldItems = _containerItems.ToArray();
 				RebuildContainers();
 				break;
 		}
 		OnItemsChanged(e);
-		OnItemsSynchronized(e, oldItem, oldItems);
+		OnItemsSynchronized(e);
 	}
 }
