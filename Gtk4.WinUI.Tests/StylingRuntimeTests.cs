@@ -44,7 +44,8 @@ public class StylingRuntimeTests : GtkTestBase
 			button.ClearValue(FrameworkElement.WidthProperty);
 			Assert.Equal(120.0, button.Width);
 			button.Style = null!;
-			Assert.Equal(default(Thickness), button.Padding);
+			// What is left is the default style of the control.
+			Assert.Equal(new Thickness(11, 5, 11, 6), button.Padding);
 			Assert.True(double.IsNaN(button.Width));
 		});
 	}

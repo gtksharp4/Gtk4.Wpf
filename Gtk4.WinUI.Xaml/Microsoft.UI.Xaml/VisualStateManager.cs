@@ -146,7 +146,8 @@ public sealed class VisualState : DependencyObject
 				continue;
 			try
 			{
-				object? value = BindingPath.Coerce(slot.Property.PropertyType, slot.Wrap?.Invoke(setter.Value) ?? setter.Value);
+				object raw = setter.Value is ThemeRef themed ? themed.Resolve(root)! : setter.Value;
+				object? value = BindingPath.Coerce(slot.Property.PropertyType, slot.Wrap?.Invoke(raw) ?? raw);
 				object? before = slot.Owner.GetValue(slot.Property);
 				slot.Owner.SetOverlayValue(slot.Property, setter, value);
 				_held.Add((slot.Owner, slot.Property));
@@ -160,6 +161,28 @@ public sealed class VisualState : DependencyObject
 		}
 		if (startStoryboard)
 			StartStoryboard(root);
+	}
+
+	/// <summary>Resolves the held setters whose value is a <see cref="ThemeRef"/> again (a theme change), leaving the rest.</summary>
+	internal void ReresolveThemeRefs(FrameworkElement root)
+	{
+		foreach (var item in Setters)
+		{
+			if (item is not Setter { Value: ThemeRef themed } setter || !_heldKeys.Contains(setter)
+				|| ResolveTarget(setter, root) is not { } slot)
+				continue;
+			try
+			{
+				object raw = themed.Resolve(root)!;
+				slot.Owner.SetOverlayValue(slot.Property, setter,
+					BindingPath.Coerce(slot.Property.PropertyType, slot.Wrap?.Invoke(raw) ?? raw));
+			}
+			catch (Exception e) when (e is ArgumentException or InvalidCastException or FormatException)
+			{
+				System.Diagnostics.Debug.WriteLine(
+					"VisualState " + Name + ": cannot set " + slot.Property + ": " + e.Message);
+			}
+		}
 	}
 
 	/// <summary>Starts the state's storyboard; split from Activate so a transition can run first.</summary>
@@ -242,6 +265,9 @@ public sealed class VisualStateGroup : DependencyObject
 			foreach (var board in boards)
 				board.Stop();
 	}
+
+	/// <summary>True while a transition of this group is playing.</summary>
+	internal bool IsTransitioning => RunningTransitions is { Count: > 0 };
 
 	public VisualState CurrentState { get; internal set; } = null!;
 

@@ -25,13 +25,17 @@ public class RadioButton : ToggleButton
 	/// <summary>A radio button only ever becomes checked by a click or an accelerator.</summary>
 	internal override void Toggle() => IsChecked = true;
 
+	// The check state lives in its own group, next to the common one.
+	internal override string CommonStateName(string common) => common;
+
+	internal override void UpdateExtraStates(bool useTransitions) =>
+		VisualStateManager.GoToState(
+			this, IsChecked == true ? "Checked" : IsChecked == null ? "Indeterminate" : "Unchecked", useTransitions);
+
 	internal override void ApplyToPeer(DependencyProperty dp, object? value)
 	{
 		base.ApplyToPeer(dp, value);
 		if (dp == GroupNameProperty)
 			((Wpf.Controls.RadioButton)Peer).GroupName = (string?)value ?? string.Empty;
 	}
-
-	internal override void ApplyFluentLook(ElementTheme theme) => ApplyLook(
-		theme, IsEnabled ? "TextFillColorPrimaryBrush" : "TextFillColorDisabledBrush", Transparent, Transparent);
 }

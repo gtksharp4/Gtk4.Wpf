@@ -94,7 +94,12 @@ sealed class SmokeProbe
 		if (node is TextBlock text)
 			texts.Add(text.Text);
 		if (node is UIElement element)
-			foreach (var child in element.LogicalChildren)
+		{
+			// The names inside a control template belong to the template, not to the page.
+			var children = node is Controls.Control { IsTemplated: true } templated
+				? templated.ContentChildren : element.LogicalChildren;
+			foreach (var child in children)
 				Walk(child, names, texts);
+		}
 	}
 }

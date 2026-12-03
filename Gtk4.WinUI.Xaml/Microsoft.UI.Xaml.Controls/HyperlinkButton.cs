@@ -8,7 +8,6 @@ public class HyperlinkButton : ButtonBase
 {
 	public HyperlinkButton()
 	{
-		ApplyFluentLook(ThemeResources.LookupTheme);
 	}
 
 	public static DependencyProperty NavigateUriProperty { get; } = DependencyProperty.Register(
@@ -29,13 +28,5 @@ public class HyperlinkButton : ButtonBase
 		var uri = NavigateUri;
 		if (uri != null && uri.IsAbsoluteUri)
 			_ = global::Windows.System.Launcher.LaunchUriAsync(uri);
-	}
-
-	internal override void ApplyFluentLook(ElementTheme theme)
-	{
-		ApplyLook(
-			theme, IsEnabled ? "AccentTextFillColorPrimaryBrush" : "TextFillColorDisabledBrush", Transparent, Transparent);
-		if (Peer is Wpf.Controls.Control peer && !HasLocalValue(BorderThicknessProperty))
-			peer.BorderThickness = default;
 	}
 }

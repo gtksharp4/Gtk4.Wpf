@@ -246,6 +246,7 @@ public class ThemeTests : GtkTestBase
 			var text = new TextBlock { Text = "OK" };
 			var button = new Button { Foreground = new SolidColorBrush(Colors.Red), Content = text };
 			var window = new Window { Content = button };
+			_ = button.Peer.Widget;
 			Assert.Equal(Colors.Red, Effective(text));
 			GC.KeepAlive(window);
 		}));

@@ -13,6 +13,7 @@ namespace Microsoft.UI.Xaml;
 public partial class FrameworkElement
 {
 	Style? _appliedStyle;
+	Style? _appliedDefault;
 	Dictionary<DependencyProperty, Setter>? _appliedSetters;
 
 	public static DependencyProperty StyleProperty { get; } = DependencyProperty.Register(
@@ -48,7 +49,9 @@ public partial class FrameworkElement
 	}
 
 	internal void RefreshStyle() =>
-		ApplyStyle(HasLocalValue(StyleProperty) ? (Style?)GetValue(StyleProperty) : FindImplicitStyle());
+		ApplyStyle(
+			HasLocalValue(StyleProperty) ? (Style?)GetValue(StyleProperty) : FindImplicitStyle(),
+			GenericStyles.FindFor(this));
 
 	Style? FindImplicitStyle()
 	{
@@ -68,13 +71,18 @@ public partial class FrameworkElement
 		return null;
 	}
 
-	void ApplyStyle(Style? style)
+	// The default (generic) style sits under the user's style: its setters stay for the properties the user's lacks.
+	void ApplyStyle(Style? style, Style? defaultStyle = null)
 	{
-		if (ReferenceEquals(style, _appliedStyle))
+		if (ReferenceEquals(style, _appliedStyle) && ReferenceEquals(defaultStyle, _appliedDefault))
 			return;
 		_appliedStyle = style;
+		_appliedDefault = defaultStyle;
 		style?.Seal();
-		var next = style?.Flatten() ?? new Dictionary<DependencyProperty, Setter>();
+		var next = defaultStyle?.Flatten() ?? new Dictionary<DependencyProperty, Setter>();
+		if (style != null)
+			foreach (var pair in style.Flatten())
+				next[pair.Key] = pair.Value;
 		if (_appliedSetters != null)
 			foreach (var dp in _appliedSetters.Keys)
 				if (!next.ContainsKey(dp))
@@ -86,6 +94,8 @@ public partial class FrameworkElement
 		foreach (var pair in next)
 		{
 			object value = pair.Value.Value;
+			if (value is ThemeRef themed)
+				value = themed.Resolve(this)!;
 			BindingOperations.ClearStyleBinding(this, pair.Key);
 			if (value is Binding binding)
 				BindingOperations.SetStyleBinding(this, pair.Key, binding);

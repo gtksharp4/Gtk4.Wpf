@@ -17,7 +17,11 @@ public partial class Control
 	{
 	}
 
-	internal override void OnActualThemeChangedCore(ElementTheme theme) => ApplyFluentLook(theme);
+	internal override void OnActualThemeChangedCore(ElementTheme theme)
+	{
+		ApplyFluentLook(theme);
+		ReapplyGenericTheme();
+	}
 
 	/// <summary>Whether a change of <paramref name="dp"/> changes the look, so that it is applied again.</summary>
 	internal virtual bool AffectsFluentLook(DependencyProperty dp) =>

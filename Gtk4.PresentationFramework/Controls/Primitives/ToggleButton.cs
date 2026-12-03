@@ -28,13 +28,16 @@ public partial class ToggleButton : ButtonBase
 		_toggle.Toggled += (s, e) => GtkToggled(_toggle.Active);
 		_toggle.Clicked += (s, e) => GtkClicked();
 		PresentAtCreation();
+		ApplyTemplateRoot();
 		return _toggle;
 	}
+
+	internal override Gtk.Widget? NativeButton => _toggle;
 
 	/// <summary>Pushes the string content to the GTK widget (subclasses with another widget override).</summary>
 	internal override void SetGtkLabel(string mnemonic)
 	{
-		if (_toggle != null) _toggle.Label = mnemonic;
+		if (_toggle != null && !IsTemplateRootHosted) _toggle.Label = mnemonic;
 	}
 
 	/// <summary>Pushes the checked state to the GTK widget (subclasses with another widget override).</summary>
@@ -93,6 +96,6 @@ public partial class ToggleButton : ButtonBase
 
 	internal override void SetGtkChild(Gtk.Widget? child)
 	{
-		if (_toggle != null) _toggle.Child = child!;
+		if (_toggle != null && !IsTemplateRootHosted) _toggle.Child = child!;
 	}
 }

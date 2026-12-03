@@ -14,6 +14,8 @@ public partial class ButtonBase : ContentControl
 	protected ButtonBase()
 	{
 		HookPressState();
+		// The look is the default template of the layer, drawn over the native button.
+		((WpfP.ButtonBase)Peer).HostsTemplate = true;
 		((WpfP.ButtonBase)Peer).Click += (s, e) =>
 		{
 			_click?.Invoke(this, new RoutedEventArgs { OriginalSource = this });

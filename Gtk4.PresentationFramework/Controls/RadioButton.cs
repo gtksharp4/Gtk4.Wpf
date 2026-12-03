@@ -27,14 +27,17 @@ public partial class RadioButton : ToggleButton
 		_button.Toggled += (s, e) => GtkToggled(_button.Active);
 		ApplyGtkGroup();
 		PresentAtCreation();
+		ApplyTemplateRoot();
 		return _button;
 	}
 
 	internal override bool GtkWidgetReady => _button != null;
 
+	internal override Gtk.Widget? NativeButton => _button;
+
 	internal override void SetGtkChild(Gtk.Widget? child)
 	{
-		if (_button != null) _button.Child = child!;
+		if (_button != null && !IsTemplateRootHosted) _button.Child = child!;
 	}
 
 	// GTK ignores a click on an already-active grouped radio, so no Click is raised for it.
@@ -42,7 +45,7 @@ public partial class RadioButton : ToggleButton
 
 	internal override void SetGtkLabel(string mnemonic)
 	{
-		if (_button != null) _button.Label = mnemonic;
+		if (_button != null && !IsTemplateRootHosted) _button.Label = mnemonic;
 	}
 
 	internal override void SetGtkActive(bool active)

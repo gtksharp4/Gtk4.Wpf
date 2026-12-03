@@ -68,7 +68,13 @@ public partial class Control
 		HostContent(templated: true);
 		_templateRoot = root;
 		if (Peer is WpfC.Control peer)
+		{
 			peer.Template = new WpfC.ControlTemplate { Factory = () => root.Peer };
+			// The template draws the background and border; the native widget does not paint them under it.
+			peer.ClearValue(WpfC.Control.BackgroundProperty);
+			peer.ClearValue(WpfC.Control.BorderBrushProperty);
+			peer.ClearValue(WpfC.Control.BorderThicknessProperty);
+		}
 		root.SetParentCore(this);
 		EnsureStateTracking();
 		AttachTriggers();
@@ -102,6 +108,14 @@ public partial class Control
 		old.SetParentCore(null);
 		if (restoreContent)
 			HostContent(templated: false);
+		if (restoreContent && Peer is WpfC.Control restored)
+		{
+			if (HasLocalValue(BackgroundProperty) || GetValue(BackgroundProperty) != null)
+				restored.Background = Background.ToWpf();
+			if (HasLocalValue(BorderBrushProperty) || GetValue(BorderBrushProperty) != null)
+				restored.BorderBrush = BorderBrush.ToWpf();
+			if (HasLocalValue(BorderThicknessProperty)) restored.BorderThickness = BorderThickness.ToWpf();
+		}
 	}
 
 	// While a template is applied the control's content is shown by the template's ContentPresenter, not by the peer.
@@ -150,7 +164,8 @@ public partial class Control
 		if (_templateRoot == null)
 			return;
 		string common = !IsEnabled ? "Disabled" : _pressed && _pointerOver ? "Pressed" : _pointerOver ? "PointerOver" : "Normal";
-		VisualStateManager.GoToState(this, common, useTransitions);
+		VisualStateManager.GoToState(this, CommonStateName(common), useTransitions);
+		UpdateExtraStates(useTransitions);
 		string focus = FocusState == FocusState.Unfocused ? "Unfocused"
 			: FocusState == FocusState.Pointer ? "PointerFocused" : "Focused";
 		if (!IsEnabled || FocusState == FocusState.Unfocused)

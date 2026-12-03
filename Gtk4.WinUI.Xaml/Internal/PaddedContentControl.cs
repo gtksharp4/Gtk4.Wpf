@@ -3,22 +3,31 @@ using WpfC = System.Windows.Controls;
 
 namespace Microsoft.UI.Xaml;
 
-/// <summary>The peer of a ContentPresenter: a WPF content control whose Padding also reaches the GTK widget.</summary>
+/// <summary>
+/// The peer of a ContentPresenter: a WPF content control whose Padding and corner radius also reach the GTK widget.
+/// </summary>
 sealed class PaddedContentControl : WpfC.ContentControl
 {
 	ElementCssStyle? _style;
+	System.Windows.CornerRadius _radius;
 
 	protected override Gtk.Widget CreateWidget()
 	{
 		var widget = base.CreateWidget();
-		GtkPadding.Apply(ref _style, widget, Padding);
+		GtkPadding.Apply(ref _style, widget, Padding, GtkPadding.Radius(_radius));
 		return widget;
 	}
 
 	public void ApplyPadding()
 	{
 		if (IsWidgetCreated)
-			GtkPadding.Apply(ref _style, Widget, Padding);
+			GtkPadding.Apply(ref _style, Widget, Padding, GtkPadding.Radius(_radius));
 		InvalidateMeasure();
+	}
+
+	public void ApplyCornerRadius(System.Windows.CornerRadius radius)
+	{
+		_radius = radius;
+		ApplyPadding();
 	}
 }

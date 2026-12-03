@@ -7,7 +7,6 @@ public sealed class RepeatButton : ButtonBase
 {
 	public RepeatButton()
 	{
-		ApplyFluentLook(ThemeResources.LookupTheme);
 	}
 
 	public static DependencyProperty DelayProperty { get; } = DependencyProperty.Register(
@@ -38,15 +37,4 @@ public sealed class RepeatButton : ButtonBase
 		else if (dp == IntervalProperty) ((WpfP.RepeatButton)Peer).Interval = (int)value!;
 	}
 
-	internal override void ApplyFluentLook(ElementTheme theme)
-	{
-		if (IsEnabled)
-			ApplyLook(
-				theme, "TextFillColorPrimaryBrush", "ControlFillColorDefaultBrush",
-				"ControlStrokeColorDefaultBrush");
-		else
-			ApplyLook(
-				theme, "TextFillColorDisabledBrush", "ControlFillColorDisabledBrush",
-				"ControlStrokeColorDefaultBrush");
-	}
 }
