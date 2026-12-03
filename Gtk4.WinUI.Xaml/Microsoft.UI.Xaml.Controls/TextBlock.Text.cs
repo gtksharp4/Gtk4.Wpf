@@ -92,6 +92,7 @@ public sealed partial class TextBlock
 	void InitText()
 	{
 		ApplyForeground((WpfC.TextBlock)Peer);
+		((WpfC.TextBlock)Peer).FontSize = FontSize;
 	}
 
 	void ApplyTextExtras(WpfC.TextBlock peer, DependencyProperty dp, object? value)

@@ -11,6 +11,9 @@ public partial class Control : FrameworkElement
 {
 	protected Control()
 	{
+		// The default FontSize equals the DP default, so no change callback ever pushes it to the peer.
+		if (Peer is WpfC.Control peer)
+			peer.FontSize = FontSize;
 	}
 
 	public static DependencyProperty ForegroundProperty { get; } = DependencyProperty.Register(

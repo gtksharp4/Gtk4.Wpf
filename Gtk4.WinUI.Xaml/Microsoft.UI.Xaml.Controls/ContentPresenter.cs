@@ -16,6 +16,7 @@ public partial class ContentPresenter : FrameworkElement
 		var peer = (WpfC.ContentControl)Peer;
 		peer.HorizontalContentAlignment = Wpf.HorizontalAlignment.Left;
 		peer.VerticalContentAlignment = Wpf.VerticalAlignment.Top;
+		peer.FontSize = FontSize;
 	}
 
 	public static DependencyProperty ContentProperty { get; } = DependencyProperty.Register(
