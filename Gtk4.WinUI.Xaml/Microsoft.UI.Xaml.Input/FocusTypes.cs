@@ -39,7 +39,7 @@ public enum XYFocusKeyboardNavigationMode
 /// Raised before an element takes focus. <see cref="Cancel"/> stops the move; <see cref="NewFocusedElement"/>
 /// redirects it to another element.
 /// </summary>
-public sealed class GettingFocusEventArgs
+public sealed class GettingFocusEventArgs : RoutedEventArgs
 {
 	DependencyObject _new;
 
@@ -98,7 +98,7 @@ public sealed class GettingFocusEventArgs
 }
 
 /// <summary>Raised before the focused element loses focus; it can cancel the move or redirect it.</summary>
-public sealed class LosingFocusEventArgs
+public sealed class LosingFocusEventArgs : RoutedEventArgs
 {
 	DependencyObject _new;
 
@@ -156,7 +156,7 @@ public sealed class LosingFocusEventArgs
 }
 
 /// <summary>Raised when a directional focus move finds no element to go to.</summary>
-public sealed class NoFocusCandidateFoundEventArgs
+public sealed class NoFocusCandidateFoundEventArgs : RoutedEventArgs
 {
 	internal NoFocusCandidateFoundEventArgs(FocusNavigationDirection direction, FocusInputDeviceKind device)
 	{

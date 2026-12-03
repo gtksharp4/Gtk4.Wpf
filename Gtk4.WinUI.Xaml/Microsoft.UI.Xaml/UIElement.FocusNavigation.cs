@@ -147,7 +147,9 @@ public partial class UIElement
 	}
 
 	/// <summary>The focusable descendants in the order Tab visits them (TabIndex first, then tree order).</summary>
-	public IEnumerable<DependencyObject> GetChildrenInTabFocusOrder() => FocusCandidates(this).Where(c => c != this);
+	protected IEnumerable<DependencyObject> GetChildrenInTabFocusOrder() => TabOrderBelow(this);
+
+	internal static IEnumerable<DependencyObject> TabOrderBelow(UIElement scope) => FocusCandidates(scope).Where(c => c != scope);
 
 	/// <summary>Called by the focus manager after it set <paramref name="direction"/>, to tell handlers why.</summary>
 	internal static FocusNavigationDirection PendingDirection { get; set; } = FocusNavigationDirection.None;

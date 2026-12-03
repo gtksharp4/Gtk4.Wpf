@@ -29,7 +29,7 @@ public class FocusNavigationTests : GtkTestBase
 			foreach (var e in new[] { a, b, c, d })
 				panel.Children.Add(e);
 			Assert.Equal(new[] { "c", "b", "a", "d" },
-				panel.GetChildrenInTabFocusOrder().Cast<Button>().Select(x => x.Name).ToArray());
+				UIElement.TabOrderBelow(panel).Cast<Button>().Select(x => x.Name).ToArray());
 			Assert.Same(c, FocusManager.FindFirstFocusableElement(panel));
 			Assert.Same(d, FocusManager.FindLastFocusableElement(panel));
 			c.Focus(FocusState.Programmatic);
@@ -57,7 +57,7 @@ public class FocusNavigationTests : GtkTestBase
 			root.Children.Add(first);
 			root.Children.Add(second);
 			Assert.Equal(new[] { "s1", "f1" },
-				root.GetChildrenInTabFocusOrder().Cast<Button>().Select(x => x.Name).ToArray());
+				UIElement.TabOrderBelow(root).Cast<Button>().Select(x => x.Name).ToArray());
 		});
 	}
 
@@ -76,7 +76,7 @@ public class FocusNavigationTests : GtkTestBase
 			root.Children.Add(group);
 			root.Children.Add(after);
 			Assert.Equal(new[] { "in1", "after" },
-				root.GetChildrenInTabFocusOrder().Cast<Button>().Select(x => x.Name).ToArray());
+				UIElement.TabOrderBelow(root).Cast<Button>().Select(x => x.Name).ToArray());
 			Assert.Equal(KeyboardNavigationMode.Local, new StackPanel().TabFocusNavigation);
 		});
 	}

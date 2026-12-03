@@ -9,7 +9,7 @@ namespace Microsoft.UI.Xaml.Media.Animation;
 /// Base of the connected animation configurations. The layer plays no connected animation, so a configuration is
 /// only stored.
 /// </summary>
-public class ConnectedAnimationConfiguration : DependencyObject
+public class ConnectedAnimationConfiguration
 {
 	internal ConnectedAnimationConfiguration()
 	{
@@ -44,7 +44,7 @@ public sealed class GravityConnectedAnimationConfiguration : ConnectedAnimationC
 /// destination. <see cref="TryStart(UIElement)"/> reports that it started and raises <see cref="Completed"/> at
 /// once (queued on the dispatcher), so code that waits for the end of the animation carries on.
 /// </summary>
-public sealed class ConnectedAnimation : DependencyObject
+public sealed class ConnectedAnimation
 {
 	TypedEventHandler<ConnectedAnimation, object>? _completed;
 	bool _started;
@@ -87,7 +87,7 @@ public sealed class ConnectedAnimation : DependencyObject
 /// Prepares connected animations by key. Documented no-op stub: <see cref="PrepareToAnimate"/> remembers the
 /// animation so <see cref="GetAnimation"/> finds it once, as the real service does, but no animation is rendered.
 /// </summary>
-public sealed class ConnectedAnimationService : DependencyObject
+public sealed class ConnectedAnimationService
 {
 	[ThreadStatic]
 	static ConnectedAnimationService? _current;
