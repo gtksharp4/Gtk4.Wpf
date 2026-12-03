@@ -18,7 +18,20 @@ public class ResourceDictionary : DependencyObject, IDictionary<object, object>
 	{
 	}
 
-	public Uri Source { get; set; } = null!;
+	Uri _source = null!;
+
+	/// <summary>Setting it loads the XAML dictionary the URI names and merges it into this dictionary.</summary>
+	public Uri Source
+	{
+		get => _source;
+		set
+		{
+			_source = value;
+			var loaded = value == null ? null : DictionarySources.Load(value);
+			if (loaded != null)
+				_merged.Add(loaded);
+		}
+	}
 
 	public IList<ResourceDictionary> MergedDictionaries => _merged;
 

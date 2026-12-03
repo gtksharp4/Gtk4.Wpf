@@ -174,6 +174,8 @@ namespace Gtk4.MarkupCompiler
 				}
 			}
 
+			if (winui) winuiGenerator.PrepareProject(System.Linq.Enumerable.Select(XamlFiles, i => i.ItemSpec), ProjectDirectory);
+
 			foreach (ITaskItem item in XamlFiles)
 			{
 				string xamlPath = item.ItemSpec;
