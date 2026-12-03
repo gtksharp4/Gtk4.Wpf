@@ -32,7 +32,17 @@ internal sealed partial class GtkClipboardBackend : IClipboardBackend
 	// clipboard side-channel is disabled and everything runs off the in-memory mirror (reads are
 	// unaffected on every platform — they already come from the mirror). Cross-app clipboard push
 	// therefore does not work on macOS; within-process copy/paste still does.
-	static readonly bool _nativeEnabled = !RuntimeInformation.IsOSPlatform(OSPlatform.OSX);
+	static bool _nativeEnabled = !RuntimeInformation.IsOSPlatform(OSPlatform.OSX);
+
+	/// <summary>
+	/// Whether the native clipboard side-channel is used. The test assembly turns it off so a test run never writes
+	/// the desktop clipboard (a clipboard manager rendering our content provider crashed the GTK 4.22 Win32 backend).
+	/// </summary>
+	internal static bool NativeEnabled
+	{
+		get => _nativeEnabled;
+		set => _nativeEnabled = value && !RuntimeInformation.IsOSPlatform(OSPlatform.OSX);
+	}
 
 	// ── Display / native clipboard ────────────────────────────────────────────
 
