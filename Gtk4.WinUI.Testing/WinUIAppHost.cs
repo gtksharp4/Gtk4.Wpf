@@ -30,20 +30,20 @@ public sealed partial class WinUIAppHost : IDisposable
 	/// <summary>The running application.</summary>
 	public Application Application { get; }
 
-	/// <summary>The main window (the first one the application showed). Touch it only through <see cref="Invoke(Action)"/>.</summary>
+	/// <summary>The main window (the first shown). Touch it only through <see cref="Invoke(Action)"/>.</summary>
 	public Window Window { get; }
 
-	/// <summary>Routed keyboard and mouse input, raised through the engine's own input path (no operating-system input).</summary>
+	/// <summary>Routed keyboard and mouse input, raised through the engine (no operating-system input).</summary>
 	public UiInput Input { get; }
 
 	/// <summary>The main window as a UI Automation element: the default scope of <see cref="Find"/>.</summary>
 	public AutomationElement MainWindow => GtkThread.Invoke(() =>
 		AutomationElement.Wrap(UIElementAutomationPeer.CreatePeerForElement(Window.Peer)!, null));
 
-	/// <summary>Starts <typeparamref name="TApp"/> (a WinUI <c>Application</c>): its <c>OnLaunched</c> shows the window.</summary>
+	/// <summary>Starts <typeparamref name="TApp"/>, a WinUI <c>Application</c> that shows its window.</summary>
 	public static WinUIAppHost Start<TApp>() where TApp : Application, new() => Start(typeof(TApp));
 
-	/// <summary>Starts an application of <paramref name="applicationType"/> as <c>Application.Start</c> would.</summary>
+	/// <summary>Starts an application of <paramref name="applicationType"/> as <c>Application.Start</c>.</summary>
 	public static WinUIAppHost Start(Type applicationType)
 	{
 		if (applicationType == null) throw new ArgumentNullException(nameof(applicationType));
@@ -78,7 +78,8 @@ public sealed partial class WinUIAppHost : IDisposable
 						|| (window != null && window.Peer.Widget.IsMapped && window.Peer.Widget.Width > 0);
 				}, TimeSpan.FromSeconds(10));
 				if (app.HostedFailure is { } failure)
-					throw new InvalidOperationException("The application failed while starting: " + failure.Message, failure);
+					throw new InvalidOperationException("The application failed while starting: "
+						+ failure.Message, failure);
 				var host = window == null ? null : new WinUIAppHost(app, window, previous);
 				if (!shown || host == null)
 					throw new WaitTimeoutException(window == null ? noWindowMessage

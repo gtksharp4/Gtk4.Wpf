@@ -250,4 +250,17 @@ public class CatalogDriverTests : WinUIUiWindowTest<CatalogWindow>
 		App.Find(By.Name("Cherry")).Select();
 		App.WaitUntil(() => selected.Contains("Cherry"), description: "the selection event");
 	}
+
+	[WinUIUiFact]
+	public void A_built_in_peer_in_the_tree_keeps_the_engine_role_and_raises_ToggleState_changes()
+	{
+		var box = App.Find(By.AutomationId("AgreeBox"));
+		var changes = new System.Collections.Generic.List<AutomationPropertyChangedEventArgs>();
+		Automation.AddAutomationPropertyChangedEventHandler(box, TreeScope.Element, (s, e) => changes.Add(e),
+			TogglePattern.ToggleStateProperty);
+		App.Invoke(() => Page.AgreeBox.IsChecked = true);
+		App.WaitUntil(() => changes.Count > 0, description: "the ToggleState change");
+		Assert.Equal(ToggleState.On, changes[0].NewValue);
+		Assert.Equal(Gtk.AccessibleRole.Checkbox, App.Invoke(() => Page.AgreeBox.Peer.Widget.AccessibleRole));
+	}
 }

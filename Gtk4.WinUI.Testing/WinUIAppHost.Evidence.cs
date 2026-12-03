@@ -9,7 +9,7 @@ namespace Gtk4.WinUI.Testing;
 
 public sealed partial class WinUIAppHost
 {
-	/// <summary>Where <see cref="SaveEvidence"/> writes: the same directory as the WPF driver (<c>WPF_UI_EVIDENCE_DIR</c>).</summary>
+	/// <summary>Where <see cref="SaveEvidence"/> writes: as the WPF driver (<c>WPF_UI_EVIDENCE_DIR</c>).</summary>
 	public static string EvidenceDirectory
 	{
 		get => WpfAppHost.EvidenceDirectory;

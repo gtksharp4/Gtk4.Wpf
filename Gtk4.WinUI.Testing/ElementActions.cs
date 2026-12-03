@@ -60,6 +60,7 @@ public static class ElementActions
 	public static void ScrollTo(this AutomationElement element, double horizontalPercent, double verticalPercent)
 	{
 		if (element == null) throw new ArgumentNullException(nameof(element));
-		((ScrollPattern)element.GetCurrentPattern(ScrollPattern.Pattern)).SetScrollPercent(horizontalPercent, verticalPercent);
+		((ScrollPattern)element.GetCurrentPattern(ScrollPattern.Pattern))
+			.SetScrollPercent(horizontalPercent, verticalPercent);
 	}
 }

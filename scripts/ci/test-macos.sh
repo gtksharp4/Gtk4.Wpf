@@ -95,7 +95,6 @@ run_winui_tests() {
 winui_rc=0
 run_annotated "macOS WinUI.Tests" run_winui_tests || winui_rc=$?
 
-
 # The WinUI UI test driver and its UI tests, through the same thread-0 runner (Gtk4.WinUI.Testing.Tests/Program.cs).
 echo "== WinUI.Testing tests (UI driver, thread-0 runner over Quartz) =="
 WINUI_UI_DLL="Gtk4.WinUI.Testing.Tests/bin/Debug/net10.0/Gtk4.WinUI.Testing.Tests.dll"

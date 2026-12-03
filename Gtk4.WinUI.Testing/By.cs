@@ -80,7 +80,7 @@ public sealed class By
 
 	internal bool Matches(AutomationElement element) => _predicate == null || _predicate(element);
 
-	/// <summary>The WinUI element behind an automation element, or <c>null</c> (a template part, a bridge-less node).</summary>
+	/// <summary>The WinUI element behind an automation element, or <c>null</c> (a template part, no bridge).</summary>
 	internal static UIElement? OwnerOf(AutomationElement element) =>
 		element.Peer is UIElementAutomationPeer peer ? UIElement.OwnerOf(peer.Owner) : null;
 

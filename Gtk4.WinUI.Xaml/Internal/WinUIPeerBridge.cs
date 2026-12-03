@@ -18,7 +18,30 @@ sealed class WinUIPeerBridge : WpfPeers.FrameworkElementAutomationPeer
 	{
 		Peer = peer;
 		peer.Bridge = this;
+		// Events the engine default peer raises (toggle, expand) come from this node of the tree.
+		if (peer.Engine is { } engine)
+			engine.EventsSource = this;
 	}
+
+	// The engine's own peer of the element: it knows the role, the accessible target and the state to push.
+	WpfPeers.UIElementAutomationPeer? Default => Peer.Engine as WpfPeers.UIElementAutomationPeer;
+
+	internal override Gtk.AccessibleRole? AccessibleRole => Default is { } d ? d.AccessibleRole : base.AccessibleRole;
+
+	internal override bool AffectsAccessible(Wpf.DependencyProperty property) =>
+		base.AffectsAccessible(property) || (Default?.AffectsAccessible(property) ?? false);
+
+	internal override Gtk.Widget Target(Gtk.Widget widget) => Default is { } d ? d.Target(widget) : widget;
+
+	internal override void PushState(Gtk.Widget widget) => Default?.PushState(widget);
+
+	internal override void OwnerPropertyChanged(Wpf.DependencyPropertyChangedEventArgs e) =>
+		Default?.OwnerPropertyChanged(e);
+
+	// A custom peer's IsControlElementCore / IsContentElementCore override wins, as in WinUI.
+	internal override bool ResolveIsControlElement() => Peer.IsControlElement();
+
+	internal override bool ResolveIsContentElement() => Peer.IsContentElement();
 
 	internal AutomationPeer Peer { get; }
 
