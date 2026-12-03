@@ -119,4 +119,10 @@ sealed class SwitchPeer : WpfC.Control
 	}
 
 	public bool WidgetActive => _switch?.Active ?? _on;
+
+	/// <summary>The visible header text, empty when the header is hidden (tests read what is drawn).</summary>
+	public string VisibleHeader => _header is { Visible: true } ? _header.Text : string.Empty;
+
+	/// <summary>The visible state text, empty when it is hidden.</summary>
+	public string VisibleState => _state is { Visible: true } ? _state.Text : string.Empty;
 }

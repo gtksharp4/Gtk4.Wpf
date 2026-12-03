@@ -66,7 +66,7 @@ public sealed class ToggleSwitch : Control
 	SwitchPeer Switch => (SwitchPeer)Peer;
 
 	void Configure() => Switch.Configure(
-		IsOn, Header?.ToString(), (IsOn ? OnContent : OffContent)?.ToString());
+		IsOn, PeerText.Of(Header), PeerText.Of(IsOn ? OnContent : OffContent));
 
 	internal override void OnAcceleratorDefault() => IsOn = !IsOn;
 
