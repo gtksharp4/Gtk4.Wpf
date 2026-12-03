@@ -20,12 +20,12 @@ public sealed class LaunchActivatedEventArgs
 	internal LaunchActivatedEventArgs(string arguments)
 	{
 		Arguments = arguments;
-		UWPLaunchActivatedEventArgs = new Windows.ApplicationModel.Activation.LaunchActivatedEventArgs(arguments);
+		UWPLaunchActivatedEventArgs = new global::Windows.ApplicationModel.Activation.LaunchActivatedEventArgs(arguments);
 	}
 
 	public string Arguments { get; }
 
-	public Windows.ApplicationModel.Activation.LaunchActivatedEventArgs UWPLaunchActivatedEventArgs { get; }
+	public global::Windows.ApplicationModel.Activation.LaunchActivatedEventArgs UWPLaunchActivatedEventArgs { get; }
 }
 
 /// <summary>The application: owns the GLib main loop that <see cref="Start"/> runs on the calling thread.</summary>

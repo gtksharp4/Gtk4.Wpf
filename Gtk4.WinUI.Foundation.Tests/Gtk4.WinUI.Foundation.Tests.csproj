@@ -25,6 +25,7 @@
   <ItemGroup>
     <PackageDownload Include="Microsoft.WindowsAppSDK.WinUI" Version="[$(RealWinUIVersion)]" />
     <PackageDownload Include="Microsoft.WindowsAppSDK.InteractiveExperiences" Version="[$(RealWinUIVersion)]" />
+    <PackageDownload Include="Microsoft.WindowsAppSDK.Foundation" Version="[$(RealWinUIVersion)]" />
     <PackageDownload Include="Microsoft.Windows.SDK.NET.Ref" Version="[$(RealSdkNetRefVersion)]" />
   </ItemGroup>
 
@@ -36,6 +37,10 @@
     <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
       <_Parameter1>RealInteractiveDir</_Parameter1>
       <_Parameter2>$(NuGetPackageRoot)microsoft.windowsappsdk.interactiveexperiences/$(RealWinUIVersion)/lib/net6.0-windows10.0.18362.0</_Parameter2>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>RealFoundationDir</_Parameter1>
+      <_Parameter2>$(NuGetPackageRoot)microsoft.windowsappsdk.foundation/$(RealWinUIVersion)/lib/net6.0-windows10.0.17763.0</_Parameter2>
     </AssemblyAttribute>
     <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
       <_Parameter1>RealSdkDir</_Parameter1>
