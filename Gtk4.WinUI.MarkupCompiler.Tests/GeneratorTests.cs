@@ -146,7 +146,7 @@ public class GeneratorTests
 
 	[Fact]
 	public void A_read_only_property_attribute_is_an_error()
-		=> Assert.Contains("read-only", Fails(Wrap("Page", "<Grid RowDefinitions=\"x\"/>")).Message);
+		=> Assert.Contains("read-only", Fails(Wrap("Page", "<Grid Children=\"x\"/>")).Message);
 
 	// ---- literals ----
 

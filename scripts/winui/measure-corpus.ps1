@@ -142,6 +142,12 @@ function Copy-Project($entry, [string]$Dest) {
 	New-Item -ItemType Directory -Force $Dest | Out-Null
 	Get-ChildItem $srcRoot -File | Where-Object { $_.Name -ne '.git' } | Copy-Item -Destination $Dest
 	if ($entry.name -eq 'WinUI-Gallery') { $sub = @('.') } else { $sub = @(($project -split '\\')[0..1] -join '\') }
+	# Files of the ancestor folder (Directory.Packages.props, Directory.Build.props, nuget.config) govern the sample.
+	if ($sub[0] -ne '.') {
+		$anc = ($sub[0] -split '\\')[0]
+		New-Item -ItemType Directory -Force (Join-Path $Dest $anc) | Out-Null
+		Get-ChildItem (Join-Path $srcRoot $anc) -File | Copy-Item -Destination (Join-Path $Dest $anc)
+	}
 	foreach ($s in $sub) {
 		$from = if ($s -eq '.') { $srcRoot } else { Join-Path $srcRoot $s }
 		$to = if ($s -eq '.') { $Dest } else { Join-Path $Dest $s }

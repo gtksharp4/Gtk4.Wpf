@@ -409,6 +409,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 						return;
 					}
 				}
+				if (TryEmitGridDefinitions(e, v, fq, prop, text)) return;
 				if (!_r.IsWritable(fq, prop)) throw Err(e, "The property '" + prop + "' of '" + fq + "' is read-only.");
 				EmitPropertyAssignment(e, v, fq, prop, pt, text);
 			}
