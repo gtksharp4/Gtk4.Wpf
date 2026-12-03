@@ -65,7 +65,7 @@ public enum Orientation
 	Horizontal = 1,
 }
 
-public class StackPanel : Panel
+public partial class StackPanel : Panel
 {
 	public StackPanel()
 	{
@@ -112,6 +112,7 @@ public class StackPanel : Panel
 		}
 		else if (dp == SpacingProperty) peer.Spacing = (double)value!;
 		else if (dp == PaddingProperty) peer.Padding = ((Thickness)value!).ToWpf();
+		else if (dp == BorderBrushProperty || dp == BorderThicknessProperty || dp == CornerRadiusProperty) OnBorderChanged();
 	}
 }
 
@@ -183,7 +184,7 @@ public partial class Grid : Panel
 	static FrameworkElement Check(FrameworkElement element) =>
 		element ?? throw new ArgumentNullException(nameof(element));
 
-	internal override Wpf.FrameworkElement CreatePeer() => new WpfC.Grid();
+	internal override Wpf.FrameworkElement CreatePeer() => new BorderedGrid();
 }
 
 [Markup.ContentProperty(Name = "Height")]

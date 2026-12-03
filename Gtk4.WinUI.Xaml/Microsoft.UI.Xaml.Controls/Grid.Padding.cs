@@ -19,9 +19,9 @@ public partial class Grid
 		set => SetValue(PaddingProperty, value);
 	}
 
-	bool RowsPadded => Padding.Top > 0 || Padding.Bottom > 0;
+	bool RowsPadded => Inset.Top > 0 || Inset.Bottom > 0;
 
-	bool ColumnsPadded => Padding.Left > 0 || Padding.Right > 0;
+	bool ColumnsPadded => Inset.Left > 0 || Inset.Right > 0;
 
 	void OnPaddingChanged()
 	{

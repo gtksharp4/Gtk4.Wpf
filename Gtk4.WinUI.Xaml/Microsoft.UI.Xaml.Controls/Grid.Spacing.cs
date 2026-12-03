@@ -24,6 +24,8 @@ public partial class Grid
 			RebuildColumns();
 			PlaceChildren();
 		}
+		else if (dp == BorderBrushProperty || dp == BorderThicknessProperty || dp == CornerRadiusProperty)
+			OnBorderChanged(dp);
 		else if (dp == PaddingProperty)
 			OnPaddingChanged();
 	}
@@ -39,7 +41,7 @@ public partial class Grid
 		var rows = ((WpfC.Grid)Peer).RowDefinitions;
 		rows.Clear();
 		if (RowsPadded)
-			rows.Add(new WpfC.RowDefinition { Height = new Wpf.GridLength(Padding.Top) });
+			rows.Add(new WpfC.RowDefinition { Height = new Wpf.GridLength(Inset.Top) });
 		if (RowDefinitions.Count == 0 && RowsPadded)
 			rows.Add(new WpfC.RowDefinition());
 		for (int i = 0; i < RowDefinitions.Count; i++)
@@ -49,7 +51,7 @@ public partial class Grid
 			rows.Add(RowDefinitions[i].Peer);
 		}
 		if (RowsPadded)
-			rows.Add(new WpfC.RowDefinition { Height = new Wpf.GridLength(Padding.Bottom) });
+			rows.Add(new WpfC.RowDefinition { Height = new Wpf.GridLength(Inset.Bottom) });
 		Peer.InvalidateMeasure();
 	}
 
@@ -58,7 +60,7 @@ public partial class Grid
 		var columns = ((WpfC.Grid)Peer).ColumnDefinitions;
 		columns.Clear();
 		if (ColumnsPadded)
-			columns.Add(new WpfC.ColumnDefinition { Width = new Wpf.GridLength(Padding.Left) });
+			columns.Add(new WpfC.ColumnDefinition { Width = new Wpf.GridLength(Inset.Left) });
 		if (ColumnDefinitions.Count == 0 && ColumnsPadded)
 			columns.Add(new WpfC.ColumnDefinition());
 		for (int i = 0; i < ColumnDefinitions.Count; i++)
@@ -68,7 +70,7 @@ public partial class Grid
 			columns.Add(ColumnDefinitions[i].Peer);
 		}
 		if (ColumnsPadded)
-			columns.Add(new WpfC.ColumnDefinition { Width = new Wpf.GridLength(Padding.Right) });
+			columns.Add(new WpfC.ColumnDefinition { Width = new Wpf.GridLength(Inset.Right) });
 		Peer.InvalidateMeasure();
 	}
 
