@@ -46,10 +46,6 @@
       <_Parameter1>RealSdkDir</_Parameter1>
       <_Parameter2>$(NuGetPackageRoot)microsoft.windows.sdk.net.ref/$(RealSdkNetRefVersion)/lib/net9.0</_Parameter2>
     </AssemblyAttribute>
-    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
-      <_Parameter1>RealFoundationDir</_Parameter1>
-      <_Parameter2>$(NuGetPackageRoot)microsoft.windowsappsdk.foundation/$(RealWinUIVersion)/lib/net6.0-windows10.0.17763.0</_Parameter2>
-    </AssemblyAttribute>
   </ItemGroup>
 
   <ItemGroup>
