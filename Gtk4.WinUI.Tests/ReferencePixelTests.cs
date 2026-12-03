@@ -147,8 +147,8 @@ public class ReferencePixelTests : GtkTestBase
 	{
 		["button-dark"] = (199, 1),
 		["button-light"] = (305, 1),
-		["checkbox-dark"] = (3255, 2),
-		["checkbox-light"] = (3282, 2),
+		["checkbox-dark"] = (1288, 0),
+		["checkbox-light"] = (1297, 0),
 		["combobox-dark"] = (3662, 9),
 		["combobox-light"] = (3434, 9),
 		["infobar-dark"] = (2516, 0),

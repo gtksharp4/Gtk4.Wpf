@@ -80,6 +80,7 @@ public partial class Control
 			peer.VerticalContentAlignment = Wpf.VerticalAlignment.Stretch;
 		}
 		root.SetParentCore(this);
+		ClearTemplatedHostChrome();
 		EnsureStateTracking();
 		AttachTriggers();
 		OnApplyTemplate();

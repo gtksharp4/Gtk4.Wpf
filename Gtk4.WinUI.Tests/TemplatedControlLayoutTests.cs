@@ -59,3 +59,22 @@ public class TemplatedControlLayoutTests : GtkTestBase
 		});
 	}
 }
+
+public class TemplatedCheckBoxLayoutTests : GtkTestBase
+{
+	[Fact]
+	public void The_CheckBox_template_starts_at_the_control_edge()
+	{
+		Run(() =>
+		{
+			var box = new CheckBox { Content = "Unchecked", HorizontalAlignment = HorizontalAlignment.Left };
+			using var harness = new LayoutHarness(new StackPanel { Children = { box } }, 300, 100);
+			var root = (FrameworkElement)FrameworkElement.FindNameIn(box.TemplateRoot!, "RootGrid")!;
+			var control = harness.Allocation(box);
+			var rootBox = harness.Allocation(root);
+			Assert.Equal(control.X, rootBox.X, 0.5);
+			var glyph = harness.Allocation((FrameworkElement)FrameworkElement.FindNameIn(box.TemplateRoot!, "NormalRectangle")!);
+			Assert.Equal(control.X, glyph.X, 0.5);
+		});
+	}
+}
