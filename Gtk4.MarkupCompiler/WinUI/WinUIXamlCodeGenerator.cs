@@ -68,6 +68,8 @@ namespace Gtk4.MarkupCompiler.WinUI
 			XElement root = doc.Root;
 			string cls = (string)root.Attribute(XName.Get("Class", XamlNs));
 			_currentXamlPath = xamlPath;
+			ApplyConditionalXaml(root);
+			EscapeLeadingSpaceBraces(root);
 			if (string.IsNullOrWhiteSpace(cls)) return GenerateDictionary(root, xamlPath, out className);
 			className = cls.Trim();
 			if (!_resolver.HasReferences)

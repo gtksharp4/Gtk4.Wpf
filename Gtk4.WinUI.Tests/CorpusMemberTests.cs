@@ -64,4 +64,16 @@ public class CorpusMemberTests : GtkTestBase
 			Assert.Equal(AutomationHeadingLevel.Level2, peer.GetHeadingLevel());
 		});
 	}
+
+	[Fact]
+	public void ContentPresenter_TextWrapping_is_a_stored_property()
+	{
+		Run(() =>
+		{
+			var presenter = new ContentPresenter();
+			Assert.Equal(TextWrapping.NoWrap, presenter.TextWrapping);
+			presenter.TextWrapping = TextWrapping.Wrap;
+			Assert.Equal(TextWrapping.Wrap, presenter.GetValue(ContentPresenter.TextWrappingProperty));
+		});
+	}
 }
