@@ -115,4 +115,35 @@ public class ToggleSwitchTemplateTests : GtkTestBase
 			Assert.NotNull(outline.Fill);
 		});
 	}
+
+	[Fact]
+	public void Space_on_a_focused_switch_toggles_it_once()
+	{
+		Run(() =>
+		{
+			var toggle = new ToggleSwitch();
+			using var harness = new LayoutHarness(new StackPanel { Children = { toggle } }, 300, 120);
+			int toggled = 0;
+			toggle.Toggled += (s, e) => toggled++;
+			toggle.Peer.RaiseKeyDownForTest(Wpf.Input.Key.Space);
+			toggle.Peer.RaiseKeyUpForTest(Wpf.Input.Key.Space);
+			Assert.True(toggle.IsOn);
+			Assert.Equal(1, toggled);
+			toggle.Peer.RaiseKeyUpForTest(Wpf.Input.Key.Space);
+			Assert.False(toggle.IsOn);
+			Assert.Equal(2, toggled);
+		});
+	}
+
+	[Fact]
+	public void Space_does_nothing_on_a_disabled_switch()
+	{
+		Run(() =>
+		{
+			var toggle = new ToggleSwitch { IsEnabled = false };
+			using var harness = new LayoutHarness(new StackPanel { Children = { toggle } }, 300, 120);
+			toggle.Peer.RaiseKeyUpForTest(Wpf.Input.Key.Space);
+			Assert.False(toggle.IsOn);
+		});
+	}
 }

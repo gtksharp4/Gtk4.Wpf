@@ -57,4 +57,14 @@ public class InfoBarLookTests : GtkTestBase
 			Assert.Equal(0, ((Microsoft.UI.Xaml.Media.SolidColorBrush)bar.CloseButton.Background).Color.A);
 		});
 	}
+
+	[Fact]
+	public void The_close_button_is_named_Close_for_automation()
+	{
+		Run(() =>
+		{
+			var bar = new InfoBar { IsOpen = true, Title = "T" };
+			Assert.Equal("Close", Microsoft.UI.Xaml.Automation.AutomationProperties.GetName(bar.CloseButton));
+		});
+	}
 }

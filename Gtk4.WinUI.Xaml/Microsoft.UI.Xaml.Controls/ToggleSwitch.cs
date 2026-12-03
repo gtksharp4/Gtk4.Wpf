@@ -22,6 +22,15 @@ public sealed class ToggleSwitch : Control
 				IsOn = !IsOn;
 			}
 		};
+		KeyUp += (s, e) =>
+		{
+			if (IsEnabled && !e.Handled
+				&& (e.Key == global::Windows.System.VirtualKey.Space || e.Key == global::Windows.System.VirtualKey.GamepadA))
+			{
+				e.Handled = true;
+				IsOn = !IsOn;
+			}
+		};
 		ApplyFluentLook(ThemeResources.LookupTheme);
 		Configure();
 	}
