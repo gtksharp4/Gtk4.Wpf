@@ -13,7 +13,7 @@ public enum BackgroundSizing
 }
 
 [Markup.ContentProperty(Name = "Child")]
-public class Border : FrameworkElement
+public sealed class Border : FrameworkElement
 {
 	UIElement? _child;
 

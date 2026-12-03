@@ -46,7 +46,7 @@ public partial class FrameworkElement
 			_layoutUpdated += value;
 			if (_layoutUpdatedHooked) return;
 			_layoutUpdatedHooked = true;
-			Peer.LayoutUpdated += (s, e) => _layoutUpdated?.Invoke(this, null!);
+			Peer.LayoutUpdated += (s, e) => _layoutUpdated?.Invoke(null!, null!);
 		}
 		remove => _layoutUpdated -= value;
 	}

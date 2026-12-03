@@ -199,7 +199,7 @@ public partial class FrameworkElement : UIElement
 		RefreshBindings();
 	}
 
-	/// <summary>Margin added by a parent layout (StackPanel spacing) on top of <see cref="Margin"/>.</summary>
+	/// <summary>Pushes <see cref="Margin"/> plus any extra margin a parent layout adds to the peer.</summary>
 	internal void SetExtraMargin(Thickness extra)
 	{
 		_extraMargin = extra;

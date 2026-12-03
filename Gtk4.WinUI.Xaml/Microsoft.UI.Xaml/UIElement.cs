@@ -81,7 +81,6 @@ public partial class UIElement : DependencyObject
 		if (dp == VisibilityProperty) Peer.Visibility = ((Visibility)value!).ToWpf();
 		else if (dp == OpacityProperty) Peer.Opacity = (double)value!;
 		else if (dp == IsHitTestVisibleProperty) Peer.IsHitTestVisible = (bool)value!;
-		else if (dp == UseLayoutRoundingProperty) Peer.UseLayoutRounding = (bool)value!;
 	}
 
 	internal override void OnPropertyChangedCore(DependencyProperty dp, object? oldValue, object? newValue) =>

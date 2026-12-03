@@ -299,13 +299,34 @@ public class LayoutRenderingTests : GtkTestBase
 	}
 
 	[Fact]
+	public void ScrollViewer_ViewChanged_is_not_raised_by_a_nested_ScrollViewer()
+	{
+		Run(() =>
+		{
+			var inner = new ScrollViewer { Height = 50, Content = new Rectangle { Height = 300 } };
+			var outer = new ScrollViewer { Content = inner };
+			int outerRaised = 0, innerRaised = 0;
+			outer.ViewChanged += (s, e) => outerRaised++;
+			inner.ViewChanged += (s, e) => innerRaised++;
+			using var h = new LayoutHarness(outer, 100, 100);
+			Assert.True(LayoutHarness.Pump(() => inner.ExtentHeight == 300), "no extent");
+			outerRaised = 0;
+			innerRaised = 0;
+			inner.ScrollToVerticalOffset(40);
+			Assert.True(LayoutHarness.Pump(() => innerRaised > 0), "inner ViewChanged was not raised");
+			LayoutHarness.Pump(() => false, 200);
+			Assert.Equal(0, outerRaised);
+		});
+	}
+
+	[Fact]
 	public void ScrollViewer_defaults_constrain_the_width_and_horizontal_Auto_scrolls_wide_content()
 	{
 		Run(() =>
 		{
 			var viewer = new ScrollViewer();
 			Assert.Equal(ScrollBarVisibility.Disabled, viewer.HorizontalScrollBarVisibility);
-			Assert.Equal(ScrollBarVisibility.Auto, viewer.VerticalScrollBarVisibility);
+			Assert.Equal(ScrollBarVisibility.Visible, viewer.VerticalScrollBarVisibility);
 			Assert.Equal(ScrollMode.Enabled, viewer.HorizontalScrollMode);
 			var wide = new Rectangle { Width = 500, Height = 20, HorizontalAlignment = HorizontalAlignment.Left };
 			viewer.Content = wide;
@@ -328,7 +349,7 @@ public class LayoutRenderingTests : GtkTestBase
 			var viewer = new ScrollViewer();
 			var peer = (WpfC.ScrollViewer)viewer.Peer;
 			Assert.Equal(WpfC.ScrollBarVisibility.Disabled, peer.HorizontalScrollBarVisibility);
-			Assert.Equal(WpfC.ScrollBarVisibility.Auto, peer.VerticalScrollBarVisibility);
+			Assert.Equal(WpfC.ScrollBarVisibility.Visible, peer.VerticalScrollBarVisibility);
 			viewer.VerticalScrollBarVisibility = ScrollBarVisibility.Hidden;
 			Assert.Equal(WpfC.ScrollBarVisibility.Hidden, peer.VerticalScrollBarVisibility);
 			viewer.VerticalScrollMode = ScrollMode.Disabled;
@@ -497,7 +518,7 @@ public class LayoutRenderingTests : GtkTestBase
 			child.Height = 30;
 			panel.UpdateLayout();
 			Assert.True(updates > 0, "LayoutUpdated was not raised after a layout pass");
-			Assert.Same(panel, updatedSender);
+			Assert.Null(updatedSender);
 			h.Dispose();
 			Assert.True(LayoutHarness.Pump(() => unloaded == 1), "Unloaded was not raised");
 			Assert.False(panel.IsLoaded);

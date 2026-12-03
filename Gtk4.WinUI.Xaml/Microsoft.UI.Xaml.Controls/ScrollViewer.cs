@@ -33,7 +33,7 @@ public sealed class ScrollViewerViewChangedEventArgs
 /// scroll bar for that axis (the content is then measured to the viewport on that axis). Zoom, snap points, anchoring,
 /// rails and inertia are not implemented.
 /// </summary>
-public class ScrollViewer : ContentControl
+public sealed class ScrollViewer : ContentControl
 {
 	EventHandler<ScrollViewerViewChangedEventArgs>? _viewChanged;
 	bool _viewChangedHooked;
@@ -49,7 +49,7 @@ public class ScrollViewer : ContentControl
 
 	public static DependencyProperty VerticalScrollBarVisibilityProperty { get; } =
 		DependencyProperty.RegisterAttached("VerticalScrollBarVisibility", typeof(ScrollBarVisibility),
-			typeof(ScrollViewer), new PropertyMetadata(ScrollBarVisibility.Auto, Changed));
+			typeof(ScrollViewer), new PropertyMetadata(ScrollBarVisibility.Visible, Changed));
 
 	public static DependencyProperty HorizontalScrollModeProperty { get; } =
 		DependencyProperty.RegisterAttached("HorizontalScrollMode", typeof(ScrollMode),
@@ -111,7 +111,11 @@ public class ScrollViewer : ContentControl
 			if (_viewChangedHooked) return;
 			_viewChangedHooked = true;
 			Scroller.ScrollChanged += (s, e) =>
+			{
+				// The peer event bubbles; WinUI's ViewChanged is not routed.
+				if (!ReferenceEquals(e.OriginalSource, Scroller)) return;
 				_viewChanged?.Invoke(this, new ScrollViewerViewChangedEventArgs { IsIntermediate = false });
+			};
 		}
 		remove => _viewChanged -= value;
 	}
