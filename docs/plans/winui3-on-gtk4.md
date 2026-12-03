@@ -529,6 +529,93 @@ separate clipboard crash (see `CLAUDE.md`). The suite also leaks about 790 windo
 - Pending decisions by the user: pushing, so that CI validates the work, and a private WinUI app for the CRM-style
   real-app phase.
 
+### Maturity wave 2 (fidelity, corpus, test depth for input and shell controls, stability; Opus integration step)
+
+**Gate** (Windows, merged head da91f6ba7):
+
+| Suite | Result |
+|---|---|
+| WindowsBase | 326 |
+| MarkupCompiler | 876 (1 skipped) |
+| ProjectConverter | 173 |
+| WinUI.Foundation | 125 |
+| WinUI.MarkupCompiler | 168 |
+| WinUI | 1317 (corpus samples included) |
+| WinUI.Testing | 36 |
+| Wpf.Conformance | 3 |
+| WinUICensus | 20 |
+| Wpf.Testing | 110 (5 skipped) |
+| PresentationFramework | 7538 passed, 5 skipped, 0 failed in one full run, no host crash |
+| WPF and WinUI drop-in integration tests | 2 of 2 |
+
+`VisualBrushSampleTests.Painting_the_tabs_never_adds_a_window_or_steals_activation` failed in 2 of 3 full Wpf.Testing
+runs because another process took OS activation; it passes alone and is not caused by this wave.
+
+**Fidelity** (differing pixels of 120,000 against real WinUI, Light / Dark; all 24 ratchets lowered or equal):
+
+| Control | Before | After |
+|---|---|---|
+| Button | 673 / 581 | 305 / 199 |
+| ToggleSwitch (now a Fluent template) | 6288 / 6787 | 744 / 721 (bounds 42 → 1) |
+| ProgressBar | 4750 / 4752 | 9 / 10 |
+| ComboBox | 10758 / 19127 | 1584 / 1573 |
+| ListView | 10527 / 10572 | 999 / 1001 |
+| NavigationView | 16720 / 75338 | 1726 / 1795 |
+| InfoBar | 24523 / 21997 | 2618 / 2516 |
+| Slider | 3273 / 3341 | 3273 / 3341 (still the GTK scale) |
+
+The root fix was visual-state values held under a local write; the rest are in `docs/winui/fidelity.md`.
+
+**Corpus:**
+- 20 convert, 6 build, 5 run (from 20 / 5 / 4).
+- `ResourceDictionary Source=` works, and an unresolvable one is a build error.
+- WinUI-Gallery now gets past restore and stops at `TabularControlsResources`.
+
+**Depth:**
+- About 211 new input-control tests (each top input control has 20 or more; ComboBox 43, NumberBox 34) and 166 new
+  shell, items and layout tests.
+- Still under 20: TreeView, TabView, CommandBar, InfoBar, Expander, ScrollViewer.
+- **Bugs fixed (input controls):**
+  - Command `CanExecute` disabling a button.
+  - Theme switches reaching template parts of content-less controls.
+  - The RadioButton peer.
+- **Bugs fixed (shell controls):**
+  - Selector index past the end.
+  - Stale NavigationView selection.
+  - Frame stretching its page.
+  - TabView equal widths.
+  - TreeView and MenuFlyout keyboard.
+  - ContentDialog scrolling, theme and full size.
+  - `ScrollViewer.ViewChanged` only on offset changes.
+- **Engine:** `StackPanel.Children.Insert` in the middle placed the GTK child at the end.
+- Missing peers added (PasswordBox, NumberBox, GridView, TabView, TreeViewItem, MenuBar...).
+- Four behaviours are kept in tests but not yet verified against real WinUI: TreeView arrows not selecting, index
+  past the end giving -1, ListViewItem Invoke, Frame stretch.
+
+**Stability:**
+- Two crash triggers removed: desktop clipboard writes from tests, and the closed-window toplevel pile-up.
+- Full runs completed (the cairo-blur crash is not proven fixed: it was intermittent).
+- Leaked toplevels per PresentationFramework run fell from about 790 to 136: 71 shown, mostly the AutomationClient
+  tests, and 65 hidden and never destroyed.
+- `WpfConversionBuildAndRunTests` works with bounded waits.
+- `Gtk4.Wpf.Conformance.Tests` is in the solution and the CI scripts.
+
+**Merge fixes:**
+- A second default-style registration of a type now throws.
+- The WinUI test fixture initialises GTK through `Application.InitGtk`, so `DispatcherTimer` runs on GLib in every
+  test. This was the root cause of the indeterminate ProgressBar failure, which passed or failed depending on test
+  order.
+
+**Next:**
+- Push and a green CI run on all three OSes (approved by the user once this wave was merged).
+- The real-app phase with the user's WinUI 3 app.
+- Fidelity: TextBox, Slider, ProgressRing and AppBarButton templates; icon glyphs (Segoe Fluent Icons in Pango);
+  pointer-over and pressed captures.
+- Corpus: `TabularControlsResources` and the Gallery XAML errors, `RenderTransform`, the Windows App SDK
+  namespaces.
+- Depth for the six controls under 20.
+- The remaining window leaks.
+
 ## Risks and open questions
 
 1. Reuse vs rewrite: how much of `Gtk4.PresentationFramework` can be genuinely shared. Risk of a long extraction that
