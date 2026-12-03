@@ -266,9 +266,6 @@ public sealed class VisualStateGroup : DependencyObject
 				board.Stop();
 	}
 
-	/// <summary>True while a transition of this group is playing.</summary>
-	internal bool IsTransitioning => RunningTransitions is { Count: > 0 };
-
 	public VisualState CurrentState { get; internal set; } = null!;
 
 	public event VisualStateChangedEventHandler CurrentStateChanged

@@ -18,7 +18,7 @@ public partial class Control
 		if (_templateRoot == null || VisualStateManager.GroupsOf(_templateRoot) is not { } groups)
 			return;
 		foreach (var group in groups)
-			if (group.CurrentState is { } state && !group.IsTransitioning)
+			if (group.CurrentState is { } state)
 				state.ReresolveThemeRefs(_templateRoot);
 	}
 }

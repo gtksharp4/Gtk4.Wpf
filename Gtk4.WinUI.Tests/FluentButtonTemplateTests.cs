@@ -577,6 +577,35 @@ public class FluentButtonTemplateTests : GtkTestBase
 	}
 
 	[Fact]
+	public void A_theme_change_during_a_state_transition_resolves_the_theme_values_of_the_new_state()
+	{
+		Run(() =>
+		{
+			AnimationClock.Manual = true;
+			try
+			{
+				var button = new Button { Content = "t" };
+				var host = Host(ElementTheme.Light, button);
+				var chrome = (Border)Part(button, "Chrome");
+				var fade = new DoubleAnimation { To = 0.5, Duration = new Duration(TimeSpan.FromSeconds(10)) };
+				Storyboard.SetTargetName(fade, "Chrome");
+				Storyboard.SetTargetProperty(fade, "Opacity");
+				var transition = new VisualTransition { To = "PointerOver", Storyboard = new Storyboard() };
+				transition.Storyboard.Children.Add(fade);
+				Groups(button).Single(g => g.Name == "CommonStates").Transitions.Add(transition);
+				Enter(button);
+				Assert.Equal("PointerOver", Current(button, "CommonStates"));
+				host.RequestedTheme = ElementTheme.Dark;
+				Assert.Equal(Resource("ControlFillColorSecondaryBrush", ElementTheme.Dark), ColorOf(chrome.Background));
+			}
+			finally
+			{
+				AnimationClock.Manual = false;
+			}
+		});
+	}
+
+	[Fact]
 	public void A_stock_subclass_without_a_registration_does_not_inherit_the_template_of_its_base()
 	{
 		Run(() =>
