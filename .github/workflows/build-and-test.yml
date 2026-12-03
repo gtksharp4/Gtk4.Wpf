@@ -66,7 +66,9 @@ jobs:
   macos:
     name: macos
     runs-on: macos-latest
-    timeout-minutes: 45
+    # The PresentationFramework suite alone takes ~27 min here (the stalls below); with the WinUI and WinUI.Testing
+    # suites the job no longer fits in 45 min, and a job cut off at the limit reports nothing.
+    timeout-minutes: 75
     # Does not gate: on the hosted macOS runner the GTK test process freezes for up to ~30 s at a time
     # (GtkPump STALL lines: ~135 a run, 380-530 s in total, with App Nap off), so a different time-bounded
     # test fails each run. It still runs and reports; Windows and Linux gate.
