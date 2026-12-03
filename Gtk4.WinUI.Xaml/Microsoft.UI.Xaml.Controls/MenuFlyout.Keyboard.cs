@@ -1,6 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
-using WpfInput = System.Windows.Input;
+using global::Windows.System;
 
 namespace Microsoft.UI.Xaml.Controls;
 
@@ -24,7 +24,7 @@ public partial class MenuFlyout
 		}
 	}
 
-	internal override bool HandleMenuKey(WpfInput.Key key)
+	internal override bool HandleMenuKey(global::Windows.System.VirtualKey key)
 	{
 		var (items, owner) = DeepestLevel();
 		var rows = Rows(items);
@@ -34,22 +34,22 @@ public partial class MenuFlyout
 		int current = _keyRow.TryGetValue(level, out int at) && at < rows.Count ? at : -1;
 		switch (key)
 		{
-			case WpfInput.Key.Down:
+			case VirtualKey.Down:
 				_keyRow[level] = (current + 1) % rows.Count;
 				return Focused(rows[_keyRow[level]]);
-			case WpfInput.Key.Up:
+			case VirtualKey.Up:
 				_keyRow[level] = current <= 0 ? rows.Count - 1 : current - 1;
 				return Focused(rows[_keyRow[level]]);
-			case WpfInput.Key.Home:
+			case VirtualKey.Home:
 				_keyRow[level] = 0;
 				return Focused(rows[0]);
-			case WpfInput.Key.End:
+			case VirtualKey.End:
 				_keyRow[level] = rows.Count - 1;
 				return Focused(rows[rows.Count - 1]);
-			case WpfInput.Key.Return:
-			case WpfInput.Key.Space:
+			case VirtualKey.Enter:
+			case VirtualKey.Space:
 				return current >= 0 && Press(rows[current]);
-			case WpfInput.Key.Right:
+			case VirtualKey.Right:
 				if (current >= 0 && rows[current] is MenuFlyoutSubItem sub && !sub.IsSubmenuOpen)
 				{
 					sub.ToggleSubmenu();
@@ -57,7 +57,7 @@ public partial class MenuFlyout
 					return true;
 				}
 				return false;
-			case WpfInput.Key.Left:
+			case VirtualKey.Left:
 				if (owner != null)
 				{
 					owner.CloseSubmenu();

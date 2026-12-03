@@ -166,7 +166,7 @@ public class CommandBarDepthTests : GtkTestBase
 			var peer = FrameworkElementAutomationPeer.CreatePeerForElement(add);
 			Assert.IsType<ButtonAutomationPeer>(peer);
 			((IInvokeProvider)peer.GetPattern(PatternInterface.Invoke)!).Invoke();
-			Assert.Equal(1, clicks);
+			Assert.True(LayoutHarness.Pump(() => clicks == 1), "the click was not raised");
 		});
 	}
 

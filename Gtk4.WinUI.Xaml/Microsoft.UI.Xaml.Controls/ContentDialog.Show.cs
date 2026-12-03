@@ -155,6 +155,7 @@ public partial class ContentDialog
 			MinWidth = 320,
 			MaxWidth = FullSizeDesired ? 1000 : 548,
 			MaxHeight = 756,
+			MinHeight = FullSizeDesired ? System.Math.Min(756, System.Math.Max(0, (_window?.OverlaySize.Height ?? 756) - 48)) : 0,
 			Child = layout,
 		};
 		_card.SetValue(System.Windows.Documents.TextElement.ForegroundProperty, ThemeResources.TextBrush(theme));

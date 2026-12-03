@@ -155,7 +155,7 @@ public class FlyoutBase : DependencyObject
 		throw new InvalidOperationException("A FlyoutBase has no content; use a Flyout or a MenuFlyout.");
 
 	/// <summary>A key pressed while the flyout is the top overlay; true when it was used (menus navigate).</summary>
-	internal virtual bool HandleMenuKey(WpfInput.Key key) => false;
+	internal virtual bool HandleMenuKey(global::Windows.System.VirtualKey key) => false;
 
 	/// <summary>Whether the top overlay of the window is one the flyout opened itself (a submenu).</summary>
 	internal virtual bool OwnsTopOverlay(Window window) => false;
@@ -238,7 +238,7 @@ public class FlyoutBase : DependencyObject
 	void OnWindowKeyDown(object sender, WpfInput.KeyEventArgs e)
 	{
 		var surface = _surface;
-		if (!e.Handled && surface?.Card != null && (surface.Window.IsTopOverlay(surface.Card) || OwnsTopOverlay(surface.Window)) && HandleMenuKey(e.Key))
+		if (!e.Handled && surface?.Card != null && (surface.Window.IsTopOverlay(surface.Card) || OwnsTopOverlay(surface.Window)) && HandleMenuKey(Microsoft.UI.Xaml.Input.KeyMap.ToVirtualKey(e.Key)))
 		{
 			e.Handled = true;
 			return;
