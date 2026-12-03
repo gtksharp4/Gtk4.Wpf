@@ -47,4 +47,20 @@
       <FileWrites Include="@(_Gtk4WinUIContent->'$(OutDir)%(Rel)')" />
     </ItemGroup>
   </Target>
+
+  <!--
+    Gtk4WinUICheckUnsupportedApis - reports references to WinRT namespaces the layer does not implement (the list is in
+    docs/winui/unsupported-apis.md) as GTK4WINUI001 diagnostics before the compiler fails on them. Set
+    Gtk4WinUIUnsupportedApiSeverity to warning (default), error or none; SkipGtk4WinUIUnsupportedApiCheck=true skips it.
+    Skipped during design-time builds.
+  -->
+  <Target Name="Gtk4WinUICheckUnsupportedApis" BeforeTargets="CoreCompile"
+          Condition="'$(DesignTimeBuild)' != 'true' and '$(SkipGtk4WinUIUnsupportedApiCheck)' != 'true' and '$(Gtk4WinUIUnsupportedApiSeverity)' != 'none'">
+    <PropertyGroup>
+      <_Gtk4WinUIApiSeverity Condition="'$(Gtk4WinUIUnsupportedApiSeverity)' == ''">warning</_Gtk4WinUIApiSeverity>
+      <_Gtk4WinUIApiSeverity Condition="'$(Gtk4WinUIUnsupportedApiSeverity)' != ''">$(Gtk4WinUIUnsupportedApiSeverity)</_Gtk4WinUIApiSeverity>
+    </PropertyGroup>
+    <Exec Command='dotnet "$(MSBuildThisFileDirectory)../tools/Gtk4.Wpf.ProjectConverter.dll" --check-unsupported-apis "$(MSBuildProjectFullPath)" --severity $(_Gtk4WinUIApiSeverity)'
+          StandardOutputImportance="low" />
+  </Target>
 </Project>
