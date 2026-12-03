@@ -1,6 +1,6 @@
 # Plan: extend Gtk4.Wpf to run unmodified WinUI 3 applications
 
-Status: phases 0 and 1 implemented (census, runtime, converter, markup compiler and package; the unmodified `dotnet new winui` template converts, builds and runs on Windows and Linux). Waves 1 and 2 are merged: most of phases 2 to 6 exists, with the open gaps listed in Progress; wave 3 (Fluent templates, the remaining controls, motion and markup gaps) is next. Claims about WinUI 3 beyond the 2.7.0 metadata are from knowledge of the Windows App SDK.
+Status: phases 0 and 1 implemented (census, runtime, converter, markup compiler and package; the unmodified `dotnet new winui` template converts, builds and runs on Windows and Linux). Waves 1 to 3 are merged: phases 2 to 6 are implemented to the extent and with the open gaps listed in Progress. Next is the maturity programme (end of Progress), which measures WinUI against what made the WPF layer mature. Claims about WinUI 3 beyond the 2.7.0 metadata are from knowledge of the Windows App SDK.
 
 ## Goal and non-goals
 
@@ -357,9 +357,10 @@ Order by corpus usage from the phase 0 census; expected order:
     - `Storyboard` with double, colour and point animations, key frames and easing; compiler support for all of
       these.
   - **Basic input controls:**
-    - Toggle, check and radio buttons; `TextBox` (LostFocus trigger) and `PasswordBox`; `ComboBox`; `Slider`;
-      progress bar and ring; `ToggleSwitch`; `HyperlinkButton`; `RepeatButton`; `NumberBox`; button commands;
-      accelerator defaults.
+    - Toggle, check and radio buttons; `TextBox` (LostFocus trigger) and `PasswordBox`; `Slider`; progress bar and
+      ring; `ToggleSwitch`; `HyperlinkButton`; `RepeatButton`; button commands; accelerator defaults.
+    - Correction: `ComboBox` and `NumberBox` were in the lane's task but were not delivered in wave 2 (neither type
+      existed at ff64f721, as the maturity audit found); they landed in wave 3.
     - The Fluent look comes from theme resources in separate files; it yields to style setters and visual-state
       values.
   - **Items:** `ItemsControl` with incremental collection changes, `DataTemplate` and selectors on the shared
@@ -381,6 +382,92 @@ Order by corpus usage from the phase 0 census; expected order:
     - Markup and styling: `x:Load`; `{x:Bind}` in `ControlTemplate`; `ThemeResource` resolved once in setters;
       transitions and theme animations.
     - Interaction: keyboard navigation and focus trapping in menus, dialogs and lists; virtualisation.
+- **Wave 3 (Fluent templates, the remaining controls, motion and markup; five lanes, same loop; Opus integration
+  step).**
+  - **Results:** WinUI suites now Foundation 118, MarkupCompiler 141, WinUI 773. WPF gate: WindowsBase 326,
+    MarkupCompiler 876 (1 skipped), ProjectConverter 156; PresentationFramework see the gate note below. The lanes
+    changed 7 PresentationFramework files (template hosting in `ButtonBase` and the toggle, check, radio and repeat
+    peers, `MoveFocus`, `Border.LogicalChildren`).
+  - **Fluent templates (buttons):**
+    - Done: default `Style`/`ControlTemplate`s with the WinUI part and state names for `Button`, `RepeatButton`,
+      `HyperlinkButton`, `ToggleButton`, `CheckBox` and `RadioButton`. States come from real input through the
+      `VisualStateManager`, the colours from `ThemeResource`.
+    - Gaps: `Slider`, `ToggleSwitch`, `ProgressBar`, `ProgressRing` and `AppBarButton` still use the code-applied look
+      (their peers need template hosting).
+  - **Fluent templates (text and items):**
+    - Done: `ComboBox` rebuilt on `Selector` (popup list, `ComboBoxItem`, editable text, keyboard); `NumberBox` with
+      `INumberFormatter2`/`DecimalFormatter`; `ListViewItem`/`GridViewItem` states with the selection pill and check
+      mode; list keyboard selection.
+    - Gaps: no `TextBox`/`PasswordBox` template (header, description, delete button).
+  - **Shell controls:** `TabView`, `MenuBar`, `TeachingTip`, `AppBarToggleButton`, `TreeView` with the WinUI node
+    model, `Pivot`, `AutoSuggestBox` (also in `NavigationView`), `BreadcrumbBar`, `InfoBadge`, and `NavigationView`
+    item templates; `ContentTemplate` passes through `Expander`, `NavigationView` and `InfoBar`.
+  - **Pickers and items:** `CalendarView`, `CalendarDatePicker`, `DatePicker`, `TimePicker`, `ColorPicker`,
+    `RatingControl`, `CollectionViewSource` and incremental loading basics.
+  - **Motion, markup and interaction (partial):**
+    - Done: multiple running transitions per group, generated transitions, and focus trapping with modal and
+      light-dismiss overlays taking and returning focus.
+    - Not delivered: theme and page transitions, `x:Load`, `{x:Bind}` in `ControlTemplate`, `Source=` dictionaries,
+      live `{ThemeResource}` in compiled setters, and the always-present overlay host.
+  - **Merge decisions:**
+    - `GenericStyles` is the only default-style registry. An explicit `DefaultStyleKey` picks exactly that style.
+      Otherwise the lookup walks base types and stops at the first type in the layer, so user subclasses inherit a
+      stock style and stock subclasses (`AppBarToggleButton`, `TreeViewItem`, `TabViewItem`) keep their own look.
+    - `ThemeRef` is the one theme-resource representation in setters. A theme change re-resolves it without stopping
+      running storyboards.
+    - Popups that would steal the `ComboBox` keyboard opt out of taking focus.
+  - **Main gaps:**
+    - The undelivered motion and markup items above.
+    - `ItemsRepeater` and grouped list headers.
+    - Virtualisation.
+    - Accent, Subtle and HighContrast styles.
+    - Picker looping and keyboard.
+    - `TabView` overflow and drag.
+    - `TreeView` keyboard.
+    - Exceptions are .NET types rather than `COMException`.
+  - **Gate note (PresentationFramework):** all 7483 tests are still discovered.
+    - Three full `dotnet test` runs on the merged head each crashed the test host with an access violation
+      (0xC0000005) at a different point: after 5766, 6373 and 7449 tests.
+    - Two full runs of the pre-wave-3 commit ff64f721 crashed the same way (after 6689 and 7132), so this is not a
+      wave-3 regression. The wave 1 and wave 2 gate runs that completed were lucky.
+    - Before each crash, the only failures were the known `TextScrollingTests` flake and once
+      `CommandWeakRequeryTests.Disposing_MenuItem_unsubscribes_from_CanExecuteChanged` (GC timing). Both pass alone,
+      as does the class running at the last crash (`ImageDisplayCodecTests` with the Imaging tests, 268/268).
+    - Open: find the native crash (crash dumps exist from `--blame-crash`); it is a WPF-layer stability item for the
+      CI-completeness lane.
+
+## Maturity programme (after the phases): reach the WPF layer's level
+
+An audit of the WPF layer's git history (2026-12-03) defined "mature" by what actually raised the WPF layer's quality:
+- Rounds 1-41 of feature build-out, each with an independent review and failing-first fixes.
+- Rounds 42-61 driven by the official samples (0/206 to 198/191 built/run, re-measured 11 times in
+  `docs/samples-coverage.md`) and the UI test driver.
+- Fidelity rounds 62-84 against WPF's look.
+- Cross-OS CI hardening (fonts, metric gating, condition waits, macOS non-gating).
+- The CRM real-application phase: Aero2 colours, ClearType raster within 1 per cent of real WPF, the caption.
+
+Checklist (WPF value → WinUI before wave 3; the audit's rows where WinUI already matches, such as the 0-warning
+signed build, the 3-OS suite setup, per-change review and the gaps register, are left out, so numbers skip):
+
+| # | Criterion | WPF | WinUI | Action |
+|---|---|---|---|---|
+| 1 | Green CI on Windows and Linux with every suite reached | ≈9,000 tests per run | Waves 2 and 3 never run in CI; Linux stops before the WinUI suite (red `ContextMenuAero2GtkTests` on `main`) | CI completeness |
+| 2 | Census top-100 types implemented or listed as unsupported | samples API-demand table | 76/100 before wave 3 | Census gate test |
+| 3 | ≥20 behaviour tests per top-15 control | Button 101, TextBox 84, Grid 92, ComboBox 39 | ~13 controls share 34 tests; NavigationView 22, ListView 16 | Per-control depth |
+| 4 | Pixel and visual-state tests against real reference values | 276 pixel tests, 97 against WPF-measured values | 0 against captures | Reference pixel harness |
+| 5 | Reference captures in the repo and reproducible | values only in constants (no capture tool in repo) | capture tool plus 7 images, unused by tests | Reference pixel harness |
+| 6 | Unmodified real samples UI-tested in CI | 17 WPF-Samples plus WPFGallery | template app only | Corpus in CI and a WinUI test driver |
+| 7 | Batch corpus measurement, re-measured each round | 201/204 build, 195 run | 1 of 19 corpus projects | WinUI samples-coverage |
+| 8 | Drop-in conversion end to end in CI | not in CI (hang) | Windows test and Linux script, manual | CI completeness |
+| 10 | Font gating for reference-value tests | `SegoeUi.Require` | none | With action 4 |
+| 13 | Plan claims match code | CRM phase missing from the 1:1 plan | wave 2 overclaim (corrected above); `CLAUDE.md` has no WinUI | Docs |
+| 15 | UI test driver over the automation tree | `Gtk4.Wpf.Testing` plus UIA peers | none (no automation peers) | WinUI test driver |
+| 16 | A real private application validated pixel by pixel | CRM | slot open | Private-app lane |
+
+Where WinUI is ahead, and the matching reverse actions for WPF:
+- WinUI has an API conformance test against the real reference assemblies (2.7.0 metadata); WPF has none against
+  `Microsoft.WindowsDesktop.App.Ref`.
+- WinUI's reference captures are reproducible with an in-repo tool; WPF's are not.
 
 ## Risks and open questions
 
