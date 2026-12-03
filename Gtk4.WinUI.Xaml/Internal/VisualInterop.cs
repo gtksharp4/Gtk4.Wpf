@@ -5,18 +5,18 @@ namespace Microsoft.UI.Xaml;
 /// <summary>Conversions of the text and visual enums to their WPF peer types.</summary>
 static class VisualInterop
 {
-	public static Wpf.FontStyle ToWpf(this Windows.UI.Text.FontStyle s) => s switch
+	public static Wpf.FontStyle ToWpf(this global::Windows.UI.Text.FontStyle s) => s switch
 	{
-		Windows.UI.Text.FontStyle.Italic => Wpf.FontStyles.Italic,
-		Windows.UI.Text.FontStyle.Oblique => Wpf.FontStyles.Oblique,
+		global::Windows.UI.Text.FontStyle.Italic => Wpf.FontStyles.Italic,
+		global::Windows.UI.Text.FontStyle.Oblique => Wpf.FontStyles.Oblique,
 		_ => Wpf.FontStyles.Normal,
 	};
 
-	public static Wpf.TextDecorationCollection ToWpf(this Windows.UI.Text.TextDecorations d)
+	public static Wpf.TextDecorationCollection ToWpf(this global::Windows.UI.Text.TextDecorations d)
 	{
 		var decorations = new Wpf.TextDecorationCollection();
-		if ((d & Windows.UI.Text.TextDecorations.Underline) != 0) decorations.Add(Wpf.TextDecorations.Underline[0]);
-		if ((d & Windows.UI.Text.TextDecorations.Strikethrough) != 0) decorations.Add(Wpf.TextDecorations.Strikethrough[0]);
+		if ((d & global::Windows.UI.Text.TextDecorations.Underline) != 0) decorations.Add(Wpf.TextDecorations.Underline[0]);
+		if ((d & global::Windows.UI.Text.TextDecorations.Strikethrough) != 0) decorations.Add(Wpf.TextDecorations.Strikethrough[0]);
 		return decorations;
 	}
 

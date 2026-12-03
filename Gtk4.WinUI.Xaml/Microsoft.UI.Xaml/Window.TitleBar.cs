@@ -171,7 +171,7 @@ public partial class Window
 			MarkInteractive(_titleBar);
 	}
 
-	static WpfMedia.Color ToWpf(Windows.UI.Color c) => WpfMedia.Color.FromArgb(c.A, c.R, c.G, c.B);
+	static WpfMedia.Color ToWpf(global::Windows.UI.Color c) => WpfMedia.Color.FromArgb(c.A, c.R, c.G, c.B);
 
 	// Controls inside the title bar (a search box, buttons) keep their input instead of dragging the window.
 	static void MarkInteractive(UIElement element)

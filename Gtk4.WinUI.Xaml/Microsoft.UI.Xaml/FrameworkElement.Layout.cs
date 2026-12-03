@@ -4,15 +4,15 @@ namespace Microsoft.UI.Xaml;
 
 public sealed class SizeChangedEventArgs : RoutedEventArgs
 {
-	internal SizeChangedEventArgs(Windows.Foundation.Size previousSize, Windows.Foundation.Size newSize)
+	internal SizeChangedEventArgs(global::Windows.Foundation.Size previousSize, global::Windows.Foundation.Size newSize)
 	{
 		PreviousSize = previousSize;
 		NewSize = newSize;
 	}
 
-	public Windows.Foundation.Size PreviousSize { get; }
+	public global::Windows.Foundation.Size PreviousSize { get; }
 
-	public Windows.Foundation.Size NewSize { get; }
+	public global::Windows.Foundation.Size NewSize { get; }
 }
 
 public delegate void SizeChangedEventHandler(object sender, SizeChangedEventArgs e);
