@@ -103,6 +103,8 @@ public sealed class ItemCollection : IObservableVector<object>
 	/// <summary>Follows <paramref name="source"/> (null returns to the app-filled list, emptied).</summary>
 	internal void SetSource(object? source)
 	{
+		if (source is Data.CollectionViewSource viewSource)
+			source = viewSource.View;
 		Detach();
 		_source = source;
 		_items.Clear();
