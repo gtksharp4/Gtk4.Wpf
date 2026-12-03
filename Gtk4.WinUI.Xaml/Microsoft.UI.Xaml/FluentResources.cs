@@ -65,6 +65,7 @@ static partial class FluentResources
 	{
 		target.ThemeDictionaries["Default"] = ToDictionary(Table(false));
 		target.ThemeDictionaries["Light"] = ToDictionary(Table(true));
+		FluentTextStyles.Populate(target);
 	}
 
 	static ResourceDictionary ToDictionary(Dictionary<string, object> table)

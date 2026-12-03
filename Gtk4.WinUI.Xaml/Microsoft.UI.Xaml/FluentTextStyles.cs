@@ -1,0 +1,43 @@
+using Microsoft.UI.Text;
+using Microsoft.UI.Xaml.Controls;
+
+namespace Microsoft.UI.Xaml;
+
+/// <summary>
+/// The keyed TextBlock styles of the Windows App SDK 2.7.0 generic.xaml (BaseTextBlockStyle, TitleTextBlockStyle, ...):
+/// the sizes and weights of the type ramp. They sit in <see cref="XamlControlsResources"/> like the real ones. Setters
+/// the layer's TextBlock has no property for (TextTrimming, TextLineBounds, OpticalMarginAlignment) are left out.
+/// </summary>
+static class FluentTextStyles
+{
+	public static void Populate(ResourceDictionary target)
+	{
+		var baseStyle = Make(null, 14, FontWeights.SemiBold);
+		target["BaseTextBlockStyle"] = baseStyle;
+		target["HeaderTextBlockStyle"] = Make(baseStyle, 46, FontWeights.Light);
+		target["SubheaderTextBlockStyle"] = Make(baseStyle, 34, FontWeights.Light);
+		target["TitleTextBlockStyle"] = Make(baseStyle, 28, null);
+		target["SubtitleTextBlockStyle"] = Make(baseStyle, 20, null);
+		target["BodyTextBlockStyle"] = Make(baseStyle, null, FontWeights.Normal);
+		target["CaptionTextBlockStyle"] = Make(baseStyle, 12, FontWeights.Normal);
+		target["BodyStrongTextBlockStyle"] = Make(baseStyle, 14, null);
+		target["BodyLargeTextBlockStyle"] = Make(baseStyle, 18, FontWeights.Normal);
+		target["BodyLargeStrongTextBlockStyle"] = Make(baseStyle, 18, null);
+		target["TitleLargeTextBlockStyle"] = Make(baseStyle, 40, null);
+		target["DisplayTextBlockStyle"] = Make(baseStyle, 68, null);
+	}
+
+	static Style Make(Style? basedOn, double? size, global::Windows.UI.Text.FontWeight? weight)
+	{
+		var style = new Style(typeof(TextBlock));
+		if (basedOn != null)
+			style.BasedOn = basedOn;
+		else
+			style.Setters.Add(new Setter(TextBlock.TextWrappingProperty, TextWrapping.Wrap));
+		if (size != null)
+			style.Setters.Add(new Setter(TextBlock.FontSizeProperty, size.Value));
+		if (weight != null)
+			style.Setters.Add(new Setter(TextBlock.FontWeightProperty, weight.Value));
+		return style;
+	}
+}

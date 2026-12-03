@@ -1,0 +1,44 @@
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Xunit;
+
+namespace Gtk4.WinUI.Tests;
+
+/// <summary>The keyed TextBlock styles of generic.xaml that XamlControlsResources provides (TitleTextBlockStyle, ...).</summary>
+public class TextBlockStylesTests : GtkTestBase
+{
+	static (double Size, int Weight, bool Wraps) Apply(string key) => GtkFixture.Instance.Invoke(() =>
+	{
+		var resources = new XamlControlsResources();
+		var text = new TextBlock { Style = (Style)resources[key], Text = "x" };
+		return (text.FontSize, text.FontWeight.Weight, text.TextWrapping == TextWrapping.Wrap);
+	});
+
+	[Theory]
+	[InlineData("BaseTextBlockStyle", 14.0, 600)]
+	[InlineData("HeaderTextBlockStyle", 46.0, 300)]
+	[InlineData("SubheaderTextBlockStyle", 34.0, 300)]
+	[InlineData("TitleTextBlockStyle", 28.0, 600)]
+	[InlineData("SubtitleTextBlockStyle", 20.0, 600)]
+	[InlineData("BodyTextBlockStyle", 14.0, 400)]
+	[InlineData("BodyStrongTextBlockStyle", 14.0, 600)]
+	[InlineData("BodyLargeTextBlockStyle", 18.0, 400)]
+	[InlineData("CaptionTextBlockStyle", 12.0, 400)]
+	[InlineData("TitleLargeTextBlockStyle", 40.0, 600)]
+	[InlineData("DisplayTextBlockStyle", 68.0, 600)]
+	public void A_keyed_text_style_sets_the_type_ramp_size_weight_and_wrapping(string key, double size, int weight)
+	{
+		var applied = Apply(key);
+		Assert.Equal(size, applied.Size);
+		Assert.Equal(weight, applied.Weight);
+		Assert.True(applied.Wraps);
+	}
+
+	[Fact]
+	public void The_styles_are_found_by_key_like_a_StaticResource()
+	{
+		var resources = new XamlControlsResources();
+		Assert.True(resources.ContainsKey("TitleTextBlockStyle"));
+		Assert.IsType<Style>(resources["BodyTextBlockStyle"]);
+	}
+}
