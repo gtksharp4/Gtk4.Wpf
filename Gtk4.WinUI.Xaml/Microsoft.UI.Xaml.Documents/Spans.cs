@@ -127,7 +127,7 @@ public class Block : TextElement
 }
 
 [Markup.ContentProperty(Name = "Inlines")]
-public sealed class Paragraph : Block
+public sealed partial class Paragraph : Block
 {
 	public Paragraph()
 	{

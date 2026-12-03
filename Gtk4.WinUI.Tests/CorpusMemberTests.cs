@@ -76,4 +76,16 @@ public class CorpusMemberTests : GtkTestBase
 			Assert.Equal(TextWrapping.Wrap, presenter.GetValue(ContentPresenter.TextWrappingProperty));
 		});
 	}
+
+	[Fact]
+	public void Paragraph_TextIndent_is_a_stored_property()
+	{
+		Run(() =>
+		{
+			var paragraph = new Microsoft.UI.Xaml.Documents.Paragraph();
+			Assert.Equal(0.0, paragraph.TextIndent);
+			paragraph.TextIndent = 12;
+			Assert.Equal(12.0, paragraph.GetValue(Microsoft.UI.Xaml.Documents.Paragraph.TextIndentProperty));
+		});
+	}
 }

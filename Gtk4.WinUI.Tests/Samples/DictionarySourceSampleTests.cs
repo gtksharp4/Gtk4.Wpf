@@ -32,18 +32,27 @@ public class DictionarySourceSampleTests : GtkTestBase
 	[Fact]
 	public void The_generated_App_merges_Styles_xaml_so_its_keys_resolve()
 	{
-		Run(() =>
+		Exception? failure = null;
+		Run(() => Application.Start(p =>
 		{
 			var type = _sample.Value.GetType("SelfContainedDeployment.App")!;
 			var app = (Application)Activator.CreateInstance(type)!;
 			// The sample's code-behind constructor calls InitializeComponent; the test has no code-behind.
 			type.GetMethod("InitializeComponent")!.Invoke(app, null);
-			Assert.True(app.Resources.TryGetValue("SymbolButton", out var style));
-			var symbolButton = Assert.IsType<Style>(style);
-			Assert.Equal(typeof(ToggleButton), symbolButton.TargetType);
-		});
+			Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread()!.TryEnqueue(() =>
+			{
+				try
+				{
+					Assert.True(app.Resources.TryGetValue("SymbolButton", out var style));
+					Assert.Equal(typeof(ToggleButton), Assert.IsType<Style>(style).TargetType);
+				}
+				catch (Exception ex) { failure = ex; }
+				finally { app.Exit(); }
+			});
+		}));
+		if (failure != null)
+			System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(failure).Throw();
 	}
-
 	[Fact]
 	public void A_Source_set_in_code_loads_the_same_dictionary_and_an_unknown_one_throws()
 	{
