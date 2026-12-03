@@ -70,3 +70,18 @@ public class ControlFontFamilyTests : GtkTestBase
 		});
 	}
 }
+
+public class UseSystemFocusVisualsTests : GtkTestBase
+{
+	[Fact]
+	public void UseSystemFocusVisuals_defaults_to_false_and_a_style_setter_can_set_it()
+	{
+		Run(() =>
+		{
+			Assert.False(new CheckBox().UseSystemFocusVisuals);
+			var style = new Style(typeof(CheckBox));
+			style.Setters.Add(new Setter(Control.UseSystemFocusVisualsProperty, true));
+			Assert.True(new CheckBox { Style = style }.UseSystemFocusVisuals);
+		});
+	}
+}
