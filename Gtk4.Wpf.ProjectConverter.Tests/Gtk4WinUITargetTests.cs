@@ -168,6 +168,35 @@ public class Gtk4WinUITargetTests : IDisposable
 		Assert.Equal(text, File.ReadAllText(path));
 	}
 
+	// ---- namespace shim ----
+
+	[Fact]
+	public void A_using_of_the_WindowsRuntime_interop_namespace_compiles()
+	{
+		var dir = Directory.CreateDirectory(Path.Combine(_dir, "shim")).FullName;
+		File.WriteAllText(Path.Combine(dir, "Code.cs"),
+			"using System.Runtime.InteropServices.WindowsRuntime;\nnamespace Probe { public class C { } }\n");
+		var probe = WriteProbe(items: "<Compile Include=\"shim/Code.cs\" />");
+
+		var (exit, output) = Dotnet(_dir, "build", probe);
+
+		Assert.True(exit == 0, output);
+	}
+
+	[Fact]
+	public void SkipGtk4WinUINamespaceShims_removes_the_namespace_again()
+	{
+		var dir = Directory.CreateDirectory(Path.Combine(_dir, "shim")).FullName;
+		File.WriteAllText(Path.Combine(dir, "Code.cs"),
+			"using System.Runtime.InteropServices.WindowsRuntime;\nnamespace Probe { public class C { } }\n");
+		var probe = WriteProbe("<SkipGtk4WinUINamespaceShims>true</SkipGtk4WinUINamespaceShims>",
+			"<Compile Include=\"shim/Code.cs\" />");
+
+		var (exit, output) = Dotnet(_dir, "build", probe);
+
+		Assert.NotEqual(0, exit);
+		Assert.Contains("CS0234", output);
+	}
 	// ---- content copy ----
 
 	[Fact]
