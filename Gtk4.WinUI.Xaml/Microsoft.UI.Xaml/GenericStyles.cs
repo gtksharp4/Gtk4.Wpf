@@ -18,13 +18,29 @@ static class GenericStyles
 	static readonly Dictionary<Type, Style> Built = new Dictionary<Type, Style>();
 	static bool _discovered;
 
-	/// <summary>Registers the default style of <paramref name="controlType"/>; a later registration replaces an earlier one.</summary>
+	/// <summary>
+	/// Registers the default style of <paramref name="controlType"/>. A type has exactly one default style: a second
+	/// registration throws, because which provider ran last would otherwise decide the style silently.
+	/// </summary>
 	public static void Register(Type controlType, Func<Style> factory)
 	{
 		lock (Gate)
 		{
+			if (Factories.ContainsKey(controlType))
+				throw new InvalidOperationException(
+					$"The default style of {controlType.FullName} is registered twice; a type has one default style.");
 			Factories[controlType] = factory;
 			Built.Remove(controlType);
+		}
+	}
+
+	/// <summary>The control types that have a default style, after every provider has registered.</summary>
+	internal static IReadOnlyCollection<Type> RegisteredTypes()
+	{
+		lock (Gate)
+		{
+			Discover();
+			return new List<Type>(Factories.Keys);
 		}
 	}
 
@@ -76,8 +92,17 @@ static class GenericStyles
 		_discovered = true;
 		foreach (var type in typeof(GenericStyles).Assembly.GetTypes())
 			if (type.GetCustomAttribute<GenericStyleProviderAttribute>() != null)
-				type.GetMethod("Register", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public)
-					?.Invoke(null, null);
+			{
+				try
+				{
+					type.GetMethod("Register", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public)
+						?.Invoke(null, null);
+				}
+				catch (TargetInvocationException e) when (e.InnerException != null)
+				{
+					System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(e.InnerException).Throw();
+				}
+			}
 	}
 
 	/// <summary>The dependency property <paramref name="name"/>Property of <paramref name="type"/> or a base type, else null.</summary>
