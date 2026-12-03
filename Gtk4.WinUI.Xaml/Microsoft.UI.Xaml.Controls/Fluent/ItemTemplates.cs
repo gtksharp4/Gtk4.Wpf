@@ -21,7 +21,7 @@ static class ItemTemplates
 	{
 		var style = new Style(typeof(ListViewItem));
 		style.Setters.Add(new Setter(Control.TemplateProperty, Create(typeof(ListViewItem), false)));
-		style.Setters.Add(new Setter(Control.PaddingProperty, new Thickness(12, 0, 12, 0)));
+		style.Setters.Add(new Setter(Control.PaddingProperty, new Thickness(16, 0, 12, 0)));
 		style.Setters.Add(new Setter(FrameworkElement.MinWidthProperty, 88.0));
 		style.Setters.Add(new Setter(FrameworkElement.MinHeightProperty, 40.0));
 		style.Setters.Add(new Setter(Control.HorizontalContentAlignmentProperty, HorizontalAlignment.Stretch));
@@ -57,16 +57,16 @@ static class ItemTemplates
 		layout.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
 		// The indicator and the focus visual overlay the layout: spanning its columns would widen the Auto one.
 		var overlay = new Grid();
-		root.Child = overlay;
 
 		var focus = new Border
 		{
 			BorderThickness = new Thickness(2), CornerRadius = new CornerRadius(4), Opacity = 0, IsHitTestVisible = false,
+			Margin = grid ? default : new Thickness(4, 2, 4, 2),
 		}.Named("FocusVisual").Theme(Border.BorderBrushProperty, "FocusStrokeColorOuterBrush");
 
 		var pill = new Rectangle
 		{
-			Width = 3, Height = 16, RadiusX = 1.5, RadiusY = 1.5, Opacity = 0, Margin = new Thickness(grid ? 4 : 0, 0, 0, 0),
+			Width = 3, Height = 16, RadiusX = 1.5, RadiusY = 1.5, Opacity = 0, Margin = new Thickness(4, 0, 0, 0),
 			HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center,
 		}.Named("SelectionIndicator").Theme(Shape.FillProperty, "AccentFillColorDefaultBrush");
 
@@ -96,6 +96,7 @@ static class ItemTemplates
 		if (grid)
 			Grid.SetColumnSpan(presenter, 2);
 
+		overlay.Children.Add(root);
 		overlay.Children.Add(pill);
 		overlay.Children.Add(layout);
 		layout.Children.Add(presenter);
@@ -136,7 +137,7 @@ static class ItemTemplates
 
 		string hover = grid ? "TextFillColorSecondaryBrush" : "TextFillColorPrimaryBrush";
 		string primary = "TextFillColorPrimaryBrush";
-		return root.Groups(
+		return overlay.Groups(
 			Group("CommonStates",
 				State("Normal"),
 				Common("PointerOver", 1, hover),
