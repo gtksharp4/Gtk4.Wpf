@@ -112,8 +112,11 @@ public partial class Control
 			return;
 		switch (this)
 		{
+			case ContentControl when templated:
+				ContentHost.Set(this, peer, null);
+				break;
 			case ContentControl cc:
-				ContentHost.Set(this, peer, templated ? null : cc.Content);
+				cc.PresentContent(cc.Content);
 				break;
 			case UserControl uc when templated:
 				ContentHost.Set(this, peer, null);

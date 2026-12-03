@@ -1,5 +1,3 @@
-using System;
-using System.Collections.Generic;
 using Microsoft.UI.Xaml.Media;
 using Wpf = System.Windows;
 using WpfC = System.Windows.Controls;
@@ -7,8 +5,8 @@ using WpfC = System.Windows.Controls;
 namespace Microsoft.UI.Xaml.Controls;
 
 /// <summary>
-/// Presents a content value: an element is hosted, anything else is shown as text. ContentTemplate, transitions and
-/// the text properties are not implemented before the templating phase.
+/// Presents a content value: an element is hosted, a data template realises any other value, and without a
+/// template the value is shown as text. Transitions and most text properties are not implemented.
 /// </summary>
 [Markup.ContentProperty(Name = "Content")]
 public partial class ContentPresenter : FrameworkElement
@@ -99,15 +97,12 @@ public partial class ContentPresenter : FrameworkElement
 
 	internal override Wpf.FrameworkElement CreatePeer() => new PaddedContentControl();
 
-	internal override IEnumerable<DependencyObject> LogicalChildren =>
-		Content is UIElement element ? new DependencyObject[] { element } : Array.Empty<DependencyObject>();
-
 	internal override void ApplyToPeer(DependencyProperty dp, object? value)
 	{
 		base.ApplyToPeer(dp, value);
 		ApplyTextToPeer(dp, value);
 		var peer = (WpfC.ContentControl)Peer;
-		if (dp == ContentProperty) ContentHost.Set(this, peer, value);
+		if (dp == ContentProperty || IsContentTemplateProperty(dp)) PresentContent(Content);
 		else if (dp == BackgroundProperty) peer.Background = ((Brush?)value).ToWpf();
 		else if (dp == BorderBrushProperty) peer.BorderBrush = ((Brush?)value).ToWpf();
 		else if (dp == BorderThicknessProperty) peer.BorderThickness = ((Thickness)value!).ToWpf();

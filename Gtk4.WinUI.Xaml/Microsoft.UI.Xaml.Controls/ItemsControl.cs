@@ -152,8 +152,9 @@ public class ItemsControl : Control
 			itemPresenter.Prepare(item, EffectiveTemplate(), ItemTemplateSelector);
 		else if (element is ContentPresenter presenter)
 		{
-			presenter.Content = (item is UIElement ? item
-				: TemplateRealizer.Realize(item, EffectiveTemplate(), ItemTemplateSelector, presenter)) ?? item;
+			presenter.ContentTemplate = EffectiveTemplate()!;
+			presenter.ContentTemplateSelector = ItemTemplateSelector;
+			presenter.Content = item;
 		}
 	}
 

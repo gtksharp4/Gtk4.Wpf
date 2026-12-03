@@ -215,13 +215,13 @@ namespace Gtk4.MarkupCompiler.WinUI
 					+ binding + ");");
 			}
 
-			// Properties a template may bind that need types a later wave adds (DataTemplate): skipped with a note.
+			// Template properties the runtime does not declare yet (ContentTransitions): skipped with a note.
 			bool IsDeferredTemplateProperty(string fq, string prop)
 				=> (fq == Ui + ".Controls.ContentPresenter" || fq == Ui + ".Controls.ContentControl")
 					&& (prop == "ContentTemplate" || prop == "ContentTemplateSelector" || prop == "ContentTransitions");
 
 			void NoteDeferred(string fq, string prop)
-				=> _g._messages.Add("'" + prop + "' on " + fq + " is skipped: DataTemplate is not available yet.");
+				=> _g._messages.Add("'" + prop + "' on " + fq + " is skipped: the runtime does not implement it yet.");
 
 			// ---- ControlTemplate ----
 
