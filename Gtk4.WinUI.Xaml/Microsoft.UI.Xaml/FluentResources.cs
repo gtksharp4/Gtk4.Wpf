@@ -57,7 +57,15 @@ static partial class FluentResources
 		value = null!;
 		if (key is not string name)
 			return false;
-		return Table(theme == ElementTheme.Light).TryGetValue(name, out value!);
+		if (Table(theme == ElementTheme.Light).TryGetValue(name, out value!))
+			return true;
+		// The keyed TextBlock styles (TitleTextBlockStyle, ...) are system defaults, found without XamlControlsResources.
+		if (FluentTextStyles.TryGet(name, out var style))
+		{
+			value = style;
+			return true;
+		}
+		return false;
 	}
 
 	/// <summary>Copies the Light and Dark ("Default") resources into the theme dictionaries of <paramref name="target"/>.</summary>

@@ -280,7 +280,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 				switch (e.Name.LocalName)
 				{
 					case "String": return WinUIValues.Literal(e.Value);
-					case "Double": return WinUIValues.Convert(text, typeof(double), _r, ErrFor(e));
+					case "Double": return "(double)" + WinUIValues.Convert(text, typeof(double), _r, ErrFor(e));
 					case "Int32": return WinUIValues.Convert(text, typeof(int), _r, ErrFor(e));
 					case "Boolean": return WinUIValues.Convert(text, typeof(bool), _r, ErrFor(e));
 					case "Null": return "null";

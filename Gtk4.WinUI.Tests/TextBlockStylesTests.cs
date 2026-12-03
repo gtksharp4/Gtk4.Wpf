@@ -85,3 +85,23 @@ public class UseSystemFocusVisualsTests : GtkTestBase
 		});
 	}
 }
+
+public class ApplicationTextStylesTests : GtkTestBase
+{
+	[Fact]
+	public void An_application_finds_the_system_text_styles_without_XamlControlsResources()
+	{
+		Run(() => Application.Start(p => new HelloApplication
+		{
+			Launched = a =>
+			{
+				try
+				{
+					Assert.IsType<Style>(a.Resources["TitleTextBlockStyle"]);
+					Assert.True(a.Resources.TryGetValue("BodyTextBlockStyle", out _));
+				}
+				finally { a.Exit(); }
+			},
+		}));
+	}
+}

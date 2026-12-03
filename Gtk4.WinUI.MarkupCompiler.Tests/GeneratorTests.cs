@@ -285,7 +285,7 @@ public class GeneratorTests
 		string code = Gen(Wrap("Application", "<Application.Resources><ResourceDictionary><x:String x:Key=\"S\">v</x:String>"
 			+ "<x:Double x:Key=\"D\">2</x:Double></ResourceDictionary></Application.Resources>", "A.B"), "Page");
 		Assert.Contains("[\"S\"] = \"v\";", code);
-		Assert.Contains("[\"D\"] = 2;", code);
+		Assert.Contains("[\"D\"] = (double)2;", code);
 		Assert.Contains("x:Key", Fails(Wrap("Application", "<Application.Resources><ResourceDictionary><SolidColorBrush/></ResourceDictionary></Application.Resources>", "A.B")).Message);
 	}
 

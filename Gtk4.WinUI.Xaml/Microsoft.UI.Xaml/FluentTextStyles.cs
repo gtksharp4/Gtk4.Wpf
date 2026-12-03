@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using Microsoft.UI.Text;
 using Microsoft.UI.Xaml.Controls;
 
@@ -10,7 +12,36 @@ namespace Microsoft.UI.Xaml;
 /// </summary>
 static class FluentTextStyles
 {
+	[ThreadStatic]
+	static Dictionary<string, Style>? _styles;
+
+	/// <summary>The style named <paramref name="key"/>, built once per thread (a dependency object belongs to its thread).</summary>
+	public static bool TryGet(string key, out Style style)
+	{
+		if (_styles == null)
+		{
+			var styles = new Dictionary<string, Style>(StringComparer.Ordinal);
+			Fill(styles);
+			_styles = styles;
+		}
+		return _styles.TryGetValue(key, out style!);
+	}
+
 	public static void Populate(ResourceDictionary target)
+	{
+		foreach (var key in Keys)
+			if (TryGet(key, out var style))
+				target[key] = style;
+	}
+
+	static readonly string[] Keys =
+	{
+		"BaseTextBlockStyle", "HeaderTextBlockStyle", "SubheaderTextBlockStyle", "TitleTextBlockStyle",
+		"SubtitleTextBlockStyle", "BodyTextBlockStyle", "CaptionTextBlockStyle", "BodyStrongTextBlockStyle",
+		"BodyLargeTextBlockStyle", "BodyLargeStrongTextBlockStyle", "TitleLargeTextBlockStyle", "DisplayTextBlockStyle",
+	};
+
+	static void Fill(Dictionary<string, Style> target)
 	{
 		var baseStyle = Make(null, 14, FontWeights.SemiBold);
 		target["BaseTextBlockStyle"] = baseStyle;

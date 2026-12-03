@@ -44,7 +44,8 @@ static class CorpusSample
 	public static Assembly Compile(string dir, string rootNamespace, IEnumerable<string> xamlFiles,
 		IEnumerable<string> codeFiles)
 	{
-		var ct = TestContext.Current.CancellationToken;
+		// Not TestContext.Current: the first caller may be the GTK thread, whose context belongs to the fixture.
+		var ct = System.Threading.CancellationToken.None;
 		var sources = new List<string>();
 		using (var generator = new WinUIXamlCodeGenerator { ItemType = "Page" })
 		{
