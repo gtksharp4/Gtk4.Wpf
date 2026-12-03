@@ -7,6 +7,7 @@ namespace Microsoft.UI.Xaml.Controls;
 public partial class NavigationView
 {
 	readonly StackPanel _suggestStack = new StackPanel();
+	readonly Border _suggestInset = new Border { Padding = new Thickness(12, 4, 12, 4) };
 
 	public static DependencyProperty AutoSuggestBoxProperty { get; } = DependencyProperty.Register(
 		nameof(AutoSuggestBox), typeof(AutoSuggestBox), typeof(NavigationView), new PropertyMetadata(null!));
@@ -23,15 +24,22 @@ public partial class NavigationView
 		var box = AutoSuggestBox;
 		var custom = PaneCustomContent;
 		if (box == null)
+		{
+			if (_suggestStack.Children.Count > 0)
+			{
+				_suggestInset.Child = null!;
+				_suggestStack.Children.Clear();
+			}
 			return custom;
-		box.Margin = new Thickness(12, 4, 12, 4);
+		}
 		bool same = _suggestStack.Children.Count == (custom != null ? 2 : 1)
-			&& ReferenceEquals(_suggestStack.Children[0], box)
+			&& ReferenceEquals(_suggestInset.Child, box)
 			&& (custom == null || ReferenceEquals(_suggestStack.Children[1], custom));
 		if (!same)
 		{
 			_suggestStack.Children.Clear();
-			_suggestStack.Children.Add(box);
+			_suggestInset.Child = box;
+			_suggestStack.Children.Add(_suggestInset);
 			if (custom != null)
 				_suggestStack.Children.Add(custom);
 		}

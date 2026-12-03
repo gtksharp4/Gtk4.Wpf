@@ -102,7 +102,7 @@ public class TabViewTests : GtkTestBase
 			log.Clear();
 			view.SelectedIndex = 0;
 			Tap(view.CloseElement(0));
-			Assert.Equal(new[] { "item:A", "view:A:True" }, log);
+			Assert.Equal(new[] { "view:A:True", "item:A" }, log);
 		});
 	}
 

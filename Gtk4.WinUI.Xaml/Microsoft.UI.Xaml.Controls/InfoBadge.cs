@@ -71,7 +71,12 @@ public class InfoBadge : Control
 	public int Value
 	{
 		get => (int)GetValue(ValueProperty);
-		set => SetValue(ValueProperty, value);
+		set
+		{
+			if (value < -1)
+				throw new System.ArgumentOutOfRangeException(nameof(value));
+			SetValue(ValueProperty, value);
+		}
 	}
 
 	internal override System.Collections.Generic.IEnumerable<DependencyObject> LogicalChildren =>
@@ -89,18 +94,10 @@ public class InfoBadge : Control
 
 	void Update()
 	{
-		var icon = IconSourceElements.Create(IconSource) as IconElement;
-		_settings.IconElement = icon!;
 		int value = Value;
-		if (icon != null)
-		{
-			icon.TextPeer.FontSize = 10;
-			_pill.Child = icon;
-			_pill.Width = _pill.Height = 16;
-			_pill.MinWidth = 16;
-			_pill.Padding = new Thickness(0);
-		}
-		else if (value >= 0)
+		var icon = value >= 0 ? null : IconSourceElements.Create(IconSource) as IconElement;
+		_settings.IconElement = icon!;
+		if (value >= 0)
 		{
 			_text.Text = value.ToString(System.Globalization.CultureInfo.InvariantCulture);
 			_pill.Child = _text;
@@ -108,6 +105,14 @@ public class InfoBadge : Control
 			_pill.Width = double.NaN;
 			_pill.MinWidth = 16;
 			_pill.Padding = new Thickness(4, 0, 4, 0);
+		}
+		else if (icon != null)
+		{
+			icon.TextPeer.FontSize = 10;
+			_pill.Child = icon;
+			_pill.Width = _pill.Height = 16;
+			_pill.MinWidth = 16;
+			_pill.Padding = new Thickness(0);
 		}
 		else
 		{

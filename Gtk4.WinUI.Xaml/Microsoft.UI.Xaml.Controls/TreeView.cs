@@ -362,12 +362,13 @@ public partial class TreeView : Control
 		if (content is TreeViewItem own)
 			return own;
 		var template = content == null ? null : ItemTemplate ?? ItemTemplateSelector?.SelectTemplate(content);
-		if (template?.LoadContent() is TreeViewItem fromTemplate)
+		var root = template?.LoadContent();
+		if (root is TreeViewItem fromTemplate)
 		{
 			fromTemplate.DataContext = content!;
 			return fromTemplate;
 		}
-		var item = new TreeViewItem { ContentTemplate = template!, Content = content! };
+		var item = new TreeViewItem { ContentTemplate = ItemContainers.Reusing(template, root)!, Content = content! };
 		if (content != null && content is not UIElement)
 			item.DataContext = content;
 		return item;

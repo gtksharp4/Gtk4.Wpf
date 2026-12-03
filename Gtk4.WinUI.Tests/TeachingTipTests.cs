@@ -130,6 +130,32 @@ public class TeachingTipTests : GtkTestBase
 		});
 	}
 
+	[Fact]
+	public void A_tip_without_CloseButtonContent_and_light_dismiss_shows_a_corner_X_that_closes_it()
+	{
+		Run(() =>
+		{
+			using var h = new OverlayHarness(600, 500);
+			var tip = new TeachingTip { Title = "Only a title", Target = h.Target };
+			h.Root.Children.Add(tip);
+			OverlayHarness.Settle(h.Target);
+			var log = new List<string>();
+			Log(tip, log);
+			tip.IsOpen = true;
+			Assert.True(tip.AlternateCloseButton.Peer.Widget.IsMapped);
+			Assert.False(tip.CloseButton.Peer.Widget.IsMapped);
+			((System.Windows.Controls.Button)tip.AlternateCloseButton.Peer).AutomationClick();
+			Assert.False(tip.IsOpen);
+			Assert.Equal(new[] { "closebutton", "closing:CloseButton", "closed:CloseButton" }, log);
+
+			tip.CloseButtonContent = "Got it";
+			Assert.Equal(Wpf.Visibility.Collapsed, tip.AlternateCloseButton.Peer.Visibility);
+			tip.CloseButtonContent = null!;
+			tip.IsLightDismissEnabled = true;
+			Assert.Equal(Wpf.Visibility.Collapsed, tip.AlternateCloseButton.Peer.Visibility);
+		});
+	}
+
 	sealed class Command : WpfInput.ICommand
 	{
 		readonly System.Action<object?> _run;

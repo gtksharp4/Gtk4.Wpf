@@ -46,16 +46,39 @@ sealed class ItemContainers
 		return result;
 	}
 
+	/// <summary>
+	/// A template whose first instance is the already realised <paramref name="root"/>, so that probing the root type
+	/// does not build the item twice.
+	/// </summary>
+	internal static DataTemplate? Reusing(DataTemplate? template, DependencyObject? root)
+	{
+		var factory = template?.TreeFactory;
+		if (factory == null || root is not FrameworkElement probed)
+			return template;
+		bool used = false;
+		return new DataTemplate
+		{
+			TreeFactory = parent =>
+			{
+				if (used)
+					return factory(parent);
+				used = true;
+				return probed;
+			},
+		};
+	}
+
 	NavigationViewItemBase Wrap(object d)
 	{
 		var chosen = _template ?? _selector?.SelectTemplate(d);
-		if (chosen?.LoadContent() is NavigationViewItemBase fromTemplate)
+		var root = chosen?.LoadContent();
+		if (root is NavigationViewItemBase fromTemplate)
 		{
 			fromTemplate.DataContext = d;
 			fromTemplate.Wrapped = d;
 			return fromTemplate;
 		}
-		var item = new NavigationViewItem { Content = d, ContentTemplate = chosen! };
+		var item = new NavigationViewItem { Content = d, ContentTemplate = Reusing(chosen, root)! };
 		item.Wrapped = d;
 		return item;
 	}

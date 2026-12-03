@@ -336,6 +336,27 @@ public class TreeViewTests : GtkTestBase
 	}
 
 	[Fact]
+	public void A_plain_item_template_is_realised_once_per_item()
+	{
+		Run(() =>
+		{
+			int built = 0;
+			var template = new DataTemplate();
+			template.TreeFactory = _ =>
+			{
+				built++;
+				var text = new TextBlock();
+				text.SetBinding(TextBlock.TextProperty, new Binding { Path = new PropertyPath("Name") });
+				return text;
+			};
+			var view = new TreeView { ItemTemplate = template, ItemsSource = new List<Person> { new Person { Name = "x" } } };
+			var row = (TreeViewItem)view.ContainerFromNode(view.RootNodes[0]);
+			Assert.Contains(row.LogicalChildrenForTests().SelectMany(Flatten), d => d is TextBlock { Text: "x" });
+			Assert.Equal(1, built);
+		});
+	}
+
+	[Fact]
 	public void Rows_are_stacked_and_indented_by_depth_in_a_real_window()
 	{
 		Run(() =>

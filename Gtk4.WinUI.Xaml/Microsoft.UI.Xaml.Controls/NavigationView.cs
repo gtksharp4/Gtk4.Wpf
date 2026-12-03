@@ -10,10 +10,10 @@ namespace Microsoft.UI.Xaml.Controls;
 
 /// <summary>
 /// The navigation shell: a pane of menu, footer and settings items beside (or, with Top, above) the content. The pane
+/// adapts to the width of the control in PaneDisplayMode Auto (Expanded from ExpandedModeThresholdWidth, Compact from
 /// CompactModeThresholdWidth, else Minimal). Overflow, drag and keyboard navigation are not implemented; a
 /// MenuItemsSource entry that is not a NavigationViewItemBase is shown through MenuItemTemplate, else as text through
 /// its ToString.
-/// text through its ToString.
 /// </summary>
 public partial class NavigationView : ContentControl
 {

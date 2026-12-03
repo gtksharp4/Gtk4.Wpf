@@ -120,4 +120,20 @@ public class BreadcrumbAndBadgeTests : GtkTestBase
 			Assert.Equal(8, badge.TemplateSettings.InfoBadgeCornerRadius.TopLeft);
 		});
 	}
+
+	[Fact]
+	public void InfoBadge_shows_the_value_over_the_icon_and_rejects_values_below_minus_one()
+	{
+		Run(() =>
+		{
+			var (host, badge) = BadgeHost(new InfoBadge());
+			using var h = new LayoutHarness(host, 200, 100);
+			badge.Value = 5;
+			badge.IconSource = new SymbolIconSource { Symbol = Symbol.Accept };
+			Assert.True(LayoutHarness.Pump(() => h.Allocation(badge).Height >= 15.5));
+			Assert.Null(badge.TemplateSettings.IconElement);
+			Assert.Throws<System.ArgumentOutOfRangeException>(() => badge.Value = -2);
+			Assert.Equal(5, badge.Value);
+		});
+	}
 }

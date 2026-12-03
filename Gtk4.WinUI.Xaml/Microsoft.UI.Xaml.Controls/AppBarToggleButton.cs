@@ -99,6 +99,9 @@ public class AppBarToggleButton : ToggleButton, ICommandBarElement
 			Rebuild();
 	}
 
+	internal override bool AffectsFluentLook(DependencyProperty dp) =>
+		base.AffectsFluentLook(dp) || dp == IsCheckedProperty;
+
 	internal override void ApplyFluentLook(ElementTheme theme)
 	{
 		if (!IsEnabled)

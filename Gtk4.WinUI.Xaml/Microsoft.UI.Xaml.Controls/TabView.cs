@@ -346,12 +346,13 @@ public partial class TabView : Control
 		if (item is TabViewItem own)
 			return own;
 		var template = TabItemTemplate ?? TabItemTemplateSelector?.SelectTemplate(item);
-		if (template?.LoadContent() is TabViewItem fromTemplate)
+		var root = template?.LoadContent();
+		if (root is TabViewItem fromTemplate)
 		{
 			fromTemplate.DataContext = item;
 			return fromTemplate;
 		}
-		var wrapper = new TabViewItem { ContentTemplate = template! };
+		var wrapper = new TabViewItem { ContentTemplate = ItemContainers.Reusing(template, root)! };
 		wrapper.Content = item;
 		wrapper.DataContext = item;
 		return wrapper;
@@ -582,8 +583,8 @@ public partial class TabView : Control
 		if (index < 0)
 			return;
 		var args = new TabViewTabCloseRequestedEventArgs(_data[index], tab);
-		tab.RaiseCloseRequested(args);
 		_tabCloseRequested?.Invoke(this, args);
+		tab.RaiseCloseRequested(args);
 	}
 
 	void OnTabViewKeyDown(object sender, KeyRoutedEventArgs e)

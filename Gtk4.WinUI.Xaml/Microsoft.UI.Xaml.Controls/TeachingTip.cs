@@ -40,6 +40,11 @@ public class TeachingTip : ContentControl
 	readonly Grid _buttons = new Grid { Margin = new Thickness(16, 16, 16, 16), Visibility = Visibility.Collapsed };
 	readonly Button _action = new Button { Visibility = Visibility.Collapsed, HorizontalAlignment = HorizontalAlignment.Stretch };
 	readonly Button _close = new Button { Visibility = Visibility.Collapsed, HorizontalAlignment = HorizontalAlignment.Stretch };
+	readonly Button _alternateClose = new Button
+	{
+		Content = "\u2715", Width = 24, Height = 24, Padding = new Thickness(0), FontSize = 10,
+		VerticalAlignment = VerticalAlignment.Top, Margin = new Thickness(8, 0, 0, 0), Visibility = Visibility.Collapsed,
+	};
 	TypedEventHandler<TeachingTip, object>? _actionButtonClick;
 	TypedEventHandler<TeachingTip, object>? _closeButtonClick;
 	TypedEventHandler<TeachingTip, TeachingTipClosedEventArgs>? _closed;
@@ -53,6 +58,9 @@ public class TeachingTip : ContentControl
 	{
 		_titleRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 		_titleRow.ColumnDefinitions.Add(new ColumnDefinition());
+		_titleRow.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+		Grid.SetColumn(_alternateClose, 2);
+		_titleRow.Children.Add(_alternateClose);
 		Grid.SetColumn(_titles, 1);
 		_titles.Children.Add(_title);
 		_titles.Children.Add(_subtitle);
@@ -78,12 +86,8 @@ public class TeachingTip : ContentControl
 			_actionButtonClick?.Invoke(this, null!);
 			Run(ActionButtonCommand, ActionButtonCommandParameter);
 		};
-		_close.Click += (s, e) =>
-		{
-			_closeButtonClick?.Invoke(this, null!);
-			Run(CloseButtonCommand, CloseButtonCommandParameter);
-			RequestClose(TeachingTipCloseReason.CloseButton);
-		};
+		_alternateClose.Click += (s, e) => OnCloseButtonClick();
+		_close.Click += (s, e) => OnCloseButtonClick();
 		_popup.Closed += OnPopupClosed;
 		_card.SizeChanged += (s, e) =>
 		{
@@ -316,6 +320,8 @@ public class TeachingTip : ContentControl
 
 	internal Button CloseButton => _close;
 
+	internal Button AlternateCloseButton => _alternateClose;
+
 	internal override IEnumerable<DependencyObject> LogicalChildren => new DependencyObject[] { _popup };
 
 	internal override void PresentContent(object? content)
@@ -340,7 +346,10 @@ public class TeachingTip : ContentControl
 		else if (dp == HeroContentProperty || dp == HeroContentPlacementProperty)
 			UpdateHero();
 		else if (dp == IsLightDismissEnabledProperty)
+		{
 			_popup.IsLightDismissEnabled = (bool)value!;
+			UpdateHeader();
+		}
 		else if (dp == TargetProperty || dp == PreferredPlacementProperty || dp == PlacementMarginProperty)
 			Reposition();
 	}
@@ -473,6 +482,13 @@ public class TeachingTip : ContentControl
 			command.Execute(parameter);
 	}
 
+	void OnCloseButtonClick()
+	{
+		_closeButtonClick?.Invoke(this, null!);
+		Run(CloseButtonCommand, CloseButtonCommandParameter);
+		RequestClose(TeachingTipCloseReason.CloseButton);
+	}
+
 	void UpdateHeader()
 	{
 		_title.Text = Title;
@@ -482,7 +498,9 @@ public class TeachingTip : ContentControl
 		var icon = IconSourceElements.Create(IconSource);
 		_iconHost.Child = icon!;
 		_iconHost.Visibility = icon != null ? Visibility.Visible : Visibility.Collapsed;
-		_titleRow.Visibility = Title.Length > 0 || Subtitle.Length > 0 || icon != null
+		bool alternate = CloseButtonContent == null && !IsLightDismissEnabled;
+		_alternateClose.Visibility = alternate ? Visibility.Visible : Visibility.Collapsed;
+		_titleRow.Visibility = alternate || Title.Length > 0 || Subtitle.Length > 0 || icon != null
 			? Visibility.Visible : Visibility.Collapsed;
 	}
 
@@ -498,6 +516,7 @@ public class TeachingTip : ContentControl
 		Grid.SetColumnSpan(_action, CloseButtonContent == null ? 2 : 1);
 		Grid.SetColumnSpan(_close, ActionButtonContent == null ? 2 : 1);
 		Grid.SetColumn(_close, ActionButtonContent == null ? 0 : 1);
+		UpdateHeader();
 	}
 
 	void UpdateHero()
