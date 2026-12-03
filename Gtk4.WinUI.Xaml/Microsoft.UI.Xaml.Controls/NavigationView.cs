@@ -480,13 +480,15 @@ public partial class NavigationView : ContentControl
 			return;
 		ApplySelectionToContainers(item);
 		var container = item == null ? null : ContainerFromMenuItem(item) as NavigationViewItemBase;
-		_selectionChanged?.Invoke(this, new NavigationViewSelectionChangedEventArgs
+		var args = new NavigationViewSelectionChangedEventArgs
 		{
 			SelectedItem = item!,
 			SelectedItemContainer = container!,
 			IsSettingsSelected = ReferenceEquals(item, _settingsItem),
 			RecommendedNavigationTransitionInfo = new EntranceNavigationTransitionInfo(),
-		});
+		};
+		if (!DeferSelectionEvent(args))
+			_selectionChanged?.Invoke(this, args);
 	}
 
 	void ApplySelectionToContainers(object? item)
@@ -582,7 +584,7 @@ public partial class NavigationView : ContentControl
 			return;
 		var declared = AllContainers().FirstOrDefault(c => c.IsSelected);
 		if (declared != null)
-			SelectedItem = declared.DataItem;
+			SelectDeclaredContainer(declared);
 	}
 
 	// Items ----------------------------------------------------------------------------------------------------
