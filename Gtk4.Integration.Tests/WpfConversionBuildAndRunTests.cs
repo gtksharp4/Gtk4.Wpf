@@ -46,7 +46,8 @@ public class WpfConversionBuildAndRunTests
 		DotnetCli.Result build = default;
 		for (int attempt = 0; attempt < 2; attempt++)
 		{
-			build = DotnetCli.Run($"build \"{ws.SolutionPath}\" -c Debug", ws.Root, TimeSpan.FromMinutes(5));
+			build = DotnetCli.Run($"build \"{ws.SolutionPath}\" -c Debug -nodeReuse:false -p:UseSharedCompilation=false",
+				ws.Root, TimeSpan.FromMinutes(5));
 			if (build.ExitCode == 0)
 				return;
 		}

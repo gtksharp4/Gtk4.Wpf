@@ -79,4 +79,22 @@ if ($LASTEXITCODE) { exit $LASTEXITCODE }
 # The WinUI elements on real GTK 4 widgets, on the same STA GTK thread setup.
 Write-Host '== WinUI tests (real GTK 4 widgets, STA GTK thread) =='
 dotnet test Gtk4.WinUI.Tests -c Debug --no-build --logger trx
+if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+# The WinUI census tool (portable, no GTK): not in the solution, so this builds it.
+Write-Host "== WinUICensus tests =="
+dotnet test tools/WinUICensus.Tests -c Debug --logger trx
+if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+# The drop-in end-to-end gates: the WinUI template and the WPF sample get the package, convert, build and run on
+# GTK (Windows detects the window). They restore from the repo Packages feed, so the dependency packages are packed
+# first; every dotnet child runs with node reuse off and a bounded wait, so orphaned MSBuild nodes cannot hang it.
+Write-Host "== pack the drop-in dependencies =="
+foreach ($proj in "Gtk4.WindowsBase", "Gtk4.PresentationFramework", "Gtk4.MarkupCompiler", "Gtk4.WinUI.Foundation", "Gtk4.WinUI.Xaml") {
+	dotnet pack "$proj/$proj.csproj" -c Debug --no-build
+	if ($LASTEXITCODE) { exit $LASTEXITCODE }
+}
+
+Write-Host "== Integration tests (drop-in conversion, build and run) =="
+dotnet test Gtk4.Integration.Tests -c Debug --no-build --logger trx
 exit $LASTEXITCODE
