@@ -31,17 +31,29 @@ echo "== build (Debug; GeneratePackageOnBuild off - CI tests, it does not pack) 
 # The filter leaves out the WPF HelloWorld sample (net10.0-windows): it needs the Windows SDK.
 dotnet build Gtk4.Wpf.CrossPlatform.slnf -c Debug -p:GeneratePackageOnBuild=false
 
+# Every suite runs even when an earlier one fails (as on macOS), so one red suite does not hide the others;
+# the script exits non-zero at the end.
+failed=0
+
 # The logic suites (WindowsBase DP/dispatcher, MarkupCompiler XAML->code, Wpf.ProjectConverter) need
 # no GTK runtime or display.
 echo "== WindowsBase unit tests =="
-run_annotated "Linux WindowsBase.Tests" dotnet test Gtk4.WindowsBase.Tests -c Debug --no-build --logger trx
+run_annotated "Linux WindowsBase.Tests" dotnet test Gtk4.WindowsBase.Tests -c Debug --no-build --logger trx || failed=1
 
 echo "== MarkupCompiler unit tests =="
-run_annotated "Linux MarkupCompiler.Tests" dotnet test Gtk4.MarkupCompiler.Tests -c Debug --no-build --logger trx
+run_annotated "Linux MarkupCompiler.Tests" dotnet test Gtk4.MarkupCompiler.Tests -c Debug --no-build --logger trx || failed=1
 
 # PackedNuspecTests inspects the real package; the build above runs with GeneratePackageOnBuild off.
 echo "== pack Gtk4.Wpf =="
 dotnet pack Gtk4.Wpf/Gtk4.Wpf.csproj -c Debug --no-build
+
+# The drop-in end-to-end gate
+# below restores Gtk4.WinUI from this feed, so its dependency packages are packed too (a multi-targeted project
+# packs from its own outer pack; --no-build reuses the build above).
+echo "== pack the Gtk4.WinUI dependencies =="
+for proj in Gtk4.WindowsBase Gtk4.PresentationFramework Gtk4.MarkupCompiler Gtk4.WinUI.Foundation Gtk4.WinUI.Xaml; do
+  dotnet pack "$proj/$proj.csproj" -c Debug --no-build
+done
 
 # Gtk4WinUIPackedNuspecTests inspects the WinUI drop-in package, packed the same way.
 echo "== pack Gtk4.WinUI =="
@@ -49,15 +61,15 @@ dotnet pack Gtk4.WinUI/Gtk4.WinUI.csproj -c Debug --no-build
 
 echo "== Wpf.ProjectConverter unit tests =="
 run_annotated "Linux ProjectConverter.Tests" \
-	dotnet test Gtk4.Wpf.ProjectConverter.Tests -c Debug --no-build --logger trx
+	dotnet test Gtk4.Wpf.ProjectConverter.Tests -c Debug --no-build --logger trx || failed=1
 
 # The WinUI logic suites: the Foundation surface (conformance against the real WinUI metadata) and the WinUI
 # markup compiler. No GTK runtime or display.
 echo "== WinUI Foundation unit tests =="
-run_annotated "Linux WinUI.Foundation.Tests" dotnet test Gtk4.WinUI.Foundation.Tests -c Debug --no-build --logger trx
+run_annotated "Linux WinUI.Foundation.Tests" dotnet test Gtk4.WinUI.Foundation.Tests -c Debug --no-build --logger trx || failed=1
 
 echo "== WinUI MarkupCompiler unit tests =="
-run_annotated "Linux WinUI.MarkupCompiler.Tests" dotnet test Gtk4.WinUI.MarkupCompiler.Tests -c Debug --no-build --logger trx
+run_annotated "Linux WinUI.MarkupCompiler.Tests" dotnet test Gtk4.WinUI.MarkupCompiler.Tests -c Debug --no-build --logger trx || failed=1
 
 # XF_GTK_REQUIRE_NATIVE turns "no display / no GTK runtime" from a skip into a failure: both are
 # installed above, so an unusable environment means the apt or Xvfb step silently broke.
@@ -67,7 +79,7 @@ run_gtk_tests() {
     xvfb-run -a --server-args="-screen 0 1280x1024x24" \
       dotnet test Gtk4.PresentationFramework.Tests -c Debug --no-build --logger trx
 }
-run_annotated "Linux PresentationFramework.Tests" run_gtk_tests
+run_annotated "Linux PresentationFramework.Tests" run_gtk_tests || failed=1
 
 # The UI test driver and the sample UI tests share the GTK setup above; they also run under Xvfb.
 echo "== Wpf.Testing tests (UI driver over real GTK 4 widgets and official samples, headless under Xvfb) =="
@@ -76,7 +88,7 @@ run_ui_tests() {
     xvfb-run -a --server-args="-screen 0 1280x1024x24" \
       dotnet test Gtk4.Wpf.Testing.Tests -c Debug --no-build --logger trx
 }
-run_annotated "Linux Wpf.Testing.Tests" run_ui_tests
+run_annotated "Linux Wpf.Testing.Tests" run_ui_tests || failed=1
 
 # The WinUI elements on real GTK 4 widgets, under the same Xvfb setup.
 echo "== WinUI tests (real GTK 4 widgets, headless under Xvfb) =="
@@ -85,4 +97,17 @@ run_winui_tests() {
     xvfb-run -a --server-args="-screen 0 1280x1024x24" \
       dotnet test Gtk4.WinUI.Tests -c Debug --no-build --logger trx
 }
-run_annotated "Linux WinUI.Tests" run_winui_tests
+run_annotated "Linux WinUI.Tests" run_winui_tests || failed=1
+
+# The WinUI census tool: portable (it compiles a stand-in SDK in memory), no GTK and no display. It is not
+# in the solution, so this builds it.
+echo "== WinUICensus tests =="
+run_annotated "Linux WinUICensus.Tests" dotnet test tools/WinUICensus.Tests -c Debug --logger trx || failed=1
+
+# The drop-in gate: the pristine `dotnet new winui` project gets the Gtk4.WinUI package, converts, builds and runs
+# headlessly, inside the dotnet SDK image (the runner has docker). Consumes the packages packed above; a bounded
+# wait (the script times its first build), and a non-zero exit (4 = converted by hand only) fails the job.
+echo "== WinUI drop-in end-to-end gate =="
+WINUI_GATE_NUGET_CACHE="${NUGET_PACKAGES:-$HOME/.nuget/packages}" bash scripts/winui/hello-gate-linux.sh || failed=1
+
+exit "$failed"

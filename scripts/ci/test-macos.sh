@@ -51,6 +51,10 @@ run_annotated "macOS WinUI.Foundation.Tests" dotnet test Gtk4.WinUI.Foundation.T
 echo "== WinUI MarkupCompiler unit tests =="
 run_annotated "macOS WinUI.MarkupCompiler.Tests" dotnet test Gtk4.WinUI.MarkupCompiler.Tests -c Debug --no-build --logger trx
 
+# The WinUI census tool is portable (it compiles a stand-in SDK in memory); not in the solution, so this builds it.
+echo "== WinUICensus tests =="
+run_annotated "macOS WinUICensus.Tests" dotnet test tools/WinUICensus.Tests -c Debug --logger trx
+
 echo "== install the GTK 4 runtime via Homebrew =="
 brew install gtk4 >/dev/null
 GTK_PREFIX="$(brew --prefix)"

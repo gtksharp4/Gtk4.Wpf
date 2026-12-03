@@ -34,7 +34,9 @@ static class DotnetCli
 			return new Result(-1, output + Environment.NewLine + "[timed out]");
 		}
 
-		p.WaitForExit(); // ensure the async output readers have flushed
+		// Flush the async readers, bounded: an MSBuild node left running (node reuse) holds the redirected pipes
+		// open, and an unbounded wait for end-of-stream then hangs the test forever.
+		p.WaitForExit(5000);
 		return new Result(p.ExitCode, output.ToString());
 	}
 }

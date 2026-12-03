@@ -16,6 +16,15 @@ namespace Gtk4.Integration.Tests;
 /// </summary>
 public class WinUIConversionBuildAndRunTests
 {
+	// CI sets XF_GTK_REQUIRE_NATIVE=1: a missing feed or runtime must fail the gate, not skip it green.
+	[System.Diagnostics.CodeAnalysis.DoesNotReturn]
+	static void SkipOrFail(string reason)
+	{
+		if (Environment.GetEnvironmentVariable("XF_GTK_REQUIRE_NATIVE") == "1")
+			Assert.Fail(reason);
+		Assert.Skip(reason);
+	}
+
 	[Fact]
 	public void WinUI_template_converts_builds_and_runs_on_Gtk()
 	{
@@ -24,14 +33,14 @@ public class WinUIConversionBuildAndRunTests
 
 		string? packagesDir = PackageFeed.FindPackagesDirectory();
 		if (packagesDir == null)
-			Assert.Skip("Repository Packages folder not found.");
+			SkipOrFail("Repository Packages folder not found.");
 
 		string? version = PackageFeed.LatestVersion(packagesDir, "Gtk4.WinUI");
 		if (version == null)
-			Assert.Skip("Gtk4.WinUI package not in the Packages folder; build the solution first.");
+			SkipOrFail("Gtk4.WinUI package not in the Packages folder; build the solution first.");
 
 		if (!GtkRuntime.IsAvailable())
-			Assert.Skip("Native GTK 4 runtime not found on PATH.");
+			SkipOrFail("Native GTK 4 runtime not found on PATH.");
 
 		using var ws = WinUIWorkspace.Create();
 		ws.UseGtk4WinUI(packagesDir, version);

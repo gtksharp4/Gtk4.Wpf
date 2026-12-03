@@ -113,6 +113,19 @@ public class UnsupportedWinRtScannerTests : IDisposable
 	}
 
 	[Fact]
+	public void A_project_scan_skips_hidden_folders_such_as_a_NuGet_cache_inside_the_project()
+	{
+		Directory.CreateDirectory(Path.Combine(_dir, ".nuget-packages", "pkg", "include"));
+		File.WriteAllText(Path.Combine(_dir, "App.csproj"), "<Project />");
+		File.WriteAllText(Path.Combine(_dir, ".nuget-packages", "pkg", "include", "Init.cs"), "using Windows.Web.Http;");
+		File.WriteAllText(Path.Combine(_dir, "A.cs"), "using Windows.Gaming.Input;");
+
+		var findings = UnsupportedWinRtScanner.ScanProject(Path.Combine(_dir, "App.csproj"));
+
+		Assert.Equal(new[] { "A.cs" }, findings.Select(f => Path.GetRelativePath(_dir, f.File)));
+	}
+
+	[Fact]
 	public void A_project_scan_skips_build_output_and_orders_files()
 	{
 		Directory.CreateDirectory(Path.Combine(_dir, "obj", "x"));
