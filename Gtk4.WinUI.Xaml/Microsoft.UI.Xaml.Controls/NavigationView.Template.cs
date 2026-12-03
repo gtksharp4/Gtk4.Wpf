@@ -78,7 +78,12 @@ public partial class NavigationView
 
 	internal override IEnumerable<DependencyObject> LogicalChildren => new DependencyObject[] { _rootGrid };
 
-	internal override void PresentContent(object? content) => _contentPresenter.Content = content!;
+	internal override void PresentContent(object? content)
+	{
+		_contentPresenter.ContentTemplate = ContentTemplate;
+		_contentPresenter.ContentTemplateSelector = ContentTemplateSelector;
+		_contentPresenter.Content = content!;
+	}
 
 	internal override void OnActualThemeChangedCore(ElementTheme theme)
 	{
@@ -261,7 +266,7 @@ public partial class NavigationView
 		_paneTitleText.Text = PaneTitle;
 		_paneTitleText.Visibility = PaneTitle.Length > 0 && !strip ? Visibility.Visible : Visibility.Collapsed;
 		_paneHeaderPresenter.Content = (strip ? null : PaneHeader)!;
-		_paneCustomPresenter.Content = (strip ? null : PaneCustomContent)!;
+		_paneCustomPresenter.Content = (strip ? null : PaneCustomOrSuggest())!;
 		_paneFooterPresenter.Content = (strip ? null : PaneFooter)!;
 
 		UpdateHeader();

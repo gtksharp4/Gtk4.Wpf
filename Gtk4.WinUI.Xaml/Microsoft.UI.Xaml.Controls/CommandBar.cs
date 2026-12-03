@@ -168,7 +168,7 @@ public class CommandBar : AppBar
 
 	void ApplyBarState(ICommandBarElement element)
 	{
-		if (element is AppBarButton button)
+		if (AppBarCommandRef.Of(element) is { } button)
 		{
 			button.BarLabelPosition = DefaultLabelPosition;
 			button.Rebuild();
@@ -180,7 +180,7 @@ public class CommandBar : AppBar
 		if (element is not UIElement ui)
 			throw new ArgumentException("A command must be an element.", nameof(element));
 		ApplyBarState(element);
-		if (element is AppBarButton b)
+		if (AppBarCommandRef.Of(element) is { } b)
 			b.SetInOverflow(false);
 		else if (element is AppBarSeparator s)
 			s.SetInOverflow(false);
@@ -203,10 +203,10 @@ public class CommandBar : AppBar
 	{
 		if (element is not UIElement ui)
 			throw new ArgumentException("A command must be an element.", nameof(element));
-		if (element is AppBarButton b)
+		if (AppBarCommandRef.Of(element) is { } b)
 		{
 			b.SetInOverflow(true);
-			b.Click += OnSecondaryClick;
+			b.AddClick(OnSecondaryClick);
 		}
 		else if (element is AppBarSeparator s)
 			s.SetInOverflow(true);
@@ -217,8 +217,8 @@ public class CommandBar : AppBar
 
 	void OnSecondaryRemoved(int index, ICommandBarElement element)
 	{
-		if (element is AppBarButton b)
-			b.Click -= OnSecondaryClick;
+		if (AppBarCommandRef.Of(element) is { } b)
+			b.RemoveClick(OnSecondaryClick);
 		if (element is FrameworkElement fe)
 			fe.SetParentCore(null);
 		RefreshOverflowButton();
@@ -260,7 +260,7 @@ public class CommandBar : AppBar
 			foreach (var element in _owner._secondary)
 				if (element is UIElement ui)
 				{
-					if (element is AppBarButton button)
+					if (AppBarCommandRef.Of(element) is { } button)
 						button.Rebuild();
 					_panel.Children.Add(ui.Peer);
 				}

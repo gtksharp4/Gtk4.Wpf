@@ -178,6 +178,7 @@ public sealed class Popup : FrameworkElement
 				: WpfMedia.Brushes.Transparent;
 		_surface = new OverlaySurface(xamlRoot.Window, layer, () => IsOpen = false);
 		_surface.Show(wrapper, Position(xamlRoot.Window, wrapper));
+		_surface.Follow(size => Position(xamlRoot.Window, wrapper, size));
 		_surface.EnsureFocusInside();
 		_opened?.Invoke(this, null!);
 	}
@@ -225,12 +226,15 @@ public sealed class Popup : FrameworkElement
 		var surface = _surface;
 		if (surface == null || _wrapper == null)
 			return;
-		surface.Move(Position(surface.Window, _wrapper));
+		var actual = _wrapper.ActualWidth > 0 && _wrapper.ActualHeight > 0
+			? new Wpf.Size(_wrapper.ActualWidth, _wrapper.ActualHeight) : (Wpf.Size?)null;
+		surface.Move(Position(surface.Window, _wrapper, actual));
 	}
 
-	Wpf.Point Position(Window window, Wpf.FrameworkElement wrapper)
+	Wpf.Point Position(Window window, Wpf.FrameworkElement wrapper, Wpf.Size? actual = null)
 	{
 		var bounds = window.OverlaySize;
+		var size = actual ?? wrapper.DesiredSize;
 		var target = PlacementTarget;
 		Wpf.Point at;
 		if (target != null)
@@ -239,8 +243,8 @@ public sealed class Popup : FrameworkElement
 			var mode = OverlayPlacement.FromPopup(DesiredPlacement);
 			mode = OverlayPlacement.Resolve(
 				mode == FlyoutPlacementMode.Auto ? FlyoutPlacementMode.Bottom : mode,
-				rect, wrapper.DesiredSize, bounds, 0);
-			at = OverlayPlacement.Compute(mode, rect, wrapper.DesiredSize, bounds, 0, false);
+				rect, size, bounds, 0);
+			at = OverlayPlacement.Compute(mode, rect, size, bounds, 0, false);
 			UpdateActualPlacement(mode);
 		}
 		else if (System.Windows.Media.VisualTreeHelper.GetParent(Peer) != null)
@@ -250,8 +254,8 @@ public sealed class Popup : FrameworkElement
 		at = new Wpf.Point(at.X + HorizontalOffset, at.Y + VerticalOffset);
 		if (ShouldConstrainToRootBounds && bounds.Width > 0 && bounds.Height > 0)
 			at = new Wpf.Point(
-				Math.Max(0, Math.Min(at.X, bounds.Width - wrapper.DesiredSize.Width)),
-				Math.Max(0, Math.Min(at.Y, bounds.Height - wrapper.DesiredSize.Height)));
+				Math.Max(0, Math.Min(at.X, bounds.Width - size.Width)),
+				Math.Max(0, Math.Min(at.Y, bounds.Height - size.Height)));
 		return at;
 	}
 

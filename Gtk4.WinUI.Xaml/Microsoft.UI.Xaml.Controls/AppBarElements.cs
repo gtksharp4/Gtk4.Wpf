@@ -100,61 +100,8 @@ public class AppBarButton : Button, ICommandBarElement
 			? BarLabelPosition != CommandBarDefaultLabelPosition.Collapsed
 			: false);
 
-	internal void Rebuild()
-	{
-		var peer = (WpfC.Button)Peer;
-		peer.BorderThickness = new Wpf.Thickness(0);
-		peer.Background = System.Windows.Media.Brushes.Transparent;
-		var icon = Icon;
-		var iconPeer = icon?.Peer;
-		if (iconPeer?.Parent is WpfC.Panel old)
-			old.Children.Remove(iconPeer);
-		if (IsInOverflow)
-		{
-			var row = MenuRow.NewGrid();
-			MenuRow.AddIcon(row, icon);
-			MenuRow.AddText(row, Label);
-			string accelerator = KeyboardAcceleratorTextOverride;
-			if (accelerator.Length == 0)
-				foreach (var a in KeyboardAccelerators)
-				{
-					accelerator = AcceleratorFormat.Format(a);
-					break;
-				}
-			if (accelerator.Length > 0)
-			{
-				var accel = new WpfC.TextBlock { Text = accelerator, Opacity = 0.7 };
-				WpfC.Grid.SetColumn(accel, 2);
-				row.Children.Add(accel);
-			}
-			peer.HorizontalContentAlignment = Wpf.HorizontalAlignment.Stretch;
-			peer.Padding = new Wpf.Thickness(8, 7, 8, 7);
-			peer.Content = row;
-			return;
-		}
-		bool right = BarLabelPosition == CommandBarDefaultLabelPosition.Right;
-		var stack = new WpfC.StackPanel
-		{
-			Orientation = right ? WpfC.Orientation.Horizontal : WpfC.Orientation.Vertical,
-			HorizontalAlignment = Wpf.HorizontalAlignment.Center,
-		};
-		if (iconPeer != null)
-		{
-			iconPeer.HorizontalAlignment = Wpf.HorizontalAlignment.Center;
-			stack.Children.Add(iconPeer);
-		}
-		if (LabelVisible)
-			stack.Children.Add(new WpfC.TextBlock
-			{
-				Text = Label,
-				FontSize = 12,
-				HorizontalAlignment = Wpf.HorizontalAlignment.Center,
-				Margin = right ? new Wpf.Thickness(8, 0, 0, 0) : new Wpf.Thickness(0, 2, 0, 0),
-			});
-		peer.Padding = new Wpf.Thickness(10, 4, 10, 4);
-		peer.MinWidth = IsCompact || !LabelVisible ? 40 : 68;
-		peer.Content = stack;
-	}
+	internal void Rebuild() => AppBarCommandLayout.Rebuild(
+		this, Label, Icon, IsCompact, IsInOverflow, LabelVisible, BarLabelPosition, KeyboardAcceleratorTextOverride, null);
 }
 
 /// <summary>A divider between the commands of a command bar.</summary>

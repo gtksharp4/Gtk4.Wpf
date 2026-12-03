@@ -222,7 +222,12 @@ public class NavigationViewItem : NavigationViewItemBase
 	/// <summary>The element a tap on the item lands on (the item row, without the child items).</summary>
 	internal UIElement TapTarget => _row;
 
-	internal override void PresentContent(object? content) => _presenter.Content = content!;
+	internal override void PresentContent(object? content)
+	{
+		_presenter.ContentTemplate = ContentTemplate;
+		_presenter.ContentTemplateSelector = ContentTemplateSelector;
+		_presenter.Content = content!;
+	}
 
 	internal override void OnAttached()
 	{
@@ -268,7 +273,7 @@ public class NavigationViewItem : NavigationViewItemBase
 
 	void RebuildChildren()
 	{
-		var built = _containers.Build(Data);
+		var built = _containers.Build(Data, Owner?.MenuItemTemplate, Owner?.MenuItemTemplateSelector);
 		_childPanel.Children.Clear();
 		foreach (var c in built)
 			_childPanel.Children.Add(c);
@@ -311,7 +316,12 @@ public class NavigationViewItemHeader : NavigationViewItemBase
 
 	internal override IEnumerable<DependencyObject> LogicalChildren => new DependencyObject[] { _root };
 
-	internal override void PresentContent(object? content) => _presenter.Content = content!;
+	internal override void PresentContent(object? content)
+	{
+		_presenter.ContentTemplate = ContentTemplate;
+		_presenter.ContentTemplateSelector = ContentTemplateSelector;
+		_presenter.Content = content!;
+	}
 
 	internal override void OnAttached() =>
 		_root.Visibility = IsCompactMode ? Visibility.Collapsed : Visibility.Visible;

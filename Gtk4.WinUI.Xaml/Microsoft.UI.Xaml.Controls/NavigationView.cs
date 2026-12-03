@@ -11,9 +11,9 @@ namespace Microsoft.UI.Xaml.Controls;
 /// <summary>
 /// The navigation shell: a pane of menu, footer and settings items beside (or, with Top, above) the content. The pane
 /// adapts to the width of the control in PaneDisplayMode Auto (Expanded from ExpandedModeThresholdWidth, Compact from
-/// CompactModeThresholdWidth, else Minimal). Item templates (MenuItemTemplate), AutoSuggestBox, overflow, drag and
-/// keyboard navigation are not implemented; a MenuItemsSource entry that is not a NavigationViewItemBase is shown as
-/// text through its ToString.
+/// CompactModeThresholdWidth, else Minimal). Overflow, drag and keyboard navigation are not implemented; a
+/// MenuItemsSource entry that is not a NavigationViewItemBase is shown through MenuItemTemplate, else as text through
+/// its ToString.
 /// </summary>
 public partial class NavigationView : ContentControl
 {
@@ -368,7 +368,8 @@ public partial class NavigationView : ContentControl
 	internal override void ApplyToPeer(DependencyProperty dp, object? value)
 	{
 		base.ApplyToPeer(dp, value);
-		if (dp == SelectedItemProperty) OnSelectedItemChanged(value);
+		if (dp == MenuItemTemplateProperty || dp == MenuItemTemplateSelectorProperty) RebuildItemTemplates();
+		else if (dp == SelectedItemProperty) OnSelectedItemChanged(value);
 		else if (dp == IsPaneOpenProperty) OnIsPaneOpenChanged((bool)value!);
 		else if (dp == PaneDisplayModeProperty) OnPaneDisplayModeChanged((NavigationViewPaneDisplayMode)value!);
 		else if (dp == MenuItemsSourceProperty) WatchMenuSource(value);
@@ -379,6 +380,7 @@ public partial class NavigationView : ContentControl
 			|| dp == IsBackEnabledProperty || dp == IsPaneToggleButtonVisibleProperty || dp == IsPaneVisibleProperty
 			|| dp == OpenPaneLengthProperty || dp == CompactPaneLengthProperty || dp == PaneTitleProperty
 			|| dp == PaneHeaderProperty || dp == PaneCustomContentProperty || dp == PaneFooterProperty
+			|| dp == AutoSuggestBoxProperty
 			|| dp == HeaderProperty || dp == AlwaysShowHeaderProperty || dp == ContentOverlayProperty)
 			UpdateTemplate();
 	}
@@ -614,7 +616,7 @@ public partial class NavigationView : ContentControl
 		if (!_templateBuilt)
 			return;
 		IEnumerable<object> data = MenuItemsSource is IEnumerable source ? source.Cast<object>() : _menuItems;
-		_menu = _menuContainers.Build(data);
+		_menu = _menuContainers.Build(data, MenuItemTemplate, MenuItemTemplateSelector);
 		FillItems(_menuPanel, _menu);
 	}
 
@@ -623,7 +625,7 @@ public partial class NavigationView : ContentControl
 		if (!_templateBuilt)
 			return;
 		IEnumerable<object> data = FooterMenuItemsSource is IEnumerable source ? source.Cast<object>() : _footerItems;
-		_footer = _footerContainers.Build(data);
+		_footer = _footerContainers.Build(data, MenuItemTemplate, MenuItemTemplateSelector);
 		FillFooter();
 	}
 }
