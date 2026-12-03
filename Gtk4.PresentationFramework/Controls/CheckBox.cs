@@ -28,21 +28,24 @@ public partial class CheckBox : ToggleButton
 		AlignGlyph(_check, VerticalContentAlignment);
 		_check.Toggled += (s, e) => GtkToggled(_check.Active);
 		PresentAtCreation();
+		ApplyTemplateRoot();
 		return _check;
 	}
 
 	internal override bool GtkWidgetReady => _check != null;
 
+	internal override Gtk.Widget? NativeButton => _check;
+
 	internal override void SetGtkChild(Gtk.Widget? child)
 	{
-		if (_check != null) _check.Child = child!;
+		if (_check != null && !IsTemplateRootHosted) _check.Child = child!;
 	}
 
 	internal override bool RaisesClickOnToggled(bool active) => true;
 
 	internal override void SetGtkLabel(string mnemonic)
 	{
-		if (_check != null) _check.Label = mnemonic;
+		if (_check != null && !IsTemplateRootHosted) _check.Label = mnemonic;
 	}
 
 	internal override void SetGtkActive(bool active)

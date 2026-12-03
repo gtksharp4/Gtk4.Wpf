@@ -16,7 +16,6 @@ public class ToggleButton : ButtonBase
 		peer.Checked += (s, e) => OnPeerStateChanged(_checked);
 		peer.Unchecked += (s, e) => OnPeerStateChanged(_unchecked);
 		peer.Indeterminate += (s, e) => OnPeerStateChanged(_indeterminate);
-		ApplyFluentLook(ThemeResources.LookupTheme);
 	}
 
 	public static DependencyProperty IsCheckedProperty { get; } = DependencyProperty.Register(
@@ -91,24 +90,13 @@ public class ToggleButton : ButtonBase
 			finally { _syncing = false; }
 			// The peer raised its event while the guard was set: the DP is already current.
 		}
+		if (dp == IsCheckedProperty)
+			UpdateVisualState(true);
 	}
 
-	internal override bool AffectsFluentLook(DependencyProperty dp) =>
-		base.AffectsFluentLook(dp) || dp == IsCheckedProperty;
+	/// <summary>The check state the combined common states carry: Checked, Indeterminate, or none while unchecked.</summary>
+	internal virtual string CheckPrefix => IsChecked == true ? "Checked" : IsChecked == null ? "Indeterminate" : "";
 
-	internal override void ApplyFluentLook(ElementTheme theme)
-	{
-		if (!IsEnabled)
-			ApplyLook(
-				theme, "TextFillColorDisabledBrush", "ControlFillColorDisabledBrush",
-				"ControlStrokeColorDefaultBrush");
-		else if (IsChecked != false)
-			ApplyLook(
-				theme, "TextOnAccentFillColorPrimaryBrush", "AccentFillColorDefaultBrush",
-				"AccentFillColorDefaultBrush");
-		else
-			ApplyLook(
-				theme, "TextFillColorPrimaryBrush", "ControlFillColorDefaultBrush",
-				"ControlStrokeColorDefaultBrush");
-	}
+	internal override string CommonStateName(string common) =>
+		CheckPrefix.Length == 0 || common != "Normal" ? CheckPrefix + common : CheckPrefix;
 }

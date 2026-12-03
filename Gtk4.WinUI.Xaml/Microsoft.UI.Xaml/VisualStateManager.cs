@@ -146,7 +146,8 @@ public sealed class VisualState : DependencyObject
 				continue;
 			try
 			{
-				object? value = BindingPath.Coerce(slot.Property.PropertyType, slot.Wrap?.Invoke(setter.Value) ?? setter.Value);
+				object raw = setter.Value is ThemeRef themed ? themed.Resolve(root)! : setter.Value;
+				object? value = BindingPath.Coerce(slot.Property.PropertyType, slot.Wrap?.Invoke(raw) ?? raw);
 				slot.Owner.SetOverlayValue(slot.Property, setter, value);
 				_held.Add((slot.Owner, slot.Property));
 				_heldKeys.Add(setter);

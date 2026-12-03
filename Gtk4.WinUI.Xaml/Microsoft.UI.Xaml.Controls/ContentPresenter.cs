@@ -70,7 +70,7 @@ public partial class ContentPresenter : FrameworkElement
 		set => SetValue(BorderThicknessProperty, value);
 	}
 
-	/// <summary>Stored only.</summary>
+	/// <summary>Rounds the corners of the background and border.</summary>
 	public CornerRadius CornerRadius
 	{
 		get => (CornerRadius)GetValue(CornerRadiusProperty);
@@ -111,6 +111,8 @@ public partial class ContentPresenter : FrameworkElement
 			peer.Padding = ((Thickness)value!).ToWpf();
 			((PaddedContentControl)peer).ApplyPadding();
 		}
+		else if (dp == CornerRadiusProperty)
+			((PaddedContentControl)peer).ApplyCornerRadius(((CornerRadius)value!).ToWpf());
 		else if (dp == HorizontalContentAlignmentProperty)
 			peer.HorizontalContentAlignment = ((HorizontalAlignment)value!).ToWpf();
 		else if (dp == VerticalContentAlignmentProperty)

@@ -131,9 +131,9 @@ public partial class Control : FrameworkElement
 		if (Peer is not WpfC.Control peer)
 			return;
 		if (dp == ForegroundProperty) peer.Foreground = ((Brush?)value).ToWpf();
-		else if (dp == BackgroundProperty) peer.Background = ((Brush?)value).ToWpf();
-		else if (dp == BorderBrushProperty) peer.BorderBrush = ((Brush?)value).ToWpf();
-		else if (dp == BorderThicknessProperty) peer.BorderThickness = ((Thickness)value!).ToWpf();
+		else if (dp == BackgroundProperty) { if (!IsTemplated) peer.Background = ((Brush?)value).ToWpf(); }
+		else if (dp == BorderBrushProperty) { if (!IsTemplated) peer.BorderBrush = ((Brush?)value).ToWpf(); }
+		else if (dp == BorderThicknessProperty) { if (!IsTemplated) peer.BorderThickness = ((Thickness)value!).ToWpf(); }
 		else if (dp == PaddingProperty) peer.Padding = ((Thickness)value!).ToWpf();
 		else if (dp == FontSizeProperty) peer.FontSize = (double)value!;
 		else if (dp == FontWeightProperty) peer.FontWeight = ((FontWeight)value!).ToWpf();

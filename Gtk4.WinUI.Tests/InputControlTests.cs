@@ -732,7 +732,7 @@ public class InputControlTests : GtkTestBase
 			Assert.Equal(Resource("ControlFillColorDefaultBrush", ElementTheme.Dark),
 				PeerColor(((WpfC.Control)box.Peer).Background));
 			Assert.Equal(Resource("ControlFillColorDefaultBrush", ElementTheme.Dark),
-				PeerColor(((WpfC.Control)toggle.Peer).Background));
+				((Microsoft.UI.Xaml.Media.SolidColorBrush)((Border)toggle.TemplateRoot!.FindName("Chrome")).Background).Color.ToWpf());
 
 			root.RequestedTheme = ElementTheme.Light;
 			Assert.Equal(primary, PeerColor(((WpfC.Control)box.Peer).Foreground));
@@ -745,16 +745,20 @@ public class InputControlTests : GtkTestBase
 		Run(() =>
 		{
 			var toggle = new ToggleButton();
-			var peer = (WpfC.Control)toggle.Peer;
-			Assert.Equal(Resource("ControlFillColorDefaultBrush", ElementTheme.Light), PeerColor(peer.Background));
+			new StackPanel().Children.Add(toggle);
+			var chrome = (Border)toggle.TemplateRoot!.FindName("Chrome");
+			WpfM.Color Fill() => ((Microsoft.UI.Xaml.Media.SolidColorBrush)chrome.Background).Color.ToWpf();
+			var label = (ContentPresenter)toggle.TemplateRoot!.FindName("ContentPresenter");
+			WpfM.Color Text() => ((Microsoft.UI.Xaml.Media.SolidColorBrush)label.Foreground).Color.ToWpf();
+			Assert.Equal(Resource("ControlFillColorDefaultBrush", ElementTheme.Light), Fill());
 			toggle.IsChecked = true;
-			Assert.Equal(Resource("AccentFillColorDefaultBrush", ElementTheme.Light), PeerColor(peer.Background));
-			Assert.Equal(Resource("TextOnAccentFillColorPrimaryBrush", ElementTheme.Light), PeerColor(peer.Foreground));
+			Assert.Equal(Resource("AccentFillColorDefaultBrush", ElementTheme.Light), Fill());
+			Assert.Equal(Resource("TextOnAccentFillColorPrimaryBrush", ElementTheme.Light), Text());
 			toggle.IsChecked = false;
 			toggle.IsEnabled = false;
-			Assert.Equal(Resource("TextFillColorDisabledBrush", ElementTheme.Light), PeerColor(peer.Foreground));
+			Assert.Equal(Resource("TextFillColorDisabledBrush", ElementTheme.Light), Text());
 			toggle.IsEnabled = true;
-			Assert.Equal(Resource("TextFillColorPrimaryBrush", ElementTheme.Light), PeerColor(peer.Foreground));
+			Assert.Equal(Resource("TextFillColorPrimaryBrush", ElementTheme.Light), Text());
 		});
 	}
 
@@ -786,6 +790,8 @@ public class InputControlTests : GtkTestBase
 			{
 				var check = new CheckBox();
 				var text = new TextBox();
+				var host = new StackPanel();
+				host.Children.Add(check);
 				Assert.Equal(Resource("TextFillColorPrimaryBrush", ElementTheme.Dark),
 					PeerColor(((WpfC.Control)check.Peer).Foreground));
 				Assert.Equal(Resource("ControlFillColorDefaultBrush", ElementTheme.Dark),
@@ -801,10 +807,13 @@ public class InputControlTests : GtkTestBase
 		Run(() =>
 		{
 			var link = new HyperlinkButton();
-			var peer = (WpfC.Control)link.Peer;
-			Assert.Equal(Resource("AccentTextFillColorPrimaryBrush", ElementTheme.Light), PeerColor(peer.Foreground));
-			Assert.Equal(WpfM.Colors.Transparent, PeerColor(peer.Background));
-			Assert.Equal(default(Wpf.Thickness), peer.BorderThickness);
+			new StackPanel().Children.Add(link);
+			Assert.Equal(Resource("AccentTextFillColorPrimaryBrush", ElementTheme.Light),
+				((Microsoft.UI.Xaml.Media.SolidColorBrush)link.Foreground).Color.ToWpf());
+			Assert.Equal(Resource("SubtleFillColorTransparentBrush", ElementTheme.Light),
+				((Microsoft.UI.Xaml.Media.SolidColorBrush)link.Background).Color.ToWpf());
+			Assert.Equal(Resource("SubtleFillColorTransparentBrush", ElementTheme.Light),
+				((Microsoft.UI.Xaml.Media.SolidColorBrush)link.BorderBrush).Color.ToWpf());
 		});
 	}
 
