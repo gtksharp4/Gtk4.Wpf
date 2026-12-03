@@ -18,7 +18,8 @@ public partial class TabView
 		{
 			double room = _stripGrid.ActualWidth - _stripHeader.ActualWidth
 				- (_addButton.Visibility == Visibility.Visible ? _addButton.ActualWidth : 0)
-				- (_stripFooter.Visibility == Visibility.Visible ? _stripFooter.DesiredSize.Width : 0);
+				- (_stripFooter.Visibility == Visibility.Visible
+					? Math.Max(_stripFooter.DesiredSize.Width, _stripFooter.ActualWidth) : 0);
 			width = room > 0 ? Math.Round(Math.Max(EqualMinWidth, Math.Min(EqualMaxWidth, room / _cells.Count)))
 				: EqualMaxWidth;
 		}

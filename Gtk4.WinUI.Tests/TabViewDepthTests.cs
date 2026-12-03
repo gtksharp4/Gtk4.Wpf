@@ -182,9 +182,14 @@ public class TabViewDepthTests : GtkTestBase
 			Assert.True(LayoutHarness.Pump(() => view.TabElement(2).Peer.ActualWidth > 0));
 			var footer = (Border)view.TabStripFooter;
 			Assert.True(LayoutHarness.Pump(() => footer.Peer.ActualWidth > 0));
-			footer.Peer.Widget.ComputeBounds(h.Window.Peer.Widget, out var f);
-			view.Peer.Widget.ComputeBounds(h.Window.Peer.Widget, out var v);
-			Assert.True(f.X + f.Width <= v.X + v.Width + 1.5, "footer is outside the TabView");
+			// The tabs shrink once the footer is measured, which may be after the strip itself was laid out.
+			bool Inside()
+			{
+				footer.Peer.Widget.ComputeBounds(h.Window.Peer.Widget, out var f);
+				view.Peer.Widget.ComputeBounds(h.Window.Peer.Widget, out var v);
+				return f.X + f.Width <= v.X + v.Width + 1.5;
+			}
+			Assert.True(LayoutHarness.Pump(Inside), "footer is outside the TabView");
 		});
 	}
 
