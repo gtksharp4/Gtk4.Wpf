@@ -80,6 +80,35 @@ public class TextBoxChromeGtkTests : WpfGtkTestBase
 	});
 
 	[Fact]
+	public void Multiline_translucent_Background_blends_with_the_backdrop() => Run(() =>
+	{
+		// The box paints the Background, as WPF's Border does; the text area adds no white under it.
+		var brush = new SolidColorBrush(Color.FromArgb(0xB3, 0xFF, 0xFF, 0xFF));
+		var (win, px) = Show(new TextBox { TextWrapping = TextWrapping.Wrap, Background = brush }, 100, 40);
+		try
+		{
+			// 0.7 white over (0,128,0): 179 red, 217 green, 179 blue.
+			var c = px.At(80, 20);
+			Assert.True(Near(c, 179, 217, 179), $"translucent fill blends with the backdrop, was {c}");
+		}
+		finally { win.Close(); }
+	});
+
+	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public void BorderBrush_alone_recolours_the_1px_frame(bool multiline) => Run(() =>
+	{
+		var (win, px) = Show(new TextBox { AcceptsReturn = multiline, BorderBrush = Brushes.Red }, 100, 40);
+		try
+		{
+			Assert.True(Near(px.At(0, 20), 255, 0, 0), $"left edge, was {px.At(0, 20)}");
+			Assert.True(Near(px.At(50, 39), 255, 0, 0), $"bottom edge, was {px.At(50, 39)}");
+		}
+		finally { win.Close(); }
+	});
+
+	[Fact]
 	public void Wrapping_box_with_an_explicit_Height_wraps_and_clips() => Run(() =>
 	{
 		var tb = new TextBox { TextWrapping = TextWrapping.Wrap, Text = "2675 Middlefield Rd" };

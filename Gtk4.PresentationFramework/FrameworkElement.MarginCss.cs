@@ -42,8 +42,8 @@ public abstract partial class FrameworkElement
 		int w = -1, h = -1;
 		if (_sizeRequested)
 		{
-			w = SizeRequest(Width, MinWidth, MaxWidth);
-			h = SizeRequest(Height, MinHeight, MaxHeight);
+			w = RequestedWidth();
+			h = RequestedHeight();
 			// WPF: desired = max(0, size + margin); a negative sum beyond the size would make GTK report a
 			// negative minimum size, so the Right/Bottom part gives way first.
 			if (w >= 0)
