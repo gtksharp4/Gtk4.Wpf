@@ -170,11 +170,11 @@ public partial class Control
 					trigger.ActiveChanged += ReevaluateTriggers;
 		if (window != null)
 		{
-			global::Windows.Foundation.TypedEventHandler<object, WindowSizeChangedEventArgs> handler = (s, e) => PushWindowSize(window);
+			global::Windows.Foundation.TypedEventHandler<object, WindowSizeChangedEventArgs> handler = (s, e) => PushWindowSize(e.Size.Width, e.Size.Height);
 			window.SizeChanged += handler;
 			_triggerWindow = window;
 			_triggerWindowDetach = () => window.SizeChanged -= handler;
-			PushWindowSize(window);
+			PushWindowSize(window.Bounds.Width, window.Bounds.Height);
 		}
 		ReevaluateTriggers();
 	}
@@ -193,13 +193,12 @@ public partial class Control
 					trigger.ActiveChanged -= ReevaluateTriggers;
 	}
 
-	void PushWindowSize(Microsoft.UI.Xaml.Window window)
+	void PushWindowSize(double width, double height)
 	{
-		var bounds = window.Bounds;
 		foreach (var group in VisualStateManager.GroupsOf(_templateRoot) ?? new System.Collections.Generic.List<VisualStateGroup>())
 			foreach (var state in group.States)
 				foreach (var trigger in state.StateTriggers.OfType<AdaptiveTrigger>())
-					trigger.SetWindowSize(bounds.Width, bounds.Height);
+					trigger.SetWindowSize(width, height);
 	}
 
 	void ReevaluateTriggers()

@@ -116,6 +116,10 @@ public class StylingRuntimeTests : GtkTestBase
 				var button = new Button();
 				host.Children.Add(button);
 				Assert.Equal(61.0, button.Width);
+				var content = new Button();
+				var window = new Window { NoActivate = true, Content = content };
+				Assert.Equal(61.0, content.Width);
+				window.Close();
 				app.Exit();
 			},
 		}));
@@ -612,6 +616,39 @@ public class StylingRuntimeTests : GtkTestBase
 			Assert.Equal(6.0, named.Width, 3);
 			storyboard.SkipToFill();
 			Assert.Equal(8.0, named.Width, 3);
+		});
+	}
+	[Fact]
+	public void AdaptiveTriggers_follow_the_size_of_the_window_the_control_sits_in()
+	{
+		Run(() =>
+		{
+			var template = GtkTemplateRuntime.CreateControlTemplate(typeof(Button), owner =>
+			{
+				var narrow = Named(new VisualState(), "Narrow");
+				narrow.StateTriggers.Add(new AdaptiveTrigger { MinWindowWidth = 0 });
+				var wide = Named(new VisualState(), "Wide");
+				wide.StateTriggers.Add(new AdaptiveTrigger { MinWindowWidth = 700 });
+				var root = new Border();
+				var group = new VisualStateGroup();
+				group.States.Add(narrow);
+				group.States.Add(wide);
+				VisualStateManager.GetVisualStateGroups(root).Add(group);
+				return root;
+			});
+			foreach (var (width, expected) in new[] { (900, "Wide"), (400, "Narrow") })
+			{
+				var button = new Button { Template = template };
+				var window = new Window { NoActivate = true, Content = button };
+				try
+				{
+					window.AppWindow.Resize(new Windows.Graphics.SizeInt32(width, 500));
+					window.Activate();
+					Assert.True(Pump(() => window.Bounds.Width > 0 && Current(button) == expected),
+						"width " + window.Bounds.Width + " state " + Current(button));
+				}
+				finally { window.Close(); }
+			}
 		});
 	}
 }
