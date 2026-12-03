@@ -42,3 +42,31 @@ public class TextBlockStylesTests : GtkTestBase
 		Assert.IsType<Style>(resources["BodyTextBlockStyle"]);
 	}
 }
+
+/// <summary>Control.FontFamily (setters in control styles, such as the focus-visuals sample's check box, use it).</summary>
+public class ControlFontFamilyTests : GtkTestBase
+{
+	[Fact]
+	public void FontFamily_defaults_to_the_auto_family_and_reaches_the_peer_when_set()
+	{
+		Run(() =>
+		{
+			var check = new CheckBox();
+			Assert.Equal(Microsoft.UI.Xaml.Media.FontFamily.XamlAutoFontFamily, check.FontFamily);
+			check.FontFamily = new Microsoft.UI.Xaml.Media.FontFamily("Courier New");
+			Assert.Equal("Courier New", ((System.Windows.Controls.Control)check.Peer).FontFamily.Source);
+		});
+	}
+
+	[Fact]
+	public void A_style_setter_can_set_FontFamily()
+	{
+		Run(() =>
+		{
+			var style = new Style(typeof(CheckBox));
+			style.Setters.Add(new Setter(Control.FontFamilyProperty, new Microsoft.UI.Xaml.Media.FontFamily("Courier New")));
+			var check = new CheckBox { Style = style };
+			Assert.Equal("Courier New", check.FontFamily.Source);
+		});
+	}
+}

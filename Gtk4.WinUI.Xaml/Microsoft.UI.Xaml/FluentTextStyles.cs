@@ -6,7 +6,7 @@ namespace Microsoft.UI.Xaml;
 /// <summary>
 /// The keyed TextBlock styles of the Windows App SDK 2.7.0 generic.xaml (BaseTextBlockStyle, TitleTextBlockStyle, ...):
 /// the sizes and weights of the type ramp. They sit in <see cref="XamlControlsResources"/> like the real ones. Setters
-/// the layer's TextBlock has no property for (TextTrimming, TextLineBounds, OpticalMarginAlignment) are left out.
+/// the layer has no property for (TextLineBounds, OpticalMarginAlignment, LineStackingStrategy) are left out.
 /// </summary>
 static class FluentTextStyles
 {
@@ -33,7 +33,10 @@ static class FluentTextStyles
 		if (basedOn != null)
 			style.BasedOn = basedOn;
 		else
+		{
 			style.Setters.Add(new Setter(TextBlock.TextWrappingProperty, TextWrapping.Wrap));
+			style.Setters.Add(new Setter(TextBlock.TextTrimmingProperty, TextTrimming.CharacterEllipsis));
+		}
 		if (size != null)
 			style.Setters.Add(new Setter(TextBlock.FontSizeProperty, size.Value));
 		if (weight != null)
