@@ -131,7 +131,8 @@ public class AutomationPeerTests : WinUIUiWindowTest<CustomWindow>
 		App.Invoke(() => WinUIAutomationProperties.SetAccessibilityView(Page.Plain, AccessibilityView.Raw));
 		Assert.False(plain.Current.IsControlElement);
 		Assert.False(plain.Current.IsContentElement);
-		Assert.Equal(AccessibilityView.Raw, App.Invoke(() => WinUIAutomationProperties.GetAccessibilityView(Page.Plain)));
+		var view = App.Invoke(() => WinUIAutomationProperties.GetAccessibilityView(Page.Plain));
+		Assert.Equal(AccessibilityView.Raw, view);
 	}
 
 	[WinUIUiFact]
@@ -139,7 +140,8 @@ public class AutomationPeerTests : WinUIUiWindowTest<CustomWindow>
 	{
 		App.Invoke(() => WinUIAutomationProperties.SetAccessibilityView(Page.Plain, AccessibilityView.Raw));
 		var window = App.MainWindow;
-		var controls = window.FindAll(TreeScope.Descendants, new PropertyCondition(AutomationElement.IsControlElementProperty, true)).Cast<AutomationElement>();
+		var isControl = new PropertyCondition(AutomationElement.IsControlElementProperty, true);
+		var controls = window.FindAll(TreeScope.Descendants, isControl).Cast<AutomationElement>();
 		Assert.DoesNotContain(controls, e => e.Current.AutomationId == "PlainOne");
 		Assert.Contains(controls, e => e.Current.AutomationId == "fancy-FancyOne");
 	}

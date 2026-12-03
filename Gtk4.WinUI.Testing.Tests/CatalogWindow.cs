@@ -45,7 +45,8 @@ public sealed class CatalogWindow : Window
 		Combo = new ComboBox { Name = "SizeCombo" };
 		foreach (var size in new[] { "Small", "Medium", "Large" })
 			Combo.Items.Add(size);
-		Details = new Expander { Name = "DetailsExpander", Header = "Details", Content = new TextBlock { Text = "More" } };
+		Details = new Expander { Name = "DetailsExpander", Header = "Details" };
+		Details.Content = new TextBlock { Text = "More" };
 		Status = new TextBlock { Name = "StatusText", Text = "Ready" };
 
 		var stack = new StackPanel { Spacing = 8, Margin = new Thickness(12) };
@@ -85,11 +86,11 @@ public sealed class CatalogWindow : Window
 
 	public ScrollViewer Scroller { get; }
 
-	public string? Selected { get; private set; }
+	public string? Selected { get; set; }
 
-	public string? SelectedFruit { get; private set; }
+	public string? SelectedFruit { get; set; }
 
-	public ContentDialogResult? DialogResult { get; private set; }
+	public ContentDialogResult? DialogResult { get; set; }
 
 	Task<ContentDialogResult> ShowDialog()
 	{

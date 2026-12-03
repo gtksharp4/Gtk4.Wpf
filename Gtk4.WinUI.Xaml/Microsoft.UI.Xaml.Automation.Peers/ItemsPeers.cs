@@ -20,6 +20,7 @@ public class SelectorAutomationPeer : ItemsControlAutomationPeer, ISelectionProv
 	public SelectorAutomationPeer(Selector owner) : base(owner)
 	{
 		_selection = new NativeProviders.SelectorSelection(owner);
+		owner.SelectionChanged += OnSelectionChanged;
 	}
 
 	public bool CanSelectMultiple => _selection.CanSelectMultiple;
@@ -30,6 +31,27 @@ public class SelectorAutomationPeer : ItemsControlAutomationPeer, ISelectionProv
 
 	protected override object? GetPatternCore(PatternInterface patternInterface) =>
 		patternInterface == PatternInterface.Selection ? this : base.GetPatternCore(patternInterface);
+
+	// The items' peers tell a listening client what was selected or deselected.
+	void OnSelectionChanged(object sender, SelectionChangedEventArgs e)
+	{
+		var selector = (Selector)Owner;
+		var selected = _selection.CanSelectMultiple
+			? AutomationEvents.SelectionItemPatternOnElementAddedToSelection
+			: AutomationEvents.SelectionItemPatternOnElementSelected;
+		Raise(selector, e.RemovedItems, AutomationEvents.SelectionItemPatternOnElementRemovedFromSelection);
+		Raise(selector, e.AddedItems, selected);
+	}
+
+	static void Raise(Selector selector, System.Collections.Generic.IList<object> items, AutomationEvents raised)
+	{
+		if (!ListenerExists(raised))
+			return;
+		foreach (var item in items)
+			if (item != null && selector.ContainerFromItem(item) is UIElement container
+				&& CreatePeerForElement(container) is { } peer)
+				peer.RaiseAutomationEvent(raised);
+	}
 }
 
 public class ListViewBaseAutomationPeer : SelectorAutomationPeer

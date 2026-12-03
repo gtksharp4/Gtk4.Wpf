@@ -133,7 +133,8 @@ public class CatalogDriverTests : WinUIUiWindowTest<CatalogWindow>
 			Assert.Equal("Cherry", FrameworkElementAutomationPeer.FromElement(Page.Items).GetChildren()
 				.Single(c => c.GetName() == "Cherry").GetName());
 			Assert.False(peer.CanSelectMultiple);
-			var item = (ISelectionItemProvider)items[2].GetPattern(Microsoft.UI.Xaml.Automation.Peers.PatternInterface.SelectionItem)!;
+			var pattern = items[2].GetPattern(Microsoft.UI.Xaml.Automation.Peers.PatternInterface.SelectionItem);
+			var item = (ISelectionItemProvider)pattern!;
 			Assert.True(item.IsSelected);
 			Assert.NotNull(item.SelectionContainer);
 		});
@@ -157,7 +158,7 @@ public class CatalogDriverTests : WinUIUiWindowTest<CatalogWindow>
 	public void Scroll_moves_a_scroll_viewer_through_the_Scroll_pattern()
 	{
 		App.Invoke(() => Page.Scroller.Height = 120);
-		App.WaitUntil(() => App.Invoke(() => Page.Scroller.ScrollableHeight) > 0, description: "the content to overflow");
+		App.WaitUntil(() => App.Invoke(() => Page.Scroller.ScrollableHeight) > 0, description: "overflow");
 		var scroller = App.Find(By.AutomationId("PageScroller"));
 		var pattern = (ScrollPattern)scroller.GetCurrentPattern(ScrollPattern.Pattern);
 		Assert.True(pattern.Current.VerticallyScrollable);
@@ -223,7 +224,8 @@ public class CatalogDriverTests : WinUIUiWindowTest<CatalogWindow>
 		Assert.True(App.Screenshot(App.Find(By.AutomationId("OpenDialogButton"))).Length > 100);
 
 		string previous = WinUIAppHost.EvidenceDirectory;
-		string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "winui-evidence-" + Guid.NewGuid().ToString("N"));
+		string dir = System.IO.Path.Combine(
+			System.IO.Path.GetTempPath(), "winui-evidence-" + Guid.NewGuid().ToString("N"));
 		WinUIAppHost.EvidenceDirectory = dir;
 		try
 		{
@@ -237,5 +239,15 @@ public class CatalogDriverTests : WinUIUiWindowTest<CatalogWindow>
 			WinUIAppHost.EvidenceDirectory = previous;
 			if (System.IO.Directory.Exists(dir)) System.IO.Directory.Delete(dir, true);
 		}
+	}
+
+	[WinUIUiFact]
+	public void Selecting_an_item_raises_the_SelectionItem_event_for_a_listening_client()
+	{
+		var selected = new System.Collections.Generic.List<string>();
+		Automation.AddAutomationEventHandler(SelectionItemPattern.ElementSelectedEvent, App.MainWindow,
+			TreeScope.Subtree, (s, e) => selected.Add(((AutomationElement)s).Current.Name));
+		App.Find(By.Name("Cherry")).Select();
+		App.WaitUntil(() => selected.Contains("Cherry"), description: "the selection event");
 	}
 }

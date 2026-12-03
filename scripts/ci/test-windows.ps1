@@ -79,4 +79,9 @@ if ($LASTEXITCODE) { exit $LASTEXITCODE }
 # The WinUI elements on real GTK 4 widgets, on the same STA GTK thread setup.
 Write-Host '== WinUI tests (real GTK 4 widgets, STA GTK thread) =='
 dotnet test Gtk4.WinUI.Tests -c Debug --no-build --logger trx
+if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+# The WinUI UI test driver and its UI tests (the template app and a catalog page), over the same GTK thread setup.
+Write-Host '== WinUI.Testing tests (UI driver over real GTK 4 widgets) =='
+dotnet test Gtk4.WinUI.Testing.Tests -c Debug --no-build --logger trx
 exit $LASTEXITCODE
