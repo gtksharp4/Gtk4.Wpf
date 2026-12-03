@@ -49,24 +49,32 @@ public partial class InfoBar : Control
 {
 	readonly Border _frame = new Border
 	{
-		CornerRadius = new CornerRadius(4), BorderThickness = new Thickness(1), MinHeight = 48,
+		CornerRadius = new CornerRadius(4), BorderThickness = new Thickness(1),
 		Visibility = Visibility.Collapsed,
 	};
-	readonly Grid _grid = new Grid();
-	readonly TextBlock _icon = new TextBlock
+	readonly Grid _grid = new Grid { MinHeight = 48 };
+	// The severity icon: a 16 px disc in the severity colour with a drawn glyph (the icon font is not on every platform).
+	readonly Grid _icon = new Grid
 	{
-		FontSize = 16, Margin = new Thickness(16, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center,
+		Width = 16, Height = 16, Margin = new Thickness(16, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center,
 	};
 	readonly StackPanel _text = new StackPanel
 	{
-		Orientation = Orientation.Horizontal, Margin = new Thickness(12, 12, 12, 12),
+		Orientation = Orientation.Horizontal, Margin = new Thickness(14, 12, 12, 12),
 		VerticalAlignment = VerticalAlignment.Center,
 	};
 	readonly TextBlock _title = new TextBlock { FontWeight = new global::Windows.UI.Text.FontWeight(600) };
-	readonly TextBlock _message = new TextBlock { Margin = new Thickness(8, 0, 0, 0) };
+	readonly TextBlock _message = new TextBlock { Margin = new Thickness(12, 0, 0, 0) };
 	readonly ContentPresenter _content = new ContentPresenter();
 	readonly Border _actionHost = new Border { VerticalAlignment = VerticalAlignment.Center };
-	readonly Button _close = new Button { Content = "\u2715", MinWidth = 32, Height = 32, Margin = new Thickness(4, 0, 8, 0) };
+	readonly Button _close = new Button
+	{
+		Width = 38, Height = 32, Margin = new Thickness(4, 0, 6, 0), BorderThickness = new Thickness(0),
+		Background = FluentBrush.Transparent,
+		Padding = new Thickness(0), HorizontalContentAlignment = HorizontalAlignment.Center,
+		VerticalContentAlignment = VerticalAlignment.Center,
+		VerticalAlignment = VerticalAlignment.Center,
+	};
 	TypedEventHandler<InfoBar, object>? _closeButtonClick;
 	TypedEventHandler<InfoBar, InfoBarClosingEventArgs>? _closing;
 	TypedEventHandler<InfoBar, InfoBarClosedEventArgs>? _closed;
@@ -81,7 +89,7 @@ public partial class InfoBar : Control
 		_grid.ColumnDefinitions.Add(new ColumnDefinition());
 		_grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 		_grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
-		_grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
+		_grid.RowDefinitions.Add(new RowDefinition());
 		_grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 		Grid.SetColumn(_text, 1);
 		Grid.SetColumn(_content, 1);
@@ -287,19 +295,12 @@ public partial class InfoBar : Control
 		_frame.Visibility = IsOpen ? Visibility.Visible : Visibility.Collapsed;
 		_frame.Background = FluentBrush.Get(this, "SystemFillColor" + name + "BackgroundBrush");
 		_frame.BorderBrush = FluentBrush.Get(this, "CardStrokeColorDefaultBrush");
-		_icon.Foreground = FluentBrush.Get(this, "SystemFillColor" + name + "Brush");
-		_icon.Text = Severity switch
-		{
-			InfoBarSeverity.Success => "\u2714",
-			InfoBarSeverity.Warning => "\u26A0",
-			InfoBarSeverity.Error => "\u2716",
-			_ => "\u2139",
-		};
+		UpdateIcon(name);
 		_icon.Visibility = IsIconVisible ? Visibility.Visible : Visibility.Collapsed;
 		_title.Text = Title;
 		_title.Visibility = Title.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
 		_message.Text = Message;
-		_message.Margin = Title.Length > 0 ? new Thickness(8, 0, 0, 0) : new Thickness(0);
+		_message.Margin = Title.Length > 0 ? new Thickness(12, 0, 0, 0) : new Thickness(0);
 		_close.Visibility = IsClosable ? Visibility.Visible : Visibility.Collapsed;
 	}
 }
