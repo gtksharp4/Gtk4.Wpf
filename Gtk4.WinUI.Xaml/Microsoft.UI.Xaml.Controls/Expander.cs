@@ -24,10 +24,10 @@ public sealed class ExpanderCollapsedEventArgs
 }
 
 /// <summary>
-/// A header row that shows or hides the content (below it, or above with ExpandDirection Up). Header templates are not
-/// supported; a non-element Header is shown through its ToString.
+/// A header row that shows or hides the content (below it, or above with ExpandDirection Up). A non-element Header
+/// is shown through HeaderTemplate or its ToString.
 /// </summary>
-public class Expander : ContentControl
+public partial class Expander : ContentControl
 {
 	readonly Border _frame = new Border { CornerRadius = new CornerRadius(4), BorderThickness = new Thickness(1) };
 	readonly Grid _grid = new Grid();
@@ -115,7 +115,12 @@ public class Expander : ContentControl
 
 	internal override IEnumerable<DependencyObject> LogicalChildren => new DependencyObject[] { _frame };
 
-	internal override void PresentContent(object? content) => _content.Content = content!;
+	internal override void PresentContent(object? content)
+	{
+		_content.ContentTemplate = ContentTemplate;
+		_content.ContentTemplateSelector = ContentTemplateSelector;
+		_content.Content = content!;
+	}
 
 	internal override void OnActualThemeChangedCore(ElementTheme theme) => Update();
 
@@ -130,6 +135,10 @@ public class Expander : ContentControl
 			if ((bool)value!) _expanding?.Invoke(this, new ExpanderExpandingEventArgs());
 			else _collapsed?.Invoke(this, new ExpanderCollapsedEventArgs());
 		}
+		else if (dp == HeaderTemplateProperty)
+			_header.ContentTemplate = (DataTemplate)value!;
+		else if (dp == HeaderTemplateSelectorProperty)
+			_header.ContentTemplateSelector = (DataTemplateSelector)value!;
 		else if (dp == ExpandDirectionProperty)
 			Update();
 	}

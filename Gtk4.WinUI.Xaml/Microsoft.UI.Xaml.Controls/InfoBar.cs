@@ -43,9 +43,9 @@ public class InfoBarClosingEventArgs
 
 /// <summary>
 /// An inline message: severity icon and colour, title, message, optional content and action button, and a close button.
-/// The icon is a text glyph; templates (CloseButtonStyle, ContentTemplate) are not supported.
+/// The icon is a text glyph; CloseButtonStyle is not supported.
 /// </summary>
-public class InfoBar : Control
+public partial class InfoBar : Control
 {
 	readonly Border _frame = new Border
 	{
@@ -242,6 +242,8 @@ public class InfoBar : Control
 		base.ApplyToPeer(dp, value);
 		if (dp == IsOpenProperty) OnIsOpenChanged((bool)value!);
 		else if (dp == ActionButtonProperty) _actionHost.Child = (UIElement)value!;
+		else if (dp == ContentTemplateProperty)
+			_content.ContentTemplate = (DataTemplate)value!;
 		else if (dp == ContentProperty)
 		{
 			_content.Content = value!;

@@ -78,7 +78,12 @@ public partial class NavigationView
 
 	internal override IEnumerable<DependencyObject> LogicalChildren => new DependencyObject[] { _rootGrid };
 
-	internal override void PresentContent(object? content) => _contentPresenter.Content = content!;
+	internal override void PresentContent(object? content)
+	{
+		_contentPresenter.ContentTemplate = ContentTemplate;
+		_contentPresenter.ContentTemplateSelector = ContentTemplateSelector;
+		_contentPresenter.Content = content!;
+	}
 
 	internal override void OnActualThemeChangedCore(ElementTheme theme)
 	{
