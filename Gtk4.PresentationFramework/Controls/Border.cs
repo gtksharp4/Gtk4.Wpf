@@ -80,11 +80,29 @@ public partial class Border : FrameworkElement
 
 	Gtk.Frame _frame = null!;
 
+	const string ChromeClass = "wpf-border";
+
+	// A WPF Border has no chrome of its own, so its size is exactly its Width/Height whatever the child. The theme
+	// gives a frame a 1 px border and a label inside it a 4 px margin; GTK adds both outside the child's measure,
+	// where SlotLimit/CapMeasure cannot take them off, so they would push a fixed Border past its size. Border
+	// thickness comes from ElementCssStyle (priority 600) and wins over this baseline.
+	static readonly Lazy<Gtk.CssProvider> _chrome = new Lazy<Gtk.CssProvider>(() =>
+	{
+		var provider = new Gtk.CssProvider();
+		provider.LoadFromData(
+			$"frame.{ChromeClass} {{ border: none; padding: 0; margin: 0; }}\n"
+			+ $"frame.{ChromeClass} > label {{ margin: 0; padding: 0; }}\n");
+		Gtk.StyleContext.AddProviderForDisplay(Gdk.Display.Default!, provider, 590);
+		return provider;
+	});
+
 	/// <inheritdoc/>
 	protected override Gtk.Widget CreateWidget()
 	{
 		_frame = new BackdropFrame();
 		_frame.Label = null; // no title label — pure border
+		_ = _chrome.Value;
+		_frame.AddCssClass(ChromeClass);
 		_frame.Overflow = Gtk.Overflow.Visible; // WPF's Border does not clip; ClipToBounds turns the clip on
 		if (Child != null)
 			_frame.Child = Child.Widget;

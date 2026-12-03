@@ -9,8 +9,8 @@ namespace Gtk4.PresentationFramework.Tests.Controls;
 /// <summary>
 /// WPF measures a Border's child inside the Border's explicit size less its border and padding, so text wider than
 /// the Border is clipped instead of widening it. GTK treats a size request as a minimum, so without the slot cap the
-/// child's natural width grew the Border (seen with a fallback icon font on Linux). The comparisons are against the
-/// same Border with a one-letter child, so they do not depend on the font or on the frame's own chrome.
+/// child's natural width grew the Border (seen with a fallback icon font on Linux). A 40 px Border is exactly 40 px wide, and as wide as
+/// the same Border with a one-letter child.
 /// </summary>
 public class BorderSlotCapTests : WpfGtkTestBase
 {
@@ -42,16 +42,21 @@ public class BorderSlotCapTests : WpfGtkTestBase
 
 	static string Wide => new string('W', 40);
 
-	// The GTK frame still draws about 8 px of its own chrome around a child (a known gap: WPF adds none, and Padding
-	// is not applied as CSS), so the bound allows that; without the cap the 40 Ws made the Border hundreds of px wide.
-	const int FrameChrome = 12;
-
 	[Fact]
 	public void Text_wider_than_a_fixed_Border_does_not_widen_it() => Run(() =>
 	{
 		int narrow = WidthOf(WithText("W", 40));
 		int wide = WidthOf(WithText(Wide, 40));
-		Assert.True(wide <= narrow + FrameChrome, $"narrow {narrow}, wide {wide}");
+		Assert.Equal(40, narrow);
+		Assert.Equal(narrow, wide);
+	});
+
+	[Fact]
+	public void Text_wider_than_a_fixed_Border_with_thickness_and_padding_does_not_widen_it() => Run(() =>
+	{
+		int narrow = WidthOf(WithText("W", 40, new Thickness(2), new Thickness(3)));
+		int wide = WidthOf(WithText(Wide, 40, new Thickness(2), new Thickness(3)));
+		Assert.Equal(narrow, wide);
 	});
 
 	[Fact]
