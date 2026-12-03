@@ -76,6 +76,7 @@ public partial class ContentDialog
 		RefreshChrome();
 		_opened?.Invoke(this, new ContentDialogOpenedEventArgs());
 		FocusDefaultButton();
+		_surface.EnsureFocusInside();
 		return global::Windows.Foundation.Async.FromTask(_completion.Task);
 	}
 
@@ -109,6 +110,8 @@ public partial class ContentDialog
 		_body.Children.Add(_titleText);
 		_body.Children.Add(_titleSlot);
 		TakeOutOfTree();
+		// The dialog itself is not a tab stop; Tab visits its buttons and content.
+		Peer.Focusable = false;
 		_body.Children.Add(Peer);
 
 		_primary = NewButton(ContentDialogButton.Primary);

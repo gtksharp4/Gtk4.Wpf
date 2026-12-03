@@ -112,7 +112,9 @@ public abstract partial class UIElement
 	bool TryGetBounds(UIElement relativeTo, out double x, out double y, out double w, out double h)
 	{
 		x = y = w = h = 0;
-		if (!IsWidgetCreated || !relativeTo.IsWidgetCreated) return false;
+		// HasBackingWidget, not IsWidgetCreated: a Button or a Window keeps its widget outside the box field.
+		if (!(HasBackingWidget || IsWidgetCreated)
+			|| !(relativeTo.HasBackingWidget || relativeTo.IsWidgetCreated)) return false;
 		if (!FocusWidget.ComputeBounds(relativeTo.Widget, out var b)) return false;
 		x = b.X; y = b.Y; w = b.Width; h = b.Height;
 		return w > 0 && h > 0;

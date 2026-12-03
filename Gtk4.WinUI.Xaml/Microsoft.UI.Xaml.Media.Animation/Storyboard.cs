@@ -12,7 +12,7 @@ namespace Microsoft.UI.Xaml.Media.Animation;
 /// holds its property in the animation overlay of the property store, above local values.
 /// </summary>
 [Markup.ContentProperty(Name = "Children")]
-public sealed class Storyboard : Timeline
+public sealed partial class Storyboard : Timeline
 {
 	static readonly ConditionalWeakTable<Timeline, DependencyObject> _targets =
 		new ConditionalWeakTable<Timeline, DependencyObject>();

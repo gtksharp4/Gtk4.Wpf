@@ -199,6 +199,7 @@ public class FlyoutBase : DependencyObject
 			: WpfMedia.Brushes.Transparent;
 		_surface = new OverlaySurface(window, layer, Hide);
 		_surface.Show(card, at);
+		_surface.EnsureFocusInside();
 		_keyHandler = OnWindowKeyDown;
 		window.Peer.AddHandler(Wpf.UIElement.KeyDownEvent, _keyHandler);
 		_surface.Follow(place);

@@ -43,8 +43,18 @@ sealed class StoryboardRun
 		Apply();
 	}
 
+	/// <summary>The leaves of the storyboard with the property each one writes, without starting anything.</summary>
+	public IEnumerable<(Timeline Leaf, PropertyPathResolver Path)> ResolveLeaves()
+	{
+		foreach (var leaf in _storyboard.Leaves())
+			if (Resolve(leaf) is { } slot)
+				yield return (leaf, slot.Path);
+	}
+
 	Slot? Resolve(Timeline leaf)
 	{
+		if (Storyboard.DirectTargetOf(leaf) is { } direct)
+			return new Slot { Leaf = leaf, Path = direct };
 		string path = Storyboard.GetTargetProperty(leaf);
 		if (string.IsNullOrEmpty(path))
 			return null;

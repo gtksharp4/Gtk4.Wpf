@@ -178,6 +178,7 @@ public sealed class Popup : FrameworkElement
 				: WpfMedia.Brushes.Transparent;
 		_surface = new OverlaySurface(xamlRoot.Window, layer, () => IsOpen = false);
 		_surface.Show(wrapper, Position(xamlRoot.Window, wrapper));
+		_surface.EnsureFocusInside();
 		_opened?.Invoke(this, null!);
 	}
 

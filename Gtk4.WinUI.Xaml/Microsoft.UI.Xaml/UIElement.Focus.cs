@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Microsoft.UI.Xaml.Input;
 using Windows.System;
 using Wpf = System.Windows;
@@ -78,6 +79,7 @@ public partial class UIElement
 
 	void ApplyInputToPeer(DependencyProperty dp, object? value)
 	{
+		ApplyNavigationToPeer(dp, value);
 		if (dp == IsTabStopProperty) Peer.IsTabStop = (bool)value!;
 		else if (dp == TabIndexProperty) Peer.TabIndex = (int)value!;
 	}
@@ -102,7 +104,7 @@ public partial class UIElement
 	internal bool IsFocusCandidate =>
 		this is Controls.Control && IsTabStop && Peer.Focusable && Peer.IsEnabled && Visibility == Visibility.Visible;
 
-	/// <summary>The focus candidates at and below <paramref name="scope"/>, in tree order.</summary>
+	/// <summary>The focus candidates at and below <paramref name="scope"/>, in tab order.</summary>
 	internal static IEnumerable<UIElement> FocusCandidates(DependencyObject scope)
 	{
 		if (scope is UIElement element)
@@ -115,9 +117,12 @@ public partial class UIElement
 		var children = (scope as UIElement)?.LogicalChildren;
 		if (children == null)
 			yield break;
-		foreach (var child in children)
-			foreach (var candidate in FocusCandidates(child))
-				yield return candidate;
+		var inner = ByTabIndex(children).SelectMany(FocusCandidates);
+		// Once: Tab visits the container as one stop, entering at its first candidate.
+		if ((scope as UIElement)?.TabFocusNavigation == KeyboardNavigationMode.Once)
+			inner = inner.Take(1);
+		foreach (var candidate in inner)
+			yield return candidate;
 	}
 
 	/// <summary>
