@@ -102,6 +102,10 @@ public partial class Window
 		{
 			GtkAllocationSync.Sync(this);
 			ImplicitAdornerLayer.RepositionAll();
+			// A GTK frame that lays out is a layout pass: WPF raises LayoutUpdated after each one, not only after a
+			// managed Arrange/UpdateLayout.
+			UIElement.NoteLayoutWork();
+			UIElement.FireLayoutUpdated();
 		}
 	}
 
