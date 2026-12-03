@@ -102,7 +102,9 @@ public sealed class BindingExpression : BindingExpressionBase
 			return node != null ? FrameworkElement.FindNameIn(node, _binding.ElementName) : null;
 		}
 		if (_binding.RelativeSource != null)
-			return _binding.RelativeSource.Mode == RelativeSourceMode.Self ? _target : null;
+			return _binding.RelativeSource.Mode == RelativeSourceMode.Self ? _target
+				: _binding.RelativeSource.Mode == RelativeSourceMode.TemplatedParent
+					? (_target as FrameworkElement)?.TemplatedParentCore : null;
 		// A binding on DataContext itself resolves against the parent's DataContext.
 		DependencyObject? start = _target;
 		if (Property == FrameworkElement.DataContextProperty)

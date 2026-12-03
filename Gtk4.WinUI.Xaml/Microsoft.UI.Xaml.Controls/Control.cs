@@ -117,6 +117,11 @@ public partial class Control : FrameworkElement
 	internal override void ApplyToPeer(DependencyProperty dp, object? value)
 	{
 		base.ApplyToPeer(dp, value);
+		if (dp == TemplateProperty)
+		{
+			ApplyTemplate();
+			return;
+		}
 		if (dp == IsEnabledProperty)
 		{
 			Peer.IsEnabled = (bool)value!;
@@ -157,7 +162,7 @@ public class ContentControl : Control
 	internal override void ApplyToPeer(DependencyProperty dp, object? value)
 	{
 		base.ApplyToPeer(dp, value);
-		if (dp == ContentProperty)
+		if (dp == ContentProperty && !IsTemplated)
 			ContentHost.Set(this, (WpfC.ContentControl)Peer, value);
 	}
 
@@ -204,7 +209,7 @@ public class UserControl : Control
 	internal override void ApplyToPeer(DependencyProperty dp, object? value)
 	{
 		base.ApplyToPeer(dp, value);
-		if (dp == ContentProperty)
+		if (dp == ContentProperty && !IsTemplated)
 			ContentHost.Set(this, (WpfC.ContentControl)Peer, value);
 	}
 

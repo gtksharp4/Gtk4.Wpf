@@ -51,6 +51,7 @@ public partial class Window
 				return;
 			_content = value;
 			AttachContent();
+			(value as FrameworkElement)?.RefreshStylesInSubtree();
 		}
 	}
 

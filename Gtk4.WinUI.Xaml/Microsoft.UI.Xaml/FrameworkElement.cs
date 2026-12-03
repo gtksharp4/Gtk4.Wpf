@@ -199,6 +199,8 @@ public partial class FrameworkElement : UIElement
 		RefreshBindings();
 		RefreshActualTheme();
 		RaiseDataContextChanged();
+		if (parent != null)
+			RefreshStylesInSubtree();
 	}
 
 	/// <summary>Pushes <see cref="Margin"/> plus any extra margin a parent layout adds to the peer.</summary>
@@ -224,6 +226,7 @@ public partial class FrameworkElement : UIElement
 		else if (dp == VerticalAlignmentProperty) Peer.VerticalAlignment = ((VerticalAlignment)value!).ToWpf();
 		else if (dp == DataContextProperty) { RefreshBindingsInSubtree(); RaiseDataContextChanged(); }
 		else if (dp == RequestedThemeProperty) { RefreshActualTheme(); ApplyThemeForeground(); }
+		else if (dp == StyleProperty) RefreshStyle();
 	}
 
 	public object FindName(string name)

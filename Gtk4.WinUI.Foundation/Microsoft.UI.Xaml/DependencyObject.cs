@@ -8,7 +8,7 @@ namespace Microsoft.UI.Xaml;
 /// The WinUI property store: a local value over the registered default, no coercion. A change callback fires only
 /// when the effective value really changes.
 /// </summary>
-public class DependencyObject
+public partial class DependencyObject
 {
 	Dictionary<DependencyProperty, object?>? _local;
 	Dictionary<DependencyProperty, object?>? _defaults;
@@ -61,7 +61,7 @@ public class DependencyObject
 		return _local != null && _local.TryGetValue(dp, out var value) ? value! : DependencyProperty.UnsetValue;
 	}
 
-	public object GetAnimationBaseValue(DependencyProperty dp) => GetValue(dp);
+	public object GetAnimationBaseValue(DependencyProperty dp) => BaseValue(dp)!;
 
 	public long RegisterPropertyChangedCallback(DependencyProperty dp, DependencyPropertyChangedCallback callback)
 	{
@@ -83,10 +83,15 @@ public class DependencyObject
 	{
 	}
 
-	object? Effective(DependencyProperty dp)
+	object? Effective(DependencyProperty dp) => TryGetOverlay(dp, out var overlay) ? overlay : BaseValue(dp);
+
+	/// <summary>The value below the animation overlay: local, then style, then the default.</summary>
+	object? BaseValue(DependencyProperty dp)
 	{
 		if (_local != null && _local.TryGetValue(dp, out var value))
 			return value;
+		if (_style != null && _style.TryGetValue(dp, out var styled))
+			return styled;
 		_defaults ??= new Dictionary<DependencyProperty, object?>();
 		if (!_defaults.TryGetValue(dp, out var def))
 			_defaults[dp] = def = dp.DefaultFor(this);
