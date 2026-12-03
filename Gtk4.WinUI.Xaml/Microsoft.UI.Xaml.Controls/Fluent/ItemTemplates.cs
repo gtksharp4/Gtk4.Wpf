@@ -51,20 +51,20 @@ static class ItemTemplates
 		var layout = new Grid();
 		layout.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 		layout.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-		root.Child = layout;
+		// The indicator and the focus visual overlay the layout: spanning its columns would widen the Auto one.
+		var overlay = new Grid();
+		root.Child = overlay;
 
 		var focus = new Border
 		{
 			BorderThickness = new Thickness(2), CornerRadius = new CornerRadius(4), Opacity = 0, IsHitTestVisible = false,
 		}.Named("FocusVisual").Theme(Border.BorderBrushProperty, "FocusStrokeColorOuterBrush");
-		Grid.SetColumnSpan(focus, 2);
 
 		var pill = new Rectangle
 		{
 			Width = 3, Height = 16, RadiusX = 1.5, RadiusY = 1.5, Opacity = 0, Margin = new Thickness(4, 0, 0, 0),
 			HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center,
 		}.Named("SelectionIndicator").Theme(Shape.FillProperty, "AccentFillColorDefaultBrush");
-		Grid.SetColumnSpan(pill, 2);
 
 		var glyph = new FontIcon { Glyph = "", FontSize = 12, Opacity = 0 }.Named("CheckGlyph")
 			.Theme(IconElement.ForegroundProperty, "TextOnAccentFillColorPrimaryBrush");
@@ -92,12 +92,13 @@ static class ItemTemplates
 		if (grid)
 			Grid.SetColumnSpan(presenter, 2);
 
-		layout.Children.Add(pill);
+		overlay.Children.Add(pill);
+		overlay.Children.Add(layout);
 		layout.Children.Add(presenter);
 		if (!grid)
 			Grid.SetColumn(check, 0);
 		layout.Children.Add(check);
-		layout.Children.Add(focus);
+		overlay.Children.Add(focus);
 
 		string[] backgrounds = grid
 			? new[]

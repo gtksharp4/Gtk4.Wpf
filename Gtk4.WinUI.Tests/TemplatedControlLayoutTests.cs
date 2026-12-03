@@ -1,0 +1,61 @@
+using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
+using Xunit;
+
+namespace Gtk4.WinUI.Tests;
+
+/// <summary>
+/// A templated control hands its Padding and content alignment to the template (TemplateBinding): the peer must not
+/// also pad and align the template root, which then fills the control (the ListViewItem root was 172x19 in a 200x40
+/// item, ComboBox and NavigationView had the same cause).
+/// </summary>
+public class TemplatedControlLayoutTests : GtkTestBase
+{
+	[Fact]
+	public void The_template_root_of_a_ListViewItem_fills_the_item()
+	{
+		Run(() =>
+		{
+			var list = new ListView { Width = 200, Height = 100 };
+			list.Items.Add("Alpha");
+			list.Items.Add("Beta");
+			using var harness = new LayoutHarness(new StackPanel { Children = { list } }, 300, 200);
+			var item = (ListViewItem)list.ContainerFromIndex(0);
+			var root = (FrameworkElement)FrameworkElement.FindNameIn(item.TemplateRoot!, "Root")!;
+			var itemBox = harness.Allocation(item);
+			var rootBox = harness.Allocation(root);
+			Assert.Equal(40, itemBox.Height, 1);
+			Assert.Equal(itemBox.Width, rootBox.Width, 1);
+			Assert.Equal(itemBox.Height, rootBox.Height, 1);
+			Assert.Equal(itemBox.X, rootBox.X, 1);
+		});
+	}
+
+	[Fact]
+	public void The_Padding_of_a_ListViewItem_still_insets_its_content()
+	{
+		Run(() =>
+		{
+			var list = new ListView { Width = 200, Height = 100 };
+			list.Items.Add("Alpha");
+			using var harness = new LayoutHarness(new StackPanel { Children = { list } }, 300, 200);
+			var item = (ListViewItem)list.ContainerFromIndex(0);
+			var presenter = (FrameworkElement)FrameworkElement.FindNameIn(item.TemplateRoot!, "ContentPresenter")!;
+			Assert.Equal(16, harness.Allocation(presenter).X - harness.Allocation(item).X, 1);
+		});
+	}
+
+	[Fact]
+	public void Removing_the_template_gives_the_peer_its_padding_back()
+	{
+		Run(() =>
+		{
+			var button = new Button { Content = "x", Padding = new Thickness(7, 3, 9, 5) };
+			using var harness = new LayoutHarness(new StackPanel { Children = { button } }, 200, 100);
+			Assert.Equal(System.Windows.HorizontalAlignment.Stretch,
+				((System.Windows.Controls.Control)button.Peer).HorizontalContentAlignment);
+			button.Template = null!;
+			Assert.Equal(new System.Windows.Thickness(7, 3, 9, 5), ((System.Windows.Controls.Control)button.Peer).Padding);
+		});
+	}
+}
