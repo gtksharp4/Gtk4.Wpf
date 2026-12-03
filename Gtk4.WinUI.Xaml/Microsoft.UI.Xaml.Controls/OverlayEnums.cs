@@ -47,3 +47,10 @@ public enum CommandBarOverflowButtonVisibility
 	Visible = 1,
 	Collapsed = 2,
 }
+
+public enum AppBarClosedDisplayMode
+{
+	Compact = 0,
+	Minimal = 1,
+	Hidden = 2,
+}
