@@ -20,12 +20,14 @@ if [ "${1:-}" = "--docker" ]; then
   host_out="${HOST_OUT:-${TMPDIR:-/tmp}/winui-measure-out}"; mkdir -p "$host_out"
   command -v cygpath >/dev/null 2>&1 && host_out="$(cygpath -w "$host_out")"
   echo "Results will be in $host_out"
+  tpl_args=()
+  [ -n "${TEMPLATES_DIR:-}" ] && tpl_args=(-v "$TEMPLATES_DIR:/templates:ro" -e TEMPLATES_DIR=/templates)
   MSYS_NO_PATHCONV=1 exec docker run --rm -v "$r:/repo:ro" -v "$host_out:/out" -e HOME=/tmp -e WORK=/tmp/wc \
+    -e REPO_SHA="$(git -C "$repo" rev-parse HEAD 2>/dev/null)" ${tpl_args[@]+"${tpl_args[@]}"} \
     mcr.microsoft.com/dotnet/sdk:10.0-noble bash -c '
       set -e
       apt-get update -qq && apt-get install -y -qq --no-install-recommends jq libgtk-4-1 libgl1-mesa-dri libglx-mesa0 \
         xvfb dbus-x11 fonts-dejavu-core rsync >/dev/null
-      dotnet new install Microsoft.WindowsAppSDK.WinUI.CSharp.Templates::0.0.8-alpha >/dev/null 2>&1 || true
       export OUT=/out
       exec bash /repo/scripts/winui/measure-corpus.sh "$@"' _ "$@"
 fi
@@ -95,8 +97,18 @@ measure() { # $1 index, $2 entry json
   echo "== $name"
   local converted=false built=false ran=not-run first_error="" crash="" smoke="" notes="[]" b1=0 b2=0
   if [[ "$source" == "dotnet new"* ]]; then
-    local short="${name#template-}"
-    dotnet new "$short" -n "Tpl_${short//-/_}" -o "$root" -tfm net10.0 --packaging Unpackaged --no-update-check >/dev/null 2>&1
+    # The WinUI templates only instantiate on Windows. Generate them there (scripts/winui/measure-corpus.ps1 -KeepWork
+    # leaves them as <work>/<n>) and point TEMPLATES_DIR at a folder holding Tpl_winui, Tpl_winui_navview, ...
+    local short="${name#template-}" tpl="Tpl_${short//-/_}"
+    if [ -n "${TEMPLATES_DIR:-}" ] && [ -d "$TEMPLATES_DIR/$tpl" ]; then mkdir -p "$root"; cp -r "$TEMPLATES_DIR/$tpl/." "$root/"
+    else dotnet new "$short" -n "$tpl" -o "$root" -tfm net10.0 --packaging Unpackaged --no-update-check >/dev/null 2>&1; fi
+    if [ ! -f "$root/$project" ]; then
+      echo "   skipped: the template cannot be generated on this OS (set TEMPLATES_DIR)"
+      jq -n --arg name "$name" --arg project "$project" '{name:$name,project:$project,converted:false,built:false,ran:"not-run",
+        firstError:"template not generated: dotnet new runs only on Windows (TEMPLATES_DIR)",errorCounts:{},smoke:null,crash:null,
+        missing:[],notes:["not measured on this OS"]}' > "$logs/result.json"
+      return
+    fi
   else
     local src="$repo/samples/${dir#corpus/}"
     mkdir -p "$root"; find "$src" -maxdepth 1 -type f -exec cp {} "$root"/ \;
@@ -167,7 +179,7 @@ while IFS= read -r e; do
   measure "$i" "$e"
 done < <(jq -c '.projects[]' "$manifest")
 
-jq -s --arg ver "$version" --arg sha "$(git -C "$repo" rev-parse HEAD)" '
+jq -s --arg ver "$version" --arg sha "${REPO_SHA:-$(git -C "$repo" rev-parse HEAD 2>/dev/null || echo unknown)}" '
   (map(.missing[] as $m | {m:$m, n:.name}) | group_by(.m) | map({symbol:.[0].m, projects:length, names:map(.n)})
     | sort_by(-.projects) | .[:60]) as $top
   | {schema:"gtk4winui-corpus-measurement/1", date:(now|strftime("%Y-%m-%d")), mainSha:$sha, packageVersion:$ver,
