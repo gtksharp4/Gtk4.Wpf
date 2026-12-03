@@ -7,7 +7,7 @@ using System.Windows.Media;
 namespace System.Windows;
 
 /// <summary>Converts a <see cref="FontStyle"/> to and from its name (Normal, Italic, Oblique).</summary>
-public class FontStyleConverter : TypeConverter
+public sealed class FontStyleConverter : TypeConverter
 {
 	/// <inheritdoc/>
 	public override bool CanConvertFrom(ITypeDescriptorContext? context, Type sourceType) =>

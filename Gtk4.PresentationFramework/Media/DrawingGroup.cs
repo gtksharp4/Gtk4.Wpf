@@ -8,7 +8,7 @@ namespace System.Windows.Media;
 /// An ordered, mutable collection of <see cref="Drawing"/> objects.
 /// Mirrors <c>System.Windows.Media.DrawingCollection</c>.
 /// </summary>
-public class DrawingCollection : ObservableCollection<Drawing>
+public sealed class DrawingCollection : ObservableCollection<Drawing>
 {
 	/// <summary>Creates an empty collection.</summary>
 	public DrawingCollection() { }
@@ -27,7 +27,7 @@ public class DrawingCollection : ObservableCollection<Drawing>
 /// then draws each child in order.
 /// <b>Object-model only:</b> <see cref="Children"/> and <see cref="Bounds"/> are available without a surface.
 /// </remarks>
-public class DrawingGroup : Drawing
+public sealed class DrawingGroup : Drawing
 {
 	readonly FreezableChildWatcher _watcher;
 	DrawingCollection? _children;

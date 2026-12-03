@@ -5,7 +5,7 @@ using System.Windows.Controls;
 namespace System.Windows.Automation.Peers;
 
 /// <summary>The automation peer of a row of a <see cref="DataGrid"/>.</summary>
-public class DataGridItemAutomationPeer : GridPartAutomationPeer, ISelectionItemProvider
+public sealed class DataGridItemAutomationPeer : GridPartAutomationPeer, ISelectionItemProvider
 {
 	readonly Dictionary<int, DataGridCellItemAutomationPeer> _cells =
 		new Dictionary<int, DataGridCellItemAutomationPeer>();
@@ -86,7 +86,7 @@ public class DataGridItemAutomationPeer : GridPartAutomationPeer, ISelectionItem
 }
 
 /// <summary>The automation peer of a cell of a <see cref="DataGrid"/>; the cell text is read-only.</summary>
-public class DataGridCellItemAutomationPeer : GridPartAutomationPeer, IGridItemProvider, ITableItemProvider,
+public sealed class DataGridCellItemAutomationPeer : GridPartAutomationPeer, IGridItemProvider, ITableItemProvider,
 	IValueProvider
 {
 	readonly DataGridItemAutomationPeer _row;
@@ -151,7 +151,7 @@ public class DataGridCellItemAutomationPeer : GridPartAutomationPeer, IGridItemP
 }
 
 /// <summary>The automation peer of a column header of a <see cref="DataGrid"/>.</summary>
-public class DataGridColumnHeaderAutomationPeer : GridPartAutomationPeer
+public sealed class DataGridColumnHeaderAutomationPeer : GridPartAutomationPeer
 {
 	readonly int _column;
 

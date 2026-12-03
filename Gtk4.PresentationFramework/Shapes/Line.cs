@@ -6,7 +6,7 @@ namespace System.Windows.Shapes;
 /// Draws a straight line between two points.
 /// Mirrors <c>System.Windows.Shapes.Line</c>.
 /// </summary>
-public class Line : Shape
+public sealed class Line : Shape
 {
 	const FrameworkPropertyMetadataOptions MeasureAndRender =
 		FrameworkPropertyMetadataOptions.AffectsMeasure | FrameworkPropertyMetadataOptions.AffectsRender;

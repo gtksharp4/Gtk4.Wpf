@@ -20,7 +20,7 @@ namespace System.Windows.Controls;
 /// and <c>additionalHeaders</c> parameters are accepted for WPF source compatibility but
 /// ignored; only the URI is acted upon.
 /// </remarks>
-public partial class WebBrowser : Control, IDisposable
+public sealed partial class WebBrowser : Control, IDisposable
 {
 	// ── Host factory (injectable seam) ────────────────────────────────────────
 

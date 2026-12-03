@@ -26,7 +26,7 @@ public abstract class TriggerBase
 }
 
 /// <summary>Collection of <see cref="TriggerBase"/> items.</summary>
-public class TriggerCollection : Collection<TriggerBase>
+public sealed class TriggerCollection : Collection<TriggerBase>
 {
 	bool _sealed;
 
@@ -79,7 +79,7 @@ public class TriggerCollection : Collection<TriggerBase>
 /// <see cref="DataTrigger"/>, or <see cref="MultiTrigger"/>.
 /// Reuses <see cref="Setter"/> (resolved DP or name) for consistency.
 /// </summary>
-public class Condition
+public sealed class Condition
 {
 	/// <summary>The dependency property to compare (used by <see cref="MultiTrigger"/>).</summary>
 	public DependencyProperty? Property { get; set; }

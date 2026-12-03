@@ -13,7 +13,7 @@ public delegate void GiveFeedbackEventHandler(object sender, GiveFeedbackEventAr
 /// Event arguments for drag-and-drop events:
 /// <c>DragEnter</c>, <c>DragOver</c>, <c>DragLeave</c>, and <c>Drop</c>.
 /// </summary>
-public class DragEventArgs : RoutedEventArgs
+public sealed class DragEventArgs : RoutedEventArgs
 {
 	readonly Point _position;
 
@@ -67,7 +67,7 @@ public class DragEventArgs : RoutedEventArgs
 /// Event arguments for the <c>QueryContinueDrag</c> event, raised continuously while
 /// the user drags to allow the source to cancel the operation.
 /// </summary>
-public class QueryContinueDragEventArgs : RoutedEventArgs
+public sealed class QueryContinueDragEventArgs : RoutedEventArgs
 {
 	/// <summary>
 	/// Initialises a new <see cref="QueryContinueDragEventArgs"/>.
@@ -99,7 +99,7 @@ public class QueryContinueDragEventArgs : RoutedEventArgs
 /// Event arguments for the <c>GiveFeedback</c> event, raised to allow the drag
 /// source to provide custom cursors based on the current <see cref="Effects"/>.
 /// </summary>
-public class GiveFeedbackEventArgs : RoutedEventArgs
+public sealed class GiveFeedbackEventArgs : RoutedEventArgs
 {
 	/// <summary>
 	/// Initialises a new <see cref="GiveFeedbackEventArgs"/>.

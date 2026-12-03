@@ -29,7 +29,7 @@ namespace System.Windows.Media;
 /// no size paints transparent.
 /// </para>
 /// </remarks>
-public partial class VisualBrush : TileBrush
+public sealed partial class VisualBrush : TileBrush
 {
 	/// <summary>Creates an empty visual brush.</summary>
 	public VisualBrush() { }

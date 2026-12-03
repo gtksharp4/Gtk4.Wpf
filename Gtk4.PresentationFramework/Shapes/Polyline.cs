@@ -7,7 +7,7 @@ namespace System.Windows.Shapes;
 /// Draws an open polyline through a collection of points.
 /// Mirrors <c>System.Windows.Shapes.Polyline</c>.
 /// </summary>
-public class Polyline : Shape
+public sealed class Polyline : Shape
 {
 	/// <summary>Identifies <see cref="Points"/>.</summary>
 	public static readonly DependencyProperty PointsProperty = DependencyProperty.Register(

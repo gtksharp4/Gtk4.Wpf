@@ -7,7 +7,7 @@ namespace System.Windows.Shapes;
 /// Draws an arbitrary shape defined by a <see cref="Geometry"/>.
 /// Mirrors <c>System.Windows.Shapes.Path</c>.
 /// </summary>
-public class Path : Shape
+public sealed class Path : Shape
 {
 	/// <summary>The geometry that defines the shape.</summary>
 	public static readonly DependencyProperty DataProperty =

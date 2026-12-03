@@ -8,7 +8,7 @@ namespace System.Windows.Shapes;
 /// Mirrors <c>System.Windows.Shapes.Ellipse</c>.
 /// Backed by a <see cref="Gtk.DrawingArea"/> with Cairo rendering.
 /// </summary>
-public class Ellipse : Shape
+public sealed class Ellipse : Shape
 {
 	static Ellipse() =>
 		StretchProperty.OverrideMetadata(typeof(Ellipse), new FrameworkPropertyMetadata(Stretch.Fill));

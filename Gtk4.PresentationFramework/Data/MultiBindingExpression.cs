@@ -5,7 +5,7 @@ namespace System.Windows.Data;
 /// Returned by <see cref="FrameworkElement.GetBindingExpression"/> when a
 /// <see cref="MultiBinding"/> is active.
 /// </summary>
-public class MultiBindingExpression : BindingExpressionBase
+public sealed class MultiBindingExpression : BindingExpressionBase
 {
 	readonly WeakReference<FrameworkElement> _targetRef;
 	readonly DependencyProperty _dp;

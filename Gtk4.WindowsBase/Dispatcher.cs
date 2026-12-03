@@ -25,7 +25,7 @@ namespace System.Windows.Threading;
 /// unsupported; such a thread can run its own queue, but nothing renders its windows.
 /// </para>
 /// </remarks>
-public partial class Dispatcher
+public sealed partial class Dispatcher
 {
 	// ── Static GTK bridge ────────────────────────────────────────────────────────
 

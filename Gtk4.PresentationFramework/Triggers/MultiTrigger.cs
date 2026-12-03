@@ -6,7 +6,7 @@ namespace System.Windows;
 /// Multi-condition trigger: applies <see cref="Setters"/> only when ALL
 /// <see cref="Conditions"/> are satisfied simultaneously.
 /// </summary>
-public class MultiTrigger : TriggerBase
+public sealed class MultiTrigger : TriggerBase
 {
 	/// <summary>All conditions that must hold for the trigger to fire.</summary>
 	public ConditionCollection Conditions { get; } = new ConditionCollection();
@@ -123,4 +123,4 @@ public class MultiTrigger : TriggerBase
 }
 
 /// <summary>Collection of <see cref="Condition"/> objects for <see cref="MultiTrigger"/>.</summary>
-public class ConditionCollection : List<Condition> { }
+public sealed class ConditionCollection : List<Condition> { }

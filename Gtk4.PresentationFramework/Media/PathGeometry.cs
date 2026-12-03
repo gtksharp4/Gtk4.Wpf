@@ -10,7 +10,7 @@ namespace System.Windows.Media;
 /// A geometry built from one or more <see cref="PathFigure"/> instances.
 /// Mirrors <c>System.Windows.Media.PathGeometry</c>.
 /// </summary>
-public partial class PathGeometry : Geometry
+public sealed partial class PathGeometry : Geometry
 {
 	/// <summary>Creates an empty path geometry.</summary>
 	public PathGeometry() => Hook(_figures);

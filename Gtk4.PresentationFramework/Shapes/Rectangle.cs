@@ -8,7 +8,7 @@ namespace System.Windows.Shapes;
 /// Mirrors <c>System.Windows.Shapes.Rectangle</c>.
 /// Backed by a <see cref="Gtk.DrawingArea"/> with Cairo rendering.
 /// </summary>
-public class Rectangle : Shape
+public sealed class Rectangle : Shape
 {
 	static Rectangle() =>
 		StretchProperty.OverrideMetadata(typeof(Rectangle), new FrameworkPropertyMetadata(Stretch.Fill));

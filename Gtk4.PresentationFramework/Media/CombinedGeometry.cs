@@ -33,7 +33,7 @@ public enum GeometryCombineMode
 /// Intersect/Exclude children and a CombinedGeometry inside a <see cref="GeometryGroup"/> are approximate for
 /// the same reason.
 /// </remarks>
-public class CombinedGeometry : Geometry
+public sealed class CombinedGeometry : Geometry
 {
 	readonly FreezableChildWatcher _watcher;
 

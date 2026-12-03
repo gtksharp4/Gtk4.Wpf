@@ -9,7 +9,7 @@ namespace System.Windows.Media;
 /// An ordered list of <see cref="Transform"/> objects for <see cref="TransformGroup"/>.
 /// Mirrors <c>System.Windows.Media.TransformCollection</c>.
 /// </summary>
-public class TransformCollection : ObservableCollection<Transform>
+public sealed class TransformCollection : ObservableCollection<Transform>
 {
 	/// <summary>Creates an empty collection.</summary>
 	public TransformCollection() { }
@@ -23,7 +23,7 @@ public class TransformCollection : ObservableCollection<Transform>
 /// left-to-right (first child applied first). Mirrors
 /// <c>System.Windows.Media.TransformGroup</c>.
 /// </summary>
-public class TransformGroup : Transform
+public sealed class TransformGroup : Transform
 {
 	/// <summary>Creates an empty transform group.</summary>
 	public TransformGroup()

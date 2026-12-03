@@ -9,7 +9,7 @@ namespace System.Windows;
 /// <summary>
 /// Converts a <see cref="FontWeight"/> to and from a name (Thin..UltraBlack) or an OpenType number (1..999).
 /// </summary>
-public class FontWeightConverter : TypeConverter
+public sealed class FontWeightConverter : TypeConverter
 {
 	/// <inheritdoc/>
 	public override bool CanConvertFrom(ITypeDescriptorContext? context, Type sourceType) =>

@@ -7,7 +7,7 @@ namespace System.Windows.Media;
 /// An ordered collection of <see cref="PathFigure"/> objects; every edit raises the owner's change notification.
 /// Mirrors <c>System.Windows.Media.PathFigureCollection</c>.
 /// </summary>
-public class PathFigureCollection : Collection<PathFigure>
+public sealed class PathFigureCollection : Collection<PathFigure>
 {
 	internal Action? Changed;
 

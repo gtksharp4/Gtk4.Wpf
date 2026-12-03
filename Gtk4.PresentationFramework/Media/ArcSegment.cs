@@ -14,7 +14,7 @@ namespace System.Windows.Media;
 /// <para>Bounds: <see cref="PathGeometry.Bounds"/> expands over the Bézier
 /// control points, which may over-estimate the true arc bounding box.</para>
 /// </summary>
-public class ArcSegment : PathSegment
+public sealed class ArcSegment : PathSegment
 {
 	/// <summary>Creates a default arc segment.</summary>
 	public ArcSegment() { }

@@ -6,7 +6,7 @@ namespace System.Windows.Media;
 /// A rectangular geometry, optionally with rounded corners.
 /// Mirrors <c>System.Windows.Media.RectangleGeometry</c>.
 /// </summary>
-public class RectangleGeometry : Geometry
+public sealed class RectangleGeometry : Geometry
 {
 	/// <summary>Creates an empty rectangle geometry.</summary>
 	public RectangleGeometry() { }

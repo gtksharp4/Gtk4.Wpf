@@ -12,7 +12,7 @@ namespace System.Windows;
 /// <see cref="Condition.Value"/>; the trigger fires when every resolved binding value
 /// equals the corresponding condition value.
 /// </summary>
-public partial class MultiDataTrigger : TriggerBase
+public sealed partial class MultiDataTrigger : TriggerBase
 {
 	/// <summary>Binding-based conditions that must all hold for this trigger to fire.</summary>
 	public ConditionCollection Conditions { get; } = new ConditionCollection();

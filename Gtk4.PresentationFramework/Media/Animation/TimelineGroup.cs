@@ -53,4 +53,4 @@ public partial class ParallelTimeline : TimelineGroup
 }
 
 /// <summary>Collection of <see cref="Timeline"/> children.</summary>
-public class TimelineCollection : Collection<Timeline> { }
+public sealed class TimelineCollection : Collection<Timeline> { }

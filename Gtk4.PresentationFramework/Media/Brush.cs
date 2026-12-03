@@ -28,7 +28,7 @@ public abstract partial class Brush
 /// A brush that paints with a single solid <see cref="Color"/>.
 /// Mirrors <c>System.Windows.Media.SolidColorBrush</c>.
 /// </summary>
-public partial class SolidColorBrush : Brush
+public sealed partial class SolidColorBrush : Brush
 {
 	/// <summary>Creates a transparent solid brush.</summary>
 	public SolidColorBrush() { }

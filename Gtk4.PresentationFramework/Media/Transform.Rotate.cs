@@ -4,7 +4,7 @@ namespace System.Windows.Media;
 /// Rotates content by <see cref="Angle"/> degrees around a centre point.
 /// Mirrors <c>System.Windows.Media.RotateTransform</c>.
 /// </summary>
-public class RotateTransform : Transform
+public sealed class RotateTransform : Transform
 {
 	/// <summary>Creates a transform.</summary>
 	public RotateTransform(double angle = 0.0, double centerX = 0.0, double centerY = 0.0)

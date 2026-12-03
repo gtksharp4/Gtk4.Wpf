@@ -4,7 +4,7 @@ namespace System.Windows.Media;
 /// Skews content by <see cref="AngleX"/> and <see cref="AngleY"/> degrees around a centre point.
 /// Mirrors <c>System.Windows.Media.SkewTransform</c>.
 /// </summary>
-public class SkewTransform : Transform
+public sealed class SkewTransform : Transform
 {
 	/// <summary>Creates a transform.</summary>
 	public SkewTransform(double angleX = 0.0, double angleY = 0.0, double centerX = 0.0, double centerY = 0.0)
