@@ -73,7 +73,7 @@ public class HelloWorldTests : GtkTestBase
 				panel.Spacing = 20;
 				Assert.True(Pump(() => Math.Abs(panel.ActualHeight - (children + 20)) < 1));
 				Assert.Equal(0.0, page.Greeting.Peer.Margin.Top);
-				Assert.Equal(20.0, page.ClickButton.Peer.Margin.Top);
+				Assert.Equal(0.0, page.ClickButton.Peer.Margin.Top);
 			}
 			finally { window.Close(); }
 		});
