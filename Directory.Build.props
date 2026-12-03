@@ -138,7 +138,8 @@
     <ContinuousIntegrationBuild Condition="'$(ContinuousIntegrationBuild)' == ''">false</ContinuousIntegrationBuild>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="Net4x.CleanCache" Version="1.0.0" />
+    <!-- A build-time tool of this repository: PrivateAssets keeps it out of the dependencies of every package. -->
+    <PackageReference Include="Net4x.CleanCache" Version="1.0.0" PrivateAssets="all" />
   </ItemGroup>
   <!-- Files every package carries. Condition keeps them out of non-packable projects. -->
   <ItemGroup Condition="'$(IsPackable)' != 'false'">
