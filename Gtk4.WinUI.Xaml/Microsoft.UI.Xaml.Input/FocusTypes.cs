@@ -81,8 +81,6 @@ public sealed class GettingFocusEventArgs : RoutedEventArgs
 
 	public bool TryCancel()
 	{
-		if (Handled)
-			return false;
 		Cancel = true;
 		return true;
 	}
@@ -90,8 +88,6 @@ public sealed class GettingFocusEventArgs : RoutedEventArgs
 	public bool TrySetNewFocusedElement(DependencyObject element)
 	{
 		if (element == null) throw new ArgumentNullException(nameof(element));
-		if (Handled)
-			return false;
 		_new = element;
 		return true;
 	}
@@ -139,8 +135,6 @@ public sealed class LosingFocusEventArgs : RoutedEventArgs
 
 	public bool TryCancel()
 	{
-		if (Handled)
-			return false;
 		Cancel = true;
 		return true;
 	}
@@ -148,8 +142,6 @@ public sealed class LosingFocusEventArgs : RoutedEventArgs
 	public bool TrySetNewFocusedElement(DependencyObject element)
 	{
 		if (element == null) throw new ArgumentNullException(nameof(element));
-		if (Handled)
-			return false;
 		_new = element;
 		return true;
 	}

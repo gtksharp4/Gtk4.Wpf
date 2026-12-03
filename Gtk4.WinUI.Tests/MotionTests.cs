@@ -32,6 +32,31 @@ public class MotionTests : GtkTestBase
 		Target = new TargetPropertyPath { Path = new PropertyPath(path) }, Value = value,
 	};
 
+	static Storyboard Board(params Timeline[] animations)
+	{
+		var board = new Storyboard();
+		foreach (var animation in animations)
+			board.Children.Add(animation);
+		return board;
+	}
+
+	static DoubleAnimation Opacity(double to)
+	{
+		var animation = new DoubleAnimation { To = to, Duration = new Duration(TimeSpan.Zero) };
+		Storyboard.SetTargetName(animation, "Chrome");
+		Storyboard.SetTargetProperty(animation, "Opacity");
+		return animation;
+	}
+
+	static ColorAnimation BackgroundColor(Color to)
+	{
+		var animation = new ColorAnimation { To = to, Duration = new Duration(TimeSpan.Zero) };
+		Storyboard.SetTargetName(animation, "Chrome");
+		Storyboard.SetTargetProperty(animation, "(Border.Background).(SolidColorBrush.Color)");
+		return animation;
+	}
+
+	/// <summary>Normal and PointerOver; PointerOver animates Opacity and the background colour in its storyboard.</summary>
 	static ControlTemplate Template(double generatedSeconds, Action<VisualTransition>? configure = null)
 		=> GtkTemplateRuntime.CreateControlTemplate(typeof(Button), owner =>
 		{
@@ -39,8 +64,7 @@ public class MotionTests : GtkTestBase
 			var group = new VisualStateGroup();
 			var normal = Named(new VisualState(), "Normal");
 			var over = Named(new VisualState(), "PointerOver");
-			over.Setters.Add(Set("Chrome.Opacity", 0.2));
-			over.Setters.Add(Set("Chrome.Background", new SolidColorBrush(Color.FromArgb(255, 200, 100, 0))));
+			over.Storyboard = Board(Opacity(0.2), BackgroundColor(Color.FromArgb(255, 200, 100, 0)));
 			group.States.Add(normal);
 			group.States.Add(over);
 			var transition = new VisualTransition { To = "PointerOver", GeneratedDuration = new Duration(TimeSpan.FromSeconds(generatedSeconds)) };
@@ -189,6 +213,85 @@ public class MotionTests : GtkTestBase
 			VisualStateManager.GoToState(button, "PointerOver", true);
 			AnimationClock.Advance(TimeSpan.FromMilliseconds(500));
 			Assert.Equal(0.9, chrome.Opacity, 3);
+		});
+	}
+
+	[Fact]
+	public void A_Setter_change_is_not_interpolated_by_a_generated_duration()
+	{
+		Run(() =>
+		{
+			using var clock = new ManualClock();
+			var button = new Button
+			{
+				Template = Template(1, t => { }),
+			};
+			var chrome = (Border)button.TemplateRoot!;
+			var group = VisualStateManager.GetVisualStateGroups(chrome)[0];
+			var other = Named(new VisualState(), "Pressed");
+			other.Setters.Add(Set("Chrome.Opacity", 0.3));
+			group.States.Add(other);
+			group.Transitions.Add(new VisualTransition { To = "Pressed", GeneratedDuration = new Duration(TimeSpan.FromSeconds(1)) });
+			VisualStateManager.GoToState(button, "Pressed", true);
+			Assert.Equal(0.3, chrome.Opacity, 3);
+			AnimationClock.Advance(TimeSpan.FromMilliseconds(500));
+			Assert.Equal(0.3, chrome.Opacity, 3);
+		});
+	}
+
+	[Fact]
+	public void An_Object_animation_switches_at_once_when_the_transition_begins()
+	{
+		Run(() =>
+		{
+			using var clock = new ManualClock();
+			var button = new Button { Template = Template(1) };
+			var chrome = (Border)button.TemplateRoot!;
+			var group = VisualStateManager.GetVisualStateGroups(chrome)[0];
+			var tag = new ObjectAnimationUsingKeyFrames();
+			tag.KeyFrames.Add(new DiscreteObjectKeyFrame { KeyTime = KeyTime.FromTimeSpan(TimeSpan.Zero), Value = "over" });
+			Storyboard.SetTargetName(tag, "Chrome");
+			Storyboard.SetTargetProperty(tag, "Tag");
+			group.States[1].Storyboard.Children.Add(tag);
+			VisualStateManager.GoToState(button, "PointerOver", true);
+			AnimationClock.Advance(TimeSpan.FromMilliseconds(100));
+			Assert.Equal("over", chrome.Tag);
+			Assert.Equal(0.92, chrome.Opacity, 2);
+		});
+	}
+
+	[Fact]
+	public void The_timing_of_an_explicit_transition_storyboard_next_to_a_generated_duration_is_honoured()
+	{
+		Run(() =>
+		{
+			using var clock = new ManualClock();
+			var button = new Button
+			{
+				Template = Template(1, t =>
+				{
+					var animation = Opacity(0.9);
+					animation.Duration = new Duration(TimeSpan.FromSeconds(1));
+					animation.From = 0.9;
+					var board = Board(animation);
+					board.BeginTime = TimeSpan.FromSeconds(2);
+					t.Storyboard = board;
+				}),
+			};
+			var chrome = (Border)button.TemplateRoot!;
+			var group = VisualStateManager.GetVisualStateGroups(chrome)[0];
+			int changed = 0;
+			group.CurrentStateChanged += (s, e) => changed++;
+			VisualStateManager.GoToState(button, "PointerOver", true);
+			AnimationClock.Advance(TimeSpan.FromSeconds(1.5));
+			// The generated animation has ended, the explicit storyboard has not begun: the transition still runs.
+			Assert.Equal(0, changed);
+			Assert.Equal(0.2, chrome.Opacity, 3);
+			AnimationClock.Advance(TimeSpan.FromSeconds(1.0));
+			Assert.Equal(0.9, chrome.Opacity, 3);
+			Assert.Equal(0, changed);
+			AnimationClock.Advance(TimeSpan.FromSeconds(1.5));
+			Assert.Equal(1, changed);
 		});
 	}
 

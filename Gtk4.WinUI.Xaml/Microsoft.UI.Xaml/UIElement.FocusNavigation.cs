@@ -229,6 +229,8 @@ public partial class UIElement
 		var args = _gettingArgs.GetValue(e, key => new GettingFocusEventArgs(
 			OwnerOf(key.OldFocus as Wpf.DependencyObject), target, StateOf(target), PendingDirection,
 			FocusInputDeviceKind.Keyboard) { Original = target });
+		if (args.Handled)
+			return;
 		_gettingFocus.Invoke(this, args);
 		if (args.Cancel)
 		{
@@ -250,6 +252,8 @@ public partial class UIElement
 		var args = _losingArgs.GetValue(e, key => new LosingFocusEventArgs(
 			loser, next, next == null ? FocusState.Unfocused : StateOf(next), PendingDirection,
 			FocusInputDeviceKind.Keyboard) { Original = next });
+		if (args.Handled)
+			return;
 		_losingFocus.Invoke(this, args);
 		if (args.Cancel)
 		{

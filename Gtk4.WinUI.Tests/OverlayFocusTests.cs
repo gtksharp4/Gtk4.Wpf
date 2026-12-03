@@ -41,6 +41,34 @@ public class OverlayFocusTests : GtkTestBase
 	}
 
 	[Fact]
+	public void Showing_a_ContentDialog_moves_focus_into_the_card_and_closing_restores_it()
+	{
+		Run(() =>
+		{
+			using var h = new OverlayHarness();
+			Assert.True(h.Target.Focus(Microsoft.UI.Xaml.FocusState.Programmatic));
+			var dialog = new ContentDialog
+			{
+				XamlRoot = h.XamlRoot,
+				Title = "Title",
+				Content = new TextBlock { Text = "Body" },
+				PrimaryButtonText = "Yes",
+				CloseButtonText = "Cancel",
+			};
+			var task = dialog.ShowAsync().AsTask();
+			Assert.Equal(ContentDialogButton.None, dialog.DefaultButton);
+			Assert.True(dialog.CardPeer!.IsKeyboardFocusWithin);
+			Assert.True(h.Target.Peer.IsKeyboardFocusWithin == false);
+			var focused = (System.Windows.UIElement?)WpfInput.Keyboard.FocusedElement;
+			Assert.True(focused!.MoveFocus(new WpfInput.TraversalRequest(WpfInput.FocusNavigationDirection.Next)));
+			Assert.True(dialog.CardPeer!.IsKeyboardFocusWithin);
+			dialog.Hide();
+			Assert.True(task.IsCompleted);
+			Assert.True(h.Target.Peer.IsKeyboardFocused);
+		});
+	}
+
+	[Fact]
 	public void A_light_dismiss_flyout_cycles_Tab_inside_its_card()
 	{
 		Run(() =>

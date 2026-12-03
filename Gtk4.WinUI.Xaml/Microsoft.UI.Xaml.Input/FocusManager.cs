@@ -51,7 +51,7 @@ public static partial class FocusManager
 			return null!;
 		var root = RootOf(current);
 		var ring = UIElement.FocusCandidates(root).ToList();
-		int index = ring.IndexOf(current);
+		int index = IndexOfStop(ring, current);
 		if (ring.Count == 0)
 			return null!;
 		if (focusNavigationDirection == FocusNavigationDirection.Next)
@@ -77,6 +77,16 @@ public static partial class FocusManager
 		{
 			UIElement.PendingDirection = FocusNavigationDirection.None;
 		}
+	}
+
+	/// <summary>The position of <paramref name="current"/> in the ring; a member of a Once group sits at the group's stop.</summary>
+	static int IndexOfStop(List<UIElement> ring, UIElement current)
+	{
+		int index = ring.IndexOf(current);
+		for (DependencyObject? node = current; index < 0 && node != null; node = (node as FrameworkElement)?.ParentCore)
+			if (node is UIElement { TabFocusNavigation: KeyboardNavigationMode.Once } group)
+				index = ring.IndexOf(UIElement.FocusCandidates(group).FirstOrDefault()!);
+		return index;
 	}
 
 	static DependencyObject RootOf(UIElement element)

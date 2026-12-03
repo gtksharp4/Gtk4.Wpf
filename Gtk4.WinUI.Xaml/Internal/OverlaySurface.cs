@@ -16,6 +16,7 @@ sealed class OverlaySurface
 	readonly Action? _dismissed;
 	WpfC.Border? _layer;
 	Wpf.FrameworkElement? _card;
+	Wpf.IInputElement? _previousFocus;
 
 	/// <param name="layerBrush">The brush of the full-size layer behind the card, or null for no layer.</param>
 	/// <param name="dismissed">Called when the layer is pressed.</param>
@@ -48,11 +49,25 @@ sealed class OverlaySurface
 		// A modal or light-dismiss overlay traps Tab: it cycles inside the card, not out to the content behind.
 		if (_layer != null)
 			KeyboardNavigation.SetTabNavigation(card, KeyboardNavigationMode.Cycle);
+		_previousFocus = _layer != null ? Keyboard.FocusedElement : null;
 		Place(at);
 		if (_layer != null)
 			_window.AddOverlay(_layer);
 		_window.AddOverlay(card);
 		IsShown = true;
+	}
+
+	/// <summary>
+	/// Moves focus into the card when it is not there yet (first focus candidate, else the card), as WinUI does
+	/// when a modal or light-dismiss overlay opens.
+	/// </summary>
+	public void EnsureFocusInside()
+	{
+		var card = _card;
+		if (card == null || _layer == null || card.IsKeyboardFocusWithin)
+			return;
+		if (!card.MoveFocus(new TraversalRequest(FocusNavigationDirection.First)))
+			card.Focus();
 	}
 
 	public void Move(Wpf.Point at) => Place(at);
@@ -90,10 +105,15 @@ sealed class OverlaySurface
 	{
 		if (!IsShown)
 			return;
+		bool focusInside = _card!.IsKeyboardFocusWithin;
 		IsShown = false;
 		_window.RemoveOverlay(_card!);
 		if (_layer != null)
 			_window.RemoveOverlay(_layer);
+		var previous = _previousFocus;
+		_previousFocus = null;
+		if (previous is Wpf.UIElement { IsVisible: true } element && (focusInside || Keyboard.FocusedElement == null))
+			element.Focus();
 	}
 
 	void OnLayerPressed(object sender, MouseButtonEventArgs e)

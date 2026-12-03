@@ -76,6 +76,7 @@ public partial class ContentDialog
 		RefreshChrome();
 		_opened?.Invoke(this, new ContentDialogOpenedEventArgs());
 		FocusDefaultButton();
+		_surface.EnsureFocusInside();
 		return global::Windows.Foundation.Async.FromTask(_completion.Task);
 	}
 

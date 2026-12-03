@@ -231,8 +231,17 @@ public sealed class VisualStateGroup : DependencyObject
 
 	public IList<VisualTransition> Transitions { get; } = new List<VisualTransition>();
 
-	/// <summary>The transition storyboard of this group that is still playing.</summary>
-	internal Storyboard? RunningTransition { get; set; }
+	/// <summary>The transition storyboards of this group that are still playing.</summary>
+	internal List<Storyboard>? RunningTransitions { get; set; }
+
+	internal void StopTransitions()
+	{
+		var boards = RunningTransitions;
+		RunningTransitions = null;
+		if (boards != null)
+			foreach (var board in boards)
+				board.Stop();
+	}
 
 	public VisualState CurrentState { get; internal set; } = null!;
 
@@ -399,36 +408,57 @@ public class VisualStateManager : DependencyObject
 		RaiseCurrentStateChanging(group, old!, state, control);
 		var transition = useTransitions ? group.FindTransition(old?.Name, state.Name) : null;
 		bool generated = GeneratedTransitions.IsGenerated(transition);
-		var from = generated ? GeneratedTransitions.Snapshot(old) : null;
-		group.RunningTransition?.Stop();
-		group.RunningTransition = null;
+		var plan = generated
+			? GeneratedTransitions.Snapshot(old, state, group.RunningTransitions, templateRoot) : null;
+		group.StopTransitions();
 		old?.Deactivate();
 		// The setters apply at once; the state's storyboard and the Changed event wait for the transition to end.
 		state.Activate(templateRoot, startStoryboard: !generated && transition?.Storyboard == null);
 		group.CurrentState = state;
-		var playing = generated ? GeneratedTransitions.Build(transition!, from!, state) : transition?.Storyboard;
-		if (playing == null)
+		var boards = new List<Storyboard>();
+		var waiting = new List<Storyboard>();
+		if (generated)
+		{
+			if (GeneratedTransitions.Build(transition!, plan!) is { } animated)
+				waiting.Add(animated);
+			if (waiting.Count > 0 || transition!.Storyboard != null)
+			{
+				if (GeneratedTransitions.SwitchAtOnce(state, templateRoot) is { } immediate)
+					boards.Add(immediate);
+			}
+		}
+		if (transition?.Storyboard != null)
+		{
+			transition.Storyboard.NameScopeRoot = templateRoot;
+			waiting.Add(transition.Storyboard);
+		}
+		if (waiting.Count == 0)
 		{
 			if (generated)
 				state.StartStoryboard(templateRoot);
 			RaiseCurrentStateChanged(group, old!, state, control);
 			return true;
 		}
-		group.RunningTransition = playing;
-		playing.NameScopeRoot = templateRoot;
-		EventHandler<object>? done = null;
-		done = (s, e) =>
+		boards.AddRange(waiting);
+		group.RunningTransitions = boards;
+		int pending = waiting.Count;
+		foreach (var playing in waiting)
 		{
-			playing.Completed -= done;
-			if (!ReferenceEquals(group.RunningTransition, playing))
-				return;
-			group.RunningTransition = null;
-			playing.Stop();
-			state.StartStoryboard(templateRoot);
-			RaiseCurrentStateChanged(group, old!, state, control);
-		};
-		playing.Completed += done;
-		playing.Begin();
+			playing.NameScopeRoot = templateRoot;
+			EventHandler<object>? done = null;
+			done = (s, e) =>
+			{
+				playing.Completed -= done;
+				if (!ReferenceEquals(group.RunningTransitions, boards) || --pending > 0)
+					return;
+				group.StopTransitions();
+				state.StartStoryboard(templateRoot);
+				RaiseCurrentStateChanged(group, old!, state, control);
+			};
+			playing.Completed += done;
+		}
+		foreach (var board in boards)
+			board.Begin();
 		return true;
 	}
 }

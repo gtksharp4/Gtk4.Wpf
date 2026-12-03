@@ -97,6 +97,56 @@ public class FocusNavigationTests : GtkTestBase
 	}
 
 	[Fact]
+	public void Next_and_Previous_from_a_member_of_a_Once_group_step_from_the_group()
+	{
+		Run(() =>
+		{
+			var root = new StackPanel();
+			var before = Named("before");
+			var group = new StackPanel { TabFocusNavigation = KeyboardNavigationMode.Once };
+			var in1 = Named("in1");
+			var in2 = Named("in2");
+			var after = Named("after");
+			group.Children.Add(in1);
+			group.Children.Add(in2);
+			root.Children.Add(before);
+			root.Children.Add(group);
+			root.Children.Add(after);
+			in2.Focus(FocusState.Programmatic);
+			Assert.Same(after, FocusManager.FindNextFocusableElement(FocusNavigationDirection.Next));
+			Assert.Same(before, FocusManager.FindNextFocusableElement(FocusNavigationDirection.Previous));
+			Assert.True(FocusManager.TryMoveFocus(FocusNavigationDirection.Next));
+			Assert.Same(after, FocusManager.GetFocusedElement());
+			Release(after);
+		});
+	}
+
+	[Fact]
+	public void Handled_on_GettingFocus_stops_later_handlers_but_TryCancel_still_cancels()
+	{
+		Run(() =>
+		{
+			var panel = new StackPanel();
+			var a = Named("a");
+			var b = Named("b");
+			panel.Children.Add(a);
+			panel.Children.Add(b);
+			a.Focus(FocusState.Programmatic);
+			int later = 0;
+			panel.GettingFocus += (s, e) =>
+			{
+				e.Handled = true;
+				Assert.True(e.TryCancel());
+			};
+			b.GettingFocus += (s, e) => later++;
+			Assert.False(b.Focus(FocusState.Programmatic));
+			Assert.Same(a, FocusManager.GetFocusedElement());
+			Assert.Equal(0, later);
+			Release(a);
+		});
+	}
+
+	[Fact]
 	public void GettingFocus_can_cancel_the_move()
 	{
 		Run(() =>

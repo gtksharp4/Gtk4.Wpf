@@ -91,8 +91,7 @@ public partial class Control
 		DetachTriggers();
 		foreach (var group in VisualStateManager.GroupsOf(_templateRoot) ?? new System.Collections.Generic.List<VisualStateGroup>())
 		{
-			group.RunningTransition?.Stop();
-			group.RunningTransition = null;
+			group.StopTransitions();
 			group.CurrentState?.Deactivate();
 			group.CurrentState = null!;
 		}
