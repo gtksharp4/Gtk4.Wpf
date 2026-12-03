@@ -21,7 +21,7 @@ static class ItemTemplates
 	{
 		var style = new Style(typeof(ListViewItem));
 		style.Setters.Add(new Setter(Control.TemplateProperty, Create(typeof(ListViewItem), false)));
-		style.Setters.Add(new Setter(Control.PaddingProperty, new Thickness(16, 0, 12, 0)));
+		style.Setters.Add(new Setter(Control.PaddingProperty, new Thickness(12, 0, 12, 0)));
 		style.Setters.Add(new Setter(FrameworkElement.MinWidthProperty, 88.0));
 		style.Setters.Add(new Setter(FrameworkElement.MinHeightProperty, 40.0));
 		style.Setters.Add(new Setter(Control.HorizontalContentAlignmentProperty, HorizontalAlignment.Stretch));
@@ -46,7 +46,11 @@ static class ItemTemplates
 	static ControlTemplate Create(System.Type target, bool grid) => GtkTemplateRuntime.CreateControlTemplate(target, owner =>
 	{
 		var item = (SelectorItem)owner!;
-		var root = new Border { CornerRadius = new CornerRadius(4) }.Named("Root")
+		// A list row is inset 4 px from the sides and 2 px from the rows around it; the selected pill is that inset box.
+		var root = new Border
+		{
+			CornerRadius = new CornerRadius(4), Margin = grid ? default : new Thickness(4, 2, 4, 2),
+		}.Named("Root")
 			.ThemeUnlessSet(Border.BackgroundProperty, "SubtleFillColorTransparentBrush", item, Control.BackgroundProperty);
 		var layout = new Grid();
 		layout.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -62,7 +66,7 @@ static class ItemTemplates
 
 		var pill = new Rectangle
 		{
-			Width = 3, Height = 16, RadiusX = 1.5, RadiusY = 1.5, Opacity = 0, Margin = new Thickness(4, 0, 0, 0),
+			Width = 3, Height = 16, RadiusX = 1.5, RadiusY = 1.5, Opacity = 0, Margin = new Thickness(grid ? 4 : 0, 0, 0, 0),
 			HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Center,
 		}.Named("SelectionIndicator").Theme(Shape.FillProperty, "AccentFillColorDefaultBrush");
 

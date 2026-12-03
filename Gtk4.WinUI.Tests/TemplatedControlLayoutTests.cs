@@ -12,7 +12,7 @@ namespace Gtk4.WinUI.Tests;
 public class TemplatedControlLayoutTests : GtkTestBase
 {
 	[Fact]
-	public void The_template_root_of_a_ListViewItem_fills_the_item()
+	public void The_template_root_of_a_ListViewItem_fills_the_item_inside_its_4_by_2_inset()
 	{
 		Run(() =>
 		{
@@ -25,9 +25,9 @@ public class TemplatedControlLayoutTests : GtkTestBase
 			var itemBox = harness.Allocation(item);
 			var rootBox = harness.Allocation(root);
 			Assert.Equal(40, itemBox.Height, 1);
-			Assert.Equal(itemBox.Width, rootBox.Width, 1);
-			Assert.Equal(itemBox.Height, rootBox.Height, 1);
-			Assert.Equal(itemBox.X, rootBox.X, 1);
+			Assert.Equal(itemBox.Width - 8, rootBox.Width, 1);
+			Assert.Equal(itemBox.Height - 4, rootBox.Height, 1);
+			Assert.Equal(itemBox.X + 4, rootBox.X, 1);
 		});
 	}
 
