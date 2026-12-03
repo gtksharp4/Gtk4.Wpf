@@ -39,7 +39,7 @@ public class ItemsControlTests : GtkTestBase
 	static DataTemplate NameTemplate()
 	{
 		var template = new DataTemplate();
-		template.Factory = _ =>
+		template.TreeFactory = _ =>
 		{
 			var text = new TextBlock();
 			text.SetBinding(TextBlock.TextProperty, new Binding { Path = new PropertyPath("Name") });
@@ -223,7 +223,7 @@ public class ItemsControlTests : GtkTestBase
 		{
 			var upper = new DataTemplate
 			{
-				Factory = _ => { var t = new TextBlock(); t.SetBinding(TextBlock.TextProperty, new Binding { Path = new PropertyPath("Name") }); t.Tag = "even"; return t; },
+				TreeFactory = _ => { var t = new TextBlock(); t.SetBinding(TextBlock.TextProperty, new Binding { Path = new PropertyPath("Name") }); t.Tag = "even"; return t; },
 			};
 			var plain = NameTemplate();
 			var control = new ListView { ItemTemplateSelector = new Selector2 { Even = upper, Odd = plain } };
@@ -246,7 +246,7 @@ public class ItemsControlTests : GtkTestBase
 			control.Items.Add("a");
 			control.Items.Add("b");
 			var panel = new ItemsPanelTemplate();
-			panel.Factory = _ => new StackPanel { Orientation = Orientation.Horizontal };
+			panel.TreeFactory = _ => new StackPanel { Orientation = Orientation.Horizontal };
 			control.ItemsPanel = panel;
 			Assert.Equal(Orientation.Horizontal, ((StackPanel)control.ItemsPanelRoot).Orientation);
 			Assert.Equal(new[] { "a", "b" }, Texts(control));

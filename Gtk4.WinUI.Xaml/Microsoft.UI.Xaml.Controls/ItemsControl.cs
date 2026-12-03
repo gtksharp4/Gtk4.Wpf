@@ -210,7 +210,7 @@ public class ItemsControl : Control
 		{
 			_displayPath = path;
 			_displayTemplate = new DataTemplate();
-			_displayTemplate.Factory = _ =>
+			_displayTemplate.TreeFactory = _ =>
 			{
 				var text = new TextBlock();
 				text.SetBinding(TextBlock.TextProperty, new Data.Binding { Path = new PropertyPath(path) });

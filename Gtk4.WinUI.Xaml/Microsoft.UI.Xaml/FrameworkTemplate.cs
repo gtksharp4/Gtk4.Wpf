@@ -3,7 +3,7 @@ using System;
 namespace Microsoft.UI.Xaml;
 
 /// <summary>
-/// The base of <c>ControlTemplate</c> (and, in the items lane, <c>DataTemplate</c>). A template is a factory that
+/// The base of <c>ControlTemplate</c>, <c>DataTemplate</c> and <c>ItemsPanelTemplate</c>. A template is a factory that
 /// builds a fresh element tree for every application: the generated code hands it a lambda that creates the tree,
 /// and <see cref="Instantiate"/> then stamps the templated parent on every element, so each instance has its own
 /// names, its own template bindings and its own state. Real WinUI exposes no factory; this one is internal and is
@@ -15,19 +15,13 @@ public class FrameworkTemplate : DependencyObject
 	{
 	}
 
-	/// <summary>Builds the tree for the given templated parent (the control, or the data item holder).</summary>
+	/// <summary>Builds the tree for a templated parent (null for data templates and items panels).</summary>
 	internal Func<DependencyObject?, FrameworkElement>? TreeFactory { get; set; }
-
-	/// <summary>
-	/// Builds one fresh tree per call without a templated parent (data templates, items panels); Instantiate falls
-	/// back to it, for a FrameworkElement result, when no <see cref="TreeFactory"/> is set.
-	/// </summary>
-	internal Func<DependencyObject?>? Factory { get; set; }
 
 	/// <summary>Builds one instance of the template for <paramref name="templatedParent"/>; null when empty.</summary>
 	internal FrameworkElement? Instantiate(DependencyObject? templatedParent)
 	{
-		var root = TreeFactory != null ? TreeFactory(templatedParent) : Factory?.Invoke() as FrameworkElement;
+		var root = TreeFactory?.Invoke(templatedParent);
 		if (root == null)
 			return null;
 		Stamp(root, templatedParent);
