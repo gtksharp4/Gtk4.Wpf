@@ -3,7 +3,7 @@ using System.Windows.Markup;
 
 namespace System.Windows;
 
-public sealed partial class TemplateBindingExtension
+public partial class TemplateBindingExtension
 {
 	/// <summary>
 	/// Markup-extension hook: converts this descriptor into a <see cref="Binding"/>

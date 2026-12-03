@@ -7,7 +7,7 @@ namespace System.Windows.Documents;
 /// text character is one symbol. Backed by an offset that re-anchors from the document's edit log, not by a
 /// live text tree, so a pointer survives edits made through this API but not direct tree changes.
 /// </summary>
-public sealed partial class TextPointer
+public partial class TextPointer
 {
 	readonly FlowDocument _doc;
 	readonly LogicalDirection _direction;

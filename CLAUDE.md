@@ -38,7 +38,7 @@ unchanged).
 
 `Gtk4.PresentationFramework` references `Gtk4.WindowsBase`; everything else references
 only within this set. The WinUI projects (`Gtk4.WinUI*`) are described under "WinUI layer"; `Gtk4.WinUI.Xaml`
-additionally references `Gtk4.PresentationFramework`. There is no dependency on any external WPF or `Microsoft.WindowsDesktop` SDK.
+additionally references `Gtk4.PresentationFramework`. Product assemblies take no dependency on any external WPF or Windows App SDK; the conformance suites download the real reference packages as metadata only (`PackageDownload`, read with `MetadataLoadContext`, never compiled against).
 
 ## Build
 

@@ -248,9 +248,9 @@ public sealed class SealednessTests : IClassFixture<SurfaceFixture>
 		foreach (var ours in _context.OurTypes().Where(t => t.IsClass && !t.IsAbstract))
 		{
 			var real = _context.FindReal(ours.FullName!);
-			if (real == null || !real.IsClass || real.IsAbstract)
+			if (real == null || !real.IsClass)
 				continue;
-			if (real.IsSealed && !ours.IsSealed)
+			if (real.IsSealed && !real.IsAbstract && !ours.IsSealed)
 				problems.Add(ours.FullName + ": unsealed but the real class is sealed");
 			else if (!real.IsSealed && ours.IsSealed
 				&& real.GetConstructors(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance)

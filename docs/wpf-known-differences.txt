@@ -5538,37 +5538,19 @@ M~ System.Windows.Window.Activate(): ours returns System.Void, real returns Syst
 S System.Windows.Controls.Control abstract=True real=False
 S System.Windows.Controls.HeaderedItemsControl abstract=True real=False
 S System.Windows.Controls.PasswordBox sealed=False real=True
-S System.Windows.Controls.SpellingError sealed=True real=False
-S System.Windows.Controls.TextChangedEventArgs sealed=True real=False
-S System.Windows.Controls.UIElementCollection sealed=True real=False
 S System.Windows.Data.CollectionViewGroup abstract=False real=True
-S System.Windows.Data.RelativeSource sealed=True real=False
-S System.Windows.DependencyObjectType sealed=True real=False
-S System.Windows.Documents.AdornerLayer sealed=True real=False
-S System.Windows.Documents.BlockCollection sealed=True real=False
-S System.Windows.Documents.InlineCollection sealed=True real=False
-S System.Windows.Documents.ListItemCollection sealed=True real=False
-S System.Windows.Documents.TextPointer sealed=True real=False
 S System.Windows.Documents.Typography is static, real is not
 S System.Windows.FrameworkElement abstract=True real=False
-S System.Windows.Input.CommandBinding sealed=True real=False
 S System.Windows.Input.CommandManager is static, real is not
 S System.Windows.Input.KeyboardNavigation is static, real is not
-S System.Windows.Media.Animation.AnimationClock sealed=True real=False
 S System.Windows.Media.Animation.Clock abstract=True real=False
 S System.Windows.Media.Brushes is static, real is not
 S System.Windows.Media.Colors is static, real is not
 S System.Windows.Media.CompositionTarget is static, real is not
 S System.Windows.Media.DrawingContext abstract=False real=True
-S System.Windows.Media.FamilyTypeface sealed=True real=False
-S System.Windows.Media.FontFamilyMap sealed=True real=False
-S System.Windows.Media.FormattedText sealed=True real=False
-S System.Windows.Media.GlyphTypeface sealed=True real=False
 S System.Windows.Media.ImageBrush sealed=False real=True
 S System.Windows.Media.ImageSource abstract=False real=True
 S System.Windows.MessageBox is static, real is not
-S System.Windows.RequestBringIntoViewEventArgs sealed=True real=False
-S System.Windows.TemplateBindingExtension sealed=True real=False
 S System.Windows.UIElement abstract=True real=False
 T+ System.Printing.Collation
 T+ System.Printing.Duplexing

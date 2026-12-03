@@ -2,7 +2,7 @@ using System.Collections.Generic;
 
 namespace System.Windows.Media;
 
-public sealed partial class GlyphTypeface
+public partial class GlyphTypeface
 {
 	IDictionary<int, ushort>? _map;
 

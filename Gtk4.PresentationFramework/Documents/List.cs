@@ -119,7 +119,7 @@ public partial class List : Block
 /// <summary>
 /// An ordered collection of <see cref="ListItem"/>s owned by a <see cref="List"/>.
 /// </summary>
-public sealed partial class ListItemCollection : IEnumerable<ListItem>
+public partial class ListItemCollection : IEnumerable<ListItem>
 {
 	readonly List<ListItem> _items = new List<ListItem>();
 	readonly DependencyObject? _owner;

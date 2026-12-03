@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace System.Windows.Documents;
 
-public sealed partial class InlineCollection
+public partial class InlineCollection
 {
 	/// <summary>The first inline, or null when the collection is empty.</summary>
 	public Inline? FirstInline => _items.Count == 0 ? null : _items[0];

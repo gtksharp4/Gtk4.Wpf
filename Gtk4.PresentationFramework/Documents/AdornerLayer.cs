@@ -16,7 +16,7 @@ namespace System.Windows.Documents;
 /// (see <c>AdornerLayer.Gtk.cs</c>). Without a realized widget tree the layer
 /// tracks adorners logically and does not throw.
 /// </remarks>
-public sealed partial class AdornerLayer : FrameworkElement
+public partial class AdornerLayer : FrameworkElement
 {
 	// Key: the adorned UIElement; value: live adorners for that element.
 	readonly Dictionary<UIElement, List<Adorner>> _adorners = new();

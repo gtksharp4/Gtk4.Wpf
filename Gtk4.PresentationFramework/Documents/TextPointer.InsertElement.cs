@@ -2,7 +2,7 @@ using System.Linq;
 
 namespace System.Windows.Documents;
 
-public sealed partial class TextPointer
+public partial class TextPointer
 {
 	/// <summary>
 	/// Inserts <paramref name="element"/> at this position (WPF has this as an internal member that callers reach by

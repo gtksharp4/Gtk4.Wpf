@@ -1,6 +1,6 @@
 namespace System.Windows.Documents;
 
-public sealed partial class AdornerLayer
+public partial class AdornerLayer
 {
 	/// <summary>Invalidates the layout of every adorner in the layer.</summary>
 	public void Update()

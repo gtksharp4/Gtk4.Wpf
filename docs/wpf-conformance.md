@@ -19,7 +19,7 @@ that does not compile here.
 | `K` | different kind (class, struct, enum, interface, delegate) | 0 |
 | `B` | different base type | 79 |
 | `I` | interface implemented only here, or missing here | 790 |
-| `S` | static, abstract or sealed differs | 35 |
+| `S` | static, abstract or sealed differs | 17 |
 | `M-` | member of an implemented type that the real type has and we lack | 3790 |
 | `M+` | member of an implemented type that only we have | 480 |
 | `M~` | member present with a different type, accessors or static-ness | 396 |
@@ -36,30 +36,30 @@ that does not compile here.
 | `System.IO.Packaging` | 0 | 14 | 0 | 0 | 0 | 0 |
 | `System.Printing` | 11 | 0 | 0 | 0 | 0 | 0 |
 | `System.Security.RightsManagement` | 0 | 13 | 0 | 0 | 0 | 0 |
-| `System.Windows` | 6 | 104 | 78 | 1152 | 70 | 57 |
+| `System.Windows` | 6 | 104 | 75 | 1152 | 70 | 57 |
 | `System.Windows.Annotations` | 0 | 1 | 5 | 0 | 0 | 0 |
 | `System.Windows.Automation` | 91 | 2 | 0 | 25 | 1 | 1 |
 | `System.Windows.Automation.Peers` | 4 | 52 | 36 | 10 | 2 | 3 |
 | `System.Windows.Automation.Provider` | 19 | 0 | 0 | 0 | 0 | 0 |
 | `System.Windows.Automation.Text` | 2 | 0 | 0 | 0 | 0 | 0 |
 | `System.Windows.Baml2006` | 0 | 1 | 0 | 0 | 0 | 0 |
-| `System.Windows.Controls` | 5 | 83 | 256 | 998 | 158 | 60 |
+| `System.Windows.Controls` | 5 | 83 | 253 | 998 | 158 | 60 |
 | `System.Windows.Controls.Primitives` | 0 | 31 | 52 | 160 | 23 | 11 |
 | `System.Windows.Converters` | 0 | 5 | 0 | 0 | 0 | 0 |
-| `System.Windows.Data` | 0 | 9 | 34 | 185 | 4 | 20 |
+| `System.Windows.Data` | 0 | 9 | 33 | 185 | 4 | 20 |
 | `System.Windows.Diagnostics` | 0 | 11 | 0 | 0 | 0 | 0 |
-| `System.Windows.Documents` | 8 | 11 | 193 | 189 | 39 | 17 |
+| `System.Windows.Documents` | 8 | 11 | 188 | 189 | 39 | 17 |
 | `System.Windows.Documents.DocumentStructures` | 0 | 15 | 0 | 0 | 0 | 0 |
 | `System.Windows.Ink` | 0 | 27 | 0 | 0 | 0 | 0 |
-| `System.Windows.Input` | 2 | 102 | 25 | 245 | 27 | 122 |
+| `System.Windows.Input` | 2 | 102 | 24 | 245 | 27 | 122 |
 | `System.Windows.Input.StylusPlugIns` | 0 | 4 | 0 | 0 | 0 | 0 |
 | `System.Windows.Input.StylusWisp` | 0 | 1 | 0 | 0 | 0 | 0 |
 | `System.Windows.Interop` | 0 | 22 | 0 | 0 | 0 | 0 |
 | `System.Windows.Markup` | 7 | 55 | 2 | 24 | 0 | 3 |
 | `System.Windows.Markup.Localizer` | 0 | 10 | 0 | 0 | 0 | 0 |
 | `System.Windows.Markup.Primitives` | 0 | 3 | 0 | 0 | 0 | 0 |
-| `System.Windows.Media` | 2 | 56 | 115 | 407 | 61 | 53 |
-| `System.Windows.Media.Animation` | 5 | 182 | 20 | 136 | 37 | 17 |
+| `System.Windows.Media` | 2 | 56 | 111 | 407 | 61 | 53 |
+| `System.Windows.Media.Animation` | 5 | 182 | 19 | 136 | 37 | 17 |
 | `System.Windows.Media.Converters` | 0 | 16 | 0 | 0 | 0 | 0 |
 | `System.Windows.Media.Effects` | 0 | 6 | 4 | 48 | 3 | 1 |
 | `System.Windows.Media.Imaging` | 0 | 6 | 17 | 72 | 9 | 7 |

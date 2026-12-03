@@ -7,7 +7,7 @@ namespace System.Windows.Documents;
 /// The non-generic <see cref="IList"/> view of the text collections (WPF TextElementCollection is an IList).
 /// Insert and the indexed setter are not supported.
 /// </summary>
-public sealed partial class InlineCollection : IList
+public partial class InlineCollection : IList
 {
 	bool IList.IsReadOnly => false;
 
@@ -49,7 +49,7 @@ public sealed partial class InlineCollection : IList
 		?? throw new ArgumentException("The value must be a Inline.", nameof(value));
 }
 
-public sealed partial class BlockCollection : IList
+public partial class BlockCollection : IList
 {
 	bool IList.IsReadOnly => false;
 
@@ -91,7 +91,7 @@ public sealed partial class BlockCollection : IList
 		?? throw new ArgumentException("The value must be a Block.", nameof(value));
 }
 
-public sealed partial class ListItemCollection : IList
+public partial class ListItemCollection : IList
 {
 	bool IList.IsReadOnly => false;
 

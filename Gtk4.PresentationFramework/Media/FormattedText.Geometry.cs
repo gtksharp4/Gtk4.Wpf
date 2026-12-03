@@ -1,6 +1,6 @@
 namespace System.Windows.Media;
 
-public sealed partial class FormattedText
+public partial class FormattedText
 {
 	/// <summary>
 	/// The outline of the text as a <see cref="PathGeometry"/> (nonzero fill), its top-left at

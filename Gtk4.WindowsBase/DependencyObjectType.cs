@@ -13,7 +13,7 @@ namespace System.Windows;
 /// <see cref="DependencyObject"/> maps to exactly one <see cref="DependencyObjectType"/>
 /// instance. Use <see cref="FromSystemType"/> to obtain it.
 /// </remarks>
-public sealed class DependencyObjectType
+public class DependencyObjectType
 {
 	static readonly Dictionary<Type, DependencyObjectType> _cache =
 		new Dictionary<Type, DependencyObjectType>();

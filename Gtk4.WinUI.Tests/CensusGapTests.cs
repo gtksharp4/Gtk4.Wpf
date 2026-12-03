@@ -25,6 +25,35 @@ public class CensusGapTests : GtkTestBase
 	}
 
 	[Fact]
+	public void FlowDirection_is_a_dependency_property_usable_from_styles_and_bindings()
+	{
+		Run(() =>
+		{
+			Assert.Equal(FlowDirection.LeftToRight,
+				(FlowDirection)new StackPanel().GetValue(FrameworkElement.FlowDirectionProperty));
+			var styled = new StackPanel();
+			var style = new Style(typeof(StackPanel));
+			style.Setters.Add(new Setter(FrameworkElement.FlowDirectionProperty, FlowDirection.RightToLeft));
+			styled.Style = style;
+			Assert.Equal(FlowDirection.RightToLeft, styled.FlowDirection);
+
+			var bound = new StackPanel();
+			var source = new FlowSource { Direction = FlowDirection.RightToLeft };
+			bound.SetBinding(FrameworkElement.FlowDirectionProperty,
+				new Microsoft.UI.Xaml.Data.Binding { Source = source, Path = new PropertyPath("Direction") });
+			Assert.Equal(FlowDirection.RightToLeft, bound.FlowDirection);
+
+			bound.ClearValue(FrameworkElement.FlowDirectionProperty);
+			Assert.Equal(FlowDirection.LeftToRight, bound.FlowDirection);
+		});
+	}
+
+	sealed class FlowSource
+	{
+		public FlowDirection Direction { get; set; }
+	}
+
+	[Fact]
 	public void ActualSize_is_zero_before_layout_and_matches_ActualWidth_and_Height_after_it()
 	{
 		Run(() =>
