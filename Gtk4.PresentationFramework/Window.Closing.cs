@@ -107,6 +107,7 @@ public partial class Window
 			OnClosed(EventArgs.Empty);
 			LifecycleBroadcaster.BroadcastUnloaded(this); // WPF: Unloaded follows Closed
 			_application?.OnWindowClosed(this);
+			DestroyBackingWindowWhenIdle();
 		}
 	}
 

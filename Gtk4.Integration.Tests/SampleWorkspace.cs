@@ -7,7 +7,7 @@ namespace Gtk4.Integration.Tests;
 /// Materialises the embedded WPF sample solution into a temporary directory and wires it to
 /// build against the locally-built <c>Gtk4.Wpf</c> package.
 /// </summary>
-sealed class SampleWorkspace : IDisposable
+sealed partial class SampleWorkspace : IDisposable
 {
 	// Embedded resource (LogicalName) -> path relative to the workspace root.
 	static readonly (string Resource, string RelativePath)[] Files =
@@ -60,15 +60,7 @@ sealed class SampleWorkspace : IDisposable
 			"  </ItemGroup>\n\n";
 		File.WriteAllText(ProjectPath, csproj.Replace("</Project>", itemGroup + "</Project>"));
 
-		File.WriteAllText(Path.Combine(Root, "nuget.config"),
-			"<?xml version=\"1.0\" encoding=\"utf-8\"?>\n" +
-			"<configuration>\n" +
-			"  <packageSources>\n" +
-			"    <clear />\n" +
-			$"    <add key=\"LocalGtkForms\" value=\"{packagesDir}\" />\n" +
-			"    <add key=\"nuget.org\" value=\"https://api.nuget.org/v3/index.json\" protocolVersion=\"3\" />\n" +
-			"  </packageSources>\n" +
-			"</configuration>\n");
+		WriteNuGetConfig(packagesDir);
 	}
 
 	public void Dispose()

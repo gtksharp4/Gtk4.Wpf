@@ -13,6 +13,15 @@ namespace Gtk4.Integration.Tests;
 /// </summary>
 public class WpfConversionBuildAndRunTests
 {
+	// CI sets XF_GTK_REQUIRE_NATIVE=1: a missing feed or runtime must fail the gate, not skip it green.
+	[System.Diagnostics.CodeAnalysis.DoesNotReturn]
+	static void SkipOrFail(string reason)
+	{
+		if (Environment.GetEnvironmentVariable("XF_GTK_REQUIRE_NATIVE") == "1")
+			Assert.Fail(reason);
+		Assert.Skip(reason);
+	}
+
 	[Fact]
 	public void Wpf_sample_builds_and_runs_on_Gtk_Forms()
 	{
@@ -21,14 +30,14 @@ public class WpfConversionBuildAndRunTests
 
 		string? packagesDir = PackageFeed.FindPackagesDirectory();
 		if (packagesDir == null)
-			Assert.Skip("Repository Packages folder not found.");
+			SkipOrFail("Repository Packages folder not found.");
 
 		string? version = PackageFeed.LatestVersion(packagesDir, "Gtk4.Wpf");
 		if (version == null)
-			Assert.Skip("Gtk4.Wpf package not in the Packages folder; build the solution first.");
+			SkipOrFail("Gtk4.Wpf package not in the Packages folder; build the solution first.");
 
 		if (!GtkRuntime.IsAvailable())
-			Assert.Skip("Native GTK 4 runtime not found on PATH.");
+			SkipOrFail("Native GTK 4 runtime not found on PATH.");
 
 		using var ws = SampleWorkspace.Create();
 		ws.UseGtkFormsWpf(packagesDir, version);
@@ -43,11 +52,14 @@ public class WpfConversionBuildAndRunTests
 	/// </summary>
 	static void BuildSolution(SampleWorkspace ws)
 	{
-		DotnetCli.Result build = default;
+		// BuildRunner scrubs the MSBUILD*/VSTEST* variables a test host sets (they stall the markup compiler's task
+		// host: MSB4216), closes stdin, and bounds both the build and the pipe flush so orphaned nodes cannot hang.
+		const string args = "-c Debug -nodeReuse:false -p:UseSharedCompilation=false";
+		(int ExitCode, string Output) build = default;
 		for (int attempt = 0; attempt < 2; attempt++)
 		{
-			build = DotnetCli.Run($"build \"{ws.SolutionPath}\" -c Debug -nodeReuse:false -p:UseSharedCompilation=false",
-				ws.Root, TimeSpan.FromMinutes(5));
+			build = BuildRunner.Run("dotnet", $"build \"{ws.SolutionPath}\" {args}", ws.Root, TimeSpan.FromMinutes(10),
+				nugetPackages: ws.PackagesRoot);
 			if (build.ExitCode == 0)
 				return;
 		}

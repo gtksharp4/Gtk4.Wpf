@@ -68,6 +68,10 @@ run_annotated "Linux ProjectConverter.Tests" \
 echo "== WinUI Foundation unit tests =="
 run_annotated "Linux WinUI.Foundation.Tests" dotnet test Gtk4.WinUI.Foundation.Tests -c Debug --no-build --logger trx || failed=1
 
+# The WPF layer public API against the real Microsoft.WindowsDesktop.App.Ref metadata (restores on any OS).
+echo "== Wpf.Conformance tests =="
+run_annotated "Linux Wpf.Conformance.Tests" dotnet test Gtk4.Wpf.Conformance.Tests -c Debug --no-build --logger trx || failed=1
+
 echo "== WinUI MarkupCompiler unit tests =="
 run_annotated "Linux WinUI.MarkupCompiler.Tests" dotnet test Gtk4.WinUI.MarkupCompiler.Tests -c Debug --no-build --logger trx || failed=1
 
