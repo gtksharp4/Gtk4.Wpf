@@ -30,9 +30,9 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.UI.Windowing` | 9 | 2 | 5 |
 | `Microsoft.UI.Xaml` | 60 | 6 | 18 |
 | `Microsoft.UI.Xaml.Automation` | 5 | 1 | 0 |
-| `Microsoft.UI.Xaml.Automation.Peers` | 33 | 1 | 2 |
+| `Microsoft.UI.Xaml.Automation.Peers` | 40 | 1 | 2 |
 | `Microsoft.UI.Xaml.Automation.Provider` | 10 | 0 | 0 |
-| `Microsoft.UI.Xaml.Controls` | 178 | 21 | 147 |
+| `Microsoft.UI.Xaml.Controls` | 179 | 20 | 147 |
 | `Microsoft.UI.Xaml.Controls.AnimatedVisuals` | 0 | 0 | 7 |
 | `Microsoft.UI.Xaml.Controls.Charts` | 0 | 0 | 21 |
 | `Microsoft.UI.Xaml.Controls.Primitives` | 20 | 0 | 6 |
@@ -40,7 +40,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.UI.Xaml.Data` | 18 | 0 | 0 |
 | `Microsoft.UI.Xaml.Documents` | 14 | 0 | 3 |
 | `Microsoft.UI.Xaml.Hosting` | 0 | 0 | 1 |
-| `Microsoft.UI.Xaml.Input` | 25 | 0 | 15 |
+| `Microsoft.UI.Xaml.Input` | 28 | 0 | 14 |
 | `Microsoft.UI.Xaml.Markup` | 3 | 1 | 9 |
 | `Microsoft.UI.Xaml.Media` | 26 | 2 | 13 |
 | `Microsoft.UI.Xaml.Media.Animation` | 54 | 0 | 4 |
@@ -100,7 +100,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.UI.StartScreen` | 0 | 0 | 3 |
 | `Windows.UI.Text` | 3 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 0 | 0 | 1 |
-| **Total** | 576 | 45 | 482 |
+| **Total** | 587 | 44 | 481 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -392,11 +392,15 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ComboBoxItemAutomationPeer` | class | implemented |  |
 | `ExpanderAutomationPeer` | class | implemented |  |
 | `FrameworkElementAutomationPeer` | class | implemented |  |
+| `GridViewAutomationPeer` | class | implemented |  |
+| `GridViewItemAutomationPeer` | class | implemented |  |
 | `HyperlinkButtonAutomationPeer` | class | implemented |  |
 | `ItemsControlAutomationPeer` | class | implemented |  |
 | `ListViewAutomationPeer` | class | implemented |  |
 | `ListViewBaseAutomationPeer` | class | implemented |  |
 | `ListViewItemAutomationPeer` | class | implemented |  |
+| `MenuBarAutomationPeer` | class | implemented |  |
+| `MenuBarItemAutomationPeer` | class | implemented |  |
 | `NavigationViewAutomationPeer` | class | implemented |  |
 | `NavigationViewItemAutomationPeer` | class | implemented |  |
 | `NumberBoxAutomationPeer` | class | implemented |  |
@@ -408,10 +412,13 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ScrollViewerAutomationPeer` | class | implemented |  |
 | `SelectorAutomationPeer` | class | implemented |  |
 | `SliderAutomationPeer` | class | implemented |  |
+| `TabViewAutomationPeer` | class | implemented |  |
+| `TabViewItemAutomationPeer` | class | implemented |  |
 | `TextBlockAutomationPeer` | class | implemented |  |
 | `TextBoxAutomationPeer` | class | implemented |  |
 | `ToggleButtonAutomationPeer` | class | implemented |  |
 | `ToggleSwitchAutomationPeer` | class | implemented |  |
+| `TreeViewItemAutomationPeer` | class | implemented |  |
 
 ## Microsoft.UI.Xaml.Automation.Provider
 
@@ -515,7 +522,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `FontIcon` | class | implemented |  |
 | `FontIconSource` | class | implemented |  |
 | `Frame` | class | implemented |  |
-| `Grid` | class | partial | `BorderBrush`, `BorderThickness`, `CornerRadius` |
+| `Grid` | class | implemented |  |
 | `GridView` | class | implemented |  |
 | `GridViewItem` | class | implemented |  |
 | `HyperlinkButton` | class | implemented |  |
@@ -937,7 +944,9 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `GettingFocusEventArgs` | class | implemented |  |
 | `HoldingEventHandler` | class | implemented |  |
 | `HoldingRoutedEventArgs` | class | implemented |  |
-| `InputScope` | class | unsupported |  |
+| `InputScope` | class | implemented |  |
+| `InputScopeName` | class | implemented |  |
+| `InputScopeNameValue` | enum | implemented |  |
 | `KeyEventHandler` | class | implemented |  |
 | `KeyRoutedEventArgs` | class | implemented |  |
 | `KeyboardAccelerator` | class | implemented |  |
