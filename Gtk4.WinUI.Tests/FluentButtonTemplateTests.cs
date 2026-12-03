@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
 using Microsoft.UI.Xaml.Markup;
 using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Media.Animation;
 using Microsoft.UI.Xaml.Shapes;
 using Xunit;
 using WpfInput = System.Windows.Input;
@@ -533,7 +534,56 @@ public class FluentButtonTemplateTests : GtkTestBase
 			Assert.NotNull(derived.TemplateRoot!.FindName("Chrome"));
 			var asToggle = new KeyedButton { Content = "k" };
 			Host(asToggle);
-			Assert.Equal(11, ((ContentPresenter)Part(asToggle, "ContentPresenter")).Padding.Left);
+			Assert.Contains(Groups(asToggle).SelectMany(g => g.States), st => st.Name == "CheckedPointerOver");
+			Assert.DoesNotContain(Groups(derived).SelectMany(g => g.States), st => st.Name == "CheckedPointerOver");
+		});
+	}
+
+	[Fact]
+	public void A_theme_change_keeps_the_storyboard_values_of_the_active_state_of_a_user_template()
+	{
+		Run(() =>
+		{
+			var red = Windows.UI.Color.FromArgb(255, 200, 0, 0);
+			var button = new Button { Content = "u" };
+			button.Template = GtkTemplateRuntime.CreateControlTemplate(typeof(Button), owner =>
+			{
+				var chrome = new Border { Name = "Chrome", Child = new ContentPresenter { Name = "Label" } };
+				var common = new VisualStateGroup();
+				GtkTemplateRuntime.SetName(common, "CommonStates");
+				var normal = new VisualState();
+				GtkTemplateRuntime.SetName(normal, "Normal");
+				var over = new VisualState();
+				GtkTemplateRuntime.SetName(over, "PointerOver");
+				var frames = new ObjectAnimationUsingKeyFrames();
+				Storyboard.SetTargetName(frames, "Chrome");
+				Storyboard.SetTargetProperty(frames, "Background");
+				frames.KeyFrames.Add(new DiscreteObjectKeyFrame { KeyTime = TimeSpan.Zero, Value = new SolidColorBrush(red) });
+				over.Storyboard = new Storyboard();
+				over.Storyboard.Children.Add(frames);
+				common.States.Add(normal);
+				common.States.Add(over);
+				VisualStateManager.GetVisualStateGroups(chrome).Add(common);
+				return chrome;
+			});
+			var host = Host(ElementTheme.Light, button);
+			var chrome = (Border)button.TemplateRoot!;
+			Enter(button);
+			Assert.Equal(red, ColorOf(chrome.Background));
+			host.RequestedTheme = ElementTheme.Dark;
+			Assert.Equal("PointerOver", Current(button, "CommonStates"));
+			Assert.Equal(red, ColorOf(chrome.Background));
+		});
+	}
+
+	[Fact]
+	public void A_stock_subclass_without_a_registration_does_not_inherit_the_template_of_its_base()
+	{
+		Run(() =>
+		{
+			var bar = new AppBarButton { Label = "x" };
+			Host(bar);
+			Assert.Null(bar.TemplateRoot);
 		});
 	}
 

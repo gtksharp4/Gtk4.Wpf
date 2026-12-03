@@ -111,8 +111,10 @@ public partial class Control
 			HostContent(templated: false);
 		if (restoreContent && Peer is WpfC.Control restored)
 		{
-			if (HasLocalValue(BackgroundProperty) || GetValue(BackgroundProperty) != null) restored.Background = Background.ToWpf();
-			if (HasLocalValue(BorderBrushProperty) || GetValue(BorderBrushProperty) != null) restored.BorderBrush = BorderBrush.ToWpf();
+			if (HasLocalValue(BackgroundProperty) || GetValue(BackgroundProperty) != null)
+				restored.Background = Background.ToWpf();
+			if (HasLocalValue(BorderBrushProperty) || GetValue(BorderBrushProperty) != null)
+				restored.BorderBrush = BorderBrush.ToWpf();
 			if (HasLocalValue(BorderThicknessProperty)) restored.BorderThickness = BorderThickness.ToWpf();
 		}
 	}

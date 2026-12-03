@@ -29,7 +29,8 @@ public class RadioButton : ToggleButton
 	internal override string CommonStateName(string common) => common;
 
 	internal override void UpdateExtraStates(bool useTransitions) =>
-		VisualStateManager.GoToState(this, IsChecked == true ? "Checked" : IsChecked == null ? "Indeterminate" : "Unchecked", useTransitions);
+		VisualStateManager.GoToState(
+			this, IsChecked == true ? "Checked" : IsChecked == null ? "Indeterminate" : "Unchecked", useTransitions);
 
 	internal override void ApplyToPeer(DependencyProperty dp, object? value)
 	{

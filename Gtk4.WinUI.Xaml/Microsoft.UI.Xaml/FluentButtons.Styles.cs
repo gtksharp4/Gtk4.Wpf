@@ -24,11 +24,10 @@ static class FluentButtonsStyles
 		GenericStyles.Register(typeof(RepeatButton), () => ChromeStyle(
 			typeof(RepeatButton), FluentButtonsData.RepeatButtonSetters, FluentButtonsData.RepeatButtonStates));
 		GenericStyles.Register(typeof(HyperlinkButton), () => ChromeStyle(
-			typeof(HyperlinkButton), FluentButtonsData.HyperlinkButtonSetters, FluentButtonsData.HyperlinkButtonStates));
+			typeof(HyperlinkButton), FluentButtonsData.HyperlinkButtonSetters,
+			FluentButtonsData.HyperlinkButtonStates));
 		GenericStyles.Register(typeof(ToggleButton), () => ChromeStyle(
 			typeof(ToggleButton), FluentButtonsData.ToggleButtonSetters, FluentButtonsData.ToggleButtonStates));
-		// A Button subclass that builds its own look keeps it until it has a template of its own.
-		GenericStyles.Register(typeof(AppBarButton), () => new Style(typeof(AppBarButton)));
 		GenericStyles.Register(typeof(CheckBox), CheckBoxStyle);
 		GenericStyles.Register(typeof(RadioButton), RadioButtonStyle);
 	}
@@ -258,7 +257,8 @@ static class FluentButtonsStyles
 			check.Points.Add(new global::Windows.Foundation.Point(14.5, 6.5));
 			var dash = new Polyline
 			{
-				Name = "IndeterminateGlyph", StrokeThickness = 2, Opacity = 0, HorizontalAlignment = HorizontalAlignment.Left,
+				Name = "IndeterminateGlyph", StrokeThickness = 2, Opacity = 0,
+				HorizontalAlignment = HorizontalAlignment.Left,
 				VerticalAlignment = VerticalAlignment.Top,
 			};
 			dash.Points.Add(new global::Windows.Foundation.Point(5.5, 10));
@@ -310,7 +310,10 @@ static class FluentButtonsStyles
 			var outer = new Ellipse { Name = "OuterEllipse", Width = 20, Height = 20, StrokeThickness = 1 };
 			ThemeBind(outer, Shape.StrokeProperty, "RadioButtonOuterEllipseStroke");
 			ThemeBind(outer, Shape.FillProperty, "RadioButtonOuterEllipseFill");
-			var checkedOuter = new Ellipse { Name = "CheckOuterEllipse", Width = 20, Height = 20, StrokeThickness = 1, Opacity = 0 };
+			var checkedOuter = new Ellipse
+			{
+				Name = "CheckOuterEllipse", Width = 20, Height = 20, StrokeThickness = 1, Opacity = 0,
+			};
 			ThemeBind(checkedOuter, Shape.StrokeProperty, "RadioButtonOuterEllipseCheckedStroke");
 			ThemeBind(checkedOuter, Shape.FillProperty, "RadioButtonOuterEllipseCheckedFill");
 			var glyph = new Ellipse { Name = "CheckGlyph", Width = 12, Height = 12, Opacity = 0 };

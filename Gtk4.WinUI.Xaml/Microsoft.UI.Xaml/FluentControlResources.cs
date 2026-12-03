@@ -110,6 +110,7 @@ static class FluentControlResources
 			return literal;
 		if (FluentResources.TryGet(key, theme, out var common))
 			return common;
-		return Approximations.TryGetValue(key, out var approximate) ? Resolve(approximate, element, theme, depth + 1) : null;
+		return Approximations.TryGetValue(key, out var approximate)
+			? Resolve(approximate, element, theme, depth + 1) : null;
 	}
 }

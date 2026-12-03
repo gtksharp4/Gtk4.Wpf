@@ -161,6 +161,28 @@ public sealed class VisualState : DependencyObject
 			StartStoryboard(root);
 	}
 
+	/// <summary>Resolves the held setters whose value is a <see cref="ThemeRef"/> again (a theme change), leaving the rest.</summary>
+	internal void ReresolveThemeRefs(FrameworkElement root)
+	{
+		foreach (var item in Setters)
+		{
+			if (item is not Setter { Value: ThemeRef themed } setter || !_heldKeys.Contains(setter)
+				|| ResolveTarget(setter, root) is not { } slot)
+				continue;
+			try
+			{
+				object raw = themed.Resolve(root)!;
+				slot.Owner.SetOverlayValue(slot.Property, setter,
+					BindingPath.Coerce(slot.Property.PropertyType, slot.Wrap?.Invoke(raw) ?? raw));
+			}
+			catch (Exception e) when (e is ArgumentException or InvalidCastException or FormatException)
+			{
+				System.Diagnostics.Debug.WriteLine(
+					"VisualState " + Name + ": cannot set " + slot.Property + ": " + e.Message);
+			}
+		}
+	}
+
 	/// <summary>Starts the state's storyboard; split from Activate so a transition can run first.</summary>
 	internal void StartStoryboard(FrameworkElement root)
 	{
@@ -220,6 +242,9 @@ public sealed class VisualStateGroup : DependencyObject
 
 	/// <summary>The transition storyboard of this group that is still playing.</summary>
 	internal Storyboard? RunningTransition { get; set; }
+
+	/// <summary>True while a transition of this group is playing.</summary>
+	internal bool IsTransitioning => RunningTransition != null;
 
 	public VisualState CurrentState { get; internal set; } = null!;
 
