@@ -47,4 +47,20 @@
       <FileWrites Include="@(_Gtk4WinUIContent->'$(OutDir)%(Rel)')" />
     </ItemGroup>
   </Target>
+
+  <!--
+    x:Uid and ResourceLoader read the .resw files from the application directory (Strings/{language}/Resources.resw).
+    Copy every .resw of the project to the output keeping its relative path. Opt out with SkipGtk4WinUICopyResw=true.
+  -->
+  <Target Name="Gtk4WinUICopyResw" AfterTargets="CopyFilesToOutputDirectory"
+          Condition="'$(SkipGtk4WinUICopyResw)' != 'true'">
+    <ItemGroup>
+      <_Gtk4WinUIResw Include="**/*.resw" Exclude="bin/**;obj/**;bin-wsl/**;obj-wsl/**" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_Gtk4WinUIResw)" DestinationFiles="@(_Gtk4WinUIResw->'$(OutDir)%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+    <ItemGroup>
+      <FileWrites Include="@(_Gtk4WinUIResw->'$(OutDir)%(RecursiveDir)%(Filename)%(Extension)')" />
+    </ItemGroup>
+  </Target>
 </Project>

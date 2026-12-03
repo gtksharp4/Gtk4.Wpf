@@ -266,6 +266,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 				}
 				if (_usesXBind) Lines(XBindEngine.Source);
 				if (_usesSet || _usesNameSetter) Lines(SetHelpers());
+				if (_usesUid) Lines(UidHelper());
 				foreach (string[] h in _handlerDefs)
 				{
 					Lines("static " + h[0] + " __GFHandler" + h[1] + "(" + h[0] + " h) { return h; }");

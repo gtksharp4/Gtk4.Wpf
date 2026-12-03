@@ -360,11 +360,11 @@ public class GeneratorTests
 			extraNs: "xmlns:w=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation?IsApiContractPresent(Windows.Foundation.UniversalApiContract, 7)\"")).Message);
 
 	[Fact]
-	public void x_Uid_is_ignored_with_a_message()
+	public void x_Uid_emits_a_resource_lookup_per_text_property()
 	{
 		string xaml = Wrap("Page", "<Button x:Uid=\"Hello\"/>");
-		Assert.DoesNotContain("Uid", Gen(xaml, "Page"));
-		Assert.Contains(Messages(xaml, "Page"), m => m.Contains("x:Uid"));
+		string code = Gen(xaml, "Page");
+		Assert.Contains("__GFUid(() => __e1.Content, __x => __e1.Content = __x, \"Hello.Content\");", code);
 	}
 
 	[Fact]

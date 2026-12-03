@@ -287,6 +287,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 				foreach (XAttribute a in e.Attributes())
 					ProcessAttribute(e, a, v, fq, isRoot, fieldModifier);
 				ProcessContent(e, v, fq);
+				EmitUid(e, v, fq);
 				PopDefaultBindMode();
 			}
 
@@ -302,9 +303,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 					{
 						case "Name": DeclareName(e, value, v, fq, isRoot, fieldModifier); return;
 						case "Class": case "ClassModifier": case "Key": case "FieldModifier": case "Subclass": return;
-						case "Uid":
-							_g._messages.Add("x:Uid=\"" + value + "\" is ignored: localisation arrives with phase 4.");
-							return;
+						case "Uid": return;
 						case "Phase": case "DefaultBindMode": return;
 						case "Bind": case "Load": case "DeferLoadStrategy":
 							throw Err(e, "x:" + local + " is not supported yet: compiled bindings, x:Load and x:Phase "
