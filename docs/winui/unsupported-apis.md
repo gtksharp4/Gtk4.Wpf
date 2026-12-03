@@ -124,6 +124,10 @@ Differences from Windows that apps can see:
 | `Microsoft.Windows.ApplicationModel.Background` | background tasks are not implemented |
 | `Microsoft.Windows.ApplicationModel.Resources` | the Windows App SDK resource manager is not implemented |
 | `Microsoft.Windows.ApplicationModel.WindowsAppRuntime` | the Windows App SDK runtime deployment (DeploymentManager) is not implemented |
+| `CommunityToolkit.WinUI` | the Windows Community Toolkit for WinUI binds the real Windows App SDK; its package is removed by the conversion |
+| `Microsoft.Xaml.Interactivity` | the WinUI XAML Behaviors package binds the real Windows App SDK; its package is removed by the conversion |
+| `Microsoft.Xaml.Interactions` | the WinUI XAML Behaviors package binds the real Windows App SDK; its package is removed by the conversion |
+| `Microsoft.Graphics.Canvas` | Win2D binds Direct2D and the real Windows App SDK; its package is removed by the conversion |
 
 ## Census items not implemented
 

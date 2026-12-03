@@ -172,7 +172,7 @@ public sealed class CsprojConverterWinUITests : IDisposable
 	[InlineData("microsoft.windowsappsdk", true)]
 	[InlineData("Microsoft.Windows.SDK.NET.Ref", false)]
 	[InlineData("Microsoft.WindowsAppSDKExtras", false)]
-	[InlineData("CommunityToolkit.WinUI.UI.Controls", false)]
+	[InlineData("CommunityToolkit.WinUI.UI.Controls", true)]
 	public void Package_references_are_removed_by_id(string id, bool removed)
 	{
 		var csproj = "<Project Sdk=\"Microsoft.NET.Sdk\">\n  <ItemGroup>\n"
