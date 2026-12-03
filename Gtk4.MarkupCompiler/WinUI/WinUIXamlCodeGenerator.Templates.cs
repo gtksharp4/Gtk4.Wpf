@@ -10,12 +10,13 @@ namespace Gtk4.MarkupCompiler.WinUI
 	{
 		// DataTemplate and ItemsPanelTemplate. Each template becomes a nested class that builds a fresh element tree
 		// per call (its own x:Name fields, its own compiled-binding engine), handed to the template through
-		// Microsoft.UI.Xaml.Internal.TemplateFactories.Set (internal API reached by reflection, because generated
-		// code lives in the user's assembly and the real public surface has no way to attach a factory).
+		// GtkTemplateRuntime.CreateDataTemplate / CreateItemsPanelTemplate (generated code lives in the user's
+		// assembly; the real public surface has no way to attach a factory).
 		sealed partial class Session
 		{
 			const string DataTemplateFq = Ui + ".DataTemplate";
 			const string ItemsPanelTemplateFq = Ui + ".Controls.ItemsPanelTemplate";
+			const string TemplateRuntime = "global::Microsoft.UI.Xaml.Markup.GtkTemplateRuntime";
 
 			// The C# expression of the page instance (the object whose handlers and resources a template reaches).
 			string _pageExpr = "this";
@@ -63,7 +64,8 @@ namespace Gtk4.MarkupCompiler.WinUI
 				_nestedTemplates.Add(sub.RunTemplate(dataType, fq == DataTemplateFq, _scopes.Count));
 				_usesTemplate = true;
 				string scopes = _scopes.Count == 0 ? "null" : "new object[] { " + string.Join(", ", _scopes) + " }";
-				return "__GFTemplate(new " + G(fq) + "(), () => new " + cls + "(" + _pageExpr + ", " + scopes + ").Build())";
+				string create = fq == DataTemplateFq ? "CreateDataTemplate" : "CreateItemsPanelTemplate";
+				return TemplateRuntime + "." + create + "(__tp => new " + cls + "(" + _pageExpr + ", " + scopes + ").Build())";
 			}
 
 			// The nested class that builds the content tree of one template.
@@ -76,8 +78,8 @@ namespace Gtk4.MarkupCompiler.WinUI
 				_rootFq = rootFq;
 				string expr = EmitObject(_root);
 				_out.Pop();
-				if (!_r.DerivesFrom(rootFq, Ui + ".FrameworkElement") && isDataTemplate)
-					throw Err(_root, "The root of a data template must be a FrameworkElement, not '" + rootFq + "'.");
+				if (!_r.DerivesFrom(rootFq, Ui + ".FrameworkElement"))
+					throw Err(_root, "The root of a template must be a FrameworkElement, not '" + rootFq + "'.");
 				if (_usesXBind && dataType == null)
 					throw Err(_root, "{x:Bind} inside a template needs x:DataType on the template.");
 
@@ -102,7 +104,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 				}
 				lines.Add("\treadonly object[] __outerScopes;");
 				lines.Add("\tpublic " + _class + "(" + _ownerType + " owner, object[] scopes) { __owner = owner; __outerScopes = scopes; }");
-				lines.Add("\tpublic global::Microsoft.UI.Xaml.DependencyObject Build()");
+				lines.Add("\tpublic global::Microsoft.UI.Xaml.FrameworkElement Build()");
 				lines.Add("\t{");
 				if (_usesXBind)
 					lines.Add("\t\tthis.Bindings = new __GFBindings();");
@@ -132,22 +134,10 @@ namespace Gtk4.MarkupCompiler.WinUI
 				return lines;
 			}
 
-			// The nested template classes and the helper that attaches their factories.
+			// The nested template classes; the factories are attached through GtkTemplateRuntime.
 			void AppendTemplateMembers(StringBuilder sb, string ind)
 			{
 				if (!_usesTemplate) return;
-				string[] helper =
-				{
-					"static T __GFTemplate<T>(T template, global::System.Func<global::Microsoft.UI.Xaml.DependencyObject> factory)",
-					"\twhere T : global::Microsoft.UI.Xaml.FrameworkTemplate",
-					"{",
-					"\tglobal::System.Type factories = typeof(global::Microsoft.UI.Xaml.FrameworkTemplate).Assembly",
-					"\t\t.GetType(\"Microsoft.UI.Xaml.Internal.TemplateFactories\", true);",
-					"\tfactories.GetMethod(\"Set\").Invoke(null, new object[] { template, factory });",
-					"\treturn template;",
-					"}",
-				};
-				foreach (string l in helper) sb.Append(ind).Append('\t').Append(l).Append('\n');
 				foreach (List<string> nested in _nestedTemplates)
 					foreach (string l in nested) sb.Append(ind).Append('\t').Append(l).Append('\n');
 			}

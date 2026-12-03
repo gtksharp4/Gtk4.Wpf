@@ -1,3 +1,4 @@
+using System.Linq;
 using Microsoft.UI.Xaml.Media;
 using Wpf = System.Windows;
 
@@ -69,17 +70,25 @@ public class SelectorItem : ContentControl
 		if (ItemsControl.ItemsControlFromItemContainer(item) is not Selector owner)
 			return;
 		int index = owner.IndexFromContainer(item);
-		if (index < 0 || !owner.SelectionEnabled)
+		if (index < 0)
 			return;
-		var next = new System.Collections.Generic.List<int>(owner.SelectedIndexes);
-		if ((bool)e.NewValue)
+		if (owner.SelectionEnabled)
 		{
-			if (!next.Contains(index))
-				next.Add(index);
+			var next = new System.Collections.Generic.List<int>(owner.SelectedIndexes);
+			if ((bool)e.NewValue)
+			{
+				// Single mode: the newest selection wins over the one already held.
+				if (!owner.AllowsMultipleSelection)
+					next.Clear();
+				if (!next.Contains(index))
+					next.Add(index);
+			}
+			else
+				next.Remove(index);
+			owner.SetSelection(next);
 		}
-		else
-			next.Remove(index);
-		owner.SetSelection(next);
+		// Whatever the owner decided, the container shows the real selection.
+		item.SetSelectedFromOwner(owner.SelectedIndexes.Contains(index));
 	}
 
 	void UpdateVisual()

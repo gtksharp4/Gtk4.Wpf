@@ -35,7 +35,8 @@ public class Selector : ItemsControl
 		nameof(SelectedValue), typeof(object), typeof(Selector), new PropertyMetadata(null!, OnSelectedValueChanged));
 
 	public static DependencyProperty SelectedValuePathProperty { get; } = DependencyProperty.Register(
-		nameof(SelectedValuePath), typeof(string), typeof(Selector), new PropertyMetadata(string.Empty));
+		nameof(SelectedValuePath), typeof(string), typeof(Selector),
+		new PropertyMetadata(string.Empty, OnSelectedValuePathChanged));
 
 	public static DependencyProperty IsSynchronizedWithCurrentItemProperty { get; } = DependencyProperty.Register(
 		nameof(IsSynchronizedWithCurrentItem), typeof(bool?), typeof(Selector), new PropertyMetadata(null!));
@@ -192,7 +193,7 @@ public class Selector : ItemsControl
 	static void OnSelectedValueChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
 	{
 		var owner = (Selector)d;
-		if (owner._syncing || e.NewValue == null)
+		if (owner._syncing)
 			return;
 		for (int i = 0; i < owner.Items.Count; i++)
 		{
@@ -202,7 +203,11 @@ public class Selector : ItemsControl
 				return;
 			}
 		}
+		if (e.NewValue == null)
+			owner.SetSelection(Array.Empty<int>());
 	}
+	static void OnSelectedValuePathChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
+		((Selector)d).SyncProperties();
 
 	void SetSelectionKeepPending(IEnumerable<int> indexes)
 	{

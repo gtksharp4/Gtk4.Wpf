@@ -325,7 +325,7 @@ public class ListViewTests : GtkTestBase
 		{
 			var template = new DataTemplate
 			{
-				Factory = () =>
+				Factory = _ =>
 				{
 					var text = new TextBlock();
 					text.SetBinding(TextBlock.TextProperty, new Microsoft.UI.Xaml.Data.Binding { Path = new PropertyPath("Name") });

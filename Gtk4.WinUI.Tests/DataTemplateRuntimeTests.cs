@@ -131,7 +131,7 @@ namespace GenApp
 			var page = (Page)Activator.CreateInstance(type)!;
 			var items = Field<ItemsControl>(page, "Items");
 			Assert.Equal(new[] { "Ann", "Bob" }, items.ItemsPanelRoot.Children
-				.Select(c => ((TextBlock)((ContentPresenter)c).Content).Text).ToArray());
+				.Select(c => ((TextBlock)((ContentPresenter)c).Shown()).Text).ToArray());
 		});
 	}
 
@@ -156,7 +156,7 @@ namespace GenApp
 			var page = (Page)Activator.CreateInstance(type)!;
 			var items = Field<ItemsControl>(page, "Items");
 			Assert.Equal(2, items.ItemsPanelRoot.Children.Count);
-			var root = (UIElement)((ContentPresenter)items.ItemsPanelRoot.Children[1]).Content;
+			var root = (UIElement)((ContentPresenter)items.ItemsPanelRoot.Children[1]).Shown();
 			var texts = Descend(root).OfType<TextBlock>().Select(t => t.Text).ToArray();
 			Assert.Equal(new[] { "Bob", "#" }, texts);
 			var button = Descend(root).OfType<Button>().Single();
@@ -229,9 +229,9 @@ namespace GenApp
 		{
 			var page = (Page)Activator.CreateInstance(type)!;
 			var outer = Field<ItemsControl>(page, "Outer");
-			var first = (ItemsControl)((ContentPresenter)outer.ItemsPanelRoot.Children[0]).Content;
+			var first = (ItemsControl)((ContentPresenter)outer.ItemsPanelRoot.Children[0]).Shown();
 			Assert.Equal(new[] { "x", "y" }, first.ItemsPanelRoot.Children
-				.Select(c => ((TextBlock)((ContentPresenter)c).Content).Text).ToArray());
+				.Select(c => ((TextBlock)((ContentPresenter)c).Shown()).Text).ToArray());
 		});
 	}
 

@@ -255,8 +255,12 @@ public class ListViewBase : Selector
 		public void Add(object item)
 		{
 			int at = _owner.Items.IndexOf(item);
-			if (at >= 0)
-				_owner.SetSelection(_owner.SelectedIndexes.Concat(new[] { at }));
+			if (at < 0)
+				return;
+			// Single mode: the added item replaces the selection, as in WinUI.
+			_owner.SetSelection(_owner.AllowsMultipleSelection
+				? _owner.SelectedIndexes.Concat(new[] { at })
+				: new[] { at });
 		}
 
 		public bool Remove(object item)
@@ -312,21 +316,23 @@ public class GridView : ListViewBase
 	internal override SelectorItem NewContainer() => new GridViewItem();
 }
 
-/// <summary>A row of a ListView: Fluent padding (12,0) and a 40 pixel minimum height.</summary>
+/// <summary>A row of a ListView: Fluent padding (16,0,12,0), 88 pixel minimum width and 40 pixel minimum height.</summary>
 public class ListViewItem : SelectorItem
 {
 	public ListViewItem()
 	{
-		Padding = new Thickness(12, 0, 12, 0);
+		Padding = new Thickness(16, 0, 12, 0);
+		MinWidth = 88;
 		MinHeight = 40;
 	}
 }
 
-/// <summary>A tile of a GridView.</summary>
+/// <summary>A tile of a GridView (Fluent margin 0,0,4,4).</summary>
 public class GridViewItem : SelectorItem
 {
 	public GridViewItem()
 	{
+		Margin = new Thickness(0, 0, 4, 4);
 		Padding = new Thickness(0);
 		MinWidth = 44;
 		MinHeight = 44;

@@ -39,7 +39,7 @@ public class ItemsControlTests : GtkTestBase
 	static DataTemplate NameTemplate()
 	{
 		var template = new DataTemplate();
-		template.Factory = () =>
+		template.Factory = _ =>
 		{
 			var text = new TextBlock();
 			text.SetBinding(TextBlock.TextProperty, new Binding { Path = new PropertyPath("Name") });
@@ -51,7 +51,7 @@ public class ItemsControlTests : GtkTestBase
 	static string[] Texts(ItemsControl control) =>
 		control.ItemsPanelRoot.Children.Select(c => c switch
 		{
-			ContentPresenter p => (p.Content as TextBlock)?.Text ?? p.Content?.ToString() ?? "",
+			ContentPresenter p => (p.Shown() as TextBlock)?.Text ?? p.Shown()?.ToString() ?? "",
 			ContentControl cc => (cc.ContentTemplateRoot as TextBlock)?.Text ?? cc.Content?.ToString() ?? "",
 			_ => "?",
 		}).ToArray();
@@ -67,7 +67,7 @@ public class ItemsControlTests : GtkTestBase
 			control.Items.Insert(1, "x");
 			Assert.IsType<StackPanel>(control.ItemsPanelRoot);
 			Assert.Equal(new[] { "a", "x", "b" }, Texts(control));
-			Assert.IsType<ContentPresenter>(control.ContainerFromIndex(0));
+			Assert.IsAssignableFrom<ContentPresenter>(control.ContainerFromIndex(0));
 			Assert.Equal("x", control.ItemFromContainer(control.ContainerFromIndex(1)));
 			Assert.Equal(2, control.IndexFromContainer(control.ContainerFromItem("b")));
 			control.Items.RemoveAt(0);
@@ -167,8 +167,8 @@ public class ItemsControlTests : GtkTestBase
 			};
 			var control = new ItemsControl { ItemsSource = people, ItemTemplate = NameTemplate() };
 			Assert.Equal(new[] { "Ann", "Bob" }, Texts(control));
-			var first = ((ContentPresenter)control.ContainerFromIndex(0)).Content;
-			var second = ((ContentPresenter)control.ContainerFromIndex(1)).Content;
+			var first = ((ContentPresenter)control.ContainerFromIndex(0)).Shown();
+			var second = ((ContentPresenter)control.ContainerFromIndex(1)).Shown();
 			Assert.NotSame(first, second);
 
 			people[0].Name = "Anna";
@@ -223,7 +223,7 @@ public class ItemsControlTests : GtkTestBase
 		{
 			var upper = new DataTemplate
 			{
-				Factory = () => { var t = new TextBlock(); t.SetBinding(TextBlock.TextProperty, new Binding { Path = new PropertyPath("Name") }); t.Tag = "even"; return t; },
+				Factory = _ => { var t = new TextBlock(); t.SetBinding(TextBlock.TextProperty, new Binding { Path = new PropertyPath("Name") }); t.Tag = "even"; return t; },
 			};
 			var plain = NameTemplate();
 			var control = new ListView { ItemTemplateSelector = new Selector2 { Even = upper, Odd = plain } };
@@ -246,7 +246,7 @@ public class ItemsControlTests : GtkTestBase
 			control.Items.Add("a");
 			control.Items.Add("b");
 			var panel = new ItemsPanelTemplate();
-			panel.Factory = () => new StackPanel { Orientation = Orientation.Horizontal };
+			panel.Factory = _ => new StackPanel { Orientation = Orientation.Horizontal };
 			control.ItemsPanel = panel;
 			Assert.Equal(Orientation.Horizontal, ((StackPanel)control.ItemsPanelRoot).Orientation);
 			Assert.Equal(new[] { "a", "b" }, Texts(control));

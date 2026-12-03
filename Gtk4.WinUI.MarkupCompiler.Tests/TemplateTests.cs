@@ -55,8 +55,7 @@ namespace TestApp
 	</ListView.ItemTemplate>
 </ListView>");
 		Assert.Contains("sealed class __GFTpl1", code);
-		Assert.Contains("__GFTemplate(new global::Microsoft.UI.Xaml.DataTemplate(), () => new __GFTpl1(this,", code);
-		Assert.Contains("Microsoft.UI.Xaml.Internal.TemplateFactories", code);
+		Assert.Contains("GtkTemplateRuntime.CreateDataTemplate(__tp => new __GFTpl1(this,", code);
 		Assert.Contains("__item.Name", code);
 		Assert.Contains("DataContextChanged += (__s, __a) => this.Bindings.Update();", code);
 		Assert.Contains("Unloaded", code);

@@ -103,11 +103,18 @@ public class ItemsControl : Control
 		if (container == null) throw new ArgumentNullException(nameof(container));
 		for (var node = container as FrameworkElement; node != null; node = node.ParentCore as FrameworkElement)
 			if (node is ItemsControl owner && !ReferenceEquals(node, container))
-				return owner;
+				return owner.IndexFromContainer(container) >= 0 ? owner : null!;
 		return null!;
 	}
 
-	public static ItemsControl GetItemsOwner(DependencyObject element) => ItemsControlFromItemContainer(element);
+	public static ItemsControl GetItemsOwner(DependencyObject element)
+	{
+		if (element == null) throw new ArgumentNullException(nameof(element));
+		for (var node = element as FrameworkElement; node != null; node = node.ParentCore as FrameworkElement)
+			if (node is ItemsControl owner && !ReferenceEquals(node, element))
+				return ReferenceEquals(owner.ItemsPanelRoot, element) ? owner : null!;
+		return null!;
+	}
 
 	public object ItemFromContainer(DependencyObject container)
 	{
@@ -128,7 +135,7 @@ public class ItemsControl : Control
 
 	protected virtual bool IsItemItsOwnContainerOverride(object item) => item is UIElement;
 
-	protected virtual DependencyObject GetContainerForItemOverride() => new ContentPresenter();
+	protected virtual DependencyObject GetContainerForItemOverride() => new ItemContainerPresenter();
 
 	/// <summary>Shows <paramref name="item"/> in <paramref name="element"/> with the item template.</summary>
 	protected virtual void PrepareContainerForItemOverride(DependencyObject element, object item)
@@ -141,6 +148,8 @@ public class ItemsControl : Control
 			control.ContentTemplateSelector = ItemTemplateSelector;
 			control.Content = item;
 		}
+		else if (element is ItemContainerPresenter itemPresenter)
+			itemPresenter.Prepare(item, EffectiveTemplate(), ItemTemplateSelector);
 		else if (element is ContentPresenter presenter)
 		{
 			presenter.Content = (item is UIElement ? item
@@ -201,7 +210,7 @@ public class ItemsControl : Control
 		{
 			_displayPath = path;
 			_displayTemplate = new DataTemplate();
-			_displayTemplate.Factory = () =>
+			_displayTemplate.Factory = _ =>
 			{
 				var text = new TextBlock();
 				text.SetBinding(TextBlock.TextProperty, new Data.Binding { Path = new PropertyPath(path) });
@@ -234,7 +243,7 @@ public class ItemsControl : Control
 
 	void InstallPanel()
 	{
-		var panel = ItemsPanel?.Factory?.Invoke() as Panel ?? CreateDefaultPanel();
+		var panel = ItemsPanel?.Instantiate(null) as Panel ?? CreateDefaultPanel();
 		if (_panelRoot != null)
 			_panelRoot.Children.Clear();
 		_panelRoot = panel;
