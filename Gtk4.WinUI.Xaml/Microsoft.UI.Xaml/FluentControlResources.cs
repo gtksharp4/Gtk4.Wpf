@@ -36,8 +36,19 @@ static class FluentControlResources
 		["CheckBoxIndeterminateGlyph"] = "\uE9AE",
 		["RadioButtonBorderThemeThickness"] = 1.0,
 		["RadioButtonCheckGlyphSize"] = 12.0,
+		["CheckBoxFocusVisualMargin"] = new Thickness(-7, -3, -7, -3),
+		["UseSystemFocusVisuals"] = true,
+		["ToggleButtonCheckedStateBackgroundSizing"] = "OuterBorderEdge",
 		["FocusVisualPrimaryThickness"] = new Thickness(2),
 		["FocusVisualSecondaryThickness"] = new Thickness(1),
+	};
+
+	// The elevation borders are gradients in WinUI (a lighter top edge); here they are the solid default stroke.
+	static readonly Dictionary<string, string> Approximations = new Dictionary<string, string>(StringComparer.Ordinal)
+	{
+		["ControlElevationBorderBrush"] = "ControlStrokeColorDefaultBrush",
+		["CircleElevationBorderBrush"] = "ControlStrokeColorDefaultBrush",
+		["AccentControlElevationBorderBrush"] = "ControlStrokeColorOnAccentDefaultBrush",
 	};
 
 	static Dictionary<string, string> Aliases(bool light)
@@ -97,6 +108,8 @@ static class FluentControlResources
 			return Resolve(target, element, theme, depth + 1);
 		if (Literals.TryGetValue(key, out var literal))
 			return literal;
-		return FluentResources.TryGet(key, theme, out var common) ? common : null;
+		if (FluentResources.TryGet(key, theme, out var common))
+			return common;
+		return Approximations.TryGetValue(key, out var approximate) ? Resolve(approximate, element, theme, depth + 1) : null;
 	}
 }
