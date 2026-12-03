@@ -1,4 +1,5 @@
 using Windows.Foundation;
+using WpfDoc = System.Windows.Documents;
 
 namespace Microsoft.UI.Xaml;
 
@@ -8,7 +9,8 @@ public partial class FrameworkElement
 	TypedEventHandler<FrameworkElement, object>? _actualThemeChanged;
 
 	public static DependencyProperty ActualThemeProperty { get; } = DependencyProperty.Register(
-		nameof(ActualTheme), typeof(ElementTheme), typeof(FrameworkElement), new PropertyMetadata(ElementTheme.Light));
+		nameof(ActualTheme), typeof(ElementTheme), typeof(FrameworkElement),
+		PropertyMetadata.Create(() => ThemeResources.AppTheme));
 
 	/// <summary>
 	/// The theme the element renders with: its RequestedTheme, else its parent's ActualTheme, else the application's.
@@ -18,11 +20,7 @@ public partial class FrameworkElement
 
 	public event TypedEventHandler<FrameworkElement, object> ActualThemeChanged
 	{
-		add
-		{
-			_actualThemeChanged += value;
-			ThemeResources.Observe(this);
-		}
+		add => _actualThemeChanged += value;
 		remove => _actualThemeChanged -= value;
 	}
 
@@ -63,4 +61,31 @@ public partial class FrameworkElement
 	{
 	}
 
+	/// <summary>The element's own Foreground brush for the types that have one, else null.</summary>
+	Media.Brush? LocalForeground => this switch
+	{
+		Controls.Control control => control.Foreground,
+		Controls.TextBlock text => text.Foreground,
+		Controls.RichTextBlock rich => rich.Foreground,
+		Controls.IconElement icon => icon.Foreground,
+		_ => null,
+	};
+
+	/// <summary>
+	/// Text with no Foreground of its own inherits it through the WPF peers. The inheritance root holds the theme's
+	/// primary text brush: the window (application theme) or an element with an explicit RequestedTheme.
+	/// </summary>
+	internal void ApplyInheritedForeground()
+	{
+		if (RequestedTheme == ElementTheme.Default)
+			Peer.ClearValue(WpfDoc.TextElement.ForegroundProperty);
+		else
+			Peer.SetValue(WpfDoc.TextElement.ForegroundProperty, ThemeResources.TextBrush(RequestedTheme));
+	}
+
+	void ApplyThemeForeground()
+	{
+		if (LocalForeground == null)
+			ApplyInheritedForeground();
+	}
 }

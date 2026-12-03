@@ -4,16 +4,16 @@ using System.Collections.Generic;
 namespace Microsoft.UI.Xaml;
 
 /// <summary>
-/// Theme bookkeeping: the theme a lookup is made for, and the observers of the application theme. A
-/// {ThemeResource} is re-evaluated by generated code in an ActualThemeChanged handler, and that handler runs with the
-/// element's theme as the ambient lookup theme, so a ResourceDictionary lookup picks the right theme dictionary.
+/// Theme bookkeeping: the theme a lookup is made for, and the live windows, through which an application theme change
+/// reaches the element trees. A {ThemeResource} is re-evaluated by generated code in an ActualThemeChanged handler, and
+/// that handler runs with the element's theme as the ambient lookup theme, so a ResourceDictionary lookup picks the right
+/// theme dictionary.
 /// </summary>
 static class ThemeResources
 {
 	[ThreadStatic]
 	static ElementTheme? _ambient;
 
-	static readonly List<WeakReference<FrameworkElement>> _elements = new List<WeakReference<FrameworkElement>>();
 	static readonly List<WeakReference<Window>> _windows = new List<WeakReference<Window>>();
 
 	public static ElementTheme AppTheme =>
@@ -31,41 +31,37 @@ static class ThemeResources
 		finally { _ambient = previous; }
 	}
 
-	/// <summary>An element that restyles with the theme (a subscriber of ActualThemeChanged, or default-coloured).</summary>
-	public static void Observe(FrameworkElement element) => Add(_elements, element);
+	/// <summary>The primary text brush of <paramref name="theme"/> as a WPF brush (Light for Default).</summary>
+	public static System.Windows.Media.Brush? TextBrush(ElementTheme theme) =>
+		FluentResources.TryGet("TextFillColorPrimaryBrush", theme, out var brush) ? ((Media.Brush)brush).ToWpf() : null;
 
-	public static void Observe(Window window) => Add(_windows, window);
-
-	static void Add<T>(List<WeakReference<T>> list, T item) where T : class
+	public static void Observe(Window window)
 	{
-		lock (list)
+		lock (_windows)
 		{
-			foreach (var weak in list)
-				if (weak.TryGetTarget(out var existing) && ReferenceEquals(existing, item))
+			_windows.RemoveAll(w => !w.TryGetTarget(out _));
+			foreach (var weak in _windows)
+				if (weak.TryGetTarget(out var existing) && ReferenceEquals(existing, window))
 					return;
-			list.Add(new WeakReference<T>(item));
+			_windows.Add(new WeakReference<Window>(window));
 		}
 	}
 
-	static List<T> Alive<T>(List<WeakReference<T>> list) where T : class
-	{
-		lock (list)
-		{
-			list.RemoveAll(w => !w.TryGetTarget(out _));
-			var alive = new List<T>(list.Count);
-			foreach (var weak in list)
-				if (weak.TryGetTarget(out var item))
-					alive.Add(item);
-			return alive;
-		}
-	}
-
-	/// <summary>Tells every live observer the application theme changed.</summary>
+	/// <summary>Tells every live window the application theme changed: it restyles and refreshes its content tree.</summary>
 	public static void NotifyApplicationThemeChanged()
 	{
-		foreach (var window in Alive(_windows))
+		var alive = new List<Window>();
+		lock (_windows)
+		{
+			_windows.RemoveAll(w => !w.TryGetTarget(out _));
+			foreach (var weak in _windows)
+				if (weak.TryGetTarget(out var window))
+					alive.Add(window);
+		}
+		foreach (var window in alive)
+		{
 			window.ApplyThemeBackground();
-		foreach (var element in Alive(_elements))
-			element.RefreshActualTheme();
+			window.RefreshContentTheme();
+		}
 	}
 }

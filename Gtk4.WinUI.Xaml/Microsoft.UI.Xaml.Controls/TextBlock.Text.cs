@@ -91,7 +91,6 @@ public sealed partial class TextBlock
 
 	void InitText()
 	{
-		ThemeResources.Observe(this);
 		ApplyForeground((WpfC.TextBlock)Peer);
 	}
 
@@ -106,13 +105,12 @@ public sealed partial class TextBlock
 		else if (dp == PaddingProperty) peer.Padding = ((Thickness)value!).ToWpf();
 	}
 
-	// With no Foreground set the text uses the theme's primary text brush.
+	// With no Foreground set the text inherits the theme text brush from the window or the themed ancestor.
 	void ApplyForeground(WpfC.TextBlock peer)
 	{
 		var brush = Foreground;
-		if (brush == null && FluentResources.TryGet("TextFillColorPrimaryBrush", ActualTheme, out var fluent))
-			brush = (Brush)fluent;
-		peer.Foreground = brush.ToWpf();
+		if (brush == null) ApplyInheritedForeground();
+		else peer.Foreground = brush.ToWpf();
 	}
 
 	internal override void OnActualThemeChangedCore(ElementTheme theme)

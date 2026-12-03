@@ -10,7 +10,6 @@ public class IconElement : FrameworkElement
 {
 	internal IconElement()
 	{
-		ThemeResources.Observe(this);
 		ApplyForeground();
 	}
 
@@ -42,9 +41,8 @@ public class IconElement : FrameworkElement
 	void ApplyForeground()
 	{
 		var brush = Foreground;
-		if (brush == null && FluentResources.TryGet("TextFillColorPrimaryBrush", ActualTheme, out var fluent))
-			brush = (Brush)fluent;
-		TextPeer.Foreground = brush.ToWpf();
+		if (brush == null) ApplyInheritedForeground();
+		else TextPeer.Foreground = brush.ToWpf();
 	}
 
 	internal override void OnActualThemeChangedCore(ElementTheme theme)

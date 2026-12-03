@@ -18,7 +18,7 @@ namespace Gtk4.WinUI.Tests;
 public class BrushAndShapeTests : GtkTestBase
 {
 	[Fact]
-	public void A_SolidColorBrush_is_shared_with_the_peer_and_updates_it_in_place()
+	public void A_SolidColorBrush_is_shared_with_the_peer_whose_state_follows_later_edits()
 	{
 		Run(() =>
 		{

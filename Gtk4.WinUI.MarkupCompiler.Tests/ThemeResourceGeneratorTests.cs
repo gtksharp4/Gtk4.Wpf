@@ -15,10 +15,12 @@ public class ThemeResourceGeneratorTests
 		string code = Page("<StackPanel><StackPanel.Resources><SolidColorBrush x:Key=\"B\" Color=\"Red\"/></StackPanel.Resources>"
 			+ "<Button Background=\"{ThemeResource B}\"/></StackPanel>");
 		const string assign = @"\(global::Microsoft\.UI\.Xaml\.Media\.Brush\)__GFStaticResource\(""B"", __e\d+, __e1, this\)";
-		Assert.Matches(@"\.Background = " + assign + ";", code);
+		Assert.Matches(@"var __t\d+ = " + assign + ";", code);
+		Assert.Matches(@"\.Background = __t\d+;", code);
+		// Guarded: the handler reassigns only while the property still holds what it assigned last.
 		Assert.Matches(
-			@"__e\d+\.ActualThemeChanged \+= \(__s, __a\) => \(\(global::Microsoft\.UI\.Xaml\.Controls\.Button\)__s\)\.Background = "
-			+ assign + ";",
+			@"__e\d+\.ActualThemeChanged \+= \(__s, __a\) => \{ var __o = \(global::Microsoft\.UI\.Xaml\.Controls\.Button\)__s; "
+			+ @"if \(object\.Equals\(__o\.Background, __t\d+\)\) \{ __t\d+ = " + assign + @"; __o\.Background = __t\d+; \} \};",
 			code);
 		AssertCompiles(code, Ctor);
 	}
@@ -36,6 +38,15 @@ public class ThemeResourceGeneratorTests
 			+ "<SolidColorBrush x:Key=\"B\" Color=\"{ThemeResource A}\"/></StackPanel.Resources></StackPanel>");
 		Assert.DoesNotContain("ActualThemeChanged", code);
 		Assert.Contains("__GFStaticResource(\"A\"", code);
+	}
+
+	[Fact]
+	public void RequestedTheme_is_emitted_after_the_other_attributes_so_the_ThemeResource_handlers_see_the_flip()
+	{
+		string code = Page("<Grid RequestedTheme=\"Dark\" Background=\"{ThemeResource B}\"/>");
+		int handler = code.IndexOf("ActualThemeChanged +=", System.StringComparison.Ordinal);
+		int theme = code.IndexOf("RequestedTheme = global::Microsoft.UI.Xaml.ElementTheme.Dark;", System.StringComparison.Ordinal);
+		Assert.True(handler >= 0 && theme > handler, code);
 	}
 
 	[Fact]

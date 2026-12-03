@@ -22,7 +22,10 @@ public class Brush : DependencyObject
 
 	WpfMedia.Brush? _peerBrush;
 
-	/// <summary>The persistent WPF brush: shared by every element that uses this brush and updated in place.</summary>
+	/// <summary>
+	/// The persistent WPF brush: shared by every element that uses this brush. Its state follows later edits, but the
+	/// WPF peers do not observe brush changes, so an element repaints only when something else refreshes it.
+	/// </summary>
 	internal WpfMedia.Brush? ToWpfBrush() => _peerBrush ??= Refresh(CreatePeerBrush());
 
 	internal virtual WpfMedia.Brush? CreatePeerBrush() => null;

@@ -19,7 +19,6 @@ public sealed class RichTextBlock : FrameworkElement
 		Blocks = new BlockCollection(
 			(i, block) => { if (block is Paragraph p) p.Host = Sync; Sync(); },
 			(i, block) => { if (block is Paragraph p) p.Host = null; Sync(); });
-		ThemeResources.Observe(this);
 		ApplyForeground();
 	}
 
@@ -165,9 +164,8 @@ public sealed class RichTextBlock : FrameworkElement
 	void ApplyForeground()
 	{
 		var brush = Foreground;
-		if (brush == null && FluentResources.TryGet("TextFillColorPrimaryBrush", ActualTheme, out var fluent))
-			brush = (Brush)fluent;
-		((WpfC.TextBlock)Peer).Foreground = brush.ToWpf();
+		if (brush == null) ApplyInheritedForeground();
+		else ((WpfC.TextBlock)Peer).Foreground = brush.ToWpf();
 	}
 
 	internal override void OnActualThemeChangedCore(ElementTheme theme)

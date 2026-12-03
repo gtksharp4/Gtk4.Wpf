@@ -279,7 +279,8 @@ namespace Gtk4.MarkupCompiler.WinUI
 			void ProcessElement(XElement e, string v, string fq, bool isRoot)
 			{
 				string fieldModifier = (string)e.Attribute(XName.Get("FieldModifier", XamlNs));
-				foreach (XAttribute a in e.Attributes())
+				// RequestedTheme goes last so the {ThemeResource} handlers are registered before the theme flips.
+				foreach (XAttribute a in e.Attributes().OrderBy(IsRequestedTheme))
 					ProcessAttribute(e, a, v, fq, isRoot, fieldModifier);
 				ProcessContent(e, v, fq);
 			}

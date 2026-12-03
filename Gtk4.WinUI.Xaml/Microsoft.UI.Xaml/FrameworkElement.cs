@@ -222,7 +222,7 @@ public partial class FrameworkElement : UIElement
 		else if (dp == HorizontalAlignmentProperty) Peer.HorizontalAlignment = ((HorizontalAlignment)value!).ToWpf();
 		else if (dp == VerticalAlignmentProperty) Peer.VerticalAlignment = ((VerticalAlignment)value!).ToWpf();
 		else if (dp == DataContextProperty) RefreshBindingsInSubtree();
-		else if (dp == RequestedThemeProperty) RefreshActualTheme();
+		else if (dp == RequestedThemeProperty) { RefreshActualTheme(); ApplyThemeForeground(); }
 	}
 
 	public object FindName(string name)

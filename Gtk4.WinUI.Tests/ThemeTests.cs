@@ -147,6 +147,7 @@ public class ThemeTests : GtkTestBase
 			themed.ThemeDictionaries["Light"] = new ResourceDictionary { ["k"] = "light" };
 			themed.ThemeDictionaries["Dark"] = new ResourceDictionary { ["k"] = "dark" };
 			var element = new Button();
+			var window = new Window { Content = new StackPanel { Children = { element } } };
 			var seen = new List<ElementTheme>();
 			element.ActualThemeChanged += (s, a) => seen.Add(s.ActualTheme);
 			Assert.Equal("light", themed["k"]);
@@ -156,6 +157,7 @@ public class ThemeTests : GtkTestBase
 			Assert.Equal(ElementTheme.Dark, element.ActualTheme);
 			app.RequestedTheme = ApplicationTheme.Dark;
 			Assert.Single(seen);
+			GC.KeepAlive(window);
 		}));
 	}
 
@@ -210,8 +212,11 @@ public class ThemeTests : GtkTestBase
 		}));
 	}
 
+	static Color Effective(FrameworkElement e) => ((WpfM.SolidColorBrush)((WpfC.TextBlock)e.Peer).Foreground!).Color
+		is var c ? Color.FromArgb(c.A, c.R, c.G, c.B) : default;
+
 	[Fact]
-	public void A_TextBlock_without_a_Foreground_uses_the_theme_text_brush_and_keeps_a_set_one()
+	public void A_TextBlock_without_a_Foreground_inherits_the_theme_text_brush_and_keeps_a_set_one()
 	{
 		Run(() => InApp(ApplicationTheme.Light, app =>
 		{
@@ -220,15 +225,84 @@ public class ThemeTests : GtkTestBase
 			var red = new TextBlock { Text = "b", Foreground = new SolidColorBrush(Colors.Red) };
 			panel.Children.Add(plain);
 			panel.Children.Add(red);
-			Color Peer(TextBlock t) => ((WpfM.SolidColorBrush)((WpfC.TextBlock)t.Peer).Foreground!).Color
-				is var c ? Color.FromArgb(c.A, c.R, c.G, c.B) : default;
-			Assert.Equal(Color.FromArgb(0xE4, 0, 0, 0), Peer(plain));
+			var window = new Window { Content = panel };
+			Assert.Equal(Color.FromArgb(0xE4, 0, 0, 0), Effective(plain));
 			panel.RequestedTheme = ElementTheme.Dark;
-			Assert.Equal(Colors.White, Peer(plain));
-			Assert.Equal(Colors.Red, Peer(red));
+			Assert.Equal(Colors.White, Effective(plain));
+			Assert.Equal(Colors.Red, Effective(red));
 			panel.RequestedTheme = ElementTheme.Default;
+			Assert.Equal(Color.FromArgb(0xE4, 0, 0, 0), Effective(plain));
 			app.RequestedTheme = ApplicationTheme.Dark;
-			Assert.Equal(Colors.White, Peer(plain));
+			Assert.Equal(Colors.White, Effective(plain));
+			GC.KeepAlive(window);
+		}));
+	}
+
+	[Fact]
+	public void A_TextBlock_in_a_Button_inherits_the_Button_Foreground()
+	{
+		Run(() => InApp(ApplicationTheme.Dark, app =>
+		{
+			var text = new TextBlock { Text = "OK" };
+			var button = new Button { Foreground = new SolidColorBrush(Colors.Red), Content = text };
+			var window = new Window { Content = button };
+			Assert.Equal(Colors.Red, Effective(text));
+			GC.KeepAlive(window);
+		}));
+	}
+
+	[Fact]
+	public void The_ThemeResource_pattern_with_RequestedTheme_set_first_resolves_to_the_elements_theme()
+	{
+		Run(() => InApp(ApplicationTheme.Light, app =>
+		{
+			var page = new Grid();
+			page.Resources.ThemeDictionaries["Light"] = new ResourceDictionary { ["B"] = new SolidColorBrush(Colors.White) };
+			page.Resources.ThemeDictionaries["Dark"] = new ResourceDictionary { ["B"] = new SolidColorBrush(Colors.Black) };
+			// What the generator emits for <Grid RequestedTheme="Dark" Background="{ThemeResource B}"/>: the
+			// property and its handler first, RequestedTheme last.
+			var t = (Brush)Lookup("B", page);
+			page.Background = t;
+			page.ActualThemeChanged += (s, a) =>
+			{
+				var o = (Grid)s;
+				if (Equals(o.Background, t)) { t = (Brush)Lookup("B", page); o.Background = t; }
+			};
+			page.RequestedTheme = ElementTheme.Dark;
+			Assert.Equal(Colors.Black, ColorOf(page.Background));
+		}));
+	}
+
+	[Fact]
+	public void A_value_set_in_code_survives_a_theme_change_of_the_guarded_handler()
+	{
+		Run(() => InApp(ApplicationTheme.Light, app =>
+		{
+			var page = new Grid();
+			page.Resources.ThemeDictionaries["Light"] = new ResourceDictionary { ["B"] = new SolidColorBrush(Colors.White) };
+			page.Resources.ThemeDictionaries["Dark"] = new ResourceDictionary { ["B"] = new SolidColorBrush(Colors.Black) };
+			var t = (Brush)Lookup("B", page);
+			page.Background = t;
+			page.ActualThemeChanged += (s, a) =>
+			{
+				var o = (Grid)s;
+				if (Equals(o.Background, t)) { t = (Brush)Lookup("B", page); o.Background = t; }
+			};
+			var mine = new SolidColorBrush(Colors.Red);
+			page.Background = mine;
+			page.RequestedTheme = ElementTheme.Dark;
+			Assert.Same(mine, page.Background);
+		}));
+	}
+
+	[Fact]
+	public void The_ActualTheme_property_value_agrees_with_the_ActualTheme_getter()
+	{
+		Run(() => InApp(ApplicationTheme.Dark, app =>
+		{
+			var block = new TextBlock();
+			Assert.Equal(ElementTheme.Dark, block.ActualTheme);
+			Assert.Equal(ElementTheme.Dark, (ElementTheme)block.GetValue(FrameworkElement.ActualThemeProperty));
 		}));
 	}
 
