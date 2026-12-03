@@ -266,7 +266,7 @@ public partial class NavigationView
 		_paneTitleText.Text = PaneTitle;
 		_paneTitleText.Visibility = PaneTitle.Length > 0 && !strip ? Visibility.Visible : Visibility.Collapsed;
 		_paneHeaderPresenter.Content = (strip ? null : PaneHeader)!;
-		_paneCustomPresenter.Content = (strip ? null : PaneCustomContent)!;
+		_paneCustomPresenter.Content = (strip ? null : PaneCustomOrSuggest())!;
 		_paneFooterPresenter.Content = (strip ? null : PaneFooter)!;
 
 		UpdateHeader();

@@ -380,6 +380,7 @@ public partial class NavigationView : ContentControl
 			|| dp == IsBackEnabledProperty || dp == IsPaneToggleButtonVisibleProperty || dp == IsPaneVisibleProperty
 			|| dp == OpenPaneLengthProperty || dp == CompactPaneLengthProperty || dp == PaneTitleProperty
 			|| dp == PaneHeaderProperty || dp == PaneCustomContentProperty || dp == PaneFooterProperty
+			|| dp == AutoSuggestBoxProperty
 			|| dp == HeaderProperty || dp == AlwaysShowHeaderProperty || dp == ContentOverlayProperty)
 			UpdateTemplate();
 	}
