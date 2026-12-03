@@ -155,6 +155,53 @@ public class DataGridColumnHeaderMenuGtkTests : WpfGtkTestBase
 		Assert.True(white.R > 240 && white.G > 240 && white.B > 240, $"cleared header was {white}");
 	});
 
+	// CRM's TableControlDv: generated columns from a DataView; on LayoutUpdated each column in Columns gets its
+	// header found through VisualTreeHelper and a ContextMenu assigned.
+	[Fact]
+	public void A_LayoutUpdated_handler_can_give_every_generated_column_header_a_menu_that_opens() => Run(() =>
+	{
+		var table = new System.Data.DataTable();
+		table.Columns.Add("cid", typeof(int));
+		table.Columns.Add("city", typeof(string));
+		table.Rows.Add(1, "Berlin");
+		var grid = new DataGrid { ItemsSource = table.DefaultView };
+		System.EventHandler onLayout = (_, _) =>
+		{
+			foreach (var column in grid.Columns)
+			{
+				var all = new List<DependencyObject>();
+				Descendants(grid, all);
+				var header = all.OfType<DataGridColumnHeader>().FirstOrDefault(h => h.Column == column);
+				if (header != null && header.ContextMenu == null)
+				{
+					var menu = new ContextMenu();
+					menu.Items.Add(new MenuItem { Header = "Filter " + column.Header });
+					header.ContextMenu = menu;
+				}
+			}
+		};
+		grid.LayoutUpdated += onLayout;
+		// LayoutUpdated reaches every subscriber on every layout pass: unsubscribe so later tests do not run it.
+		var (withMenu, opened) = Shown(grid, () =>
+		{
+			try
+			{
+				var headers = new List<DependencyObject>();
+				Descendants(grid, headers);
+				var hs = headers.OfType<DataGridColumnHeader>().ToList();
+				var city = hs.Single(h => (string?)h.Content == "city");
+				city.DispatchGtkButton(null, 3, new Point(5, 5), 1, pressed: false);
+				GtkPump.For(100);
+				var isOpen = city.ContextMenu?.IsOpen == true;
+				if (city.ContextMenu != null) city.ContextMenu.IsOpen = false;
+				return (hs.Count(h => h.ContextMenu != null), isOpen);
+			}
+			finally { grid.LayoutUpdated -= onLayout; }
+		});
+		Assert.Equal(2, withMenu);
+		Assert.True(opened);
+	});
+
 	[Fact]
 	public void The_header_Background_survives_a_grid_rebuild() => Run(() =>
 	{

@@ -67,10 +67,6 @@ public partial class DataGrid
 		foreach (var col in Columns)
 			if (!ReferenceEquals(col, sortColumn))
 				col.SortDirection = null;
-		if (_autoColumns != null)
-			foreach (var col in _autoColumns)
-				if (!ReferenceEquals(col, sortColumn))
-					col.SortDirection = null;
 
 		sortColumn.SortDirection = next;
 		ApplySort(sortColumn, next);

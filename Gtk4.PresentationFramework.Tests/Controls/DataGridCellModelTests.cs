@@ -130,7 +130,7 @@ public class DataGridCellModelTests : WpfGtkTestBase
 	}
 
 	[Fact]
-	public void Clearing_Columns_keeps_the_auto_generated_columns_owned()
+	public void Clearing_Columns_removes_and_disowns_the_auto_generated_columns()
 	{
 		var grid = new DataGrid { AutoGenerateColumns = true, ItemsSource = new[] { new Item() } };
 		var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
@@ -138,8 +138,11 @@ public class DataGridCellModelTests : WpfGtkTestBase
 			.GetMethod("GetEffectiveColumns", flags)!.Invoke(grid, null)!;
 		var auto = effective[0];
 		Assert.Same(grid, auto.DataGridOwner);
+		Assert.Contains(auto, grid.Columns);
+		// As in WPF the generated columns are members of Columns, so Clear removes them too.
 		grid.Columns.Clear();
-		Assert.Same(grid, auto.DataGridOwner);
+		Assert.DoesNotContain(auto, grid.Columns);
+		Assert.Null(auto.DataGridOwner);
 	}
 
 	[Fact]
