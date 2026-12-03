@@ -1,0 +1,621 @@
+﻿{
+    "schema":  "gtk4winui-samples-coverage/1",
+    "mainSha":  "26af4782dd48a697fa7ada9784a6a3c5bc91b965",
+    "baseMain":  "ced84284c",
+    "packageVersion":  "1.0.0.26337",
+    "date":  "2026-12-03",
+    "source":  {
+                   "WinUI-Gallery":  "6da9e3ab57e4bdfd00082d47b151ac96b5d7ce9a",
+                   "WindowsAppSDK-Samples":  "87e6982b5fad443a2918430b6802456efda7926b",
+                   "templates":  "Microsoft.WindowsAppSDK.WinUI.CSharp.Templates 0.0.8-alpha (Windows only)",
+                   "manifest":  "tools/WinUICensus/corpus.json"
+               },
+    "method":  "scripts/winui/measure-corpus.ps1: each project copied to C:\\wc\\\u003cn\u003e, Gtk4.WinUI added, two-build conversion, run with GTK4_WINUI_SMOKE=1 under Xvfb in a Linux container (RunMode Docker); private NUGET_PACKAGES; feed snapshot",
+    "runMode":  "Docker",
+    "headline":  {
+                     "projects":  20,
+                     "converted":  20,
+                     "built":  5,
+                     "smokeRun":  4,
+                     "before":  {
+                                    "converted":  20,
+                                    "built":  2,
+                                    "smokeRun":  "not measurable (one crash at startup: TitleTextBlockStyle)"
+                                }
+                 },
+    "linuxEvidence":  "scripts/winui/measure-corpus.sh --docker WASDK-Samples-SelfContainedDeployment: converts, builds and reaches the same USER32.dll wall natively on Linux",
+    "apiDemand":  [
+                      {
+                          "projects":  [
+                                           "WinUI-Gallery",
+                                           "WASDK-Samples-Windowing",
+                                           "WASDK-Samples-Input",
+                                           "WASDK-Samples-FocusVisualsSample",
+                                           "WASDK-Samples-PrintingSample",
+                                           "WASDK-Samples-DeploymentManagerSample",
+                                           "WASDK-Samples-SelfContainedDeployment",
+                                           "WASDK-Samples-CsUnpackagedAppNotifications",
+                                           "WASDK-Samples-CameraCaptureUI"
+                                       ],
+                          "rank":  1,
+                          "missing":  "ResourceDictionary Source=\"ms-appx:///X.xaml\" (project XAML dictionaries)",
+                          "stage":  "run (hidden behind the build wall)"
+                      },
+                      {
+                          "projects":  [
+                                           "WASDK-Samples-CsWinUiDesktopActivation",
+                                           "WASDK-Samples-CsUnpackagedAppNotifications",
+                                           "WASDK-Samples-TestOAuthCSharp",
+                                           "WASDK-Samples-DeploymentManagerSample",
+                                           "WASDK-Samples-PrintingSample",
+                                           "WASDK-Samples-Windowing"
+                                       ],
+                          "rank":  2,
+                          "missing":  "Windows App SDK non-UI namespaces (AppLifecycle, WindowsAppRuntime deployment, AppNotifications, Security.Authentication.OAuth, Printing, System.Runtime.InteropServices.WindowsRuntime)",
+                          "stage":  "build"
+                      },
+                      {
+                          "projects":  [
+                                           "WASDK-Samples-FocusVisualsSample",
+                                           "WASDK-Samples-FilePickersAppSinglePackaged"
+                                       ],
+                          "rank":  3,
+                          "missing":  "Panel BorderBrush/BorderThickness/CornerRadius on Grid and StackPanel",
+                          "stage":  "build"
+                      },
+                      {
+                          "projects":  [
+                                           "WASDK-Samples-CustomMediaTransportControls",
+                                           "WASDK-Samples-CameraCaptureUI"
+                                       ],
+                          "rank":  4,
+                          "missing":  "MediaPlayerElement",
+                          "stage":  "build"
+                      },
+                      {
+                          "projects":  [
+                                           "WASDK-Samples-WindowsMLSample",
+                                           "WASDK-Samples-winui_desktop_packaged_app",
+                                           "WASDK-Samples-PhotoEditor",
+                                           "WinUI-Gallery"
+                                       ],
+                          "rank":  5,
+                          "missing":  "Converter: csproj without TargetFramework; ProjectReference to net8.0-windows class library; WinUI NuGet libraries (Win2D, ColorCode.WinUI)",
+                          "stage":  "restore/build"
+                      },
+                      {
+                          "projects":  [
+                                           "WASDK-Samples-Windowing",
+                                           "WASDK-Samples-Input",
+                                           "WASDK-Samples-PrintingSample",
+                                           "WinUI-Gallery"
+                                       ],
+                          "rank":  6,
+                          "missing":  "TextBox.InputScope, FrameworkElement.AllowFocusOnInteraction, Ellipse.RenderTransformOrigin, AutomationProperties.LiveSetting/HeadingLevel, ListBox, RelativePanel, RichTextBlockOverflow, NavigationView.IsTitleBarAutoPaddingEnabled, SplitButton, FlyoutPresenter, ItemsRepeater, WrapGrid, CommandBarFlyout",
+                          "stage":  "build"
+                      },
+                      {
+                          "projects":  [
+                                           "WASDK-Samples-SelfContainedDeployment",
+                                           "WASDK-Samples-Windowing"
+                                       ],
+                          "rank":  7,
+                          "missing":  "Windows-only P/Invoke in app code (CsWin32 USER32)",
+                          "stage":  "run"
+                      }
+                  ],
+    "fixedThisRound":  [
+                           "Grid RowDefinitions/ColumnDefinitions attributes",
+                           "Enum object elements (\u003cElementTheme\u003eLight\u003c/ElementTheme\u003e)",
+                           "generic.xaml TextBlock styles (TitleTextBlockStyle, ...)",
+                           "Control.FontFamily",
+                           "Control.UseSystemFocusVisuals",
+                           "Grid.Padding",
+                           "x:Double resources boxed as int",
+                           "NavigationView declared selection raised during InitializeComponent"
+                       ],
+    "results":  [
+                    {
+                        "name":  "WinUI-Gallery",
+                        "project":  "WinUIGallery/WinUIGallery.csproj",
+                        "converted":  true,
+                        "built":  false,
+                        "ran":  "not-run",
+                        "firstError":  "NU1202: Package ColorCode.WinUI 2.0.15 is not compatible with net10.0 (.NETCoreApp,Version=v10.0). Package ColorCode.WinUI 2.0.15 supports: net5.0-windows10.0.17763 (.NETCoreApp,Version=v5.0) (WinUIGallery\\WinUIGallery.csproj)",
+                        "errorCounts":  {
+                                            "NU1202":  2
+                                        },
+                        "smoke":  null,
+                        "crash":  null,
+                        "missing":  [
+
+                                    ],
+                        "notes":  [
+
+                                  ],
+                        "build1Exit":  1,
+                        "build2Exit":  1,
+                        "unsupportedApiWarnings":  [
+
+                                                   ]
+                    },
+                    {
+                        "name":  "WASDK-Samples-Windowing",
+                        "project":  "Samples/Windowing/cs/cs-winui/Windowing.csproj",
+                        "converted":  true,
+                        "built":  false,
+                        "ran":  "not-run",
+                        "firstError":  "XAML: The property \u0027InputScope\u0027 was not found on \u0027Microsoft.UI.Xaml.Controls.TextBox\u0027. (line 34) (WindowBasicsPage.xaml)",
+                        "errorCounts":  {
+                                            "XAML":  2
+                                        },
+                        "smoke":  null,
+                        "crash":  null,
+                        "missing":  [
+                                        "XAML:Microsoft.UI.Xaml.Controls.TextBox.InputScope",
+                                        "XAML:ListBox"
+                                    ],
+                        "notes":  [
+
+                                  ],
+                        "build1Exit":  1,
+                        "build2Exit":  1,
+                        "unsupportedApiWarnings":  [
+
+                                                   ]
+                    },
+                    {
+                        "name":  "WASDK-Samples-Input",
+                        "project":  "Samples/Input/cs-winui/Input.csproj",
+                        "converted":  true,
+                        "built":  false,
+                        "ran":  "not-run",
+                        "firstError":  "XAML: The property \u0027AllowFocusOnInteraction\u0027 was not found on \u0027Microsoft.UI.Xaml.Controls.StackPanel\u0027. (line 12) (KeyboardShortcutManager.xaml)",
+                        "errorCounts":  {
+                                            "XAML":  3
+                                        },
+                        "smoke":  null,
+                        "crash":  null,
+                        "missing":  [
+                                        "XAML:Microsoft.UI.Xaml.Controls.StackPanel.AllowFocusOnInteraction",
+                                        "XAML:Microsoft.UI.Xaml.Shapes.Ellipse.RenderTransformOrigin"
+                                    ],
+                        "notes":  [
+
+                                  ],
+                        "build1Exit":  1,
+                        "build2Exit":  1,
+                        "unsupportedApiWarnings":  [
+
+                                                   ]
+                    },
+                    {
+                        "name":  "WASDK-Samples-FocusVisualsSample",
+                        "project":  "Samples/FocusVisuals/cs-winui/FocusVisualsSample.csproj",
+                        "converted":  true,
+                        "built":  false,
+                        "ran":  "not-run",
+                        "firstError":  "XAML: \u0027BorderBrush\u0027 on \u0027Microsoft.UI.Xaml.Controls.Grid\u0027 is not a dependency property and cannot be bound. (line 32) (Scenarios\\CustomFocusVisualsPage.xaml)",
+                        "errorCounts":  {
+                                            "XAML":  1
+                                        },
+                        "smoke":  null,
+                        "crash":  null,
+                        "missing":  [
+
+                                    ],
+                        "notes":  [
+
+                                  ],
+                        "build1Exit":  1,
+                        "build2Exit":  1,
+                        "unsupportedApiWarnings":  [
+
+                                                   ]
+                    },
+                    {
+                        "name":  "WASDK-Samples-CustomMediaTransportControls",
+                        "project":  "Samples/CustomMediaTransportControls/cs-winui/CustomMediaTransportControls.csproj",
+                        "converted":  true,
+                        "built":  false,
+                        "ran":  "not-run",
+                        "firstError":  "XAML: The type \u0027MediaPlayerElement\u0027 was not found in Microsoft.UI.Xaml, Microsoft.UI.Xaml.Controls, Microsoft.UI.Xaml.Controls.Primitives, Microsoft.UI.Xaml.Media, Microsoft.UI.Xaml.Media.Imaging, Microsoft.UI.Xaml.Media.Animation, Microsoft.UI.Xaml.Shapes, Microsoft.UI.Xaml.Documents, Microsoft.UI.Xaml.Data, Microsoft.UI.Xaml.Input, Microsoft.UI.Xaml.Navigation, Microsoft.UI.Xaml.Automation. Check the xmlns declaration and the type name. (line 13) (MainPage.xaml)",
+                        "errorCounts":  {
+                                            "XAML":  1
+                                        },
+                        "smoke":  null,
+                        "crash":  null,
+                        "missing":  [
+                                        "XAML:MediaPlayerElement"
+                                    ],
+                        "notes":  [
+
+                                  ],
+                        "build1Exit":  1,
+                        "build2Exit":  1,
+                        "unsupportedApiWarnings":  [
+
+                                                   ]
+                    },
+                    {
+                        "name":  "WASDK-Samples-PrintingSample",
+                        "project":  "Samples/Printing/cs-winui/PrintingSample.csproj",
+                        "converted":  true,
+                        "built":  false,
+                        "ran":  "not-run",
+                        "firstError":  "XAML: The type \u0027RichTextBlockOverflow\u0027 was not found in Microsoft.UI.Xaml, Microsoft.UI.Xaml.Controls, Microsoft.UI.Xaml.Controls.Primitives, Microsoft.UI.Xaml.Media, Microsoft.UI.Xaml.Media.Imaging, Microsoft.UI.Xaml.Media.Animation, Microsoft.UI.Xaml.Shapes, Microsoft.UI.Xaml.Documents, Microsoft.UI.Xaml.Data, Microsoft.UI.Xaml.Input, Microsoft.UI.Xaml.Navigation, Microsoft.UI.Xaml.Automation. Check the xmlns declaration and the type name. (line 22) (ContinuationPage.xaml)",
+                        "errorCounts":  {
+                                            "XAML":  4
+                                        },
+                        "smoke":  null,
+                        "crash":  null,
+                        "missing":  [
+                                        "XAML:RichTextBlockOverflow",
+                                        "XAML:RelativePanel",
+                                        "XAML:Microsoft.UI.Xaml.Controls.RichTextBlock.OverflowContentTarget"
+                                    ],
+                        "notes":  [
+
+                                  ],
+                        "build1Exit":  1,
+                        "build2Exit":  1,
+                        "unsupportedApiWarnings":  [
+
+                                                   ]
+                    },
+                    {
+                        "name":  "WASDK-Samples-PhotoEditor",
+                        "project":  "Samples/PhotoEditor/cs-winui/PhotoEditor.csproj",
+                        "converted":  true,
+                        "built":  false,
+                        "ran":  "not-run",
+                        "firstError":  "NETSDK1022: Duplicate \u0027Page\u0027 items were included. The .NET SDK includes \u0027Page\u0027 items from your project directory by default. You can either remove these items from your project file, or set the \u0027EnableDefaultPageItems\u0027 property to \u0027false\u0027 if you want to explicitly include them in your project file. For more information, see https://aka.ms/sdkimplicititems. The duplicate items were: \u0027DetailPage.xaml\u0027; \u0027MainPage.xaml\u0027; \u0027MainWindow.xaml\u0027 (C:\\wc\\.nuget-packages\\microsoft.windowsappsdk\\1.6.241114003\\buildTransitive\\Microsoft.WinUI.targets)",
+                        "errorCounts":  {
+                                            "NETSDK1022":  1
+                                        },
+                        "smoke":  null,
+                        "crash":  null,
+                        "missing":  [
+
+                                    ],
+                        "notes":  [
+
+                                  ],
+                        "build1Exit":  1,
+                        "build2Exit":  1,
+                        "unsupportedApiWarnings":  [
+
+                                                   ]
+                    },
+                    {
+                        "name":  "WASDK-Samples-DeploymentManagerSample",
+                        "project":  "Samples/DeploymentManager/cs-winui/DeploymentManagerSample.csproj",
+                        "converted":  true,
+                        "built":  false,
+                        "ran":  "not-run",
+                        "firstError":  "CS0234: The type or namespace name \u0027WindowsAppRuntime\u0027 does not exist in the namespace \u0027Microsoft.Windows.ApplicationModel\u0027 (are you missing an assembly reference?) (Samples\\DeploymentManager\\cs-winui\\Scenario1_GetStatus.xaml.cs)",
+                        "errorCounts":  {
+                                            "CS0246":  1,
+                                            "CS0234":  2
+                                        },
+                        "smoke":  null,
+                        "crash":  null,
+                        "missing":  [
+                                        "CS0234:Microsoft.Windows.ApplicationModel.WindowsAppRuntime",
+                                        "CS0246:DeploymentResult"
+                                    ],
+                        "notes":  [
+
+                                  ],
+                        "build1Exit":  1,
+                        "build2Exit":  1,
+                        "unsupportedApiWarnings":  [
+
+                                                   ]
+                    },
+                    {
+                        "name":  "WASDK-Samples-SelfContainedDeployment",
+                        "project":  "Samples/SelfContainedDeployment/cs2/cs-winui-unpackaged/SelfContainedDeployment.csproj",
+                        "converted":  true,
+                        "built":  true,
+                        "ran":  "crash",
+                        "firstError":  null,
+                        "errorCounts":  {
+
+                                        },
+                        "smoke":  null,
+                        "crash":  "Unhandled exception. System.DllNotFoundException: Unable to load shared library \u0027USER32.dll\u0027 or one of its dependencies. In order to help diagnose loading problems, consider using a tool like strace. If you\u0027re using glibc, consider setting the LD_DEBUG environment variable:",
+                        "missing":  [
+
+                                    ],
+                        "notes":  [
+
+                                  ],
+                        "build1Exit":  1,
+                        "build2Exit":  0,
+                        "unsupportedApiWarnings":  [
+
+                                                   ]
+                    },
+                    {
+                        "name":  "WASDK-Samples-winui_desktop_packaged_app",
+                        "project":  "Samples/ResourceManagement/cs/cs-winui/winui_desktop_packaged_app/winui_desktop_packaged_app.csproj",
+                        "converted":  true,
+                        "built":  false,
+                        "ran":  "not-run",
+                        "firstError":  "NU1201: Project ClassLibrary is not compatible with net10.0 (.NETCoreApp,Version=v10.0). Project ClassLibrary supports: net8.0-windows10.0.19041 (.NETCoreApp,Version=v8.0) (Samples\\ResourceManagement\\cs\\cs-winui\\winui_desktop_packaged_app\\winui_desktop_packaged_app.csproj)",
+                        "errorCounts":  {
+                                            "NU1201":  1
+                                        },
+                        "smoke":  null,
+                        "crash":  null,
+                        "missing":  [
+
+                                    ],
+                        "notes":  [
+
+                                  ],
+                        "build1Exit":  1,
+                        "build2Exit":  1,
+                        "unsupportedApiWarnings":  [
+
+                                                   ]
+                    },
+                    {
+                        "name":  "WASDK-Samples-CsWinUiDesktopActivation",
+                        "project":  "Samples/AppLifecycle/Activation/cs2/cs-winui-packaged/CsWinUiDesktopActivation/CsWinUiDesktopActivation/CsWinUiDesktopActivation.csproj",
+                        "converted":  true,
+                        "built":  false,
+                        "ran":  "not-run",
+                        "firstError":  "CS0234: The type or namespace name \u0027AppLifecycle\u0027 does not exist in the namespace \u0027Microsoft.Windows\u0027 (are you missing an assembly reference?) (Samples\\AppLifecycle\\Activation\\cs2\\cs-winui-packaged\\CsWinUiDesktopActivation\\CsWinUiDesktopActivation\\MainWindow.xaml.cs)",
+                        "errorCounts":  {
+                                            "CS0234":  1
+                                        },
+                        "smoke":  null,
+                        "crash":  null,
+                        "missing":  [
+                                        "CS0234:Microsoft.Windows.AppLifecycle"
+                                    ],
+                        "notes":  [
+
+                                  ],
+                        "build1Exit":  1,
+                        "build2Exit":  1,
+                        "unsupportedApiWarnings":  [
+
+                                                   ]
+                    },
+                    {
+                        "name":  "WASDK-Samples-CsUnpackagedAppNotifications",
+                        "project":  "Samples/Notifications/App/CsUnpackagedAppNotifications/CsUnpackagedAppNotifications/CsUnpackagedAppNotifications.csproj",
+                        "converted":  true,
+                        "built":  false,
+                        "ran":  "not-run",
+                        "firstError":  "CS0234: The type or namespace name \u0027AppLifecycle\u0027 does not exist in the namespace \u0027Microsoft.Windows\u0027 (are you missing an assembly reference?) (Samples\\Notifications\\App\\CsUnpackagedAppNotifications\\CsUnpackagedAppNotifications\\App.xaml.cs)",
+                        "errorCounts":  {
+                                            "CS0246":  3,
+                                            "CS0234":  5
+                                        },
+                        "smoke":  null,
+                        "crash":  null,
+                        "missing":  [
+                                        "CS0234:Microsoft.Windows.AppLifecycle",
+                                        "CS0234:Microsoft.Windows.AppNotifications",
+                                        "CS0246:AppNotificationActivatedEventArgs"
+                                    ],
+                        "notes":  [
+
+                                  ],
+                        "build1Exit":  1,
+                        "build2Exit":  1,
+                        "unsupportedApiWarnings":  [
+
+                                                   ]
+                    },
+                    {
+                        "name":  "WASDK-Samples-TestOAuthCSharp",
+                        "project":  "Samples/OAuth2Manager/cs-winui/TestOAuthCSharp/TestOAuthCSharp.csproj",
+                        "converted":  true,
+                        "built":  false,
+                        "ran":  "not-run",
+                        "firstError":  "CS0234: The type or namespace name \u0027WindowsRuntime\u0027 does not exist in the namespace \u0027System.Runtime.InteropServices\u0027 (are you missing an assembly reference?) (Samples\\OAuth2Manager\\cs-winui\\TestOAuthCSharp\\App.xaml.cs)",
+                        "errorCounts":  {
+                                            "CS0246":  1,
+                                            "CS0234":  4
+                                        },
+                        "smoke":  null,
+                        "crash":  null,
+                        "missing":  [
+                                        "CS0234:System.Runtime.InteropServices.WindowsRuntime",
+                                        "CS0234:Microsoft.Security",
+                                        "CS0234:Microsoft.Windows.AppLifecycle",
+                                        "CS0246:AppActivationArguments"
+                                    ],
+                        "notes":  [
+
+                                  ],
+                        "build1Exit":  1,
+                        "build2Exit":  1,
+                        "unsupportedApiWarnings":  [
+
+                                                   ]
+                    },
+                    {
+                        "name":  "WASDK-Samples-WindowsMLSample",
+                        "project":  "Samples/WindowsML/cs-winui/WindowsMLSample.csproj",
+                        "converted":  true,
+                        "built":  false,
+                        "ran":  "not-run",
+                        "firstError":  "CS0234: The type or namespace name \u0027Media\u0027 does not exist in the namespace \u0027Microsoft.UI.Xaml\u0027 (are you missing an assembly reference?) (Samples\\WindowsML\\cs-winui\\MainWindow.xaml.cs)",
+                        "errorCounts":  {
+                                            "CS0246":  6,
+                                            "CS0234":  2
+                                        },
+                        "smoke":  null,
+                        "crash":  null,
+                        "missing":  [
+                                        "CS0234:Microsoft.UI.Xaml.Media",
+                                        "CS0234:Microsoft.UI.Xaml.Controls",
+                                        "CS0246:Application",
+                                        "CS0246:Window",
+                                        "CS0246:WindowActivatedEventArgs",
+                                        "CS0246:RoutedEventArgs",
+                                        "CS0246:SelectionChangedEventArgs",
+                                        "CS0246:LaunchActivatedEventArgs"
+                                    ],
+                        "notes":  [
+
+                                  ],
+                        "build1Exit":  1,
+                        "build2Exit":  1,
+                        "unsupportedApiWarnings":  [
+
+                                                   ]
+                    },
+                    {
+                        "name":  "WASDK-Samples-CameraCaptureUI",
+                        "project":  "Samples/CameraCaptureUI/cswinui/cswinui/cswinui.csproj",
+                        "converted":  true,
+                        "built":  false,
+                        "ran":  "not-run",
+                        "firstError":  "XAML: The type \u0027MediaPlayerElement\u0027 was not found in Microsoft.UI.Xaml, Microsoft.UI.Xaml.Controls, Microsoft.UI.Xaml.Controls.Primitives, Microsoft.UI.Xaml.Media, Microsoft.UI.Xaml.Media.Imaging, Microsoft.UI.Xaml.Media.Animation, Microsoft.UI.Xaml.Shapes, Microsoft.UI.Xaml.Documents, Microsoft.UI.Xaml.Data, Microsoft.UI.Xaml.Input, Microsoft.UI.Xaml.Navigation, Microsoft.UI.Xaml.Automation. Check the xmlns declaration and the type name. (line 47) (Scenario2_CaptureVideo.xaml)",
+                        "errorCounts":  {
+                                            "XAML":  1
+                                        },
+                        "smoke":  null,
+                        "crash":  null,
+                        "missing":  [
+                                        "XAML:MediaPlayerElement"
+                                    ],
+                        "notes":  [
+
+                                  ],
+                        "build1Exit":  1,
+                        "build2Exit":  1,
+                        "unsupportedApiWarnings":  [
+
+                                                   ]
+                    },
+                    {
+                        "name":  "WASDK-Samples-FilePickersAppSinglePackaged",
+                        "project":  "Samples/StoragePickers/cs-sample/FilePickersAppSinglePackaged.csproj",
+                        "converted":  true,
+                        "built":  false,
+                        "ran":  "not-run",
+                        "firstError":  "XAML: \u0027BorderBrush\u0027 is not a property of \u0027Microsoft.UI.Xaml.Controls.StackPanel\u0027. (line 19) (App.xaml)",
+                        "errorCounts":  {
+                                            "XAML":  2
+                                        },
+                        "smoke":  null,
+                        "crash":  null,
+                        "missing":  [
+                                        "XAML:Microsoft.UI.Xaml.Controls.StackPanel.BorderBrush",
+                                        "XAML:Microsoft.UI.Xaml.Controls.StackPanel.BorderThickness"
+                                    ],
+                        "notes":  [
+
+                                  ],
+                        "build1Exit":  1,
+                        "build2Exit":  1,
+                        "unsupportedApiWarnings":  [
+
+                                                   ]
+                    },
+                    {
+                        "name":  "template-winui",
+                        "project":  "Tpl_winui.csproj",
+                        "converted":  true,
+                        "built":  true,
+                        "ran":  "smoke",
+                        "firstError":  null,
+                        "errorCounts":  {
+
+                                        },
+                        "smoke":  "GTK4-WINUI-SMOKE title=\"Tpl_winui\" names=AppTitleBar,RootFrame texts=",
+                        "crash":  null,
+                        "missing":  [
+
+                                    ],
+                        "notes":  [
+
+                                  ],
+                        "build1Exit":  1,
+                        "build2Exit":  0,
+                        "unsupportedApiWarnings":  [
+
+                                                   ]
+                    },
+                    {
+                        "name":  "template-winui-navview",
+                        "project":  "Tpl_winui_navview.csproj",
+                        "converted":  true,
+                        "built":  true,
+                        "ran":  "smoke",
+                        "firstError":  null,
+                        "errorCounts":  {
+
+                                        },
+                        "smoke":  "GTK4-WINUI-SMOKE title=\"Tpl_winui_navview\" names=AppTitleBar,NavView,NavFrame texts=Home|This is the Home page||Ôîä|Ôîä|Ôîä",
+                        "crash":  null,
+                        "missing":  [
+
+                                    ],
+                        "notes":  [
+
+                                  ],
+                        "build1Exit":  1,
+                        "build2Exit":  0,
+                        "unsupportedApiWarnings":  [
+
+                                                   ]
+                    },
+                    {
+                        "name":  "template-winui-mvvm",
+                        "project":  "Tpl_winui_mvvm.csproj",
+                        "converted":  true,
+                        "built":  true,
+                        "ran":  "smoke",
+                        "firstError":  null,
+                        "errorCounts":  {
+
+                                        },
+                        "smoke":  "GTK4-WINUI-SMOKE title=\"Tpl_winui_mvvm\" names=AppTitleBar,RootFrame texts=Hello, WinUI!|0",
+                        "crash":  null,
+                        "missing":  [
+
+                                    ],
+                        "notes":  [
+
+                                  ],
+                        "build1Exit":  1,
+                        "build2Exit":  0,
+                        "unsupportedApiWarnings":  [
+
+                                                   ]
+                    },
+                    {
+                        "name":  "template-winui-tabview",
+                        "project":  "Tpl_winui_tabview.csproj",
+                        "converted":  true,
+                        "built":  true,
+                        "ran":  "smoke",
+                        "firstError":  null,
+                        "errorCounts":  {
+
+                                        },
+                        "smoke":  "GTK4-WINUI-SMOKE title=\"Tpl_winui_tabview\" names=TabControl,CustomDragRegion texts=Ô£ò|Ô£ò|+|Home|This is the Home page",
+                        "crash":  null,
+                        "missing":  [
+
+                                    ],
+                        "notes":  [
+
+                                  ],
+                        "build1Exit":  1,
+                        "build2Exit":  0,
+                        "unsupportedApiWarnings":  [
+
+                                                   ]
+                    }
+                ]
+}

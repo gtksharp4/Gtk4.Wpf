@@ -99,7 +99,7 @@ measure() { # $1 index, $2 entry json
   if [[ "$source" == "dotnet new"* ]]; then
     # The WinUI templates only instantiate on Windows. Generate them there (scripts/winui/measure-corpus.ps1 -KeepWork
     # leaves them as <work>/<n>) and point TEMPLATES_DIR at a folder holding Tpl_winui, Tpl_winui_navview, ...
-    local short="${name#template-}" tpl="Tpl_${short//-/_}"
+    local short="${name#template-}"; local tpl="Tpl_${short//-/_}"
     if [ -n "${TEMPLATES_DIR:-}" ] && [ -d "$TEMPLATES_DIR/$tpl" ]; then mkdir -p "$root"; cp -r "$TEMPLATES_DIR/$tpl/." "$root/"
     else dotnet new "$short" -n "$tpl" -o "$root" -tfm net10.0 --packaging Unpackaged --no-update-check >/dev/null 2>&1; fi
     if [ ! -f "$root/$project" ]; then
