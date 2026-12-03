@@ -30,4 +30,15 @@ static class WindowRegistry
 		lock (_gate)
 			return _windows.TryGetValue(handle, out var weak) && weak.TryGetTarget(out var window) ? window : null;
 	}
+
+	/// <summary>The windows that are still alive.</summary>
+	public static IReadOnlyList<Window> Live()
+	{
+		var result = new List<Window>();
+		lock (_gate)
+			foreach (var weak in _windows.Values)
+				if (weak.TryGetTarget(out var window))
+					result.Add(window);
+		return result;
+	}
 }

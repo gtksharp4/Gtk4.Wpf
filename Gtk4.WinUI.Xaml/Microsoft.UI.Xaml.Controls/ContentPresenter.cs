@@ -11,7 +11,7 @@ namespace Microsoft.UI.Xaml.Controls;
 /// the text properties are not implemented before the templating phase.
 /// </summary>
 [Markup.ContentProperty(Name = "Content")]
-public class ContentPresenter : FrameworkElement
+public partial class ContentPresenter : FrameworkElement
 {
 	public ContentPresenter()
 	{
@@ -105,6 +105,7 @@ public class ContentPresenter : FrameworkElement
 	internal override void ApplyToPeer(DependencyProperty dp, object? value)
 	{
 		base.ApplyToPeer(dp, value);
+		ApplyTextToPeer(dp, value);
 		var peer = (WpfC.ContentControl)Peer;
 		if (dp == ContentProperty) ContentHost.Set(this, peer, value);
 		else if (dp == BackgroundProperty) peer.Background = ((Brush?)value).ToWpf();

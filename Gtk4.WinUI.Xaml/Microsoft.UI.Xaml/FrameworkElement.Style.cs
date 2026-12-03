@@ -1,0 +1,96 @@
+using System;
+using System.Collections.Generic;
+using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Data;
+
+namespace Microsoft.UI.Xaml;
+
+/// <summary>
+/// <see cref="Style"/>: an element takes the setters of its local Style, else of the implicit style (a style with
+/// the element's exact type as its key) found in the resources of its ancestors and then of the application. The
+/// setters live in the style layer of the property store, below local values.
+/// </summary>
+public partial class FrameworkElement
+{
+	Style? _appliedStyle;
+	Dictionary<DependencyProperty, Setter>? _appliedSetters;
+
+	public static DependencyProperty StyleProperty { get; } = DependencyProperty.Register(
+		nameof(Style), typeof(Style), typeof(FrameworkElement), new PropertyMetadata(null!));
+
+	public Style Style
+	{
+		get => (Style)GetValue(StyleProperty);
+		set => SetValue(StyleProperty, value);
+	}
+
+	/// <summary>The template instance that created this element, when it is part of one.</summary>
+	internal DependencyObject? TemplatedParentCore { get; set; }
+
+	/// <summary>Called once the control's template tree is in place; templated controls look up their parts here.</summary>
+	protected virtual void OnApplyTemplate()
+	{
+	}
+
+	protected virtual bool GoToElementStateCore(string stateName, bool useTransitions) => false;
+
+	internal bool GoToElementState(string stateName, bool useTransitions) => GoToElementStateCore(stateName, useTransitions);
+
+	internal void CallOnApplyTemplate() => OnApplyTemplate();
+
+	/// <summary>Re-resolves the style of this element and of everything below it (the tree around it changed).</summary>
+	internal void RefreshStylesInSubtree()
+	{
+		RefreshStyle();
+		foreach (var child in LogicalChildren)
+			if (child is FrameworkElement fe)
+				fe.RefreshStylesInSubtree();
+	}
+
+	internal void RefreshStyle() =>
+		ApplyStyle(HasLocalValue(StyleProperty) ? (Style?)GetValue(StyleProperty) : FindImplicitStyle());
+
+	Style? FindImplicitStyle()
+	{
+		var type = GetType();
+		var keys = new List<object> { type };
+		if (this is Control control && control.DefaultStyleKeyCore is { } defaultKey && !Equals(defaultKey, type))
+			keys.Add(defaultKey);
+		foreach (var key in keys)
+		{
+			for (var node = this; node != null; node = node.ParentCore as FrameworkElement)
+				if (node.ResourcesIfCreated is { } resources && resources.TryGetValue(key, out var found) && found is Style style)
+					return style;
+			var app = Application.Current;
+			if (app != null && app.Resources.TryGetValue(key, out var inApp) && inApp is Style appStyle)
+				return appStyle;
+		}
+		return null;
+	}
+
+	void ApplyStyle(Style? style)
+	{
+		if (ReferenceEquals(style, _appliedStyle))
+			return;
+		_appliedStyle = style;
+		style?.Seal();
+		var next = style?.Flatten() ?? new Dictionary<DependencyProperty, Setter>();
+		if (_appliedSetters != null)
+			foreach (var dp in _appliedSetters.Keys)
+				if (!next.ContainsKey(dp))
+				{
+					BindingOperations.ClearStyleBinding(this, dp);
+					ClearStyleValue(dp);
+				}
+		_appliedSetters = next;
+		foreach (var pair in next)
+		{
+			object value = pair.Value.Value;
+			BindingOperations.ClearStyleBinding(this, pair.Key);
+			if (value is Binding binding)
+				BindingOperations.SetStyleBinding(this, pair.Key, binding);
+			else
+				SetStyleValue(pair.Key, BindingPath.Coerce(pair.Key.PropertyType, value));
+		}
+	}
+}

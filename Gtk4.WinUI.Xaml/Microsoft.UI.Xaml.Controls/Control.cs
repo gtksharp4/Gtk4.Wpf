@@ -117,6 +117,11 @@ public partial class Control : FrameworkElement
 	internal override void ApplyToPeer(DependencyProperty dp, object? value)
 	{
 		base.ApplyToPeer(dp, value);
+		if (dp == TemplateProperty)
+		{
+			ApplyTemplate();
+			return;
+		}
 		if (dp == IsEnabledProperty)
 		{
 			Peer.IsEnabled = (bool)value!;
@@ -157,12 +162,13 @@ public class ContentControl : Control
 	internal override void ApplyToPeer(DependencyProperty dp, object? value)
 	{
 		base.ApplyToPeer(dp, value);
-		if (dp == ContentProperty)
+		if (dp == ContentProperty && !IsTemplated)
 			ContentHost.Set(this, (WpfC.ContentControl)Peer, value);
 	}
 
 	internal override IEnumerable<DependencyObject> LogicalChildren =>
-		Content is UIElement element ? new DependencyObject[] { element } : Array.Empty<DependencyObject>();
+		TemplateChildren ??
+		(Content is UIElement element ? new DependencyObject[] { element } : Array.Empty<DependencyObject>());
 }
 
 /// <summary>Moves a content value into a WPF content peer and keeps the logical parent link.</summary>
@@ -204,10 +210,13 @@ public class UserControl : Control
 	internal override void ApplyToPeer(DependencyProperty dp, object? value)
 	{
 		base.ApplyToPeer(dp, value);
-		if (dp == ContentProperty)
+		if (dp == ContentProperty && !IsTemplated)
 			ContentHost.Set(this, (WpfC.ContentControl)Peer, value);
+		if (dp == ContentProperty)
+			HookContentStateTriggers();
 	}
 
 	internal override IEnumerable<DependencyObject> LogicalChildren =>
-		Content != null ? new DependencyObject[] { Content } : Array.Empty<DependencyObject>();
+		TemplateChildren ??
+		(Content != null ? new DependencyObject[] { Content } : Array.Empty<DependencyObject>());
 }

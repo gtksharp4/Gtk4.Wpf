@@ -38,7 +38,8 @@ public sealed class ConformanceTests : IClassFixture<SurfaceFixture>
 	public void Every_public_type_and_member_exists_in_the_real_projection()
 	{
 		var problems = new List<string>();
-		foreach (var type in _context.OurTypes())
+		// Generated-code entry points (GtkGeneratedHook) have no counterpart: the real framework loads XAML itself.
+		foreach (var type in _context.OurTypes().Where(t => !IsGeneratedHook(t)))
 			Check(type, problems);
 		Assert.True(problems.Count == 0, Environment.NewLine + string.Join(Environment.NewLine, problems));
 	}
@@ -97,6 +98,9 @@ public sealed class ConformanceTests : IClassFixture<SurfaceFixture>
 		foreach (var method in ours.GetMethods(Declared).Where(m => !m.IsSpecialName && IsVisible(m)))
 			CheckMethod(ours, real, method, problems, !ourInterfaceMembers.Contains(method.Name));
 	}
+
+	static bool IsGeneratedHook(Type t) =>
+		t.GetCustomAttributesData().Any(a => a.AttributeType.Name == "GtkGeneratedHookAttribute");
 
 	static string Kind(Type t) =>
 		t.IsEnum ? "enum" : t.IsInterface ? "interface"

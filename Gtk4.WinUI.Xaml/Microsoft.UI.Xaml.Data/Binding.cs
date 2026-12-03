@@ -93,6 +93,31 @@ public sealed class BindingOperations
 		expression.Start();
 	}
 
+	/// <summary>Binds a style setter: the expression writes the style layer, so a local value or binding wins.</summary>
+	internal static void SetStyleBinding(DependencyObject target, DependencyProperty dp, Binding binding)
+	{
+		var list = _expressions.GetOrCreateValue(target);
+		if (target.HasLocalValue(dp) || list.Exists(e => e.Property == dp && !e.StyleLayer))
+			return;
+		ClearStyleBinding(target, dp);
+		var expression = new BindingExpression(target, dp, binding) { StyleLayer = true };
+		list.Add(expression);
+		expression.Start();
+	}
+
+	/// <summary>Releases the binding a style put on <paramref name="dp"/>; false when there was none.</summary>
+	internal static bool ClearStyleBinding(DependencyObject target, DependencyProperty dp)
+	{
+		if (!_expressions.TryGetValue(target, out var list))
+			return false;
+		return list.RemoveAll(e =>
+		{
+			if (e.Property != dp || !e.StyleLayer) return false;
+			e.Dispose();
+			return true;
+		}) > 0;
+	}
+
 	internal static BindingExpression? Get(DependencyObject target, DependencyProperty dp) =>
 		_expressions.TryGetValue(target, out var list) ? list.Find(e => e.Property == dp) : null;
 
