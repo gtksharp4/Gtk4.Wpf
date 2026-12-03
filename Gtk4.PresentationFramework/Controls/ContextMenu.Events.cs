@@ -29,7 +29,11 @@ public partial class ContextMenu
 	}
 
 	/// <summary>Opens the menu on <paramref name="target"/> (the element that owns the context menu).</summary>
-	internal void OpenFor(FrameworkElement target)
+	internal void OpenFor(FrameworkElement target) => OpenFor(target, null, default);
+
+	/// <summary>Opens the menu on <paramref name="target"/> at the mouse point <paramref name="position"/>, given in
+	/// the coordinates of <paramref name="source"/>'s anchor widget (the element that was right-clicked).</summary>
+	internal void OpenFor(FrameworkElement target, UIElement? source, Point position)
 	{
 		_target = target;
 		// As in WPF the owner becomes the placement target only when none is set, and only while the menu is open.
@@ -41,10 +45,20 @@ public partial class ContextMenu
 		// A popover needs a rooted parent; without a window only the open state is recorded.
 		var anchor = target.PopupAnchorWidget;
 		if (anchor.Root != null)
-			Open(anchor);
+			Open(anchor, PointIn(anchor, source, position));
 		else
 			MarkOpenWithoutPopup();
 		RaiseEvent(new RoutedEventArgs(OpenedEvent));
+	}
+
+	static Point? PointIn(Gtk.Widget anchor, UIElement? source, Point position)
+	{
+		if (source == null) return null;
+		var from = source is FrameworkElement fe ? fe.PopupAnchorWidget : source.Widget;
+		if (from.Handle == anchor.Handle) return position;
+		return from.TranslateCoordinates(anchor, position.X, position.Y, out double x, out double y)
+			? new Point(x, y)
+			: null;
 	}
 
 	void MarkOpenWithoutPopup()

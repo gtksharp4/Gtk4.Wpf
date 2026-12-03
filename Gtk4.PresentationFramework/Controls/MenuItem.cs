@@ -32,6 +32,12 @@ public partial class MenuItem : Control, ICommandSource, IDisposable
 	static void OnHeaderChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
 	{
 		var mi = (MenuItem)d;
+		// Gap: a header that changes between text and an element after the widget exists keeps the first kind.
+		if (mi._headerRow != null)
+		{
+			if (IsElementHeader(e.NewValue)) mi.HostHeader((UIElement)e.NewValue!);
+			return;
+		}
 		var text = mi.HeaderMnemonic();
 		if (mi._gtkButton != null) mi._gtkButton.Label = text;
 		if (mi._gtkMenuButton != null) mi._gtkMenuButton.Label = text;
@@ -142,6 +148,8 @@ public partial class MenuItem : Control, ICommandSource, IDisposable
 			_gtkMenuButton.Popover = popover;
 			return _gtkMenuButton;
 		}
+
+		if (IsElementHeader(Header)) return CreateHeaderRow((UIElement)Header!);
 
 		_gtkButton = new Gtk.Button { UseUnderline = true, Label = label };
 		_gtkButton.Clicked += OnGtkClicked;

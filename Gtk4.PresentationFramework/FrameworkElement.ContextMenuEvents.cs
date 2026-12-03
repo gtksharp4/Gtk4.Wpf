@@ -64,7 +64,7 @@ public abstract partial class FrameworkElement
 		{
 			if (e is FrameworkElement { ContextMenu: { } menu } fe)
 			{
-				menu.OpenFor(fe);
+				menu.OpenFor(fe, this, position);
 				return;
 			}
 		}

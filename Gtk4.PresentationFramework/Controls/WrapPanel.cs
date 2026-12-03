@@ -36,6 +36,19 @@ public partial class WrapPanel : Panel
 
 	Gtk.FlowBox? _flow;
 
+	const string ChromeClass = "wpf-wrappanel";
+
+	// WPF's WrapPanel puts its children edge to edge; Adwaita pads every flowboxchild by 3 px. Display-wide: a
+	// widget's provider reaches only its own CSS node, not the children.
+	static readonly Lazy<Gtk.CssProvider> _chrome = new Lazy<Gtk.CssProvider>(() =>
+	{
+		var provider = new Gtk.CssProvider();
+		provider.LoadFromData(
+			$"flowbox.{ChromeClass} > flowboxchild {{ padding: 0; margin: 0; min-width: 0; min-height: 0; }}\n");
+		Gtk.StyleContext.AddProviderForDisplay(Gdk.Display.Default!, provider, 590);
+		return provider;
+	});
+
 	// Mapping from UIElement → its FlowBoxChild wrapper.
 	readonly Dictionary<UIElement, Gtk.FlowBoxChild> _wrappers =
 		new Dictionary<UIElement, Gtk.FlowBoxChild>();
@@ -52,6 +65,8 @@ public partial class WrapPanel : Panel
 		_flow.MinChildrenPerLine = 1;
 		_flow.MaxChildrenPerLine = 1000;
 		_flow.SelectionMode = Gtk.SelectionMode.None;
+		_ = _chrome.Value;
+		_flow.AddCssClass(ChromeClass);
 		foreach (var child in Children)
 			WrapAndAppend(child);
 		return _flow;
