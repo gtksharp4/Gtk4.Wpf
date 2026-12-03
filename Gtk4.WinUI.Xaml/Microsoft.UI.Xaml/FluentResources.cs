@@ -59,8 +59,8 @@ static partial class FluentResources
 			return false;
 		if (Table(theme == ElementTheme.Light).TryGetValue(name, out value!))
 			return true;
-		// The keyed TextBlock styles (TitleTextBlockStyle, ...) are system defaults, found without XamlControlsResources.
-		if (FluentTextStyles.TryGet(name, out var style))
+		// The keyed TextBlock and default control styles are system defaults, found without XamlControlsResources.
+		if (FluentTextStyles.TryGet(name, out var style) || FluentDefaultStyles.TryGet(name, out style))
 		{
 			value = style;
 			return true;
@@ -74,6 +74,7 @@ static partial class FluentResources
 		target.ThemeDictionaries["Default"] = ToDictionary(Table(false));
 		target.ThemeDictionaries["Light"] = ToDictionary(Table(true));
 		FluentTextStyles.Populate(target);
+		FluentDefaultStyles.Populate(target);
 	}
 
 	static ResourceDictionary ToDictionary(Dictionary<string, object> table)

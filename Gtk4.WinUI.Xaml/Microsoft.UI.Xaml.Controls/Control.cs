@@ -205,6 +205,7 @@ public class UserControl : Control
 {
 	public UserControl()
 	{
+		StretchUntemplatedContent();
 	}
 
 	public static DependencyProperty ContentProperty { get; } = DependencyProperty.Register(
@@ -223,6 +224,19 @@ public class UserControl : Control
 			ContentHost.Set(this, (WpfC.ContentControl)Peer, value);
 		if (dp == ContentProperty)
 			HookContentStateTriggers();
+		if (dp == HorizontalContentAlignmentProperty || dp == VerticalContentAlignmentProperty)
+			StretchUntemplatedContent();
+	}
+
+	// Without a template a UserControl arranges its content over its whole area (the content's own alignment
+	// applies); the content alignment properties place a template's presenter only. The WPF peer would align the
+	// content Left/Top.
+	internal void StretchUntemplatedContent()
+	{
+		if (IsTemplated || Peer is not WpfC.ContentControl peer)
+			return;
+		peer.HorizontalContentAlignment = Wpf.HorizontalAlignment.Stretch;
+		peer.VerticalContentAlignment = Wpf.VerticalAlignment.Stretch;
 	}
 
 	internal override IEnumerable<DependencyObject> LogicalChildren =>

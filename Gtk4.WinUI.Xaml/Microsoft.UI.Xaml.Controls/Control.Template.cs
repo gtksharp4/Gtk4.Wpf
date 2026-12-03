@@ -80,12 +80,54 @@ public partial class Control
 			peer.VerticalContentAlignment = Wpf.VerticalAlignment.Stretch;
 		}
 		root.SetParentCore(this);
+		if (this is ContentControl)
+			BindImplicitContentPresenters(root);
 		ClearTemplatedHostChrome();
 		EnsureStateTracking();
 		AttachTriggers();
 		OnApplyTemplate();
 		UpdateVisualState(false);
 		return true;
+	}
+
+	// As in WinUI, a ContentPresenter in a ContentControl's template that leaves Content unset presents the control's
+	// Content, ContentTemplate and ContentTemplateSelector, as if each were a {TemplateBinding}. A presenter inside a
+	// nested control belongs to that control.
+	static void BindImplicitContentPresenters(UIElement root)
+	{
+		foreach (var presenter in TemplatePresenters(root))
+		{
+			BindImplicit(presenter, ContentPresenter.ContentProperty, nameof(ContentControl.Content));
+			BindImplicit(presenter, ContentPresenter.ContentTemplateProperty, nameof(ContentControl.ContentTemplate));
+			BindImplicit(presenter, ContentPresenter.ContentTemplateSelectorProperty,
+				nameof(ContentControl.ContentTemplateSelector));
+		}
+	}
+
+	static IEnumerable<ContentPresenter> TemplatePresenters(UIElement element)
+	{
+		if (element is ContentPresenter presenter)
+		{
+			yield return presenter;
+			yield break;
+		}
+		if (element is Control)
+			yield break;
+		foreach (var child in element.LogicalChildren.OfType<UIElement>())
+			foreach (var found in TemplatePresenters(child))
+				yield return found;
+	}
+
+	static void BindImplicit(ContentPresenter presenter, DependencyProperty dp, string path)
+	{
+		if (presenter.HasLocalValue(dp) || presenter.GetBindingExpression(dp) != null)
+			return;
+		Data.BindingOperations.SetBinding(presenter, dp, new Data.Binding
+		{
+			Path = new PropertyPath(path),
+			RelativeSource = new Data.RelativeSource { Mode = Data.RelativeSourceMode.TemplatedParent },
+			Mode = Data.BindingMode.OneWay,
+		});
 	}
 
 	/// <summary>The element of the applied template with the given x:Name; null when there is none.</summary>
@@ -123,6 +165,7 @@ public partial class Control
 			restored.Padding = Padding.ToWpf();
 			restored.HorizontalContentAlignment = HorizontalContentAlignment.ToWpf();
 			restored.VerticalContentAlignment = VerticalContentAlignment.ToWpf();
+			(this as UserControl)?.StretchUntemplatedContent();
 		}
 	}
 

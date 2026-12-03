@@ -45,6 +45,8 @@ public class CalendarDatePicker : Control
 
 	public CalendarDatePicker()
 	{
+		// WinUI draws the field with a Border and a TextBlock, not a Button: an app's implicit Button style must not restyle it.
+		_field.IgnoresImplicitStyle = true;
 		_field.Content = _text;
 		_chrome.Child = _calendar;
 		_popup.Child = _chrome;
