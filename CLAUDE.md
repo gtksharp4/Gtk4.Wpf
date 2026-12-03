@@ -10,12 +10,17 @@ A **WPF-on-GTK 4 compatibility layer**: it runs an **unmodified WPF** applicatio
 namespaces so consumer code binds against them unchanged; only the project file is rewritten (strip
 `UseWPF`, retarget to `net10.0`) by a one-time, idempotent converter.
 
-Lineage: this started as a fork of `xamarin/Xamarin.Forms` (the GTK leg) and once also carried the
-full Xamarin.Forms→GTK 4 port. That port has been **removed** — the repository is now only the
-WPF-on-GTK layer. Branch/history notes for the earlier prune live under `docs/plans/`.
+A second layer, **WinUI 3 on GTK 4** (`Gtk4.WinUI*`), does the same for an unmodified WinUI 3 app
+(`Microsoft.UI.Xaml.*`, the Windows App SDK 2.7.0 surface) and uses the WPF layer as its rendering engine
+(see "WinUI layer" below).
 
-**Solution:** `Gtk4.Wpf.sln` is the only solution in the tree, with 13 projects (7 product + 6
-test). Project/package names use the `Gtk4.*` prefix; the reimplemented WPF types keep their
+Lineage: this started as a fork of `xamarin/Xamarin.Forms` (the GTK leg) and once also carried the
+full Xamarin.Forms→GTK 4 port. That port has been **removed** — the repository is now the WPF-on-GTK layer
+and the WinUI-on-GTK layer built on it. Branch/history notes for the earlier prune live under `docs/plans/`.
+
+**Solution:** `Gtk4.Wpf.sln` is the only solution in the tree, with 20 projects (11 product + 9 test) plus the
+WPF-Samples `HelloWorld`; `Gtk4.Wpf.Conformance.Tests` is one more test project that is not in the solution (see
+Tests). Project/package names use the `Gtk4.*` prefix; the reimplemented WPF types keep their
 `System.Windows.*` namespaces (that identity is the whole point — it is what lets WPF code compile
 unchanged).
 
@@ -32,7 +37,8 @@ unchanged).
 | `Gtk4.Wpf.Testing` | package `Gtk4.Wpf.Testing` | net10.0 | UI test driver (xUnit v3): `WpfAppHost` runs an app in the test process on the GTK thread, `By` locators, waits that pump the loop, semantic actions over UI Automation, routed `Input`, GTK-snapshot screenshots and failure evidence. References PresentationFramework only; tests live in `Gtk4.Wpf.Testing.Tests`. |
 
 `Gtk4.PresentationFramework` references `Gtk4.WindowsBase`; everything else references
-only within this set. There is no dependency on any external WPF or `Microsoft.WindowsDesktop` SDK.
+only within this set. The WinUI projects (`Gtk4.WinUI*`) are described under "WinUI layer"; `Gtk4.WinUI.Xaml`
+additionally references `Gtk4.PresentationFramework`. There is no dependency on any external WPF or `Microsoft.WindowsDesktop` SDK.
 
 ## Build
 
@@ -59,16 +65,20 @@ Build-wide settings live in `Directory.Build.props` / `Environment.Build.props`:
 
 ## Tests
 
-Six suites, all **xUnit v3 on `net10.0`**, run with `dotnet test`:
+Ten suites, all **xUnit v3 on `net10.0`**, run with `dotnet test`. Counts are test cases from a run (theory rows included):
 
 | Project | Tests | GTK? | Covers |
 |---|---|---|---|
-| `Gtk4.WindowsBase.Tests` | ~83 | no | DP / routed-event / property system |
-| `Gtk4.MarkupCompiler.Tests` | ~173 | no | XAML → `InitializeComponent` code generation |
-| `Gtk4.Wpf.ProjectConverter.Tests` | ~46 | no GTK | csproj rewrite, plus MSBuild target tests that spawn a nested `dotnet build` (needs a working SDK on PATH) |
-| `Gtk4.PresentationFramework.Tests` | ~1399 | **yes** | controls, binding, themes — on **real GTK 4 widgets** |
-| `Gtk4.Wpf.Testing.Tests` | ~50 | **yes** | the driver itself, plus UI tests of `Gtk4.WpfSample` and five official WPF-Samples compiled in process (SimpleBinding, MasterDetail, DirectionalBinding, HandlingEventOnCommandUsingCode, MousePointer) |
+| `Gtk4.WindowsBase.Tests` | ~330 | no | DP / routed-event / property system |
+| `Gtk4.MarkupCompiler.Tests` | ~880 | no | XAML → `InitializeComponent` code generation |
+| `Gtk4.Wpf.ProjectConverter.Tests` | ~160 | no GTK | csproj rewrite, plus MSBuild target tests that spawn a nested `dotnet build` (needs a working SDK on PATH) |
+| `Gtk4.PresentationFramework.Tests` | ~7,000 | **yes** | controls, binding, themes — on **real GTK 4 widgets**; a full run currently crashes the test host on Windows (a known native crash, see `docs/plans/winui3-on-gtk4.md`), so run it in slices with `--filter` |
+| `Gtk4.Wpf.Testing.Tests` | ~110 | **yes** | the driver itself, plus UI tests of `Gtk4.WpfSample` and 17 official WPF-Samples compiled in process (the build needs the `WPF-Samples` submodule) |
 | `Gtk4.Integration.Tests` | few | yes | end-to-end: add `Gtk4.Wpf` to the embedded WPF sample, build (converts), run, detect the window |
+| `Gtk4.WinUI.Foundation.Tests` | ~125 | no GTK | the WinUI surface against the real Windows App SDK 2.7.0 metadata (MetadataLoadContext): conformance (kinds, bases, signatures, enum values, sealedness), the purity rule (no public signature mentions WindowsBase/PresentationFramework/GtkSharp types), the census completeness gate, the generated support matrix, plus the Foundation types (storage, formatters, dispatcher queue) |
+| `Gtk4.WinUI.Tests` | ~775 | **yes** | WinUI controls, binding, templates, navigation, dialogs on **real GTK 4 widgets** |
+| `Gtk4.WinUI.MarkupCompiler.Tests` | ~140 | no GTK | the WinUI XAML front end: generator output, Roslyn compile against the real runtime, framework dispatch |
+| `Gtk4.Wpf.Conformance.Tests` | 3 | no GTK | the WPF layer's public API against the real `Microsoft.WindowsDesktop.App.Ref` assemblies; new drift fails (not in the solution) |
 
 ```powershell
 dotnet test Gtk4.Wpf.sln                              # everything
@@ -76,7 +86,7 @@ dotnet test Gtk4.WindowsBase.Tests --no-build
 dotnet test Gtk4.PresentationFramework.Tests --no-build
 ```
 
-The first three suites need no GTK runtime or display (the converter suite needs an SDK on PATH). `PresentationFramework.Tests`
+The suites marked "no GTK" need no GTK runtime or display (the converter suite needs an SDK on PATH). `PresentationFramework.Tests`
 drives real GTK 4 widgets. `Integration.Tests` needs the `Gtk4.Wpf` package already packed in
 the repo `Packages/` feed and the native GTK runtime; its window detection is Windows-only and it is
 **not** part of CI.
@@ -126,6 +136,47 @@ CI is `.github/workflows/build-and-test.yml` (Windows, Linux, macOS); per-OS log
 The csproj rewrite is a **one-time conversion** — a build target cannot retarget the build in
 progress, so the first build rewrites and the second is clean. `Gtk4.Integration.Tests` proves
 the whole loop end-to-end against the embedded sample.
+
+## WinUI layer
+
+`Gtk4.WinUI` runs an **unmodified WinUI 3** app (`Microsoft.UI.Xaml.*`, `Windows.*`, Windows App SDK 2.7.0) on the
+same GTK 4 engine. The plan and its living progress log are `docs/plans/winui3-on-gtk4.md`; the API usage census
+that ranks what to implement is `docs/winui/census.md`.
+
+| Project | TFM | Role |
+|---|---|---|
+| `Gtk4.WinUI.Foundation` | netstandard2.0 | The framework-free part of the WinUI surface (`Windows.Foundation`, `Windows.Storage`, `Windows.UI`, `Microsoft.UI`, dispatcher queue, number formatters, ...). **No GTK, WindowsBase or PresentationFramework type may appear in a public signature** (`PurityTests`). |
+| `Gtk4.WinUI.Xaml` | net10.0 | `Microsoft.UI.Xaml.*` (controls, `Window`, `Application`, binding, templates, navigation, `AppWindow`, pickers). Each element owns an **internal WPF peer** from `Gtk4.PresentationFramework`, reached through `InternalsVisibleTo`, so layout, input and GTK rendering are shared with the WPF layer. |
+| `Gtk4.MarkupCompiler` (`WinUI/`) | netstandard2.0 | The WinUI XAML front end (`WinUIXamlCodeGenerator`, partial files per feature). The XAML namespace URI is the same as WPF's, so the build says which framework the XAML is: `Gtk4Framework` = `WPF` or `WinUI`. A WPF-mode build whose code-behind uses `Microsoft.UI.Xaml` fails with a hint to set `Gtk4Framework=WinUI`. |
+| `Gtk4.Wpf.ProjectConverter` | net10.0 | Has a WinUI mode (`--framework WinUI`): `net*-windows` to `net10.0`, drops `UseWinUI`, MSIX and Windows App SDK opt-ins and packages; sibling `UseWinUI` projects are converted with the same rules. |
+| `Gtk4.WinUI` | package `Gtk4.WinUI` | The one-package drop-in: `Gtk4.WinUI.props` defaults `Gtk4Framework=WinUI`; `Gtk4.WinUI.targets` runs the converter (exit code 10 = rewritten, build again, as for `Gtk4.Wpf`) and the `GTK4WINUI001` scan of C# sources for known-unsupported WinRT namespaces (`docs/winui/unsupported-apis.md`). On Linux and macOS the first build needs `-p:EnableWindowsTargeting=true`. |
+| `Gtk4.WinUISample` | net10.0 | The `dotnet new winui` template app, unmodified except the greeting, compiled through the layer (`Gtk4Framework=WinUI`). |
+
+Suites: `Gtk4.WinUI.Foundation.Tests`, `Gtk4.WinUI.Tests` (real GTK widgets, same fixture rules as the WPF GTK suite) and
+`Gtk4.WinUI.MarkupCompiler.Tests` (see Tests). Rules that keep the layer honest:
+
+- The public surface must be a **subset of the real 2.7.0 projection**: `ConformanceTests` and `SealednessTests` read
+  the real assemblies (restored as `PackageDownload`, never compiled against) and fail on a type, member,
+  signature, parameter name, enum value or sealedness that differs. Never invent an API.
+- **Census gate:** every one of the top 100 census types, and every member of them with at least 3 hand-written
+  uses, is implemented or listed with a reason in the `census-unsupported` block of `docs/winui/unsupported-apis.md`
+  (`CensusCompletenessTests`). A listed item that becomes implemented fails the test until it is removed.
+- `docs/winui/support-matrix.md` (type to implemented / partial / unsupported, with the covering suites) is
+  **generated** and checked for staleness by `SupportMatrixTests`; regenerate with
+  `GTK4_UPDATE_SUPPORT_MATRIX=1 dotnet test Gtk4.WinUI.Foundation.Tests --filter SupportMatrixTests`.
+- Inside `namespace Microsoft.UI.Xaml*` write `global::Windows.UI...` / `global::Windows.Foundation...`: the layer
+  has `Microsoft.Windows.*` namespaces that would otherwise capture a bare `Windows.*`.
+- `tools/WinUICensus` regenerates the census; `tools/WinUIReferenceCapture` produces the reference screenshots in
+  `docs/winui/reference/`.
+
+## WPF conformance
+
+`Gtk4.Wpf.Conformance.Tests` compares the public surface of `Gtk4.WindowsBase` and `Gtk4.PresentationFramework`
+with the real `Microsoft.WindowsDesktop.App.Ref` reference assemblies (kinds, bases, interfaces, sealedness, member
+signatures). The accepted differences are the lines of `docs/wpf-known-differences.txt`; a new difference fails the
+test, and so does a listed one that no longer exists. `docs/wpf-conformance.md` is the measured summary. Regenerate
+both with `GTK4_UPDATE_WPF_CONFORMANCE=1 dotnet test Gtk4.Wpf.Conformance.Tests`. The project is not yet in
+`Gtk4.Wpf.sln` (and so not in CI): run it by project path.
 
 ## Architecture
 
