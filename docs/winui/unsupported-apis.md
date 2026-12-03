@@ -124,3 +124,42 @@ Differences from Windows that apps can see:
 | `Microsoft.Windows.ApplicationModel.Background` | background tasks are not implemented |
 | `Microsoft.Windows.ApplicationModel.Resources` | the Windows App SDK resource manager is not implemented |
 | `Microsoft.Windows.ApplicationModel.WindowsAppRuntime` | the Windows App SDK runtime deployment (DeploymentManager) is not implemented |
+
+## Census items not implemented
+
+[census.md](census.md) ranks the real API by corpus use. The block below is read by
+`CensusCompletenessTests` (Gtk4.WinUI.Foundation.Tests): every one of the top 100 types, and every member of those
+types with at least 3 hand-written uses, is implemented or named here with a reason. A name is a census entry
+(`Namespace.Type` or `Namespace.Type.Member`), or `Namespace.Type.*` for all members of a type. A listed item that
+gets implemented fails the test until it is removed, and an entry that is not in the census fails it too.
+Format: `name | reason`, one per line.
+
+```census-unsupported
+Microsoft.Windows.ApplicationModel.WindowsAppRuntime.DeploymentInitializeOptions | Windows App Runtime deployment bootstrap; the layer needs no runtime install
+Microsoft.Windows.ApplicationModel.WindowsAppRuntime.DeploymentManager | Windows App Runtime deployment bootstrap; the layer needs no runtime install
+Microsoft.Windows.ApplicationModel.WindowsAppRuntime.DeploymentStatus | Windows App Runtime deployment bootstrap; the layer needs no runtime install
+Microsoft.Windows.ApplicationModel.WindowsAppRuntime.DeploymentResult | Windows App Runtime deployment bootstrap; the layer needs no runtime install
+Microsoft.Windows.AppLifecycle.ExtendedActivationKind | app lifecycle and activation redirection are Windows packaging concepts
+Microsoft.Windows.AppLifecycle.AppInstance | single-instance redirection is not implemented; see Microsoft.Windows.AppLifecycle above
+Microsoft.Windows.AppLifecycle.AppActivationArguments | activation arguments come with AppInstance, which is not implemented
+Windows.Media.Core.MediaSource | media playback is not implemented
+Windows.Foundation.Metadata.ApiInformation | feature detection against Windows API contracts has no meaning off Windows
+Microsoft.UI.Xaml.Hosting.ElementCompositionPreview | the Composition visual layer is not implemented
+Microsoft.UI.Xaml.Automation.Peers.FrameworkElementAutomationPeer | automation peers are not implemented
+Microsoft.UI.Xaml.Automation.Peers.AutomationEvents | automation peers are not implemented
+Microsoft.UI.Composition.Visual | the Composition visual layer is not implemented
+Windows.Storage.Streams.RandomAccessStreamReference | RandomAccessStreamReference is not implemented
+Windows.Graphics.Imaging.BitmapDecoder | WinRT imaging is not implemented
+Microsoft.UI.Xaml.Controls.ContainerContentChangingEventArgs | phased list-container recycling is not implemented
+Microsoft.UI.Xaml.UIElement.RenderTransform | Transform types are not implemented
+Microsoft.UI.Xaml.UIElement.Translation | the Composition property system is not implemented
+Microsoft.UI.Xaml.UIElement.StartAnimation | Composition animations are not implemented
+Microsoft.UI.Xaml.UIElement.StartBringIntoView | bring-into-view requests are not implemented
+Microsoft.UI.Xaml.UIElement.ManipulationMode | the manipulation (gesture) input pipeline is not implemented
+Microsoft.UI.Xaml.Controls.ListViewBase.PrepareConnectedAnimation | connected animations are not implemented
+Microsoft.UI.Xaml.Controls.ListViewBase.TryStartConnectedAnimationAsync | connected animations are not implemented
+Microsoft.UI.Xaml.FrameworkElement.SetThemeResourceBinding | theme-resource bindings in code are not implemented
+Microsoft.UI.Xaml.Window.Width | not a member of the real Window: the census resolved the Gallery's own extension; use AppWindow.Resize
+Microsoft.UI.Xaml.Window.Height | not a member of the real Window: the census resolved the Gallery's own extension; use AppWindow.Resize
+Microsoft.UI.Xaml.Window.Compositor | the Composition layer is not implemented
+```
