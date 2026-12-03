@@ -35,6 +35,14 @@ public sealed class MainViewModel : ObservableObjectLike
 		private set => SetProperty(ref _count, value);
 	}
 
+	FriendViewModel? _friend;
+
+	public FriendViewModel? Friend
+	{
+		get => _friend;
+		set => SetProperty(ref _friend, value);
+	}
+
 	public bool IsEven => _count % 2 == 0;
 
 	public int Increments { get; private set; }
@@ -46,4 +54,15 @@ public sealed class MainViewModel : ObservableObjectLike
 	}
 
 	public string Describe(int n, string suffix) => n + suffix;
+}
+
+public sealed class FriendViewModel : ObservableObjectLike
+{
+	string _name = "Fay";
+
+	public string Name
+	{
+		get => _name;
+		set => SetProperty(ref _name, value);
+	}
 }

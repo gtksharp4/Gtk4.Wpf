@@ -18,9 +18,12 @@
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
     <PackageReference Include="xunit.v3" Version="3.2.2" />
     <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+    <!-- The x:Bind tests generate a page with the markup compiler, compile it and run it on real widgets. -->
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.14.0" />
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\Gtk4.MarkupCompiler\Gtk4.MarkupCompiler.csproj" />
     <ProjectReference Include="..\Gtk4.WinUI.Foundation\Gtk4.WinUI.Foundation.csproj" />
     <ProjectReference Include="..\Gtk4.WinUI.Xaml\Gtk4.WinUI.Xaml.csproj" />
     <!-- The tests reach the WPF peers through InternalsVisibleTo, so they compile against the engine. -->
