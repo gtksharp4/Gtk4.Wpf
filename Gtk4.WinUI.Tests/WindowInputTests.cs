@@ -410,11 +410,12 @@ public class WindowInputTests : GtkTestBase
 	}
 
 	[Fact]
-	public void SystemBackdrop_paints_a_flat_fallback_for_the_theme_and_null_clears_it()
+	public void SystemBackdrop_paints_a_flat_fallback_for_the_theme_and_null_restores_the_theme_surface()
 	{
 		Run(() =>
 		{
 			var window = NewWindow();
+			var surface = ((WpfMedia.SolidColorBrush)window.Peer.Background!).Color;
 			window.SystemBackdrop = new MicaBackdrop();
 			Assert.Equal(WpfMedia.Color.FromRgb(0xF3, 0xF3, 0xF3), ((WpfMedia.SolidColorBrush)window.Peer.Background!).Color);
 			window.SystemBackdrop = new MicaBackdrop { Kind = MicaKind.BaseAlt };
@@ -422,7 +423,7 @@ public class WindowInputTests : GtkTestBase
 			window.SystemBackdrop = new DesktopAcrylicBackdrop();
 			Assert.NotNull(window.Peer.Background);
 			window.SystemBackdrop = null!;
-			Assert.Null(window.Peer.Background);
+			Assert.Equal(surface, ((WpfMedia.SolidColorBrush)window.Peer.Background!).Color);
 		});
 	}
 }
