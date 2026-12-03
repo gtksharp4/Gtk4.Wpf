@@ -631,6 +631,8 @@ namespace Gtk4.MarkupCompiler.WinUI
 				if (items.Count == 1 && items[0].Text != null) items[0].Text = items[0].Text.Trim();
 				if (attached)
 				{
+					// A settable attached property takes its single child as the value; a get-only one is a collection.
+					if (TryEmitAttachedPropertyElement(c, v, ownerFq, prop)) return;
 					if (TryAttachedCollection(c, v, fq, ownerFq, prop, items)) return;
 					throw Err(c, "'" + local + "' is not a property of '" + fq + "'.");
 				}
