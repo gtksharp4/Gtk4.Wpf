@@ -79,7 +79,7 @@ public partial class Window
 	void AttachContent()
 	{
 		var content = _content?.Peer;
-		_peer.Content = null;
+		ReleaseHostedContent();
 		_host?.Children.Clear();
 		if (_extends)
 		{
@@ -87,10 +87,10 @@ public partial class Window
 			if (content != null)
 				_host.Children.Add(content);
 			_host.Children.Add(_captionButtons!);
-			_peer.Content = _host;
+			SetHostedContent(_host);
 		}
 		else
-			_peer.Content = content;
+			SetHostedContent(content);
 	}
 
 	WpfC.Grid BuildHost()

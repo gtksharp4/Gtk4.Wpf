@@ -28,6 +28,7 @@ public partial class Window
 	public Window()
 	{
 		Handle = WindowRegistry.Register(this);
+		RegisterPeerOwner();
 		AppWindow = new AppWindow(_peer, this);
 		InitTheme();
 		_peer.Closing += OnPeerClosing;
