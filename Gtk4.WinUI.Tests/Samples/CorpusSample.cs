@@ -42,7 +42,7 @@ static class CorpusSample
 
 	/// <summary>Generates and compiles the given XAML pages (item type Page) plus code files; returns the assembly.</summary>
 	public static Assembly Compile(string dir, string rootNamespace, IEnumerable<string> xamlFiles,
-		IEnumerable<string> codeFiles)
+		IEnumerable<string> codeFiles, bool jsonSourceGenerator = false)
 	{
 		// Not TestContext.Current: the first caller may be the GTK thread, whose context belongs to the fixture.
 		var ct = System.Threading.CancellationToken.None;
@@ -53,7 +53,9 @@ static class CorpusSample
 			{
 				typeof(Microsoft.UI.Xaml.Controls.Page).Assembly.Location, typeof(DependencyObject).Assembly.Location,
 			});
-			foreach (string xaml in xamlFiles)
+			var xamlList = xamlFiles.ToList();
+			generator.PrepareProject(xamlList.Select(x => Path.Combine(dir, x)), dir);
+			foreach (string xaml in xamlList)
 			{
 				string path = Path.Combine(dir, xaml);
 				string? generated = generator.Generate(File.ReadAllText(path), out _, path, rootNamespace);
@@ -62,7 +64,13 @@ static class CorpusSample
 			}
 		}
 		sources.AddRange(codeFiles.Select(f => File.ReadAllText(Path.Combine(dir, f))));
-		var trees = new List<SyntaxTree> { CSharpSyntaxTree.ParseText(GlobalUsings, cancellationToken: ct) };
+		var trees = new List<SyntaxTree>
+		{
+			CSharpSyntaxTree.ParseText(GlobalUsings, cancellationToken: ct),
+			// What the package targets add so the templates' unused using of this namespace compiles.
+			CSharpSyntaxTree.ParseText("namespace System.Runtime.InteropServices.WindowsRuntime { internal static class __Shim { } }",
+				cancellationToken: ct),
+		};
 		trees.AddRange(sources.Select(s => CSharpSyntaxTree.ParseText(s, cancellationToken: ct)));
 		var references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator)
 			.Where(p => !Path.GetFileName(p).StartsWith("Microsoft.CodeAnalysis", StringComparison.Ordinal))
@@ -70,11 +78,36 @@ static class CorpusSample
 		var compilation = CSharpCompilation.Create("Corpus" + Guid.NewGuid().ToString("N"), trees, references,
 			new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary,
 				nullableContextOptions: NullableContextOptions.Disable));
+		if (jsonSourceGenerator)
+			compilation = RunJsonSourceGenerator(compilation, ct);
 		using var stream = new MemoryStream();
 		var result = compilation.Emit(stream, cancellationToken: ct);
 		Assert.True(result.Success, string.Join(Environment.NewLine,
 			result.Diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error)));
 		stream.Position = 0;
 		return AssemblyLoadContext.Default.LoadFromStream(stream);
+	}
+
+	/// <summary>
+	/// Runs the System.Text.Json source generator the .NET SDK ships (a project gets it from its SDK): the pages of the
+	/// corpus use [JsonSerializable] contexts. Skips the test when no reference pack with the generator is installed.
+	/// </summary>
+	static CSharpCompilation RunJsonSourceGenerator(CSharpCompilation compilation, System.Threading.CancellationToken ct)
+	{
+		string runtime = Path.GetDirectoryName(typeof(object).Assembly.Location)!;
+		string packs = Path.GetFullPath(Path.Combine(runtime, "..", "..", "..", "packs", "Microsoft.NETCore.App.Ref"));
+		string? generator = System.IO.Directory.Exists(packs)
+			? System.IO.Directory.GetDirectories(packs, Environment.Version.Major + ".*").OrderByDescending(d => d, StringComparer.Ordinal)
+				.Select(d => Path.Combine(d, "analyzers", "dotnet", "cs", "System.Text.Json.SourceGeneration.dll"))
+				.FirstOrDefault(File.Exists)
+			: null;
+		if (generator == null)
+			Assert.Skip("The System.Text.Json source generator was not found next to the .NET runtime.");
+		var assembly = Assembly.LoadFrom(generator!);
+		var generators = assembly.GetTypes().Where(x => !x.IsAbstract && typeof(IIncrementalGenerator).IsAssignableFrom(x))
+			.Select(x => ((IIncrementalGenerator)Activator.CreateInstance(x)!).AsSourceGenerator()).ToArray();
+		var driver = CSharpGeneratorDriver.Create(generators);
+		driver.RunGeneratorsAndUpdateCompilation(compilation, out var updated, out _, ct);
+		return (CSharpCompilation)updated;
 	}
 }

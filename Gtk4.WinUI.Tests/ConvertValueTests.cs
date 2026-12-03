@@ -152,4 +152,12 @@ public class ConvertValueTests
 		};
 		Assert.Equal("t", bar.Title);
 	}
+
+	[Fact]
+	public void InputScope_converts_from_a_name_value()
+	{
+		var scope = (Microsoft.UI.Xaml.Input.InputScope)Convert(typeof(Microsoft.UI.Xaml.Input.InputScope), "Number");
+		Assert.Equal(Microsoft.UI.Xaml.Input.InputScopeNameValue.Number, Assert.Single(scope.Names).NameValue);
+		Assert.Throws<XamlParseException>(() => Convert(typeof(Microsoft.UI.Xaml.Input.InputScope), "NoSuchScope"));
+	}
 }

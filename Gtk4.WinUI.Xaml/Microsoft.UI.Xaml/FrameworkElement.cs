@@ -228,6 +228,7 @@ public partial class FrameworkElement : UIElement
 		else if (dp == DataContextProperty) { RefreshBindingsInSubtree(); RaiseDataContextChanged(); }
 		else if (dp == RequestedThemeProperty) { RefreshActualTheme(); ApplyThemeForeground(); }
 		else if (dp == StyleProperty) RefreshStyle();
+		else if (dp == AllowFocusOnInteractionProperty) ApplyAllowFocusOnInteraction((bool)value!);
 	}
 
 	public object FindName(string name)

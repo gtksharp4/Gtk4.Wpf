@@ -37,6 +37,21 @@ sealed class SpacedStackPanel : WpfC.StackPanel
 		}
 	}
 
+	Wpf.Thickness _border;
+	string _borderCss = string.Empty;
+
+	public void SetBorder(Wpf.Thickness thickness, string css)
+	{
+		if (_border == thickness && _borderCss == css) return;
+		_border = thickness;
+		_borderCss = css;
+		ApplyToWidget();
+		InvalidateMeasure();
+	}
+
+	// The space the content keeps clear of the edge: padding plus border.
+	Wpf.Thickness Inset => PanelBorder.Add(_padding, _border);
+
 	ElementCssStyle? _paddingStyle;
 
 	// GTK places the children (the arranged rectangles do not move widgets), so the box carries the spacing, which
@@ -65,14 +80,14 @@ sealed class SpacedStackPanel : WpfC.StackPanel
 				box.QueueResize();
 			}
 		}
-		GtkPadding.Apply(ref _paddingStyle, widget, _padding);
+		GtkPadding.Apply(ref _paddingStyle, widget, Inset, _borderCss);
 	}
 
 	protected override Wpf.Size MeasureOverride(Wpf.Size availableSize)
 	{
 		bool vertical = Orientation == WpfC.Orientation.Vertical;
-		double padW = _padding.Left + _padding.Right;
-		double padH = _padding.Top + _padding.Bottom;
+		double padW = Inset.Left + Inset.Right;
+		double padH = Inset.Top + Inset.Bottom;
 		double innerW = Deflate(availableSize.Width, padW);
 		double innerH = Deflate(availableSize.Height, padH);
 		double main = 0, cross = 0;
@@ -96,9 +111,9 @@ sealed class SpacedStackPanel : WpfC.StackPanel
 	protected override Wpf.Size ArrangeOverride(Wpf.Size finalSize)
 	{
 		bool vertical = Orientation == WpfC.Orientation.Vertical;
-		double innerW = Math.Max(0, finalSize.Width - _padding.Left - _padding.Right);
-		double innerH = Math.Max(0, finalSize.Height - _padding.Top - _padding.Bottom);
-		double offset = vertical ? _padding.Top : _padding.Left;
+		double innerW = Math.Max(0, finalSize.Width - Inset.Left - Inset.Right);
+		double innerH = Math.Max(0, finalSize.Height - Inset.Top - Inset.Bottom);
+		double offset = vertical ? Inset.Top : Inset.Left;
 		bool any = false;
 		foreach (Wpf.UIElement child in Children)
 		{
@@ -113,8 +128,8 @@ sealed class SpacedStackPanel : WpfC.StackPanel
 			var desired = child.DesiredSize;
 			double length = vertical ? desired.Height : desired.Width;
 			var slot = vertical
-				? Slot(_padding.Left, offset, innerW, length)
-				: Slot(offset, _padding.Top, length, innerH);
+				? Slot(Inset.Left, offset, innerW, length)
+				: Slot(offset, Inset.Top, length, innerH);
 			child.Arrange(slot);
 			offset += length;
 		}

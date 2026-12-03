@@ -79,4 +79,23 @@
       <FileWrites Include="@(_Gtk4WinUIResw->'$(OutDir)%(RecursiveDir)%(Filename)%(Extension)')" />
     </ItemGroup>
   </Target>
+
+  <!--
+    Visual Studio's templates start every C# file with `using System.Runtime.InteropServices.WindowsRuntime;`, which
+    exists on the Windows TFMs and not on net10.0. A namespace that only has to exist is declared by an empty internal
+    class, generated into obj so the unused using compiles; the namespace's real types (WindowsRuntimeMarshal, ...) are
+    not provided. Opt out with SkipGtk4WinUINamespaceShims=true.
+  -->
+  <Target Name="Gtk4WinUINamespaceShims" BeforeTargets="CoreCompile"
+          Condition="'$(SkipGtk4WinUINamespaceShims)' != 'true' and '$(Language)' == 'C#'">
+    <PropertyGroup>
+      <_Gtk4WinUIShimFile>$(IntermediateOutputPath)Gtk4.WinUI.NamespaceShims.g.cs</_Gtk4WinUIShimFile>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(_Gtk4WinUIShimFile)" Overwrite="true" WriteOnlyWhenDifferent="true"
+                      Lines="// &lt;auto-generated /&gt;;namespace System.Runtime.InteropServices.WindowsRuntime { internal static class __Gtk4WinUINamespace { } }" />
+    <ItemGroup>
+      <Compile Include="$(_Gtk4WinUIShimFile)" />
+      <FileWrites Include="$(_Gtk4WinUIShimFile)" />
+    </ItemGroup>
+  </Target>
 </Project>

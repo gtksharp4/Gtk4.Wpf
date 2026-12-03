@@ -4,7 +4,7 @@ using WpfC = System.Windows.Controls;
 
 namespace Microsoft.UI.Xaml.Controls;
 
-public class TextBox : Control
+public partial class TextBox : Control
 {
 	TextChangedEventHandler? _textChanged;
 	TypedEventHandler<TextBox, TextBoxTextChangingEventArgs>? _textChanging;

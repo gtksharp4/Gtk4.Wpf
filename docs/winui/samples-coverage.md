@@ -71,7 +71,43 @@ The only built non-template, `SelfContainedDeployment`, crashes (the same on Lin
 | template-winui-mvvm | yes | yes | smoke | none |
 | template-winui-tabview | yes | yes | smoke | none |
 
-## API-demand table
+## Corpus round 1 of maturity wave 2 (branch `winui/m2-corpus`)
+
+Measured 2026-12-03 at `b28aae99f` (package `Gtk4.WinUI 1.0.0.26337`, same method). **20 of 20 convert, 6 build, 5 run**
+(was 5 and 4): `WASDK-Samples-FilePickersAppSinglePackaged` is new (builds, smoke run shows its window tree). Every other
+project moved to a later wall: the first wall of none of them is `ResourceDictionary Source=` any more.
+
+| Project | First wall before | First wall now |
+|---|---|---|
+| WinUI-Gallery | NU1202 `ColorCode.WinUI` (restore) | XAML: `TabularControlsResources` (`Microsoft.UI.Xaml.Controls.Tabular`), then 188 XAML errors (row 6 types: `SplitButton`, `ItemsRepeater`, ...) |
+| Windowing | `TextBox.InputScope` | `ListBox` |
+| Input | `StackPanel.AllowFocusOnInteraction` | `UIElement.RenderTransformOrigin` on `Ellipse` (no render transforms yet) |
+| FocusVisualsSample | `Grid.BorderBrush` | `Control.IsTemplateFocusTarget` (attached) |
+| PrintingSample | `RichTextBlockOverflow` | the same |
+| PhotoEditor | NETSDK1022 (`Microsoft.Graphics.Win2D`) | `Thumb` (after conditional XAML and the Win2D package were handled) |
+| FilePickersAppSinglePackaged | `StackPanel.BorderBrush`, then the JSON text value, then `System.Runtime.InteropServices.WindowsRuntime` | **builds and runs** |
+| WindowsMLSample | CS0246 `Application` (no TargetFramework) | CS0234 `Microsoft.ML` / `Windows.AI` (ONNX runtime packages: not a layer gap) |
+| winui_desktop_packaged_app | NU1201 (ProjectReference) | CS0234 `Microsoft.Windows.ApplicationModel.Resources` in `ClassLibrary` (the sibling is now converted) |
+| TestOAuthCSharp | `System.Runtime.InteropServices.WindowsRuntime` | `Microsoft.Security.Authentication.OAuth` (still `Microsoft.Windows.AppLifecycle`) |
+| CustomMediaTransportControls, CameraCaptureUI | `MediaPlayerElement` | the same |
+| DeploymentManager, CsWinUiDesktopActivation, CsUnpackagedAppNotifications | Windows App SDK namespaces | the same (documented unsupported) |
+| SelfContainedDeployment | built, crash `USER32.dll` | built; its `Styles.xaml` now loads, the crash is the same CsWin32 call |
+
+What was done, each with failing-first tests:
+
+| Item | Change |
+|---|---|
+| 1 `ResourceDictionary Source=` | The markup compiler compiles every XAML dictionary some `Source` refers to (`ms-appx:///` and relative paths, resolved against the file) into a class registered through `AssemblyMetadata`, and merges it. `ResourceDictionary.Source` set in code loads the same class at run time. An unresolvable `Source` (not a Page of the project, another scheme, outside the project) is a build error; `ms-appx:///Microsoft.UI.Xaml/...` framework dictionaries (`DensityStyles/Compact.xaml`) are noted, not merged. |
+| 2 converter | A WinUI project with no `TargetFramework` gets `net10.0`; a sibling that references the Windows App SDK package (no `UseWinUI`) is converted like a `UseWinUI` one; third-party WinUI library packages (`CommunityToolkit.WinUI.*`, `Microsoft.Xaml.Behaviors.WinUI.*`, `Microsoft.Graphics.Win2D`, `ColorCode.WinUI`, `WinUIEx`, `Microsoft.Windows.AI.MachineLearning`) are removed with an explaining comment and their namespaces are `GTK4WINUI001` (decision: report, do not stub: they bind the real Windows App SDK). `Gtk4.WinUI.targets` declares the empty `System.Runtime.InteropServices.WindowsRuntime` namespace so the templates' unused using compiles. |
+| 3 panel borders | `BorderBrush`, `BorderThickness`, `CornerRadius` on `Grid` and `StackPanel` (painted as inset shadows and a radius, the layout reserves the thickness like padding). Known limit, as for `Padding`: an explicit size on a `StackPanel` with padding or a border is the border-box size of the GTK widget, so the content box is smaller by the inset. |
+| 4 next blockers | Conditional XAML (`IsApiContractPresent`, `IsTypePresent`, `IsPropertyPresent` and their `Not` forms; the Universal contract is reported present up to 19), text values with leading white space and a brace are literal (`Text=' { "a": 1 } '`), `TextBox.InputScope` (stored), `FrameworkElement.AllowFocusOnInteraction` (the widget's focus-on-click) and `AllowFocusWhenDisabled` (stored), `AutomationProperties.HeadingLevel`, `ContentPresenter.TextWrapping` and `Paragraph.TextIndent` (stored). |
+| Row 6 re-check | `AutomationProperties.LiveSetting` exists (round 1); `HeadingLevel` was missing and is added. |
+
+In-process sample tests added: `DictionarySourceSampleTests` (SelfContainedDeployment `App.xaml` merging `Styles.xaml`
+through `Source`, and `Source` set in code) and `FilePickersSampleTests` (the newly building project: `App.xaml` style with
+a panel border, the literal JSON text, the System.Text.Json source generator run in process).
+
+## API-demand table (round 1 of wave 1; rows 1, 3, 5 and part of 6 are done, see above)
 
 What stops the most projects, ranked. "Direct" = the first wall in the batch above; "behind a wall" = found by compiling
 the pages one by one in process or by reading the build logs.
@@ -130,9 +166,9 @@ until those exist.
 
 ## Next rounds (ordered)
 
-1. `ResourceDictionary.Source` (table row 1): the largest hidden blocker, 9 projects.
-2. Converter: insert `net10.0` when missing, convert referenced projects, treat WinUI-library packages as unsupported.
-3. `Panel` border/padding peer (`BorderBrush`, `BorderThickness`, `CornerRadius` on `Grid`/`StackPanel`).
+1. ~~`ResourceDictionary.Source` (table row 1)~~: done in wave 2 round 1.
+2. ~~Converter: `net10.0` when missing, referenced projects, WinUI-library packages~~: done in wave 2 round 1.
+3. ~~`Panel` border (`BorderBrush`, `BorderThickness`, `CornerRadius` on `Grid`/`StackPanel`)~~: done in wave 2 round 1.
 4. `Microsoft.Windows.AppLifecycle` (activation/instancing: 3 projects).
 5. The row 6 members, cheapest first; re-measure after each batch (`measure-corpus.ps1`), the walls behind the first one only
    show up then.

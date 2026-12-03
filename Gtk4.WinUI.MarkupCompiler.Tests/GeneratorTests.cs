@@ -368,7 +368,7 @@ public class GeneratorTests
 	[Fact]
 	public void Conditional_xaml_namespaces_are_errors()
 		=> Assert.Contains("Conditional XAML", Fails(Wrap("Page", "<Button/>",
-			extraNs: "xmlns:w=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation?IsApiContractPresent(Windows.Foundation.UniversalApiContract, 7)\"")).Message);
+			extraNs: "xmlns:w=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation?IsFancyThingPresent(Foo)\"")).Message);
 
 	[Fact]
 	public void x_Uid_emits_a_resource_lookup_per_text_property()

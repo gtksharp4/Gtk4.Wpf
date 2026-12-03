@@ -27,7 +27,7 @@ internal static class ProjectReferenceConverter
 		RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
 	static readonly Regex _winUIProject = new(
-		@"<UseWinUI>\s*true\s*</UseWinUI>",
+		@"<UseWinUI>\s*true\s*</UseWinUI>|<PackageReference\b[^>]*\sInclude\s*=\s*""Microsoft\.WindowsAppSDK""",
 		RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
 	static readonly Regex _packageVersion = new(
