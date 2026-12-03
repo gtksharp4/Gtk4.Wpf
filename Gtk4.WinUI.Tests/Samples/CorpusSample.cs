@@ -35,8 +35,8 @@ static class CorpusSample
 			if (File.Exists(Path.Combine(dir.FullName, "Gtk4.Wpf.sln")))
 				break;
 		}
-		Assert.Skip("The corpus submodule is not checked out: git submodule update --init " + relative.Split('/')[0] + "/"
-			+ relative.Split('/')[1]);
+		Assert.Skip("The corpus submodule is not checked out: git submodule update --init --checkout "
+			+ relative.Split('/')[0] + "/" + relative.Split('/')[1]);
 		return "";
 	}
 

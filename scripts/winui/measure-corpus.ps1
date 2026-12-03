@@ -26,7 +26,7 @@
   Build the packages first (a multi-targeted project packs only from its own outer build, hence one by one; the converter first, because the package's tools/ glob is evaluated before the build; PresentationFramework last, because building Gtk4.WinUI deletes its package):
     foreach ($p in 'Gtk4.Wpf.ProjectConverter','Gtk4.WindowsBase','Gtk4.WinUI.Foundation','Gtk4.WinUI.Xaml',
                    'Gtk4.MarkupCompiler','Gtk4.WinUI','Gtk4.PresentationFramework') { dotnet build $p -c Release }
-  (-Pack does exactly this.) Needs the submodules: git submodule update --init samples/WinUI-Gallery samples/WindowsAppSDK-Samples
+  (-Pack does exactly this.) Needs the submodules: git submodule update --init --checkout samples/WinUI-Gallery samples/WindowsAppSDK-Samples
   (git config core.longpaths true on Windows). The Linux counterpart is scripts/winui/measure-corpus.sh.
 
 .EXAMPLE
@@ -154,7 +154,7 @@ function Copy-Project($entry, [string]$Dest) {
 	}
 	$srcRoot = Join-Path $repo ('samples\' + ($entry.dir -replace '^corpus/', ''))
 	if (-not (Test-Path (Join-Path $srcRoot '.git')) -and -not (Test-Path (Join-Path $srcRoot $project))) {
-		throw "Submodule not initialised: $srcRoot (git submodule update --init samples/...)"
+		throw "Submodule not initialised: $srcRoot (git submodule update --init --checkout samples/...)"
 	}
 	New-Item -ItemType Directory -Force $Dest | Out-Null
 	Get-ChildItem $srcRoot -File | Where-Object { $_.Name -ne '.git' } | Copy-Item -Destination $Dest

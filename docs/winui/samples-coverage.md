@@ -12,7 +12,7 @@ fixes listed under "Fixed in this round"). Package: `Gtk4.WinUI 1.0.0.26337` fro
 - **20 projects**, the list in `tools/WinUICensus/corpus.json`: the census compiled 19 of them; the 20th,
   `CsUnpackagedAppNotifications`, needs Windows SDK 19041 for the real build and is measured here too.
   - `WinUI-Gallery` @ `6da9e3a` and `WindowsAppSDK-Samples` @ `87e6982`: git submodules under `samples/`
-    (`git submodule update --init samples/WinUI-Gallery samples/WindowsAppSDK-Samples`; `git config core.longpaths true`
+    (`git submodule update --init --checkout samples/WinUI-Gallery samples/WindowsAppSDK-Samples`; `git config core.longpaths true`
     on Windows).
   - Four `dotnet new` templates (`winui`, `winui-navview`, `winui-mvvm`, `winui-tabview`, package 0.0.8-alpha). Not pinned in
     git; `dotnet new` runs only on Windows.
@@ -142,7 +142,7 @@ until those exist.
 ## Reproducing
 
 ```powershell
-git submodule update --init samples/WinUI-Gallery samples/WindowsAppSDK-Samples
+git submodule update --init --checkout samples/WinUI-Gallery samples/WindowsAppSDK-Samples
 pwsh scripts/winui/measure-corpus.ps1 -Pack                    # all 20, packs the layer first, runs under Xvfb in Docker
 pwsh scripts/winui/measure-corpus.ps1 -Only template-winui     # one project
 ```
