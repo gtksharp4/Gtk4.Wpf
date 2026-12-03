@@ -1,6 +1,6 @@
 # Plan: extend Gtk4.Wpf to run unmodified WinUI 3 applications
 
-Status: phases 0 and 1 implemented (census, runtime, converter, markup compiler and package; the unmodified `dotnet new winui` template converts, builds and runs on Windows and Linux; see Progress). Wave 1 of phases 2, 4 and 6 is merged (layout, input and window, visuals and theming, binding and `x:Bind`, platform services); each has open gaps listed in Progress. Phases 3 and 5 are not started. Claims about WinUI 3 beyond the 2.7.0 metadata are from knowledge of the Windows App SDK.
+Status: phases 0 and 1 implemented (census, runtime, converter, markup compiler and package; the unmodified `dotnet new winui` template converts, builds and runs on Windows and Linux). Waves 1 and 2 are merged: most of phases 2 to 6 exists, with the open gaps listed in Progress; wave 3 (Fluent templates, the remaining controls, motion and markup gaps) is next. Claims about WinUI 3 beyond the 2.7.0 metadata are from knowledge of the Windows App SDK.
 
 ## Goal and non-goals
 
@@ -344,6 +344,43 @@ Order by corpus usage from the phase 0 census; expected order:
     `VisualStateManager` fed from real input, Fluent default styles for the basic input controls), then phase 5
     (items controls and `DataTemplate`, which unblocks `x:Bind` in templates, `NavigationView`, dialogs and flyouts,
     the rest of the Fluent set, ordered by the census).
+- **Wave 2 (phase 3 and most of phase 5; five lanes, same loop; merged by an Opus integration step).**
+  - **Results:** WinUI suites now Foundation 112, MarkupCompiler 138, WinUI 487. WPF gate unchanged: WindowsBase 326,
+    MarkupCompiler 876 (1 skipped), ProjectConverter 156, PresentationFramework 7498 passed and 9 skipped (the known
+    `TextScrollingTests` flake passed on re-run). No lane changed PresentationFramework or WindowsBase.
+  - **Styling engine (phase 3):**
+    - `Style`/`Setter`/`BasedOn` and implicit styles, with a style layer under local values (bindings included).
+    - `ControlTemplate`, template factories and `OnApplyTemplate`/`GetTemplateChild`, `ContentPresenter`
+      (`ContentTemplate`/`Selector`), `TemplateBinding` and `RelativeSource TemplatedParent`.
+    - `VisualStateManager` with per-group transitions, states fed by real pointer, press and enable tracking, and
+      `StateTrigger`/`AdaptiveTrigger` on any root.
+    - `Storyboard` with double, colour and point animations, key frames and easing; compiler support for all of
+      these.
+  - **Basic input controls:**
+    - Toggle, check and radio buttons; `TextBox` (LostFocus trigger) and `PasswordBox`; `ComboBox`; `Slider`;
+      progress bar and ring; `ToggleSwitch`; `HyperlinkButton`; `RepeatButton`; `NumberBox`; button commands;
+      accelerator defaults.
+    - The Fluent look comes from theme resources in separate files; it yields to style setters and visual-state
+      values.
+  - **Items:** `ItemsControl` with incremental collection changes, `DataTemplate` and selectors on the shared
+    `FrameworkTemplate`, `ItemsPanelTemplate`, `ListView`/`GridView` selection modes and item click, `{x:Bind}` inside
+    `DataTemplate` with `x:DataType` (closes the wave-1 gap).
+  - **Navigation:** `NavigationView` (pane modes with adaptive thresholds, menu and footer items, settings, back,
+    hierarchy), `Frame`/`Page` in the WinUI event order (closes WB-12) with back and forward stacks and cache modes,
+    `SplitView`, `Expander`, `InfoBar`.
+  - **Overlays:** `XamlRoot`, `Popup`, `ContentDialog` (`ShowAsync`, deferral, one at a time), `Flyout`/`MenuFlyout` and
+    submenus, `ContextFlyout`, `CommandBar` with overflow, `ToolTip`.
+  - **Merge:** styling's `FrameworkTemplate.TreeFactory` is the single template base; one `PresentContent` path for
+    content, honouring `ContentTemplate`; template trees are logical children, so bindings, theme and focus reach
+    template parts.
+  - **Main gaps:**
+    - Look and visual states: Fluent default `ControlTemplate`s for the stock controls (the look is still
+      code-applied); item pointer and selection visuals.
+    - Not yet implemented: `TabView`, `MenuBar`, `TeachingTip`, `AppBarToggleButton`, `ItemsRepeater`,
+      `CollectionViewSource` and grouping; date and time pickers, `ColorPicker`, `AutoSuggestBox`, `TreeView`, `Pivot`.
+    - Markup and styling: `x:Load`; `{x:Bind}` in `ControlTemplate`; `ThemeResource` resolved once in setters;
+      transitions and theme animations.
+    - Interaction: keyboard navigation and focus trapping in menus, dialogs and lists; virtualisation.
 
 ## Risks and open questions
 
