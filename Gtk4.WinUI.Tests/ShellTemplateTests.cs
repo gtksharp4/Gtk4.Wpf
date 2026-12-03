@@ -144,6 +144,38 @@ public class ShellTemplateTests : GtkTestBase
 		});
 	}
 
+	[Fact]
+	public void Stock_subclasses_of_templated_controls_keep_their_own_look_instead_of_the_base_template()
+	{
+		Run(() =>
+		{
+			using var h = new OverlayHarness();
+			var tree = new TreeView();
+			var node = new TreeViewNode { Content = "n" };
+			tree.RootNodes.Add(node);
+			var tabs = new TabView();
+			var tab = new TabViewItem { Header = "t", Content = new Border() };
+			tabs.TabItems.Add(tab);
+			var bar = new CommandBar();
+			var toggle = new AppBarToggleButton { Label = "b" };
+			bar.PrimaryCommands.Add(toggle);
+			var item = new ListViewItem { Content = "l" };
+			var plain = new Microsoft.UI.Xaml.Controls.Primitives.ToggleButton { Content = "p" };
+			var panel = new StackPanel();
+			foreach (var child in new UIElement[] { tree, tabs, bar, item, plain })
+				panel.Children.Add(child);
+			h.Root.Children.Add(panel);
+			var row = (TreeViewItem)tree.ContainerFromNode(node);
+			// The bases get their Fluent templates in the same tree; their stock subclasses do not.
+			Assert.NotNull(item.TemplateRoot);
+			Assert.NotNull(plain.TemplateRoot);
+			Assert.Null(row.TemplateRoot);
+			Assert.Null(tab.TemplateRoot);
+			Assert.Null(toggle.TemplateRoot);
+			Assert.NotNull(row.GlyphElement);
+		});
+	}
+
 	sealed class ByName : DataTemplateSelector
 	{
 		readonly DataTemplate _a;
