@@ -4,7 +4,7 @@ namespace Microsoft.UI.Xaml;
 /// Describes how an item is shown. The content comes from a factory that builds a fresh tree (with its own names and
 /// compiled bindings) on every <see cref="LoadContent"/> call; see <c>GtkTemplateRuntime</c>.
 /// </summary>
-public class DataTemplate : FrameworkTemplate
+public partial class DataTemplate : FrameworkTemplate
 {
 	public DataTemplate()
 	{
