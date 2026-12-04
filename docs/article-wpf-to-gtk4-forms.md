@@ -33,11 +33,14 @@ Pin it in `global.json` if you want reproducibility (`rollForward: latestFeature
 
 ### 2. Native GTK 4 runtime
 
-Gtk4.Wpf binds **GtkSharp 4 (GTK 4.22)**, and the `GtkSharp4` package carries the native GTK 4 runtime for
-Windows, Linux and macOS as package assets. So there is **nothing to install**: a plain `dotnet restore`
-pulls the managed binding and its native libraries together, and the same build runs on all three OSes. A
-Linux box still needs a display server (X11/Wayland, or `xvfb-run` for headless CI); macOS renders through
-the Quartz GDK backend.
+Gtk4.Wpf binds **GtkSharp 4 (GTK 4.22)**. The managed binding comes with the package; the native GTK 4
+libraries come per OS:
+
+| OS | Native GTK 4 | What you do |
+| --- | --- | --- |
+| Windows | gvsbuild GTK 4.22, downloaded by the `GtkSharp4` build targets into `%LOCALAPPDATA%\Gtk\4.22.4` on the first build | nothing (`SkipGtkInstall=true` opts out if you provide GTK yourself) |
+| Linux | the distribution's GTK 4 | install it, e.g. `sudo apt install libgtk-4-1` (Ubuntu 24.04 ships 4.14, which CI uses); a display server is needed (X11/Wayland, or `xvfb-run` headless) |
+| macOS | Homebrew's GTK 4 | `brew install gtk4`; GTK renders through the Quartz backend |
 
 ## Set up the project — add one package
 
@@ -65,7 +68,8 @@ Because an MSBuild target cannot retarget the build already running, the convers
 build is the clean one. The rewrite is idempotent. `SkipGtkFormsConvert=true` opts out of the rewrite and
 `SkipGtkFormsCopyResources=true` opts out of the resource copy.
 
-If your app is a WinUI 3 app instead, use `Gtk4.WinUI`; see [`Gtk4.WinUI/README.md`](../Gtk4.WinUI/README.md).
+If your app is a WinUI 3 app instead, use `Gtk4.WinUI`; see the WinUI counterpart of this article,
+[`article-winui-to-gtk4.md`](article-winui-to-gtk4.md).
 
 ## What you change in the code
 
@@ -102,7 +106,7 @@ dotnet run   --project MyApp.csproj
 
 ### Windows
 
-- Nothing to install — the native GTK 4 runtime restores with the `GtkSharp4` package.
+- The first build downloads the GTK 4 runtime (see Prerequisites).
 - No `DISPLAY`, no X server — the Win32 GDK backend is used directly.
 
 ### Linux
@@ -127,7 +131,8 @@ dotnet run --project MyApp.csproj
 dotnet run --project MyApp.csproj
 ```
 
-- Nothing to install — the native GTK 4 runtime restores with the `GtkSharp4` package.
+- Install GTK 4 with `brew install gtk4`. If the libraries are not found at startup, point the loader at
+  Homebrew's lib folder (`DYLD_FALLBACK_LIBRARY_PATH="$(brew --prefix)/lib"`), as the CI script does.
 - GTK renders through the Quartz GDK backend; no XQuartz required for GTK 4.
 - On Apple Silicon, make sure the GTK 4 arch matches the .NET runtime arch (both arm64, or both x64 under
   Rosetta) or the native load fails.
@@ -159,8 +164,8 @@ at once. Other tools in the repository help: `Gtk4.Wpf.Testing` drives a WPF app
 1. Add one `PackageReference` to **`Gtk4.Wpf`** — it turns the project into a cross-platform GTK
    executable (build twice the first time; the conversion is one-time and idempotent).
 2. Keep your code, XAML, bindings, styles and view models as they are.
-3. Run the **same** build everywhere — the native GTK 4 runtime ships with the package, so there is nothing
-   to install per OS (Linux still needs a display: X11/Wayland or `xvfb-run`).
+3. Run the **same** build on Windows, Linux and macOS — GTK 4 is downloaded on Windows and installed from the
+   distribution or Homebrew elsewhere (Linux also needs a display: X11/Wayland or `xvfb-run`).
 
 The reward is the WPF codebase you already have, no longer tied to Windows.
 

@@ -16,8 +16,9 @@ repository is now the WPF-on-GTK compatibility layer and the WinUI-on-GTK layer 
 
 **Documentation:** [`docs/ReadMe.md`](docs/ReadMe.md) is the index of every maintained document. Key entry
 points: the WPF plan [`docs/plans/gtk-forms-wpf-on-gtk-1to1.md`](docs/plans/gtk-forms-wpf-on-gtk-1to1.md), the
-WinUI plan [`docs/plans/winui3-on-gtk4.md`](docs/plans/winui3-on-gtk4.md), the porting walkthrough
-[`docs/article-wpf-to-gtk4-forms.md`](docs/article-wpf-to-gtk4-forms.md) and [`CLAUDE.md`](CLAUDE.md).
+WinUI plan [`docs/plans/winui3-on-gtk4.md`](docs/plans/winui3-on-gtk4.md), the porting walkthroughs
+[`docs/article-wpf-to-gtk4-forms.md`](docs/article-wpf-to-gtk4-forms.md) (WPF) and
+[`docs/article-winui-to-gtk4.md`](docs/article-winui-to-gtk4.md) (WinUI 3), and [`CLAUDE.md`](CLAUDE.md).
 
 ## How it works
 
@@ -31,8 +32,8 @@ No source edits. The `[STAThread] Main` is generated from `App.xaml` by the mark
 
 ## Packages
 
-Published under the `Gtk4.` prefix. The GTK backend binds **GtkSharp 4 (GTK 4.22)**, which also
-carries the native GTK 4 runtime (see [Native GTK 4 runtime](#native-gtk-4-runtime)).
+Published under the `Gtk4.` prefix. The GTK backend binds **GtkSharp 4 (GTK 4.22)**; where the native GTK 4
+runtime comes from on each OS is under [Native GTK 4 runtime](#native-gtk-4-runtime).
 
 | Package id | TFM | Role |
 | --- | --- | --- |
@@ -113,14 +114,21 @@ On **macOS** GTK's Quartz backend requires thread 0, so the test assembly is exe
 
 ## Native GTK 4 runtime
 
-**There is nothing to install.** The `GtkSharp4` package carries the native GTK 4 libraries for every
-supported OS as runtime assets, so `dotnet restore` alone leaves a Windows, Linux or macOS machine
-ready to run — no MSYS2, `apt`, `brew` or `gvsbuild` step. On Linux a *display* is still needed
-(X11/Wayland, or Xvfb for a headless run); macOS renders via the Quartz GDK backend.
+The managed binding comes with the `GtkSharp4` package; the native GTK 4 libraries come per OS:
+
+- **Windows:** nothing to do. The `GtkSharp4` build targets download the gvsbuild GTK 4.22 runtime into
+  `%LOCALAPPDATA%\Gtk\4.22.4` on the first build (`SkipGtkInstall=true` opts out).
+- **Linux:** install the distribution's GTK 4 (`sudo apt install libgtk-4-1`; CI uses Ubuntu 24.04's 4.14) and run
+  with a display (X11/Wayland, or Xvfb headless).
+- **macOS:** `brew install gtk4`; GTK renders through the Quartz backend.
+
+The porting articles ([WPF](docs/article-wpf-to-gtk4-forms.md), [WinUI 3](docs/article-winui-to-gtk4.md)) give the
+per-OS run instructions; the WinUI one also tabulates what CI verifies on each OS.
 
 ## GtkSharp4
 
-The GTK 4 binding is a hard fork of GtkSharp; the native GTK 4 runtime ships with it. The version is
+The GTK 4 binding is a hard fork of GtkSharp (on Windows its build targets fetch the native runtime, see above). The
+version is
 floated `4.22.4.*` via `$(GtkSharp4Version)` in `Directory.Build.props`. For hermetic/offline restore
 the wrapper `nupkg`s are vendored under `build/gtksharp4-packages/` (feed `GtkSharp4Vendored` in
 `nuget.config`); refresh them with `build/update-gtksharp4-packages.ps1`.
@@ -128,7 +136,8 @@ the wrapper `nupkg`s are vendored under `build/gtksharp4-packages/` (feed `GtkSh
 ## Getting started
 
 See [`docs/article-wpf-to-gtk4-forms.md`](docs/article-wpf-to-gtk4-forms.md) for a full
-WPF-to-Gtk4.Wpf walkthrough, [`Gtk4.WinUI/README.md`](Gtk4.WinUI/README.md) for a WinUI 3 app, and
+WPF-to-Gtk4.Wpf walkthrough, [`docs/article-winui-to-gtk4.md`](docs/article-winui-to-gtk4.md) for the WinUI 3
+walkthrough (package reference: [`Gtk4.WinUI/README.md`](Gtk4.WinUI/README.md)), and
 the `Gtk4.WpfSample` project for a runnable, **unmodified-WPF** app that compiles through the layer:
 
 ```csharp
