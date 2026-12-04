@@ -89,7 +89,38 @@ static class UnsupportedWinRtScanner
 		("Microsoft.Xaml.Interactivity", "the WinUI XAML Behaviors package binds the real Windows App SDK; its package is removed by the conversion"),
 		("Microsoft.Xaml.Interactions", "the WinUI XAML Behaviors package binds the real Windows App SDK; its package is removed by the conversion"),
 		("Microsoft.Graphics.Canvas", "Win2D binds Direct2D and the real Windows App SDK; its package is removed by the conversion"),
-		("Microsoft.Windows.ApplicationModel.WindowsAppRuntime", "the Windows App SDK runtime deployment (DeploymentManager) is not implemented"),
+	};
+
+	/// <summary>
+	/// Namespaces the layer implements in part. The namespace itself (a <c>using</c>) is not reported; a type
+	/// below it is, through the rule, unless it is one of <see cref="ImplementedTypes"/>.
+	/// </summary>
+	internal static readonly string[] PartialNamespaces =
+	{
+		"Windows.Globalization",
+		"Windows.UI.Core",
+		"Windows.ApplicationModel.Resources",
+		"Windows.ApplicationModel.Core",
+		"Microsoft.Windows.ApplicationModel.Resources",
+		"Microsoft.Windows.AppLifecycle",
+		"Windows.Foundation.Metadata",
+	};
+
+	/// <summary>Types (or namespaces) below a rule's prefix that the layer implements, so they are not reported.</summary>
+	internal static readonly string[] ImplementedTypes =
+	{
+		"Windows.Globalization.DayOfWeek",
+		"Windows.Globalization.CalendarIdentifiers",
+		"Windows.Globalization.ClockIdentifiers",
+		"Windows.Globalization.NumberFormatting",
+		"Windows.UI.Core.CorePhysicalKeyStatus",
+		"Windows.ApplicationModel.Resources.ResourceLoader",
+		"Windows.ApplicationModel.Core.AppRestartFailureReason",
+		"Microsoft.Windows.ApplicationModel.Resources.ResourceLoader",
+		"Microsoft.Windows.AppLifecycle.AppInstance",
+		"Microsoft.Windows.AppLifecycle.AppActivationArguments",
+		"Microsoft.Windows.AppLifecycle.ExtendedActivationKind",
+		"Windows.Foundation.Metadata.ApiInformation",
 	};
 
 	static readonly Regex _using = new Regex(
@@ -114,6 +145,9 @@ static class UnsupportedWinRtScanner
 			if (covered && (best == null || rule.Prefix.Length > best.Value.Prefix.Length))
 				best = rule;
 		}
+		if (best != null && (Array.IndexOf(PartialNamespaces, name) >= 0 || ImplementedTypes.Any(t => name == t
+			|| name.StartsWith(t + ".", StringComparison.Ordinal))))
+			return null;
 		return best;
 	}
 

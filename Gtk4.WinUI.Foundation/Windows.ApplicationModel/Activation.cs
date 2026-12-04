@@ -64,7 +64,7 @@ public interface IActivatedEventArgs
 	ApplicationExecutionState PreviousExecutionState { get; }
 }
 
-public sealed class LaunchActivatedEventArgs : IActivatedEventArgs
+public sealed class LaunchActivatedEventArgs : ILaunchActivatedEventArgs
 {
 	internal LaunchActivatedEventArgs(string arguments)
 	{

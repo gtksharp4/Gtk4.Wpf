@@ -164,6 +164,38 @@ public class UnsupportedWinRtScannerTests : IDisposable
 		}
 	}
 
+
+	[Theory]
+	[InlineData("using Windows.ApplicationModel.Resources;")]
+	[InlineData("using Microsoft.Windows.ApplicationModel.Resources;")]
+	[InlineData("using Windows.Globalization;")]
+	[InlineData("using Windows.Globalization.NumberFormatting;")]
+	[InlineData("using Windows.UI.Core;")]
+	[InlineData("using Microsoft.Windows.ApplicationModel.WindowsAppRuntime;")]
+	[InlineData("using Microsoft.Windows.AppLifecycle;")]
+	[InlineData("using Windows.Foundation.Metadata;")]
+	[InlineData("var l = new Windows.ApplicationModel.Resources.ResourceLoader();")]
+	[InlineData("var d = Windows.Globalization.DayOfWeek.Monday; var c = Windows.Globalization.CalendarIdentifiers.Gregorian;")]
+	[InlineData("var i = Microsoft.Windows.AppLifecycle.AppInstance.GetCurrent();")]
+	[InlineData("var p = Windows.Foundation.Metadata.ApiInformation.IsTypePresent(\"X\");")]
+	[InlineData("Windows.UI.Core.CorePhysicalKeyStatus s;")]
+	public void The_implemented_types_of_a_partly_implemented_namespace_are_not_reported(string source)
+	{
+		Assert.Empty(Scan(source + "\n"));
+	}
+
+	[Theory]
+	[InlineData("var d = Windows.UI.Core.CoreWindow.GetForCurrentThread();", "Windows.UI.Core")]
+	[InlineData("var c = new Windows.Globalization.Calendar();", "Windows.Globalization")]
+	[InlineData("Windows.ApplicationModel.Resources.Core.ResourceManager m;", "Windows.ApplicationModel.Resources")]
+	[InlineData("Microsoft.Windows.AppLifecycle.ActivationRegistrationManager.RegisterForFileTypeActivation();",
+		"Microsoft.Windows.AppLifecycle")]
+	[InlineData("Windows.Foundation.Metadata.ApiContractAttribute a;", "Windows.Foundation.Metadata")]
+	public void The_other_types_of_a_partly_implemented_namespace_are_still_reported(string source, string rule)
+	{
+		Assert.Equal(rule, Assert.Single(Scan(source + "\n")).Rule);
+	}
+
 	[Fact]
 	public void Every_rule_is_documented_in_unsupported_apis_md()
 	{

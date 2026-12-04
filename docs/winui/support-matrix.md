@@ -50,11 +50,11 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.UI.Xaml.Shapes` | 7 | 0 | 0 |
 | `Microsoft.UI.Xaml.XamlTypeInfo` | 0 | 0 | 3 |
 | `Microsoft.Windows.AI.MachineLearning` | 0 | 0 | 7 |
-| `Microsoft.Windows.AppLifecycle` | 0 | 0 | 3 |
+| `Microsoft.Windows.AppLifecycle` | 3 | 0 | 0 |
 | `Microsoft.Windows.AppNotifications` | 0 | 0 | 2 |
 | `Microsoft.Windows.AppNotifications.Builder` | 0 | 0 | 6 |
 | `Microsoft.Windows.ApplicationModel.Resources` | 1 | 0 | 4 |
-| `Microsoft.Windows.ApplicationModel.WindowsAppRuntime` | 0 | 0 | 4 |
+| `Microsoft.Windows.ApplicationModel.WindowsAppRuntime` | 4 | 0 | 0 |
 | `Microsoft.Windows.BadgeNotifications` | 0 | 0 | 2 |
 | `Microsoft.Windows.Media.Capture` | 0 | 0 | 5 |
 | `Microsoft.Windows.Storage` | 0 | 0 | 3 |
@@ -64,16 +64,17 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `WinRT` | 0 | 0 | 2 |
 | `WinRT.Interop` | 2 | 0 | 0 |
 | `Windows.ApplicationModel` | 3 | 0 | 0 |
-| `Windows.ApplicationModel.Activation` | 4 | 0 | 5 |
+| `Windows.ApplicationModel.Activation` | 10 | 0 | 0 |
 | `Windows.ApplicationModel.Contacts` | 0 | 0 | 1 |
+| `Windows.ApplicationModel.Core` | 1 | 0 | 0 |
 | `Windows.ApplicationModel.DataTransfer` | 3 | 3 | 2 |
 | `Windows.ApplicationModel.Resources` | 1 | 0 | 0 |
 | `Windows.Devices.Geolocation` | 0 | 0 | 2 |
 | `Windows.Devices.Input` | 0 | 0 | 3 |
-| `Windows.Foundation` | 10 | 0 | 3 |
-| `Windows.Foundation.Collections` | 8 | 0 | 2 |
-| `Windows.Foundation.Metadata` | 0 | 0 | 1 |
-| `Windows.Globalization` | 1 | 0 | 3 |
+| `Windows.Foundation` | 10 | 0 | 2 |
+| `Windows.Foundation.Collections` | 10 | 0 | 0 |
+| `Windows.Foundation.Metadata` | 1 | 0 | 0 |
+| `Windows.Globalization` | 3 | 0 | 2 |
 | `Windows.Globalization.NumberFormatting` | 3 | 1 | 2 |
 | `Windows.Graphics` | 3 | 0 | 0 |
 | `Windows.Graphics.Imaging` | 0 | 0 | 11 |
@@ -100,7 +101,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.UI.StartScreen` | 0 | 0 | 3 |
 | `Windows.UI.Text` | 3 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 0 | 0 | 1 |
-| **Total** | 587 | 44 | 481 |
+| **Total** | 606 | 44 | 464 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -1172,9 +1173,9 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `AppActivationArguments` | class | unsupported | activation arguments come with AppInstance, which is not implemented |
-| `AppInstance` | class | unsupported | single-instance redirection is not implemented; see Microsoft.Windows.AppLifecycle above |
-| `ExtendedActivationKind` | enum | unsupported | app lifecycle and activation redirection are Windows packaging concepts |
+| `AppActivationArguments` | class | implemented |  |
+| `AppInstance` | class | implemented |  |
+| `ExtendedActivationKind` | enum | implemented |  |
 
 ## Microsoft.Windows.AppNotifications
 
@@ -1208,10 +1209,10 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `DeploymentInitializeOptions` | class | unsupported | Windows App Runtime deployment bootstrap; the layer needs no runtime install |
-| `DeploymentManager` | class | unsupported | Windows App Runtime deployment bootstrap; the layer needs no runtime install |
-| `DeploymentResult` | class | unsupported | Windows App Runtime deployment bootstrap; the layer needs no runtime install |
-| `DeploymentStatus` | enum | unsupported | Windows App Runtime deployment bootstrap; the layer needs no runtime install |
+| `DeploymentInitializeOptions` | class | implemented |  |
+| `DeploymentManager` | class | implemented |  |
+| `DeploymentResult` | class | implemented |  |
+| `DeploymentStatus` | enum | implemented |  |
 
 ## Microsoft.Windows.BadgeNotifications
 
@@ -1291,19 +1292,26 @@ plus every type the layer implements. A real type no corpus project uses is not 
 |---|---|---|---|
 | `ActivationKind` | enum | implemented |  |
 | `ApplicationExecutionState` | enum | implemented |  |
+| `FileActivatedEventArgs` | class | implemented |  |
 | `IActivatedEventArgs` | interface | implemented |  |
-| `IFileActivatedEventArgs` | interface | unsupported |  |
-| `ILaunchActivatedEventArgs` | interface | unsupported |  |
-| `IProtocolActivatedEventArgs` | interface | unsupported |  |
-| `IStartupTaskActivatedEventArgs` | interface | unsupported |  |
+| `IFileActivatedEventArgs` | interface | implemented |  |
+| `ILaunchActivatedEventArgs` | interface | implemented |  |
+| `IProtocolActivatedEventArgs` | interface | implemented |  |
+| `IStartupTaskActivatedEventArgs` | interface | implemented |  |
 | `LaunchActivatedEventArgs` | class | implemented |  |
-| `ProtocolActivatedEventArgs` | class | unsupported |  |
+| `ProtocolActivatedEventArgs` | class | implemented |  |
 
 ## Windows.ApplicationModel.Contacts
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
 | `Contact` | class | unsupported |  |
+
+## Windows.ApplicationModel.Core
+
+| Type | Kind | Status | Missing members or reason |
+|---|---|---|---|
+| `AppRestartFailureReason` | enum | implemented |  |
 
 ## Windows.ApplicationModel.DataTransfer
 
@@ -1354,8 +1362,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Point` | struct | implemented |  |
 | `Rect` | struct | implemented |  |
 | `Size` | struct | implemented |  |
-| `TypedEventHandler<TSender, TResult>` | delegate | unsupported |  |
-| `TypedEventHandler`2` | class | implemented |  |
+| `TypedEventHandler<TSender, TResult>` | delegate | implemented |  |
 
 ## Windows.Foundation.Collections
 
@@ -1363,27 +1370,28 @@ plus every type the layer implements. A real type no corpus project uses is not 
 |---|---|---|---|
 | `CollectionChange` | enum | implemented |  |
 | `IMapChangedEventArgs`1` | interface | implemented |  |
-| `IObservableMap<K, V>` | interface | unsupported |  |
-| `IObservableMap`2` | interface | implemented |  |
-| `IObservableVector<T>` | interface | unsupported |  |
-| `IObservableVector`1` | interface | implemented |  |
+| `IObservableMap<K, V>` | interface | implemented |  |
+| `IObservableVector<T>` | interface | implemented |  |
 | `IPropertySet` | interface | implemented |  |
 | `IVectorChangedEventArgs` | interface | implemented |  |
 | `MapChangedEventHandler`2` | class | implemented |  |
+| `PropertySet` | class | implemented |  |
+| `ValueSet` | class | implemented |  |
 | `VectorChangedEventHandler`1` | class | implemented |  |
 
 ## Windows.Foundation.Metadata
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `ApiInformation` | class | unsupported | feature detection against Windows API contracts has no meaning off Windows |
+| `ApiInformation` | class | implemented |  |
 
 ## Windows.Globalization
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
 | `ApplicationLanguages` | class | unsupported |  |
-| `CalendarIdentifiers` | class | unsupported |  |
+| `CalendarIdentifiers` | class | implemented |  |
+| `ClockIdentifiers` | class | implemented |  |
 | `DayOfWeek` | enum | implemented |  |
 | `Language` | class | unsupported |  |
 
