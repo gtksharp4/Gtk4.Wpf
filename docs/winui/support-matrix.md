@@ -28,11 +28,11 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.UI.System` | 0 | 0 | 1 |
 | `Microsoft.UI.Text` | 1 | 0 | 9 |
 | `Microsoft.UI.Windowing` | 9 | 2 | 5 |
-| `Microsoft.UI.Xaml` | 60 | 6 | 18 |
+| `Microsoft.UI.Xaml` | 61 | 6 | 17 |
 | `Microsoft.UI.Xaml.Automation` | 5 | 1 | 0 |
 | `Microsoft.UI.Xaml.Automation.Peers` | 40 | 1 | 2 |
 | `Microsoft.UI.Xaml.Automation.Provider` | 10 | 0 | 0 |
-| `Microsoft.UI.Xaml.Controls` | 179 | 20 | 147 |
+| `Microsoft.UI.Xaml.Controls` | 211 | 8 | 128 |
 | `Microsoft.UI.Xaml.Controls.AnimatedVisuals` | 0 | 0 | 7 |
 | `Microsoft.UI.Xaml.Controls.Charts` | 0 | 0 | 21 |
 | `Microsoft.UI.Xaml.Controls.Primitives` | 20 | 0 | 6 |
@@ -100,7 +100,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.UI.StartScreen` | 0 | 0 | 3 |
 | `Windows.UI.Text` | 3 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 0 | 0 | 1 |
-| **Total** | 587 | 44 | 481 |
+| **Total** | 620 | 32 | 461 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -335,7 +335,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Style` | class | implemented |  |
 | `TargetPropertyPath` | class | implemented |  |
 | `TextAlignment` | enum | implemented |  |
-| `TextReadingOrder` | enum | unsupported |  |
+| `TextReadingOrder` | enum | implemented |  |
 | `TextTrimming` | enum | implemented |  |
 | `TextWrapping` | enum | implemented |  |
 | `Thickness` | struct | implemented |  |
@@ -489,7 +489,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `CommandBarFlyout` | class | unsupported |  |
 | `CommandBarLabelPosition` | enum | implemented |  |
 | `CommandBarOverflowButtonVisibility` | enum | implemented |  |
-| `ContainerContentChangingEventArgs` | class | unsupported | phased list-container recycling is not implemented |
+| `ContainerContentChangingEventArgs` | class | implemented |  |
 | `ContentControl` | class | implemented |  |
 | `ContentDialog` | class | implemented |  |
 | `ContentDialogButton` | enum | implemented |  |
@@ -508,13 +508,14 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `DatePicker` | class | implemented |  |
 | `DatePickerSelectedValueChangedEventArgs` | class | implemented |  |
 | `DatePickerValueChangedEventArgs` | class | implemented |  |
-| `DragItemsStartingEventArgs` | class | unsupported |  |
+| `DragItemsStartingEventArgs` | class | implemented |  |
+| `DragItemsStartingEventHandler` | class | implemented |  |
 | `DropDownButton` | class | unsupported |  |
 | `ExpandDirection` | enum | implemented |  |
-| `Expander` | class | partial | `TemplateSettings` |
+| `Expander` | class | implemented |  |
 | `ExpanderCollapsedEventArgs` | class | implemented |  |
 | `ExpanderExpandingEventArgs` | class | implemented |  |
-| `ExpanderTemplateSettings` | class | unsupported |  |
+| `ExpanderTemplateSettings` | class | implemented |  |
 | `FlipView` | class | unsupported |  |
 | `FlowLayout` | class | unsupported |  |
 | `FlowLayoutLineAlignment` | enum | unsupported |  |
@@ -539,12 +540,12 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `IndexBasedLayoutOrientation` | enum | unsupported |  |
 | `InfoBadge` | class | implemented |  |
 | `InfoBadgeTemplateSettings` | class | implemented |  |
-| `InfoBar` | class | partial | `CloseButtonStyle`, `TemplateSettings` |
+| `InfoBar` | class | implemented |  |
 | `InfoBarCloseReason` | enum | implemented |  |
 | `InfoBarClosedEventArgs` | class | implemented |  |
 | `InfoBarClosingEventArgs` | class | implemented |  |
 | `InfoBarSeverity` | enum | implemented |  |
-| `InfoBarTemplateSettings` | class | unsupported |  |
+| `InfoBarTemplateSettings` | class | implemented |  |
 | `InkCanvas` | class | unsupported |  |
 | `InkPresenter` | class | unsupported |  |
 | `InkStrokeContainer` | class | unsupported |  |
@@ -590,7 +591,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ListBox` | class | unsupported |  |
 | `ListBoxItem` | class | unsupported |  |
 | `ListView` | class | implemented |  |
-| `ListViewBase` | class | partial | `CanDragItems`, `CanDragItemsProperty`, `CanReorderItems`, `CanReorderItemsProperty`, `ContainerContentChanging`, `DragItemsStarting`, `PrepareConnectedAnimation (listed)`, `TryStartConnectedAnimationAsync (listed)` |
+| `ListViewBase` | class | partial | `PrepareConnectedAnimation (listed)`, `TryStartConnectedAnimationAsync (listed)` |
 | `ListViewItem` | class | implemented |  |
 | `ListViewPersistenceHelper` | class | unsupported |  |
 | `ListViewSelectionMode` | enum | implemented |  |
@@ -608,28 +609,28 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `MenuFlyoutItemBase` | class | implemented |  |
 | `MenuFlyoutSeparator` | class | implemented |  |
 | `MenuFlyoutSubItem` | class | implemented |  |
-| `NavigationView` | class | partial | `HeaderTemplate`, `IsTitleBarAutoPaddingEnabled`, `MenuItemContainerStyle`, `MenuItemContainerStyleSelector`, `OverflowLabelMode`, `PaneToggleButtonStyle`, `SelectionFollowsFocus`, `SelectionFollowsFocusProperty`, `ShoulderNavigationEnabled`, `TemplateSettings` |
+| `NavigationView` | class | implemented |  |
 | `NavigationViewBackButtonVisible` | enum | implemented |  |
 | `NavigationViewBackRequestedEventArgs` | class | implemented |  |
 | `NavigationViewDisplayMode` | enum | implemented |  |
 | `NavigationViewDisplayModeChangedEventArgs` | class | implemented |  |
-| `NavigationViewItem` | class | partial | `InfoBadge` |
+| `NavigationViewItem` | class | implemented |  |
 | `NavigationViewItemBase` | class | implemented |  |
 | `NavigationViewItemCollapsedEventArgs` | class | implemented |  |
 | `NavigationViewItemExpandingEventArgs` | class | implemented |  |
 | `NavigationViewItemHeader` | class | implemented |  |
 | `NavigationViewItemInvokedEventArgs` | class | implemented |  |
 | `NavigationViewItemSeparator` | class | implemented |  |
-| `NavigationViewOverflowLabelMode` | enum | unsupported |  |
+| `NavigationViewOverflowLabelMode` | enum | implemented |  |
 | `NavigationViewPaneClosingEventArgs` | class | implemented |  |
 | `NavigationViewPaneDisplayMode` | enum | implemented |  |
 | `NavigationViewSelectionChangedEventArgs` | class | implemented |  |
-| `NavigationViewSelectionFollowsFocus` | enum | unsupported |  |
-| `NavigationViewShoulderNavigationEnabled` | enum | unsupported |  |
-| `NavigationViewTemplateSettings` | class | unsupported |  |
+| `NavigationViewSelectionFollowsFocus` | enum | implemented |  |
+| `NavigationViewShoulderNavigationEnabled` | enum | implemented |  |
+| `NavigationViewTemplateSettings` | class | implemented |  |
 | `NonVirtualizingLayout` | class | unsupported |  |
 | `NonVirtualizingLayoutContext` | class | unsupported |  |
-| `NumberBox` | class | partial | `TextReadingOrder` |
+| `NumberBox` | class | implemented |  |
 | `NumberBoxSpinButtonPlacementMode` | enum | implemented |  |
 | `NumberBoxValidationMode` | enum | implemented |  |
 | `NumberBoxValueChangedEventArgs` | class | implemented |  |
@@ -658,13 +659,13 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `PivotItemEventArgs` | class | implemented |  |
 | `PivotSlideInAnimationGroup` | enum | implemented |  |
 | `PlayerAnimationOptimization` | enum | unsupported |  |
-| `ProgressBar` | class | partial | `TemplateSettings` |
-| `ProgressBarTemplateSettings` | class | unsupported |  |
-| `ProgressRing` | class | partial | `TemplateSettings` |
-| `ProgressRingTemplateSettings` | class | unsupported |  |
+| `ProgressBar` | class | implemented |  |
+| `ProgressBarTemplateSettings` | class | implemented |  |
+| `ProgressRing` | class | implemented |  |
+| `ProgressRingTemplateSettings` | class | implemented |  |
 | `RadioButton` | class | implemented |  |
 | `RadioButtons` | class | unsupported |  |
-| `RadioMenuFlyoutItem` | class | partial | `GetAreCheckStatesEnabled`, `SetAreCheckStatesEnabled` |
+| `RadioMenuFlyoutItem` | class | implemented |  |
 | `RatingControl` | class | implemented |  |
 | `RatingItemFontInfo` | class | implemented |  |
 | `RatingItemInfo` | class | implemented |  |
@@ -675,8 +676,8 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `RefreshVisualizer` | class | unsupported |  |
 | `RelativePanel` | class | unsupported |  |
 | `RichEditBox` | class | unsupported |  |
-| `RichTextBlock` | class | partial | `OverflowContentTarget`, `SelectedText`, `SelectionChanged`, `TextHighlighters` |
-| `RichTextBlockOverflow` | class | unsupported |  |
+| `RichTextBlock` | class | partial | `TextHighlighters` |
+| `RichTextBlockOverflow` | class | implemented |  |
 | `RowDefinition` | class | implemented |  |
 | `RowDefinitionCollection` | class | implemented |  |
 | `ScrollBarVisibility` | enum | implemented |  |
@@ -716,7 +717,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `StackLayout` | class | unsupported |  |
 | `StackPanel` | class | implemented |  |
 | `StretchDirection` | enum | unsupported |  |
-| `StyleSelector` | class | unsupported |  |
+| `StyleSelector` | class | implemented |  |
 | `SwipeBehaviorOnInvoked` | enum | unsupported |  |
 | `SwipeControl` | class | unsupported |  |
 | `SwipeItem` | class | unsupported |  |
@@ -727,24 +728,24 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `SymbolIcon` | class | implemented |  |
 | `SymbolIconSource` | class | implemented |  |
 | `SystemBackdropElement` | class | unsupported |  |
-| `TabView` | class | partial | `ExternalTornOutTabsDropped`, `ExternalTornOutTabsDropping`, `TabTearOutRequested`, `TabTearOutWindowRequested` |
+| `TabView` | class | implemented |  |
 | `TabViewCloseButtonOverlayMode` | enum | implemented |  |
-| `TabViewExternalTornOutTabsDroppedEventArgs` | class | unsupported |  |
-| `TabViewExternalTornOutTabsDroppingEventArgs` | class | unsupported |  |
-| `TabViewItem` | class | partial | `TabViewTemplateSettings` |
-| `TabViewItemTemplateSettings` | class | unsupported |  |
+| `TabViewExternalTornOutTabsDroppedEventArgs` | class | implemented |  |
+| `TabViewExternalTornOutTabsDroppingEventArgs` | class | implemented |  |
+| `TabViewItem` | class | implemented |  |
+| `TabViewItemTemplateSettings` | class | implemented |  |
 | `TabViewTabCloseRequestedEventArgs` | class | implemented |  |
-| `TabViewTabTearOutRequestedEventArgs` | class | unsupported |  |
-| `TabViewTabTearOutWindowRequestedEventArgs` | class | unsupported |  |
+| `TabViewTabTearOutRequestedEventArgs` | class | implemented |  |
+| `TabViewTabTearOutWindowRequestedEventArgs` | class | implemented |  |
 | `TabViewWidthMode` | enum | implemented |  |
-| `TeachingTip` | class | partial | `TemplateSettings` |
+| `TeachingTip` | class | implemented |  |
 | `TeachingTipCloseReason` | enum | implemented |  |
 | `TeachingTipClosedEventArgs` | class | implemented |  |
 | `TeachingTipClosingEventArgs` | class | implemented |  |
 | `TeachingTipHeroContentPlacementMode` | enum | implemented |  |
 | `TeachingTipPlacementMode` | enum | implemented |  |
 | `TeachingTipTailVisibility` | enum | implemented |  |
-| `TeachingTipTemplateSettings` | class | unsupported |  |
+| `TeachingTipTemplateSettings` | class | implemented |  |
 | `TextBlock` | class | partial | `IsTextTrimmed`, `IsTextTrimmedChanged` |
 | `TextBox` | class | implemented |  |
 | `TextBoxBeforeTextChangingEventArgs` | class | implemented |  |
@@ -754,15 +755,15 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `TimePicker` | class | implemented |  |
 | `TimePickerSelectedValueChangedEventArgs` | class | implemented |  |
 | `TimePickerValueChangedEventArgs` | class | implemented |  |
-| `TitleBar` | class | partial | `AutoRefreshDragRegions`, `GetIsDragRegion`, `IsDragRegionProperty`, `RecomputeDragRegions`, `SetIsDragRegion`, `TemplateSettings` |
-| `TitleBarTemplateSettings` | class | unsupported |  |
+| `TitleBar` | class | implemented |  |
+| `TitleBarTemplateSettings` | class | implemented |  |
 | `ToggleMenuFlyoutItem` | class | implemented |  |
 | `ToggleSplitButton` | class | unsupported |  |
 | `ToggleSplitButtonIsCheckedChangedEventArgs` | class | unsupported |  |
 | `ToggleSwitch` | class | implemented |  |
 | `ToolTip` | class | implemented |  |
 | `ToolTipService` | class | implemented |  |
-| `TreeView` | class | partial | `ItemContainerStyle`, `ItemContainerStyleSelector`, `ItemContainerTransitions` |
+| `TreeView` | class | partial | `ItemContainerTransitions` |
 | `TreeViewCollapsedEventArgs` | class | implemented |  |
 | `TreeViewExpandingEventArgs` | class | implemented |  |
 | `TreeViewItem` | class | implemented |  |

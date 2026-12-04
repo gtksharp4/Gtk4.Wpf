@@ -29,7 +29,7 @@ public sealed class NumberBoxValueChangedEventArgs
 /// LargeChange), wrapping and simple expressions (+ - * / ^ and parentheses). The text is committed with Enter or when
 /// the box loses focus. Not implemented: TextReadingOrder, the selection flyout, input scopes.
 /// </summary>
-public class NumberBox : Control
+public partial class NumberBox : Control
 {
 	TypedEventHandler<NumberBox, NumberBoxValueChangedEventArgs>? _valueChanged;
 	TextBox? _input;
