@@ -107,6 +107,15 @@ In-process sample tests added: `DictionarySourceSampleTests` (SelfContainedDeplo
 through `Source`, and `Source` set in code) and `FilePickersSampleTests` (the newly building project: `App.xaml` style with
 a panel border, the literal JSON text, the System.Text.Json source generator run in process).
 
+## Since this measurement
+
+Not re-measured. Later commits implemented `UIElement.RenderTransformOrigin` (9cc2ec44e; the Input sample's first wall in
+the round-1 table above), value-type object elements, `RadialGradientBrush` stops as children and property elements of
+project-declared controls (9cc2ec44e), and generic.xaml `Default*Style` keys, a real HWND from `WindowNative`, window
+`Width`/`Height` changes, an untemplated `UserControl` stretch and `ContentPresenter` fallback content (013f33fa5).
+`RenderTransform` itself and the Windows App SDK namespaces are still unsupported ([unsupported-apis.md](unsupported-apis.md);
+per-type status in [support-matrix.md](support-matrix.md)).
+
 ## API-demand table (round 1 of wave 1; rows 1, 3, 5 and part of 6 are done, see above)
 
 What stops the most projects, ranked. "Direct" = the first wall in the batch above; "behind a wall" = found by compiling
@@ -186,3 +195,7 @@ pwsh scripts/winui/measure-corpus.ps1 -Only template-winui     # one project
 ```bash
 scripts/winui/measure-corpus.sh --docker WASDK-Samples-SelfContainedDeployment    # Linux counterpart (templates: TEMPLATES_DIR)
 ```
+
+See also: [unsupported-apis.md](unsupported-apis.md), [support-matrix.md](support-matrix.md), [census.md](census.md),
+[fidelity.md](fidelity.md), [phase0.md](phase0.md), the plan [winui3-on-gtk4.md](../plans/winui3-on-gtk4.md) and the
+[documentation index](../ReadMe.md).

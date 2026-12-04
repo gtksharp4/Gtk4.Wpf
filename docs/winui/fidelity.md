@@ -13,7 +13,7 @@ real app and in the layer (`ReferencePages.cs`), 400x300 at 96 DPI, on a flat pa
 * **Bounds**: the largest difference in x, y, width or height, in pixels, between the UI Automation bounds of each
   control in the real app and the control's allocation in the layer. 0 or 1 is a match.
 
-Reproduce: `WINUI_FIDELITY_REPORT=<file> dotnet test Gtk4.WinUI.Tests --filter "DisplayName~pixels"` writes one
+Captures and their provenance: [reference/README.md](reference/README.md). Reproduce: `WINUI_FIDELITY_REPORT=<file> dotnet test Gtk4.WinUI.Tests --filter "DisplayName~pixels"` writes one
 line per case; `WINUI_FIDELITY_DUMP=<dir>` also saves what the layer rendered (and skips the Segoe UI Variable gate);
 a failing case writes `pixel-diffs/<page>-<theme>-diff.png` (reference | layer | diff) under the test output.
 
@@ -95,8 +95,9 @@ Open, ordered by what they cost:
    Win32 font map does not offer the symbol font, so the glyph is a hex box. The WPF layer already reads the outline
    from the font file for the caption glyphs (`TrueTypeOutline`); doing the same for `IconElement` is the next step and
    is most of the NavigationView residual (1.7k).
-2. **TextBox** (3.1k / 2.6k): the GTK entry keeps its own padding (text at x+3, real x+11), shows no placeholder text,
-   no rounded corners and no focus bottom stroke. A TextBox template (or CSS on the entry) is needed.
+2. **TextBox** (3.1k / 2.6k): still the GTK entry. The default style now carries the real padding, border and corner
+   radius (above); the remainder was not re-diagnosed after that change (the entry's own text offset and the focus
+   bottom stroke were the earlier causes). A TextBox template may still be needed.
 3. **Slider** (3.3k, bounds 2): still the GTK scale (thumb, track and 34 px height differ); a template needs the thumb
    drag and keyboard handling the scale does natively.
 4. **ComboBox bounds 8**: the real UIA bounds are 208x40 at x=16 (they include the 4 px focus margin of the
@@ -116,3 +117,6 @@ Open, ordered by what they cost:
 * **CheckBox/RadioButton glyphs**: the captures were taken with `RenderTargetBitmap`; the real CheckBox shows a white
   dash in the Unchecked and Checked boxes there. That could be a `RenderTargetBitmap` artefact of the check glyph;
   confirm with a window capture once the session is unlocked before trusting the CheckBox numbers.
+
+See also: [reference/README.md](reference/README.md) (the captures), [phase0.md](phase0.md) (the capture method), the plan
+[winui3-on-gtk4.md](../plans/winui3-on-gtk4.md) and the [documentation index](../ReadMe.md).

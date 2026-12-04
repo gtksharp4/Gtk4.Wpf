@@ -51,3 +51,6 @@ the layer renders exactly what the real app shows. Re-create with `tools/WinUIRe
   machine's accent colour (the first capture showed this machine's #3B5D92).
 * Pointer-over and pressed need input that UI Automation cannot produce: not captured.
 * Measurements against the layer: `docs/winui/fidelity.md`.
+* Related: [fidelity.md](../fidelity.md) (measurements); [phase0.md](../phase0.md) (method and no-focus evidence);
+  [tools/WinUIReferenceCapture](../../../tools/WinUIReferenceCapture/README.md) (the tool); the plan
+  [winui3-on-gtk4.md](../../plans/winui3-on-gtk4.md); the [documentation index](../../ReadMe.md).

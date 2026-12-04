@@ -38,6 +38,15 @@ a rule is missing from the table below.
 | `Windows.ApplicationModel.DataTransfer` | `Clipboard`, `DataPackage`, `DataPackageView`, `StandardDataFormats` (text, HTML, RTF, URI, custom formats) |
 | `Windows.System` | `Launcher` (URI, file, folder over `Gtk.UriLauncher`/`Gtk.FileLauncher`), `LauncherOptions` (accepted, ignored) |
 | `Microsoft.UI.Xaml.Automation` | `AutomationProperties` `Name`, `AutomationId`, `HelpText`, `LabeledBy`, `AccessibilityView`, `LiveSetting`; `Automation.Peers` (`AutomationPeer`, `FrameworkElementAutomationPeer` and the stock control peers) and the common `Automation.Provider` patterns, served to the UI Automation tree |
+| `Windows.ApplicationModel.Resources`, `Microsoft.Windows.ApplicationModel.Resources` | `ResourceLoader` over the application's `.resw` files |
+| `Windows.ApplicationModel.Activation` | `ActivationKind`, `ApplicationExecutionState`, `IActivatedEventArgs`, `LaunchActivatedEventArgs` |
+| `Windows.Globalization.NumberFormatting` | `INumberFormatter`, `INumberFormatter2`, `INumberParser`, `DecimalFormatter` (and `Windows.Globalization.DayOfWeek`) |
+| `Windows.UI.Core` | `CorePhysicalKeyStatus` only |
+
+The scanner rules for `Windows.ApplicationModel.Resources`, `Microsoft.Windows.ApplicationModel.Resources`,
+`Windows.Globalization` and `Windows.UI.Core` (in the table below) predate these types and still report the whole
+namespace, so a use of the implemented types above gets a `GTK4WINUI001` diagnostic although it compiles. The rules
+live in `UnsupportedWinRtScanner.Rules` and are not changed here.
 
 Differences from Windows that apps can see:
 
@@ -165,3 +174,7 @@ Microsoft.UI.Xaml.Window.Width | not a member of the real Window: the census res
 Microsoft.UI.Xaml.Window.Height | not a member of the real Window: the census resolved the Gallery's own extension; use AppWindow.Resize
 Microsoft.UI.Xaml.Window.Compositor | the Composition layer is not implemented
 ```
+
+See also: [support-matrix.md](support-matrix.md) (per-type status), [census.md](census.md),
+[samples-coverage.md](samples-coverage.md), the plan [winui3-on-gtk4.md](../plans/winui3-on-gtk4.md) and the
+[documentation index](../ReadMe.md).

@@ -24,7 +24,12 @@ public class MainPageTests : WinUIUiTest<App>          // App : Microsoft.UI.Xam
 - Actions go through the WinUI automation peers' patterns: `Click`/`Invoke`, `Toggle`/`Check`/`Uncheck`, `SetText`,
   `Select`, `Expand`/`Collapse`, `SetValue`, `Scroll`/`ScrollTo`.
 - `Input` raises routed keyboard and mouse events through the engine's input path. There is no operating-system input.
+- `WinUIUiWindowTest<TWindow>` starts a `Window` instead of an `Application`; `WinUIAppHost.Start(Type)` takes an
+  application type. `ElementOf<T>` maps an automation element back to its `UIElement`, `DumpTree` prints the tree.
 - `Screenshot`, `SaveScreenshot` and `SaveEvidence` write GTK snapshots and the automation tree (a failing
   `WinUIUiTest` saves both to `WinUIAppHost.EvidenceDirectory`, which is the WPF driver's directory).
 
 `ElementNotFoundException` and `WaitTimeoutException` are the types of `Gtk4.Wpf.Testing`.
+
+See also: the [WinUI plan](../docs/plans/winui3-on-gtk4.md), the [support matrix](../docs/winui/support-matrix.md) and the
+[documentation index](../docs/ReadMe.md).

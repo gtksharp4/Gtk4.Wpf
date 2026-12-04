@@ -121,8 +121,9 @@ Element types: 202 distinct, top by projects: `ResourceDictionary`, `Window`, `A
 Markup extensions: `StaticResource` 721 uses in 16 projects, `ThemeResource` 1062 in 14, `TemplateBinding` 155 in 11,
 **`x:Bind` 831 in 6**, `Binding` 80 in 5. `x:` directives: `x:Name` (20 projects), `x:Class` (20), `x:Key` (12),
 `x:DataType` (3, with `x:Bind`), `x:FieldModifier` (2), `x:Load` (2), `x:DeferLoadStrategy` (2), `x:Phase` (1),
-`x:DefaultBindMode` (1), `x:Uid` (1). `x:Bind`, `x:Load` and `x:Phase` are build errors in phase 1 by contract;
-`x:Bind` is by far the most used binding form in this corpus and is the biggest phase-3 item.
+`x:DefaultBindMode` (1), `x:Uid` (1). `x:Bind`, `x:Load` and `x:Phase` were build errors in phase 1 by contract; `x:Bind` (as a markup extension on a property
+or event) is implemented since, `x:Phase`, `x:DefaultBindMode` and `x:DataType` are accepted, and the attribute forms
+`x:Bind`, `x:Load` and `x:DeferLoadStrategy` are still build errors (`WinUIXamlCodeGenerator`).
 
 `ThemeResource` keys: 289 distinct; 236 are defined by `Microsoft.WinUI`'s `generic.xaml`, 43 by the apps, 10 unresolved
 (`SystemColorHighlightColor` and similar system colours).
@@ -199,3 +200,7 @@ the logs.
 * The Gallery reference images come from Windows App SDK 2.6.6-experimental, not 2.7.0.
 * The tool folders are Windows-only for the capture tool; the census tool itself is cross-platform but the corpus build
   needs Windows.
+
+See also: [census.md](census.md), [unsupported-apis.md](unsupported-apis.md), [fidelity.md](fidelity.md),
+[reference/README.md](reference/README.md), [samples-coverage.md](samples-coverage.md), the plan
+[winui3-on-gtk4.md](../plans/winui3-on-gtk4.md) and the [documentation index](../ReadMe.md).

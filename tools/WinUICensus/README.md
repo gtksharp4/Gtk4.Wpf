@@ -30,7 +30,8 @@ dotnet tools/WinUICensus/bin/Release/net10.0/WinUICensus.dll `
 
 `<root>` contains `corpus\WinUI-Gallery`, `corpus\WindowsAppSDK-Samples` and `templates\Tpl_*` (the `dir` fields of
 `corpus.json`). Without `--build` the tool reads existing binlogs (`<logs>\<name>.binlog`, and the build exit code
-from `<name>.exit.txt`); `--only NAME` restricts the run. `docs/winui/phase0.md` has the exact checkout, template
+from `<name>.exit.txt`); `--only NAME` restricts the run; `--nuget-root DIR` (default `NUGET_PACKAGES` or `~/.nuget/packages`) and
+`--sdk-dirs A;B` (metadata directories, default located from the manifest's SDK version) override where metadata is read. `docs/winui/phase0.md` has the exact checkout, template
 and build commands that produced the committed census.
 
 Practical notes, all learned on the pinned corpus:
@@ -57,3 +58,8 @@ attached properties and theme-key classification, compiler-argument loading and 
 ```powershell
 dotnet test tools/WinUICensus.Tests
 ```
+
+See also: the generated [census.md](../../docs/winui/census.md), [phase0.md](../../docs/winui/phase0.md) (exact corpus
+commands), [unsupported-apis.md](../../docs/winui/unsupported-apis.md) and
+[support-matrix.md](../../docs/winui/support-matrix.md) (both read `census.json`), the plan
+[winui3-on-gtk4.md](../../docs/plans/winui3-on-gtk4.md) and the [documentation index](../../docs/ReadMe.md).

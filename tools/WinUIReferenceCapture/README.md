@@ -29,8 +29,17 @@ dotnet bin/Release/net10.0-windows/WinUIReferenceCapture.dll --separate-desktop 
     --step invoke:#ClickButton
 ```
 
+Other options: `--args` (app command line), `--x/--y`, `--width/--height` (outer size), `--settle-ms` (default 2500),
+`--bounds` (UIA bounds of every element with an AutomationId into the evidence). Exit codes: 0 ok, 3 no window, 4 the
+app became the foreground window, 1 usage.
+
 Steps: `invoke:NAME`, `invoke:#AutomationId`, `select:NAME`, `expand:NAME`, `wait:MS`, `dump:MAX` (prints the UIA
-tree to stderr, handy to find names). `capture-all.sh` re-creates every image in `docs/winui/reference`.
+tree to stderr, handy to find names). `capture-all.sh` re-creates every image in `docs/winui/reference`; `capture-controls.sh` re-creates `controls/`.
 
 The tool is DPI-aware (per-monitor v2) so all sizes are device pixels; the evidence records the window DPI.
 Only the Windows system theme matters for Light/Dark: the machine must be on Light and 100% scale.
+
+See also: the images and evidence it produces, [docs/winui/reference/README.md](../../docs/winui/reference/README.md); the
+measurements against the layer, [fidelity.md](../../docs/winui/fidelity.md); the method's history,
+[phase0.md](../../docs/winui/phase0.md); the plan [winui3-on-gtk4.md](../../docs/plans/winui3-on-gtk4.md) and the
+[documentation index](../../docs/ReadMe.md).
