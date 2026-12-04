@@ -1,5 +1,10 @@
 # WPF samples coverage
 
+This is a dated measurement. The package and project names below are those of the time of the measurement
+(`Gtk4.Forms.*`); the projects are now `Gtk4.Wpf`, `Gtk4.WindowsBase`, `Gtk4.PresentationFramework` and
+`Gtk4.MarkupCompiler` (see [`../CLAUDE.md`](../CLAUDE.md)), and the paths and commits it quotes are history. The
+WinUI counterpart is [`winui/samples-coverage.md`](winui/samples-coverage.md); the index is [`ReadMe.md`](ReadMe.md).
+
 Measured 2026-11-25 on `main` at `f678058f60de863827a1b973f2026f26ebf0f9cf`. This closes the Round 62–72 programme:
 
 - Round 62 (lane A): automation attached properties, the Window adorner layer and `DataGridLength`.
