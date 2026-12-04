@@ -187,6 +187,7 @@ public sealed class Popup : FrameworkElement
 		_surface.Follow(size => Position(xamlRoot.Window, wrapper, size));
 		if (TakesFocus)
 			_surface.EnsureFocusInside();
+		Media.OpenPopups.Opened(this, xamlRoot.Window);
 		_opened?.Invoke(this, null!);
 	}
 
@@ -201,6 +202,7 @@ public sealed class Popup : FrameworkElement
 			_wrapper.Children.Clear();
 		_hostedChild?.SetParentCore(this);
 		_wrapper = null;
+		Media.OpenPopups.Closed(this);
 		_closed?.Invoke(this, null!);
 	}
 
