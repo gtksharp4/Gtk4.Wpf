@@ -19,6 +19,7 @@ public sealed partial class TextBlock : FrameworkElement
 			(i, inline) => { inline.Owner = SyncFromInlines; SyncFromInlines(); },
 			(i, inline) => { inline.Owner = null; SyncFromInlines(); });
 		InitText();
+		InitTrimmed();
 	}
 
 	public static DependencyProperty TextProperty { get; } = DependencyProperty.Register(

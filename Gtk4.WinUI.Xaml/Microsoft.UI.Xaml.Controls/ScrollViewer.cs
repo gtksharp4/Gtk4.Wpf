@@ -30,13 +30,12 @@ public sealed class ScrollViewerViewChangedEventArgs
 
 /// <summary>
 /// A scrolling container on the GTK scrolled window of the peer. A scroll mode of Disabled is mapped to a disabled
-/// scroll bar for that axis (the content is then measured to the viewport on that axis). Zoom, snap points, anchoring,
+/// scroll bar for that axis (the content is then measured to the viewport on that axis). Snap points, anchoring,
 /// rails and inertia are not implemented.
 /// </summary>
-public sealed class ScrollViewer : ContentControl
+public sealed partial class ScrollViewer : ContentControl
 {
 	EventHandler<ScrollViewerViewChangedEventArgs>? _viewChanged;
-	bool _viewChangedHooked;
 
 	public ScrollViewer()
 	{
@@ -108,16 +107,7 @@ public sealed class ScrollViewer : ContentControl
 		add
 		{
 			_viewChanged += value;
-			if (_viewChangedHooked) return;
-			_viewChangedHooked = true;
-			Scroller.ScrollChanged += (s, e) =>
-			{
-				// The peer event bubbles; WinUI's ViewChanged is not routed.
-				if (!ReferenceEquals(e.OriginalSource, Scroller)) return;
-				// ViewChanged reports the view moving, not the content or the viewport changing size.
-				if (e.HorizontalChange == 0 && e.VerticalChange == 0) return;
-				_viewChanged?.Invoke(this, new ScrollViewerViewChangedEventArgs { IsIntermediate = false });
-			};
+			HookView();
 		}
 		remove => _viewChanged -= value;
 	}
@@ -159,14 +149,9 @@ public sealed class ScrollViewer : ContentControl
 	public bool ChangeView(double? horizontalOffset, double? verticalOffset, float? zoomFactor) =>
 		ChangeView(horizontalOffset, verticalOffset, zoomFactor, false);
 
-	/// <summary>Scrolls at once (no animation); the zoom factor is ignored (a gap).</summary>
+	/// <summary>Moves to the offsets and zoom factor at once (no animation); see <see cref="ScrollViewer.ZoomToFactor"/>.</summary>
 	public bool ChangeView(double? horizontalOffset, double? verticalOffset, float? zoomFactor,
-		bool disableAnimation)
-	{
-		if (horizontalOffset is double h) ScrollToHorizontalOffset(h);
-		if (verticalOffset is double v) ScrollToVerticalOffset(v);
-		return true;
-	}
+		bool disableAnimation) => ChangeViewCore(horizontalOffset, verticalOffset, zoomFactor);
 
 	internal override Wpf.FrameworkElement CreatePeer() => new WpfC.ScrollViewer();
 
