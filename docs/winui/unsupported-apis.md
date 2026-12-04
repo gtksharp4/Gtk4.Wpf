@@ -161,7 +161,6 @@ Microsoft.UI.Xaml.Hosting.ElementCompositionPreview | the Composition visual lay
 Microsoft.UI.Composition.Visual | the Composition visual layer is not implemented
 Windows.Storage.Streams.RandomAccessStreamReference | RandomAccessStreamReference is not implemented
 Windows.Graphics.Imaging.BitmapDecoder | WinRT imaging is not implemented
-Microsoft.UI.Xaml.Controls.ContainerContentChangingEventArgs | phased list-container recycling is not implemented
 Microsoft.UI.Xaml.UIElement.RenderTransform | Transform types are not implemented
 Microsoft.UI.Xaml.UIElement.Translation | the Composition property system is not implemented
 Microsoft.UI.Xaml.UIElement.StartAnimation | Composition animations are not implemented
