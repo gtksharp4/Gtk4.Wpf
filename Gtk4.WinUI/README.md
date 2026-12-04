@@ -13,6 +13,11 @@ Linux and macOS: the project still targets `net*-windows` during that first buil
 
 The package cannot supply this itself, because it is an evaluation-time property needed before any package target runs.
 
+The converted app runs on Windows, Linux and macOS. GTK 4 is downloaded on the first build on Windows; on Linux
+install the distribution's GTK 4 (`libgtk-4-1`), on macOS `brew install gtk4`. What CI verifies on each OS, and the
+behaviour that differs between them, is in the
+[platform coverage](../docs/article-winui-to-gtk4.md#platform-coverage) section of the walkthrough.
+
 The package also:
 
 - defaults `Gtk4Framework=WinUI` (the XAML namespace URI is shared with WPF, so the markup compiler is told which
@@ -25,6 +30,8 @@ The package also:
 - reports references to known-unsupported WinRT namespaces as `GTK4WINUI001` before the compiler fails
   (`Gtk4WinUIUnsupportedApiSeverity` = `warning` (default), `error` or `none`; `SkipGtk4WinUIUnsupportedApiCheck=true`
   skips it). `SkipGtkFormsConvert=true` skips the csproj rewrite.
+
+Walkthrough: [docs/article-winui-to-gtk4.md](../docs/article-winui-to-gtk4.md).
 
 See also: [unsupported APIs](../docs/winui/unsupported-apis.md), [support matrix](../docs/winui/support-matrix.md),
 [corpus coverage](../docs/winui/samples-coverage.md), the plan [winui3-on-gtk4.md](../docs/plans/winui3-on-gtk4.md) and
