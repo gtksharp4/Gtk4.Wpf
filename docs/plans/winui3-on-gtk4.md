@@ -1,6 +1,8 @@
 # Plan: extend Gtk4.Wpf to run unmodified WinUI 3 applications
 
-Status: phases 0 and 1 implemented (census, runtime, converter, markup compiler and package; the unmodified `dotnet new winui` template converts, builds and runs on Windows and Linux). Waves 1 to 3 are merged: phases 2 to 6 are implemented to the extent and with the open gaps listed in Progress. Next is the maturity programme (end of Progress), which measures WinUI against what made the WPF layer mature. Claims about WinUI 3 beyond the 2.7.0 metadata are from knowledge of the Windows App SDK.
+Status: phases 0 and 1 implemented (census, runtime, converter, markup compiler and package; the unmodified `dotnet new winui` template converts, builds and runs on Windows and Linux). Waves 1 to 3 are merged: phases 2 to 6 are implemented to the extent and with the open gaps listed in Progress. The maturity programme (end of Progress) measures WinUI against what made the WPF layer mature; CI is green on Windows and Linux, and running the CRM sample, the first real application, is under way (last Progress entry). Claims about WinUI 3 beyond the 2.7.0 metadata are from knowledge of the Windows App SDK.
+
+Documentation index: [docs/ReadMe.md](../ReadMe.md). Repository guide: [CLAUDE.md](../../CLAUDE.md).
 
 ## Goal and non-goals
 
@@ -48,6 +50,13 @@ have different base classes (WinUI `Control` has `DefaultStyleKey`, `OnApplyTemp
 semantics differ), different events and different property metadata, so one class cannot be both. Aliasing would
 corrupt both APIs.
 
+As implemented (see the phase 1 contract decisions in Progress): there is no `Gtk4.Wpf.Core` and no separate
+`Gtk4.WinUI.ProjectConverter`. `Gtk4.WinUI.Xaml` (`Microsoft.UI.Xaml.*`) owns an internal WPF peer from
+`Gtk4.PresentationFramework` per element, reached through `InternalsVisibleTo`, so layout, input and GTK rendering are
+shared with the WPF layer without extraction. `Gtk4.WinUI` is a code-free drop-in package, the WinUI front end lives in
+`Gtk4.MarkupCompiler`, and the converter is a `--framework WinUI` mode of `Gtk4.Wpf.ProjectConverter`. The original
+proposal follows unchanged.
+
 Proposed split (names follow the existing `Gtk4.*` prefix):
 
 1. `Gtk4.Wpf.Core` (new, extracted): the parts with no WPF semantics - GTK application/loop host, text and font
@@ -93,7 +102,7 @@ Each phase ends with a measurable gate; commit at each milestone.
 
 ### Phase 1 - Foundation and build pipeline (3-4 weeks)
 
-- Extract `Gtk4.Wpf.Core` as far as needed; keep the WPF suites green at every step (full WPF PresentationFramework
+- (As implemented: no extraction, see the architecture note.) Extract `Gtk4.Wpf.Core` as far as needed; keep the WPF suites green at every step (full WPF PresentationFramework
   suite is the regression gate).
 - `Gtk4.WinUI.Foundation`: property engine surface, `DispatcherQueue`, value types, `Windows.Foundation` basics.
 - Project converter WinUI mode and the `Gtk4.WinUI` package skeleton; framework selection in the markup compiler by a
@@ -203,11 +212,11 @@ Order by corpus usage from the phase 0 census; expected order:
     ignored.
   - **Gate app:** the unmodified `dotnet new winui` template (a Window with MicaBackdrop, Grid, TitleBar, Frame
     navigating to a Page), wider than the plan's Window + Button + TextBlock.
-- **Lane a - phase 0 census (merged):** `tools/WinUICensus` (binlog Csc replay, Roslyn symbol counts, XAML scan; 20
-  tests) and `tools/WinUIReferenceCapture` (separate desktop, UI Automation, no focus). Result: 19 projects compiled
+- **Lane a - phase 0 census (merged):** [`tools/WinUICensus`](../../tools/WinUICensus/README.md) (binlog Csc replay, Roslyn symbol counts, XAML scan; 20
+  tests) and [`tools/WinUIReferenceCapture`](../../tools/WinUIReferenceCapture/README.md) (separate desktop, UI Automation, no focus). Result: 19 projects compiled
   (WinUI-Gallery @ 6da9e3a, 14 WindowsAppSDK-Samples @ 87e6982, 4 templates), 296 XAML files, 821 framework types,
   2874 members. Report: [docs/winui/phase0.md](../winui/phase0.md), [census.md](../winui/census.md),
-  `docs/winui/census.json`, reference screenshots in `docs/winui/reference`.
+  [`docs/winui/census.json`](../winui/census.json), reference screenshots in [`docs/winui/reference`](../winui/reference/README.md).
   - **Review fixes:** WA-1 (census.json indented again, suite green), WA-2 (overrides and interface implementations of
     framework members are counted, for example `Application.OnLaunched`), WA-3 (missing reference images recorded as a
     gap), WA-4 (capture tool defaults to a separate desktop; `--user-desktop-unsafe` is explicit), WA-5 (`.gitignore`
@@ -244,7 +253,7 @@ Order by corpus usage from the phase 0 census; expected order:
   content-copy targets), `Gtk4.WinUISample`, the Windows end-to-end test in `Gtk4.Integration.Tests` and
   `scripts/winui/hello-gate-linux.sh`.
   - **Review fixes:** WC-1 (rebased onto lane b, solution entries unified), WC-2 (Linux gate reports PARTIAL, exit 4,
-    when the first build does not convert; `EnableWindowsTargeting` documented in `Gtk4.WinUI/README.md`), WC-3 (the
+    when the first build does not convert; `EnableWindowsTargeting` documented in [`Gtk4.WinUI/README.md`](../../Gtk4.WinUI/README.md)), WC-3 (the
     package also ships an empty netstandard2.0 group so net6/net7 1.x apps restore it), WC-4 (the integration test
     uses a private `NUGET_PACKAGES` instead of purging the global folder), WC-5 (tests generate the template against
     the real Foundation/Xaml assemblies), WC-6 (a root `x:Name` sets `Name`), WC-7 (GF003 hint only when
@@ -441,7 +450,7 @@ Order by corpus usage from the phase 0 census; expected order:
 An audit of the WPF layer's git history (2026-12-03) defined "mature" by what actually raised the WPF layer's quality:
 - Rounds 1-41 of feature build-out, each with an independent review and failing-first fixes.
 - Rounds 42-61 driven by the official samples (0/206 to 198/191 built/run, re-measured 11 times in
-  `docs/samples-coverage.md`) and the UI test driver.
+  [`docs/samples-coverage.md`](../samples-coverage.md)) and the UI test driver.
 - Fidelity rounds 62-84 against WPF's look.
 - Cross-OS CI hardening (fonts, metric gating, condition waits, macOS non-gating).
 - The CRM real-application phase: Aero2 colours, ClearType raster within 1 per cent of real WPF, the caption.
@@ -460,7 +469,7 @@ signed build, the 3-OS suite setup, per-change review and the gaps register, are
 | 7 | Batch corpus measurement, re-measured each round | 201/204 build, 195 run | 1 of 19 corpus projects | WinUI samples-coverage |
 | 8 | Drop-in conversion end to end in CI | not in CI (hang) | Windows test and Linux script, manual | CI completeness |
 | 10 | Font gating for reference-value tests | `SegoeUi.Require` | none | With action 4 |
-| 13 | Plan claims match code | CRM phase missing from the 1:1 plan | wave 2 overclaim (corrected above); `CLAUDE.md` has no WinUI | Docs |
+| 13 | Plan claims match code | CRM phase missing from the 1:1 plan | wave 2 overclaim (corrected above); [`CLAUDE.md`](../../CLAUDE.md) has no WinUI | Docs |
 | 15 | UI test driver over the automation tree | `Gtk4.Wpf.Testing` plus UIA peers | none (no automation peers) | WinUI test driver |
 | 16 | A real private application validated pixel by pixel | CRM | slot open | Private-app lane |
 
@@ -488,32 +497,32 @@ Where WinUI is ahead, and the matching reverse actions for WPF:
   - `ContextMenuAero2GtkTests` is gated to the GTK version, keeping the 4.14 values as assertions.
   - Open: a green CI run, which needs a push.
 - **#2 census:** the top 100 types, and their members with 3 or more uses, are implemented or listed as unsupported,
-  and a Foundation test enforces it. Support matrix (`docs/winui/support-matrix.md`): 573 implemented, 45 partial,
+  and a Foundation test enforces it. Support matrix ([`docs/winui/support-matrix.md`](../winui/support-matrix.md)): 573 implemented, 45 partial,
   482 unsupported.
 - **#3 per-control depth:** not addressed yet.
 - **#4/#5 reference pixels:**
   - 24 cases (12 controls in Light and Dark) captured from real WinUI 2.7.0 on a separate desktop
-    (`docs/winui/reference/controls`) and compared in `Gtk4.WinUI.Tests` as ratchets (a baseline plus a jitter
-    budget). The measured table is in `docs/winui/fidelity.md`.
+    ([`docs/winui/reference/controls`](../winui/reference/controls)) and compared in `Gtk4.WinUI.Tests` as ratchets (a baseline plus a jitter
+    budget). The measured table is in [`docs/winui/fidelity.md`](../winui/fidelity.md).
   - Bounds are within 0-2 px for Button, ToggleButton, CheckBox, RadioButton, TextBox, Slider, ListView and
     NavigationView. Off by more: ProgressBar 3, InfoBar 6, ComboBox 26, ToggleSwitch 42.
   - Differing pixels range from Button 673 / 581 to NavigationView Dark 75,338.
 - **#6 samples in CI and #15 test driver:**
-  - Automation peers for the main controls; `Gtk4.WinUI.Testing` (app host, locators, waits, UIA actions, evidence)
+  - Automation peers for the main controls; [`Gtk4.WinUI.Testing`](../../Gtk4.WinUI.Testing/README.md) (app host, locators, waits, UIA actions, evidence)
     with 36 tests; 10 in-process corpus sample tests.
   - The corpus is pinned as submodules with `update = none` (check out with `--init --checkout`).
-- **#7 corpus measurement:** `docs/winui/samples-coverage.md` records 20 of 20 convert, 5 build and 4 run (the
+- **#7 corpus measurement:** [`docs/winui/samples-coverage.md`](../winui/samples-coverage.md) records 20 of 20 convert, 5 build and 4 run (the
   templates). The largest hidden blocker is `ResourceDictionary Source=`, which is silently ignored in 9 projects.
 - **#10 font gating:** the pixel tests are gated on Segoe UI Variable.
-- **#13 docs:** `CLAUDE.md` describes the WinUI layer and has recounted suites and a flakes and host-crash section.
+- **#13 docs:** [`CLAUDE.md`](../../CLAUDE.md) describes the WinUI layer and has recounted suites and a flakes and host-crash section.
 - **WPF reverse gap:**
-  - `Gtk4.Wpf.Conformance.Tests` checks the layer against `Microsoft.WindowsDesktop.App.Ref`. New drift fails the
-    test; the 5,742 known differences are listed in `docs/wpf-known-differences.txt`, among them 3,790 missing
+  - [`Gtk4.Wpf.Conformance.Tests`](../wpf-conformance.md) checks the layer against `Microsoft.WindowsDesktop.App.Ref`. New drift fails the
+    test; the 5,742 known differences are listed in [`docs/wpf-known-differences.txt`](../wpf-known-differences.txt), among them 3,790 missing
     members.
   - The test project is not in the solution or CI yet.
 
 **Native crash:** analysed but not fixed. A GTK 4.22 cairo blur `finish_drawing` call with a NULL `cairo_t`, and a
-separate clipboard crash (see `CLAUDE.md`). The suite also leaks about 790 windows per run.
+separate clipboard crash (see [`CLAUDE.md`](../../CLAUDE.md)). The suite also leaks about 790 windows per run.
 
 **Next (maturity wave 2):**
 - The fidelity round: visual states not painted when entered during construction under Light; the NavigationView
@@ -564,7 +573,7 @@ runs because another process took OS activation; it passes alone and is not caus
 | InfoBar | 24523 / 21997 | 2618 / 2516 |
 | Slider | 3273 / 3341 | 3273 / 3341 (still the GTK scale) |
 
-The root fix was visual-state values held under a local write; the rest are in `docs/winui/fidelity.md`.
+The root fix was visual-state values held under a local write; the rest are in [`docs/winui/fidelity.md`](../winui/fidelity.md).
 
 **Corpus:**
 - 20 convert, 6 build, 5 run (from 20 / 5 / 4).
@@ -645,7 +654,35 @@ The root fix was visual-state values held under a local write; the rest are in `
     it is a real macOS item (the title element never settles on Quartz). Open.
   - WinUI.Testing 36 and Wpf.Testing 115 pass.
 
+**Real application: the CRM sample on WinUI (commits 9cc2ec44e, 013f33fa5 and db0b1cf8b, merged by af0ed043f from
+`fix/winui-crm-xaml-gaps`; 51b5bc61a then added two lines to `Gtk4.Wpf.sln`):**
+- This is the start of maturity checklist item 16 (a real private application): running the CRM sample surfaced the
+  gaps below. The commits record no pixel comparison or pass state for the application itself.
+- **Markup compiler (9cc2ec44e):** value-type object elements such as `Color`; a `RadialGradientBrush`'s stops as
+  children; `UIElement.RenderTransformOrigin`; property elements of project-declared controls (a single child is
+  assigned, several are added). Tests: `AppMarkupConstructsTests`.
+- **WinUI runtime (013f33fa5):**
+  - the `generic.xaml` `Default*Style` keys resolve;
+  - `WindowNative` hands out the real HWND on Windows;
+  - a `Width`/`Height` change reaches an already realized window;
+  - an untemplated `UserControl` stretches its content;
+  - a `ContentPresenter` without `Content` presents its `ContentControl`'s content;
+  - a null bound to `TextBlock.Text` clears it;
+  - an implicit `Button` style no longer restyles the `CalendarDatePicker` field.
+  - Tests: `LineOfBusinessAppTests`.
+- **WPF layer rendering (db0b1cf8b), shared with WinUI through the peers:**
+  - a painting `Border` with no `CornerRadius` is square;
+  - a multiline `TextBox` paints `Background` and `BorderBrush` on its box (a translucent brush shows the backdrop, a
+    `BorderBrush` alone recolours the 1 px Aero2 frame);
+  - a `TextBlock`'s `Padding` lies inside its `Width`/`Height`.
+  - Tests: `BorderCornerPixelGtkTests`, `TextBoxChromeGtkTests`, `TextBlockPaddingSizeGtkTests`.
+- The generated [support matrix](../winui/support-matrix.md) and [WPF conformance](../wpf-conformance.md) need no
+  regeneration after these commits (their gates pass). The full suites were not re-run for this entry.
+
 ## Risks and open questions
+
+Historical: written at the start of the plan. Item 1 was settled in phase 1 (WinUI elements own internal WPF peers; no
+`Gtk4.Wpf.Core` extraction); the other items are not re-assessed here.
 
 1. Reuse vs rewrite: how much of `Gtk4.PresentationFramework` can be genuinely shared. Risk of a long extraction that
    destabilises WPF. Mitigation: extract only on demand; WPF suite green at each commit; decide at the end of phase 1
@@ -667,6 +704,9 @@ The root fix was visual-state values held under a local write; the rest are in `
    not measurements; the census in phase 0 should replace them.
 
 ## First concrete steps (next two weeks)
+
+Historical: these were the steps at the start of phase 0; the census, the prototype and the architecture decision
+(internal WPF peers instead of a `Gtk4.Wpf.Core` extraction) have since been done, see Progress.
 
 1. Phase 0 census tool and corpus selection; record the Windows App SDK version.
 2. Prototype: hello-world WinUI window through a throwaway `Gtk4.WinUI` containing only `Window`, `Button`,
