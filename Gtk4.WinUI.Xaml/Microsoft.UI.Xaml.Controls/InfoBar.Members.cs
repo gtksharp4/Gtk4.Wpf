@@ -11,7 +11,7 @@ public partial class InfoBar
 	public static DependencyProperty TemplateSettingsProperty { get; } = DependencyProperty.Register(
 		nameof(TemplateSettings), typeof(InfoBarTemplateSettings), typeof(InfoBar), new PropertyMetadata(null!));
 
-	/// <summary>The style of the close button: it is applied to the close button of the bar.</summary>
+	/// <summary>The style of the close button; the size, margin and background the bar sets itself keep their values.</summary>
 	public Style CloseButtonStyle
 	{
 		get => (Style)GetValue(CloseButtonStyleProperty);
