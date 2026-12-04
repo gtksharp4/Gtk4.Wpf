@@ -249,6 +249,7 @@ public partial class InfoBar : Control
 	internal override void ApplyToPeer(DependencyProperty dp, object? value)
 	{
 		base.ApplyToPeer(dp, value);
+		ApplyMemberToPeer(dp, value);
 		if (dp == IsOpenProperty) OnIsOpenChanged((bool)value!);
 		else if (dp == ActionButtonProperty) _actionHost.Child = (UIElement)value!;
 		else if (dp == ContentTemplateProperty)

@@ -13,7 +13,7 @@ namespace Microsoft.UI.Xaml.Controls;
 /// ShouldConstrainToRootBounds, the template settings and the button styles are stored or approximated only: there is
 /// no tail, and Center places the tip like Auto.
 /// </summary>
-public class TeachingTip : ContentControl
+public partial class TeachingTip : ContentControl
 {
 	readonly Popup _popup = new Popup();
 	readonly Border _card = new Border
@@ -337,6 +337,7 @@ public class TeachingTip : ContentControl
 	internal override void ApplyToPeer(DependencyProperty dp, object? value)
 	{
 		base.ApplyToPeer(dp, value);
+		ApplyMemberToPeer(dp, value);
 		if (dp == IsOpenProperty)
 			OnIsOpenChanged((bool)value!);
 		else if (dp == TitleProperty || dp == SubtitleProperty || dp == IconSourceProperty)

@@ -2,7 +2,7 @@ using Wpf = System.Windows;
 
 namespace Microsoft.UI.Xaml.Controls;
 
-public class ProgressRing : Control
+public partial class ProgressRing : Control
 {
 	public ProgressRing()
 	{
@@ -10,6 +10,7 @@ public class ProgressRing : Control
 		Peer.Height = 32;
 		ApplyFluentLook(ThemeResources.LookupTheme);
 		Configure();
+		SizeChanged += (s, e) => UpdateTemplateSettings();
 	}
 
 	public static DependencyProperty IsActiveProperty { get; } = DependencyProperty.Register(

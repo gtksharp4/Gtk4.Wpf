@@ -176,7 +176,9 @@ public partial class Window
 	// Controls inside the title bar (a search box, buttons) keep their input instead of dragging the window.
 	static void MarkInteractive(UIElement element)
 	{
-		if (element is Control and not TitleBar)
+		if (TitleBar.GetIsDragRegion(element) is bool drag)
+			WpfShell.WindowChrome.SetIsHitTestVisibleInChrome(element.Peer, !drag);
+		else if (element is Control and not TitleBar)
 			WpfShell.WindowChrome.SetIsHitTestVisibleInChrome(element.Peer, true);
 		foreach (var child in element.LogicalChildren)
 			if (child is UIElement e)
