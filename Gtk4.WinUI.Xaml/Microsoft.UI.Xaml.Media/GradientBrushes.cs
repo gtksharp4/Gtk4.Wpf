@@ -391,7 +391,7 @@ public partial class XamlCompositionBrushBase : Brush
 /// <see cref="InterpolationSpace"/> and the stops are interpolated in sRGB.
 /// </summary>
 [Markup.ContentProperty(Name = "GradientStops")]
-public class RadialGradientBrush : XamlCompositionBrushBase
+public partial class RadialGradientBrush : XamlCompositionBrushBase
 {
 	public RadialGradientBrush()
 	{
@@ -479,7 +479,7 @@ public class RadialGradientBrush : XamlCompositionBrushBase
 		brush.RadiusY = RadiusY;
 		brush.MappingMode = (WpfMedia.BrushMappingMode)(MappingMode == BrushMappingMode.Absolute ? 0 : 1);
 		brush.SpreadMethod = (WpfMedia.GradientSpreadMethod)(int)SpreadMethod;
-		GradientBrush.CopyStops(_stops, brush);
+		CopyStopsInSpace(brush);
 	}
 }
 
