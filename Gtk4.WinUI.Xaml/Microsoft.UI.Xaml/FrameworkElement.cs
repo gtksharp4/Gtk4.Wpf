@@ -155,9 +155,7 @@ public partial class FrameworkElement : UIElement
 		add
 		{
 			_loaded += value;
-			if (_loadedHooked) return;
-			_loadedHooked = true;
-			Peer.Loaded += (s, e) => _loaded?.Invoke(this, new RoutedEventArgs { OriginalSource = this });
+			EnsureLoadedHook();
 		}
 		remove => _loaded -= value;
 	}

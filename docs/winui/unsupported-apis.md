@@ -165,7 +165,6 @@ Microsoft.UI.Xaml.Controls.ContainerContentChangingEventArgs | phased list-conta
 Microsoft.UI.Xaml.UIElement.RenderTransform | Transform types are not implemented
 Microsoft.UI.Xaml.UIElement.Translation | the Composition property system is not implemented
 Microsoft.UI.Xaml.UIElement.StartAnimation | Composition animations are not implemented
-Microsoft.UI.Xaml.UIElement.StartBringIntoView | bring-into-view requests are not implemented
 Microsoft.UI.Xaml.UIElement.ManipulationMode | the manipulation (gesture) input pipeline is not implemented
 Microsoft.UI.Xaml.Controls.ListViewBase.PrepareConnectedAnimation | connected animations are not implemented
 Microsoft.UI.Xaml.Controls.ListViewBase.TryStartConnectedAnimationAsync | connected animations are not implemented

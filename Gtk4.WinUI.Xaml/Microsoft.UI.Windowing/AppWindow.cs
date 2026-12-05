@@ -6,7 +6,7 @@ using Wpf = System.Windows;
 
 namespace Microsoft.UI.Windowing;
 
-public sealed class AppWindow
+public sealed partial class AppWindow
 {
 	readonly Wpf.Window _peer;
 	readonly Window? _owner;
