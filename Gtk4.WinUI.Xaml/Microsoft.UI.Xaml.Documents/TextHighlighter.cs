@@ -13,10 +13,10 @@ public struct TextRange : IEquatable<TextRange>
 
 	public int Length;
 
-	public TextRange(int startIndex, int length)
+	public TextRange(int _StartIndex, int _Length)
 	{
-		StartIndex = startIndex;
-		Length = length;
+		StartIndex = _StartIndex;
+		Length = _Length;
 	}
 
 	public bool Equals(TextRange other) => StartIndex == other.StartIndex && Length == other.Length;
@@ -35,7 +35,7 @@ public struct TextRange : IEquatable<TextRange>
 /// indexes count the characters of the runs, one for each line break and one between two paragraphs. Where
 /// highlighters overlap, the one later in the collection wins.
 /// </summary>
-public class TextHighlighter : DependencyObject
+public class TextHighlighter
 {
 	public TextHighlighter()
 	{
@@ -44,24 +44,37 @@ public class TextHighlighter : DependencyObject
 		Ranges = ranges;
 	}
 
+	Brush _background = null!;
+	Brush _foreground = null!;
+
+	/// <summary>
+	/// The properties are plain: in WinUI the highlighter is not a DependencyObject, so these identifiers exist but
+	/// no per-instance value is stored in them.
+	/// </summary>
 	public static DependencyProperty BackgroundProperty { get; } = DependencyProperty.Register(
-		nameof(Background), typeof(Brush), typeof(TextHighlighter),
-		new PropertyMetadata(null!, (d, e) => ((TextHighlighter)d).Changed?.Invoke()));
+		nameof(Background), typeof(Brush), typeof(TextHighlighter), new PropertyMetadata(null!));
 
 	public static DependencyProperty ForegroundProperty { get; } = DependencyProperty.Register(
-		nameof(Foreground), typeof(Brush), typeof(TextHighlighter),
-		new PropertyMetadata(null!, (d, e) => ((TextHighlighter)d).Changed?.Invoke()));
+		nameof(Foreground), typeof(Brush), typeof(TextHighlighter), new PropertyMetadata(null!));
 
 	public Brush Background
 	{
-		get => (Brush)GetValue(BackgroundProperty);
-		set => SetValue(BackgroundProperty, value);
+		get => _background;
+		set
+		{
+			_background = value;
+			Changed?.Invoke();
+		}
 	}
 
 	public Brush Foreground
 	{
-		get => (Brush)GetValue(ForegroundProperty);
-		set => SetValue(ForegroundProperty, value);
+		get => _foreground;
+		set
+		{
+			_foreground = value;
+			Changed?.Invoke();
+		}
 	}
 
 	public IList<TextRange> Ranges { get; }
