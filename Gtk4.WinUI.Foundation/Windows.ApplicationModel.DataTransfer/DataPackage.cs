@@ -48,7 +48,7 @@ public sealed class DataPackagePropertySet
 }
 
 /// <summary>The data one app puts on the clipboard or offers to drag and drop.</summary>
-public sealed class DataPackage
+public sealed partial class DataPackage
 {
 	readonly Dictionary<string, object> _data = new Dictionary<string, object>(StringComparer.OrdinalIgnoreCase);
 	readonly List<string> _order = new List<string>();
@@ -92,7 +92,7 @@ public sealed class DataPackage
 }
 
 /// <summary>A read-only view of a <see cref="DataPackage"/>.</summary>
-public sealed class DataPackageView
+public sealed partial class DataPackageView
 {
 	readonly IReadOnlyList<KeyValuePair<string, object>> _items;
 
