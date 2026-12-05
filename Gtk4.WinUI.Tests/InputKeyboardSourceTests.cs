@@ -13,6 +13,8 @@ public class InputKeyboardSourceTests : GtkTestBase
 	{
 		Run(() =>
 		{
+			// The pressed-key set is process-wide, and tests that raise Ctrl+A with RaiseKeyDownForTest leave A down.
+			WpfInput.Keyboard.SetKeyUp(WpfInput.Key.A);
 			Assert.Equal(CoreVirtualKeyStates.None, InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.A));
 			WpfInput.Keyboard.SetKeyDown(WpfInput.Key.A);
 			try
