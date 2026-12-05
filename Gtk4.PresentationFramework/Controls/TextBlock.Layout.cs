@@ -244,6 +244,7 @@ public partial class TextBlock
 			base.OnSizeAllocate(width, height, baseline);
 			var overflow = _cappedH || _cappedV || _owner.ClipToBounds ? Gtk.Overflow.Hidden : Gtk.Overflow.Visible;
 			if (Overflow != overflow) Overflow = overflow;
+			_owner.UpdateIsTrimmed();
 		}
 	}
 }

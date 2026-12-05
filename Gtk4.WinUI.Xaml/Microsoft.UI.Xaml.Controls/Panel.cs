@@ -7,7 +7,7 @@ using WpfC = System.Windows.Controls;
 namespace Microsoft.UI.Xaml.Controls;
 
 [Markup.ContentProperty(Name = "Children")]
-public class Panel : FrameworkElement
+public partial class Panel : FrameworkElement
 {
 	protected Panel()
 	{

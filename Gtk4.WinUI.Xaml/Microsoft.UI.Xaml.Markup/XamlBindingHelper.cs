@@ -11,7 +11,7 @@ using Windows.UI.Text;
 namespace Microsoft.UI.Xaml.Markup;
 
 /// <summary>Converts the string forms XAML attributes take into property values.</summary>
-public sealed class XamlBindingHelper
+public sealed partial class XamlBindingHelper
 {
 	XamlBindingHelper()
 	{

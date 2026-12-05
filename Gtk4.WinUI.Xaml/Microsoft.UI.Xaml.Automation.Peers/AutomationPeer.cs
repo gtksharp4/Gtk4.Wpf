@@ -12,7 +12,7 @@ namespace Microsoft.UI.Xaml.Automation.Peers;
 /// element (<see cref="Engine"/>); a peer a user type returns from <c>OnCreateAutomationPeer</c> is put in the
 /// engine's UI Automation tree through a bridge, so an overridden <c>*Core</c> member is what clients see.
 /// </summary>
-public class AutomationPeer : DependencyObject
+public partial class AutomationPeer : DependencyObject
 {
 	AutomationPeer? _eventsSource;
 
