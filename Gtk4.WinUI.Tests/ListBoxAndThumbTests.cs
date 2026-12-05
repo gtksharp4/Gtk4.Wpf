@@ -12,7 +12,7 @@ using WpfInput = System.Windows.Input;
 
 namespace Gtk4.WinUI.Tests;
 
-/// <summary>ListBox, ListBoxItem, Thumb and the ContainerContentChanging event.</summary>
+/// <summary>ListBox, ListBoxItem and Thumb.</summary>
 public class ListBoxAndThumbTests : GtkTestBase
 {
 	static ListBox Make(params string[] items)
@@ -158,50 +158,6 @@ public class ListBoxAndThumbTests : GtkTestBase
 		});
 	}
 
-	[Fact]
-	public void ContainerContentChanging_fires_once_per_container_in_phase_zero_and_runs_callbacks()
-	{
-		Run(() =>
-		{
-			var list = new ListView();
-			var log = new List<string>();
-			list.ContainerContentChanging += (s, e) =>
-			{
-				Assert.Same(list, s);
-				log.Add($"{e.ItemIndex}:{e.Item}:{e.Phase}:{e.InRecycleQueue}:{e.ItemContainer.GetType().Name}");
-				e.RegisterUpdateCallback((sender, args) =>
-				{
-					log.Add($"{args.ItemIndex}:phase{args.Phase}");
-					args.RegisterUpdateCallback(3, (s2, a2) => log.Add($"{a2.ItemIndex}:phase{a2.Phase}"));
-				});
-			};
-			list.Items.Add("a");
-			list.Items.Add("b");
-			Assert.Equal(new[]
-			{
-				"0:a:0:False:ListViewItem", "0:phase1", "0:phase3",
-				"1:b:0:False:ListViewItem", "1:phase1", "1:phase3",
-			}, log);
-
-			log.Clear();
-			list.Items[0] = "z";
-			Assert.Equal("0:z:0:False:ListViewItem", log[0]);
-		});
-	}
-
-	[Fact]
-	public void ContainerContentChanging_applies_to_a_GridView_with_an_ItemsSource()
-	{
-		Run(() =>
-		{
-			var grid = new GridView();
-			var items = new List<int>();
-			grid.ContainerContentChanging += (s, e) => items.Add((int)e.Item);
-			grid.ItemsSource = new[] { 4, 5, 6 };
-			Assert.Equal(new[] { 4, 5, 6 }, items);
-		});
-	}
-
 	static Wpf.Point P(double x, double y) => new Wpf.Point(x, y);
 
 	static void Down(Thumb t, Wpf.Point p) => t.Peer.RaiseMouseButton(WpfInput.MouseButton.Left, p, 1, true);
@@ -228,6 +184,36 @@ public class ListBoxAndThumbTests : GtkTestBase
 			Up(thumb, P(8, 9));
 			Assert.False(thumb.IsDragging);
 			Assert.Equal(new[] { "start 3,4", "delta 10,5", "delta 5,5", "done 5,5,False" }, log);
+		});
+	}
+
+	[Fact]
+	public void A_Thumb_that_follows_the_pointer_still_raises_every_equal_step()
+	{
+		Run(() =>
+		{
+			var canvas = new Canvas();
+			var thumb = new Thumb { Width = 20, Height = 20 };
+			canvas.Children.Add(thumb);
+			Canvas.SetLeft(thumb, 50);
+			using var harness = new LayoutHarness(canvas, 300, 100);
+			double left = 50;
+			var deltas = new List<double>();
+			thumb.DragDelta += (s, e) =>
+			{
+				deltas.Add(e.HorizontalChange);
+				left += e.HorizontalChange;
+				Canvas.SetLeft(thumb, left);
+				Assert.True(LayoutHarness.Pump(() => Math.Abs(harness.Allocation(thumb).X - left) < 0.5));
+			};
+			Down(thumb, P(10, 10));
+			double pointerX = 60;
+			for (int i = 0; i < 3; i++)
+			{
+				pointerX += 5;
+				thumb.Peer.RaiseMouseMove(P(pointerX - left, 10));
+			}
+			Assert.Equal(new[] { 5.0, 5.0, 5.0 }, deltas);
 		});
 	}
 

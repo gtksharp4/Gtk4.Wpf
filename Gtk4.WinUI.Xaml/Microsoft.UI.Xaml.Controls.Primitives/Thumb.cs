@@ -62,12 +62,23 @@ public sealed class Thumb : Control
 	Point _origin;
 	Point _previous;
 	Point _last;
+	Point _previousRoot;
 
 	public Thumb()
 	{
 	}
 
 	public bool IsDragging { get; private set; }
+
+	bool HasAncestor => ParentCore != null;
+
+	UIElement Root()
+	{
+		FrameworkElement top = this;
+		while (top.ParentCore is FrameworkElement parent)
+			top = parent;
+		return top;
+	}
 
 	public event DragStartedEventHandler? DragStarted;
 
@@ -95,6 +106,7 @@ public sealed class Thumb : Control
 		e.Handled = true;
 		IsDragging = true;
 		_origin = _previous = _last = point.Position;
+		_previousRoot = e.GetCurrentPoint(Root()).Position;
 		CapturePointer(e.Pointer);
 		DragStarted?.Invoke(this, new DragStartedEventArgs(_origin.X, _origin.Y));
 	}
@@ -106,10 +118,14 @@ public sealed class Thumb : Control
 			return;
 		var position = e.GetCurrentPoint(this).Position;
 		_last = position;
-		if (position == _previous)
+		// Duplicates are detected relative to the topmost ancestor: the owner moves the thumb to follow the pointer, so its
+		// own coordinates repeat on steady motion. A thumb with no ancestor can only use its own.
+		var root = e.GetCurrentPoint(Root()).Position;
+		if (HasAncestor ? root == _previousRoot : position == _previous)
 			return;
 		e.Handled = true;
 		_previous = position;
+		_previousRoot = root;
 		DragDelta?.Invoke(this, new DragDeltaEventArgs(position.X - _origin.X, position.Y - _origin.Y));
 	}
 

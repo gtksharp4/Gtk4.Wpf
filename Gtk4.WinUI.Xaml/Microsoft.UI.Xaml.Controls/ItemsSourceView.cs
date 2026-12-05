@@ -15,6 +15,9 @@ namespace Microsoft.UI.Xaml.Controls;
 public class ItemsSourceView : INotifyCollectionChanged
 {
 	readonly IList _list;
+	NotifyCollectionChangedEventHandler? _sourceHandler;
+	INotifyCollectionChanged? _notifying;
+	IObservableVector<object>? _vector;
 
 	public ItemsSourceView(object source)
 	{
@@ -29,9 +32,27 @@ public class ItemsSourceView : INotifyCollectionChanged
 			_ => throw new ArgumentException("The source must be an enumerable collection.", nameof(source)),
 		};
 		if (source is INotifyCollectionChanged notifying)
-			notifying.CollectionChanged += (s, e) => CollectionChanged?.Invoke(this, e);
+		{
+			_notifying = notifying;
+			_sourceHandler = (s, e) => CollectionChanged?.Invoke(this, e);
+			notifying.CollectionChanged += _sourceHandler;
+		}
 		else if (source is IObservableVector<object> vector)
+		{
+			_vector = vector;
 			vector.VectorChanged += OnVectorChanged;
+		}
+	}
+
+	/// <summary>Unsubscribes from the source; the repeater calls it on a view it created itself.</summary>
+	internal void Detach()
+	{
+		if (_notifying != null && _sourceHandler != null)
+			_notifying.CollectionChanged -= _sourceHandler;
+		if (_vector != null)
+			_vector.VectorChanged -= OnVectorChanged;
+		_notifying = null;
+		_vector = null;
 	}
 
 	public int Count => _list.Count;

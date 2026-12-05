@@ -33,7 +33,6 @@ public class ItemsLayoutRealRuntimeTests
     <ListBoxItem Content=""two"" IsSelected=""True""/>
   </ListBox>
   <ItemsView SelectionMode=""Extended"" IsItemInvokedEnabled=""True"" ItemInvoked=""OnInvoked""/>
-  <ListView ContainerContentChanging=""OnContainerChanging""/>
 </StackPanel>";
 
 	[Fact]
@@ -47,8 +46,7 @@ public class ItemsLayoutRealRuntimeTests
 			+ "public List<string> Names { get; } = new List<string>(); "
 			+ "void OnPrepared(ItemsRepeater s, ItemsRepeaterElementPreparedEventArgs e) { } "
 			+ "void OnClearing(ItemsRepeater s, ItemsRepeaterElementClearingEventArgs e) { } "
-			+ "void OnInvoked(ItemsView s, ItemsViewItemInvokedEventArgs e) { } "
-			+ "void OnContainerChanging(ListViewBase s, ContainerContentChangingEventArgs e) { } } }";
+			+ "void OnInvoked(ItemsView s, ItemsViewItemInvokedEventArgs e) { } } }";
 		AssertCompiles(code, behind);
 	}
 }

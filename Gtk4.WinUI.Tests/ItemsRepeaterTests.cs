@@ -418,6 +418,30 @@ public class ItemsRepeaterTests : GtkTestBase
 	}
 
 	[Fact]
+	public void Replacing_the_ItemsSource_stops_the_old_view_following_the_collection()
+	{
+		Run(() =>
+		{
+			var list = new ObservableCollection<string> { "x" };
+			var repeater = new ItemsRepeater { ItemsSource = list };
+			var first = repeater.ItemsSourceView;
+			int raised = 0;
+			first.CollectionChanged += (s, e) => raised++;
+			repeater.ItemsSource = new List<string> { "y" };
+			list.Add("z");
+			Assert.Equal(0, raised);
+
+			var shared = new ItemsSourceView(list);
+			int sharedRaised = 0;
+			shared.CollectionChanged += (s, e) => sharedRaised++;
+			repeater.ItemsSource = shared;
+			repeater.ItemsSource = null!;
+			list.Add("w");
+			Assert.Equal(1, sharedRaised);
+		});
+	}
+
+	[Fact]
 	public void ItemsSourceView_reads_lists_enumerables_and_forwards_changes()
 	{
 		Run(() =>

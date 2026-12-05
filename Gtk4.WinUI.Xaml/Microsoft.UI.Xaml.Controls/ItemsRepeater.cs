@@ -59,6 +59,7 @@ public class ItemsRepeater : FrameworkElement
 	readonly List<UIElement> _elements = new List<UIElement>();
 	readonly IReadOnlyList<UIElement> _readOnly;
 	ItemsSourceView? _view;
+	bool _ownsView;
 	LayoutContext? _context;
 	object? _builtWith;
 
@@ -170,8 +171,14 @@ public class ItemsRepeater : FrameworkElement
 	void SetSource(object? source)
 	{
 		if (_view != null)
+		{
 			_view.CollectionChanged -= OnCollectionChanged;
-		_view = source == null ? null : source as ItemsSourceView ?? new ItemsSourceView(source);
+			if (_ownsView)
+				_view.Detach();
+		}
+		var supplied = source as ItemsSourceView;
+		_ownsView = source != null && supplied == null;
+		_view = source == null ? null : supplied ?? new ItemsSourceView(source);
 		if (_view != null)
 			_view.CollectionChanged += OnCollectionChanged;
 		Rebuild();
