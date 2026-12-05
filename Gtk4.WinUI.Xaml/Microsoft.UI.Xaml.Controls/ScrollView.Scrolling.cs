@@ -71,6 +71,7 @@ public partial class ScrollView
 	{
 		if (options == null)
 			throw new ArgumentNullException(nameof(options));
+		AnnounceScroll(options, horizontalOffset, verticalOffset);
 		return ScrollToCore(horizontalOffset, verticalOffset);
 	}
 
@@ -82,6 +83,7 @@ public partial class ScrollView
 	{
 		if (options == null)
 			throw new ArgumentNullException(nameof(options));
+		AnnounceScroll(options, HorizontalOffset + horizontalOffsetDelta, VerticalOffset + verticalOffsetDelta);
 		return ScrollBy(horizontalOffsetDelta, verticalOffsetDelta);
 	}
 
@@ -102,6 +104,7 @@ public partial class ScrollView
 	{
 		if (options == null)
 			throw new ArgumentNullException(nameof(options));
+		AnnounceZoom(options, zoomFactor, centerPoint);
 		return ZoomToCore(zoomFactor, centerPoint);
 	}
 
@@ -112,6 +115,7 @@ public partial class ScrollView
 	{
 		if (options == null)
 			throw new ArgumentNullException(nameof(options));
+		AnnounceZoom(options, _zoom + zoomFactorDelta, centerPoint);
 		return ZoomBy(zoomFactorDelta, centerPoint);
 	}
 

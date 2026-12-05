@@ -12,8 +12,8 @@ namespace Microsoft.UI.Xaml.Controls;
 /// once (animation modes are accepted and not animated, so <see cref="State"/> stays Idle and StateChanged is never
 /// raised). Zoom scales the content through a GTK transform: the extent grows with the zoom factor and the content
 /// keeps its layout size. Not implemented: snap points, anchoring (candidates are kept, no anchor is chosen),
-/// rails, chaining and <see cref="IgnoredInputKinds"/> (stored), composition animation hooks, and the
-/// ScrollPresenter and ExpressionAnimationSources members.
+/// rails, chaining and <see cref="IgnoredInputKinds"/> (stored) and composition animation hooks (the animation
+/// starting events are raised for Enabled animation modes, see <see cref="ScrollAnimationStarting"/>).
 /// </summary>
 [Markup.ContentProperty(Name = "Content")]
 public partial class ScrollView : Control
