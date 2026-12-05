@@ -7,6 +7,21 @@ namespace System.Windows.Controls.Web.Engines;
 /// One embedded browser engine (Edge WebView2, WebKitGTK or WKWebView) behind a GTK widget. Plain .NET types only, so
 /// the WinUI <c>WebView2</c> element and, later, the WPF <c>WebBrowser</c> can share the engines. Every member is
 /// used on the GTK/UI thread, and every event is raised there.
+/// <para>
+/// Lifecycle: <c>WebViewEngines.Create</c> returns the engine at once; the element hosts <see cref="Widget"/> and then
+/// awaits <see cref="InitializeAsync"/>. Engines that need a realized toplevel (Edge needs its HWND, WKWebView its
+/// NSWindow) complete it once the widget is in a shown window. Members other than <see cref="InitializeAsync"/> are
+/// used only after it completed; disposing the engine cancels a pending one. <see cref="OnHostLayout"/> is the only
+/// layout signal: engines must not poll.
+/// </para>
+/// <para>
+/// Engines catch every exception in native callbacks (a managed exception leaving one ends the process); URIs cross
+/// this interface as strings for that reason, so no callback ever parses one.
+/// </para>
+/// <para>
+/// A canceled navigation (<see cref="WebViewNavigationStartingArgs.Cancel"/>) is followed by
+/// <see cref="NavigationCompleted"/> with IsSuccess false and web error status 14 (OperationCanceled), as in WebView2.
+/// </para>
 /// </summary>
 internal interface IWebViewEngine : IDisposable
 {
@@ -20,12 +35,21 @@ internal interface IWebViewEngine : IDisposable
 
 	bool CanGoForward { get; }
 
-	/// <summary>The current document URI, or <c>null</c> before the first navigation.</summary>
-	Uri? Source { get; }
+	/// <summary>The current document URI, or empty before the first navigation.</summary>
+	string Source { get; }
 
 	string DocumentTitle { get; }
 
-	void Navigate(Uri uri);
+	/// <summary>Completes once the browser exists (see the lifecycle remarks); a failure faults the task.</summary>
+	Task InitializeAsync();
+
+	/// <summary>
+	/// Called by the host element after each arrange, on map and unmap and when its visibility changes.
+	/// <paramref name="isVisible"/> is false when the element is collapsed, hidden or unmapped.
+	/// </summary>
+	void OnHostLayout(bool isVisible);
+
+	void Navigate(string uri);
 
 	void NavigateToString(string html);
 
@@ -37,7 +61,7 @@ internal interface IWebViewEngine : IDisposable
 	void PostWebMessageAsString(string message);
 
 	/// <summary>Registers a script that runs in every new document before its own scripts; returns its id.</summary>
-	string AddScriptToExecuteOnDocumentCreated(string javaScript);
+	Task<string> AddScriptToExecuteOnDocumentCreatedAsync(string javaScript);
 
 	void RemoveScriptToExecuteOnDocumentCreated(string id);
 
@@ -118,7 +142,7 @@ internal sealed record WebViewEngineOptions
 
 internal sealed class WebViewNavigationStartingArgs : EventArgs
 {
-	public WebViewNavigationStartingArgs(Uri uri, bool isUserInitiated, bool isRedirected, ulong navigationId)
+	public WebViewNavigationStartingArgs(string uri, bool isUserInitiated, bool isRedirected, ulong navigationId)
 	{
 		Uri = uri;
 		IsUserInitiated = isUserInitiated;
@@ -126,7 +150,7 @@ internal sealed class WebViewNavigationStartingArgs : EventArgs
 		NavigationId = navigationId;
 	}
 
-	public Uri Uri { get; }
+	public string Uri { get; }
 
 	public bool IsUserInitiated { get; }
 

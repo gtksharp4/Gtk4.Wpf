@@ -2,6 +2,7 @@ using System;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using System.Windows.Controls.Web.Engines;
+using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.Web.WebView2.Core;
 using Xunit;
@@ -13,15 +14,17 @@ public class WebView2Tests : GtkTestBase
 	/// <summary>Installs a fake engine factory for the test and restores the OS engines afterwards.</summary>
 	sealed class FakeScope : IDisposable
 	{
-		public FakeScope(bool available = true)
+		public FakeScope(bool available = true, bool deferInit = false)
 		{
 			WebViewEngines.Factory = options =>
 			{
 				if (!available)
-					return Task.FromResult(WebViewEngineResult.Unavailable("test: no engine"));
+					return WebViewEngineResult.Unavailable("test: no engine");
 				Engine = new FakeWebViewEngine(options);
+				if (deferInit)
+					Engine.InitializeGate = new TaskCompletionSource<object?>();
 				Created++;
-				return Task.FromResult(WebViewEngineResult.Available(Engine));
+				return WebViewEngineResult.Available(Engine);
 			};
 			WebViewEngines.ProbeOverride = () => available
 				? new WebViewEngineAvailability(true, string.Empty, "1.2.3.4")
@@ -155,14 +158,16 @@ public class WebView2Tests : GtkTestBase
 			Assert.Equal(CoreWebView2WebErrorStatus.Unknown, completed[0].WebErrorStatus);
 			web.Source = new Uri("https://example.org/blocked");
 			Assert.Equal(2, started.Count);
-			Assert.Single(completed);
+			Assert.Equal(2, completed.Count);
+			Assert.False(completed[1].IsSuccess);
+			Assert.Equal(CoreWebView2WebErrorStatus.OperationCanceled, completed[1].WebErrorStatus);
 			Assert.Equal("https://example.org/ok", web.CoreWebView2.Source);
 			scope.Engine.AutoComplete = false;
 			web.CoreWebView2.Navigate("https://example.org/fail");
 			scope.Engine.Complete(false, 404, (int)CoreWebView2WebErrorStatus.HostNameNotResolved);
-			Assert.False(completed[1].IsSuccess);
-			Assert.Equal(404, completed[1].HttpStatusCode);
-			Assert.Equal(CoreWebView2WebErrorStatus.HostNameNotResolved, completed[1].WebErrorStatus);
+			Assert.False(completed[2].IsSuccess);
+			Assert.Equal(404, completed[2].HttpStatusCode);
+			Assert.Equal(CoreWebView2WebErrorStatus.HostNameNotResolved, completed[2].WebErrorStatus);
 		});
 	}
 
@@ -476,15 +481,76 @@ public class WebView2Tests : GtkTestBase
 	}
 
 	[Fact]
-	public void The_default_engines_report_unavailable_until_the_OS_lanes_exist()
+	public void The_default_engine_matches_its_probe()
 	{
 		Run(() =>
 		{
 			var availability = WebViewEngines.Probe();
-			var result = WebViewEngines.CreateAsync(new WebViewEngineOptions()).GetAwaiter().GetResult();
+			var result = WebViewEngines.Create(new WebViewEngineOptions());
 			Assert.Equal(availability.IsAvailable, result.IsAvailable);
-			if (!result.IsAvailable)
+			if (result.IsAvailable)
+				result.Engine!.Dispose();
+			else
 				Assert.False(string.IsNullOrEmpty(result.Reason));
+		});
+	}
+
+	[Fact]
+	public void A_throwing_initialized_handler_does_not_block_later_navigation()
+	{
+		Run(() =>
+		{
+			using var scope = new FakeScope();
+			var web = new WebView2();
+			web.CoreWebView2Initialized += (s, e) => throw new InvalidOperationException("handler");
+			var task = web.EnsureCoreWebView2Async().AsTask();
+			Assert.True(Pump(() => task.IsCompleted));
+			Assert.NotNull(web.CoreWebView2);
+			web.Source = new Uri("https://example.org/after");
+			Assert.Contains("Navigate https://example.org/after", scope.Engine.Calls);
+		});
+	}
+
+	[Fact]
+	public void Initialization_waits_for_the_engine_and_the_widget_is_hosted_meanwhile()
+	{
+		Run(() =>
+		{
+			using var scope = new FakeScope(deferInit: true);
+			var web = new WebView2();
+			web.Source = new Uri("https://example.org/");
+			Assert.Null(web.CoreWebView2);
+			Assert.Equal(1, scope.Engine.InitializeCalls);
+			Assert.Same(scope.Engine, ((WebViewHostElement)web.Peer).Engine);
+			Assert.Empty(scope.Engine.Calls);
+			var window = new Window { NoActivate = true, Content = web };
+			window.Activate();
+			scope.Engine.InitializeGate!.SetResult(null);
+			Assert.True(Pump(() => web.CoreWebView2 != null));
+			Assert.Contains("Navigate https://example.org/", scope.Engine.Calls);
+			Assert.Contains(true, scope.Engine.HostLayouts);
+			window.Close();
+		});
+	}
+
+	[Fact]
+	public void The_engine_widget_gets_the_arranged_size_and_none_when_collapsed()
+	{
+		Run(() =>
+		{
+			using var scope = new FakeScope();
+			var web = new WebView2 { Source = new Uri("https://example.org/") };
+			var grid = new Grid { Width = 300, Height = 200 };
+			grid.Children.Add(web);
+			var window = new Window { NoActivate = true, Content = grid };
+			window.Activate();
+			var widget = scope.Engine.Widget;
+			Assert.True(Pump(() => widget.Width == 300 && widget.Height == 200));
+			Assert.Equal(300, web.ActualWidth);
+			Assert.Equal(200, web.ActualHeight);
+			web.Visibility = Visibility.Collapsed;
+			Assert.True(Pump(() => scope.Engine.HostLayouts.Count > 0 && !scope.Engine.HostLayouts[^1]));
+			window.Close();
 		});
 	}
 

@@ -49,21 +49,21 @@ internal readonly struct WebViewEngineAvailability
 internal static class WebViewEngines
 {
 	/// <summary>Replaces the OS engines (tests); <c>null</c> restores them.</summary>
-	internal static Func<WebViewEngineOptions, Task<WebViewEngineResult>>? Factory { get; set; }
+	internal static Func<WebViewEngineOptions, WebViewEngineResult>? Factory { get; set; }
 
 	/// <summary>Replaces the availability probe together with <see cref="Factory"/>.</summary>
 	internal static Func<WebViewEngineAvailability>? ProbeOverride { get; set; }
 
 	/// <summary>
-	/// Creates the engine of this OS, or says why there is none. Never throws. The task of a real engine completes on
-	/// the GTK/UI thread: the element continues on whatever thread completes it, and no synchronization context exists.
+	/// Creates the engine of this OS, or says why there is none. Never throws. The engine is not usable until its
+	/// <see cref="IWebViewEngine.InitializeAsync"/> completed (after its widget is hosted in a shown window).
 	/// </summary>
-	public static async Task<WebViewEngineResult> CreateAsync(WebViewEngineOptions options)
+	public static WebViewEngineResult Create(WebViewEngineOptions options)
 	{
 		try
 		{
 			var factory = Factory;
-			return await (factory != null ? factory(options) : CreateForOs(options)).ConfigureAwait(true);
+			return factory != null ? factory(options) : CreateForOs(options);
 		}
 		catch (Exception e)
 		{
@@ -87,33 +87,28 @@ internal static class WebViewEngines
 		}
 	}
 
-	// Each OS lane adds its one line here.
-	static Task<WebViewEngineResult> CreateForOs(WebViewEngineOptions options)
+	static WebViewEngineResult CreateForOs(WebViewEngineOptions options)
 	{
 		if (OperatingSystem.IsWindows())
-			return Task.FromResult(NoEngine("Edge WebView2"));
+			return EdgeWebViewEngine.Create(options);
 		if (OperatingSystem.IsLinux())
-			return Task.FromResult(NoEngine("WebKitGTK"));
+			return WebKitGtkEngine.Create(options);
 		if (OperatingSystem.IsMacOS())
-			return Task.FromResult(NoEngine("WKWebView"));
-		return Task.FromResult(NoEngine("any browser engine"));
+			return WKWebViewEngine.Create(options);
+		return WebViewEngineResult.Unavailable(NotImplemented("any browser engine"));
 	}
 
 	static WebViewEngineAvailability ProbeForOs()
 	{
 		if (OperatingSystem.IsWindows())
-			return Unavailable("Edge WebView2");
+			return EdgeWebViewEngine.Probe();
 		if (OperatingSystem.IsLinux())
-			return Unavailable("WebKitGTK");
+			return WebKitGtkEngine.Probe();
 		if (OperatingSystem.IsMacOS())
-			return Unavailable("WKWebView");
-		return Unavailable("any browser engine");
+			return WKWebViewEngine.Probe();
+		return new WebViewEngineAvailability(false, NotImplemented("any browser engine"), string.Empty);
 	}
 
-	static WebViewEngineResult NoEngine(string engine) => WebViewEngineResult.Unavailable(Reason(engine));
-
-	static WebViewEngineAvailability Unavailable(string engine) =>
-		new(false, Reason(engine), string.Empty);
-
-	static string Reason(string engine) => "No browser engine is available: the " + engine + " engine is not implemented yet.";
+	internal static string NotImplemented(string engine) =>
+		"No browser engine is available: the " + engine + " engine is not implemented yet.";
 }

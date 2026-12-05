@@ -169,39 +169,69 @@ public class WebView2 : FrameworkElement
 		Exception? failure = null;
 		try
 		{
-			var options = environment.ToEngineOptions(controllerOptions, ToArgb(DefaultBackgroundColor));
-			var result = await WebViewEngines.CreateAsync(options)
-				.ConfigureAwait(true);
+			var options = environment.ToEngineOptions(
+				controllerOptions, CoreWebView2Environment.ToArgb(DefaultBackgroundColor));
+			var result = WebViewEngines.Create(options);
 			if (!result.IsAvailable)
 				throw CoreWebView2Environment.RuntimeNotFound(result.Reason, result.Error);
+			var engine = result.Engine!;
 			if (_closed)
 			{
-				result.Engine!.Dispose();
+				engine.Dispose();
 				throw new InvalidOperationException("The WebView2 was closed.");
 			}
-			Attach(result.Engine!, environment);
+			// Host the widget first: real engines need it realized in a window to create their browser.
+			_engine = engine;
+			Host.Attach(engine);
+			try
+			{
+				await engine.InitializeAsync().ConfigureAwait(true);
+			}
+			catch
+			{
+				if (!_closed)
+				{
+					_engine = null;
+					Host.Attach(null);
+					engine.Dispose();
+				}
+				throw;
+			}
+			if (_closed)
+				throw new InvalidOperationException("The WebView2 was closed.");
+			AttachCore(engine, environment);
 		}
 		catch (Exception e)
 		{
 			failure = e;
 			_pending.Clear();
 		}
-		CoreWebView2Initialized?.Invoke(this, new CoreWebView2InitializedEventArgs(failure));
+		Exception? handlerFailure = null;
+		try
+		{
+			CoreWebView2Initialized?.Invoke(this, new CoreWebView2InitializedEventArgs(failure));
+		}
+		catch (Exception e)
+		{
+			handlerFailure = e;
+		}
 		if (failure != null)
 			throw failure;
-		if (_closed)
-			return;
-		var queued = _pending.ToArray();
-		_pending.Clear();
-		_ready = true;
-		foreach (var action in queued)
-			action(_engine!);
-		_pending.Clear();
+		if (!_closed)
+		{
+			// Flushed even when a handler threw, or later Source sets would be queued forever.
+			var queued = _pending.ToArray();
+			_pending.Clear();
+			_ready = true;
+			foreach (var action in queued)
+				action(_engine!);
+		}
+		if (handlerFailure != null)
+			throw handlerFailure;
 	}
 
-	void Attach(IWebViewEngine engine, CoreWebView2Environment environment)
+	void AttachCore(IWebViewEngine engine, CoreWebView2Environment environment)
 	{
-		_engine = engine;
 		_core = new CoreWebView2(engine, environment);
 		_core.NavigationStarting += (s, e) => NavigationStarting?.Invoke(this, e);
 		_core.NavigationCompleted += (s, e) =>
@@ -213,11 +243,8 @@ public class WebView2 : FrameworkElement
 		_core.ProcessFailed += (s, e) => CoreProcessFailed?.Invoke(this, e);
 		_core.HistoryChanged += (s, e) => SyncHistory();
 		_core.SourceChanged += (s, e) => SyncSource();
-		engine.SetDefaultBackgroundColor(ToArgb(DefaultBackgroundColor));
-		Host.Attach(engine);
+		engine.SetDefaultBackgroundColor(CoreWebView2Environment.ToArgb(DefaultBackgroundColor));
 	}
-
-	static uint ToArgb(global::Windows.UI.Color c) => (uint)((c.A << 24) | (c.R << 16) | (c.G << 8) | c.B);
 
 	void SyncHistory()
 	{
@@ -246,11 +273,11 @@ public class WebView2 : FrameworkElement
 	{
 		if (_syncingSource || uri == null || _closed)
 			return;
-		WhenReady(engine => engine.Navigate(uri));
+		WhenReady(engine => engine.Navigate(uri.OriginalString));
 	}
 
 	void OnDefaultBackgroundColorChanged(global::Windows.UI.Color color) =>
-		_engine?.SetDefaultBackgroundColor(ToArgb(color));
+		_engine?.SetDefaultBackgroundColor(CoreWebView2Environment.ToArgb(color));
 
 	// Runs the action now, or after initialization (which it starts); a failed initialization drops it.
 	void WhenReady(Action<IWebViewEngine> action)

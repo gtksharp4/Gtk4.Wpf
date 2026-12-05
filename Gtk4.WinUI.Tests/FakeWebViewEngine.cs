@@ -8,7 +8,7 @@ namespace Gtk4.WinUI.Tests;
 /// <summary>An engine that records every call and lets a test raise the engine events.</summary>
 sealed class FakeWebViewEngine : IWebViewEngine
 {
-	readonly List<Uri> _history = new List<Uri>();
+	readonly List<string> _history = new List<string>();
 	int _index = -1;
 	int _nextScriptId;
 	ulong _nextNavigationId;
@@ -28,7 +28,7 @@ sealed class FakeWebViewEngine : IWebViewEngine
 
 	public bool CanGoForward => _index >= 0 && _index < _history.Count - 1;
 
-	public Uri? Source => _index >= 0 ? _history[_index] : null;
+	public string Source => _index >= 0 ? _history[_index] : string.Empty;
 
 	public string DocumentTitle { get; set; } = string.Empty;
 
@@ -69,16 +69,16 @@ sealed class FakeWebViewEngine : IWebViewEngine
 
 	public event EventHandler<WebViewProcessFailedArgs>? ProcessFailed;
 
-	public void Navigate(Uri uri)
+	public void Navigate(string uri)
 	{
-		Calls.Add("Navigate " + uri.OriginalString);
+		Calls.Add("Navigate " + uri);
 		Load(uri, true);
 	}
 
 	public void NavigateToString(string html)
 	{
 		Calls.Add("NavigateToString " + html);
-		Load(new Uri("about:blank"), true);
+		Load("about:blank", true);
 	}
 
 	public Task<string> ExecuteScriptAsync(string javaScript)
@@ -91,11 +91,26 @@ sealed class FakeWebViewEngine : IWebViewEngine
 
 	public void PostWebMessageAsString(string message) => Posted.Add("string:" + message);
 
-	public string AddScriptToExecuteOnDocumentCreated(string javaScript)
+	/// <summary>When set, <see cref="InitializeAsync"/> completes only when the test completes this source.</summary>
+	public TaskCompletionSource<object?>? InitializeGate { get; set; }
+
+	public int InitializeCalls { get; private set; }
+
+	public List<bool> HostLayouts { get; } = new List<bool>();
+
+	public Task InitializeAsync()
+	{
+		InitializeCalls++;
+		return InitializeGate?.Task ?? Task.CompletedTask;
+	}
+
+	public void OnHostLayout(bool isVisible) => HostLayouts.Add(isVisible);
+
+	public Task<string> AddScriptToExecuteOnDocumentCreatedAsync(string javaScript)
 	{
 		string id = (++_nextScriptId).ToString();
 		AddedScripts[id] = javaScript;
-		return id;
+		return Task.FromResult(id);
 	}
 
 	public void RemoveScriptToExecuteOnDocumentCreated(string id) => AddedScripts.Remove(id);
@@ -149,12 +164,15 @@ sealed class FakeWebViewEngine : IWebViewEngine
 		NavigationCompleted?.Invoke(this, new WebViewNavigationCompletedArgs(success, status, error, id));
 	}
 
-	void Load(Uri uri, bool user)
+	void Load(string uri, bool user)
 	{
 		var args = new WebViewNavigationStartingArgs(uri, user, false, ++_nextNavigationId);
 		NavigationStarting?.Invoke(this, args);
 		if (args.Cancel)
+		{
+			NavigationCompleted?.Invoke(this, new WebViewNavigationCompletedArgs(false, 0, 14, args.NavigationId));
 			return;
+		}
 		if (_index < _history.Count - 1)
 			_history.RemoveRange(_index + 1, _history.Count - _index - 1);
 		_history.Add(uri);

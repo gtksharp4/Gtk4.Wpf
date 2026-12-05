@@ -24,6 +24,7 @@ public sealed class CoreWebView2
 			if (!_closed)
 				_engine.ApplySettings(Settings!.Snapshot);
 		});
+		_engine.ApplySettings(Settings.Snapshot);
 		_engine.NavigationStarting += OnNavigationStarting;
 		_engine.ContentLoading += OnContentLoading;
 		_engine.DomContentLoaded += OnDomContentLoaded;
@@ -46,7 +47,7 @@ public sealed class CoreWebView2
 	public string DocumentTitle => _closed ? string.Empty : _engine.DocumentTitle;
 
 	/// <summary>The current document's URI; empty before the first navigation.</summary>
-	public string Source => _closed ? string.Empty : _engine.Source?.OriginalString ?? string.Empty;
+	public string Source => _closed ? string.Empty : _engine.Source ?? string.Empty;
 
 	public event TypedEventHandler<CoreWebView2, CoreWebView2NavigationStartingEventArgs>? NavigationStarting;
 
@@ -69,9 +70,9 @@ public sealed class CoreWebView2
 	/// <exception cref="ArgumentException"><paramref name="uri"/> is not an absolute URI.</exception>
 	public void Navigate(string uri)
 	{
-		if (uri == null || !Uri.TryCreate(uri, UriKind.Absolute, out Uri? parsed))
+		if (uri == null || !Uri.TryCreate(uri, UriKind.Absolute, out _))
 			throw new ArgumentException("The URI is not an absolute URI.", nameof(uri));
-		Engine().Navigate(parsed);
+		Engine().Navigate(uri);
 	}
 
 	public void NavigateToString(string htmlContent)
@@ -90,7 +91,7 @@ public sealed class CoreWebView2
 	public IAsyncOperation<string> AddScriptToExecuteOnDocumentCreatedAsync(string javaScript)
 	{
 		if (javaScript == null) throw new ArgumentNullException(nameof(javaScript));
-		return Task.FromResult(Engine().AddScriptToExecuteOnDocumentCreated(javaScript)).AsAsyncOperation();
+		return Engine().AddScriptToExecuteOnDocumentCreatedAsync(javaScript).AsAsyncOperation();
 	}
 
 	public void RemoveScriptToExecuteOnDocumentCreated(string id) =>

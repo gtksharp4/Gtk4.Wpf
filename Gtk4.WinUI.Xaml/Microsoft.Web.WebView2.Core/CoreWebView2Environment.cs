@@ -86,14 +86,19 @@ public sealed class CoreWebView2Environment
 			AdditionalBrowserArguments = Options?.AdditionalBrowserArguments ?? string.Empty,
 			Language = Options?.Language ?? string.Empty,
 			DefaultBackgroundColor = color.HasValue
-				? (uint)((color.Value.A << 24) | (color.Value.R << 16) | (color.Value.G << 8) | color.Value.B)
+				? ToArgb(color.Value)
 				: defaultBackground,
 			IsInPrivateModeEnabled = controller?.IsInPrivateModeEnabled ?? false,
 			ProfileName = controller?.ProfileName ?? string.Empty,
 		};
 	}
 
+	internal static uint ToArgb(global::Windows.UI.Color c) => (uint)((c.A << 24) | (c.R << 16) | (c.G << 8) | c.B);
+
 	/// <summary>The failure of the real control when the WebView2 runtime is not installed.</summary>
-	internal static COMException RuntimeNotFound(string reason, Exception? inner) =>
-		new COMException("The WebView2 runtime could not be found. " + reason, ErrorFileNotFound);
+	internal static COMException RuntimeNotFound(string reason, Exception? inner)
+	{
+		string cause = inner != null && inner.Message != reason ? " (" + inner.Message + ")" : string.Empty;
+		return new COMException("The WebView2 runtime could not be found. " + reason + cause, ErrorFileNotFound);
+	}
 }

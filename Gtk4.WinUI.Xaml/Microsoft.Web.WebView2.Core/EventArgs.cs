@@ -13,7 +13,7 @@ public sealed class CoreWebView2NavigationStartingEventArgs
 		_args = args;
 	}
 
-	public string Uri => _args.Uri.OriginalString;
+	public string Uri => _args.Uri;
 
 	public bool IsUserInitiated => _args.IsUserInitiated;
 
