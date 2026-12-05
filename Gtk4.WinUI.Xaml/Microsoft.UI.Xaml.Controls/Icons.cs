@@ -40,6 +40,8 @@ public class IconElement : FrameworkElement
 
 	void ApplyForeground()
 	{
+		if (Peer is not WpfC.TextBlock)
+			return;
 		var brush = Foreground;
 		if (brush == null) ApplyInheritedForeground();
 		else TextPeer.Foreground = brush.ToWpf();

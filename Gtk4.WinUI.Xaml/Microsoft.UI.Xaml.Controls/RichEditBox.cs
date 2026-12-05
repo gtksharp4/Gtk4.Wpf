@@ -18,7 +18,7 @@ public sealed class RichEditBoxTextChangingEventArgs
 /// <summary>
 /// A multi-line text box with a <see cref="Document"/>. It is a plain-text box: the text is edited in an inner
 /// <see cref="TextBox"/> and exposed through <see cref="RichEditTextDocument.GetText"/> and SetText; there are no
-/// character or paragraph formats, no selection range model and no clipboard format choices. AcceptsReturn and
+/// character or paragraph formats and no clipboard format choices; ranges and the selection are plain-text (see ITextRange). AcceptsReturn and
 /// TextWrapping default to true and Wrap as in the real control. IsSpellCheckEnabled and IsTextPredictionEnabled
 /// are stored only.
 /// </summary>
@@ -35,6 +35,7 @@ public class RichEditBox : Control
 	public RichEditBox()
 	{
 		_document = new RichEditTextDocument(() => _box.Text, text => _box.Text = text);
+		_document.AttachSelection(() => (_box.SelectionStart, _box.SelectionLength), (s, l) => _box.Select(s, l));
 		_header.Margin = new Thickness(0, 0, 0, 4);
 		_root.Children.Add(_header);
 		_root.Children.Add(_box);

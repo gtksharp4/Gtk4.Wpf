@@ -165,6 +165,27 @@ Microsoft.UI.Xaml.FrameworkElement.SetThemeResourceBinding | theme-resource bind
 Microsoft.UI.Xaml.Window.Width | not a member of the real Window: the census resolved the Gallery's own extension; use AppWindow.Resize
 Microsoft.UI.Xaml.Window.Height | not a member of the real Window: the census resolved the Gallery's own extension; use AppWindow.Resize
 Microsoft.UI.Xaml.Window.Compositor | the Composition layer is not implemented
+Microsoft.UI.Xaml.Controls.AnimatedVisualPlayer | plays an IAnimatedVisual built from a Composition Compositor and Visual tree, which are not implemented
+Microsoft.UI.Xaml.Controls.IAnimatedVisual | RootVisual is a Composition Visual, which is not implemented
+Microsoft.UI.Xaml.Controls.IAnimatedVisualSource | TryCreateAnimatedVisual takes a Composition Compositor, which is not implemented
+Microsoft.UI.Xaml.Controls.IAnimatedVisualSource2 | TryCreateAnimatedVisual takes a Composition Compositor, which is not implemented
+Microsoft.UI.Xaml.Controls.InkCanvas | ink input and rendering (Windows.UI.Input.Inking, InkPresenter) have no GTK counterpart; a canvas that cannot draw would hide that
+Microsoft.UI.Xaml.Controls.InkToolbar | needs an InkCanvas and the Windows.UI.Input.Inking pen model
+Microsoft.UI.Xaml.Controls.InkToolbarTool | part of the ink toolbar, which needs an InkCanvas
+Microsoft.UI.Xaml.Controls.InkToolbarButtonFlyoutPlacement | part of the ink toolbar, which needs an InkCanvas
+Microsoft.UI.Xaml.Controls.InkToolbarInitialControls | part of the ink toolbar, which needs an InkCanvas
+Microsoft.UI.Xaml.Controls.InkToolbarBallpointPenButton | part of the ink toolbar, which needs an InkCanvas
+Microsoft.UI.Xaml.Controls.InkToolbarEraserButton | part of the ink toolbar, which needs an InkCanvas
+Microsoft.UI.Xaml.Controls.InkToolbarHighlighterButton | part of the ink toolbar, which needs an InkCanvas
+Microsoft.UI.Xaml.Controls.InkToolbarPenButton | part of the ink toolbar, which needs an InkCanvas
+Microsoft.UI.Xaml.Controls.InkToolbarPencilButton | part of the ink toolbar, which needs an InkCanvas
+Microsoft.UI.Xaml.Controls.InkToolbarToolButton | part of the ink toolbar, which needs an InkCanvas
+Microsoft.UI.Xaml.Controls.MapControl | needs a map service (Bing Maps tiles and a service token); there is no portable equivalent
+Microsoft.UI.Text.TextConstants | the undefined and auto values are sentinels of the Windows rich edit engine that the metadata does not state
+Microsoft.UI.Text.ITextRange.CharacterFormat | the RichEditBox holds plain text: there are no character formats
+Microsoft.UI.Text.ITextRange.ParagraphFormat | the RichEditBox holds plain text: there are no paragraph formats
+Microsoft.UI.Text.RichEditTextDocument.GetMathML | the RichEditBox does not render or edit math
+Microsoft.UI.Text.RichEditTextDocument.SetMathML | the RichEditBox does not render or edit math
 ```
 
 See also: [support-matrix.md](support-matrix.md) (per-type status), [census.md](census.md),

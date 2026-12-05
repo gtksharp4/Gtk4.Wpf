@@ -74,8 +74,11 @@ public partial class UIElement : DependencyObject
 			Peer.RenderTransformOrigin = new Wpf.Point(((Point)value!).X, ((Point)value!).Y);
 	}
 
-	internal override void OnPropertyChangedCore(DependencyProperty dp, object? oldValue, object? newValue) =>
+	internal override void OnPropertyChangedCore(DependencyProperty dp, object? oldValue, object? newValue)
+	{
 		ApplyToPeer(dp, newValue);
+		OnTransitionPropertyChanged(dp, oldValue, newValue);
+	}
 
 	public void Measure(Size availableSize)
 	{
