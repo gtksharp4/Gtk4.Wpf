@@ -26,14 +26,13 @@ Deviations from WebView2:
   custom scheme `gtk4-vhost://host/path`: `Navigate`, and link clicks to `http(s)://host/...`, are redirected to it, and
   `Source` and the navigation events report the `https://host/...` form. Absolute `https://host/...` URLs written inside
   a page (images, scripts, `fetch`) are not mapped, and the page's origin is `gtk4-vhost://host`, not `https://host`.
-  `Deny` and `DenyCors` both answer 403 resp. serve the file; WebKit gives no per-origin distinction here.
+  `Deny` answers 403; `Allow` and `DenyCors` both serve the file (no cross-origin distinction).
 - **DOMContentLoaded** is reported through a document-start user script (top frame only) that posts to an internal
   message handler, so it arrives asynchronously, and only for pages loaded after the engine was created.
 - **Web messages.** `window.chrome.webview` is a shim injected as a user script in every frame at document start; it is
   not present in the initial `about:blank`. `AdditionalObjects` is always empty. The page can also reach
   `window.webkit.messageHandlers`.
-- **`ExecuteScriptAsync`** returns `"null"` for an exception thrown by the script, and does not await promises the way
-  WebKit does not (it returns what `jsc_value_to_json` gives).
+- **`ExecuteScriptAsync`** returns `"null"` for an exception thrown by the script. The result is what `jsc_value_to_json` gives (not verified for promises).
 - **Navigation events.** `NavigationStarting` is main frame only (needs `webkit_navigation_action_is_for_main_frame`,
   WebKitGTK 2.44; older builds also report subframe navigations). `NavigationCompleted` fires once per navigation;
   `HttpStatusCode` comes from the main resource response (200 for `NavigateToString`, 0 when there is no response).
@@ -42,8 +41,7 @@ Deviations from WebView2:
   failures are `Unknown`. The 404 of a mapped host is a success with status 404, as in WebView2.
 - **SourceChanged.** `IsNewDocument` is true at commit; a `notify::uri` outside a load (fragment, `pushState`) reports
   false.
-- **Settings.** `IsScriptEnabled`, `AreDevToolsEnabled` (developer extras: the inspector is reachable by the context
-  menu), `AreDefaultContextMenusEnabled` and `UserAgent` map to WebKit; `IsZoomControlEnabled` and
+- **Settings.** `IsScriptEnabled`, `AreDevToolsEnabled` (WebKit developer extras), `AreDefaultContextMenusEnabled` and `UserAgent` map to WebKit; `IsZoomControlEnabled` and
   `AreDefaultScriptDialogsEnabled` have no WebKitGTK counterpart and are ignored.
 - **Environment options.** `UserDataFolder` becomes the WebKit network session's `data` and `cache` folders;
   `IsInPrivateModeEnabled` uses an ephemeral session; `BrowserExecutableFolder`, `AdditionalBrowserArguments`,
