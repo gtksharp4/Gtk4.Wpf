@@ -40,7 +40,7 @@ public partial class ItemsRepeater
 
 	void NoteAdded(UIElement element)
 	{
-		if (TriggerOf(_trackingChange) is { } trigger)
+		if (ItemTransitionProvider != null && TriggerOf(_trackingChange) is { } trigger)
 			_pendingChanges.Add((element, ItemCollectionTransitionOperation.Add, trigger, default));
 	}
 
@@ -48,7 +48,8 @@ public partial class ItemsRepeater
 	{
 		var old = _lastBounds.TryGetValue(element, out var bounds) ? bounds : default;
 		_lastBounds.Remove(element);
-		if (TriggerOf(_trackingChange) is { } trigger)
+		_pendingChanges.RemoveAll(c => c.Element == element && c.Operation == ItemCollectionTransitionOperation.Add);
+		if (ItemTransitionProvider != null && TriggerOf(_trackingChange) is { } trigger)
 			_pendingChanges.Add((element, ItemCollectionTransitionOperation.Remove,
 				_trackingChange == NotifyCollectionChangedAction.Reset ? trigger : ItemCollectionTransitionTriggers.CollectionChangeRemove,
 				old));
@@ -81,6 +82,8 @@ public partial class ItemsRepeater
 			return;
 		foreach (var change in pending)
 		{
+			if (change.Operation == ItemCollectionTransitionOperation.Add && !_elements.Contains(change.Element))
+				continue;
 			bool add = change.Operation == ItemCollectionTransitionOperation.Add;
 			provider.QueueTransition(provider.Create(
 				change.Element, change.Operation, change.Triggers, change.Old,

@@ -582,6 +582,23 @@ public class LayoutCoverage3Tests : GtkTestBase
 	}
 
 	[Fact]
+	public void ItemTransitionProvider_gets_no_Add_for_an_element_removed_before_the_next_arrange()
+	{
+		Run(() =>
+		{
+			var provider = new Recorder();
+			var items = new ObservableCollection<int> { 0, 1, 2 };
+			var repeater = Transitioning(items, provider);
+			using var harness = new LayoutHarness(repeater, 200, 300);
+			items.Add(7);
+			items.RemoveAt(3);
+			LayoutHarness.Pump(() => false, 300);
+			Assert.DoesNotContain(provider.Started, t => t.Operation == ItemCollectionTransitionOperation.Add);
+			Assert.DoesNotContain(provider.Asked, t => t.Operation == ItemCollectionTransitionOperation.Add);
+		});
+	}
+
+	[Fact]
 	public void ItemTransitionProvider_Reset_and_filtering_by_ShouldAnimateCore()
 	{
 		Run(() =>
