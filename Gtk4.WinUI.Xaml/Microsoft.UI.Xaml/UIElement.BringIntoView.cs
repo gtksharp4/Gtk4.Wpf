@@ -87,6 +87,8 @@ public partial class UIElement
 				return;
 			if (element is Controls.ScrollViewer viewer)
 				viewer.Reveal(args);
+			else if (element is Controls.ScrollView view)
+				view.Reveal(args);
 		}
 	}
 }

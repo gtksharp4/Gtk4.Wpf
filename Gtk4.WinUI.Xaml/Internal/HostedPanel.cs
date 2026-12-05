@@ -30,6 +30,9 @@ sealed class HostedPanel : WpfC.Panel
 	/// </summary>
 	public Action<int, int>? Allocator { get; set; }
 
+	/// <summary>True to report the natural size as the minimum too, as a scrolled child must (GTK scrolls by the minimum).</summary>
+	public bool MinimumIsNatural { get; set; }
+
 	internal override bool IsWidgetCreated => _host != null;
 
 	protected override Gtk.Widget CreateWidget()
@@ -102,7 +105,7 @@ sealed class HostedPanel : WpfC.Panel
 		double hi = horizontal ? MaxWidth : MaxHeight;
 		double wanted = Math.Max(lo, Math.Min(double.IsNaN(explicitSize) ? content : explicitSize, hi));
 		natural = ToRequest(wanted);
-		minimum = 0;
+		minimum = MinimumIsNatural ? natural : 0;
 	}
 
 	/// <summary>GTK allocate: lay the children out for the allocated size and place their widgets.</summary>
