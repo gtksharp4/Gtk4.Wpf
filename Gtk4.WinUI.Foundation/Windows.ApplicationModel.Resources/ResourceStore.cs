@@ -10,7 +10,7 @@ namespace Windows.ApplicationModel.Resources;
 /// Reads <c>.resw</c> files from the application directory: <c>Strings/{language}/{map}.resw</c> for the UI culture
 /// (then its parents, <c>en-US</c>, <c>en</c> and any other language folder), or <c>{map}.resw</c> next to the executable.
 /// </summary>
-static class ResourceStore
+static partial class ResourceStore
 {
 	static readonly Dictionary<string, Dictionary<string, string>?> _cache =
 		new Dictionary<string, Dictionary<string, string>?>(StringComparer.OrdinalIgnoreCase);
