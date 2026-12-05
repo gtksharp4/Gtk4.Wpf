@@ -1,10 +1,72 @@
-<<<<<<< HEAD
 # WebView2 on Gtk4.WinUI
 
-`Microsoft.UI.Xaml.Controls.WebView2` and the `Microsoft.Web.WebView2.Core` subset render web content inside the GTK
-window with the browser of each operating system: Edge WebView2 on Windows, WebKitGTK on Linux, WKWebView on macOS.
-Each engine implements the internal `IWebViewEngine` (`Gtk4.PresentationFramework/Controls/Web/Engines/`). This file
-lists where each engine deviates from the real WebView2.
+`Microsoft.UI.Xaml.Controls.WebView2` and the `Microsoft.Web.WebView2.Core` types WinUI apps use with it render web
+content inside the GTK window, with the browser engine of each operating system:
+
+| OS | Engine | What must be installed |
+| --- | --- | --- |
+| Windows | Edge WebView2 (COM, `WebView2Loader.dll`) | the Evergreen WebView2 runtime (part of Windows 11; the GitHub windows runners have it) |
+| Linux | WebKitGTK 6.0 (`WebKitWebView`, a real GTK 4 widget) | `libwebkitgtk-6.0-4` (Debian/Ubuntu; WebKitGTK 2.40 or later) |
+| macOS | WKWebView (system `WebKit.framework`) | nothing: WebKit is part of macOS |
+
+## Usage
+
+Nothing changes in the app. The XAML and code of a WinUI app compile as they are:
+
+```xml
+<WebView2 x:Name="Web" Source="https://example.com" />
+```
+
+```csharp
+using Microsoft.Web.WebView2.Core;
+
+await Web.EnsureCoreWebView2Async();
+Web.CoreWebView2.WebMessageReceived += (s, e) => Debug.WriteLine(e.TryGetWebMessageAsString());
+Web.CoreWebView2.SetVirtualHostNameToFolderMapping("app.local", folder, CoreWebView2HostResourceAccessKind.Allow);
+Web.CoreWebView2.Navigate("https://app.local/index.html");
+string json = await Web.ExecuteScriptAsync("document.title");
+```
+
+What is offered:
+
+- `WebView2`: `Source`, `CanGoBack`, `CanGoForward`, `DefaultBackgroundColor`, `CoreWebView2`, the
+  `EnsureCoreWebView2Async` overloads, `ExecuteScriptAsync`, `NavigateToString`, `GoBack`, `GoForward`, `Reload`,
+  `Close`, and the events `NavigationStarting`, `NavigationCompleted`, `WebMessageReceived`,
+  `CoreWebView2Initialized`, `CoreProcessFailed`.
+- `CoreWebView2`: navigation (`Navigate`, `NavigateToString`, history, `Reload`, `Stop`, `Source`, `DocumentTitle`),
+  `ExecuteScriptAsync`, document-created scripts, web messages in both directions (`window.chrome.webview` in the
+  page), virtual host mapping, `Settings`, `Environment` and the navigation, content, title, source, history, message
+  and process-failure events.
+- `CoreWebView2Environment` (`CreateAsync`, `CreateWithOptionsAsync`, `BrowserVersionString`,
+  `GetAvailableBrowserVersionString`, `CompareBrowserVersionString`), `CoreWebView2EnvironmentOptions`,
+  `CoreWebView2Settings` and the event argument types. The generated [support matrix](support-matrix.md) lists the
+  members that are missing.
+
+Every public type and member is checked against the real `Microsoft.Web.WebView2` 1.0.3719.77 projection
+(`Gtk4.WinUI.Foundation.Tests`), so a call that compiles here compiles against Windows App SDK too.
+
+Behaviour shared by all engines, as in the real control:
+
+- `CoreWebView2` is null until initialized. Setting `Source`, calling `NavigateToString` or `EnsureCoreWebView2Async`
+  starts the initialization; `EnsureCoreWebView2Async` completes once and is idempotent.
+- When no engine exists (no WebView2 runtime, no WebKitGTK), `EnsureCoreWebView2Async` fails with a `COMException` of
+  HRESULT `0x80070002` (`ERROR_FILE_NOT_FOUND`), the real error for a missing runtime; `CoreWebView2Initialized` is
+  raised with that exception and the element stays an empty placeholder.
+- Events are raised on the UI (GTK) thread. `Close` disposes the browser.
+- `ExecuteScriptAsync` returns the JSON encoding of the result, `"null"` for `undefined`, a thrown exception or a value
+  with no JSON form.
+- `NavigationCompleted.IsSuccess` is false for an HTTP error status (400 and up), for a failed load and for a
+  cancelled navigation (`OperationCanceled`).
+
+Not offered by any engine: cookies, downloads, printing, frames, host objects, web resource interception,
+permissions, the dev tools window, `NewWindowRequested` and composition hosting. The rest of this file lists, per OS,
+how the engine is built and where it deviates from the real WebView2.
+
+The engines implement the internal `IWebViewEngine` (`Gtk4.PresentationFramework/Controls/Web/Engines/`, compiled for
+the net8.0 and net10.0 targets); `WebViewEngines` picks the one of the OS. The tests of the element run against a fake
+engine (`Gtk4.WinUI.Tests/WebView2Tests.cs`), the real engines have one test class each, gated to their OS:
+`WebView2EdgeTests`, `WebView2WebKitGtkTests`, `WKWebViewEngineTests`. `GTK4_REQUIRE_WEBVIEW=1` (set by the CI scripts
+of all three OSes) turns a missing engine from a skip into a failure.
 
 ## Windows (Edge WebView2)
 
@@ -58,23 +120,6 @@ Deviations from the real control:
 Tests: `Gtk4.WinUI.Tests/WebView2EdgeTests.cs` (real runtime, never-activated GTK window). They skip when the runtime is
 missing, unless `GTK4_REQUIRE_WEBVIEW=1` (set by `scripts/ci/test-windows.ps1`) turns the absence into a failure.
 
-## Linux (WebKitGTK)
-
-Written by the Linux lane.
-
-## macOS (WKWebView)
-
-Written by the macOS lane.
-=======
-# WebView2 engines
-
-`Microsoft.UI.Xaml.Controls.WebView2` renders web content inside the GTK window, with one engine per OS. The engines
-sit behind the internal `IWebViewEngine` (`Gtk4.PresentationFramework/Controls/Web/Engines/`). This file lists, per
-OS, where an engine differs from the real Edge WebView2.
-
-## Windows
-
-(Written by the Windows lane.)
 
 ## Linux (WebKitGTK 6.0)
 
@@ -107,7 +152,8 @@ Deviations from WebView2:
   `HttpStatusCode` comes from the main resource response (200 for `NavigateToString`, 0 when there is no response).
   `WebErrorStatus` is derived from the `load-failed` error: `OperationCanceled` for a cancelled load,
   `CertificateIsInvalid` for TLS errors, `HostNameNotResolved`, `CannotConnect` and `Timeout` by the error text; other
-  failures are `Unknown`. The 404 of a mapped host is a success with status 404, as in WebView2.
+  failures are `Unknown`. An HTTP status of 400 or more completes with `IsSuccess = false`; a missing file of a mapped
+  host reports status 404 (the Edge engine reports status 0 for it).
 - **SourceChanged.** `IsNewDocument` is true at commit; a `notify::uri` outside a load (fragment, `pushState`) reports
   false.
 - **Settings.** `IsScriptEnabled`, `AreDevToolsEnabled` (WebKit developer extras), `AreDefaultContextMenusEnabled` and `UserAgent` map to WebKit; `IsZoomControlEnabled` and
@@ -122,7 +168,42 @@ Deviations from WebView2:
 
 Verified on Docker (`mcr.microsoft.com/dotnet/sdk:10.0-noble`, WebKitGTK 2.52.6, Xvfb): `WebView2WebKitGtkTests`.
 
-## macOS
+## macOS (WKWebView)
 
-(Written by the macOS lane.)
->>>>>>> winui/wv2-linux
+Source: `Engines/MacOS/WKWebViewEngine.cs` and `ObjC.cs` (Objective-C runtime P/Invoke, no native helper library).
+
+How it is hosted: the WKWebView is the content view of a borderless child `NSWindow` (a subclass that can become key)
+of the GTK window's `NSWindow` (`gdk_macos_surface_get_native_window`, GTK 4.8+; `gdk/macos/gdkmacossurface.h`). A subview
+of the GTK content view would not do: GDK turns every mouse, scroll and key event of a `GdkMacosWindow` into a GDK event
+and hands it to AppKit only when GTK leaves it unhandled, while a window of another class gets its events (and key
+focus) from AppKit directly. The element keeps an empty GTK placeholder in its layout slot; the child window's screen
+frame follows the placeholder (surface coordinates plus `gtk_native_get_surface_transform`, converted through the
+content view and `convertPointToScreen:`).
+
+Deviations:
+
+- Airspace: the child window is drawn above all GTK content in the window and is not clipped by ancestors (a `ScrollViewer`,
+  a rounded border). Popups and flyouts that overlap it appear behind it.
+- The frame is updated on arrange, map/unmap and visibility changes only. Moving the element without an arrange (for
+  example scrolling a parent) leaves the view where it was.
+- `IsRedirected` of `NavigationStarting` is always false; `IsUserInitiated` is true for link clicks and form submits.
+  Navigations with no target frame (`target=_blank`, `window.open`) load in the same view.
+- `DOMContentLoaded` is a user script posting to an internal handler, so it is delivered shortly after the real event.
+  `SourceChanged.IsNewDocument` is true while a navigation is in progress (same-document changes are not told apart).
+- Settings: `IsScriptEnabled` and the other `WKWebpagePreferences` apply to the next navigation. `AreDevToolsEnabled`
+  needs macOS 13.3 (`isInspectable`) and is ignored before. `AreDefaultContextMenusEnabled = false` is a
+  `contextmenu` listener injected into pages (WKWebView has no API). `IsZoomControlEnabled` maps to
+  `allowsMagnification` (pinch only). Script dialogs are `NSAlert` for alert and confirm; `prompt` is not supported.
+- `DefaultBackgroundColor` sets `underPageBackgroundColor` (macOS 12+); there is no transparent background.
+- `SetVirtualHostNameToFolderMapping`: WKWebView cannot intercept https for a chosen host (scheme handlers cover
+  non-http(s) schemes only), so navigating to `https://host/path` of a mapped host loads the file
+  `folder/path` as a `file://` URL with read access to the folder. `Source` then reports the file URL, the origin is
+  `file://`. Every access kind keeps the mapping (`Deny` is not enforced).
+- Environment options: `UserDataFolder`, `Language`, `ProfileName` and browser arguments are ignored;
+  `IsInPrivateModeEnabled` uses a non-persistent data store.
+- `ExecuteScriptAsync` evaluates the raw script at global scope and encodes the Foundation result as JSON; a script
+  that throws, or a result without JSON form (undefined, a cycle, a function), completes with `"null"` as in WebView2.
+  Object key order follows `NSDictionary`, not the script. Navigations that returned a 4xx or 5xx status complete
+  with `IsSuccess = false` (status 200 is reported for string and file loads).
+- Not verified on a Mac yet (including mouse, wheel and keyboard input reaching the page through the child window): the engine was written against Apple's and GTK's documented signatures and is exercised
+  by `WKWebViewEngineTests` in the macOS CI job (`GTK4_REQUIRE_WEBVIEW=1`).
