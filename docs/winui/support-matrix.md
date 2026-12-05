@@ -32,10 +32,10 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.UI.Xaml.Automation` | 6 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation.Peers` | 43 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation.Provider` | 10 | 0 | 0 |
-| `Microsoft.UI.Xaml.Controls` | 263 | 7 | 83 |
+| `Microsoft.UI.Xaml.Controls` | 288 | 8 | 63 |
 | `Microsoft.UI.Xaml.Controls.AnimatedVisuals` | 0 | 0 | 7 |
 | `Microsoft.UI.Xaml.Controls.Charts` | 0 | 0 | 21 |
-| `Microsoft.UI.Xaml.Controls.Primitives` | 28 | 0 | 4 |
+| `Microsoft.UI.Xaml.Controls.Primitives` | 33 | 0 | 2 |
 | `Microsoft.UI.Xaml.Controls.Tabular` | 0 | 0 | 18 |
 | `Microsoft.UI.Xaml.Data` | 18 | 0 | 0 |
 | `Microsoft.UI.Xaml.Documents` | 16 | 0 | 1 |
@@ -103,7 +103,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.UI.StartScreen` | 4 | 0 | 0 |
 | `Windows.UI.Text` | 3 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 0 | 0 | 1 |
-| **Total** | 998 | 21 | 241 |
+| **Total** | 1028 | 22 | 219 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -721,11 +721,13 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `RatingControl` | class | implemented |  |
 | `RatingItemFontInfo` | class | implemented |  |
 | `RatingItemInfo` | class | implemented |  |
-| `RefreshContainer` | class | unsupported |  |
-| `RefreshPullDirection` | enum | unsupported |  |
-| `RefreshRequestedEventArgs` | class | unsupported |  |
-| `RefreshStateChangedEventArgs` | class | unsupported |  |
-| `RefreshVisualizer` | class | unsupported |  |
+| `RefreshContainer` | class | implemented |  |
+| `RefreshPullDirection` | enum | implemented |  |
+| `RefreshRequestedEventArgs` | class | implemented |  |
+| `RefreshStateChangedEventArgs` | class | implemented |  |
+| `RefreshVisualizer` | class | implemented |  |
+| `RefreshVisualizerOrientation` | enum | implemented |  |
+| `RefreshVisualizerState` | enum | implemented |  |
 | `RelativePanel` | class | implemented |  |
 | `RichEditBox` | class | implemented |  |
 | `RichEditBoxTextChangingEventArgs` | class | implemented |  |
@@ -736,24 +738,28 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ScrollBarVisibility` | enum | implemented |  |
 | `ScrollIntoViewAlignment` | enum | implemented |  |
 | `ScrollMode` | enum | implemented |  |
-| `ScrollView` | class | unsupported |  |
+| `ScrollView` | class | partial | `ExpressionAnimationSources`, `ScrollAnimationStarting`, `ScrollPresenter` |
 | `ScrollViewer` | class | implemented |  |
 | `ScrollViewerView` | class | implemented |  |
 | `ScrollViewerViewChangedEventArgs` | class | implemented |  |
 | `ScrollViewerViewChangingEventArgs` | class | implemented |  |
-| `ScrollingAnimationMode` | enum | unsupported |  |
-| `ScrollingChainMode` | enum | unsupported |  |
-| `ScrollingContentOrientation` | enum | unsupported |  |
-| `ScrollingInputKinds` | enum | unsupported |  |
-| `ScrollingInteractionState` | enum | unsupported |  |
-| `ScrollingRailMode` | enum | unsupported |  |
+| `ScrollingAnchorRequestedEventArgs` | class | implemented |  |
+| `ScrollingAnimationMode` | enum | implemented |  |
+| `ScrollingBringingIntoViewEventArgs` | class | implemented |  |
+| `ScrollingChainMode` | enum | implemented |  |
+| `ScrollingContentOrientation` | enum | implemented |  |
+| `ScrollingInputKinds` | enum | implemented |  |
+| `ScrollingInteractionState` | enum | implemented |  |
+| `ScrollingRailMode` | enum | implemented |  |
 | `ScrollingScrollAnimationStartingEventArgs` | class | unsupported |  |
-| `ScrollingScrollBarVisibility` | enum | unsupported |  |
-| `ScrollingScrollMode` | enum | unsupported |  |
-| `ScrollingScrollOptions` | class | unsupported |  |
-| `ScrollingSnapPointsMode` | enum | unsupported |  |
-| `ScrollingZoomMode` | enum | unsupported |  |
-| `ScrollingZoomOptions` | class | unsupported |  |
+| `ScrollingScrollBarVisibility` | enum | implemented |  |
+| `ScrollingScrollCompletedEventArgs` | class | implemented |  |
+| `ScrollingScrollMode` | enum | implemented |  |
+| `ScrollingScrollOptions` | class | implemented |  |
+| `ScrollingSnapPointsMode` | enum | implemented |  |
+| `ScrollingZoomCompletedEventArgs` | class | implemented |  |
+| `ScrollingZoomMode` | enum | implemented |  |
+| `ScrollingZoomOptions` | class | implemented |  |
 | `SelectionChangedEventArgs` | class | implemented |  |
 | `SelectionChangedEventHandler` | class | implemented |  |
 | `SelectionMode` | enum | implemented |  |
@@ -771,7 +777,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `SplitViewPanePlacement` | enum | implemented |  |
 | `StackLayout` | class | implemented |  |
 | `StackPanel` | class | implemented |  |
-| `StretchDirection` | enum | unsupported |  |
+| `StretchDirection` | enum | implemented |  |
 | `StyleSelector` | class | implemented |  |
 | `SwipeBehaviorOnInvoked` | enum | implemented |  |
 | `SwipeControl` | class | implemented |  |
@@ -833,7 +839,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `UniformGridLayoutItemsStretch` | enum | implemented |  |
 | `UserControl` | class | implemented |  |
 | `VariableSizedWrapGrid` | class | unsupported |  |
-| `Viewbox` | class | unsupported |  |
+| `Viewbox` | class | implemented |  |
 | `VirtualizingLayout` | class | implemented |  |
 | `VirtualizingLayoutContext` | class | implemented |  |
 | `WebView2` | class | unsupported |  |
@@ -907,9 +913,12 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `RangeBaseValueChangedEventArgs` | class | implemented |  |
 | `RangeBaseValueChangedEventHandler` | delegate | implemented |  |
 | `RepeatButton` | class | implemented |  |
-| `ScrollBar` | class | unsupported |  |
-| `ScrollEventArgs` | class | unsupported |  |
+| `ScrollBar` | class | implemented |  |
+| `ScrollEventArgs` | class | implemented |  |
+| `ScrollEventHandler` | class | implemented |  |
+| `ScrollEventType` | enum | implemented |  |
 | `ScrollPresenter` | class | unsupported |  |
+| `ScrollingIndicatorMode` | enum | implemented |  |
 | `Selector` | class | implemented |  |
 | `SelectorItem` | class | implemented |  |
 | `SliderSnapsTo` | enum | implemented |  |
