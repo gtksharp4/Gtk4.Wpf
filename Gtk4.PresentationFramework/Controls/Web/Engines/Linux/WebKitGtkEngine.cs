@@ -25,6 +25,7 @@ sealed partial class WebKitGtkEngine : IWebViewEngine
 		+ "{document.addEventListener('DOMContentLoaded',p,{once:true});}else{p();}})();";
 
 	static readonly AsyncReadyCallback ScriptDone = OnScriptDone;
+	static readonly Dictionary<string, IntPtr> Sessions = new();
 	static readonly IdleCallback IdleRun = OnIdle;
 	static readonly IntPtr ScriptDonePtr = Marshal.GetFunctionPointerForDelegate(ScriptDone);
 
@@ -87,7 +88,7 @@ sealed partial class WebKitGtkEngine : IWebViewEngine
 	static readonly ScriptMessageHandler DomThunk = (m, value, d) => Dispatch(d, x => x.OnDomMessage());
 
 	static readonly HistoryHandler HistoryThunk = (l, a, r, d) =>
-		Dispatch(d, x => x.HistoryChanged?.Invoke(x, EventArgs.Empty));
+		Dispatch(d, x => x.RaiseHistory());
 
 	readonly IntPtr _view;
 	readonly Gtk.Widget _widget;
@@ -98,11 +99,14 @@ sealed partial class WebKitGtkEngine : IWebViewEngine
 	readonly Dictionary<string, (string Folder, int Kind)> _hosts = new(StringComparer.OrdinalIgnoreCase);
 	WebViewEngineSettings _settings = new();
 	ulong _navigationId;
+	ulong _loadId;
 	ulong _completedId = ulong.MaxValue;
 	string? _pendingRewrite;
 	int _pendingFailure;
 	bool _stringNavigation;
 	bool _inLoad;
+	bool _lastBack;
+	bool _lastForward;
 	bool _disposed;
 	int _nextScript;
 
@@ -219,29 +223,37 @@ sealed partial class WebKitGtkEngine : IWebViewEngine
 
 	static IntPtr CreateView(WebViewEngineOptions options)
 	{
-		IntPtr session = IntPtr.Zero;
-		try
+		IntPtr session = Session(options);
+		if (session == IntPtr.Zero)
+			return webkit_web_view_new();
+		return g_object_new(webkit_web_view_get_type(), "network-session", session, IntPtr.Zero);
+	}
+
+	/// <summary>One session per (user data folder, private) pair, as WebView2 shares one environment; kept alive.</summary>
+	static IntPtr Session(WebViewEngineOptions options)
+	{
+		if (!options.IsInPrivateModeEnabled && options.UserDataFolder.Length == 0)
+			return IntPtr.Zero;
+		string key = options.IsInPrivateModeEnabled ? "\0private" : Path.GetFullPath(options.UserDataFolder);
+		lock (Sessions)
 		{
+			if (Sessions.TryGetValue(key, out var existing))
+				return existing;
+			IntPtr session;
 			if (options.IsInPrivateModeEnabled)
 			{
 				session = webkit_network_session_new_ephemeral();
 			}
-			else if (options.UserDataFolder.Length > 0)
+			else
 			{
-				string data = Path.Combine(options.UserDataFolder, "data");
-				string cache = Path.Combine(options.UserDataFolder, "cache");
+				string data = Path.Combine(key, "data");
+				string cache = Path.Combine(key, "cache");
 				Directory.CreateDirectory(data);
 				Directory.CreateDirectory(cache);
 				session = webkit_network_session_new(data, cache);
 			}
-			if (session == IntPtr.Zero)
-				return webkit_web_view_new();
-			return g_object_new(webkit_web_view_get_type(), "network-session", session, IntPtr.Zero);
-		}
-		finally
-		{
-			if (session != IntPtr.Zero)
-				g_object_unref(session);
+			Sessions[key] = session;
+			return session;
 		}
 	}
 
@@ -438,7 +450,8 @@ sealed partial class WebKitGtkEngine : IWebViewEngine
 		if (_disposed)
 			return;
 		var native = webkit_web_view_get_settings(_view);
-		webkit_settings_set_enable_javascript(native, settings.IsScriptEnabled ? 1 : 0);
+		// Markup scripts only: API-injected scripts (bridge, ExecuteScriptAsync) keep running, as in WebView2.
+		webkit_settings_set_enable_javascript_markup(native, settings.IsScriptEnabled ? 1 : 0);
 		webkit_settings_set_enable_developer_extras(native, settings.AreDevToolsEnabled ? 1 : 0);
 		var agent = settings.UserAgent.Length > 0 ? Marshal.StringToCoTaskMemUTF8(settings.UserAgent) : IntPtr.Zero;
 		try
@@ -471,22 +484,23 @@ sealed partial class WebKitGtkEngine : IWebViewEngine
 		{
 			case LoadStarted:
 				_inLoad = true;
+				_loadId = _navigationId;
 				_pendingFailure = 0;
 				break;
 			case LoadCommitted:
-				ContentLoading?.Invoke(this, new WebViewContentLoadingArgs(_navigationId));
+				ContentLoading?.Invoke(this, new WebViewContentLoadingArgs(_loadId));
 				SourceChanged?.Invoke(this, new WebViewSourceChangedArgs(true));
 				break;
 			case LoadFinished:
 				_inLoad = false;
-				if (_completedId == _navigationId)
+				if (_completedId == _loadId)
 					break;
-				_completedId = _navigationId;
+				_completedId = _loadId;
 				bool ok = _pendingFailure == 0;
 				int status = ok ? StatusCode() : 0;
 				NavigationCompleted?.Invoke(this, new WebViewNavigationCompletedArgs(ok, status, _pendingFailure,
-					_navigationId));
-				HistoryChanged?.Invoke(this, EventArgs.Empty);
+					_loadId));
+				RaiseHistoryIfChanged();
 				break;
 		}
 	}
@@ -512,10 +526,12 @@ sealed partial class WebKitGtkEngine : IWebViewEngine
 		bool rewritten = _pendingRewrite != null && uri == _pendingRewrite;
 		_pendingRewrite = null;
 		string? target = rewritten ? null : Rewrite(uri);
-		if (!rewritten)
+		bool redirect = webkit_navigation_action_is_redirect(action) != 0;
+		// A redirect keeps the id of the navigation it belongs to, as in WebView2.
+		if (!rewritten && !redirect)
 			_navigationId++;
 		var args = new WebViewNavigationStartingArgs(ReverseMap(uri), webkit_navigation_action_is_user_gesture(action) != 0,
-			webkit_navigation_action_is_redirect(action) != 0, _navigationId);
+			redirect, _navigationId);
 		if (!rewritten)
 			NavigationStarting?.Invoke(this, args);
 		if (args.Cancel)
@@ -530,7 +546,11 @@ sealed partial class WebKitGtkEngine : IWebViewEngine
 			// A mapped https host: serve it from the folder through the custom scheme instead.
 			webkit_policy_decision_ignore(decision);
 			_pendingRewrite = target;
-			Post(() => webkit_web_view_load_uri(_view, target));
+			Post(() =>
+			{
+				if (!_disposed)
+					webkit_web_view_load_uri(_view, target);
+			});
 			return true;
 		}
 		webkit_policy_decision_use(decision);
@@ -562,6 +582,19 @@ sealed partial class WebKitGtkEngine : IWebViewEngine
 		return 0;
 	}
 
+	void RaiseHistory()
+	{
+		_lastBack = CanGoBack;
+		_lastForward = CanGoForward;
+		HistoryChanged?.Invoke(this, EventArgs.Empty);
+	}
+
+	void RaiseHistoryIfChanged()
+	{
+		if (CanGoBack != _lastBack || CanGoForward != _lastForward)
+			RaiseHistory();
+	}
+
 	void OnUriChanged()
 	{
 		if (!_inLoad)
@@ -577,7 +610,7 @@ sealed partial class WebKitGtkEngine : IWebViewEngine
 
 	void OnDomMessage()
 	{
-		DomContentLoaded?.Invoke(this, new WebViewDomContentLoadedArgs(_navigationId));
+		DomContentLoaded?.Invoke(this, new WebViewDomContentLoadedArgs(_loadId));
 	}
 
 	void OnMessage(IntPtr value)
@@ -637,5 +670,14 @@ sealed partial class WebKitGtkEngine : IWebViewEngine
 		webkit_user_content_manager_unregister_script_message_handler(_userContent, DomHandler, IntPtr.Zero);
 		webkit_web_view_stop_loading(_view);
 		_self.Free();
+		try
+		{
+			webkit_web_view_terminate_web_process(_view);
+		}
+		catch (EntryPointNotFoundException)
+		{
+		}
+		// Drop the managed reference so the view and its web process are finalized now, not at a GC.
+		_widget.Dispose();
 	}
 }

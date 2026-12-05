@@ -30,10 +30,35 @@ sealed partial class WebKitGtkEngine
 		lock (RegisteredContexts)
 		{
 			if (RegisteredContexts.Add(context))
+			{
 				webkit_web_context_register_uri_scheme(context, Scheme, Marshal.GetFunctionPointerForDelegate(SchemeThunk),
 					IntPtr.Zero, IntPtr.Zero);
+				MarkSchemeSecure(context);
+			}
 		}
 	}
+
+	/// <summary>A mapped https page is a secure context with fetch/XHR: give the scheme the same standing.</summary>
+	static void MarkSchemeSecure(IntPtr context)
+	{
+		// WebKitSecurityManager is deprecated (2.40) and may be absent from a newer WebKitGTK: best effort.
+		var getManager = Optional("webkit_web_context_get_security_manager");
+		var secure = Optional("webkit_security_manager_register_uri_scheme_as_secure");
+		var cors = Optional("webkit_security_manager_register_uri_scheme_as_cors_enabled");
+		if (getManager == IntPtr.Zero || secure == IntPtr.Zero || cors == IntPtr.Zero)
+			return;
+		var manager = Marshal.GetDelegateForFunctionPointer<PtrOfPtr>(getManager)(context);
+		if (manager == IntPtr.Zero)
+			return;
+		Marshal.GetDelegateForFunctionPointer<VoidOfPtrString>(secure)(manager, Scheme);
+		Marshal.GetDelegateForFunctionPointer<VoidOfPtrString>(cors)(manager, Scheme);
+	}
+
+	[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+	delegate IntPtr PtrOfPtr(IntPtr value);
+
+	[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+	delegate void VoidOfPtrString(IntPtr manager, [MarshalAs(UnmanagedType.LPUTF8Str)] string scheme);
 
 	/// <inheritdoc/>
 	public void ClearVirtualHostNameToFolderMapping(string hostName) => _hosts.Remove(hostName);
@@ -76,7 +101,7 @@ sealed partial class WebKitGtkEngine
 		try
 		{
 			string uri = Utf8(webkit_uri_scheme_request_get_uri(request)) ?? string.Empty;
-			Respond(request, uri);
+			Respond(request, uri, webkit_uri_scheme_request_get_web_view(request));
 		}
 		catch (Exception e)
 		{
@@ -84,7 +109,7 @@ sealed partial class WebKitGtkEngine
 		}
 	}
 
-	static void Respond(IntPtr request, string uri)
+	static void Respond(IntPtr request, string uri, IntPtr view)
 	{
 		if (!Uri.TryCreate(uri, UriKind.Absolute, out var parsed))
 		{
@@ -96,16 +121,22 @@ sealed partial class WebKitGtkEngine
 		bool mapped = false;
 		lock (Engines)
 		{
-			foreach (var weak in Engines)
+			// The requesting view's own mapping first; any engine mapping the host only as a fallback.
+			for (int pass = 0; pass < 2 && !mapped; pass++)
 			{
-				if (weak.TryGetTarget(out var engine) && engine.TryRead(parsed.Host, out folder, out accessKind))
+				foreach (var weak in Engines)
 				{
-					mapped = true;
-					break;
+					if (weak.TryGetTarget(out var engine) && (pass == 1 || engine._view == view)
+						&& engine.TryRead(parsed.Host, out folder, out accessKind))
+					{
+						mapped = true;
+						break;
+					}
 				}
 			}
 		}
-		if (!mapped || accessKind == 0)
+		// Deny only blocks cross-origin access in WebView2; this scheme serves same-origin requests only.
+		if (!mapped)
 		{
 			Finish(request, 403, "Forbidden", "text/plain", Array.Empty<byte>());
 			return;

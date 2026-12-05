@@ -224,7 +224,8 @@ public class WebView2WebKitGtkTests : GtkTestBase
 			{
 				File.WriteAllText(Path.Combine(dir, "one.html"), "<html><title>One</title><body>one</body></html>");
 				File.WriteAllText(Path.Combine(dir, "two.html"), "<html><title>Two</title><body>two</body></html>");
-				page.Core.SetVirtualHostNameToFolderMapping("app.test", dir, CoreWebView2HostResourceAccessKind.Allow);
+				page.Core.SetVirtualHostNameToFolderMapping("app.test", dir, CoreWebView2HostResourceAccessKind.Deny);
+				File.WriteAllText(Path.Combine(dir, "data.json"), "{\"v\":7}");
 				var order = new List<string>();
 				page.Core.NavigationStarting += (s, e) => order.Add("starting " + e.Uri);
 				page.Core.ContentLoading += (s, e) => order.Add("loading");
@@ -244,6 +245,8 @@ public class WebView2WebKitGtkTests : GtkTestBase
 
 				Assert.True(page.Navigate(() => page.Core.Navigate("https://app.test/two.html")));
 				Assert.Equal("\"two\"", page.Eval("document.body.textContent"));
+				page.Eval("fetch('data.json').then(r => r.json()).then(j => { document.title = 'v' + j.v; })");
+				Assert.True(Pump(() => page.Core.DocumentTitle == "v7", 20000));
 				Assert.True(page.Core.CanGoBack);
 				Assert.False(page.Core.CanGoForward);
 
@@ -263,7 +266,7 @@ public class WebView2WebKitGtkTests : GtkTestBase
 	}
 
 	[Fact]
-	public void A_script_dialog_free_failed_load_reports_a_web_error()
+	public void Failed_load_reports_a_web_error_status()
 	{
 		Run(() =>
 		{
@@ -276,6 +279,25 @@ public class WebView2WebKitGtkTests : GtkTestBase
 	}
 
 	[Fact]
+	public void A_replaced_load_completes_as_its_own_id_and_the_new_one_succeeds()
+	{
+		Run(() =>
+		{
+			using var page = Open();
+			var done = new List<CoreWebView2NavigationCompletedEventArgs>();
+			var starts = new List<ulong>();
+			page.Core.NavigationStarting += (s, e) => starts.Add(e.NavigationId);
+			page.Core.NavigationCompleted += (s, e) => done.Add(e);
+			page.Core.NavigateToString("<body>first</body>");
+			page.Core.NavigateToString("<body>second</body>");
+			Assert.True(Pump(() => done.Count >= 2 && done[^1].IsSuccess, 30000));
+			Assert.True(done[^1].IsSuccess);
+			Assert.Equal(done[^1].NavigationId, starts[^1]);
+			Assert.NotEqual(done[0].NavigationId, done[^1].NavigationId);
+		});
+	}
+
+	[Fact]
 	public void Settings_disable_script_and_close_disposes_the_engine()
 	{
 		Run(() =>
@@ -284,6 +306,7 @@ public class WebView2WebKitGtkTests : GtkTestBase
 			page.Core.Settings.IsScriptEnabled = false;
 			Assert.True(page.Navigate(() => page.Core.NavigateToString("<body><script>document.title='ran'</script>x</body>")));
 			Assert.NotEqual("ran", page.Core.DocumentTitle);
+			Assert.Equal("2", page.Eval("1+1"));
 			page.Web.Close();
 			Assert.Null(page.Web.CoreWebView2);
 		});

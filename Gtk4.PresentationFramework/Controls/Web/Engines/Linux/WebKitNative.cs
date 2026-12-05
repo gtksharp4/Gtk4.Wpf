@@ -54,6 +54,8 @@ static class WebKitNative
 	[DllImport(GObject, CallingConvention = CallingConvention.Cdecl)]
 	public static extern void g_object_unref(IntPtr obj);
 
+	// g_object_new is variadic. A fixed-argument call is safe on the supported Linux ABIs (x86-64 SysV and arm64: the
+	// arguments are pointers and AL only sizes the XMM save area).
 	[DllImport(GObject, CallingConvention = CallingConvention.Cdecl)]
 	public static extern IntPtr g_object_new(IntPtr type, [MarshalAs(UnmanagedType.LPUTF8Str)] string property,
 		IntPtr value, IntPtr terminator);
@@ -180,6 +182,15 @@ static class WebKitNative
 
 	[DllImport(WebKitLib, CallingConvention = CallingConvention.Cdecl)]
 	public static extern void webkit_settings_set_enable_javascript(IntPtr settings, int enabled);
+
+	[DllImport(WebKitLib, CallingConvention = CallingConvention.Cdecl)]
+	public static extern void webkit_settings_set_enable_javascript_markup(IntPtr settings, int enabled);
+
+	[DllImport(WebKitLib, CallingConvention = CallingConvention.Cdecl)]
+	public static extern void webkit_web_view_terminate_web_process(IntPtr view);
+
+	[DllImport(WebKitLib, CallingConvention = CallingConvention.Cdecl)]
+	public static extern IntPtr webkit_uri_scheme_request_get_web_view(IntPtr request);
 
 	[DllImport(WebKitLib, CallingConvention = CallingConvention.Cdecl)]
 	public static extern void webkit_settings_set_enable_developer_extras(IntPtr settings, int enabled);

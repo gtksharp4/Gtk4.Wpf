@@ -26,7 +26,8 @@ Deviations from WebView2:
   custom scheme `gtk4-vhost://host/path`: `Navigate`, and link clicks to `http(s)://host/...`, are redirected to it, and
   `Source` and the navigation events report the `https://host/...` form. Absolute `https://host/...` URLs written inside
   a page (images, scripts, `fetch`) are not mapped, and the page's origin is `gtk4-vhost://host`, not `https://host`.
-  `Deny` answers 403; `Allow` and `DenyCors` both serve the file (no cross-origin distinction).
+  `Allow`, `DenyCors` and `Deny` all serve the file: the scheme only receives same-origin requests, and `Deny` blocks only
+  cross-origin access in WebView2, which cannot be told apart here. The scheme is registered as secure and CORS-enabled.
 - **DOMContentLoaded** is reported through a document-start user script (top frame only) that posts to an internal
   message handler, so it arrives asynchronously, and only for pages loaded after the engine was created.
 - **Web messages.** `window.chrome.webview` is a shim injected as a user script in every frame at document start; it is
