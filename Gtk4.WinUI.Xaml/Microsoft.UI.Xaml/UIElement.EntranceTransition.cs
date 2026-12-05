@@ -50,9 +50,10 @@ public partial class UIElement
 			var visual = ElementCompositionPreview.ElementVisualOf(this);
 			var compositor = visual.Compositor;
 			var slide = compositor.CreateVector3KeyFrameAnimation();
-			slide.InsertKeyFrame(0f, new Vector3((float)entrance.FromHorizontalOffset,
+			var rest = Translation;
+			slide.InsertKeyFrame(0f, rest + new Vector3((float)entrance.FromHorizontalOffset,
 				(float)entrance.FromVerticalOffset, 0));
-			slide.InsertKeyFrame(1f, Vector3.Zero,
+			slide.InsertKeyFrame(1f, rest,
 				compositor.CreateCubicBezierEasingFunction(new Vector2(0.1f, 0.9f), new Vector2(0.2f, 1f)));
 			slide.Duration = TimeSpan.FromMilliseconds(400);
 			visual.StartAnimation("Translation", slide);

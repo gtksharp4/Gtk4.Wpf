@@ -387,8 +387,8 @@ public partial class XamlCompositionBrushBase : Brush
 }
 
 /// <summary>
-/// The radial gradient, drawn by the WPF radial gradient brush. Without a composition engine the brush is flat for
-/// <see cref="InterpolationSpace"/> and the stops are interpolated in sRGB.
+/// The radial gradient, drawn by the WPF radial gradient brush. <c>Auto</c> and <c>Rgb</c> blend the stops in sRGB;
+/// the other <see cref="InterpolationSpace"/> values are approximated with 16 sRGB sub-stops per segment.
 /// </summary>
 [Markup.ContentProperty(Name = "GradientStops")]
 public partial class RadialGradientBrush : XamlCompositionBrushBase

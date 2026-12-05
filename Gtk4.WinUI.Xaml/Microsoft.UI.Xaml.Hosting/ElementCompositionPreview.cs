@@ -123,7 +123,7 @@ sealed class ElementVisual : ContainerVisual
 			ApplyTransform();
 			_element.UpdateThemeShadow();
 		}
-		else if (name == "Offset" || name == "Translation" || name == "Scale" || name == "RotationAngle"
+		else if (name == "Offset" || name == "Scale" || name == "RotationAngle"
 			|| name == "CenterPoint" || name == "TransformMatrix" || name == "AnchorPoint" || name == "Size")
 		{
 			ApplyTransform();

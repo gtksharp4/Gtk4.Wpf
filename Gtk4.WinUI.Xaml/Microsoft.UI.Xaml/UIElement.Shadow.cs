@@ -7,6 +7,7 @@ namespace Microsoft.UI.Xaml;
 public partial class UIElement
 {
 	WpfEffects.DropShadowEffect? _themeShadowEffect;
+	float _themeShadowDepth;
 
 	public static DependencyProperty ShadowProperty { get; } = DependencyProperty.Register(
 		nameof(Shadow), typeof(Shadow), typeof(UIElement), new PropertyMetadata(null!));
@@ -29,6 +30,17 @@ public partial class UIElement
 			_themeShadowEffect = null;
 			return;
 		}
+		if (_themeShadowEffect != null && ReferenceEquals(Peer.Effect, _themeShadowEffect))
+		{
+			if (_themeShadowDepth != depth)
+			{
+				_themeShadowEffect.BlurRadius = depth / 2;
+				_themeShadowEffect.ShadowDepth = depth / 8;
+			}
+			_themeShadowDepth = depth;
+			return;
+		}
+		_themeShadowDepth = depth;
 		_themeShadowEffect = new WpfEffects.DropShadowEffect
 		{
 			Color = System.Windows.Media.Colors.Black,

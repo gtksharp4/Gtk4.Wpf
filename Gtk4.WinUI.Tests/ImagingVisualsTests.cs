@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using System.Numerics;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices.WindowsRuntime;
 using Microsoft.UI.Composition;
 using Microsoft.UI.Xaml;
@@ -630,8 +631,55 @@ public class ImagingVisualsTests : GtkTestBase
 		Assert.Empty(shadow.Receivers);
 		Assert.Throws<ArgumentNullException>(() => shadow.Receivers.Add(null!));
 		GC.KeepAlive(element);
+
+		AddTemporaryReceiver(shadow);
+		for (int i = 0; i < 3 && shadow.Receivers.Count != 0; i++)
+		{
+			GC.Collect();
+			GC.WaitForPendingFinalizers();
+		}
+		Assert.Equal(0, shadow.Receivers.Count);
 	}
 
+	[MethodImpl(MethodImplOptions.NoInlining)]
+	static void AddTemporaryReceiver(ThemeShadow shadow) => shadow.Receivers.Add(new Border());
+
+	[Fact]
+	public void Changing_the_visual_transform_keeps_one_composed_group_on_an_element_with_a_RenderTransform()
+	{
+		Run(() =>
+		{
+			using var scene = Show();
+			var element = scene.Element;
+			element.RenderTransform = new TranslateTransform { X = 10 };
+			element.Scale = new Vector3(2, 2, 1);
+			var group = Assert.IsType<System.Windows.Media.TransformGroup>(element.Peer.RenderTransform);
+			for (int i = 1; i <= 20; i++)
+				element.Rotation = i;
+			Assert.Same(group, element.Peer.RenderTransform);
+			Assert.Equal(2, group.Children.Count);
+			element.Scale = Vector3.One;
+			element.Rotation = 0;
+			Assert.Equal(10, element.Peer.RenderTransform!.Value.OffsetX, 3);
+		});
+	}
+
+	[Fact]
+	public void A_CompositionVisualSurface_that_paints_itself_does_not_recurse()
+	{
+		Run(() =>
+		{
+			using var scene = Show();
+			var compositor = scene.Compositor;
+			var surface = compositor.CreateVisualSurface();
+			var sprite = compositor.CreateSpriteVisual();
+			sprite.Size = new Vector2(40, 40);
+			sprite.Brush = compositor.CreateSurfaceBrush(surface);
+			surface.SourceVisual = sprite;
+			ElementCompositionPreview.SetElementChildVisual(scene.Element, sprite);
+			Snap(scene);
+		});
+	}
 	[Fact]
 	public void An_EntranceThemeTransition_slides_and_fades_in_an_element_that_loads()
 	{
@@ -669,6 +717,38 @@ public class ImagingVisualsTests : GtkTestBase
 		});
 	}
 
+	[Fact]
+	public void An_EntranceThemeTransition_keeps_the_Translation_and_the_ThemeShadow_of_the_element()
+	{
+		Run(() =>
+		{
+			AnimationClock.Manual = true;
+			try
+			{
+				var element = new Border { Width = 60, Height = 40, Background = new SolidColorBrush(Red),
+					HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top,
+					Shadow = new ThemeShadow(), Translation = new Vector3(5, 0, 32) };
+				element.Transitions = new TransitionCollection { new EntranceThemeTransition { FromVerticalOffset = 50 } };
+				var window = new Window { NoActivate = true, Content = element };
+				window.Activate();
+				try
+				{
+					Assert.True(Pump(() => element.IsLoaded && element.Translation.Y > 0), "the entrance did not start");
+					AnimationClock.Advance(TimeSpan.FromMilliseconds(500));
+					Assert.Equal(new Vector3(5, 0, 32), element.Translation);
+					Assert.NotNull(element.Peer.Effect);
+				}
+				finally
+				{
+					window.Close();
+				}
+			}
+			finally
+			{
+				AnimationClock.Manual = false;
+			}
+		});
+	}
 	[Fact]
 	public void Entrance_and_continuum_transitions_keep_their_properties()
 	{

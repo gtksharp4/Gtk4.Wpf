@@ -58,9 +58,10 @@ public partial class UIElement
 	void ApplyComposedTransform(Wpf.Media.Transform? visualTransform)
 	{
 		var own = RenderTransform?.Peer;
+		Peer.RenderTransformOrigin = new Wpf.Point(RenderTransformOrigin.X, RenderTransformOrigin.Y);
 		if (visualTransform == null || own == null)
 		{
-			Peer.RenderTransformOrigin = new Wpf.Point(RenderTransformOrigin.X, RenderTransformOrigin.Y);
+			ReleaseComposedGroup();
 			Peer.RenderTransform = own;
 			return;
 		}
@@ -69,10 +70,34 @@ public partial class UIElement
 		var about = Wpf.Media.Matrix.Multiply(
 			Wpf.Media.Matrix.Multiply(new Wpf.Media.Matrix(1, 0, 0, 1, ox, oy), v),
 			new Wpf.Media.Matrix(1, 0, 0, 1, -ox, -oy));
-		var group = new Wpf.Media.TransformGroup();
-		group.Children.Add(own);
-		group.Children.Add(new Wpf.Media.MatrixTransform(about));
-		Peer.RenderTransformOrigin = new Wpf.Point(RenderTransformOrigin.X, RenderTransformOrigin.Y);
-		Peer.RenderTransform = group;
+		if (_composedGroup == null || !ReferenceEquals(_composedOwn, own))
+		{
+			ReleaseComposedGroup();
+			_composedVisual = new Wpf.Media.MatrixTransform(about);
+			_composedGroup = new Wpf.Media.TransformGroup();
+			_composedGroup.Children.Add(own);
+			_composedGroup.Children.Add(_composedVisual);
+			_composedOwn = own;
+		}
+		else
+		{
+			_composedVisual!.Matrix = about;
+		}
+		Peer.RenderTransform = _composedGroup;
+	}
+
+	Wpf.Media.TransformGroup? _composedGroup;
+	Wpf.Media.MatrixTransform? _composedVisual;
+	Wpf.Media.Transform? _composedOwn;
+
+	/// <summary>Detaches the children of the composed group so the render transform stops notifying it.</summary>
+	void ReleaseComposedGroup()
+	{
+		if (_composedGroup != null)
+			while (_composedGroup.Children.Count > 0)
+				_composedGroup.Children.RemoveAt(_composedGroup.Children.Count - 1);
+		_composedGroup = null;
+		_composedVisual = null;
+		_composedOwn = null;
 	}
 }

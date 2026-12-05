@@ -61,8 +61,24 @@ sealed class CompositionBrushPeer : WpfMedia.Brush
 
 	internal override void ApplyToCairo(Cairo.Context cr, double width, double height)
 	{
-		if (_brush != null && CompositionRenderer.TryApplyBrush(cr, _brush, width, height))
-			return;
+		if (_brush != null)
+		{
+			if (Opacity >= 1.0)
+			{
+				if (CompositionRenderer.TryApplyBrush(cr, _brush, width, height))
+					return;
+			}
+			else
+			{
+				cr.PushGroup();
+				bool applied = CompositionRenderer.TryApplyBrush(cr, _brush, width, height);
+				if (applied)
+					cr.PaintWithAlpha(Math.Max(0.0, Opacity));
+				cr.PopGroupToSource();
+				if (applied)
+					return;
+			}
+		}
 		cr.SetSourceRGBA(_fallback.R / 255.0, _fallback.G / 255.0, _fallback.B / 255.0,
 			_fallback.A / 255.0 * Opacity);
 	}

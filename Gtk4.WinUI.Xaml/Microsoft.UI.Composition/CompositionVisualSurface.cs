@@ -26,11 +26,26 @@ public sealed class CompositionVisualSurface : CompositionObject, ICompositionSu
 	public Visual SourceVisual { get => Get<Visual>("SourceVisual"); set => Set("SourceVisual", value); }
 
 
+	bool _rendering;
+
 	internal Cairo.ImageSurface? AcquireImage()
 	{
 		var visual = SourceVisual;
-		if (visual == null)
+		if (visual == null || _rendering)
 			return null;
+		_rendering = true;
+		try
+		{
+			return Render(visual);
+		}
+		finally
+		{
+			_rendering = false;
+		}
+	}
+
+	Cairo.ImageSurface? Render(Visual visual)
+	{
 		var size = SourceSize;
 		if (size.X <= 0 || size.Y <= 0)
 			size = visual.Size;
