@@ -297,6 +297,12 @@ static class CompositionClock
 		_timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
 		_timer.Tick += (s, e) =>
 		{
+			if (AnimationClock.Manual)
+			{
+				_timer?.Stop();
+				_timer = null;
+				return;
+			}
 			var now = _watch.Elapsed;
 			var delta = now - _last;
 			_last = now;

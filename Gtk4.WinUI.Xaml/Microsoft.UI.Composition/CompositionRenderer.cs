@@ -44,10 +44,12 @@ static class CompositionRenderer
 		if (visual is SpriteVisual sprite && sprite.Brush != null)
 		{
 			cr.Rectangle(0, 0, size.X, size.Y);
-			if (SetBrush(cr, sprite.Brush, 0, 0, size.X, size.Y))
+			bool painted = SetBrush(cr, sprite.Brush, 0, 0, size.X, size.Y, out var spritePattern);
+			if (painted)
 				cr.Fill();
 			else
 				cr.NewPath();
+			spritePattern?.Dispose();
 		}
 		else if (visual is ShapeVisual shapeVisual)
 		{
@@ -122,15 +124,18 @@ static class CompositionRenderer
 		{
 			cr.NewPath();
 			var bounds = BuildGeometry(cr, sprite.Geometry);
-			if (sprite.FillBrush != null && SetBrush(cr, sprite.FillBrush, bounds.X, bounds.Y, bounds.Width, bounds.Height))
+			IDisposable? fillPattern = null, strokePattern = null;
+			if (sprite.FillBrush != null
+				&& SetBrush(cr, sprite.FillBrush, bounds.X, bounds.Y, bounds.Width, bounds.Height, out fillPattern))
 			{
 				if (sprite.StrokeBrush != null)
 					cr.FillPreserve();
 				else
 					cr.Fill();
 			}
+			fillPattern?.Dispose();
 			if (sprite.StrokeBrush != null && sprite.StrokeThickness > 0
-				&& SetBrush(cr, sprite.StrokeBrush, bounds.X, bounds.Y, bounds.Width, bounds.Height))
+				&& SetBrush(cr, sprite.StrokeBrush, bounds.X, bounds.Y, bounds.Width, bounds.Height, out strokePattern))
 			{
 				SetStroke(cr, sprite);
 				cr.Stroke();
@@ -139,6 +144,7 @@ static class CompositionRenderer
 			{
 				cr.NewPath();
 			}
+			strokePattern?.Dispose();
 		}
 		cr.Restore();
 	}
@@ -225,8 +231,10 @@ static class CompositionRenderer
 	}
 
 	/// <summary>Sets the brush as the source; false when it paints nothing.</summary>
-	static bool SetBrush(Cairo.Context cr, CompositionBrush brush, double x, double y, double width, double height)
+	static bool SetBrush(Cairo.Context cr, CompositionBrush brush, double x, double y, double width, double height,
+		out IDisposable? pattern)
 	{
+		pattern = null;
 		switch (brush)
 		{
 			case CompositionColorBrush color:
@@ -238,16 +246,17 @@ static class CompositionRenderer
 				bool relative = gradient.MappingMode == CompositionMappingMode.Relative;
 				double x0 = relative ? x + start.X * width : start.X, y0 = relative ? y + start.Y * height : start.Y;
 				double x1 = relative ? x + end.X * width : end.X, y1 = relative ? y + end.Y * height : end.Y;
-				var pattern = new Cairo.LinearGradient(x0, y0, x1, y1);
+				var linear = new Cairo.LinearGradient(x0, y0, x1, y1);
+				pattern = linear;
 				foreach (var stop in gradient.ColorStops.Items)
 				{
 					var c = stop.Color;
-					pattern.AddColorStop(Math.Max(0, Math.Min(1, stop.Offset)),
+					linear.AddColorStop(Math.Max(0, Math.Min(1, stop.Offset)),
 						new Cairo.Color(c.R / 255.0, c.G / 255.0, c.B / 255.0, c.A / 255.0));
 				}
-				pattern.Extend = gradient.ExtendMode == CompositionGradientExtendMode.Wrap ? Cairo.Extend.Repeat
+				linear.Extend = gradient.ExtendMode == CompositionGradientExtendMode.Wrap ? Cairo.Extend.Repeat
 					: gradient.ExtendMode == CompositionGradientExtendMode.Mirror ? Cairo.Extend.Reflect : Cairo.Extend.Pad;
-				cr.SetSource(pattern);
+				cr.SetSource(linear);
 				return gradient.ColorStops.Count > 0;
 			default:
 				return false;

@@ -333,6 +333,11 @@ public sealed class CompositionRoundedRectangleGeometry : CompositionGeometry
 	public Vector2 Size { get => Get<Vector2>("Size"); set => Set("Size", value); }
 }
 
+/// <summary>
+/// A geometry drawn from a <see cref="CompositionPath"/>. Fallback: only the path of a geometry source the layer
+/// itself makes is drawn; a path made from any other <see cref="IGeometrySource2D"/> (a custom source, a Win2D
+/// geometry) draws nothing and raises no error.
+/// </summary>
 public sealed class CompositionPathGeometry : CompositionGeometry
 {
 	internal CompositionPathGeometry(Compositor compositor, CompositionPath? path) : base(compositor)
@@ -346,8 +351,9 @@ public sealed class CompositionPathGeometry : CompositionGeometry
 }
 
 /// <summary>
-/// The outline of a path geometry. The source is a <see cref="IGeometrySource2D"/>; the layer's own sources are the
-/// geometries of <c>Microsoft.UI.Xaml.Media</c> (see <see cref="FromGeometry"/>, internal).
+/// The outline of a path geometry. The source is a <see cref="IGeometrySource2D"/>. Only the layer's own sources
+/// draw (the geometries of <c>Microsoft.UI.Xaml.Media</c>, through an internal factory); a path over any other source
+/// (a custom source, a Win2D geometry) is accepted and draws nothing, because GTK has no way to read it.
 /// </summary>
 public sealed class CompositionPath
 {

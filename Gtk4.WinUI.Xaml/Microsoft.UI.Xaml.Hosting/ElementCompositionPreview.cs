@@ -10,7 +10,9 @@ namespace Microsoft.UI.Xaml.Hosting;
 /// Connects the Composition layer to XAML elements. <see cref="GetElementVisual"/> gives the visual of an element:
 /// its Opacity, Offset, Scale, RotationAngle, CenterPoint, TransformMatrix and Translation move and fade the
 /// element (the transform becomes the element's engine render transform, unless the element sets its own
-/// <c>RenderTransform</c>). <see cref="SetElementChildVisual"/> draws a visual tree over the element.
+/// <c>RenderTransform</c>). Fallback: <c>Offset</c> starts at zero and is a delta from the layout position (layout
+/// does not write it, so implicit Offset animations do not follow layout changes); <c>Size</c> follows the element.
+/// <see cref="SetElementChildVisual"/> draws a visual tree over the element.
 /// </summary>
 public static class ElementCompositionPreview
 {
@@ -73,6 +75,13 @@ public static class ElementCompositionPreview
 		StateOf(element);
 	}
 
+	/// <summary>Writes the visual transform of the element again (its own RenderTransform may have changed).</summary>
+	internal static void ReapplyTransform(UIElement element)
+	{
+		if (_states.TryGetValue(element, out var s))
+			s.Visual?.ApplyTransform();
+	}
+
 	internal static CompositionHost? HostOf(UIElement element) => _states.TryGetValue(element, out var s) ? s.Host : null;
 }
 
@@ -85,7 +94,10 @@ sealed class ElementVisual : ContainerVisual
 	{
 		_element = element;
 		Define("Translation", Vector3.Zero);
+		element.Peer.SizeChanged += (s, e) => SyncSize();
 	}
+
+	internal override bool AcceptsRotationAlias => true;
 
 	internal Vector3 Translation
 	{
@@ -107,13 +119,13 @@ sealed class ElementVisual : ContainerVisual
 			_element.Peer.Opacity = Get<float>("Opacity");
 		}
 		else if (name == "Offset" || name == "Translation" || name == "Scale" || name == "RotationAngle"
-			|| name == "CenterPoint" || name == "TransformMatrix" || name == "AnchorPoint")
+			|| name == "CenterPoint" || name == "TransformMatrix" || name == "AnchorPoint" || name == "Size")
 		{
 			ApplyTransform();
 		}
 	}
 
-	void ApplyTransform()
+	internal void ApplyTransform()
 	{
 		// An element with a RenderTransform of its own keeps it.
 		if (_element.RenderTransform != null)
@@ -130,11 +142,9 @@ sealed class ElementVisual : ContainerVisual
 		matrix *= Matrix3x2.CreateRotation(Get<float>("RotationAngle"));
 		matrix *= Matrix3x2.CreateTranslation(center.X, center.Y);
 		matrix *= Matrix3x2.CreateTranslation(offset.X - anchor.X * size.X, offset.Y - anchor.Y * size.Y);
-		var peer = _element.Peer;
-		peer.RenderTransformOrigin = new Wpf.Point(0, 0);
-		peer.RenderTransform = matrix.IsIdentity ? null
+		_element.ApplyCompositionTransform(matrix.IsIdentity ? null
 			: new Wpf.Media.MatrixTransform(new Wpf.Media.Matrix(matrix.M11, matrix.M12, matrix.M21, matrix.M22, matrix.M31,
-				matrix.M32));
+				matrix.M32)));
 	}
 }
 

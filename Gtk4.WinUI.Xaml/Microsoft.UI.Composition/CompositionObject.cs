@@ -128,13 +128,17 @@ public class CompositionObject : IDisposable
 				default: return false;
 			}
 		}
-		if (name == "RotationAngleInDegrees" && IsDefined("RotationAngle"))
+		bool alias = name == "RotationAngleInDegrees" || name == "Rotation" && AcceptsRotationAlias;
+		if (alias && IsDefined("RotationAngle"))
 		{
 			name = "RotationAngle";
 			degrees = true;
 		}
 		return IsDefined(name);
 	}
+
+	/// <summary>True for the visual of an element: <c>UIElement.Rotation</c> (degrees) is an alias of its RotationAngle.</summary>
+	internal virtual bool AcceptsRotationAlias => false;
 
 	internal object? ReadChannel(string name, int component, bool degrees)
 	{
@@ -167,9 +171,20 @@ public class CompositionObject : IDisposable
 			throw new ArgumentException("The object has no animatable property '" + propertyName + "'.", nameof(propertyName));
 		if (animation is not KeyFrameAnimation keyFrames)
 			throw new NotSupportedException(animation.GetType().Name + " is not supported: only key frame animations run.");
+		CheckValueType(propertyName, name, component, degrees, keyFrames);
 		var run = new CompositionAnimationRun(this, propertyName, name, component, degrees, keyFrames.CreatePlan(),
 			animationController);
 		Begin(run, propertyName);
+	}
+
+	/// <summary>Like Composition, rejects an animation whose value type is not the one of the property.</summary>
+	void CheckValueType(string propertyName, string name, int component, bool degrees, KeyFrameAnimation animation)
+	{
+		var expected = component >= 0 || degrees ? typeof(float) : GetBoxed(name)?.GetType();
+		if (expected == null || expected == animation.ValueType)
+			return;
+		throw new ArgumentException("The property '" + propertyName + "' takes " + expected.Name + " values, not the "
+			+ animation.ValueType.Name + " values of " + animation.GetType().Name + ".", nameof(propertyName));
 	}
 
 	internal void Begin(CompositionAnimationRun run, string key)
@@ -246,6 +261,7 @@ public class CompositionObject : IDisposable
 			string target = string.IsNullOrEmpty(item.Target) ? name : item.Target;
 			if (target != name)
 				continue;
+			CheckValueType(name, name, -1, false, keyFrames);
 			var run = new CompositionAnimationRun(this, name, name, -1, false, keyFrames.CreatePlan(), null!)
 			{
 				ImplicitStart = old,

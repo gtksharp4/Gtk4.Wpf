@@ -152,10 +152,15 @@ public class KeyFrameAnimation : CompositionAnimation
 	}
 
 	internal CompositionAnimationPlan CreatePlan() => new CompositionAnimationPlan(this);
+
+	/// <summary>The type of the values the animation produces.</summary>
+	internal virtual Type ValueType => typeof(object);
 }
 
 public sealed class ScalarKeyFrameAnimation : KeyFrameAnimation
 {
+	internal override Type ValueType => typeof(float);
+
 	internal ScalarKeyFrameAnimation(Compositor compositor) : base(compositor)
 	{
 	}
@@ -169,6 +174,8 @@ public sealed class ScalarKeyFrameAnimation : KeyFrameAnimation
 
 public sealed class Vector2KeyFrameAnimation : KeyFrameAnimation
 {
+	internal override Type ValueType => typeof(Vector2);
+
 	internal Vector2KeyFrameAnimation(Compositor compositor) : base(compositor)
 	{
 	}
@@ -182,6 +189,8 @@ public sealed class Vector2KeyFrameAnimation : KeyFrameAnimation
 
 public sealed class Vector3KeyFrameAnimation : KeyFrameAnimation
 {
+	internal override Type ValueType => typeof(Vector3);
+
 	internal Vector3KeyFrameAnimation(Compositor compositor) : base(compositor)
 	{
 	}
@@ -195,6 +204,8 @@ public sealed class Vector3KeyFrameAnimation : KeyFrameAnimation
 
 public sealed class ColorKeyFrameAnimation : KeyFrameAnimation
 {
+	internal override Type ValueType => typeof(Color);
+
 	internal ColorKeyFrameAnimation(Compositor compositor) : base(compositor)
 	{
 	}

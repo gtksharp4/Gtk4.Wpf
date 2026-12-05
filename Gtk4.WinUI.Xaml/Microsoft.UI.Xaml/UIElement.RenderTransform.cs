@@ -28,6 +28,7 @@ public partial class UIElement
 		{
 			NoteTransformAboutToChange();
 			Peer.RenderTransform = (value as Transform)?.Peer;
+			OnRenderTransformApplied();
 		}
 	}
 

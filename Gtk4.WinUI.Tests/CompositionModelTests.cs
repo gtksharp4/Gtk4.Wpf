@@ -223,6 +223,7 @@ public sealed class CompositionModelTests : IDisposable
 		forever.StartAnimation("Opacity", loop);
 		Step(5250);
 		Assert.Equal(0.75f, forever.Opacity, 3);
+		forever.StopAnimation("Opacity");
 
 		var reverse = _compositor.CreateContainerVisual();
 		reverse.Opacity = 0.5f;
@@ -328,6 +329,7 @@ public sealed class CompositionModelTests : IDisposable
 		visual.StartAnimation("Opacity", loop);
 		batch.End();
 		Step(10);
+		visual.StopAnimation("Opacity");
 		Assert.Equal(1, completed);
 	}
 
@@ -535,5 +537,37 @@ public sealed class CompositionModelTests : IDisposable
 		Assert.Same(_compositor, visual.Compositor);
 		visual.Clip = clip;
 		Assert.Same(clip, visual.Clip);
+	}
+
+	[Fact]
+	public void StartAnimation_rejects_an_animation_whose_value_type_is_not_the_one_of_the_property()
+	{
+		var visual = _compositor.CreateContainerVisual();
+		var scalar = Fade(1f);
+		Assert.Throws<ArgumentException>(() => visual.StartAnimation("Offset", scalar));
+		Assert.Equal(Vector3.Zero, visual.Offset);
+
+		var vector = _compositor.CreateVector3KeyFrameAnimation();
+		vector.InsertKeyFrame(1f, Vector3.One);
+		Assert.Throws<ArgumentException>(() => visual.StartAnimation("Offset.X", vector));
+		Assert.Throws<ArgumentException>(() => visual.StartAnimation("Opacity", vector));
+		Assert.Equal(Vector3.Zero, visual.Offset);
+		Step(1000);
+		Assert.Equal(Vector3.Zero, visual.Offset);
+
+		visual.StartAnimation("Offset.X", scalar);
+		visual.StopAnimation("Offset.X");
+	}
+
+	[Fact]
+	public void An_implicit_animation_of_the_wrong_value_type_is_rejected_when_the_property_is_set()
+	{
+		var visual = _compositor.CreateContainerVisual();
+		var scalar = Fade(1f);
+		scalar.Target = "Offset";
+		visual.ImplicitAnimations = _compositor.CreateImplicitAnimationCollection();
+		visual.ImplicitAnimations["Offset"] = scalar;
+		Assert.Throws<ArgumentException>(() => visual.Offset = new Vector3(5, 0, 0));
+		Assert.Equal(Vector3.Zero, visual.Offset);
 	}
 }

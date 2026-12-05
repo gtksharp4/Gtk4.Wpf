@@ -473,4 +473,80 @@ public class CompositionRenderingTests : GtkTestBase
 			Assert.False(list.TryStartConnectedAnimationAsync(animation, new object(), "name").GetResults());
 		});
 	}
+
+	sealed class UserGeometrySource : global::Windows.Graphics.IGeometrySource2D
+	{
+	}
+
+	[Fact]
+	public void A_path_over_a_geometry_source_of_the_app_draws_nothing_and_does_not_throw()
+	{
+		Run(() =>
+		{
+			using var scene = Show();
+			var c = scene.Compositor;
+			var shapes = c.CreateShapeVisual();
+			shapes.Size = new Vector2(200, 120);
+			var path = c.CreateSpriteShape(c.CreatePathGeometry(new CompositionPath(new UserGeometrySource())));
+			path.FillBrush = c.CreateColorBrush(Red);
+			path.StrokeBrush = c.CreateColorBrush(Red);
+			path.StrokeThickness = 6;
+			shapes.Shapes.Add(path);
+			ElementCompositionPreview.SetElementChildVisual(scene.Element, shapes);
+
+			var (pixels, x, y) = Snap(scene);
+			Assert.True(IsBackground(pixels.At(x + 100, y + 60)), "nothing is drawn for a source the layer cannot read");
+		});
+	}
+
+	[Fact]
+	public void The_Rotation_target_of_an_element_animation_drives_the_rotation_in_degrees()
+	{
+		Run(() =>
+		{
+			AnimationClock.Manual = true;
+			try
+			{
+				using var scene = Show();
+				var turn = scene.Compositor.CreateScalarKeyFrameAnimation();
+				turn.Target = "Rotation";
+				turn.InsertKeyFrame(1f, 90f);
+				turn.Duration = TimeSpan.FromSeconds(1);
+				scene.Element.StartAnimation(turn);
+				AnimationClock.Advance(TimeSpan.FromMilliseconds(500));
+				var visual = ElementCompositionPreview.GetElementVisual(scene.Element);
+				Assert.Equal(45f, visual.RotationAngleInDegrees, 2);
+				var transform = scene.Element.Peer.RenderTransform!.Value;
+				Assert.Equal(Math.Cos(Math.PI / 4), transform.M11, 3);
+				scene.Element.StopAnimation(turn);
+			}
+			finally
+			{
+				AnimationClock.Manual = false;
+			}
+		});
+	}
+
+	[Fact]
+	public void The_element_visual_keeps_the_origin_of_the_element_and_follows_its_size()
+	{
+		Run(() =>
+		{
+			using var scene = Show();
+			scene.Element.RenderTransformOrigin = new global::Windows.Foundation.Point(0.5, 0.5);
+			var visual = ElementCompositionPreview.GetElementVisual(scene.Element);
+			visual.Offset = new Vector3(10, 0, 0);
+			Assert.Equal(0, scene.Element.Peer.RenderTransformOrigin.X);
+			scene.Element.RenderTransform = new Microsoft.UI.Xaml.Media.RotateTransform { Angle = 30 };
+			Assert.Equal(0.5, scene.Element.Peer.RenderTransformOrigin.X);
+			Assert.Equal(0.5, scene.Element.Peer.RenderTransformOrigin.Y);
+			scene.Element.RenderTransform = null!;
+			Assert.Equal(0, scene.Element.Peer.RenderTransformOrigin.X);
+			visual.Offset = Vector3.Zero;
+			Assert.Equal(0.5, scene.Element.Peer.RenderTransformOrigin.X);
+
+			scene.Element.Width = 260;
+			Assert.True(Pump(() => visual.Size.X == 260), "the visual size did not follow the element");
+		});
+	}
 }

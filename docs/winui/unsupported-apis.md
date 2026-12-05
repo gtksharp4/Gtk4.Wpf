@@ -144,6 +144,18 @@ Differences from Windows that apps can see:
 | `Microsoft.Xaml.Interactions` | the WinUI XAML Behaviors package binds the real Windows App SDK; its package is removed by the conversion |
 | `Microsoft.Graphics.Canvas` | Win2D binds Direct2D and the real Windows App SDK; its package is removed by the conversion |
 
+## Composition fallbacks
+
+Implemented types whose behaviour has a documented gap (the type exists, so it is not in the lists above):
+
+- `CompositionPath` / `CompositionPathGeometry`: only the geometries of `Microsoft.UI.Xaml.Media` (made by the layer)
+  draw. A path over any other `IGeometrySource2D` (a custom source, a Win2D `CanvasGeometry`) is accepted and draws
+  nothing, with no error.
+- `ElementCompositionPreview.GetElementVisual`: `Offset` starts at zero and is a **delta** from the layout position,
+  not the layout position as in WinUI; `Size` follows the element (updated on its size change) but layout does not
+  write `Offset`, so an implicit `Offset` animation with `this.FinalValue` does not run when layout moves the element.
+  `UIElement.Rotation` is the animation target `Rotation` (degrees) of the element's visual.
+
 ## Census items not implemented
 
 [census.md](census.md) ranks the real API by corpus use. The block below is read by
