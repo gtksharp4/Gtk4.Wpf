@@ -13,13 +13,10 @@ namespace Windows.Storage;
 /// <see cref="FileUpdateStatus.Complete"/> for a file that exists and <see cref="FileUpdateStatus.Failed"/> for one
 /// that does not. The calls are counted per file, so a complete without a defer is accepted too.
 /// </summary>
-public sealed class CachedFileManager
+public static class CachedFileManager
 {
 	static readonly Dictionary<string, int> _deferred = new Dictionary<string, int>(StoragePaths.PathComparer);
 
-	CachedFileManager()
-	{
-	}
 
 	/// <summary>The number of <see cref="DeferUpdates"/> calls of the file not yet completed.</summary>
 	internal static int DeferredCount(string path)

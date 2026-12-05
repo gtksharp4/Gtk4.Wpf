@@ -19,9 +19,11 @@ public sealed class ThreadPoolTests
 	{
 		readonly List<SemaphoreSlim> _gates = new List<SemaphoreSlim>();
 		readonly List<IAsyncAction> _items = new List<IAsyncAction>();
+		readonly TimeSpan _delay = ThreadPool.StarvationDelay;
 
 		public Saturation()
 		{
+			ThreadPool.StarvationDelay = TimeSpan.FromMinutes(5);
 			int count = ThreadPool.MaxWorkers;
 			using var started = new CountdownEvent(count);
 			for (int i = 0; i < count; i++)
@@ -52,7 +54,11 @@ public sealed class ThreadPoolTests
 				item.AsTask().Wait(Limit);
 		}
 
-		public void Dispose() => ReleaseAll();
+		public void Dispose()
+		{
+			ReleaseAll();
+			ThreadPool.StarvationDelay = _delay;
+		}
 	}
 
 	[Fact]
@@ -191,5 +197,34 @@ public sealed class ThreadPoolTests
 	{
 		Assert.Throws<ArgumentNullException>(() => { _ = ThreadPool.RunAsync(null!); });
 		Assert.Throws<ArgumentOutOfRangeException>(() => { _ = ThreadPool.RunAsync(_ => { }, (WorkItemPriority)5); });
+	}
+
+	[Fact]
+	public void Items_that_wait_for_other_items_do_not_deadlock_a_full_pool()
+	{
+		var delay = ThreadPool.StarvationDelay;
+		ThreadPool.StarvationDelay = TimeSpan.FromMilliseconds(100);
+		try
+		{
+			var outer = new List<IAsyncAction>();
+			for (int i = 0; i < ThreadPool.MaxWorkers + 2; i++)
+				outer.Add(ThreadPool.RunAsync(_ => ThreadPool.RunAsync(__ => { }).AsTask().Wait(Limit)));
+			foreach (var item in outer)
+			{
+				Assert.True(item.AsTask().Wait(Limit), "a nested work item starved");
+				Assert.Equal(AsyncStatus.Completed, item.Status);
+			}
+		}
+		finally
+		{
+			ThreadPool.StarvationDelay = delay;
+		}
+	}
+
+	[Fact]
+	public void WorkItemOptions_is_a_flags_enum_over_uint()
+	{
+		Assert.Equal(typeof(uint), Enum.GetUnderlyingType(typeof(WorkItemOptions)));
+		Assert.NotNull(Attribute.GetCustomAttribute(typeof(WorkItemOptions), typeof(FlagsAttribute)));
 	}
 }

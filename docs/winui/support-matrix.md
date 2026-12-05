@@ -275,7 +275,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `ThemeSettings` | class | unsupported | the namespace Microsoft.UI.System, once declared, makes every bare System.* reference in the layer's own Microsoft.UI.* code resolve into it; the type waits for a sweep of those references to global::System. The high-contrast reading it would give is available as Windows.UI.ViewManagement.AccessibilitySettingsWinRT.ComWrappersSupport \| its members marshal COM objects and interface pointers (InitializeComWrappers, TryUnwrapObject, CreateCCWForObject); the layer has no COM objects to wrap |
+| `ThemeSettings` | class | unsupported | the namespace Microsoft.UI.System, once declared, makes every bare System.* reference in the layer's own Microsoft.UI.* code resolve into it; the type waits for a sweep of those references to global::System. The high-contrast reading it would give is available as Windows.UI.ViewManagement.AccessibilitySettings. |
 
 ## Microsoft.UI.Text
 
@@ -1382,7 +1382,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
 | `CastExtensions` | class | implemented |  |
-| `ComWrappersSupport` | class | unsupported |  |
+| `ComWrappersSupport` | class | unsupported | its members marshal COM objects and interface pointers (InitializeComWrappers, TryUnwrapObject, CreateCCWForObject); the layer has no COM objects to wrap |
 
 ## WinRT.Interop
 

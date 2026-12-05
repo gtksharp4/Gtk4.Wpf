@@ -24,6 +24,9 @@ public sealed class CompactOverlayPresenter : AppWindowPresenter
 	double _previousWidth = double.NaN;
 	double _previousHeight = double.NaN;
 	Wpf.ResizeMode _previousResize = Wpf.ResizeMode.CanResize;
+	Wpf.WindowStyle _previousStyle = Wpf.WindowStyle.SingleBorderWindow;
+	Wpf.WindowState _previousState = Wpf.WindowState.Normal;
+	double _previousMinWidth, _previousMinHeight, _previousMaxWidth, _previousMaxHeight;
 
 	CompactOverlayPresenter() : base(AppWindowPresenterKind.CompactOverlay)
 	{
@@ -58,6 +61,18 @@ public sealed class CompactOverlayPresenter : AppWindowPresenter
 		_previousWidth = peer.Width;
 		_previousHeight = peer.Height;
 		_previousResize = peer.ResizeMode;
+		_previousStyle = peer.WindowStyle;
+		_previousState = peer.WindowState;
+		_previousMinWidth = peer.MinWidth;
+		_previousMinHeight = peer.MinHeight;
+		_previousMaxWidth = peer.MaxWidth;
+		_previousMaxHeight = peer.MaxHeight;
+		peer.WindowState = Wpf.WindowState.Normal;
+		peer.WindowStyle = Wpf.WindowStyle.SingleBorderWindow;
+		peer.MinWidth = 0;
+		peer.MinHeight = 0;
+		peer.MaxWidth = double.PositiveInfinity;
+		peer.MaxHeight = double.PositiveInfinity;
 		peer.ResizeMode = Wpf.ResizeMode.CanMinimize;
 		Resize();
 	}
@@ -68,10 +83,16 @@ public sealed class CompactOverlayPresenter : AppWindowPresenter
 		if (peer == null)
 			return;
 		peer.ResizeMode = _previousResize;
+		peer.WindowStyle = _previousStyle;
+		peer.MinWidth = _previousMinWidth;
+		peer.MinHeight = _previousMinHeight;
+		peer.MaxWidth = _previousMaxWidth;
+		peer.MaxHeight = _previousMaxHeight;
 		if (!double.IsNaN(_previousWidth))
 			peer.Width = _previousWidth;
 		if (!double.IsNaN(_previousHeight))
 			peer.Height = _previousHeight;
+		peer.WindowState = _previousState;
 	}
 
 	void Resize()

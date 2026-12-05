@@ -14,7 +14,8 @@ public enum WorkItemPriority
 }
 
 /// <summary>Whether a work item shares the processor with others.</summary>
-public enum WorkItemOptions
+[Flags]
+public enum WorkItemOptions : uint
 {
 	None = 0,
 	TimeSliced = 1,
@@ -29,19 +30,19 @@ public delegate void WorkItemHandler(IAsyncAction operation);
 /// order they were submitted. <see cref="WorkItemOptions.TimeSliced"/> is accepted and has no effect, as the engine
 /// time-slices the threads of every item.
 /// </summary>
-public sealed class ThreadPool
+public static class ThreadPool
 {
 	static readonly object _gate = new object();
 	static readonly Queue<WorkItem>[] _queues = { new Queue<WorkItem>(), new Queue<WorkItem>(), new Queue<WorkItem>() };
 	static int _workers;
 	static int _idle;
-
-	ThreadPool()
-	{
-	}
+	const int HardLimit = 256;
 
 	/// <summary>The most work items that run at the same time.</summary>
 	internal static int MaxWorkers { get; set; } = Math.Max(4, Environment.ProcessorCount);
+
+	/// <summary>How long an item waits with every worker busy before the pool adds a worker.</summary>
+	internal static TimeSpan StarvationDelay { get; set; } = TimeSpan.FromMilliseconds(500);
 
 	public static IAsyncAction RunAsync(WorkItemHandler handler) =>
 		RunAsync(handler, WorkItemPriority.Normal, WorkItemOptions.None);
@@ -55,7 +56,7 @@ public sealed class ThreadPool
 		if (priority < WorkItemPriority.Low || priority > WorkItemPriority.High)
 			throw new ArgumentOutOfRangeException(nameof(priority));
 		var item = new WorkItem(handler);
-		bool spawn = false;
+		bool spawn = false, watch = false;
 		lock (_gate)
 		{
 			_queues[(int)WorkItemPriority.High - (int)priority].Enqueue(item);
@@ -66,10 +67,39 @@ public sealed class ThreadPool
 				_workers++;
 				spawn = true;
 			}
+			else
+				watch = true;
 		}
 		if (spawn)
-			new Thread(Work) { IsBackground = true, Name = "Gtk4.WinUI ThreadPool" }.Start();
+			StartWorker();
+		if (watch)
+			WatchForStarvation(item);
 		return item;
+	}
+
+	static void StartWorker() =>
+		new Thread(Work) { IsBackground = true, Name = "Gtk4.WinUI ThreadPool" }.Start();
+
+	/// <summary>
+	/// Adds a worker when an item is still queued after <see cref="StarvationDelay"/> with every worker busy, as the
+	/// Windows pool does, so items that wait for other items cannot deadlock a full pool.
+	/// </summary>
+	static void WatchForStarvation(WorkItem item)
+	{
+		Timer? timer = null;
+		timer = new Timer(_ =>
+		{
+			timer!.Dispose();
+			bool spawn = false;
+			lock (_gate)
+				if (!item.Dequeued && _idle == 0 && _workers < HardLimit)
+				{
+					_workers++;
+					spawn = true;
+				}
+			if (spawn)
+				StartWorker();
+		}, null, StarvationDelay, Timeout.InfiniteTimeSpan);
 	}
 
 	static void Work()
@@ -85,6 +115,7 @@ public sealed class ThreadPool
 						if (queue.Count > 0)
 						{
 							item = queue.Dequeue();
+							item.Dequeued = true;
 							break;
 						}
 					if (item != null)
@@ -133,6 +164,9 @@ public sealed class ThreadPool
 		}
 
 		public uint Id { get; }
+
+		/// <summary>Set under the pool lock when a worker takes the item.</summary>
+		public bool Dequeued { get; set; }
 
 		public AsyncStatus Status
 		{

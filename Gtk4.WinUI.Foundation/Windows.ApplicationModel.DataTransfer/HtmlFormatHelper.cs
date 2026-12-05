@@ -9,16 +9,13 @@ namespace Windows.ApplicationModel.DataTransfer;
 /// StartFragment and EndFragment comments) and takes the fragment back out. The offsets count UTF-8 bytes, as the
 /// format requires.
 /// </summary>
-public sealed class HtmlFormatHelper
+public static class HtmlFormatHelper
 {
 	const string Prefix = "<html>\r\n<body>\r\n<!--StartFragment-->";
 	const string Suffix = "<!--EndFragment-->\r\n</body>\r\n</html>";
 	const string HeaderTemplate =
 		"Version:1.0\r\nStartHTML:{0}\r\nEndHTML:{1}\r\nStartFragment:{2}\r\nEndFragment:{3}\r\n";
 
-	HtmlFormatHelper()
-	{
-	}
 
 	/// <summary>The clipboard HTML format of <paramref name="htmlFragment"/>.</summary>
 	public static string CreateHtmlFormat(string htmlFragment)

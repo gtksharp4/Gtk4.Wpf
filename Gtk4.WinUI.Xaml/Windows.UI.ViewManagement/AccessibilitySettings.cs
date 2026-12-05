@@ -28,13 +28,23 @@ public sealed class AccessibilitySettings
 	{
 		add
 		{
-			_changed += value;
-			_watch.Added();
+			lock (_watch)
+			{
+				var before = _changed;
+				_changed += value;
+				if (!ReferenceEquals(before, _changed))
+					_watch.Added();
+			}
 		}
 		remove
 		{
-			_changed -= value;
-			_watch.Removed();
+			lock (_watch)
+			{
+				var before = _changed;
+				_changed -= value;
+				if (!ReferenceEquals(before, _changed))
+					_watch.Removed();
+			}
 		}
 	}
 }

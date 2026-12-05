@@ -196,6 +196,32 @@ public sealed class CompactOverlayPresenterTests : GtkTestBase
 			Assert.Equal(before, window.Peer.ResizeMode);
 		});
 	}
+
+	[Fact]
+	public void The_overlay_drops_the_limits_of_the_overlapped_presenter_and_unmaximizes_the_window()
+	{
+		Run(() =>
+		{
+			var window = NewWindow();
+			var overlapped = OverlappedPresenter.Create();
+			overlapped.PreferredMinimumWidth = 800;
+			overlapped.PreferredMinimumHeight = 600;
+			window.AppWindow.SetPresenter(overlapped);
+			window.Peer.WindowState = Wpf.WindowState.Maximized;
+			Assert.Equal(800, window.Peer.MinWidth);
+
+			window.AppWindow.SetPresenter(CompactOverlayPresenter.Create());
+			Assert.Equal(0, window.Peer.MinWidth);
+			Assert.Equal(0, window.Peer.MinHeight);
+			Assert.Equal(double.PositiveInfinity, window.Peer.MaxWidth);
+			Assert.Equal(Wpf.WindowState.Normal, window.Peer.WindowState);
+			Assert.Equal(480, window.Peer.Width);
+
+			window.AppWindow.SetPresenter(overlapped);
+			Assert.Equal(800, window.Peer.MinWidth);
+			Assert.Equal(600, window.Peer.MinHeight);
+		});
+	}
 }
 
 sealed class FakeMessagePresenter : IMessageDialogPresenter
@@ -480,6 +506,23 @@ public sealed class DesktopSettingsTests : IDisposable
 		Assert.Equal(0, _contrast.Watchers);
 	}
 
+
+	[Fact]
+	public void Removing_a_handler_that_was_never_added_keeps_the_watch_of_the_others()
+	{
+		var settings = new AccessibilitySettings();
+		var raised = 0;
+		global::Windows.Foundation.TypedEventHandler<AccessibilitySettings, object> a = (s, e) => raised++;
+		global::Windows.Foundation.TypedEventHandler<AccessibilitySettings, object> unrelated = (s, e) => { };
+		settings.HighContrastChanged += a;
+		settings.HighContrastChanged -= unrelated;
+		Assert.Equal(1, _contrast.Watchers);
+		_contrast.Value = "HighContrast";
+		_contrast.Changed!();
+		Assert.Equal(1, raised);
+		settings.HighContrastChanged -= a;
+		Assert.Equal(0, _contrast.Watchers);
+	}
 	[Fact]
 	public void Without_devices_nothing_is_present()
 	{
@@ -674,18 +717,19 @@ public sealed class ContactAndSaveFileTests : GtkTestBase, IDisposable
 	}
 
 	[Fact]
-	public void A_contact_without_a_split_name_uses_its_display_name_and_beats_Initials_and_DisplayName()
+	public void Initials_and_DisplayName_win_over_the_Contact_which_is_used_only_when_both_are_empty()
 	{
 		Run(() =>
 		{
 			var picture = new PersonPicture { Initials = "ZZ", DisplayName = "Someone Else" };
-			Assert.Equal("ZZ", picture.TemplateSettings.ActualInitials);
 			picture.Contact = new Contact { Name = "Ada Lovelace" };
-			Assert.Equal("AL", picture.TemplateSettings.ActualInitials);
-			picture.Contact = null!;
 			Assert.Equal("ZZ", picture.TemplateSettings.ActualInitials);
 			picture.Initials = string.Empty;
 			Assert.Equal("SE", picture.TemplateSettings.ActualInitials);
+			picture.DisplayName = string.Empty;
+			Assert.Equal("AL", picture.TemplateSettings.ActualInitials);
+			picture.Contact = null!;
+			Assert.Equal(string.Empty, picture.TemplateSettings.ActualInitials);
 		});
 	}
 

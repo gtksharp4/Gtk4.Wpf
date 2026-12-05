@@ -55,9 +55,22 @@ sealed class GtkHighContrastSource : IHighContrastSource
 				var settings = Gtk.Settings.Default;
 				GLib.NotifyHandler handler = (o, e) => changed();
 				settings.AddNotification("gtk-theme-name", handler);
-				try { settings.AddNotification("gtk-interface-contrast", handler); }
-				catch (Exception) { }
-				return new Subscription(() => settings.RemoveNotification("gtk-theme-name", handler));
+				bool contrast = false;
+				try
+				{
+					settings.AddNotification("gtk-interface-contrast", handler);
+					contrast = true;
+				}
+				catch (Exception)
+				{
+					// Before GTK 4.20 there is no contrast setting.
+				}
+				return new Subscription(() =>
+				{
+					settings.RemoveNotification("gtk-theme-name", handler);
+					if (contrast)
+						settings.RemoveNotification("gtk-interface-contrast", handler);
+				});
 			}
 		}
 		catch (Exception)

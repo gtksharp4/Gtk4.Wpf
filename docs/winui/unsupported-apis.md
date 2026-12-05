@@ -65,7 +65,7 @@ a rule is missing from the table below.
 | `Windows.Globalization.NumberFormatting` (rounders) | `IncrementNumberRounder`, `SignificantDigitsNumberRounder`, `RoundingAlgorithm` (all eleven algorithms, rounded as decimals), `DecimalFormatter.NumberRounder` |
 | `Windows.ApplicationModel.DataTransfer` (HTML) | `HtmlFormatHelper.CreateHtmlFormat` and `GetStaticFragment` (clipboard HTML 1.0, UTF-8 byte offsets) |
 | `Windows.UI.ViewManagement`, `Windows.Devices.Input` | `AccessibilitySettings` (`HighContrast` from the GTK theme name or the contrast preference, `HighContrastChanged`), `KeyboardCapabilities`, `MouseCapabilities`, `TouchCapabilities` from the GDK seat (button count and wheels are assumed for a mouse, as GDK does not report them) |
-| `Windows.Devices.Geolocation`, `Windows.ApplicationModel.Contacts` | `Geopoint`, `BasicGeoposition`, `IGeoshape` (values only, no locator); `Contact` (names, notes and pictures; `PersonPicture.Contact` takes the initials from it) |
+| `Windows.Devices.Geolocation`, `Windows.ApplicationModel.Contacts` | `Geopoint`, `BasicGeoposition`, `IGeoshape` (values only, no locator); `Contact` (names, notes and pictures; `PersonPicture.Contact` gives the initials when `Initials` and `DisplayName` give none) |
 | `WinRT` | `CastExtensions.As<T>` (a managed cast; no COM) |
 | `Windows.UI.StartScreen` | `JumpList` and `JumpListItem`: `IsSupported()` is false; `SaveAsync` and `LoadCurrentAsync` keep the list in memory for the process |
 | `Windows.Media.Core`, `Windows.Media.Playback`, `Microsoft.UI.Xaml.Controls.MediaPlayerElement` | `MediaSource` (URI, file, stream), `MediaPlayer` and `MediaPlayerElement` over `Gtk.MediaFile`; the Windows GTK runtime has no decoder, so there `MediaFailed` reports `SourceNotSupported` |
@@ -251,7 +251,8 @@ Microsoft.UI.Text.ITextRange.CharacterFormat | the RichEditBox holds plain text:
 Microsoft.UI.Text.ITextRange.ParagraphFormat | the RichEditBox holds plain text: there are no paragraph formats
 Microsoft.UI.Text.RichEditTextDocument.GetMathML | the RichEditBox does not render or edit math
 Microsoft.UI.Text.RichEditTextDocument.SetMathML | the RichEditBox does not render or edit math
-Microsoft.UI.System.ThemeSettings | the namespace Microsoft.UI.System, once declared, makes every bare System.* reference in the layer's own Microsoft.UI.* code resolve into it; the type waits for a sweep of those references to global::System. The high-contrast reading it would give is available as Windows.UI.ViewManagement.AccessibilitySettingsWinRT.ComWrappersSupport | its members marshal COM objects and interface pointers (InitializeComWrappers, TryUnwrapObject, CreateCCWForObject); the layer has no COM objects to wrap
+Microsoft.UI.System.ThemeSettings | the namespace Microsoft.UI.System, once declared, makes every bare System.* reference in the layer's own Microsoft.UI.* code resolve into it; the type waits for a sweep of those references to global::System. The high-contrast reading it would give is available as Windows.UI.ViewManagement.AccessibilitySettings.
+WinRT.ComWrappersSupport | its members marshal COM objects and interface pointers (InitializeComWrappers, TryUnwrapObject, CreateCCWForObject); the layer has no COM objects to wrap
 ```
 
 See also: [support-matrix.md](support-matrix.md) (per-type status), [census.md](census.md),
