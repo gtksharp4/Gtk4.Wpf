@@ -215,16 +215,18 @@ public partial class ScrollView : Control
 		set => SetValue(VerticalAnchorRatioProperty, value);
 	}
 
-	public Visibility ComputedHorizontalScrollBarVisibility => Scroller.ComputedHorizontalScrollBarVisibility.ToWinUI();
+	public Visibility ComputedHorizontalScrollBarVisibility =>
+		(Visibility)GetValue(ComputedHorizontalScrollBarVisibilityProperty);
 
-	public Visibility ComputedVerticalScrollBarVisibility => Scroller.ComputedVerticalScrollBarVisibility.ToWinUI();
+	public Visibility ComputedVerticalScrollBarVisibility =>
+		(Visibility)GetValue(ComputedVerticalScrollBarVisibilityProperty);
 
 	/// <summary>Enabled when the axis scrolls; with Auto, Disabled while the content fits.</summary>
 	public ScrollingScrollMode ComputedHorizontalScrollMode =>
-		Computed(HorizontalScrollMode, AllowsHorizontal, ScrollableWidth);
+		(ScrollingScrollMode)GetValue(ComputedHorizontalScrollModeProperty);
 
 	public ScrollingScrollMode ComputedVerticalScrollMode =>
-		Computed(VerticalScrollMode, AllowsVertical, ScrollableHeight);
+		(ScrollingScrollMode)GetValue(ComputedVerticalScrollModeProperty);
 
 	/// <summary>Always null: no anchor is chosen.</summary>
 	public UIElement CurrentAnchor => null!;
@@ -282,6 +284,18 @@ public partial class ScrollView : Control
 	{
 		Scroller.HorizontalScrollBarVisibility = Effective(AllowsHorizontal, HorizontalScrollBarVisibility);
 		Scroller.VerticalScrollBarVisibility = Effective(AllowsVertical, VerticalScrollBarVisibility);
+		SyncComputed();
+	}
+
+	// The Computed* properties follow the peer: set when the extent, viewport, offsets or the options change.
+	void SyncComputed()
+	{
+		SetValue(ComputedHorizontalScrollBarVisibilityProperty,
+			Scroller.ComputedHorizontalScrollBarVisibility.ToWinUI());
+		SetValue(ComputedVerticalScrollBarVisibilityProperty, Scroller.ComputedVerticalScrollBarVisibility.ToWinUI());
+		SetValue(ComputedHorizontalScrollModeProperty,
+			Computed(HorizontalScrollMode, AllowsHorizontal, ScrollableWidth));
+		SetValue(ComputedVerticalScrollModeProperty, Computed(VerticalScrollMode, AllowsVertical, ScrollableHeight));
 	}
 
 	static WpfC.ScrollBarVisibility Effective(bool allowed, ScrollingScrollBarVisibility visibility) =>

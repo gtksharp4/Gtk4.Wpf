@@ -13,7 +13,9 @@ public partial class ScrollView
 	TypedEventHandler<ScrollView, object>? _stateChanged;
 	TypedEventHandler<ScrollView, ScrollingAnchorRequestedEventArgs>? _anchorRequested;
 	int _correlation;
-	(double H, double V, int Id)? _pendingZoom;
+	(double H, double V)? _pendingZoom;
+	readonly List<int> _pendingZoomIds = new();
+	bool _suppressViewChanged;
 	readonly List<UIElement> _anchorCandidates = new();
 
 	public float ZoomFactor => _zoom;
@@ -73,7 +75,8 @@ public partial class ScrollView
 	}
 
 	public int ScrollBy(double horizontalOffsetDelta, double verticalOffsetDelta) =>
-		ScrollToCore(HorizontalOffset + horizontalOffsetDelta, VerticalOffset + verticalOffsetDelta);
+		ScrollToCore((_pendingZoom?.H ?? HorizontalOffset) + horizontalOffsetDelta,
+			(_pendingZoom?.V ?? VerticalOffset) + verticalOffsetDelta);
 
 	public int ScrollBy(double horizontalOffsetDelta, double verticalOffsetDelta, ScrollingScrollOptions options)
 	{
@@ -129,6 +132,9 @@ public partial class ScrollView
 			Scroller.ScrollToHorizontalOffset(horizontal);
 		if (v)
 			Scroller.ScrollToVerticalOffset(vertical);
+		// An explicit scroll wins over the offsets a pending zoom would apply.
+		if (_pendingZoom is var (ph, pv))
+			_pendingZoom = (h ? horizontal : ph, v ? vertical : pv);
 		int id = NextCorrelation();
 		Peer.Dispatcher.BeginInvoke(new Action(() => ScrollCompleted?.Invoke(this,
 			new ScrollingScrollCompletedEventArgs(id))), Wpf.Threading.DispatcherPriority.Background);
@@ -142,14 +148,17 @@ public partial class ScrollView
 			return -1;
 		var c = center ?? new Vector2((float)ViewportWidth / 2, (float)ViewportHeight / 2);
 		// The content point under the centre keeps its place in the viewport.
-		double h = (HorizontalOffset + c.X) / _zoom * target - c.X;
-		double v = (VerticalOffset + c.Y) / _zoom * target - c.Y;
+		// A zoom still pending is the base: its offsets are the ones the view will have.
+		double baseH = _pendingZoom?.H ?? HorizontalOffset, baseV = _pendingZoom?.V ?? VerticalOffset;
+		double h = (baseH + c.X) / _zoom * target - c.X;
+		double v = (baseV + c.Y) / _zoom * target - c.Y;
 		EngageZoom();
 		_zoom = target;
 		_zoomHost.Scale = (target, target);
 		_zoomHost.Invalidate();
 		int id = NextCorrelation();
-		_pendingZoom = (h, v, id);
+		_pendingZoom = (h, v);
+		_pendingZoomIds.Add(id);
 		Peer.Dispatcher.BeginInvoke(new Action(CompleteZoom), Wpf.Threading.DispatcherPriority.ApplicationIdle);
 		return id;
 	}
@@ -157,15 +166,27 @@ public partial class ScrollView
 	// The extent follows the next layout: the offsets that keep the zoom centre are applied once it has changed.
 	void CompleteZoom()
 	{
-		if (_pendingZoom is not var (h, v, id))
+		if (_pendingZoom is not var (h, v))
 			return;
 		_pendingZoom = null;
-		if (AllowsHorizontal)
-			Scroller.ScrollToHorizontalOffset(h);
-		if (AllowsVertical)
-			Scroller.ScrollToVerticalOffset(v);
+		var ids = _pendingZoomIds.ToArray();
+		_pendingZoomIds.Clear();
+		// ScrollChanged would report the move too; one ViewChanged is raised for the whole zoom.
+		_suppressViewChanged = true;
+		try
+		{
+			if (AllowsHorizontal)
+				Scroller.ScrollToHorizontalOffset(h);
+			if (AllowsVertical)
+				Scroller.ScrollToVerticalOffset(v);
+		}
+		finally
+		{
+			_suppressViewChanged = false;
+		}
 		ViewChanged?.Invoke(this, null!);
-		ZoomCompleted?.Invoke(this, new ScrollingZoomCompletedEventArgs(id));
+		foreach (var id in ids)
+			ZoomCompleted?.Invoke(this, new ScrollingZoomCompletedEventArgs(id));
 	}
 
 	void EngageZoom()
@@ -190,12 +211,14 @@ public partial class ScrollView
 	void HookPeer()
 	{
 		((ScrollViewPeer)Peer).ExtentChanged += () => ExtentChanged?.Invoke(this, null!);
+		((ScrollViewPeer)Peer).ComputedChanged += SyncComputed;
 		Scroller.ScrollChanged += (s, e) =>
 		{
 			// The peer event bubbles; WinUI's events are not routed.
 			if (!ReferenceEquals(e.OriginalSource, Scroller))
 				return;
-			if (e.HorizontalChange != 0 || e.VerticalChange != 0)
+			SyncComputed();
+			if (!_suppressViewChanged && (e.HorizontalChange != 0 || e.VerticalChange != 0))
 				ViewChanged?.Invoke(this, null!);
 		};
 	}
@@ -209,12 +232,14 @@ public partial class ScrollView
 			return;
 		if (!target.Widget.ComputeBounds(content.Widget, out var bounds))
 			return;
-		double left = bounds.X + args.TargetRect.X - HorizontalOffset;
-		double top = bounds.Y + args.TargetRect.Y - VerticalOffset;
-		double dh = AllowsHorizontal ? Delta(left, args.TargetRect.Width, ViewportWidth, args.HorizontalAlignmentRatio,
-			args.HorizontalOffset) : 0;
-		double dv = AllowsVertical ? Delta(top, args.TargetRect.Height, ViewportHeight, args.VerticalAlignmentRatio,
-			args.VerticalOffset) : 0;
+		// The bounds include the zoom transform; the target rectangle is in the target's own units.
+		double z = _zoomEngaged ? _zoom : 1;
+		double left = bounds.X + args.TargetRect.X * z - HorizontalOffset;
+		double top = bounds.Y + args.TargetRect.Y * z - VerticalOffset;
+		double dh = AllowsHorizontal ? Delta(left, args.TargetRect.Width * z, ViewportWidth,
+			args.HorizontalAlignmentRatio, args.HorizontalOffset) : 0;
+		double dv = AllowsVertical ? Delta(top, args.TargetRect.Height * z, ViewportHeight,
+			args.VerticalAlignmentRatio, args.VerticalOffset) : 0;
 		if (dh == 0 && dv == 0)
 			return;
 		var request = new ScrollingBringingIntoViewEventArgs(NextCorrelation(), args, HorizontalOffset + dh,

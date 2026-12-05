@@ -281,6 +281,84 @@ public class ScrollViewTests : GtkTestBase
 	}
 
 	[Fact]
+	public void Two_zooms_before_layout_compose_and_both_complete()
+	{
+		Run(() =>
+		{
+			var (view, _, host) = Tall(h: 1000);
+			using var h = host;
+			var done = new List<int>();
+			view.ZoomCompleted += (s, e) => done.Add(e.CorrelationId);
+			view.ScrollTo(0, 100);
+			var centre = new Vector2(0, 50);
+			int a = view.ZoomBy(1f, centre);
+			int b = view.ZoomBy(1f, centre);
+			Assert.True(LayoutHarness.Pump(() => done.Count == 2 && System.Math.Abs(view.VerticalOffset - 400) < 1),
+				"offset " + view.VerticalOffset + ", completed " + done.Count);
+			Assert.Equal(new[] { a, b }, done);
+		});
+	}
+
+	[Fact]
+	public void ScrollTo_after_a_pending_zoom_wins()
+	{
+		Run(() =>
+		{
+			var (view, _, host) = Tall(h: 1000);
+			using var h = host;
+			var done = new List<int>();
+			view.ZoomCompleted += (s, e) => done.Add(e.CorrelationId);
+			view.ZoomTo(2f, new Vector2(0, 50));
+			view.ScrollTo(0, 30);
+			Assert.True(LayoutHarness.Pump(() => done.Count == 1 && view.ExtentHeight >= 2000), "no zoom");
+			Assert.Equal(30, view.VerticalOffset, 1);
+		});
+	}
+
+	[Fact]
+	public void One_zoom_raises_ViewChanged_and_ExtentChanged_once()
+	{
+		Run(() =>
+		{
+			var content = new Rectangle { Width = 300, Height = 300 };
+			var view = new ScrollView { Content = content, ContentOrientation = ScrollingContentOrientation.Both };
+			using var host = new LayoutHarness(view, 100, 100);
+			Assert.True(LayoutHarness.Pump(() => view.ExtentHeight >= 300 && view.ExtentWidth >= 300));
+			int extents = 0, views = 0, done = 0;
+			view.ZoomCompleted += (s, e) => done++;
+			LayoutHarness.Pump(() => false, 300);
+			view.ExtentChanged += (s, e) => extents++;
+			view.ViewChanged += (s, e) => views++;
+			view.ZoomTo(2f, new Vector2(50, 50));
+			Assert.True(LayoutHarness.Pump(() => done == 1 && view.ExtentHeight >= 600));
+			LayoutHarness.Pump(() => false, 300);
+			Assert.Equal(1, extents);
+			Assert.Equal(1, views);
+		});
+	}
+
+	[Fact]
+	public void Computed_properties_are_dependency_properties_that_follow_the_content()
+	{
+		Run(() =>
+		{
+			var content = new Rectangle { Width = 50, Height = 40 };
+			var view = new ScrollView { Content = content };
+			using var host = new LayoutHarness(view, 100, 100);
+			Assert.True(LayoutHarness.Pump(() => view.ViewportHeight > 0));
+			int changes = 0;
+			view.RegisterPropertyChangedCallback(ScrollView.ComputedVerticalScrollModeProperty, (_, _) => changes++);
+			Assert.Equal(ScrollingScrollMode.Disabled, view.GetValue(ScrollView.ComputedVerticalScrollModeProperty));
+			content.Height = 500;
+			Assert.True(LayoutHarness.Pump(() => view.ExtentHeight >= 500), "no extent");
+			Assert.Equal(ScrollingScrollMode.Enabled, view.GetValue(ScrollView.ComputedVerticalScrollModeProperty));
+			Assert.Equal(Visibility.Visible,
+				view.GetValue(ScrollView.ComputedVerticalScrollBarVisibilityProperty));
+			Assert.True(changes > 0, "the change callback was not raised");
+		});
+	}
+
+	[Fact]
 	public void ZoomTo_keeps_the_centre_point_in_place()
 	{
 		Run(() =>
