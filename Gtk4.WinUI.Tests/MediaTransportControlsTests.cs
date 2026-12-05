@@ -452,4 +452,25 @@ public class MediaTransportControlsTests : GtkTestBase
 	// Whether the peer of the controls is in the stage the element shows.
 	static bool Contains(MediaPlayerElement element, MediaTransportControls controls) =>
 		((WpfC.ContentControl)element.Peer).Content is WpfC.Grid stage && stage.Children.Contains(controls.Peer);
+
+	[Fact]
+	public void The_pointer_over_the_element_brings_hidden_controls_back_and_leaving_hides_them_while_playing()
+	{
+		Run(() =>
+		{
+			var element = new MediaPlayerElement { Source = Source(), AreTransportControlsEnabled = true };
+			var controls = element.TransportControls;
+			element.MediaPlayer.Opened();
+			element.MediaPlayer.Play();
+			controls.Hide();
+			Assert.False(controls.IsShown);
+			element.Peer.SimulateMouseEnterForTest();
+			Assert.True(controls.IsShown);
+			element.Peer.SimulateMouseLeaveForTest();
+			Assert.False(controls.IsShown);
+			controls.ShowAndHideAutomatically = false;
+			element.Peer.SimulateMouseEnterForTest();
+			Assert.False(controls.IsShown);
+		});
+	}
 }

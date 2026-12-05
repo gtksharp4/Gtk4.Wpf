@@ -253,4 +253,25 @@ public class AnnotatedScrollBarTests : GtkTestBase
 			Assert.Equal(300, items.ScrollView.VerticalOffset);
 		});
 	}
+
+	[Fact]
+	public void Rebuilding_the_labels_does_not_pile_up_tap_handlers_on_an_element_label()
+	{
+		Run(() =>
+		{
+			var bar = new AnnotatedScrollBar();
+			var label = new Border { Width = 11, Height = 7 };
+			bar.Labels.Add(new AnnotatedScrollBarLabel(label, 0));
+			var presenter = Presenter(bar, out var host);
+			using var h = host;
+			int scrolling = 0;
+			bar.Scrolling += (s, e) => scrolling++;
+			bar.Labels.Add(new AnnotatedScrollBarLabel("B", 200));
+			bar.Labels.Add(new AnnotatedScrollBarLabel("C", 400));
+			Assert.Same(label, bar.LabelElements[0]);
+			label.Peer.RaiseMouseButton(System.Windows.Input.MouseButton.Left, new System.Windows.Point(1, 1), 1, true);
+			label.Peer.RaiseMouseButton(System.Windows.Input.MouseButton.Left, new System.Windows.Point(1, 1), 1, false);
+			Assert.Equal(1, scrolling);
+		});
+	}
 }

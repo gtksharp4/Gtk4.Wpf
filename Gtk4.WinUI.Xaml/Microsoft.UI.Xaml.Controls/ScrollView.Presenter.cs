@@ -16,7 +16,21 @@ public partial class ScrollView
 	/// The presenter bound to this view: it shares the content, offsets, zoom and events with the view, and takes
 	/// the scroll controllers (<see cref="ScrollPresenter.VerticalScrollController"/>) that drive it.
 	/// </summary>
-	public ScrollPresenter ScrollPresenter => _presenter ??= new ScrollPresenter(this);
+	public ScrollPresenter ScrollPresenter
+	{
+		get
+		{
+			if (_presenter == null)
+			{
+				_presenter = new ScrollPresenter(this);
+				SetValue(ScrollPresenterProperty, _presenter);
+			}
+			return _presenter;
+		}
+	}
+
+	public static DependencyProperty ScrollPresenterProperty { get; } = DependencyProperty.Register(
+		nameof(ScrollPresenter), typeof(ScrollPresenter), typeof(ScrollView), new PropertyMetadata(null!));
 
 	/// <summary>
 	/// Raised for a ScrollTo or ScrollBy whose options use <see cref="ScrollingAnimationMode.Enabled"/>, with the

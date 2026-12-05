@@ -29,11 +29,18 @@ public class ScrollSnapPointBase : SnapPointBase
 
 	public ScrollSnapPointsAlignment Alignment { get; }
 
-	/// <summary>The snap offsets in [0, scrollable], for a viewport of <paramref name="viewport"/> in an extent.</summary>
-	internal virtual System.Collections.Generic.IEnumerable<double> Offsets(double viewport, double scrollable)
+	/// <summary>
+	/// The view offset of this point's snap position nearest to <paramref name="target"/> (unclamped), or null when
+	/// the point has none. Computed arithmetically: a repeated point can be unbounded.
+	/// </summary>
+	internal virtual double? Nearest(double target, double viewport) => null;
+
+	internal double PositionOf(double viewOffset, double viewport) => Alignment switch
 	{
-		yield break;
-	}
+		ScrollSnapPointsAlignment.Center => viewOffset + viewport / 2,
+		ScrollSnapPointsAlignment.Far => viewOffset + viewport,
+		_ => viewOffset,
+	};
 
 	// The offset of the view that puts the point at the aligned place of the viewport.
 	internal double ViewOffset(double position, double viewport) => Alignment switch
@@ -53,10 +60,7 @@ public class ScrollSnapPoint : ScrollSnapPointBase
 
 	public double Value { get; }
 
-	internal override System.Collections.Generic.IEnumerable<double> Offsets(double viewport, double scrollable)
-	{
-		yield return ViewOffset(Value, viewport);
-	}
+	internal override double? Nearest(double target, double viewport) => ViewOffset(Value, viewport);
 }
 
 public class RepeatedScrollSnapPoint : ScrollSnapPointBase
@@ -80,12 +84,10 @@ public class RepeatedScrollSnapPoint : ScrollSnapPointBase
 
 	public double Start { get; }
 
-	internal override System.Collections.Generic.IEnumerable<double> Offsets(double viewport, double scrollable)
+	internal override double? Nearest(double target, double viewport)
 	{
-		// The points are Offset + k * Interval within [Start, End].
-		double first = Offset + Math.Ceiling((Start - Offset) / Interval) * Interval;
-		for (double p = first; p <= End + 1e-9; p += Interval)
-			yield return ViewOffset(p, viewport);
+		var p = SnapMath.NearestRepeated(PositionOf(target, viewport), Offset, Interval, Start, End);
+		return p == null ? null : ViewOffset(p.Value, viewport);
 	}
 }
 
@@ -95,10 +97,7 @@ public class ZoomSnapPointBase : SnapPointBase
 	{
 	}
 
-	internal virtual System.Collections.Generic.IEnumerable<double> Factors()
-	{
-		yield break;
-	}
+	internal virtual double? Nearest(double target) => null;
 }
 
 public class ZoomSnapPoint : ZoomSnapPointBase
@@ -110,10 +109,7 @@ public class ZoomSnapPoint : ZoomSnapPointBase
 
 	public double Value { get; }
 
-	internal override System.Collections.Generic.IEnumerable<double> Factors()
-	{
-		yield return Value;
-	}
+	internal override double? Nearest(double target) => Value;
 }
 
 public class RepeatedZoomSnapPoint : ZoomSnapPointBase
@@ -136,10 +132,22 @@ public class RepeatedZoomSnapPoint : ZoomSnapPointBase
 
 	public double Start { get; }
 
-	internal override System.Collections.Generic.IEnumerable<double> Factors()
+	internal override double? Nearest(double target) => SnapMath.NearestRepeated(target, Offset, Interval, Start, End);
+}
+
+static class SnapMath
+{
+	// The point Offset + k * Interval within [Start, End] nearest to target (the lower one on a tie), or null.
+	internal static double? NearestRepeated(double target, double offset, double interval, double start, double end)
 	{
-		double first = Offset + Math.Ceiling((Start - Offset) / Interval) * Interval;
-		for (double p = first; p <= End + 1e-9; p += Interval)
-			yield return p;
+		double kMin = Math.Ceiling((start - offset) / interval - 1e-9);
+		double kMax = Math.Floor((end - offset) / interval + 1e-9);
+		if (double.IsNaN(kMin) || double.IsNaN(kMax) || kMin > kMax)
+			return null;
+		double k = Math.Ceiling((target - offset) / interval - 0.5);
+		if (double.IsNaN(k))
+			return null;
+		k = Math.Max(kMin, Math.Min(kMax, k));
+		return offset + k * interval;
 	}
 }

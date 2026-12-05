@@ -54,7 +54,12 @@ public partial class ScrollPresenter : FrameworkElement
 		}
 		Forward();
 		SyncComputed();
+		if (!hosted)
+			MirrorContent(inner.Content);
 	}
+
+	// A presenter bound to a view reports the view's content through its Content property.
+	internal void MirrorContent(UIElement? content) => SetValue(ContentProperty, content!);
 
 	static ScrollView NewInner() => new()
 	{
@@ -499,9 +504,17 @@ public partial class ScrollPresenter : FrameworkElement
 		double scrollable = horizontal ? ScrollableWidth : ScrollableHeight;
 		double viewport = horizontal ? ViewportWidth : ViewportHeight;
 		double target = Math.Max(0, Math.Min(scrollable, offset));
-		var candidates = points.SelectMany(p => p.Offsets(viewport, scrollable))
-			.Select(o => Math.Max(0, Math.Min(scrollable, o))).ToList();
-		return candidates.Count == 0 ? offset : candidates.OrderBy(o => Math.Abs(o - target)).First();
+		double? best = null;
+		foreach (var point in points)
+		{
+			var nearest = point.Nearest(target, viewport);
+			if (nearest == null || double.IsNaN(nearest.Value) || double.IsInfinity(nearest.Value))
+				continue;
+			double candidate = Math.Max(0, Math.Min(scrollable, nearest.Value));
+			if (best == null || Math.Abs(candidate - target) < Math.Abs(best.Value - target))
+				best = candidate;
+		}
+		return best ?? offset;
 	}
 
 	float SnapZoom(float factor, ScrollingZoomOptions? options)
@@ -509,9 +522,17 @@ public partial class ScrollPresenter : FrameworkElement
 		if (_zoomSnapPoints.Count == 0 || options?.SnapPointsMode == ScrollingSnapPointsMode.Ignore)
 			return factor;
 		double target = Math.Max(MinZoomFactor, Math.Min(MaxZoomFactor, factor));
-		var candidates = _zoomSnapPoints.SelectMany(p => p.Factors())
-			.Select(f => Math.Max(MinZoomFactor, Math.Min(MaxZoomFactor, f))).ToList();
-		return candidates.Count == 0 ? factor : (float)candidates.OrderBy(f => Math.Abs(f - target)).First();
+		double? best = null;
+		foreach (var point in _zoomSnapPoints)
+		{
+			var nearest = point.Nearest(target);
+			if (nearest == null || double.IsNaN(nearest.Value) || double.IsInfinity(nearest.Value))
+				continue;
+			double candidate = Math.Max(MinZoomFactor, Math.Min(MaxZoomFactor, nearest.Value));
+			if (best == null || Math.Abs(candidate - target) < Math.Abs(best.Value - target))
+				best = candidate;
+		}
+		return best == null ? factor : (float)best.Value;
 	}
 
 	void SetController(ref IScrollController? field, IScrollController? value, bool horizontal)

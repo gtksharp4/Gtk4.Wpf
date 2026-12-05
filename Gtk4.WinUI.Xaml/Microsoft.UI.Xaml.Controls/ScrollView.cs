@@ -273,7 +273,10 @@ public partial class ScrollView : Control
 	{
 		base.ApplyToPeer(dp, value);
 		if (dp == ContentProperty)
+		{
 			SetContent((UIElement?)value);
+			_presenter?.MirrorContent((UIElement?)value);
+		}
 		else if (dp == ContentOrientationProperty || dp == HorizontalScrollBarVisibilityProperty
 			|| dp == VerticalScrollBarVisibilityProperty || dp == HorizontalScrollModeProperty
 			|| dp == VerticalScrollModeProperty)

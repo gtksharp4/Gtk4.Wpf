@@ -83,6 +83,9 @@ public class AnnotatedScrollBar : Control
 	readonly BarController _controller;
 	readonly List<UIElement> _labelElements = new();
 	readonly List<AnnotatedScrollBarLabel> _shown = new();
+	// The tap handler of each label element, and the elements the label template made (to give back on a rebuild).
+	readonly Dictionary<UIElement, Microsoft.UI.Xaml.Input.TappedEventHandler> _tapHandlers = new();
+	readonly List<UIElement> _templated = new();
 	IList<AnnotatedScrollBarLabel> _labels = null!;
 	TypedEventHandler<AnnotatedScrollBar, AnnotatedScrollBarDetailLabelRequestedEventArgs>? _detailLabelRequested;
 	TypedEventHandler<AnnotatedScrollBar, AnnotatedScrollBarScrollingEventArgs>? _scrolling;
@@ -241,6 +244,13 @@ public class AnnotatedScrollBar : Control
 	// of the track: a spacer up to the first label, then one row per label that lasts until the next.
 	void BuildLabels()
 	{
+		foreach (var pair in _tapHandlers)
+			pair.Key.Tapped -= pair.Value;
+		_tapHandlers.Clear();
+		var recycle = LabelTemplate;
+		foreach (var made in _templated)
+			recycle?.RecycleElement(new ElementFactoryRecycleArgs { Element = made, Parent = this });
+		_templated.Clear();
 		_labelGrid.Children.Clear();
 		_labelGrid.RowDefinitions.Clear();
 		_labelElements.Clear();
@@ -265,7 +275,9 @@ public class AnnotatedScrollBar : Control
 			element.Margin = new Thickness(4, 0, 4, 0);
 			Grid.SetRow(element, i + 1);
 			var label = _shown[i];
-			element.Tapped += (s, e) => ClickLabel(label);
+			Microsoft.UI.Xaml.Input.TappedEventHandler tapped = (s, e) => ClickLabel(label);
+			element.Tapped += tapped;
+			_tapHandlers[element] = tapped;
 			_labelGrid.Children.Add(element);
 			_labelElements.Add(element);
 		}
@@ -280,7 +292,10 @@ public class AnnotatedScrollBar : Control
 	{
 		var template = LabelTemplate;
 		if (template?.GetElement(new ElementFactoryGetArgs { Data = label.Content, Parent = this }) is FrameworkElement made)
+		{
+			_templated.Add(made);
 			return made;
+		}
 		if (label.Content is FrameworkElement element)
 			return element;
 		return new TextBlock { Text = label.Content?.ToString() ?? string.Empty };

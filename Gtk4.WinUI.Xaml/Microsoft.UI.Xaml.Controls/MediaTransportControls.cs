@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using global::Windows.Media.Playback;
+using Microsoft.UI.Xaml.Input;
 using Microsoft.UI.Xaml.Media;
 using WpfThreading = System.Windows.Threading;
 
@@ -105,15 +106,17 @@ public class MediaTransportControls : Control
 				_player.Volume = e.NewValue / 100;
 		};
 		_timer.Tick += (s, e) => RefreshPosition();
+		// Without an owning element the controls follow their own pointer; with one, the element does (a hidden
+		// bar has no area to enter), see OnOwnerPointerEntered.
 		PointerEntered += (s, e) =>
 		{
-			if (ShowAndHideAutomatically)
-				Show();
+			if (_owner == null)
+				OnOwnerPointerEntered(s, e);
 		};
 		PointerExited += (s, e) =>
 		{
-			if (ShowAndHideAutomatically && _player?.CurrentState == MediaPlayerState.Playing)
-				Hide();
+			if (_owner == null)
+				OnOwnerPointerExited(s, e);
 		};
 		// The controls sit over the video: a dark translucent bar with light text.
 		_root.Background = new SolidColorBrush(global::Windows.UI.Color.FromArgb(0xCC, 0x20, 0x20, 0x20));
@@ -414,8 +417,20 @@ public class MediaTransportControls : Control
 			_player.VolumeChanged -= OnPlayerChanged;
 			_player.IsMutedChanged -= OnPlayerChanged;
 		}
+		if (_owner != null)
+		{
+			_owner.PointerEntered -= OnOwnerPointerEntered;
+			_owner.PointerMoved -= OnOwnerPointerEntered;
+			_owner.PointerExited -= OnOwnerPointerExited;
+		}
 		_player = player;
 		_owner = owner;
+		if (owner != null)
+		{
+			owner.PointerEntered += OnOwnerPointerEntered;
+			owner.PointerMoved += OnOwnerPointerEntered;
+			owner.PointerExited += OnOwnerPointerExited;
+		}
 		if (player != null)
 		{
 			player.CurrentStateChanged += OnPlayerChanged;
@@ -430,6 +445,18 @@ public class MediaTransportControls : Control
 	}
 
 	void OnPlayerChanged(MediaPlayer sender, object args) => Refresh();
+
+	void OnOwnerPointerEntered(object sender, PointerRoutedEventArgs e)
+	{
+		if (ShowAndHideAutomatically)
+			Show();
+	}
+
+	void OnOwnerPointerExited(object sender, PointerRoutedEventArgs e)
+	{
+		if (ShowAndHideAutomatically && _player?.CurrentState == MediaPlayerState.Playing)
+			Hide();
+	}
 
 	void OnSourceChanged(MediaPlayer sender, object args)
 	{

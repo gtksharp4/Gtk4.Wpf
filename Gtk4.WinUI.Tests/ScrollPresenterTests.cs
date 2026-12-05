@@ -430,4 +430,24 @@ public class ScrollPresenterTests : GtkTestBase
 			Assert.NotNull(((System.Windows.Controls.ContentControl)p.Peer).Background);
 		});
 	}
+
+	[Fact]
+	public void A_repeated_snap_point_with_no_end_snaps_without_listing_its_points()
+	{
+		Run(() =>
+		{
+			var (p, host) = Tall(1000);
+			using var h = host;
+			p.VerticalSnapPoints.Add(new RepeatedScrollSnapPoint(0, 50, 0, double.MaxValue, ScrollSnapPointsAlignment.Near));
+			p.ScrollTo(0, 340);
+			Assert.Equal(350, p.VerticalOffset);
+			p.VerticalSnapPoints.Clear();
+			p.VerticalSnapPoints.Add(new RepeatedScrollSnapPoint(100, 200, 250, 1e7, ScrollSnapPointsAlignment.Near));
+			p.ScrollTo(0, 0);
+			Assert.Equal(300, p.VerticalOffset);
+			p.ZoomSnapPoints.Add(new RepeatedZoomSnapPoint(0, 0.5, 0, double.MaxValue));
+			p.ZoomTo(1.3f, null);
+			Assert.Equal(1.5f, p.ZoomFactor, 3);
+		});
+	}
 }

@@ -53,6 +53,7 @@ public partial class ItemsView : Control
 	{
 		_scrollView.ContentOrientation = ScrollingContentOrientation.Both;
 		_scrollView.Content = _repeater;
+		SetValue(ScrollViewProperty, _scrollView);
 		((HostedPanel)_repeater.Peer).MinimumIsNatural = true;
 		_repeater.ElementPrepared += (s, e) => e.Element.Tapped += OnElementTapped;
 		_repeater.ElementClearing += OnElementClearing;

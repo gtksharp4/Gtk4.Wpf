@@ -57,4 +57,38 @@ public class ItemsViewScrollTests : GtkTestBase
 			Assert.Null(view.ScrollView.ScrollPresenter.VerticalScrollController);
 		});
 	}
+
+	[Fact]
+	public void The_DependencyProperties_report_the_scroll_view_and_presenter()
+	{
+		Run(() =>
+		{
+			var view = Make(5);
+			Assert.Same(view.ScrollView, view.GetValue(ItemsView.ScrollViewProperty));
+			var presenter = view.ScrollView.ScrollPresenter;
+			Assert.Same(presenter, view.ScrollView.GetValue(ScrollView.ScrollPresenterProperty));
+			Assert.NotNull(presenter.GetValue(ScrollPresenter.ContentProperty));
+			Assert.Same(view.ScrollView.Content, presenter.Content);
+		});
+	}
+
+	[Fact]
+	public void StartBringItemIntoView_scrolls_and_TryGetItemIndex_finds_the_item_at_the_viewport_point()
+	{
+		Run(() =>
+		{
+			var view = Make(20);
+			using var host = new LayoutHarness(view, 200, 100);
+			Assert.True(LayoutHarness.Pump(() => view.ScrollView.ExtentHeight >= 600), "the items have no extent");
+			Assert.True(view.TryGetItemIndex(0.5, 0.0, out int first));
+			Assert.Equal(0, first);
+			view.StartBringItemIntoView(15, new BringIntoViewOptions());
+			Assert.True(LayoutHarness.Pump(() => view.ScrollView.VerticalOffset > 300), "did not scroll");
+			Assert.True(view.TryGetItemIndex(0.5, 0.5, out int mid));
+			Assert.InRange(mid, 10, 19);
+			Assert.Throws<System.ArgumentOutOfRangeException>(() => view.StartBringItemIntoView(99, new BringIntoViewOptions()));
+			Assert.False(new ItemsView().TryGetItemIndex(0, 0, out int none));
+			Assert.Equal(-1, none);
+		});
+	}
 }
