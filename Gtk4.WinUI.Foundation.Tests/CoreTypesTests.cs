@@ -6,7 +6,7 @@ using Xunit;
 
 namespace Gtk4.WinUI.Foundation.Tests;
 
-/// <summary>DispatcherTimer, ElementSoundPlayer, TextReadingOrder and DependencyObjectCollection.</summary>
+/// <summary>DispatcherTimer, TextReadingOrder and DependencyObjectCollection.</summary>
 public class CoreTypesTests
 {
 	sealed class Item : DependencyObject
@@ -14,37 +14,8 @@ public class CoreTypesTests
 	}
 
 	[Fact]
-	public void ElementSoundPlayer_stores_its_settings_and_clamps_the_volume()
-	{
-		Assert.Equal(1.0, ElementSoundPlayer.Volume);
-		Assert.Equal(ElementSoundPlayerState.Auto, ElementSoundPlayer.State);
-		Assert.Equal(ElementSpatialAudioMode.Auto, ElementSoundPlayer.SpatialAudioMode);
-		try
-		{
-			ElementSoundPlayer.Volume = 3;
-			Assert.Equal(1.0, ElementSoundPlayer.Volume);
-			ElementSoundPlayer.Volume = -1;
-			Assert.Equal(0.0, ElementSoundPlayer.Volume);
-			ElementSoundPlayer.Volume = 0.25;
-			Assert.Equal(0.25, ElementSoundPlayer.Volume);
-			ElementSoundPlayer.State = ElementSoundPlayerState.Off;
-			Assert.Equal(ElementSoundPlayerState.Off, ElementSoundPlayer.State);
-			ElementSoundPlayer.Play(ElementSoundKind.Invoke);
-			Assert.Throws<ArgumentOutOfRangeException>(() => ElementSoundPlayer.Play((ElementSoundKind)99));
-		}
-		finally
-		{
-			ElementSoundPlayer.Volume = 1.0;
-			ElementSoundPlayer.State = ElementSoundPlayerState.Auto;
-		}
-	}
-
-	[Fact]
 	public void The_enums_carry_the_real_values()
 	{
-		Assert.Equal(6, (int)ElementSoundKind.GoBack);
-		Assert.Equal(1, (int)ElementSoundPlayerState.Off);
-		Assert.Equal(2, (int)ElementSpatialAudioMode.On);
 		Assert.Equal(TextReadingOrder.Default, TextReadingOrder.UseFlowDirection);
 		Assert.Equal(1, (int)TextReadingOrder.DetectFromContent);
 	}

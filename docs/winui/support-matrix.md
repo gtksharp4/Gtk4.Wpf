@@ -28,7 +28,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.UI.System` | 0 | 0 | 1 |
 | `Microsoft.UI.Text` | 1 | 0 | 9 |
 | `Microsoft.UI.Windowing` | 12 | 0 | 4 |
-| `Microsoft.UI.Xaml` | 71 | 5 | 8 |
+| `Microsoft.UI.Xaml` | 67 | 5 | 12 |
 | `Microsoft.UI.Xaml.Automation` | 6 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation.Peers` | 43 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation.Provider` | 10 | 0 | 0 |
@@ -100,7 +100,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.UI.StartScreen` | 0 | 0 | 3 |
 | `Windows.UI.Text` | 3 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 0 | 0 | 1 |
-| **Total** | 616 | 34 | 463 |
+| **Total** | 612 | 34 | 467 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -301,10 +301,10 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `DragOperationDeferral` | class | unsupported |  |
 | `Duration` | struct | implemented |  |
 | `DurationType` | enum | implemented |  |
-| `ElementSoundKind` | enum | implemented |  |
-| `ElementSoundPlayer` | class | implemented |  |
-| `ElementSoundPlayerState` | enum | implemented |  |
-| `ElementSpatialAudioMode` | enum | implemented |  |
+| `ElementSoundKind` | enum | unsupported |  |
+| `ElementSoundPlayer` | class | unsupported |  |
+| `ElementSoundPlayerState` | enum | unsupported |  |
+| `ElementSpatialAudioMode` | enum | unsupported |  |
 | `ElementTheme` | enum | implemented |  |
 | `ExceptionRoutedEventArgs` | class | implemented |  |
 | `ExceptionRoutedEventHandler` | class | implemented |  |

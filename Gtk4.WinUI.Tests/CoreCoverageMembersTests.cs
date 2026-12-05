@@ -97,6 +97,21 @@ public class CoreCoverageMembersTests : GtkTestBase
 	}
 
 	[Fact]
+	public void StartBringIntoView_options_without_ratios_scroll_the_least_distance()
+	{
+		Run(() =>
+		{
+			Assert.True(double.IsNaN(new BringIntoViewOptions().VerticalAlignmentRatio));
+			Assert.True(double.IsNaN(new BringIntoViewOptions().HorizontalAlignmentRatio));
+			var (viewer, target, host) = Scrolling();
+			using var h = host;
+			target.StartBringIntoView(new BringIntoViewOptions { AnimationDesired = true });
+			Assert.True(LayoutHarness.Pump(() => viewer.VerticalOffset > 0), "no scroll");
+			Assert.Equal(420, viewer.VerticalOffset, 2);
+		});
+	}
+
+	[Fact]
 	public void StartBringIntoView_honours_the_alignment_ratio_and_a_handler_can_cancel_it()
 	{
 		Run(() =>

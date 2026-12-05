@@ -76,6 +76,21 @@ public class CoreCoverageTests : GtkTestBase
 		});
 	}
 
+	[Fact]
+	public void IsTextTrimmed_is_true_for_multi_word_text_that_wraps_at_word_boundaries_when_ellipsized()
+	{
+		Run(() =>
+		{
+			var block = new TextBlock
+			{
+				Text = "The quick brown fox jumps over the lazy dog again and again",
+				TextTrimming = TextTrimming.CharacterEllipsis,
+			};
+			using var host = Host(block, 60);
+			Assert.True(PumpUntil(() => block.IsTextTrimmed), "multi-word text was not reported as trimmed");
+		});
+	}
+
 	static (ScrollViewer Viewer, LayoutHarness Host) Zoomable()
 	{
 		var viewer = new ScrollViewer

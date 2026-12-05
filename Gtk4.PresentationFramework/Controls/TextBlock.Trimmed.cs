@@ -13,7 +13,7 @@ public partial class TextBlock
 	/// <summary>Raised after an allocation when <see cref="IsTrimmed"/> changed.</summary>
 	internal event EventHandler? IsTrimmedChanged;
 
-	// A single-line label ellipsizes when its unconstrained width exceeds the width GTK allocated to it. A label
+	// Pango reports whether the layout actually ellipsized. A label
 	// that wraps is never reported as trimmed: GTK ellipsizes it only when a line limit is set.
 	internal void UpdateIsTrimmed()
 	{
@@ -26,19 +26,6 @@ public partial class TextBlock
 	bool ComputeIsTrimmed()
 	{
 		if (_label == null || _label.Wrap || _label.Ellipsize == Pango.EllipsizeMode.None) return false;
-		var layout = _label.Layout;
-		int width = _label.Width * 1024;
-		if (width <= 0) return false;
-		var mode = layout.Ellipsize;
-		layout.Ellipsize = Pango.EllipsizeMode.None;
-		try
-		{
-			layout.GetExtents(out _, out var logical);
-			return logical.Width > width;
-		}
-		finally
-		{
-			layout.Ellipsize = mode;
-		}
+		return _label.Width > 0 && _label.Layout.IsEllipsized;
 	}
 }

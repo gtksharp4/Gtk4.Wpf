@@ -12,13 +12,13 @@ public sealed class BringIntoViewOptions
 
 	public bool AnimationDesired { get; set; }
 
-	public double HorizontalAlignmentRatio { get; set; }
+	public double HorizontalAlignmentRatio { get; set; } = double.NaN;
 
 	public double HorizontalOffset { get; set; }
 
 	public Rect? TargetRect { get; set; }
 
-	public double VerticalAlignmentRatio { get; set; }
+	public double VerticalAlignmentRatio { get; set; } = double.NaN;
 
 	public double VerticalOffset { get; set; }
 }
