@@ -61,6 +61,8 @@
   <ItemGroup>
     <PackageReference Include="System.ValueTuple" Version="4.6.2" Condition="'$(TargetFramework)'=='netstandard2.0'" />
     <PackageReference Include="GtkSharp4" Version="$(GtkSharp4Version)" />
+    <!-- Only the native loader: the managed Microsoft.Web.WebView2.Core.dll must not reach consumers (CS0433 against the layer's own types). -->
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.3719.77" IncludeAssets="native" Condition="'$(TargetFramework)'!='netstandard2.0'" />
     <PackageReference Include="Photino.NET" Version="4.0.16" Condition="'$(TargetFramework)'=='net10.0' or '$(TargetFramework)'=='net8.0' or '$(TargetFramework)'=='net10.0-windows' or '$(TargetFramework)'=='net8.0-windows'" />
   </ItemGroup>
 
