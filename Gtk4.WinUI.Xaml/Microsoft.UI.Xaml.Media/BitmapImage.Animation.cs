@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Windows.Threading;
 using WpfImaging = System.Windows.Media.Imaging;
 using WpfMedia = System.Windows.Media;
 
@@ -60,7 +59,7 @@ public sealed partial class BitmapImage
 	/// <summary>Stops on the current frame.</summary>
 	public void Stop() => _timer?.Stop();
 
-	void OnTick(object? sender, EventArgs e)
+	void OnTick(object? sender, object? e)
 	{
 		_frame = (_frame + 1) % _frames!.Count;
 		_peer = _frames[_frame];
