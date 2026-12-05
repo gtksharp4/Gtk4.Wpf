@@ -101,16 +101,12 @@ Differences from Windows that apps can see:
 | `Windows.ApplicationModel.ExtendedExecution` | extended execution is not implemented |
 | `Windows.ApplicationModel.UserActivities` | user activities are not implemented |
 | `Windows.ApplicationModel.DataTransfer.ShareTarget` | sharing is not implemented |
-| `Windows.ApplicationModel.DataTransfer.DragDrop` | WinRT drag and drop is not implemented |
 | `Windows.ApplicationModel.DataTransfer.DataTransferManager` | the share contract is not implemented |
 | `Windows.Storage.AccessCache` | StorageApplicationPermissions are not implemented: paths stay valid, no token is needed |
-| `Windows.Storage.Search` | storage queries are not implemented; enumerate with GetFilesAsync |
 | `Windows.Storage.Compression` | storage compression is not implemented; use System.IO.Compression |
 | `Windows.Storage.Provider` | cloud file providers are not implemented |
-| `Windows.Storage.Streams.DataReader` | DataReader needs IBuffer, which is not implemented; use StreamReader over AsStream() |
-| `Windows.Storage.Streams.DataWriter` | DataWriter needs IBuffer, which is not implemented; use StreamWriter over AsStream() |
-| `Windows.Storage.Streams.Buffer` | IBuffer is not implemented; use byte arrays |
-| `Windows.Storage.Streams.IBuffer` | IBuffer is not implemented; use byte arrays |
+| `Windows.Storage.Streams.DataReader` | DataReader is not implemented; use StreamReader over AsStream() |
+| `Windows.Storage.Streams.DataWriter` | DataWriter is not implemented; use StreamWriter over AsStream() |
 | `Windows.Storage.FileProperties.StorageItemThumbnail` | thumbnails are not implemented |
 | `Windows.System.Threading` | ThreadPool and ThreadPoolTimer are not implemented; use System.Threading |
 | `Windows.System.Power` | power state APIs are not implemented |

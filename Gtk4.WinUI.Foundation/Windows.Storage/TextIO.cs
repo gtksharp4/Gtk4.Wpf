@@ -78,7 +78,7 @@ static class TextIO
 }
 
 /// <summary>Text and byte access to <see cref="IStorageFile"/> files.</summary>
-public static class FileIO
+public static partial class FileIO
 {
 	public static IAsyncOperation<string> ReadTextAsync(IStorageFile file) =>
 		TextIO.ReadText(TextIO.PathOf(file), UnicodeEncoding.Utf8);

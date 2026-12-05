@@ -10,7 +10,7 @@ using Windows.Storage.Streams;
 namespace Windows.Storage;
 
 /// <summary>A file, identified by its path.</summary>
-public sealed class StorageFile : IStorageFile, IEquatable<StorageFile>
+public sealed partial class StorageFile : IStorageFile, IEquatable<StorageFile>
 {
 	static readonly Dictionary<string, string> _contentTypes = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
 	{
