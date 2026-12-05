@@ -72,7 +72,10 @@ public class SwipeItem : DependencyObject
 		set => SetValue(BackgroundProperty, value);
 	}
 
-	/// <summary>What happens to the open swipe after the item is invoked: Auto closes it, like Close.</summary>
+	/// <summary>
+	/// What happens to the open swipe after the item is invoked: Auto closes it in Reveal mode and leaves it open in
+	/// Execute mode; Close closes it; RemainOpen keeps it open.
+	/// </summary>
 	public SwipeBehaviorOnInvoked BehaviorOnInvoked
 	{
 		get => (SwipeBehaviorOnInvoked)GetValue(BehaviorOnInvokedProperty);

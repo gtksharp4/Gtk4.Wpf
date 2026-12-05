@@ -78,10 +78,12 @@ public class PersonPictureTests : GtkTestBase
 			Assert.Equal("7", badge.Text);
 			p.BadgeNumber = 250;
 			Assert.Equal("99+", badge.Text);
-			p.BadgeText = "new";
-			Assert.Equal("new", badge.Text);
-			p.BadgeText = string.Empty;
+			p.BadgeText = "7 new messages";
+			Assert.Equal("99+", badge.Text);
 			p.BadgeNumber = 0;
+			p.BadgeGlyph = "\uE700";
+			Assert.Equal("\uE700", badge.Text);
+			p.BadgeGlyph = string.Empty;
 			Assert.Equal(Visibility.Collapsed, Find(p, "border").Visibility);
 		});
 	}

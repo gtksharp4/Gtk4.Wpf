@@ -11,7 +11,9 @@ namespace Microsoft.UI.Xaml.Controls;
 /// <see cref="ItemSize"/> wide or tall) and a tap invokes one; in Execute mode a drag of at least
 /// <see cref="ExecuteThreshold"/> invokes the first item at once. <see cref="Close"/> shuts it. The content moves by
 /// an offset margin (transforms are not implemented), so it keeps its size while the items show behind it. Touch
-/// gestures and animations are not modelled; the mouse drags.
+/// gestures and animations are not modelled; the mouse drags. A press that does not move outside the open items closes
+/// them, and opening one swipe closes the one opened before it. The control listens to its items only while open, so a
+/// <see cref="SwipeItems"/> shared through resources does not keep the controls made from a template alive.
 /// </summary>
 public class SwipeControl : ContentControl
 {
@@ -35,7 +37,8 @@ public class SwipeControl : ContentControl
 	Side _dragSide;
 	bool _dragging;
 	global::Windows.Foundation.Point _start;
-	SwipeItems?[] _watched = new SwipeItems?[4];
+	SwipeItems? _subscribed;
+	static WeakReference<SwipeControl>? s_lastOpen;
 
 	public SwipeControl()
 	{
@@ -45,6 +48,7 @@ public class SwipeControl : ContentControl
 		PointerPressed += OnPointerPressed;
 		PointerMoved += OnPointerMoved;
 		PointerReleased += OnPointerReleased;
+		Unloaded += (s, e) => Close();
 	}
 
 	public static DependencyProperty BottomItemsProperty { get; } = DependencyProperty.Register(
@@ -96,6 +100,7 @@ public class SwipeControl : ContentControl
 	{
 		_open = Side.None;
 		_dragging = false;
+		Subscribe(null);
 		_content.Margin = new Thickness(0);
 		_itemsLayer.Children.Clear();
 	}
@@ -110,25 +115,29 @@ public class SwipeControl : ContentControl
 	internal override void ApplyToPeer(DependencyProperty dp, object? value)
 	{
 		base.ApplyToPeer(dp, value);
-		if (dp == LeftItemsProperty) Watch(0, (SwipeItems?)value);
-		else if (dp == RightItemsProperty) Watch(1, (SwipeItems?)value);
-		else if (dp == TopItemsProperty) Watch(2, (SwipeItems?)value);
-		else if (dp == BottomItemsProperty) Watch(3, (SwipeItems?)value);
+		if (dp == LeftItemsProperty || dp == RightItemsProperty || dp == TopItemsProperty || dp == BottomItemsProperty)
+			OnItemsChanged();
 	}
 
-	void Watch(int slot, SwipeItems? items)
+	void Subscribe(SwipeItems? items)
 	{
-		if (_watched[slot] != null)
-			_watched[slot]!.Changed -= OnItemsChanged;
-		_watched[slot] = items;
+		if (ReferenceEquals(_subscribed, items))
+			return;
+		if (_subscribed != null)
+			_subscribed.Changed -= OnItemsChanged;
+		_subscribed = items;
 		if (items != null)
 			items.Changed += OnItemsChanged;
-		OnItemsChanged();
 	}
 
 	void OnItemsChanged()
 	{
-		if (_open != Side.None)
+		if (_open == Side.None)
+			return;
+		var items = ItemsOf(_open);
+		if (items == null || items.Count == 0)
+			Close();
+		else
 			Show(_open, Extent(_open));
 	}
 
@@ -195,8 +204,28 @@ public class SwipeControl : ContentControl
 	internal void Invoke(SwipeItem item)
 	{
 		item.Invoke(this);
-		if (item.BehaviorOnInvoked != SwipeBehaviorOnInvoked.RemainOpen)
+		var side = SideOf(item);
+		bool execute = side != Side.None && ItemsOf(side)!.Mode == SwipeMode.Execute;
+		bool close = item.BehaviorOnInvoked == SwipeBehaviorOnInvoked.Close
+			|| (item.BehaviorOnInvoked == SwipeBehaviorOnInvoked.Auto && !execute);
+		if (close)
 			Close();
+		else if (side != Side.None)
+			Show(side, Extent(side));
+	}
+
+	Side SideOf(SwipeItem item)
+	{
+		foreach (var side in new[] { Side.Left, Side.Right, Side.Top, Side.Bottom })
+		{
+			var items = ItemsOf(side);
+			if (items == null)
+				continue;
+			foreach (var candidate in items)
+				if (ReferenceEquals(candidate, item))
+					return side;
+		}
+		return Side.None;
 	}
 
 	void Show(Side side, double amount)
@@ -204,6 +233,16 @@ public class SwipeControl : ContentControl
 		_open = amount > 0 ? side : Side.None;
 		var items = ItemsOf(side)!;
 		_itemsLayer.Children.Clear();
+		if (_open == Side.None)
+		{
+			Subscribe(null);
+			_content.Margin = new Thickness(0);
+			return;
+		}
+		Subscribe(items);
+		if (s_lastOpen != null && s_lastOpen.TryGetTarget(out var previous) && !ReferenceEquals(previous, this))
+			previous.Close();
+		s_lastOpen = new WeakReference<SwipeControl>(this);
 		var panel = new StackPanel
 		{
 			Orientation = Horizontal(side) ? Orientation.Horizontal : Orientation.Vertical,
@@ -251,6 +290,18 @@ public class SwipeControl : ContentControl
 		return cell;
 	}
 
+	bool InsideItems(global::Windows.Foundation.Point p)
+	{
+		double extent = Extent(_open);
+		return _open switch
+		{
+			Side.Left => p.X < extent,
+			Side.Right => p.X > ActualWidth - extent,
+			Side.Top => p.Y < extent,
+			_ => p.Y > ActualHeight - extent,
+		};
+	}
+
 	void OnPointerPressed(object sender, PointerRoutedEventArgs e)
 	{
 		_dragging = true;
@@ -273,7 +324,11 @@ public class SwipeControl : ContentControl
 		_dragging = false;
 		var p = e.GetCurrentPoint(this).Position;
 		if (p.X == _start.X && p.Y == _start.Y && _dragSide == Side.None)
+		{
+			if (IsOpen && !InsideItems(p))
+				Close();
 			return;
+		}
 		Drop(p.X - _start.X, p.Y - _start.Y);
 	}
 }

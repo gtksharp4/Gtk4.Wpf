@@ -18,7 +18,8 @@ public sealed class PersonPictureTemplateSettings : DependencyObject
 /// <summary>
 /// A circle with a person's picture, their initials, or a person (or group) glyph. Initials come from
 /// <see cref="Initials"/>, else from <see cref="DisplayName"/> (first letters of the first and the last word), else
-/// the glyph; a group shows the group glyph. The badge (BadgeNumber above 0, BadgeText or BadgeGlyph) sits in a small
+/// the glyph; a group shows the group glyph. The badge (BadgeNumber above 0, else BadgeGlyph; BadgeText is only stored,
+/// as WinUI uses it for the automation name) sits in a small
 /// circle at the bottom right. The picture is drawn inside a rounded border; the Contact property is not available
 /// (Windows contacts are not implemented) and neither are the ActualImageBrush and the BadgeImageSource drawing.
 /// The size is 42 by 42 unless Width and Height are set.
@@ -213,12 +214,11 @@ public class PersonPicture : Control
 		_pictureHost.CornerRadius = new CornerRadius(size / 2);
 		_text.Visibility = picture == null ? Visibility.Visible : Visibility.Collapsed;
 
-		string badge = BadgeText.Length > 0 ? BadgeText
-			: BadgeNumber > 0 ? (BadgeNumber > 99 ? "99+" : BadgeNumber.ToString())
+		string badge = BadgeNumber > 0 ? (BadgeNumber > 99 ? "99+" : BadgeNumber.ToString())
 			: BadgeGlyph;
 		_badge.Visibility = badge.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
 		_badgeText.Text = badge;
-		_badgeText.FontFamily = BadgeText.Length == 0 && BadgeNumber <= 0 ? IconFont : _textFont;
+		_badgeText.FontFamily = BadgeNumber <= 0 ? IconFont : _textFont;
 		double badgeSize = System.Math.Max(16, size * 0.4);
 		_badge.Height = badgeSize;
 		_badge.MinWidth = badgeSize;

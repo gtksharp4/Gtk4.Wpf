@@ -158,7 +158,56 @@ public class SwipeControlTests : GtkTestBase
 			Assert.Equal(new[] { s }, seen);
 			Assert.Equal(1, command.Calls);
 			Assert.False(secondInvoked);
+			Assert.True(s.IsOpen, "Auto stays open in Execute mode");
+			first.BehaviorOnInvoked = SwipeBehaviorOnInvoked.Close;
+			s.Invoke(first);
 			Assert.False(s.IsOpen);
+		});
+	}
+
+	[Fact]
+	public void A_shared_SwipeItems_is_listened_to_only_while_a_control_is_open()
+	{
+		Run(() =>
+		{
+			var shared = new SwipeItems { new SwipeItem { Text = "X" } };
+			var s = new SwipeControl { Content = new TextBlock { Text = "row" }, LeftItems = shared };
+			Assert.Equal(0, Listeners(shared));
+			s.Drag(60, 0);
+			s.Drop(60, 0);
+			Assert.Equal(1, Listeners(shared));
+			s.Close();
+			Assert.Equal(0, Listeners(shared));
+		});
+
+		static int Listeners(SwipeItems items)
+		{
+			var field = typeof(SwipeItems).GetField("Changed", System.Reflection.BindingFlags.NonPublic
+				| System.Reflection.BindingFlags.Instance)!;
+			return ((Delegate?)field.GetValue(items))?.GetInvocationList().Length ?? 0;
+		}
+	}
+
+	[Fact]
+	public void Opening_one_swipe_closes_the_previous_one_and_a_press_outside_the_items_closes()
+	{
+		Run(() =>
+		{
+			var a = Control(SwipeMode.Reveal, new SwipeItem());
+			var b = Control(SwipeMode.Reveal, new SwipeItem());
+			a.Drag(60, 0);
+			a.Drop(60, 0);
+			Assert.True(a.IsOpen);
+			b.Drag(60, 0);
+			b.Drop(60, 0);
+			Assert.True(b.IsOpen);
+			Assert.False(a.IsOpen);
+			Assert.Equal(0, a.ContentOffset.X);
+			using var h = new LayoutHarness(b, 300, 80);
+			var outside = new Wpf.Point(200, 20);
+			b.Peer.RaiseMouseButton(WpfInput.MouseButton.Left, outside, 1, true);
+			b.Peer.RaiseMouseButton(WpfInput.MouseButton.Left, outside, 1, false);
+			Assert.False(b.IsOpen);
 		});
 	}
 
@@ -202,6 +251,13 @@ public class SwipeControlTests : GtkTestBase
 			Assert.Equal(SwipeControl.ItemSize, control.ContentOffset.X);
 			Assert.True(LayoutHarness.Pump(() => control.Peer.ActualWidth > 0));
 			Assert.Equal(0, invoked);
+			var onItem = new Wpf.Point(10, 22);
+			var root = (Grid)System.Linq.Enumerable.First(control.LogicalChildren);
+			var cell = (Border)((StackPanel)((Grid)root.Children[0]).Children[0]).Children[0];
+			cell.Peer.RaiseMouseButton(WpfInput.MouseButton.Left, onItem, 1, true);
+			cell.Peer.RaiseMouseButton(WpfInput.MouseButton.Left, onItem, 1, false);
+			Assert.Equal(1, invoked);
+			Assert.False(control.IsOpen, "Auto closes in Reveal mode");
 		});
 	}
 

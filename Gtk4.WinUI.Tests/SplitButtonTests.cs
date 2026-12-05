@@ -70,6 +70,8 @@ public class SplitButtonTests : GtkTestBase
 			Assert.Same(b, b.Flyout.Target);
 			b.Flyout.Hide();
 			b.Peer.RaiseKeyDownForTest(System.Windows.Input.Key.Down);
+			Assert.False(b.Flyout.IsOpen, "a plain Down does not open it");
+			b.Peer.RaiseKeyDownForTest(System.Windows.Input.Key.Down, System.Windows.Input.ModifierKeys.Alt);
 			Assert.True(b.Flyout.IsOpen);
 			b.Flyout.Hide();
 			Click(b.Primary);
@@ -118,21 +120,27 @@ public class SplitButtonTests : GtkTestBase
 	}
 
 	[Fact]
-	public void ToggleSplitButton_flips_IsChecked_and_raises_IsCheckedChanged_not_Click()
+	public void ToggleSplitButton_flips_IsChecked_and_raises_IsCheckedChanged_then_Click()
 	{
 		Run(() =>
 		{
 			var b = new ToggleSplitButton { Content = "Bold" };
 			int changed = 0, clicked = 0;
+			bool orderOk = true;
 			b.IsCheckedChanged += (s, e) => changed++;
-			b.Click += (s, e) => clicked++;
+			b.Click += (s, e) =>
+			{
+				clicked++;
+				orderOk &= changed == clicked;
+			};
 			Assert.False(b.IsChecked);
 			Click(b.Primary);
 			Assert.True(b.IsChecked);
 			Click(b.Primary);
 			Assert.False(b.IsChecked);
 			Assert.Equal(2, changed);
-			Assert.Equal(0, clicked);
+			Assert.Equal(2, clicked);
+			Assert.True(orderOk, "IsCheckedChanged comes before Click");
 		});
 	}
 

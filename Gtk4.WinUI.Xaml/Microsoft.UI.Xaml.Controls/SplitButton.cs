@@ -22,7 +22,7 @@ public sealed class ToggleSplitButtonIsCheckedChangedEventArgs
 /// <summary>
 /// Two buttons side by side: the primary one shows <see cref="ContentControl.Content"/> and raises <see cref="Click"/>
 /// (and runs <see cref="Command"/>), the secondary one (a chevron) opens <see cref="Flyout"/> under the whole control.
-/// The Down arrow also opens the flyout. The two parts are separate focus targets (the real control has one tab
+/// Alt+Down and F4 also open the flyout. The two parts are separate focus targets (the real control has one tab
 /// stop).
 /// </summary>
 public class SplitButton : ContentControl
@@ -154,7 +154,8 @@ public class SplitButton : ContentControl
 		base.OnKeyDown(e);
 		if (e.Handled || !IsEnabled)
 			return;
-		if (e.Key == global::Windows.System.VirtualKey.Down || e.Key == global::Windows.System.VirtualKey.F4)
+		bool alt = (System.Windows.Input.Keyboard.Modifiers & System.Windows.Input.ModifierKeys.Alt) != 0;
+		if ((e.Key == global::Windows.System.VirtualKey.Down && alt) || e.Key == global::Windows.System.VirtualKey.F4)
 		{
 			OpenFlyout();
 			e.Handled = true;
@@ -166,7 +167,7 @@ public class SplitButton : ContentControl
 
 /// <summary>
 /// A <see cref="SplitButton"/> whose primary part is a toggle: invoking it flips <see cref="IsChecked"/> and raises
-/// <see cref="IsCheckedChanged"/> (not Click). The secondary part takes the accent colour while checked.
+/// <see cref="IsCheckedChanged"/>, then Click. The secondary part takes the accent colour while checked.
 /// </summary>
 public class ToggleSplitButton : SplitButton
 {
@@ -195,11 +196,7 @@ public class ToggleSplitButton : SplitButton
 		remove => _isCheckedChanged -= value;
 	}
 
-	// The toggle flips itself; the change reaches IsChecked through its Checked and Unchecked events.
-	internal override void OnPrimaryInvoked()
-	{
-	}
-
+	// The toggle flips itself; its Checked and Unchecked events reach IsChecked, then Click follows.
 	void OnToggleChanged(bool isChecked)
 	{
 		if (_syncing)

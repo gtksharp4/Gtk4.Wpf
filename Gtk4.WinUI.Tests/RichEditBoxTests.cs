@@ -41,6 +41,19 @@ public class RichEditBoxTests : GtkTestBase
 			Assert.Equal("one\r\ntwo\r\nthree", text);
 			r.Document.GetText(TextGetOptions.AllowFinalEop, out text);
 			Assert.Equal("one\rtwo\rthree\r", text);
+			r.Document.GetText(TextGetOptions.AdjustCrlf, out text);
+			Assert.Equal("one\rtwo\rthree", text);
+		});
+	}
+
+	[Fact]
+	public void Rtf_hex_escapes_decode_to_characters_and_the_fallback_of_a_unicode_escape_is_skipped()
+	{
+		Run(() =>
+		{
+			var r = new RichEditBox();
+			r.Document.SetText(TextSetOptions.FormatRtf, @"{\rtf1\ansi caf\'e9 \u8364\'80!}");
+			Assert.Equal("caf\u00e9 \u20ac!", r.Editor.Text);
 		});
 	}
 

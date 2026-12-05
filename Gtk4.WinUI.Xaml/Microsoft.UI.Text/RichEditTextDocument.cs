@@ -34,7 +34,7 @@ public enum TextSetOptions
 /// plain text, so there is no formatting, selection, undo or range model. Paragraphs are separated by CR as in the
 /// real control (UseLf and UseCrlf choose the other separators); the final paragraph mark is omitted unless
 /// AllowFinalEop is set. FormatRtf reads and writes a minimal RTF (plain paragraphs only; control words, groups and
-/// formatting are dropped when reading).
+/// formatting are dropped when reading; \'hh escapes are decoded as Latin-1, whatever the code page).
 /// </summary>
 public sealed class RichEditTextDocument
 {
@@ -51,7 +51,7 @@ public sealed class RichEditTextDocument
 	{
 		string text = (_get() ?? string.Empty).Replace("\r\n", "\n").Replace('\r', '\n');
 		string eop = (options & TextGetOptions.UseLf) != 0 ? "\n"
-			: (options & (TextGetOptions.UseCrlf | TextGetOptions.AdjustCrlf)) != 0 ? "\r\n" : "\r";
+			: (options & TextGetOptions.UseCrlf) != 0 ? "\r\n" : "\r";
 		bool rtf = (options & TextGetOptions.FormatRtf) != 0;
 		if (rtf)
 		{
@@ -114,6 +114,19 @@ public sealed class RichEditTextDocument
 		return rtf.Append('}').ToString();
 	}
 
+	// A \'hh escape is one byte of the ANSI code page; the text is decoded as Latin-1 (the code page is not read).
+	static bool TryHex(string rtf, int index, out char value)
+	{
+		value = '\0';
+		if (index + 1 >= rtf.Length)
+			return false;
+		if (!int.TryParse(rtf.Substring(index, 2), System.Globalization.NumberStyles.AllowHexSpecifier,
+			System.Globalization.CultureInfo.InvariantCulture, out int b))
+			return false;
+		value = (char)b;
+		return true;
+	}
+
 	static string FromRtf(string rtf)
 	{
 		var text = new StringBuilder();
@@ -136,6 +149,15 @@ public sealed class RichEditTextDocument
 					if (depth < skipDepth)
 						text.Append(n);
 				}
+				else if (n == '\'')
+				{
+					if (i + 2 < rtf.Length && TryHex(rtf, i + 1, out char decoded))
+					{
+						if (depth < skipDepth)
+							text.Append(decoded);
+						i += 2;
+					}
+				}
 				else if (n == '*')
 					skipDepth = Math.Min(skipDepth, depth);
 				else if (char.IsLetter(n))
@@ -155,7 +177,10 @@ public sealed class RichEditTextDocument
 					else if (depth < skipDepth && word == "u" && short.TryParse(number, out var code))
 					{
 						text.Append((char)code);
-						if (i + 1 < rtf.Length) i++;
+						if (i + 4 < rtf.Length && rtf[i + 1] == '\\' && rtf[i + 2] == '\'' && TryHex(rtf, i + 3, out _))
+							i += 4;
+						else if (i + 1 < rtf.Length)
+							i++;
 					}
 				}
 			}
