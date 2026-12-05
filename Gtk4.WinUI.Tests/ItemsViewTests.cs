@@ -60,7 +60,7 @@ public class ItemsViewTests : GtkTestBase
 	}
 
 	static ItemsRepeater FindRepeater(ItemsView view) =>
-		view.LogicalChildrenForTests().OfType<ItemsRepeater>().Single();
+		view.ScrollView.LogicalChildrenForTests().OfType<ItemsRepeater>().Single();
 
 	[Fact]
 	public void Selection_follows_the_mode_and_raises_SelectionChanged()
