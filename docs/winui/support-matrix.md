@@ -32,17 +32,17 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.UI.Xaml.Automation` | 6 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation.Peers` | 43 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation.Provider` | 10 | 0 | 0 |
-| `Microsoft.UI.Xaml.Controls` | 299 | 7 | 54 |
+| `Microsoft.UI.Xaml.Controls` | 310 | 6 | 48 |
 | `Microsoft.UI.Xaml.Controls.AnimatedVisuals` | 0 | 0 | 7 |
 | `Microsoft.UI.Xaml.Controls.Charts` | 0 | 0 | 21 |
-| `Microsoft.UI.Xaml.Controls.Primitives` | 33 | 0 | 2 |
+| `Microsoft.UI.Xaml.Controls.Primitives` | 48 | 0 | 0 |
 | `Microsoft.UI.Xaml.Controls.Tabular` | 0 | 0 | 18 |
 | `Microsoft.UI.Xaml.Data` | 18 | 0 | 0 |
 | `Microsoft.UI.Xaml.Documents` | 16 | 0 | 1 |
 | `Microsoft.UI.Xaml.Hosting` | 0 | 1 | 0 |
 | `Microsoft.UI.Xaml.Input` | 46 | 0 | 0 |
 | `Microsoft.UI.Xaml.Markup` | 5 | 0 | 8 |
-| `Microsoft.UI.Xaml.Media` | 38 | 2 | 5 |
+| `Microsoft.UI.Xaml.Media` | 39 | 2 | 5 |
 | `Microsoft.UI.Xaml.Media.Animation` | 57 | 0 | 2 |
 | `Microsoft.UI.Xaml.Media.Imaging` | 1 | 1 | 1 |
 | `Microsoft.UI.Xaml.Navigation` | 10 | 0 | 0 |
@@ -103,7 +103,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.UI.StartScreen` | 4 | 0 | 0 |
 | `Windows.UI.Text` | 3 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 0 | 0 | 1 |
-| **Total** | 1057 | 22 | 199 |
+| **Total** | 1084 | 21 | 191 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -497,9 +497,11 @@ plus every type the layer implements. A real type no corpus project uses is not 
 |---|---|---|---|
 | `AnimatedIcon` | class | partial | `Source` |
 | `AnimatedVisualPlayer` | class | unsupported | plays an IAnimatedVisual, whose composition tree relies on expression animations and CompositionPropertySet, which are not implemented |
-| `AnnotatedScrollBar` | class | unsupported |  |
-| `AnnotatedScrollBarDetailLabelRequestedEventArgs` | class | unsupported |  |
-| `AnnotatedScrollBarLabel` | class | unsupported |  |
+| `AnnotatedScrollBar` | class | implemented |  |
+| `AnnotatedScrollBarDetailLabelRequestedEventArgs` | class | implemented |  |
+| `AnnotatedScrollBarLabel` | class | implemented |  |
+| `AnnotatedScrollBarScrollingEventArgs` | class | implemented |  |
+| `AnnotatedScrollBarScrollingEventKind` | enum | implemented |  |
 | `AppBar` | class | implemented |  |
 | `AppBarButton` | class | implemented |  |
 | `AppBarClosedDisplayMode` | enum | implemented |  |
@@ -636,7 +638,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ItemsRepeaterScrollHost` | class | unsupported |  |
 | `ItemsSourceView` | class | implemented |  |
 | `ItemsStackPanel` | class | partial | `AreStickyGroupHeadersEnabled` |
-| `ItemsView` | class | partial | `ItemTransitionProvider`, `ScrollView`, `VerticalScrollController` |
+| `ItemsView` | class | partial | `ItemTransitionProvider` |
 | `ItemsViewItemInvokedEventArgs` | class | implemented |  |
 | `ItemsViewSelectionChangedEventArgs` | class | implemented |  |
 | `ItemsViewSelectionMode` | enum | implemented |  |
@@ -661,7 +663,8 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `MapIcon` | class | unsupported |  |
 | `MapLayer` | class | unsupported |  |
 | `MediaPlayerElement` | class | implemented |  |
-| `MediaTransportControls` | class | unsupported |  |
+| `MediaTransportControls` | class | implemented |  |
+| `MediaTransportControlsHelper` | class | implemented |  |
 | `MenuBar` | class | implemented |  |
 | `MenuBarItem` | class | implemented |  |
 | `MenuFlyout` | class | implemented |  |
@@ -746,7 +749,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ScrollBarVisibility` | enum | implemented |  |
 | `ScrollIntoViewAlignment` | enum | implemented |  |
 | `ScrollMode` | enum | implemented |  |
-| `ScrollView` | class | partial | `ExpressionAnimationSources`, `ScrollAnimationStarting`, `ScrollPresenter` |
+| `ScrollView` | class | implemented |  |
 | `ScrollViewer` | class | implemented |  |
 | `ScrollViewerView` | class | implemented |  |
 | `ScrollViewerViewChangedEventArgs` | class | implemented |  |
@@ -759,12 +762,13 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ScrollingInputKinds` | enum | implemented |  |
 | `ScrollingInteractionState` | enum | implemented |  |
 | `ScrollingRailMode` | enum | implemented |  |
-| `ScrollingScrollAnimationStartingEventArgs` | class | unsupported |  |
+| `ScrollingScrollAnimationStartingEventArgs` | class | implemented |  |
 | `ScrollingScrollBarVisibility` | enum | implemented |  |
 | `ScrollingScrollCompletedEventArgs` | class | implemented |  |
 | `ScrollingScrollMode` | enum | implemented |  |
 | `ScrollingScrollOptions` | class | implemented |  |
 | `ScrollingSnapPointsMode` | enum | implemented |  |
+| `ScrollingZoomAnimationStartingEventArgs` | class | implemented |  |
 | `ScrollingZoomCompletedEventArgs` | class | implemented |  |
 | `ScrollingZoomMode` | enum | implemented |  |
 | `ScrollingZoomOptions` | class | implemented |  |
@@ -778,7 +782,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Slider` | class | implemented |  |
 | `SplitButton` | class | implemented |  |
 | `SplitButtonClickEventArgs` | class | implemented |  |
-| `SplitMenuFlyoutItem` | class | unsupported |  |
+| `SplitMenuFlyoutItem` | class | implemented |  |
 | `SplitView` | class | implemented |  |
 | `SplitViewDisplayMode` | enum | implemented |  |
 | `SplitViewPaneClosingEventArgs` | class | implemented |  |
@@ -913,7 +917,8 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `FlyoutPlacementMode` | enum | implemented |  |
 | `FlyoutShowMode` | enum | implemented |  |
 | `FlyoutShowOptions` | class | implemented |  |
-| `IScrollController` | interface | unsupported |  |
+| `IScrollController` | interface | implemented |  |
+| `IScrollControllerPanningInfo` | interface | implemented |  |
 | `PlacementMode` | enum | implemented |  |
 | `Popup` | class | implemented |  |
 | `PopupPlacementMode` | enum | implemented |  |
@@ -921,18 +926,30 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `RangeBaseValueChangedEventArgs` | class | implemented |  |
 | `RangeBaseValueChangedEventHandler` | delegate | implemented |  |
 | `RepeatButton` | class | implemented |  |
+| `RepeatedScrollSnapPoint` | class | implemented |  |
+| `RepeatedZoomSnapPoint` | class | implemented |  |
 | `ScrollBar` | class | implemented |  |
+| `ScrollControllerAddScrollVelocityRequestedEventArgs` | class | implemented |  |
+| `ScrollControllerPanRequestedEventArgs` | class | implemented |  |
+| `ScrollControllerScrollByRequestedEventArgs` | class | implemented |  |
+| `ScrollControllerScrollToRequestedEventArgs` | class | implemented |  |
 | `ScrollEventArgs` | class | implemented |  |
 | `ScrollEventHandler` | class | implemented |  |
 | `ScrollEventType` | enum | implemented |  |
-| `ScrollPresenter` | class | unsupported |  |
+| `ScrollPresenter` | class | implemented |  |
+| `ScrollSnapPoint` | class | implemented |  |
+| `ScrollSnapPointBase` | class | implemented |  |
+| `ScrollSnapPointsAlignment` | enum | implemented |  |
 | `ScrollingIndicatorMode` | enum | implemented |  |
 | `Selector` | class | implemented |  |
 | `SelectorItem` | class | implemented |  |
 | `SliderSnapsTo` | enum | implemented |  |
+| `SnapPointBase` | class | implemented |  |
 | `Thumb` | class | implemented |  |
 | `TickPlacement` | enum | implemented |  |
 | `ToggleButton` | class | implemented |  |
+| `ZoomSnapPoint` | class | implemented |  |
+| `ZoomSnapPointBase` | class | implemented |  |
 
 ## Microsoft.UI.Xaml.Controls.Tabular
 
@@ -1090,6 +1107,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `DesktopAcrylicBackdrop` | class | implemented |  |
 | `DoubleCollection` | class | implemented |  |
 | `EllipseGeometry` | class | implemented |  |
+| `FastPlayFallbackBehaviour` | enum | implemented |  |
 | `FillRule` | enum | implemented |  |
 | `FontFamily` | class | implemented |  |
 | `GeneralTransform` | class | implemented |  |

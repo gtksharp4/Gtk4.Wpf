@@ -8,11 +8,11 @@ namespace Microsoft.UI.Xaml.Controls;
 
 /// <summary>
 /// Shows the video of a <see cref="global::Windows.Media.Playback.MediaPlayer"/> and plays <see cref="Source"/> through it. The
-/// player is created on first use of <see cref="MediaPlayer"/> or <see cref="Source"/>. There are no transport controls:
-/// <c>AreTransportControlsEnabled</c>, <c>IsFullWindow</c> and <c>PosterSource</c> are stored only, and there is no
-/// <c>TransportControls</c> property. See <see cref="global::Windows.Media.Playback.MediaPlayer"/> for what plays on which OS.
+/// player is created on first use of <see cref="MediaPlayer"/> or <see cref="Source"/>. With <c>AreTransportControlsEnabled</c>
+/// the <see cref="TransportControls"/> show over the bottom of the video and follow the player; <c>IsFullWindow</c> and
+/// <c>PosterSource</c> are stored only. See <see cref="global::Windows.Media.Playback.MediaPlayer"/> for what plays on which OS.
 /// </summary>
-public class MediaPlayerElement : Control
+public partial class MediaPlayerElement : Control
 {
 	Player? _player;
 	bool _ownsPlayer;
@@ -42,7 +42,7 @@ public class MediaPlayerElement : Control
 	public static DependencyProperty StretchProperty { get; } = DependencyProperty.Register(
 		nameof(Stretch), typeof(Stretch), typeof(MediaPlayerElement), new PropertyMetadata(Stretch.Uniform));
 
-	/// <summary>Stored only: the element has no transport controls.</summary>
+	/// <summary>Whether the <see cref="TransportControls"/> are shown over the video.</summary>
 	public bool AreTransportControlsEnabled
 	{
 		get => (bool)GetValue(AreTransportControlsEnabledProperty);
@@ -105,7 +105,7 @@ public class MediaPlayerElement : Control
 		{
 			_player = null;
 			_ownsPlayer = false;
-			((WpfC.ContentControl)Peer).Content = null;
+			Rebuild();
 			SetValue(MediaPlayerProperty, null!);
 			return;
 		}
@@ -119,6 +119,8 @@ public class MediaPlayerElement : Control
 			MediaPlayer.Source = (IMediaPlaybackSource?)value;
 		else if (dp == StretchProperty && _player != null)
 			_player.Engine.Stretch = (System.Windows.Media.Stretch)(int)(Stretch)value!;
+		else if (dp == AreTransportControlsEnabledProperty || dp == TransportControlsProperty)
+			UpdateTransport(dp, value);
 		else if (dp == AutoPlayProperty && _ownsPlayer)
 			_player!.AutoPlay = (bool)value!;
 	}
@@ -128,7 +130,7 @@ public class MediaPlayerElement : Control
 		_player = player;
 		_ownsPlayer = owned;
 		player.Engine.Stretch = (System.Windows.Media.Stretch)(int)Stretch;
-		((WpfC.ContentControl)Peer).Content = player.Engine;
+		Rebuild();
 		SetValue(MediaPlayerProperty, player);
 	}
 }
