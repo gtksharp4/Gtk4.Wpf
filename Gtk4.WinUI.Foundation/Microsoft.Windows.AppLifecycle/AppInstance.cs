@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.IO.Pipes;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading;
@@ -241,7 +242,19 @@ public sealed class AppInstance
 
 	internal static string FileStem(string key) => Hash(key);
 
-	static string PipeName(string key) => "Gtk4.WinUI.AppInstance." + Hash(key);
+	// On Unix a pipe is a domain socket whose path is capped at 104 bytes (macOS) or 108 (Linux); the default
+	// $TMPDIR/CoreFxPipe_ prefix overflows it under macOS's long temp folder, so pass a short absolute path, which .NET
+	// uses as the socket path as is. The hash includes the user name, so the /tmp fallback stays per user.
+	static string PipeName(string key)
+	{
+		var name = "Gtk4.WinUI.AppInstance." + Hash(key);
+		if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+			return name;
+		var path = Path.Combine(Path.GetTempPath(), name);
+		return Encoding.UTF8.GetByteCount(path) <= MaxSocketPath ? path : Path.Combine("/tmp", name);
+	}
+
+	const int MaxSocketPath = 103;
 
 	// The owner writes its pid after taking the lock, so wait briefly while the file is missing or names a dead process.
 	static uint ReadPid(string pidFile)
