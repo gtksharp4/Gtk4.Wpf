@@ -12,6 +12,7 @@
     <!-- The real WinUI projection the surface is checked against (exact versions, see Conformance/). -->
     <RealWinUIVersion>2.7.0</RealWinUIVersion>
     <RealSdkNetRefVersion>10.0.26100.87</RealSdkNetRefVersion>
+    <RealWebView2Version>1.0.3719.77</RealWebView2Version>
   </PropertyGroup>
 
   <ItemGroup>
@@ -27,6 +28,7 @@
     <PackageDownload Include="Microsoft.WindowsAppSDK.InteractiveExperiences" Version="[$(RealWinUIVersion)]" />
     <PackageDownload Include="Microsoft.WindowsAppSDK.Foundation" Version="[$(RealWinUIVersion)]" />
     <PackageDownload Include="Microsoft.Windows.SDK.NET.Ref" Version="[$(RealSdkNetRefVersion)]" />
+    <PackageDownload Include="Microsoft.Web.WebView2" Version="[$(RealWebView2Version)]" />
   </ItemGroup>
 
   <ItemGroup>
@@ -45,6 +47,10 @@
     <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
       <_Parameter1>RealSdkDir</_Parameter1>
       <_Parameter2>$(NuGetPackageRoot)microsoft.windows.sdk.net.ref/$(RealSdkNetRefVersion)/lib/net9.0</_Parameter2>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>RealWebView2Dir</_Parameter1>
+      <_Parameter2>$(NuGetPackageRoot)microsoft.web.webview2/$(RealWebView2Version)/lib_manual/net8.0-windows10.0.17763.0</_Parameter2>
     </AssemblyAttribute>
   </ItemGroup>
 

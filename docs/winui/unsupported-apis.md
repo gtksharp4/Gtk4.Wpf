@@ -62,6 +62,7 @@ a rule is missing from the table below.
 | `Windows.Foundation` (memory) | `MemoryBuffer` (no COM byte access) |
 | `Microsoft.UI.Input` | `InputKeyboardSource.GetKeyStateForCurrentThread` |
 | `Microsoft.Windows.ApplicationModel.Resources` | `ResourceManager`, `ResourceMap`, `ResourceContext`, `ResourceCandidate` over the same `.resw` files |
+| `Microsoft.UI.Xaml.Controls.WebView2`, `Microsoft.Web.WebView2.Core` | `WebView2` with the `CoreWebView2` subset: navigation, scripts, web messages, history, settings, virtual host mapping and their events; `CoreWebView2Environment` and its options. Engines: Edge WebView2 on Windows, WebKitGTK on Linux, WKWebView on macOS; where no engine is available `EnsureCoreWebView2Async` fails with a `COMException` of HRESULT 0x80070002 and the element stays an empty placeholder. Not offered: cookies, downloads, printing, frames, host objects, web resource interception, permissions, profiles, dev tools window |
 
 Some namespaces are implemented in part: `Windows.Graphics.Imaging`, `Windows.Globalization`, `Windows.UI.Core`, `Windows.ApplicationModel.Resources`,
 `Windows.ApplicationModel.Core`, `Microsoft.Windows.ApplicationModel.Resources`, `Microsoft.Windows.AppLifecycle`,

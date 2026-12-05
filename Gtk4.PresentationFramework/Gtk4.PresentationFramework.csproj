@@ -35,6 +35,7 @@
     <Compile Remove="Controls\Web\IWebBrowserHost.cs" Condition="'$(TargetFramework)'=='netstandard2.0'" />
     <Compile Remove="Controls\Web\PhotinoWebBrowserHost.cs" Condition="'$(TargetFramework)'=='netstandard2.0'" />
     <Compile Remove="Controls\Web\WebBrowserDom.cs" Condition="'$(TargetFramework)'=='netstandard2.0'" />
+    <Compile Remove="Controls\Web\Engines\**" Condition="'$(TargetFramework)'=='netstandard2.0'" />
     <Compile Remove="System.Collections.Generic\ReferenceEqualityComparer.cs" Condition="'$(TargetFramework)'!='netstandard2.0'" />
     <Compile Remove="System\ArgumentNullExceptionExtension.cs" Condition="'$(TargetFramework)'!='netstandard2.0'" />
     <Compile Remove="System\NetStandardCompatibilityAttributes.cs" Condition="'$(TargetFramework)'!='netstandard2.0'" />

@@ -29,7 +29,7 @@ sealed class SurfaceContext : IDisposable
 		OurAssemblies = Ours.Select(n => Our.LoadFromAssemblyPath(Path.Combine(AppContext.BaseDirectory, n + ".dll")))
 			.ToList();
 
-		var realDirs = new[] { "RealWinUIDir", "RealInteractiveDir", "RealSdkDir", "RealFoundationDir" }.Select(Metadata).ToArray();
+		var realDirs = new[] { "RealWinUIDir", "RealInteractiveDir", "RealSdkDir", "RealFoundationDir", "RealWebView2Dir" }.Select(Metadata).ToArray();
 		foreach (var dir in realDirs)
 			if (!Directory.Exists(dir))
 				throw new DirectoryNotFoundException("The real WinUI metadata is missing: " + dir);
