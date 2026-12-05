@@ -70,7 +70,7 @@ public partial class BitmapSource
 	/// <summary>The stream held no image. The base source throws; BitmapImage reports ImageFailed instead.</summary>
 	internal virtual void OnStreamFailed(string message) => throw new ArgumentException(message);
 
-	static string? TryDecode(IRandomAccessStream stream, out WpfImaging.BitmapSource? decoded)
+	internal static string? TryDecode(IRandomAccessStream stream, out WpfImaging.BitmapSource? decoded)
 	{
 		decoded = null;
 		try

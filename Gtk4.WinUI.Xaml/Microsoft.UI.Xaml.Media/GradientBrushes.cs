@@ -362,7 +362,7 @@ public sealed class LinearGradientBrush : GradientBrush
 	}
 }
 
-public class XamlCompositionBrushBase : Brush
+public partial class XamlCompositionBrushBase : Brush
 {
 	protected XamlCompositionBrushBase()
 	{
