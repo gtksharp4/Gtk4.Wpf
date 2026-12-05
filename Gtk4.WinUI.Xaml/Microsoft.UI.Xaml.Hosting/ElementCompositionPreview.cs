@@ -127,9 +127,6 @@ sealed class ElementVisual : ContainerVisual
 
 	internal void ApplyTransform()
 	{
-		// An element with a RenderTransform of its own keeps it.
-		if (_element.RenderTransform != null)
-			return;
 		var offset = Get<Vector3>("Offset") + Get<Vector3>("Translation");
 		var anchor = Get<Vector2>("AnchorPoint");
 		var size = Get<Vector2>("Size");
