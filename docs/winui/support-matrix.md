@@ -19,7 +19,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 |---|---|---|---|
 | `Microsoft.Graphics.DirectX` | 0 | 0 | 3 |
 | `Microsoft.UI` | 4 | 0 | 0 |
-| `Microsoft.UI.Composition` | 61 | 2 | 11 |
+| `Microsoft.UI.Composition` | 65 | 2 | 8 |
 | `Microsoft.UI.Composition.Scenes` | 0 | 0 | 9 |
 | `Microsoft.UI.Composition.SystemBackdrops` | 1 | 0 | 5 |
 | `Microsoft.UI.Content` | 0 | 0 | 2 |
@@ -28,7 +28,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.UI.System` | 0 | 0 | 1 |
 | `Microsoft.UI.Text` | 15 | 2 | 1 |
 | `Microsoft.UI.Windowing` | 12 | 0 | 4 |
-| `Microsoft.UI.Xaml` | 89 | 2 | 1 |
+| `Microsoft.UI.Xaml` | 91 | 1 | 1 |
 | `Microsoft.UI.Xaml.Automation` | 6 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation.Peers` | 43 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation.Provider` | 10 | 0 | 0 |
@@ -42,9 +42,9 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.UI.Xaml.Hosting` | 0 | 1 | 0 |
 | `Microsoft.UI.Xaml.Input` | 46 | 0 | 0 |
 | `Microsoft.UI.Xaml.Markup` | 5 | 0 | 8 |
-| `Microsoft.UI.Xaml.Media` | 38 | 2 | 5 |
-| `Microsoft.UI.Xaml.Media.Animation` | 57 | 0 | 2 |
-| `Microsoft.UI.Xaml.Media.Imaging` | 1 | 1 | 1 |
+| `Microsoft.UI.Xaml.Media` | 48 | 0 | 0 |
+| `Microsoft.UI.Xaml.Media.Animation` | 59 | 0 | 0 |
+| `Microsoft.UI.Xaml.Media.Imaging` | 3 | 0 | 0 |
 | `Microsoft.UI.Xaml.Navigation` | 10 | 0 | 0 |
 | `Microsoft.UI.Xaml.Printing` | 8 | 0 | 0 |
 | `Microsoft.UI.Xaml.Shapes` | 7 | 0 | 0 |
@@ -103,7 +103,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.UI.StartScreen` | 4 | 0 | 0 |
 | `Windows.UI.Text` | 3 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 0 | 0 | 1 |
-| **Total** | 1057 | 22 | 199 |
+| **Total** | 1077 | 18 | 188 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -162,7 +162,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `CompositionLineGeometry` | class | implemented |  |
 | `CompositionLinearGradientBrush` | class | implemented |  |
 | `CompositionMappingMode` | enum | implemented |  |
-| `CompositionMaskBrush` | class | unsupported | mask brushes are not implemented |
+| `CompositionMaskBrush` | class | implemented |  |
 | `CompositionMipmapSurface` | class | unsupported | surfaces come from the Win2D / Direct3D interop device, which has no GTK counterpart |
 | `CompositionObject` | class | implemented |  |
 | `CompositionPath` | class | implemented |  |
@@ -178,15 +178,16 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `CompositionStrokeCap` | enum | implemented |  |
 | `CompositionStrokeDashArray` | class | implemented |  |
 | `CompositionStrokeLineJoin` | enum | implemented |  |
-| `CompositionSurfaceBrush` | class | unsupported | surface brushes need Win2D or image surfaces, which the layer does not have |
+| `CompositionSurfaceBrush` | class | implemented |  |
 | `CompositionViewBox` | class | implemented |  |
-| `CompositionVisualSurface` | class | unsupported | visual surfaces are not implemented |
-| `Compositor` | class | partial | `CreateEffectFactory (listed)`, `CreateExpressionAnimation (listed)`, `CreateMaskBrush (listed)`, `CreateSpringVector3Animation (listed)`, `CreateSurfaceBrush (listed)`, `CreateVisualSurface (listed)` |
+| `CompositionVisualSurface` | class | implemented |  |
+| `Compositor` | class | partial | `CreateEffectFactory (listed)`, `CreateExpressionAnimation (listed)`, `CreateSpringVector3Animation (listed)` |
 | `ContainerVisual` | class | implemented |  |
 | `CubicBezierEasingFunction` | class | implemented |  |
 | `ExpressionAnimation` | class | unsupported | expression animations need an evaluator for the Composition expression language (references to other objects' properties, math functions) driven every frame, which the layer does not have; key frame animations are implemented |
 | `ICompositionAnimationBase` | interface | implemented |  |
 | `ICompositionSupportsSystemBackdrop` | interface | unsupported | system backdrops (Mica, acrylic) are drawn by the Windows compositor behind the window; GTK has no equivalent |
+| `ICompositionSurface` | interface | implemented |  |
 | `ImplicitAnimationCollection` | class | implemented |  |
 | `InsetClip` | class | implemented |  |
 | `KeyFrameAnimation` | class | implemented |  |
@@ -395,7 +396,8 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `TextTrimming` | enum | implemented |  |
 | `TextWrapping` | enum | implemented |  |
 | `Thickness` | struct | implemented |  |
-| `UIElement` | class | partial | `CenterPoint`, `Rotation`, `Scale` |
+| `UIElement` | class | implemented |  |
+| `UIElementWeakCollection` | class | implemented |  |
 | `UnhandledExceptionEventArgs` | class | implemented |  |
 | `UnhandledExceptionEventHandler` | class | implemented |  |
 | `Vector3Transition` | class | implemented |  |
@@ -1086,7 +1088,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `BrushMappingMode` | enum | implemented |  |
 | `ColorInterpolationMode` | enum | implemented |  |
 | `CompositeTransform` | class | implemented |  |
-| `CompositionTarget` | class | unsupported |  |
+| `CompositionTarget` | class | implemented |  |
 | `DesktopAcrylicBackdrop` | class | implemented |  |
 | `DoubleCollection` | class | implemented |  |
 | `EllipseGeometry` | class | implemented |  |
@@ -1101,9 +1103,9 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ImageSource` | class | implemented |  |
 | `LineGeometry` | class | implemented |  |
 | `LinearGradientBrush` | class | implemented |  |
-| `LoadedImageSourceLoadCompletedEventArgs` | class | unsupported |  |
-| `LoadedImageSourceLoadStatus` | enum | unsupported |  |
-| `LoadedImageSurface` | class | unsupported |  |
+| `LoadedImageSourceLoadCompletedEventArgs` | class | implemented |  |
+| `LoadedImageSourceLoadStatus` | enum | implemented |  |
+| `LoadedImageSurface` | class | implemented |  |
 | `Matrix` | struct | implemented |  |
 | `MatrixTransform` | class | implemented |  |
 | `MicaBackdrop` | class | implemented |  |
@@ -1111,21 +1113,24 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `PenLineCap` | enum | implemented |  |
 | `PenLineJoin` | enum | implemented |  |
 | `PointCollection` | class | implemented |  |
-| `RadialGradientBrush` | class | partial | `InterpolationSpace` |
+| `RadialGradientBrush` | class | implemented |  |
 | `RectangleGeometry` | class | implemented |  |
+| `RenderedEventArgs` | class | implemented |  |
+| `RenderingEventArgs` | class | implemented |  |
 | `RotateTransform` | class | implemented |  |
 | `ScaleTransform` | class | implemented |  |
+| `Shadow` | class | implemented |  |
 | `SkewTransform` | class | implemented |  |
 | `SolidColorBrush` | class | implemented |  |
 | `Stretch` | enum | implemented |  |
 | `SystemBackdrop` | class | implemented |  |
-| `ThemeShadow` | class | unsupported |  |
+| `ThemeShadow` | class | implemented |  |
 | `Transform` | class | implemented |  |
 | `TransformCollection` | class | implemented |  |
 | `TransformGroup` | class | implemented |  |
 | `TranslateTransform` | class | implemented |  |
 | `VisualTreeHelper` | class | implemented |  |
-| `XamlCompositionBrushBase` | class | partial | `CompositionBrush` |
+| `XamlCompositionBrushBase` | class | implemented |  |
 
 ## Microsoft.UI.Xaml.Media.Animation
 
@@ -1144,7 +1149,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ConnectedAnimation` | class | implemented |  |
 | `ConnectedAnimationConfiguration` | class | implemented |  |
 | `ConnectedAnimationService` | class | implemented |  |
-| `ContinuumNavigationTransitionInfo` | class | unsupported |  |
+| `ContinuumNavigationTransitionInfo` | class | implemented |  |
 | `CubicEase` | class | implemented |  |
 | `DirectConnectedAnimationConfiguration` | class | implemented |  |
 | `DiscreteColorKeyFrame` | class | implemented |  |
@@ -1160,7 +1165,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `EasingMode` | enum | implemented |  |
 | `ElasticEase` | class | implemented |  |
 | `EntranceNavigationTransitionInfo` | class | implemented |  |
-| `EntranceThemeTransition` | class | unsupported |  |
+| `EntranceThemeTransition` | class | implemented |  |
 | `ExponentialEase` | class | implemented |  |
 | `FillBehavior` | enum | implemented |  |
 | `GravityConnectedAnimationConfiguration` | class | implemented |  |
@@ -1196,8 +1201,8 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
 | `BitmapImage` | class | implemented |  |
-| `BitmapSource` | class | partial | `SetSource`, `SetSourceAsync` |
-| `WriteableBitmap` | class | unsupported |  |
+| `BitmapSource` | class | implemented |  |
+| `WriteableBitmap` | class | implemented |  |
 
 ## Microsoft.UI.Xaml.Navigation
 

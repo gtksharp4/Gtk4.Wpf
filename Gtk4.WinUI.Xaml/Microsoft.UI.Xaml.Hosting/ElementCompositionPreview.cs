@@ -9,8 +9,8 @@ namespace Microsoft.UI.Xaml.Hosting;
 /// <summary>
 /// Connects the Composition layer to XAML elements. <see cref="GetElementVisual"/> gives the visual of an element:
 /// its Opacity, Offset, Scale, RotationAngle, CenterPoint, TransformMatrix and Translation move and fade the
-/// element (the transform becomes the element's engine render transform, unless the element sets its own
-/// <c>RenderTransform</c>). Fallback: <c>Offset</c> starts at zero and is a delta from the layout position (layout
+/// element (the transform becomes the element's engine render transform, applied after the element's own
+/// <c>RenderTransform</c> if it has one). Fallback: <c>Offset</c> starts at zero and is a delta from the layout position (layout
 /// does not write it, so implicit Offset animations do not follow layout changes); <c>Size</c> follows the element.
 /// <see cref="SetElementChildVisual"/> draws a visual tree over the element.
 /// </summary>

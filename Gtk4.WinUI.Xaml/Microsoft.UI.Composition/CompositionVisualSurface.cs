@@ -10,7 +10,7 @@ namespace Microsoft.UI.Composition;
 /// takes the size of the visual; the source visual's own Offset and anchor are left out (its rotation and scale are
 /// kept), as the surface shows the visual and not its placement.
 /// </summary>
-public sealed class CompositionVisualSurface : CompositionObject, ICompositionSurface, ISurfacePixels
+public sealed class CompositionVisualSurface : CompositionObject, ICompositionSurface
 {
 	internal CompositionVisualSurface(Compositor compositor) : base(compositor)
 	{
@@ -25,13 +25,8 @@ public sealed class CompositionVisualSurface : CompositionObject, ICompositionSu
 
 	public Visual SourceVisual { get => Get<Visual>("SourceVisual"); set => Set("SourceVisual", value); }
 
-	event Action? ISurfacePixels.PixelsChanged
-	{
-		add { }
-		remove { }
-	}
 
-	Cairo.ImageSurface? ISurfacePixels.AcquireImage()
+	internal Cairo.ImageSurface? AcquireImage()
 	{
 		var visual = SourceVisual;
 		if (visual == null)

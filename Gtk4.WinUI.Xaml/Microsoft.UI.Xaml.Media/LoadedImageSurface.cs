@@ -34,7 +34,7 @@ public sealed class LoadedImageSourceLoadCompletedEventArgs
 /// Fallback: <see cref="DecodedPhysicalSize"/> equals <see cref="DecodedSize"/> (there is no rasterization scale
 /// at decode time), and a URI that is not a file reports <see cref="LoadedImageSourceLoadStatus.Other"/>.
 /// </summary>
-public sealed class LoadedImageSurface : IDisposable, ICompositionSurface, ISurfacePixels
+public sealed class LoadedImageSurface : IDisposable, ICompositionSurface
 {
 	TypedEventHandler<LoadedImageSurface, LoadedImageSourceLoadCompletedEventArgs>? _completed;
 	Action? _pixelsChanged;
@@ -64,7 +64,7 @@ public sealed class LoadedImageSurface : IDisposable, ICompositionSurface, ISurf
 		remove => _completed -= value;
 	}
 
-	event Action? ISurfacePixels.PixelsChanged
+	internal event Action? PixelsChanged
 	{
 		add => _pixelsChanged += value;
 		remove => _pixelsChanged -= value;
@@ -149,6 +149,8 @@ public sealed class LoadedImageSurface : IDisposable, ICompositionSurface, ISurf
 			image.CacheOption = WpfImaging.BitmapCacheOption.OnLoad;
 			image.EndInit();
 			int w = image.PixelWidth, h = image.PixelHeight;
+			if (w <= 0 || h <= 0)
+				return false;
 			NaturalSize = new Size(w, h);
 			double scale = 1;
 			if (desiredMaxSize.Width > 0 && desiredMaxSize.Height > 0)
@@ -203,7 +205,7 @@ public sealed class LoadedImageSurface : IDisposable, ICompositionSurface, ISurf
 		_completed?.Invoke(this, new LoadedImageSourceLoadCompletedEventArgs(_status));
 	}
 
-	Cairo.ImageSurface? ISurfacePixels.AcquireImage()
+	internal Cairo.ImageSurface? AcquireImage()
 	{
 		if (_image == null || _disposed)
 			return null;

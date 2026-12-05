@@ -3,7 +3,7 @@ namespace Microsoft.UI.Xaml.Media;
 /// <summary>The base of the shadows an element can cast through <see cref="UIElement.Shadow"/>.</summary>
 public class Shadow : DependencyObject
 {
-	protected Shadow()
+	internal Shadow()
 	{
 	}
 }

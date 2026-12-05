@@ -1,3 +1,5 @@
+using System;
+
 namespace Microsoft.UI.Composition;
 
 /// <summary>
@@ -9,12 +11,25 @@ public interface ICompositionSurface
 {
 }
 
-/// <summary>What the renderer needs of a surface: the pixels as a Cairo image, or null while it has none.</summary>
-interface ISurfacePixels
+/// <summary>What the renderer reads from a surface: its pixels as a Cairo image, and when they change.</summary>
+static class SurfacePixels
 {
-	/// <summary>A new image of the surface; the caller disposes it.</summary>
-	Cairo.ImageSurface? AcquireImage();
+	/// <summary>A new image of the surface (the caller disposes it), or null while it has none.</summary>
+	public static Cairo.ImageSurface? Acquire(ICompositionSurface? surface) => surface switch
+	{
+		CompositionVisualSurface visual => visual.AcquireImage(),
+		global::Microsoft.UI.Xaml.Media.LoadedImageSurface loaded => loaded.AcquireImage(),
+		_ => null,
+	};
 
-	/// <summary>Raised when the pixels changed (an image finished loading).</summary>
-	event System.Action? PixelsChanged;
+	/// <summary>Calls <paramref name="changed"/> when the pixels change; returns the undo.</summary>
+	public static Action? Subscribe(ICompositionSurface? surface, Action changed)
+	{
+		if (surface is global::Microsoft.UI.Xaml.Media.LoadedImageSurface loaded)
+		{
+			loaded.PixelsChanged += changed;
+			return () => loaded.PixelsChanged -= changed;
+		}
+		return null;
+	}
 }

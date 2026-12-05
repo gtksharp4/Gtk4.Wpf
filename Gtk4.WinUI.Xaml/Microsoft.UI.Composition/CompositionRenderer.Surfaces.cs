@@ -26,22 +26,37 @@ static partial class CompositionRenderer
 		double height, out IDisposable? pattern)
 	{
 		pattern = null;
-		if (brush.Surface is not ISurfacePixels pixels || width <= 0 || height <= 0)
+		if (brush.Surface == null || width <= 0 || height <= 0)
 			return false;
-		using var image = pixels.AcquireImage();
+		using var image = SurfacePixels.Acquire(brush.Surface);
 		if (image == null || image.Width <= 0 || image.Height <= 0)
 			return false;
 		var total = SurfaceBrushMatrix(brush, image.Width, image.Height, x, y, width, height);
 		if (!Matrix3x2.Invert(total, out var inverse))
 			return false;
 		var surfacePattern = new Cairo.SurfacePattern(image);
+		surfacePattern.Extend = Cairo.Extend.Pad;
 		surfacePattern.Matrix = new Cairo.Matrix(inverse.M11, inverse.M12, inverse.M21, inverse.M22, inverse.M31,
 			inverse.M32);
-		surfacePattern.Extend = Cairo.Extend.None;
 		surfacePattern.Filter = brush.BitmapInterpolationMode == CompositionBitmapInterpolationMode.NearestNeighbor
 			? Cairo.Filter.Nearest : Cairo.Filter.Bilinear;
-		pattern = surfacePattern;
+		// Padded edges keep bilinear sampling from fading at the border; a clip to the image makes the sharp edge.
+		var saved = cr.CopyPath();
+		cr.NewPath();
+		cr.PushGroup();
+		cr.Save();
+		cr.Transform(new Cairo.Matrix(total.M11, total.M12, total.M21, total.M22, total.M31, total.M32));
+		cr.Rectangle(0, 0, image.Width, image.Height);
+		cr.Restore();
+		cr.Clip();
 		cr.SetSource(surfacePattern);
+		cr.Paint();
+		var group = cr.PopGroup();
+		surfacePattern.Dispose();
+		cr.NewPath();
+		cr.AppendPath(saved);
+		pattern = group;
+		cr.SetSource(group);
 		return true;
 	}
 

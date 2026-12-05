@@ -84,6 +84,8 @@ public partial class BitmapSource
 			image.StreamSource = memory;
 			image.CacheOption = WpfImaging.BitmapCacheOption.OnLoad;
 			image.EndInit();
+			if (image.PixelWidth <= 0 || image.PixelHeight <= 0)
+				return "The stream does not contain an image the layer can decode.";
 			decoded = image;
 			return null;
 		}

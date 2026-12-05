@@ -74,12 +74,7 @@ public sealed class CompositionSurfaceBrush : CompositionBrush
 				return;
 			_unhook?.Invoke();
 			_unhook = null;
-			if (value is ISurfacePixels pixels)
-			{
-				Action changed = Invalidate;
-				pixels.PixelsChanged += changed;
-				_unhook = () => pixels.PixelsChanged -= changed;
-			}
+			_unhook = SurfacePixels.Subscribe(value, Invalidate);
 			Set("Surface", value);
 		}
 	}
