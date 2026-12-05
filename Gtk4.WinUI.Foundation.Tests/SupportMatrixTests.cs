@@ -36,7 +36,7 @@ public sealed class SupportMatrixTests : IClassFixture<SurfaceFixture>
 		string text = new SupportMatrix(_context).Build();
 		Assert.Contains("| `Page` | class | implemented |", text);
 		Assert.Contains("| `AppInstance` | class | implemented |", text);
-		Assert.Contains("| `MediaSource` | class | unsupported | media playback is not implemented", text);
+		Assert.Contains("| `ElementCompositionPreview` | class | unsupported | the Composition visual layer is not implemented", text);
 		Assert.Contains("| **Total** |", text);
 	}
 }

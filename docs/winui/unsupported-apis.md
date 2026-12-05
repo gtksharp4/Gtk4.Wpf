@@ -165,6 +165,7 @@ gets implemented fails the test until it is removed, and an entry that is not in
 Format: `name | reason`, one per line.
 
 ```census-unsupported
+Windows.Media.Core.MediaSource.CreateFromMediaFrameSource | media capture is not implemented
 Microsoft.UI.Xaml.Hosting.ElementCompositionPreview | the Composition visual layer is not implemented
 Microsoft.UI.Composition.Visual | the Composition visual layer is not implemented
 Microsoft.UI.Xaml.UIElement.Translation | the Composition property system is not implemented

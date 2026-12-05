@@ -112,7 +112,9 @@ public sealed class MediaSource : IMediaPlaybackSource, IDisposable
 		string path = Path.Combine(Path.GetTempPath(), "gtk4winui-media-" + Guid.NewGuid().ToString("N") + Extension(contentType));
 		using (var file = File.Create(path))
 		{
-			var input = stream.CloneStream().AsStreamForRead();
+			var clone = stream.CloneStream();
+			clone.Seek(0);
+			var input = clone.AsStreamForRead();
 			input.CopyTo(file);
 		}
 		return new MediaSource(new Uri(path), null, path);
