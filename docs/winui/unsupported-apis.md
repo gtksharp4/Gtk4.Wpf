@@ -49,10 +49,21 @@ a rule is missing from the table below.
 | `Windows.Globalization` | `Language` (tag, display and native names, ISO 639-2 `AbbreviatedName`, `Script`, `LayoutDirection`), `ApplicationLanguages` (`Languages`, `ManifestLanguages`, in-memory `PrimaryLanguageOverride`, which also starts the `ResourceLoader` lookup), `CalendarIdentifiers`, `ClockIdentifiers`, `DayOfWeek` |
 | `Windows.ApplicationModel.Core` | `AppRestartFailureReason` |
 | `Windows.Globalization.NumberFormatting` | `INumberFormatter`, `INumberFormatter2`, `INumberParser`, `DecimalFormatter` |
-| `Windows.UI.Core` | `CorePhysicalKeyStatus` |
+| `Windows.UI.Core` | `CorePhysicalKeyStatus`, `CoreInputDeviceTypes`, `CoreVirtualKeyStates` |
+| `Windows.Graphics.Printing`, `Windows.Graphics.Printing.OptionDetails`, `Microsoft.UI.Xaml.Printing` | `PrintManager` (`ShowPrintUIAsync` opens the GTK print dialog; `PrintManagerInterop`), `PrintTask`, `PrintTaskOptions`, `PrintTaskOptionDetails` with custom item-list, toggle and text options and the page range option, `PrintDocument` with `Paginate` and `AddPages`; a page prints as the raster of its element through `Gtk.PrintOperation`. No print preview |
+| `Microsoft.Windows.AppNotifications`, `Microsoft.Windows.AppNotifications.Builder` | `AppNotificationBuilder` (toast XML), `AppNotificationManager` over `GNotification` where it reaches a desktop (Linux, macOS: title and body only); none on Windows, where `IsSupported()` is false and `Setting` is `Unsupported` |
+| `Microsoft.Windows.BadgeNotifications` | `BadgeNotificationManager` records the badge; nothing is drawn |
+| `Windows.UI.StartScreen` | `JumpList` and `JumpListItem`: `IsSupported()` is false; `SaveAsync` and `LoadCurrentAsync` keep the list in memory for the process |
+| `Windows.Media.Core`, `Windows.Media.Playback`, `Microsoft.UI.Xaml.Controls.MediaPlayerElement` | `MediaSource` (URI, file, stream), `MediaPlayer` and `MediaPlayerElement` over `Gtk.MediaFile`; the Windows GTK runtime has no decoder, so there `MediaFailed` reports `SourceNotSupported` |
+| `Microsoft.Windows.Storage` | `ApplicationData` (`GetDefault`, `GetForUnpackaged`) and `ApplicationDataContainer` |
+| `Windows.Foundation` (memory) | `MemoryBuffer` (no COM byte access) |
+| `Microsoft.UI.Input` | `InputKeyboardSource.GetKeyStateForCurrentThread` |
+| `Microsoft.Windows.ApplicationModel.Resources` | `ResourceManager`, `ResourceMap`, `ResourceContext`, `ResourceCandidate` over the same `.resw` files |
 
 Some namespaces are implemented in part: `Windows.Graphics.Imaging`, `Windows.Globalization`, `Windows.UI.Core`, `Windows.ApplicationModel.Resources`,
-`Windows.ApplicationModel.Core`, `Microsoft.Windows.ApplicationModel.Resources`, `Microsoft.Windows.AppLifecycle` and
+`Windows.ApplicationModel.Core`, `Microsoft.Windows.ApplicationModel.Resources`, `Microsoft.Windows.AppLifecycle`,
+`Windows.Graphics.Printing`, `Microsoft.Windows.AppNotifications`, `Microsoft.Windows.BadgeNotifications`,
+`Windows.UI.StartScreen`, `Windows.Media.Core`, `Windows.Media.Playback` and
 `Windows.Foundation.Metadata`. The scanner does not report a `using` of such a namespace, nor a use of an implemented
 type in it (`UnsupportedWinRtScanner.ImplementedTypes`); it reports a qualified use of any other type below it.
 
@@ -72,7 +83,7 @@ Differences from Windows that apps can see:
 | Namespace or type | Why |
 |---|---|
 | `Windows.Devices` | device APIs (Bluetooth, geolocation, sensors, USB) have no portable GTK equivalent |
-| `Windows.Media` | media capture, playback and speech APIs are not implemented |
+| `Windows.Media` | media capture and speech APIs are not implemented; `Windows.Media.Core.MediaSource` and `Windows.Media.Playback.MediaPlayer` are |
 | `Windows.Networking` | WinRT sockets, connectivity and push notifications are not implemented; use System.Net |
 | `Windows.Security` | WinRT credentials and cryptography are not implemented; use System.Security |
 | `Windows.Web` | WinRT web and HTTP clients are not implemented; use System.Net.Http |
@@ -83,7 +94,7 @@ Differences from Windows that apps can see:
 | `Windows.Perception` | mixed reality APIs are not implemented |
 | `Windows.Management` | Windows management APIs are not implemented |
 | `Windows.Graphics.Imaging` | thumbnails, bitmap properties, `BitmapBuffer`, `IBuffer`-based members, HEIF, WebP, JPEG XR and ICO are not implemented; `BitmapDecoder`, `BitmapEncoder` and `SoftwareBitmap` are |
-| `Windows.Graphics.Printing` | printing is not implemented |
+| `Windows.Graphics.Printing` | the standard option details (copies, media size and so on) and print tickets are not implemented; `PrintManager`, `PrintTask`, `PrintTaskOptions` and the custom option details are |
 | `Windows.Graphics.Capture` | screen capture is not implemented |
 | `Windows.Graphics.Display` | display information is not implemented |
 | `Windows.Foundation.Metadata` | the metadata attributes are not implemented; ApiInformation is |
@@ -120,7 +131,7 @@ Differences from Windows that apps can see:
 | `Windows.System.Diagnostics` | process diagnostics are not implemented; use System.Diagnostics |
 | `Windows.System.Display` | display requests are not implemented |
 | `Windows.UI.Notifications` | toast and tile notifications are not implemented |
-| `Windows.UI.StartScreen` | jump lists and tiles are not implemented |
+| `Windows.UI.StartScreen` | secondary tiles are not implemented; `JumpList` is, and `JumpList.IsSupported()` is false |
 | `Windows.UI.Popups` | MessageDialog is not implemented; use Microsoft.UI.Xaml.Controls.ContentDialog |
 | `Windows.UI.Core` | CoreWindow and CoreDispatcher are not implemented (CorePhysicalKeyStatus is); use DispatcherQueue |
 | `Windows.UI.Composition` | the UWP composition layer is not implemented |
@@ -129,16 +140,16 @@ Differences from Windows that apps can see:
 | `Windows.UI.WebUI` | WebUI is not implemented |
 | `Windows.UI.Xaml` | this is UWP XAML; WinUI 3 uses Microsoft.UI.Xaml |
 | `Microsoft.Windows.AppLifecycle` | ActivationRegistrationManager is not implemented; AppInstance is |
-| `Microsoft.Windows.AppNotifications` | app notifications are not implemented |
+| `Microsoft.Windows.AppNotifications` | only part of the API is implemented (no `AppNotificationManager` click activation on Windows, no standard toast background tasks) |
 | `Microsoft.Windows.PushNotifications` | push notifications are not implemented |
-| `Microsoft.Windows.BadgeNotifications` | badge notifications are not implemented |
+| `Microsoft.Windows.BadgeNotifications` | only part of the API is implemented: `BadgeNotificationManager` records the badge and has no visible effect |
 | `Microsoft.Windows.Management.Deployment` | package deployment is not implemented |
 | `Microsoft.Windows.Media.Capture` | media capture is not implemented |
 | `Microsoft.Windows.Security.AccessControl` | access control is not implemented |
 | `Microsoft.Windows.System.Power` | power state APIs are not implemented |
 | `Microsoft.Windows.ApplicationModel.DynamicDependency` | dynamic dependencies are not implemented |
 | `Microsoft.Windows.ApplicationModel.Background` | background tasks are not implemented |
-| `Microsoft.Windows.ApplicationModel.Resources` | the Windows App SDK resource manager is not implemented; ResourceLoader is |
+| `Microsoft.Windows.ApplicationModel.Resources` | `ResourceLoader` and `ResourceManager` with `ResourceMap` of string resources are implemented; qualifiers, files and embedded data are not |
 | `CommunityToolkit.WinUI` | the Windows Community Toolkit for WinUI binds the real Windows App SDK; its package is removed by the conversion |
 | `Microsoft.Xaml.Interactivity` | the WinUI XAML Behaviors package binds the real Windows App SDK; its package is removed by the conversion |
 | `Microsoft.Xaml.Interactions` | the WinUI XAML Behaviors package binds the real Windows App SDK; its package is removed by the conversion |
@@ -154,7 +165,6 @@ gets implemented fails the test until it is removed, and an entry that is not in
 Format: `name | reason`, one per line.
 
 ```census-unsupported
-Windows.Media.Core.MediaSource | media playback is not implemented: MediaPlayerElement needs a GTK media backend (GtkMediaFile), and the GTK runtime of the Windows build has none that decodes a file (the WPF MediaElement tests skip for it), so playback cannot be verified
 Microsoft.UI.Xaml.Hosting.ElementCompositionPreview | the Composition visual layer is not implemented
 Microsoft.UI.Composition.Visual | the Composition visual layer is not implemented
 Microsoft.UI.Xaml.UIElement.Translation | the Composition property system is not implemented

@@ -47,11 +47,11 @@ public class UnsupportedWinRtScannerTests : IDisposable
 	{
 		var findings = Scan(
 			"global using Windows.Networking.Sockets;\n"
-			+ "using Toast = Microsoft.Windows.AppNotifications.AppNotification;\n"
+			+ "using Camera = Microsoft.Windows.Media.Capture.CameraCaptureUI;\n"
 			+ "class C { void M() { var x = global::Windows.Security.Credentials.PasswordVault.Create(); } }\n");
 
 		Assert.Equal(
-			new[] { "Windows.Networking", "Microsoft.Windows.AppNotifications", "Windows.Security" },
+			new[] { "Windows.Networking", "Microsoft.Windows.Media.Capture", "Windows.Security" },
 			findings.Select(f => f.Rule));
 		Assert.Equal(new[] { 1, 2, 3 }, findings.Select(f => f.Line));
 	}
