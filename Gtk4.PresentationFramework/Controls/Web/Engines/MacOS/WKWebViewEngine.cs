@@ -28,12 +28,14 @@ internal sealed class WKWebViewEngine : IWebViewEngine
 	const long InjectAtDocumentStart = 0;
 	const long InjectAtDocumentEnd = 1;
 	const ulong KvoOptionNew = 1;
-	const ulong ViewMinYMargin = 8;
+	const long WindowOrderAbove = 1;
+	const ulong BackingStoreBuffered = 2;
 	const long AlertFirstButtonReturn = 1000;
 
 	static readonly object s_classLock = new();
 	static readonly ConcurrentDictionary<IntPtr, WKWebViewEngine> s_engines = new();
 	static IntPtr s_handlerClass;
+	static IntPtr s_windowClass;
 
 	// The IMP and block delegates must stay referenced: the runtime keeps raw function pointers to them.
 	static readonly List<Delegate> s_keepAlive = new();
@@ -50,14 +52,19 @@ internal sealed class WKWebViewEngine : IWebViewEngine
 	IntPtr _config;
 	IntPtr _userContent;
 	IntPtr _contentView;
+	IntPtr _parentWindow;
+	IntPtr _child;
 	bool _flipped;
+	bool _attached;
+	bool _observing;
 	bool _started;
 	bool _disposed;
 	bool _loading;
-	bool _suppressFailure;
 	int _nextScriptId;
 	ulong _nextNavigationId;
 	ulong _currentNavigationId;
+	ulong _pendingNavigationId;
+	readonly Dictionary<IntPtr, ulong> _navigations = new();
 	int _lastStatusCode;
 
 	WKWebViewEngine(WebViewEngineOptions options)
@@ -167,6 +174,7 @@ internal sealed class WKWebViewEngine : IWebViewEngine
 			if (nsWindow == IntPtr.Zero)
 				throw new InvalidOperationException(
 					"The GTK window has no NSWindow (the GDK backend is not Quartz, or GTK is older than 4.8).");
+			_parentWindow = nsWindow;
 			_contentView = ObjC.Msg(nsWindow, "contentView");
 			if (_contentView == IntPtr.Zero)
 				throw new InvalidOperationException("The NSWindow has no content view.");
@@ -209,12 +217,19 @@ internal sealed class WKWebViewEngine : IWebViewEngine
 		foreach (var key in new[] { "title", "URL", "canGoBack", "canGoForward" })
 			ObjC.SendObserver(_webView, ObjC.Sel("addObserver:forKeyPath:options:context:"), _handler,
 				ObjC.NSString(key), KvoOptionNew, IntPtr.Zero);
+		_observing = true;
 
-		// Keep the view's distance from the top while the window grows (AppKit's origin is the bottom left).
-		if (!_flipped)
-			ObjC.SendVoidLong(_webView, ObjC.Sel("setAutoresizingMask:"), (long)ViewMinYMargin);
-		ObjC.SendVoidBool(_webView, ObjC.Sel("setHidden:"), 1);
-		ObjC.Msg(_contentView, "addSubview:", _webView);
+		// GDK turns every mouse, scroll and key event of a GdkMacosWindow into a GDK event first and forwards it to
+		// AppKit only when GTK leaves it unhandled, so a subview of the GTK content view may never see input. A
+		// borderless child NSWindow of its own is not a GdkMacosWindow: AppKit routes events (and key focus) to it.
+		_child = ObjC.SendWindowInit(ObjC.Msg(s_windowClass, "alloc"),
+			ObjC.Sel("initWithContentRect:styleMask:backing:defer:"),
+			new CGRect { X = 0, Y = 0, Width = 1, Height = 1 }, 0, BackingStoreBuffered, 0);
+		if (_child == IntPtr.Zero)
+			throw new InvalidOperationException("The child NSWindow could not be created.");
+		ObjC.SendVoidBool(_child, ObjC.Sel("setReleasedWhenClosed:"), 0);
+		ObjC.SendVoidBool(_child, ObjC.Sel("setHasShadow:"), 0);
+		ObjC.Msg(_child, "setContentView:", _webView);
 		RebuildScripts();
 		ApplySettings(_settings);
 	}
@@ -238,16 +253,19 @@ internal sealed class WKWebViewEngine : IWebViewEngine
 		}
 	}
 
+	[DllImport("libgtk-4.1.dylib", EntryPoint = "gdk_surface_get_height")]
+	static extern int GetSurfaceHeight(IntPtr surface);
+
 	public void OnHostLayout(bool isVisible)
 	{
-		if (_disposed || _webView == IntPtr.Zero)
+		if (_disposed || _child == IntPtr.Zero)
 			return;
 		try
 		{
-			if (!isVisible || _placeholder.Root is not Gtk.Window root
+			if (!isVisible || _placeholder.Root is not Gtk.Window root || root.Surface == null
 				|| !_placeholder.TranslateCoordinates(root, 0, 0, out double x, out double y))
 			{
-				ObjC.SendVoidBool(_webView, ObjC.Sel("setHidden:"), 1);
+				Detach();
 				return;
 			}
 			double offsetX = 0, offsetY = 0;
@@ -261,15 +279,20 @@ internal sealed class WKWebViewEngine : IWebViewEngine
 			double width = _placeholder.Width, height = _placeholder.Height;
 			if (width < 1 || height < 1)
 			{
-				ObjC.SendVoidBool(_webView, ObjC.Sel("setHidden:"), 1);
+				Detach();
 				return;
 			}
 			x += offsetX;
 			y += offsetY;
-			// GTK's origin is the top left of the surface; AppKit's content view is bottom-left unless flipped.
-			double top = _flipped ? y : root.Height - (y + height);
-			ObjC.SendRectVoid(_webView, ObjC.Sel("setFrame:"), new CGRect { X = x, Y = top, Width = width, Height = height });
-			ObjC.SendVoidBool(_webView, ObjC.Sel("setHidden:"), 0);
+			// The lower left corner of the element in the content view's coordinates: AppKit's origin is the bottom
+			// left unless the view is flipped (GTK's surface origin is the top left).
+			double bottom = _flipped ? y + height : GetSurfaceHeight(root.Surface.Handle) - (y + height);
+			var inWindow = ObjC.SendPoint(_contentView, ObjC.Sel("convertPoint:toView:"),
+				new CGPoint { X = x, Y = bottom }, IntPtr.Zero);
+			var onScreen = ObjC.SendPoint(_parentWindow, ObjC.Sel("convertPointToScreen:"), inWindow);
+			ObjC.SendRectVoid(_child, ObjC.Sel("setFrame:display:"),
+				new CGRect { X = onScreen.X, Y = onScreen.Y, Width = width, Height = height }, 1);
+			Attach();
 		}
 		catch (Exception e)
 		{
@@ -277,8 +300,29 @@ internal sealed class WKWebViewEngine : IWebViewEngine
 		}
 	}
 
+	void Attach()
+	{
+		if (_attached)
+			return;
+		_attached = true;
+		ObjC.Send(_parentWindow, ObjC.Sel("addChildWindow:ordered:"), _child, (IntPtr)WindowOrderAbove);
+	}
+
+	void Detach()
+	{
+		if (!_attached)
+			return;
+		_attached = false;
+		ObjC.Msg(_parentWindow, "removeChildWindow:", _child);
+		ObjC.Msg(_child, "orderOut:", IntPtr.Zero);
+	}
+
+	bool Dead => _disposed || _webView == IntPtr.Zero;
+
 	public void Navigate(string uri)
 	{
+		if (Dead)
+			return;
 		var url = MapVirtualHost(uri, out var readAccess);
 		if (url == IntPtr.Zero)
 			url = ObjC.NSUrl(uri);
@@ -314,21 +358,24 @@ internal sealed class WKWebViewEngine : IWebViewEngine
 		return ObjC.Msg(ObjC.Class("NSURL"), "fileURLWithPath:", ObjC.NSString(path));
 	}
 
-	public void NavigateToString(string html) =>
-		ObjC.Msg(_webView, "loadHTMLString:baseURL:", ObjC.NSString(html), IntPtr.Zero);
+	public void NavigateToString(string html)
+	{
+		if (!Dead)
+			ObjC.Msg(_webView, "loadHTMLString:baseURL:", ObjC.NSString(html), IntPtr.Zero);
+	}
 
 	public Task<string> ExecuteScriptAsync(string javaScript)
 	{
+		if (Dead)
+			return Task.FromException<string>(new ObjectDisposedException(nameof(WKWebViewEngine)));
 		var completion = new TaskCompletionSource<string>();
-		// Indirect eval keeps the global scope and the completion value; JSON.stringify gives the WebView2 encoding.
-		var wrapped = "(function(){var r=(0,eval)(" + WebViewBridge.QuoteJs(javaScript)
-			+ ");var s=JSON.stringify(r);return s===undefined?'null':s;})()";
+		// The raw script runs at global scope (top-level let/const persist); the result is encoded in ScriptCompleted.
 		var handle = GCHandle.Alloc(completion);
 		var block = IntPtr.Zero;
 		try
 		{
 			block = ObjC.CreateBlock(s_scriptCompletion, GCHandle.ToIntPtr(handle));
-			ObjC.Msg(_webView, "evaluateJavaScript:completionHandler:", ObjC.NSString(wrapped), block);
+			ObjC.Msg(_webView, "evaluateJavaScript:completionHandler:", ObjC.NSString(javaScript), block);
 		}
 		catch
 		{
@@ -346,15 +393,46 @@ internal sealed class WKWebViewEngine : IWebViewEngine
 		ObjC.Retire(block);
 		try
 		{
-			if (error != IntPtr.Zero)
-				completion.TrySetException(new InvalidOperationException(
-					ObjC.ToManaged(ObjC.Msg(error, "localizedDescription"))));
-			else
-				completion.TrySetResult(ObjC.IsKindOf(result, "NSString") ? ObjC.ToManaged(result) : "null");
+			// Like WebView2, a script that throws (an error completion) or yields no JSON gives "null".
+			completion.TrySetResult(error != IntPtr.Zero ? "null" : ToJson(result));
 		}
 		catch (Exception e)
 		{
 			System.Diagnostics.Debug.WriteLine("WKWebViewEngine.ScriptCompleted: " + e);
+			completion.TrySetResult("null");
+		}
+	}
+
+	/// <summary>JSON text of the Foundation object WebKit returns for a JavaScript value ("null" when it has none).</summary>
+	static string ToJson(IntPtr value)
+	{
+		if (value == IntPtr.Zero || ObjC.IsKindOf(value, "NSNull"))
+			return "null";
+		if (ObjC.IsKindOf(value, "NSString"))
+			return JsonSerializer.Serialize(ObjC.ToManaged(value));
+		if (ObjC.IsKindOf(value, "NSNumber"))
+		{
+			if (ObjC.IsBoolean(value))
+				return ObjC.Flag(value, "boolValue") ? "true" : "false";
+			var d = ObjC.SendDouble(value, ObjC.Sel("doubleValue"));
+			return double.IsNaN(d) || double.IsInfinity(d) ? "null" : d.ToString("R", CultureInfo.InvariantCulture);
+		}
+		if (!ObjC.IsKindOf(value, "NSArray") && !ObjC.IsKindOf(value, "NSDictionary"))
+			return "null";
+		var serialization = ObjC.Class("NSJSONSerialization");
+		if (ObjC.SendBool(serialization, ObjC.Sel("isValidJSONObject:"), value) == 0)
+			return "null";
+		var data = ObjC.Send(serialization, ObjC.Sel("dataWithJSONObject:options:error:"), value, IntPtr.Zero, IntPtr.Zero);
+		if (data == IntPtr.Zero)
+			return "null";
+		var text = ObjC.Msg(ObjC.Msg(ObjC.Class("NSString"), "alloc"), "initWithData:encoding:", data, (IntPtr)4);
+		try
+		{
+			return text == IntPtr.Zero ? "null" : ObjC.ToManaged(text);
+		}
+		finally
+		{
+			ObjC.Release(text);
 		}
 	}
 
@@ -362,8 +440,11 @@ internal sealed class WKWebViewEngine : IWebViewEngine
 
 	public void PostWebMessageAsString(string message) => Evaluate(WebViewBridge.DeliverString(message));
 
-	void Evaluate(string script) =>
-		ObjC.Msg(_webView, "evaluateJavaScript:completionHandler:", ObjC.NSString(script), IntPtr.Zero);
+	void Evaluate(string script)
+	{
+		if (!Dead)
+			ObjC.Msg(_webView, "evaluateJavaScript:completionHandler:", ObjC.NSString(script), IntPtr.Zero);
+	}
 
 	public Task<string> AddScriptToExecuteOnDocumentCreatedAsync(string javaScript)
 	{
@@ -403,21 +484,33 @@ internal sealed class WKWebViewEngine : IWebViewEngine
 			AddUserScript(script.Value, InjectAtDocumentStart, false);
 	}
 
-	public void GoBack() => ObjC.Msg(_webView, "goBack");
-
-	public void GoForward() => ObjC.Msg(_webView, "goForward");
-
-	public void Reload() => ObjC.Msg(_webView, "reload");
-
-	public void Stop() => ObjC.Msg(_webView, "stopLoading");
-
-	public void SetVirtualHostNameToFolderMapping(string hostName, string folderPath, int accessKind)
+	public void GoBack()
 	{
-		if (accessKind == 0)
-			_hostFolders.Remove(hostName);
-		else
-			_hostFolders[hostName] = folderPath;
+		if (!Dead)
+			ObjC.Msg(_webView, "goBack");
 	}
+
+	public void GoForward()
+	{
+		if (!Dead)
+			ObjC.Msg(_webView, "goForward");
+	}
+
+	public void Reload()
+	{
+		if (!Dead)
+			ObjC.Msg(_webView, "reload");
+	}
+
+	public void Stop()
+	{
+		if (!Dead)
+			ObjC.Msg(_webView, "stopLoading");
+	}
+
+	// Every access kind keeps the mapping: Deny only restricts access from other origins, which a file load cannot tell.
+	public void SetVirtualHostNameToFolderMapping(string hostName, string folderPath, int accessKind) =>
+		_hostFolders[hostName] = folderPath;
 
 	public void ClearVirtualHostNameToFolderMapping(string hostName) => _hostFolders.Remove(hostName);
 
@@ -457,14 +550,23 @@ internal sealed class WKWebViewEngine : IWebViewEngine
 
 	void DestroyWebView()
 	{
+		Detach();
 		if (_webView != IntPtr.Zero)
 		{
-			foreach (var key in new[] { "title", "URL", "canGoBack", "canGoForward" })
-				ObjC.Msg(_webView, "removeObserver:forKeyPath:", _handler, ObjC.NSString(key));
+			if (_observing)
+			{
+				foreach (var key in new[] { "title", "URL", "canGoBack", "canGoForward" })
+					ObjC.Msg(_webView, "removeObserver:forKeyPath:", _handler, ObjC.NSString(key));
+				_observing = false;
+			}
 			ObjC.Msg(_webView, "stopLoading");
 			ObjC.Msg(_webView, "setNavigationDelegate:", IntPtr.Zero);
 			ObjC.Msg(_webView, "setUIDelegate:", IntPtr.Zero);
-			ObjC.Msg(_webView, "removeFromSuperview");
+		}
+		if (_child != IntPtr.Zero)
+		{
+			ObjC.Msg(_child, "setContentView:", IntPtr.Zero);
+			ObjC.Msg(_child, "close");
 		}
 		if (_userContent != IntPtr.Zero)
 		{
@@ -474,11 +576,13 @@ internal sealed class WKWebViewEngine : IWebViewEngine
 		}
 		if (_handler != IntPtr.Zero)
 			s_engines.TryRemove(_handler, out _);
+		ObjC.Release(_child);
 		ObjC.Release(_webView);
 		ObjC.Release(_userContent);
 		ObjC.Release(_config);
 		ObjC.Release(_handler);
-		_webView = _userContent = _config = _handler = IntPtr.Zero;
+		_child = _webView = _userContent = _config = _handler = IntPtr.Zero;
+		_navigations.Clear();
 	}
 
 	// ---- the Objective-C handler class -------------------------------------------------------------------------
@@ -517,6 +621,11 @@ internal sealed class WKWebViewEngine : IWebViewEngine
 			s_keepAlive.Add(s_scriptCompletion);
 			s_handlerClass = ObjC.RegisterClass("Gtk4WebViewHandler",
 				new[] { "WKNavigationDelegate", "WKScriptMessageHandler", "WKUIDelegate" }, imps);
+			// A borderless NSWindow refuses to become key; the web view needs key status for keyboard input.
+			ImpBool canBecomeKey = (_, __) => 1;
+			s_keepAlive.Add(canBecomeKey);
+			s_windowClass = ObjC.RegisterClass("Gtk4WebViewWindow", Array.Empty<string>(),
+				new (string, string, Delegate)[] { ("canBecomeKeyWindow", "c@:", canBecomeKey) }, "NSWindow");
 		}
 	}
 
@@ -546,7 +655,6 @@ internal sealed class WKWebViewEngine : IWebViewEngine
 		// allowsContentJavaScript: WKWebpagePreferences, macOS 11+; applies to the navigation being decided.
 		if (ObjC.RespondsTo(preferences, "setAllowsContentJavaScript:"))
 			ObjC.SendVoidBool(preferences, ObjC.Sel("setAllowsContentJavaScript:"), _settings.IsScriptEnabled ? (byte)1 : (byte)0);
-		_suppressFailure = false;
 		var frame = ObjC.Msg(action, "targetFrame");
 		// A nil target frame is a new-window request; CreateWebView loads it here, which comes back as a navigation.
 		if (frame == IntPtr.Zero || !ObjC.Flag(frame, "isMainFrame"))
@@ -557,10 +665,11 @@ internal sealed class WKWebViewEngine : IWebViewEngine
 		NavigationStarting?.Invoke(this, args);
 		if (!args.Cancel)
 		{
-			_currentNavigationId = args.NavigationId;
+			// Bound to the WKNavigation in didStartProvisionalNavigation, so overlapping navigations keep their ids.
+			_pendingNavigationId = args.NavigationId;
 			return PolicyAllow;
 		}
-		_suppressFailure = true;
+		// A canceled policy decision starts no WKNavigation, so no failure callback follows for it.
 		NavigationCompleted?.Invoke(this, new WebViewNavigationCompletedArgs(false, 0, WebErrorOperationCanceled, args.NavigationId));
 		return PolicyCancel;
 	}
@@ -585,31 +694,40 @@ internal sealed class WKWebViewEngine : IWebViewEngine
 		{
 			engine._loading = true;
 			engine._lastStatusCode = 0;
+			var id = engine._pendingNavigationId != 0 ? engine._pendingNavigationId : ++engine._nextNavigationId;
+			engine._pendingNavigationId = 0;
+			engine._currentNavigationId = id;
+			engine._navigations[navigation] = id;
 		});
 
+	ulong IdOf(IntPtr navigation) =>
+		_navigations.TryGetValue(navigation, out var id) ? id : _currentNavigationId;
+
 	static void DidCommit(IntPtr self, IntPtr cmd, IntPtr webView, IntPtr navigation) =>
-		Dispatch(self, engine => engine.ContentLoading?.Invoke(engine, new WebViewContentLoadingArgs(engine._currentNavigationId)));
+		Dispatch(self, engine => engine.ContentLoading?.Invoke(engine, new WebViewContentLoadingArgs(engine.IdOf(navigation))));
 
 	static void DidFinish(IntPtr self, IntPtr cmd, IntPtr webView, IntPtr navigation) =>
 		Dispatch(self, engine =>
 		{
-			engine._loading = false;
+			var id = engine.IdOf(navigation);
+			engine._navigations.Remove(navigation);
+			engine._loading = engine._navigations.Count > 0;
+			// WebView2 reports a 4xx or 5xx response as a failed navigation; a string or file load has no response.
+			int status = engine._lastStatusCode == 0 ? 200 : engine._lastStatusCode;
 			engine.NavigationCompleted?.Invoke(engine, new WebViewNavigationCompletedArgs(
-				true, engine._lastStatusCode, 0, engine._currentNavigationId));
+				status < 400, status, 0, id));
 		});
 
 	static void DidFail(IntPtr self, IntPtr cmd, IntPtr webView, IntPtr navigation, IntPtr error) =>
 		Dispatch(self, engine =>
 		{
-			engine._loading = false;
-			if (engine._suppressFailure)
-			{
-				engine._suppressFailure = false;
+			// A navigation that never started (a canceled policy decision) was already completed by DecideAction.
+			if (!engine._navigations.Remove(navigation, out var id))
 				return;
-			}
+			engine._loading = engine._navigations.Count > 0;
 			var status = MapError(ObjC.ToManaged(ObjC.Msg(error, "domain")), ObjC.SendLong(error, ObjC.Sel("code")));
 			engine.NavigationCompleted?.Invoke(engine, new WebViewNavigationCompletedArgs(
-				false, engine._lastStatusCode, status, engine._currentNavigationId));
+				false, engine._lastStatusCode, status, id));
 		});
 
 	/// <summary>NSURLErrorDomain (Foundation URL Loading System error codes) to CoreWebView2WebErrorStatus.</summary>

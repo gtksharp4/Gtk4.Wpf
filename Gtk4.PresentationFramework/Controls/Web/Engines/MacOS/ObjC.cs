@@ -14,6 +14,14 @@ internal struct CGRect
 	public double Height;
 }
 
+/// <summary>A <c>CGPoint</c> (two <c>CGFloat</c>), passed and returned in registers on arm64 and x64.</summary>
+[StructLayout(LayoutKind.Sequential)]
+internal struct CGPoint
+{
+	public double X;
+	public double Y;
+}
+
 // IMPs of the methods added to the Objective-C handler class: (self, _cmd, arguments...).
 [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
 internal delegate void ImpV1(IntPtr self, IntPtr cmd, IntPtr a);
@@ -29,6 +37,9 @@ internal delegate void ImpV4(IntPtr self, IntPtr cmd, IntPtr a, IntPtr b, IntPtr
 
 [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
 internal delegate IntPtr ImpR4(IntPtr self, IntPtr cmd, IntPtr a, IntPtr b, IntPtr c, IntPtr d);
+
+[UnmanagedFunctionPointer(CallingConvention.Cdecl)]
+internal delegate byte ImpBool(IntPtr self, IntPtr cmd);
 
 // Block invoke functions: the first argument is the block itself.
 [UnmanagedFunctionPointer(CallingConvention.Cdecl)]
@@ -104,6 +115,31 @@ static class ObjC
 
 	[DllImport(LibObjc, EntryPoint = "objc_msgSend")]
 	internal static extern void SendRectVoid(IntPtr receiver, IntPtr selector, CGRect rect);
+
+	[DllImport(LibObjc, EntryPoint = "objc_msgSend")]
+	internal static extern void SendRectVoid(IntPtr receiver, IntPtr selector, CGRect rect, byte flag);
+
+	[DllImport(LibObjc, EntryPoint = "objc_msgSend")]
+	internal static extern IntPtr SendWindowInit(IntPtr receiver, IntPtr selector, CGRect rect, ulong style, ulong backing,
+		byte defer);
+
+	[DllImport(LibObjc, EntryPoint = "objc_msgSend")]
+	internal static extern CGPoint SendPoint(IntPtr receiver, IntPtr selector, CGPoint point, IntPtr view);
+
+	[DllImport(LibObjc, EntryPoint = "objc_msgSend")]
+	internal static extern CGPoint SendPoint(IntPtr receiver, IntPtr selector, CGPoint point);
+
+	[DllImport(LibObjc, EntryPoint = "objc_msgSend")]
+	internal static extern double SendDouble(IntPtr receiver, IntPtr selector);
+
+	[DllImport("/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation")]
+	static extern UIntPtr CFGetTypeID(IntPtr cf);
+
+	[DllImport("/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation")]
+	static extern UIntPtr CFBooleanGetTypeID();
+
+	/// <summary>True for the <c>NSNumber</c> that is a CFBoolean (a JavaScript boolean).</summary>
+	internal static bool IsBoolean(IntPtr number) => CFGetTypeID(number) == CFBooleanGetTypeID();
 
 	[DllImport(LibObjc, EntryPoint = "objc_msgSend")]
 	internal static extern IntPtr SendScript(IntPtr receiver, IntPtr selector, IntPtr source, long injectionTime, byte mainOnly);
@@ -194,9 +230,10 @@ static class ObjC
 		nsUrl == IntPtr.Zero ? string.Empty : ToManaged(Msg(nsUrl, "absoluteString"));
 
 	/// <summary>Registers a subclass of NSObject with <paramref name="protocols"/> and the given methods once.</summary>
-	internal static IntPtr RegisterClass(string name, string[] protocols, (string Selector, string Types, Delegate Imp)[] methods)
+	internal static IntPtr RegisterClass(string name, string[] protocols, (string Selector, string Types, Delegate Imp)[] methods,
+		string superclass = "NSObject")
 	{
-		var cls = objc_allocateClassPair(Class("NSObject"), name, UIntPtr.Zero);
+		var cls = objc_allocateClassPair(Class(superclass), name, UIntPtr.Zero);
 		if (cls == IntPtr.Zero)
 			throw new InvalidOperationException("objc_allocateClassPair failed for " + name);
 		foreach (var (selector, types, imp) in methods)
