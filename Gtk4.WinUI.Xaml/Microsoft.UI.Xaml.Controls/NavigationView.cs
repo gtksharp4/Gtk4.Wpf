@@ -368,6 +368,7 @@ public partial class NavigationView : ContentControl
 	internal override void ApplyToPeer(DependencyProperty dp, object? value)
 	{
 		base.ApplyToPeer(dp, value);
+		ApplyMemberToPeer(dp, value);
 		if (dp == MenuItemTemplateProperty || dp == MenuItemTemplateSelectorProperty) RebuildItemTemplates();
 		else if (dp == SelectedItemProperty) OnSelectedItemChanged(value);
 		else if (dp == IsPaneOpenProperty) OnIsPaneOpenChanged((bool)value!);
@@ -570,6 +571,7 @@ public partial class NavigationView : ContentControl
 	/// <summary>A child list changed: re-apply the selection to the new containers.</summary>
 	internal void OnTreeChanged()
 	{
+		ApplyContainerStyles();
 		if (_updatingSelection)
 			return;
 		if (SelectedItemWentAway())

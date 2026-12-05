@@ -195,6 +195,7 @@ public partial class TreeView : Control
 	internal override void ApplyToPeer(DependencyProperty dp, object? value)
 	{
 		base.ApplyToPeer(dp, value);
+		ApplyMemberToPeer(dp);
 		if (dp == ItemsSourceProperty)
 		{
 			if (value != null && _root.ChildList.Count > 0 && !_mirroring)
@@ -360,18 +361,18 @@ public partial class TreeView : Control
 	{
 		object? content = node.Content;
 		if (content is TreeViewItem own)
-			return own;
+			return ApplyItemContainerStyle(own, content);
 		var template = content == null ? null : ItemTemplate ?? ItemTemplateSelector?.SelectTemplate(content);
 		var root = template?.LoadContent();
 		if (root is TreeViewItem fromTemplate)
 		{
 			fromTemplate.DataContext = content!;
-			return fromTemplate;
+			return ApplyItemContainerStyle(fromTemplate, content);
 		}
 		var item = new TreeViewItem { ContentTemplate = ItemContainers.Reusing(template, root)!, Content = content! };
 		if (content != null && content is not UIElement)
 			item.DataContext = content;
-		return item;
+		return ApplyItemContainerStyle(item, content);
 	}
 
 	void InsertSubtree(ref int index, TreeViewNode node)

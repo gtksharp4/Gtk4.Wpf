@@ -157,7 +157,6 @@ Format: `name | reason`, one per line.
 Windows.Media.Core.MediaSource | media playback is not implemented: MediaPlayerElement needs a GTK media backend (GtkMediaFile), and the GTK runtime of the Windows build has none that decodes a file (the WPF MediaElement tests skip for it), so playback cannot be verified
 Microsoft.UI.Xaml.Hosting.ElementCompositionPreview | the Composition visual layer is not implemented
 Microsoft.UI.Composition.Visual | the Composition visual layer is not implemented
-Microsoft.UI.Xaml.Controls.ContainerContentChangingEventArgs | phased list-container recycling is not implemented
 Microsoft.UI.Xaml.UIElement.Translation | the Composition property system is not implemented
 Microsoft.UI.Xaml.UIElement.StartAnimation | Composition animations are not implemented
 Microsoft.UI.Xaml.Controls.ListViewBase.PrepareConnectedAnimation | connected animations are not implemented

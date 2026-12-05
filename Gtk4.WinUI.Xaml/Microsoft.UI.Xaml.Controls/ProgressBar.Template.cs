@@ -30,6 +30,7 @@ public partial class ProgressBar
 
 	void UpdateIndicator()
 	{
+		UpdateTemplateSettings();
 		if (_barRoot == null || _determinateIndicator == null || _indeterminateIndicator == null)
 			return;
 		double width = ActualWidth;

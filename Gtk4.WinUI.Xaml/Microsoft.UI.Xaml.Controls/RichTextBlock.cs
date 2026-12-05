@@ -12,7 +12,7 @@ namespace Microsoft.UI.Xaml.Controls;
 /// line break between them; inline images and containers are not supported.
 /// </summary>
 [Markup.ContentProperty(Name = "Blocks")]
-public sealed class RichTextBlock : FrameworkElement
+public sealed partial class RichTextBlock : FrameworkElement
 {
 	public RichTextBlock()
 	{
@@ -129,6 +129,7 @@ public sealed class RichTextBlock : FrameworkElement
 	internal override void ApplyToPeer(DependencyProperty dp, object? value)
 	{
 		base.ApplyToPeer(dp, value);
+		ApplyMemberToPeer(dp, value);
 		var peer = (WpfC.TextBlock)Peer;
 		if (dp == FontFamilyProperty) peer.FontFamily = ((FontFamily)value!).ToWpf();
 		else if (dp == FontSizeProperty) peer.FontSize = (double)value!;

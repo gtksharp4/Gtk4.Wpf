@@ -291,6 +291,7 @@ public partial class NavigationView
 
 		UpdateHeader();
 		Place(_overlayHost, ContentOverlay);
+		UpdateTemplateSettings();
 	}
 
 	void UpdateHeader()
@@ -305,7 +306,7 @@ public partial class NavigationView
 		}
 		if (header is UIElement element)
 			Place(_headerHost, element);
-		else
+		else if (!ShowHeaderWithTemplate(header!))
 		{
 			_headerText.Text = header!.ToString() ?? string.Empty;
 			if (!ReferenceEquals(_headerHost.Child, _headerText))
