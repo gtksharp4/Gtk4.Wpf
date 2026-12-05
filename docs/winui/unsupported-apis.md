@@ -207,12 +207,7 @@ Format: `name | reason`, one per line.
 
 ```census-unsupported
 Windows.Media.Core.MediaSource.CreateFromMediaFrameSource | media capture is not implemented
-Microsoft.UI.Composition.ExpressionAnimation | expression animations need an evaluator for the Composition expression language (references to other objects' properties, math functions) driven every frame, which the layer does not have; key frame animations are implemented
-Microsoft.UI.Composition.CompositionAnimation.SetExpressionReferenceParameter | belongs to expression animations; it takes an IAnimationObject, an interface the layer does not declare
-Microsoft.UI.Composition.Compositor.CreateExpressionAnimation | expression animations are not implemented
 Microsoft.UI.Composition.Compositor.CreateEffectFactory | effects need an effect graph evaluated by the GPU compositor (Win2D IGraphicsEffect), which GTK does not offer
-Microsoft.UI.Composition.Compositor.CreateSpringVector3Animation | natural-motion animations (springs) are not implemented
-Microsoft.UI.Composition.SpringVector3NaturalMotionAnimation | natural-motion animations (springs) are not implemented
 Microsoft.UI.Composition.CompositionEffectBrush | effects need an effect graph evaluated by the GPU compositor, which GTK does not offer
 Microsoft.UI.Composition.CompositionEffectFactory | effects need an effect graph evaluated by the GPU compositor, which GTK does not offer
 Microsoft.UI.Composition.CompositionEffectSourceParameter | effects need an effect graph evaluated by the GPU compositor, which GTK does not offer
@@ -233,14 +228,9 @@ Microsoft.UI.Composition.Scenes.SceneNode | 3D scene graphs (glTF meshes, materi
 Microsoft.UI.Composition.Scenes.SceneSurfaceMaterialInput | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart
 Microsoft.UI.Composition.Scenes.SceneVisual | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart
 Microsoft.UI.Composition.Scenes.SceneWrappingMode | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart
-Microsoft.UI.Xaml.Hosting.ElementCompositionPreview.GetScrollViewerManipulationPropertySet | the property set of a scroll viewer exists to feed expression animations (parallax), which are not implemented
 Microsoft.UI.Xaml.FrameworkElement.SetThemeResourceBinding | theme-resource bindings in code are not implemented
 Microsoft.UI.Xaml.Window.Width | not a member of the real Window: the census resolved the Gallery's own extension; use AppWindow.Resize
 Microsoft.UI.Xaml.Window.Height | not a member of the real Window: the census resolved the Gallery's own extension; use AppWindow.Resize
-Microsoft.UI.Xaml.Controls.AnimatedVisualPlayer | plays an IAnimatedVisual, whose composition tree relies on expression animations and CompositionPropertySet, which are not implemented
-Microsoft.UI.Xaml.Controls.IAnimatedVisual | RootVisual is a Composition Visual tree built with expression animations and CompositionPropertySet, which are not implemented
-Microsoft.UI.Xaml.Controls.IAnimatedVisualSource | TryCreateAnimatedVisual builds a composition tree with expression animations and CompositionPropertySet, which are not implemented
-Microsoft.UI.Xaml.Controls.IAnimatedVisualSource2 | TryCreateAnimatedVisual builds a composition tree with expression animations and CompositionPropertySet, which are not implemented
 Microsoft.UI.Xaml.Controls.InkCanvas | ink input and rendering (Windows.UI.Input.Inking, InkPresenter) have no GTK counterpart; a canvas that cannot draw would hide that
 Microsoft.UI.Xaml.Controls.InkToolbar | needs an InkCanvas and the Windows.UI.Input.Inking pen model
 Microsoft.UI.Xaml.Controls.InkToolbarTool | part of the ink toolbar, which needs an InkCanvas

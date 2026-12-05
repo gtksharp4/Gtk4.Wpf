@@ -19,7 +19,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 |---|---|---|---|
 | `Microsoft.Graphics.DirectX` | 0 | 0 | 3 |
 | `Microsoft.UI` | 5 | 0 | 0 |
-| `Microsoft.UI.Composition` | 65 | 2 | 8 |
+| `Microsoft.UI.Composition` | 73 | 1 | 6 |
 | `Microsoft.UI.Composition.Scenes` | 0 | 0 | 9 |
 | `Microsoft.UI.Composition.SystemBackdrops` | 1 | 0 | 5 |
 | `Microsoft.UI.Content` | 0 | 0 | 2 |
@@ -32,14 +32,14 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.UI.Xaml.Automation` | 6 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation.Peers` | 43 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation.Provider` | 10 | 0 | 0 |
-| `Microsoft.UI.Xaml.Controls` | 341 | 1 | 36 |
+| `Microsoft.UI.Xaml.Controls` | 348 | 0 | 31 |
 | `Microsoft.UI.Xaml.Controls.AnimatedVisuals` | 0 | 0 | 7 |
 | `Microsoft.UI.Xaml.Controls.Charts` | 0 | 0 | 21 |
 | `Microsoft.UI.Xaml.Controls.Primitives` | 48 | 0 | 0 |
 | `Microsoft.UI.Xaml.Controls.Tabular` | 0 | 0 | 18 |
 | `Microsoft.UI.Xaml.Data` | 18 | 0 | 0 |
 | `Microsoft.UI.Xaml.Documents` | 17 | 0 | 0 |
-| `Microsoft.UI.Xaml.Hosting` | 0 | 1 | 0 |
+| `Microsoft.UI.Xaml.Hosting` | 1 | 0 | 0 |
 | `Microsoft.UI.Xaml.Input` | 46 | 0 | 0 |
 | `Microsoft.UI.Xaml.Markup` | 13 | 0 | 0 |
 | `Microsoft.UI.Xaml.Media` | 49 | 0 | 0 |
@@ -103,7 +103,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.UI.StartScreen` | 4 | 0 | 0 |
 | `Windows.UI.Text` | 3 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 1 | 0 | 0 |
-| **Total** | 1196 | 8 | 135 |
+| **Total** | 1212 | 5 | 128 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -132,9 +132,11 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `AnimationDelayBehavior` | enum | implemented |  |
 | `AnimationDirection` | enum | implemented |  |
 | `AnimationIterationBehavior` | enum | implemented |  |
+| `AnimationPropertyAccessMode` | enum | implemented |  |
+| `AnimationPropertyInfo` | class | implemented |  |
 | `AnimationStopBehavior` | enum | implemented |  |
 | `ColorKeyFrameAnimation` | class | implemented |  |
-| `CompositionAnimation` | class | partial | `SetExpressionReferenceParameter (listed)` |
+| `CompositionAnimation` | class | implemented |  |
 | `CompositionAnimationGroup` | class | implemented |  |
 | `CompositionBackfaceVisibility` | enum | implemented |  |
 | `CompositionBatchCompletedEventArgs` | class | implemented |  |
@@ -182,10 +184,11 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `CompositionSurfaceBrush` | class | implemented |  |
 | `CompositionViewBox` | class | implemented |  |
 | `CompositionVisualSurface` | class | implemented |  |
-| `Compositor` | class | partial | `CreateEffectFactory (listed)`, `CreateExpressionAnimation (listed)`, `CreateSpringVector3Animation (listed)` |
+| `Compositor` | class | partial | `CreateEffectFactory (listed)` |
 | `ContainerVisual` | class | implemented |  |
 | `CubicBezierEasingFunction` | class | implemented |  |
-| `ExpressionAnimation` | class | unsupported | expression animations need an evaluator for the Composition expression language (references to other objects' properties, math functions) driven every frame, which the layer does not have; key frame animations are implemented |
+| `ExpressionAnimation` | class | implemented |  |
+| `IAnimationObject` | interface | implemented |  |
 | `ICompositionAnimationBase` | interface | implemented |  |
 | `ICompositionSupportsSystemBackdrop` | interface | unsupported | system backdrops (Mica, acrylic) are drawn by the Windows compositor behind the window; GTK has no equivalent |
 | `ICompositionSurface` | interface | implemented |  |
@@ -193,13 +196,15 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `InsetClip` | class | implemented |  |
 | `KeyFrameAnimation` | class | implemented |  |
 | `LinearEasingFunction` | class | implemented |  |
+| `NaturalMotionAnimation` | class | implemented |  |
 | `ScalarKeyFrameAnimation` | class | implemented |  |
 | `ShapeVisual` | class | implemented |  |
-| `SpringVector3NaturalMotionAnimation` | class | unsupported | natural-motion animations (springs) are not implemented |
+| `SpringVector3NaturalMotionAnimation` | class | implemented |  |
 | `SpriteVisual` | class | implemented |  |
 | `StepEasingFunction` | class | implemented |  |
 | `Vector2KeyFrameAnimation` | class | implemented |  |
 | `Vector3KeyFrameAnimation` | class | implemented |  |
+| `Vector3NaturalMotionAnimation` | class | implemented |  |
 | `Visual` | class | implemented |  |
 | `VisualCollection` | class | implemented |  |
 
@@ -503,8 +508,8 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `AnimatedIcon` | class | partial | `Source` |
-| `AnimatedVisualPlayer` | class | unsupported | plays an IAnimatedVisual, whose composition tree relies on expression animations and CompositionPropertySet, which are not implemented |
+| `AnimatedIcon` | class | implemented |  |
+| `AnimatedVisualPlayer` | class | implemented |  |
 | `AnnotatedScrollBar` | class | implemented |  |
 | `AnnotatedScrollBarDetailLabelRequestedEventArgs` | class | implemented |  |
 | `AnnotatedScrollBarLabel` | class | implemented |  |
@@ -596,9 +601,10 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `GridView` | class | implemented |  |
 | `GridViewItem` | class | implemented |  |
 | `HyperlinkButton` | class | implemented |  |
-| `IAnimatedVisual` | interface | unsupported | RootVisual is a Composition Visual tree built with expression animations and CompositionPropertySet, which are not implemented |
-| `IAnimatedVisualSource` | interface | unsupported | TryCreateAnimatedVisual builds a composition tree with expression animations and CompositionPropertySet, which are not implemented |
-| `IAnimatedVisualSource2` | interface | unsupported | TryCreateAnimatedVisual builds a composition tree with expression animations and CompositionPropertySet, which are not implemented |
+| `IAnimatedVisual` | interface | implemented |  |
+| `IAnimatedVisual2` | interface | implemented |  |
+| `IAnimatedVisualSource` | interface | implemented |  |
+| `IAnimatedVisualSource2` | interface | implemented |  |
 | `ICommandBarElement` | interface | implemented |  |
 | `IKeyIndexMapping` | interface | implemented |  |
 | `ISemanticZoomInformation` | interface | implemented |  |
@@ -740,7 +746,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `PivotItem` | class | implemented |  |
 | `PivotItemEventArgs` | class | implemented |  |
 | `PivotSlideInAnimationGroup` | enum | implemented |  |
-| `PlayerAnimationOptimization` | enum | unsupported |  |
+| `PlayerAnimationOptimization` | enum | implemented |  |
 | `ProgressBar` | class | implemented |  |
 | `ProgressBarTemplateSettings` | class | implemented |  |
 | `ProgressRing` | class | implemented |  |
@@ -1045,7 +1051,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `ElementCompositionPreview` | class | partial | `GetScrollViewerManipulationPropertySet (listed)` |
+| `ElementCompositionPreview` | class | implemented |  |
 
 ## Microsoft.UI.Xaml.Input
 

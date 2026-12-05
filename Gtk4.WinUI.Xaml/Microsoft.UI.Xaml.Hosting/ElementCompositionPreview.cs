@@ -14,7 +14,7 @@ namespace Microsoft.UI.Xaml.Hosting;
 /// does not write it, so implicit Offset animations do not follow layout changes); <c>Size</c> follows the element.
 /// <see cref="SetElementChildVisual"/> draws a visual tree over the element.
 /// </summary>
-public static class ElementCompositionPreview
+public static partial class ElementCompositionPreview
 {
 	static readonly ConditionalWeakTable<UIElement, ElementState> _states = new ConditionalWeakTable<UIElement, ElementState>();
 

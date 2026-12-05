@@ -265,7 +265,7 @@ sealed class CompositionAnimationRun
 }
 
 /// <summary>Drives the running animations from a dispatcher timer, or by hand in tests (see AnimationClock.Manual).</summary>
-static class CompositionClock
+static partial class CompositionClock
 {
 	static readonly List<CompositionAnimationRun> _runs = new List<CompositionAnimationRun>();
 	static readonly List<CompositionScopedBatch> _completing = new List<CompositionScopedBatch>();
@@ -307,7 +307,7 @@ static class CompositionClock
 			var delta = now - _last;
 			_last = now;
 			Advance(delta);
-			if (_runs.Count == 0 && _completing.Count == 0)
+			if (_runs.Count == 0 && _completing.Count == 0 && !HasTickers)
 			{
 				_timer?.Stop();
 				_timer = null;
@@ -321,6 +321,7 @@ static class CompositionClock
 	{
 		foreach (var run in _runs.ToArray())
 			run.Tick(delta);
+		AdvanceTickers(delta);
 		while (_completing.Count > 0)
 		{
 			var batch = _completing[0];
