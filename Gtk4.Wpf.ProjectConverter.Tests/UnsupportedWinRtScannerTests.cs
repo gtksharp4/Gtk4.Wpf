@@ -179,6 +179,9 @@ public class UnsupportedWinRtScannerTests : IDisposable
 	[InlineData("var i = Microsoft.Windows.AppLifecycle.AppInstance.GetCurrent();")]
 	[InlineData("var p = Windows.Foundation.Metadata.ApiInformation.IsTypePresent(\"X\");")]
 	[InlineData("Windows.UI.Core.CorePhysicalKeyStatus s;")]
+	[InlineData("using Windows.Graphics.Imaging;")]
+	[InlineData("var d = await Windows.Graphics.Imaging.BitmapDecoder.CreateAsync(s);")]
+	[InlineData("Windows.Storage.Streams.RandomAccessStreamReference r;")]
 	public void The_implemented_types_of_a_partly_implemented_namespace_are_not_reported(string source)
 	{
 		Assert.Empty(Scan(source + "\n"));
@@ -191,6 +194,7 @@ public class UnsupportedWinRtScannerTests : IDisposable
 	[InlineData("Microsoft.Windows.AppLifecycle.ActivationRegistrationManager.RegisterForFileTypeActivation();",
 		"Microsoft.Windows.AppLifecycle")]
 	[InlineData("Windows.Foundation.Metadata.ApiContractAttribute a;", "Windows.Foundation.Metadata")]
+	[InlineData("Windows.Graphics.Imaging.BitmapProperties p;", "Windows.Graphics.Imaging")]
 	public void The_other_types_of_a_partly_implemented_namespace_are_still_reported(string source, string rule)
 	{
 		Assert.Equal(rule, Assert.Single(Scan(source + "\n")).Rule);

@@ -67,17 +67,17 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.ApplicationModel.Activation` | 10 | 0 | 0 |
 | `Windows.ApplicationModel.Contacts` | 0 | 0 | 1 |
 | `Windows.ApplicationModel.Core` | 1 | 0 | 0 |
-| `Windows.ApplicationModel.DataTransfer` | 3 | 3 | 2 |
+| `Windows.ApplicationModel.DataTransfer` | 4 | 2 | 2 |
 | `Windows.ApplicationModel.Resources` | 1 | 0 | 0 |
 | `Windows.Devices.Geolocation` | 0 | 0 | 2 |
 | `Windows.Devices.Input` | 0 | 0 | 3 |
-| `Windows.Foundation` | 10 | 0 | 2 |
+| `Windows.Foundation` | 12 | 0 | 1 |
 | `Windows.Foundation.Collections` | 10 | 0 | 0 |
 | `Windows.Foundation.Metadata` | 1 | 0 | 0 |
-| `Windows.Globalization` | 3 | 0 | 2 |
+| `Windows.Globalization` | 6 | 0 | 0 |
 | `Windows.Globalization.NumberFormatting` | 3 | 1 | 2 |
 | `Windows.Graphics` | 3 | 0 | 0 |
-| `Windows.Graphics.Imaging` | 0 | 0 | 11 |
+| `Windows.Graphics.Imaging` | 13 | 2 | 0 |
 | `Windows.Graphics.Printing` | 0 | 0 | 12 |
 | `Windows.Graphics.Printing.OptionDetails` | 0 | 0 | 6 |
 | `Windows.Media` | 0 | 0 | 1 |
@@ -91,7 +91,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.Storage.Pickers` | 4 | 1 | 0 |
 | `Windows.Storage.Provider` | 0 | 0 | 1 |
 | `Windows.Storage.Search` | 0 | 0 | 2 |
-| `Windows.Storage.Streams` | 9 | 0 | 4 |
+| `Windows.Storage.Streams` | 10 | 0 | 3 |
 | `Windows.System` | 5 | 0 | 0 |
 | `Windows.System.Threading` | 0 | 0 | 2 |
 | `Windows.UI` | 1 | 0 | 0 |
@@ -101,7 +101,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.UI.StartScreen` | 0 | 0 | 3 |
 | `Windows.UI.Text` | 3 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 0 | 0 | 1 |
-| **Total** | 606 | 44 | 464 |
+| **Total** | 626 | 45 | 449 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -1317,12 +1317,12 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `Clipboard` | class | partial | `IsHistoryEnabled`, `IsRoamingEnabled`, `SetContentWithOptions` |
+| `Clipboard` | class | partial | `SetContentWithOptions` |
 | `ClipboardContentOptions` | class | unsupported |  |
-| `DataPackage` | class | partial | `SetBitmap`, `SetStorageItems` |
+| `DataPackage` | class | implemented |  |
 | `DataPackageOperation` | enum | implemented |  |
 | `DataPackagePropertySet` | class | implemented |  |
-| `DataPackageView` | class | partial | `GetBitmapAsync`, `GetStorageItemsAsync`, `Properties` |
+| `DataPackageView` | class | partial | `Properties` |
 | `HtmlFormatHelper` | class | unsupported |  |
 | `StandardDataFormats` | class | implemented |  |
 
@@ -1354,7 +1354,8 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `AsyncActionCompletedHandler` | class | implemented |  |
 | `AsyncOperationCompletedHandler`1` | class | implemented |  |
 | `AsyncStatus` | enum | implemented |  |
-| `Deferral` | class | unsupported |  |
+| `Deferral` | class | implemented |  |
+| `DeferralCompletedHandler` | class | implemented |  |
 | `IAsyncAction` | interface | implemented |  |
 | `IAsyncInfo` | interface | implemented |  |
 | `IAsyncOperation`1` | interface | implemented |  |
@@ -1389,11 +1390,12 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `ApplicationLanguages` | class | unsupported |  |
+| `ApplicationLanguages` | class | implemented |  |
 | `CalendarIdentifiers` | class | implemented |  |
 | `ClockIdentifiers` | class | implemented |  |
 | `DayOfWeek` | enum | implemented |  |
-| `Language` | class | unsupported |  |
+| `Language` | class | implemented |  |
+| `LanguageLayoutDirection` | enum | implemented |  |
 
 ## Windows.Globalization.NumberFormatting
 
@@ -1418,17 +1420,21 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `BitmapAlphaMode` | enum | unsupported |  |
-| `BitmapDecoder` | class | unsupported | WinRT imaging is not implemented |
-| `BitmapEncoder` | class | unsupported |  |
-| `BitmapInterpolationMode` | enum | unsupported |  |
-| `BitmapPixelFormat` | enum | unsupported |  |
-| `BitmapRotation` | enum | unsupported |  |
-| `BitmapTransform` | class | unsupported |  |
-| `ColorManagementMode` | enum | unsupported |  |
-| `ExifOrientationMode` | enum | unsupported |  |
-| `PixelDataProvider` | class | unsupported |  |
-| `SoftwareBitmap` | class | unsupported |  |
+| `BitmapAlphaMode` | enum | implemented |  |
+| `BitmapBounds` | struct | implemented |  |
+| `BitmapCodecInformation` | class | implemented |  |
+| `BitmapDecoder` | class | implemented |  |
+| `BitmapEncoder` | class | partial | `IsThumbnailGenerated` |
+| `BitmapFlip` | enum | implemented |  |
+| `BitmapFrame` | class | implemented |  |
+| `BitmapInterpolationMode` | enum | implemented |  |
+| `BitmapPixelFormat` | enum | implemented |  |
+| `BitmapRotation` | enum | implemented |  |
+| `BitmapTransform` | class | implemented |  |
+| `ColorManagementMode` | enum | implemented |  |
+| `ExifOrientationMode` | enum | implemented |  |
+| `PixelDataProvider` | class | implemented |  |
+| `SoftwareBitmap` | class | partial | `CopyToBuffer` |
 
 ## Windows.Graphics.Printing
 
@@ -1569,7 +1575,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `IRandomAccessStreamReference` | interface | implemented |  |
 | `IRandomAccessStreamWithContentType` | interface | implemented |  |
 | `InMemoryRandomAccessStream` | class | implemented |  |
-| `RandomAccessStreamReference` | class | unsupported | RandomAccessStreamReference is not implemented |
+| `RandomAccessStreamReference` | class | implemented |  |
 | `UnicodeEncoding` | enum | implemented |  |
 
 ## Windows.System

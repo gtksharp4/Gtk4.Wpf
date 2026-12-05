@@ -313,3 +313,82 @@ public sealed class AppInstanceTests : IDisposable
 		Assert.Throws<ArgumentException>(() => AppInstance.FindOrRegisterForKey(""));
 	}
 }
+
+public sealed class GlobalizationAndDeferralTests : IDisposable
+{
+	public void Dispose()
+	{
+		Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride = string.Empty;
+	}
+
+	[Fact]
+	public void A_deferral_completes_once()
+	{
+		int calls = 0;
+		var deferral = new Windows.Foundation.Deferral(() => calls++);
+		deferral.Complete();
+		deferral.Complete();
+		deferral.Dispose();
+		Assert.Equal(1, calls);
+		Assert.Throws<ArgumentNullException>(() => new Windows.Foundation.Deferral(null!));
+	}
+
+	[Fact]
+	public void The_calendar_and_clock_identifiers_have_the_WinRT_names()
+	{
+		Assert.Equal("GregorianCalendar", Windows.Globalization.CalendarIdentifiers.Gregorian);
+		Assert.Equal("UmAlQuraCalendar", Windows.Globalization.CalendarIdentifiers.UmAlQura);
+		Assert.Equal("24HourClock", Windows.Globalization.ClockIdentifiers.TwentyFourHour);
+		Assert.Equal("12HourClock", Windows.Globalization.ClockIdentifiers.TwelveHour);
+	}
+
+	[Theory]
+	[InlineData("en-US", true)]
+	[InlineData("zh-Hant-TW", true)]
+	[InlineData("de-DE-u-co-phonebk", true)]
+	[InlineData("", false)]
+	[InlineData("english", false)]
+	[InlineData("e", false)]
+	public void IsWellFormed_checks_the_tag_syntax(string tag, bool expected)
+	{
+		Assert.Equal(expected, Windows.Globalization.Language.IsWellFormed(tag));
+	}
+
+	[Fact]
+	public void A_language_describes_itself()
+	{
+		var german = new Windows.Globalization.Language("de-DE");
+		Assert.Equal("de-DE", german.LanguageTag);
+		Assert.Equal("Latn", german.Script);
+		Assert.Equal(Windows.Globalization.LanguageLayoutDirection.Ltr, german.LayoutDirection);
+		Assert.Equal("Deutsch (Deutschland)", german.NativeName);
+		Assert.Equal("DEU", german.AbbreviatedName);
+		Assert.Equal(Windows.Globalization.LanguageLayoutDirection.Rtl,
+			new Windows.Globalization.Language("ar-SA").LayoutDirection);
+		Assert.Equal("Hant", new Windows.Globalization.Language("zh-TW").Script);
+		Assert.Equal("Hans", new Windows.Globalization.Language("zh-CN").Script);
+		Assert.Equal("Hant", new Windows.Globalization.Language("zh-Hant-HK").Script);
+		Assert.Throws<ArgumentException>(() => new Windows.Globalization.Language("not a tag"));
+	}
+
+	[Fact]
+	public void Extension_subtags_follow_their_singleton()
+	{
+		var language = new Windows.Globalization.Language("de-DE-u-co-phonebk-x-private");
+		Assert.Equal(new[] { "co", "phonebk" }, language.GetExtensionSubtags("u"));
+		Assert.Empty(language.GetExtensionSubtags("t"));
+		Assert.False(Windows.Globalization.Language.TrySetInputMethodLanguageTag("de-DE"));
+	}
+
+	[Fact]
+	public void The_primary_language_override_comes_first()
+	{
+		Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride = "fr-CA";
+		Assert.Equal("fr-CA", Windows.Globalization.ApplicationLanguages.Languages[0]);
+		Assert.Equal(Windows.Globalization.ApplicationLanguages.Languages,
+			Windows.Globalization.ApplicationLanguages.ManifestLanguages);
+		Assert.Throws<ArgumentException>(() => Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride = "??");
+		Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride = string.Empty;
+		Assert.NotEmpty(Windows.Globalization.ApplicationLanguages.Languages);
+	}
+}

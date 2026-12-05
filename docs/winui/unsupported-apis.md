@@ -43,13 +43,15 @@ a rule is missing from the table below.
 | `Microsoft.Windows.AppLifecycle` | ActivationRegistrationManager is not implemented; AppInstance is |
 | `Microsoft.Windows.ApplicationModel.WindowsAppRuntime` | `DeploymentManager`, `DeploymentResult`, `DeploymentStatus`, `DeploymentInitializeOptions`: `GetStatus` and `Initialize` answer `DeploymentStatus.Ok`, because the layer needs no Windows App Runtime install |
 | `Windows.Foundation.Metadata` | the metadata attributes are not implemented; ApiInformation is |
+| `Windows.Graphics.Imaging` | `BitmapDecoder` (PNG, JPEG, GIF, BMP, TIFF: frames, `GetPixelDataAsync`, `GetSoftwareBitmapAsync`, `BitmapTransform` of scale, flip, rotation and crop), `BitmapEncoder` (the same formats, several frames for GIF and TIFF, transcoding), `SoftwareBitmap` (Bgra8, Rgba8, Gray8; no `IBuffer` members), `PixelDataProvider`, `BitmapFrame`, `BitmapCodecInformation`, the pixel, alpha, flip, rotation, interpolation, colour and EXIF enums. EXIF orientation and colour management are not applied |
+| `Windows.Storage.Streams` (references) | `RandomAccessStreamReference` from a file, a stream or a `file:`, `ms-appx:`, `ms-appdata:`, `http:` or `https:` URI; `DataPackage.SetBitmap`, `SetStorageItems` and `DataPackageView.GetBitmapAsync`, `GetStorageItemsAsync` (in-process); `Clipboard.IsHistoryEnabled` and `IsRoamingEnabled` answer false |
 | `Windows.Foundation.Collections` | `ValueSet` (values limited to WinRT value types, as the real one), `PropertySet`, `IPropertySet`, `IObservableMap<K, V>`, `IObservableVector<T>` |
 | `Windows.Globalization` | WinRT globalization types other than the identifiers, `DayOfWeek` and `NumberFormatting` are not implemented; use System.Globalization |
 | `Windows.ApplicationModel.Core` | CoreApplication is not implemented (AppRestartFailureReason is); use Microsoft.UI.Xaml.Application |
 | `Windows.Globalization.NumberFormatting` | `INumberFormatter`, `INumberFormatter2`, `INumberParser`, `DecimalFormatter` |
 | `Windows.UI.Core` | CoreWindow and CoreDispatcher are not implemented (CorePhysicalKeyStatus is); use DispatcherQueue |
 
-Some namespaces are implemented in part: `Windows.Globalization`, `Windows.UI.Core`, `Windows.ApplicationModel.Resources`,
+Some namespaces are implemented in part: `Windows.Graphics.Imaging`, `Windows.Globalization`, `Windows.UI.Core`, `Windows.ApplicationModel.Resources`,
 `Windows.ApplicationModel.Core`, `Microsoft.Windows.ApplicationModel.Resources`, `Microsoft.Windows.AppLifecycle` and
 `Windows.Foundation.Metadata`. The scanner does not report a `using` of such a namespace, nor a use of an implemented
 type in it (`UnsupportedWinRtScanner.ImplementedTypes`); it reports a qualified use of any other type below it.
@@ -80,7 +82,7 @@ Differences from Windows that apps can see:
 | `Windows.Services` | Windows services (maps, store) are not implemented |
 | `Windows.Perception` | mixed reality APIs are not implemented |
 | `Windows.Management` | Windows management APIs are not implemented |
-| `Windows.Graphics.Imaging` | WinRT imaging (BitmapDecoder, SoftwareBitmap) is not implemented |
+| `Windows.Graphics.Imaging` | thumbnails, bitmap properties, `BitmapBuffer`, `IBuffer`-based members, HEIF, WebP, JPEG XR and ICO are not implemented; `BitmapDecoder`, `BitmapEncoder` and `SoftwareBitmap` are |
 | `Windows.Graphics.Printing` | printing is not implemented |
 | `Windows.Graphics.Capture` | screen capture is not implemented |
 | `Windows.Graphics.Display` | display information is not implemented |
@@ -109,7 +111,6 @@ Differences from Windows that apps can see:
 | `Windows.Storage.Streams.DataWriter` | DataWriter needs IBuffer, which is not implemented; use StreamWriter over AsStream() |
 | `Windows.Storage.Streams.Buffer` | IBuffer is not implemented; use byte arrays |
 | `Windows.Storage.Streams.IBuffer` | IBuffer is not implemented; use byte arrays |
-| `Windows.Storage.Streams.RandomAccessStreamReference` | RandomAccessStreamReference is not implemented |
 | `Windows.Storage.FileProperties.StorageItemThumbnail` | thumbnails are not implemented |
 | `Windows.System.Threading` | ThreadPool and ThreadPoolTimer are not implemented; use System.Threading |
 | `Windows.System.Power` | power state APIs are not implemented |
@@ -156,8 +157,6 @@ Format: `name | reason`, one per line.
 Windows.Media.Core.MediaSource | media playback is not implemented
 Microsoft.UI.Xaml.Hosting.ElementCompositionPreview | the Composition visual layer is not implemented
 Microsoft.UI.Composition.Visual | the Composition visual layer is not implemented
-Windows.Storage.Streams.RandomAccessStreamReference | RandomAccessStreamReference is not implemented
-Windows.Graphics.Imaging.BitmapDecoder | WinRT imaging is not implemented
 Microsoft.UI.Xaml.Controls.ContainerContentChangingEventArgs | phased list-container recycling is not implemented
 Microsoft.UI.Xaml.UIElement.RenderTransform | Transform types are not implemented
 Microsoft.UI.Xaml.UIElement.Translation | the Composition property system is not implemented

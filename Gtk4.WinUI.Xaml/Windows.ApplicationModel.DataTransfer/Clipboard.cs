@@ -11,7 +11,7 @@ namespace Windows.ApplicationModel.DataTransfer;
 /// clipboard is not visible (GTK 4 offers only asynchronous reads) and <see cref="ContentChanged"/> reports only
 /// this process's own changes.
 /// </summary>
-public static class Clipboard
+public static partial class Clipboard
 {
 	public static event EventHandler<object>? ContentChanged;
 

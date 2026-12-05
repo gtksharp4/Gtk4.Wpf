@@ -56,7 +56,6 @@ static class UnsupportedWinRtScanner
 		("Windows.Storage.Streams.DataWriter", "DataWriter needs IBuffer, which is not implemented; use StreamWriter over AsStream()"),
 		("Windows.Storage.Streams.Buffer", "IBuffer is not implemented; use byte arrays"),
 		("Windows.Storage.Streams.IBuffer", "IBuffer is not implemented; use byte arrays"),
-		("Windows.Storage.Streams.RandomAccessStreamReference", "RandomAccessStreamReference is not implemented"),
 		("Windows.Storage.FileProperties.StorageItemThumbnail", "thumbnails are not implemented"),
 		("Windows.System.Threading", "ThreadPool and ThreadPoolTimer are not implemented; use System.Threading"),
 		("Windows.System.Power", "power state APIs are not implemented"),
@@ -104,6 +103,7 @@ static class UnsupportedWinRtScanner
 		"Microsoft.Windows.ApplicationModel.Resources",
 		"Microsoft.Windows.AppLifecycle",
 		"Windows.Foundation.Metadata",
+		"Windows.Graphics.Imaging",
 	};
 
 	/// <summary>Types (or namespaces) below a rule's prefix that the layer implements, so they are not reported.</summary>
@@ -121,6 +121,21 @@ static class UnsupportedWinRtScanner
 		"Microsoft.Windows.AppLifecycle.AppActivationArguments",
 		"Microsoft.Windows.AppLifecycle.ExtendedActivationKind",
 		"Windows.Foundation.Metadata.ApiInformation",
+		"Windows.Graphics.Imaging.BitmapDecoder",
+		"Windows.Graphics.Imaging.BitmapEncoder",
+		"Windows.Graphics.Imaging.BitmapFrame",
+		"Windows.Graphics.Imaging.BitmapCodecInformation",
+		"Windows.Graphics.Imaging.SoftwareBitmap",
+		"Windows.Graphics.Imaging.PixelDataProvider",
+		"Windows.Graphics.Imaging.BitmapTransform",
+		"Windows.Graphics.Imaging.BitmapBounds",
+		"Windows.Graphics.Imaging.BitmapPixelFormat",
+		"Windows.Graphics.Imaging.BitmapAlphaMode",
+		"Windows.Graphics.Imaging.BitmapFlip",
+		"Windows.Graphics.Imaging.BitmapRotation",
+		"Windows.Graphics.Imaging.BitmapInterpolationMode",
+		"Windows.Graphics.Imaging.ColorManagementMode",
+		"Windows.Graphics.Imaging.ExifOrientationMode",
 	};
 
 	static readonly Regex _using = new Regex(
