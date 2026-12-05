@@ -252,6 +252,10 @@ sealed partial class WebKitGtkEngine : IWebViewEngine
 		_connections.Add((instance, id));
 	}
 
+	/// <summary>An absolute file path (a Unix <c>OriginalString</c>) becomes a <c>file://</c> URI.</summary>
+	static string Normalize(string uri) =>
+		Uri.TryCreate(uri, UriKind.Absolute, out var parsed) && parsed.IsFile ? parsed.AbsoluteUri : uri;
+
 	static WebKitGtkEngine? Target(IntPtr data)
 	{
 		if (data == IntPtr.Zero)
@@ -303,7 +307,7 @@ sealed partial class WebKitGtkEngine : IWebViewEngine
 		if (_disposed)
 			return;
 		_stringNavigation = false;
-		webkit_web_view_load_uri(_view, Rewrite(uri) ?? uri);
+		webkit_web_view_load_uri(_view, Rewrite(uri) ?? Normalize(uri));
 	}
 
 	/// <inheritdoc/>

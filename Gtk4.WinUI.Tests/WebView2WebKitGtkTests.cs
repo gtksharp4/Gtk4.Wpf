@@ -268,7 +268,7 @@ public class WebView2WebKitGtkTests : GtkTestBase
 		Run(() =>
 		{
 			using var page = Open();
-			Assert.True(page.Navigate(() => page.Core.Navigate("http://127.0.0.1:1/")));
+			Assert.True(page.Navigate(() => page.Core.Navigate("http://nonexistent.invalid/")));
 			var last = page.Completed[^1];
 			Assert.False(last.IsSuccess);
 			Assert.NotEqual(CoreWebView2WebErrorStatus.Unknown, last.WebErrorStatus);
