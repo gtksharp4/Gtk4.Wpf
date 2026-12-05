@@ -68,6 +68,9 @@ public class ReferencePixelTests : GtkTestBase
 	static Rendered Render(ReferencePage page)
 	{
 		var window = new Window { NoActivate = true, Content = page.Root };
+		// The reference captures have no pointer over them; where the desktop pointer rests over the new window (the
+		// CI runner) a control under it would draw its hover state. Pointer picking skips a non-targetable subtree.
+		page.Root.Peer.Widget.CanTarget = false;
 		try
 		{
 			window.Activate();

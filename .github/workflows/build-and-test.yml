@@ -40,7 +40,10 @@ jobs:
         if: always()
         with:
           name: test-results-windows
-          path: '**/*.trx'
+          # The pixel-diffs folders hold the reference / actual / diff images of a failed pixel comparison.
+          path: |
+            **/*.trx
+            **/pixel-diffs/*.png
 
   linux:
     name: linux
