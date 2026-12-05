@@ -165,10 +165,10 @@ Microsoft.UI.Xaml.FrameworkElement.SetThemeResourceBinding | theme-resource bind
 Microsoft.UI.Xaml.Window.Width | not a member of the real Window: the census resolved the Gallery's own extension; use AppWindow.Resize
 Microsoft.UI.Xaml.Window.Height | not a member of the real Window: the census resolved the Gallery's own extension; use AppWindow.Resize
 Microsoft.UI.Xaml.Window.Compositor | the Composition layer is not implemented
-Microsoft.UI.Xaml.Controls.AnimatedVisualPlayer | plays an IAnimatedVisual built from a Composition Compositor and Visual tree, which are not implemented
-Microsoft.UI.Xaml.Controls.IAnimatedVisual | RootVisual is a Composition Visual, which is not implemented
-Microsoft.UI.Xaml.Controls.IAnimatedVisualSource | TryCreateAnimatedVisual takes a Composition Compositor, which is not implemented
-Microsoft.UI.Xaml.Controls.IAnimatedVisualSource2 | TryCreateAnimatedVisual takes a Composition Compositor, which is not implemented
+Microsoft.UI.Xaml.Controls.AnimatedVisualPlayer | plays an IAnimatedVisual, whose composition tree relies on expression animations and CompositionPropertySet, which are not implemented
+Microsoft.UI.Xaml.Controls.IAnimatedVisual | RootVisual is a Composition Visual tree built with expression animations and CompositionPropertySet, which are not implemented
+Microsoft.UI.Xaml.Controls.IAnimatedVisualSource | TryCreateAnimatedVisual builds a composition tree with expression animations and CompositionPropertySet, which are not implemented
+Microsoft.UI.Xaml.Controls.IAnimatedVisualSource2 | TryCreateAnimatedVisual builds a composition tree with expression animations and CompositionPropertySet, which are not implemented
 Microsoft.UI.Xaml.Controls.InkCanvas | ink input and rendering (Windows.UI.Input.Inking, InkPresenter) have no GTK counterpart; a canvas that cannot draw would hide that
 Microsoft.UI.Xaml.Controls.InkToolbar | needs an InkCanvas and the Windows.UI.Input.Inking pen model
 Microsoft.UI.Xaml.Controls.InkToolbarTool | part of the ink toolbar, which needs an InkCanvas

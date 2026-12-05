@@ -20,8 +20,8 @@ public class CommandBarFlyout : FlyoutBase
 
 	public CommandBarFlyout()
 	{
-		_bar.PrimaryCommands.VectorChanged += (s, e) => HookClicks(_bar.PrimaryCommands);
-		_bar.SecondaryCommands.VectorChanged += (s, e) => HookClicks(_bar.SecondaryCommands);
+		_bar.PrimaryCommands.VectorChanged += (s, e) => SyncClicks();
+		_bar.SecondaryCommands.VectorChanged += (s, e) => SyncClicks();
 		Opened += (s, e) =>
 		{
 			if (AlwaysExpanded && _bar.SecondaryCommands.Count > 0)
@@ -39,11 +39,24 @@ public class CommandBarFlyout : FlyoutBase
 	/// <summary>The bar the flyout shows (tests).</summary>
 	internal CommandBar Bar => _bar;
 
-	void HookClicks(IList<ICommandBarElement> commands)
+	/// <summary>Hooks the commands now in the bar and unhooks those that were removed.</summary>
+	void SyncClicks()
 	{
-		foreach (var element in commands)
+		var current = new HashSet<object>();
+		foreach (var element in _bar.PrimaryCommands)
+			current.Add(element);
+		foreach (var element in _bar.SecondaryCommands)
+			current.Add(element);
+		foreach (var element in current)
 			if (AppBarCommandRef.Of(element) is { } button && _hooked.Add(element))
 				button.AddClick(OnCommandClick);
+		_hooked.RemoveWhere(element =>
+		{
+			if (current.Contains(element))
+				return false;
+			AppBarCommandRef.Of(element)?.RemoveClick(OnCommandClick);
+			return true;
+		});
 	}
 
 	void OnCommandClick(object sender, RoutedEventArgs e) => Hide();

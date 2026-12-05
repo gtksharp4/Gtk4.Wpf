@@ -11,20 +11,22 @@ public class PipsPagerTests : GtkTestBase
 	static void Click(Button button) => ((System.Windows.Controls.Button)button.Peer).AutomationClick();
 
 	[Fact]
-	public void Defaults_show_no_pips_and_collapsed_buttons()
+	public void Defaults_are_unbounded_with_collapsed_buttons()
 	{
 		Run(() =>
 		{
 			var p = new PipsPager();
-			Assert.Equal(0, p.NumberOfPages);
+			Assert.Equal(-1, p.NumberOfPages);
 			Assert.Equal(0, p.SelectedPageIndex);
 			Assert.Equal(5, p.MaxVisiblePips);
 			Assert.Equal(PipsPagerWrapMode.None, p.WrapMode);
 			Assert.Equal(Orientation.Horizontal, p.Orientation);
 			Assert.Equal(PipsPagerButtonVisibility.Collapsed, p.PreviousButtonVisibility);
 			Assert.Equal(PipsPagerButtonVisibility.Collapsed, p.NextButtonVisibility);
+			Assert.Equal(5, p.Pips.Count);
+			Assert.Equal(5, p.TemplateSettings.PipsPagerItems.Count);
+			p.NumberOfPages = 0;
 			Assert.Empty(p.Pips);
-			Assert.Empty(p.TemplateSettings.PipsPagerItems);
 		});
 	}
 
@@ -58,6 +60,52 @@ public class PipsPagerTests : GtkTestBase
 			p.SelectedPageIndex = -5;
 			Assert.Equal(new[] { 2, 3, 0 }, seen);
 			Assert.Equal(0, p.SelectedPageIndex);
+		});
+	}
+
+	[Fact]
+	public void A_clamp_that_leaves_the_value_unchanged_raises_no_event()
+	{
+		Run(() =>
+		{
+			var p = new PipsPager { NumberOfPages = 4, SelectedPageIndex = 3 };
+			var seen = new List<int>();
+			p.SelectedIndexChanged += (s, e) => seen.Add(s.SelectedPageIndex);
+			p.SelectedPageIndex = 99;
+			Assert.Empty(seen);
+			Assert.Equal(3, p.SelectedPageIndex);
+		});
+	}
+
+	[Fact]
+	public void Hidden_buttons_keep_their_space_and_the_edge_button_is_hidden()
+	{
+		Run(() =>
+		{
+			var p = new PipsPager
+			{
+				NumberOfPages = 3,
+				PreviousButtonVisibility = PipsPagerButtonVisibility.Visible,
+				NextButtonVisibility = PipsPagerButtonVisibility.VisibleOnPointerOver,
+			};
+			Assert.Equal(Visibility.Visible, p.NextButtonElement.Visibility);
+			Assert.Equal(0, p.NextButtonElement.Opacity);
+			Assert.False(p.NextButtonElement.IsHitTestVisible);
+			Assert.Equal(0, p.PreviousButtonElement.Opacity);
+			p.SelectedPageIndex = 1;
+			Assert.Equal(1, p.PreviousButtonElement.Opacity);
+		});
+	}
+
+	[Fact]
+	public void Changing_the_selection_keeps_the_same_pip_elements()
+	{
+		Run(() =>
+		{
+			var p = new PipsPager { NumberOfPages = 3 };
+			var first = p.Pips[0];
+			p.SelectedPageIndex = 2;
+			Assert.Same(first, p.Pips[0]);
 		});
 	}
 

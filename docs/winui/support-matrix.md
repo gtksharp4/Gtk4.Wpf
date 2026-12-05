@@ -455,7 +455,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
 | `AnimatedIcon` | class | partial | `Source` |
-| `AnimatedVisualPlayer` | class | unsupported | plays an IAnimatedVisual built from a Composition Compositor and Visual tree, which are not implemented |
+| `AnimatedVisualPlayer` | class | unsupported | plays an IAnimatedVisual, whose composition tree relies on expression animations and CompositionPropertySet, which are not implemented |
 | `AnnotatedScrollBar` | class | unsupported |  |
 | `AnnotatedScrollBarDetailLabelRequestedEventArgs` | class | unsupported |  |
 | `AnnotatedScrollBarLabel` | class | unsupported |  |
@@ -544,9 +544,9 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `GridView` | class | implemented |  |
 | `GridViewItem` | class | implemented |  |
 | `HyperlinkButton` | class | implemented |  |
-| `IAnimatedVisual` | interface | unsupported | RootVisual is a Composition Visual, which is not implemented |
-| `IAnimatedVisualSource` | interface | unsupported | TryCreateAnimatedVisual takes a Composition Compositor, which is not implemented |
-| `IAnimatedVisualSource2` | interface | unsupported | TryCreateAnimatedVisual takes a Composition Compositor, which is not implemented |
+| `IAnimatedVisual` | interface | unsupported | RootVisual is a Composition Visual tree built with expression animations and CompositionPropertySet, which are not implemented |
+| `IAnimatedVisualSource` | interface | unsupported | TryCreateAnimatedVisual builds a composition tree with expression animations and CompositionPropertySet, which are not implemented |
+| `IAnimatedVisualSource2` | interface | unsupported | TryCreateAnimatedVisual builds a composition tree with expression animations and CompositionPropertySet, which are not implemented |
 | `ICommandBarElement` | interface | implemented |  |
 | `IKeyIndexMapping` | interface | unsupported |  |
 | `IconElement` | class | implemented |  |

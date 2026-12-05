@@ -97,8 +97,12 @@ public class IconAndBackdropTests : GtkTestBase
 		Run(() =>
 		{
 			var icon = new SymbolIcon(Symbol.Home) { Foreground = new SolidColorBrush(Microsoft.UI.Colors.Red) };
-			Assert.NotNull(icon.Foreground);
-			var picture = new BitmapIcon { Foreground = new SolidColorBrush(Microsoft.UI.Colors.Red) };
+			var glyph = Assert.IsType<WpfC.TextBlock>(icon.Peer);
+			var brush = Assert.IsType<System.Windows.Media.SolidColorBrush>(glyph.Foreground);
+			Assert.Equal(System.Windows.Media.Colors.Red, brush.Color);
+			var picture = new BitmapIcon();
+			Assert.IsType<WpfC.Image>(picture.Peer);
+			picture.Foreground = new SolidColorBrush(Microsoft.UI.Colors.Red);
 			Assert.NotNull(picture.Foreground);
 		});
 	}

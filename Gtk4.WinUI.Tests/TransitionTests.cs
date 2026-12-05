@@ -106,6 +106,28 @@ public class TransitionTests : GtkTestBase
 	}
 
 	[Fact]
+	public void A_storyboard_on_Opacity_cancels_a_running_tween()
+	{
+		Run(() =>
+		{
+			using var clock = new ManualClock();
+			var box = new Border { OpacityTransition = new ScalarTransition { Duration = TimeSpan.FromMilliseconds(300) } };
+			box.Opacity = 0;
+			AnimationClock.Advance(TimeSpan.FromMilliseconds(100));
+			var animation = new DoubleAnimation { To = 1, Duration = new Duration(TimeSpan.FromMilliseconds(100)) };
+			Storyboard.SetTarget(animation, box);
+			Storyboard.SetTargetProperty(animation, "Opacity");
+			var board = new Storyboard();
+			board.Children.Add(animation);
+			board.Begin();
+			AnimationClock.Advance(TimeSpan.FromMilliseconds(100));
+			AnimationClock.Advance(TimeSpan.FromMilliseconds(400));
+			Assert.Equal(1.0, box.Opacity);
+			Assert.Equal(1.0, box.Peer.Opacity);
+		});
+	}
+
+	[Fact]
 	public void A_zero_duration_transition_applies_at_once()
 	{
 		Run(() =>

@@ -29,18 +29,20 @@ public partial class UIElement
 	/// <summary>Stored only: the element has no Scale here.</summary>
 	public Vector3Transition ScaleTransition { get; set; } = null!;
 
-	/// <summary>Stored only: the element has no Translation here.</summary>
+	/// <summary>Stored only: changes of Translation are not animated.</summary>
 	public Vector3Transition TranslationTransition { get; set; } = null!;
 
 	/// <summary>Runs the transitions a change of a value asks for (called from OnPropertyChangedCore).</summary>
 	void OnTransitionPropertyChanged(DependencyProperty dp, object? oldValue, object? newValue)
 	{
-		if (dp != OpacityProperty || newValue is not double target || TryGetOverlay(OpacityProperty, out _))
+		if (dp != OpacityProperty || newValue is not double target)
 			return;
-		var transition = OpacityTransition;
 		double from = _opacityTween?.Shown ?? (oldValue is double old ? old : target);
 		_opacityTween?.Cancel();
 		_opacityTween = null;
+		if (TryGetOverlay(OpacityProperty, out _))
+			return;
+		var transition = OpacityTransition;
 		if (transition == null || transition.Duration <= TimeSpan.Zero || from == target)
 			return;
 		var tween = new OpacityTween(Peer, from, target, transition.Duration, () =>

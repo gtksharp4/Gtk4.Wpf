@@ -239,8 +239,9 @@ class TextRange : ITextRange
 	}
 
 	/// <summary>
-	/// Searches from the end of the range for a positive <paramref name="scanLength"/>, back from its start for a
-	/// negative one (0 tests the range itself). A match becomes the range; the result is its length, or 0.
+	/// As ITextRange::FindText. A positive <paramref name="scanLength"/> searches forward from the start of the range
+	/// (from the next character when the range itself matches), a negative one backward from its end (likewise); 0
+	/// searches the range itself, or after it when it is empty. A match becomes the range; the result is its length, or 0.
 	/// </summary>
 	public int FindText(string value, int scanLength, FindOptions options)
 	{
@@ -248,23 +249,28 @@ class TextRange : ITextRange
 			return 0;
 		string story = Story;
 		var comparison = (options & FindOptions.Case) != 0 ? StringComparison.Ordinal : StringComparison.OrdinalIgnoreCase;
+		int start = Start;
+		int end = End;
+		bool self = end - start == value.Length && Matches(story, start, value, comparison, options);
 		int found = -1;
-		if (scanLength == 0)
+		if (scanLength > 0)
 		{
-			if (Length == value.Length && Matches(story, Start, value, comparison, options))
-				found = Start;
+			int limit = (int)Math.Min(story.Length, (long)start + scanLength);
+			for (int i = self ? start + 1 : start; i + value.Length <= limit && found < 0; i++)
+				if (Matches(story, i, value, comparison, options))
+					found = i;
 		}
-		else if (scanLength > 0)
+		else if (scanLength < 0)
 		{
-			int limit = Math.Min(story.Length, End + scanLength);
-			for (int i = End; i + value.Length <= limit && found < 0; i++)
+			int limit = (int)Math.Max(0, (long)end + scanLength);
+			for (int i = self ? end - value.Length - 1 : end - value.Length; i >= limit && found < 0; i--)
 				if (Matches(story, i, value, comparison, options))
 					found = i;
 		}
 		else
 		{
-			int limit = Math.Max(0, Start + scanLength);
-			for (int i = Start - value.Length; i >= limit && found < 0; i--)
+			int limit = start == end ? story.Length : end;
+			for (int i = start == end ? end : start; i + value.Length <= limit && found < 0; i++)
 				if (Matches(story, i, value, comparison, options))
 					found = i;
 		}

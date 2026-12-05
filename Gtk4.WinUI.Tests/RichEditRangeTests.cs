@@ -150,6 +150,54 @@ public class RichEditRangeTests : GtkTestBase
 	}
 
 	[Fact]
+	public void FindText_searches_from_the_start_of_a_range_forward_and_from_its_end_backward()
+	{
+		Run(() =>
+		{
+			var doc = Box("x ab cd x").Document;
+			var all = doc.GetRange(0, 9);
+			Assert.Equal(1, all.FindText("x", 9, FindOptions.None));
+			Assert.Equal((0, 1), (all.StartPosition, all.EndPosition));
+			var back = doc.GetRange(0, 9);
+			Assert.Equal(1, back.FindText("x", -9, FindOptions.None));
+			Assert.Equal((8, 9), (back.StartPosition, back.EndPosition));
+		});
+	}
+
+	[Fact]
+	public void FindText_skips_a_range_that_itself_matches()
+	{
+		Run(() =>
+		{
+			var doc = Box("x ab cd x").Document;
+			var forward = doc.GetRange(0, 1);
+			Assert.Equal(1, forward.FindText("x", 99, FindOptions.None));
+			Assert.Equal(8, forward.StartPosition);
+			var back = doc.GetRange(8, 9);
+			Assert.Equal(1, back.FindText("x", -99, FindOptions.None));
+			Assert.Equal(0, back.StartPosition);
+		});
+	}
+
+	[Fact]
+	public void FindText_with_count_zero_searches_inside_a_range_and_after_an_empty_one()
+	{
+		Run(() =>
+		{
+			var doc = Box("ab cd ab").Document;
+			var inside = doc.GetRange(1, 5);
+			Assert.Equal(0, inside.FindText("ab", 0, FindOptions.None));
+			Assert.Equal((1, 5), (inside.StartPosition, inside.EndPosition));
+			var inner = doc.GetRange(0, 5);
+			Assert.Equal(2, inner.FindText("cd", 0, FindOptions.None));
+			Assert.Equal(3, inner.StartPosition);
+			var after = doc.GetRange(1, 1);
+			Assert.Equal(2, after.FindText("ab", 0, FindOptions.None));
+			Assert.Equal(6, after.StartPosition);
+		});
+	}
+
+	[Fact]
 	public void Delete_removes_units_or_the_range()
 	{
 		Run(() =>

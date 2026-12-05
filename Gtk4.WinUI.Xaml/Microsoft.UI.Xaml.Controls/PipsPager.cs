@@ -53,6 +53,8 @@ public class PipsPager : Control
 	readonly PipsPagerTemplateSettings _settings = new PipsPagerTemplateSettings();
 	TypedEventHandler<PipsPager, PipsPagerSelectedIndexChangedEventArgs>? _selectedIndexChanged;
 	bool _hover;
+	bool _focused;
+	int _committed;
 	bool _coercing;
 
 	public PipsPager()
@@ -73,6 +75,16 @@ public class PipsPager : Control
 			_hover = false;
 			UpdateButtons();
 		};
+		_root.GotFocus += (s, e) =>
+		{
+			_focused = true;
+			UpdateButtons();
+		};
+		_root.LostFocus += (s, e) =>
+		{
+			_focused = false;
+			UpdateButtons();
+		};
 		ContentHost.Set(this, (System.Windows.Controls.ContentControl)Peer, _root);
 		Rebuild();
 	}
@@ -91,7 +103,7 @@ public class PipsPager : Control
 		nameof(NormalPipStyle), typeof(Style), typeof(PipsPager), new PropertyMetadata(null!));
 
 	public static DependencyProperty NumberOfPagesProperty { get; } = DependencyProperty.Register(
-		nameof(NumberOfPages), typeof(int), typeof(PipsPager), new PropertyMetadata(0));
+		nameof(NumberOfPages), typeof(int), typeof(PipsPager), new PropertyMetadata(-1));
 
 	public static DependencyProperty OrientationProperty { get; } = DependencyProperty.Register(
 		nameof(Orientation), typeof(Orientation), typeof(PipsPager), new PropertyMetadata(Orientation.Horizontal));
@@ -137,7 +149,9 @@ public class PipsPager : Control
 		set => SetValue(NormalPipStyleProperty, value);
 	}
 
-	/// <summary>The number of pages; 0 (the default) shows no pips, below 0 the pager is unbounded.</summary>
+	/// <summary>
+	/// The number of pages; -1 (the default) means unbounded (MaxVisiblePips pips, a working Next button), 0 shows no pips.
+	/// </summary>
 	public int NumberOfPages
 	{
 		get => (int)GetValue(NumberOfPagesProperty);
@@ -206,9 +220,10 @@ public class PipsPager : Control
 		if (dp == NumberOfPagesProperty)
 		{
 			int pages = (int)value!;
-			if (pages >= 0 && SelectedPageIndex > Math.Max(0, pages - 1))
+			if (pages > 0 && SelectedPageIndex > pages - 1)
 			{
-				SetCoerced(SelectedPageIndexProperty, Math.Max(0, pages - 1));
+				SetCoerced(SelectedPageIndexProperty, pages - 1);
+				_committed = pages - 1;
 				_selectedIndexChanged?.Invoke(this, new PipsPagerSelectedIndexChangedEventArgs());
 			}
 			Rebuild();
@@ -220,7 +235,11 @@ public class PipsPager : Control
 			if (clamped != index)
 				SetCoerced(SelectedPageIndexProperty, clamped);
 			Rebuild();
-			_selectedIndexChanged?.Invoke(this, new PipsPagerSelectedIndexChangedEventArgs());
+			if (clamped != _committed)
+			{
+				_committed = clamped;
+				_selectedIndexChanged?.Invoke(this, new PipsPagerSelectedIndexChangedEventArgs());
+			}
 		}
 		else if (dp == MaxVisiblePipsProperty)
 		{
@@ -253,7 +272,7 @@ public class PipsPager : Control
 		int pages = NumberOfPages;
 		if (index < 0)
 			return 0;
-		return pages >= 0 && index > Math.Max(0, pages - 1) ? Math.Max(0, pages - 1) : index;
+		return pages > 0 && index > pages - 1 ? pages - 1 : index;
 	}
 
 	void SetCoerced(DependencyProperty dp, object value)
@@ -285,7 +304,7 @@ public class PipsPager : Control
 		int target = SelectedPageIndex + direction;
 		if (WrapMode == PipsPagerWrapMode.Wrap && pages > 0)
 			target = (target % pages + pages) % pages;
-		if (target < 0 || (pages >= 0 && target >= pages))
+		if (target < 0 || (pages > 0 && target >= pages))
 			return;
 		SelectedPageIndex = target;
 	}
@@ -322,7 +341,6 @@ public class PipsPager : Control
 
 	void Rebuild()
 	{
-		_pips.Children.Clear();
 		_settings.PipsPagerItems.Clear();
 		var (first, count) = Window();
 		int pages = NumberOfPages;
@@ -330,24 +348,33 @@ public class PipsPager : Control
 			_settings.PipsPagerItems.Add(i);
 		var accent = FluentBrush.Get(this, "AccentFillColorDefaultBrush");
 		var dim = FluentBrush.Get(this, "ControlStrongFillColorDefaultBrush");
-		for (int i = first; i < first + count; i++)
+		while (_pips.Children.Count > count)
+			_pips.Children.RemoveAt(_pips.Children.Count - 1);
+		for (int i = 0; i < count; i++)
 		{
-			int page = i;
+			int page = first + i;
 			bool selected = page == SelectedPageIndex;
-			var pip = new Button
+			Button pip;
+			if (i < _pips.Children.Count)
+				pip = (Button)_pips.Children[i];
+			else
 			{
-				Content = new Shapes.Ellipse { Width = PipSize, Height = PipSize, Fill = selected ? accent : dim },
-				Padding = new Thickness(4),
-				MinWidth = 0,
-				MinHeight = 0,
-				Background = FluentBrush.Transparent,
-				BorderThickness = new Thickness(0),
-			};
-			var style = selected ? SelectedPipStyle : NormalPipStyle;
-			if (style != null)
-				pip.Style = style;
-			pip.Click += (s, e) => SelectedPageIndex = page;
-			_pips.Children.Add(pip);
+				pip = new Button
+				{
+					Content = new Shapes.Ellipse { Width = PipSize, Height = PipSize },
+					Padding = new Thickness(4),
+					MinWidth = 0,
+					MinHeight = 0,
+					Background = FluentBrush.Transparent,
+					BorderThickness = new Thickness(0),
+				};
+				var added = pip;
+				pip.Click += (s, e) => SelectedPageIndex = (int)added.Tag;
+				_pips.Children.Add(pip);
+			}
+			pip.Tag = page;
+			((Shapes.Ellipse)pip.Content).Fill = selected ? accent : dim;
+			ApplyStyle(pip, selected ? SelectedPipStyle : NormalPipStyle);
 		}
 		UpdateButtons();
 	}
@@ -358,16 +385,20 @@ public class PipsPager : Control
 		bool wrap = WrapMode == PipsPagerWrapMode.Wrap && pages > 1;
 		_previous.IsEnabled = IsEnabled && (SelectedPageIndex > 0 || wrap);
 		_next.IsEnabled = IsEnabled && (pages < 0 || SelectedPageIndex < pages - 1 || wrap);
-		_previous.Visibility = Show(PreviousButtonVisibility);
-		_next.Visibility = Show(NextButtonVisibility);
+		Show(_previous, PreviousButtonVisibility, !wrap && SelectedPageIndex <= 0);
+		Show(_next, NextButtonVisibility, !wrap && pages >= 0 && SelectedPageIndex >= pages - 1);
 	}
 
-	Visibility Show(PipsPagerButtonVisibility visibility) => visibility switch
+	/// <summary>Collapsed takes no space; the hidden states (pointer or focus away, edge) keep it, as WinUI's do.</summary>
+	void Show(Button button, PipsPagerButtonVisibility visibility, bool atEdge)
 	{
-		PipsPagerButtonVisibility.Visible => Visibility.Visible,
-		PipsPagerButtonVisibility.VisibleOnPointerOver => _hover ? Visibility.Visible : Visibility.Collapsed,
-		_ => Visibility.Collapsed,
-	};
+		bool shown = visibility == PipsPagerButtonVisibility.Visible
+			|| (visibility == PipsPagerButtonVisibility.VisibleOnPointerOver && (_hover || _focused));
+		button.Visibility = visibility == PipsPagerButtonVisibility.Collapsed ? Visibility.Collapsed : Visibility.Visible;
+		shown &= !atEdge;
+		button.Opacity = shown ? 1 : 0;
+		button.IsHitTestVisible = shown;
+	}
 
 	internal override void OnActualThemeChangedCore(ElementTheme theme) => Rebuild();
 }
