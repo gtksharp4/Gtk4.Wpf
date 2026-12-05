@@ -52,7 +52,11 @@ public sealed class VisualTreeHelper
 		Rect intersectingRect, UIElement subtree, bool includeAllElements) =>
 		Find(subtree, includeAllElements, bounds => Intersects(bounds, intersectingRect));
 
-	/// <summary>The popups that are open in <paramref name="window"/>, the most recently opened last.</summary>
+	/// <summary>
+	/// The popups that are open in <paramref name="window"/>, the most recently opened last. Dialogs, flyouts, submenus
+	/// and tool tips are overlays and are reported too: the Child of a dialog's entry is the ContentDialog, for the
+	/// other overlays the card is built from engine elements, so the entry's Child is null.
+	/// </summary>
 	public static IReadOnlyList<Popup> GetOpenPopups(Window window)
 	{
 		if (window == null) throw new ArgumentNullException(nameof(window));
@@ -120,6 +124,8 @@ static class OpenPopups
 	internal static void Opened(Popup popup, Window window) => _open.Add((popup, window));
 
 	internal static void Closed(Popup popup) => _open.RemoveAll(p => ReferenceEquals(p.Popup, popup));
+
+	internal static void WindowClosed(Window window) => _open.RemoveAll(p => ReferenceEquals(p.Window, window));
 
 	internal static IReadOnlyList<Popup> In(Window window) =>
 		_open.Where(p => ReferenceEquals(p.Window, window)).Select(p => p.Popup).ToList();

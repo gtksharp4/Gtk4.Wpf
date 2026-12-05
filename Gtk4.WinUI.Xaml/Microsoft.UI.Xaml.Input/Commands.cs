@@ -66,6 +66,7 @@ public class XamlUICommand : DependencyObject, ICommand
 
 	public XamlUICommand()
 	{
+		SetValue(KeyboardAcceleratorsProperty, _accelerators);
 	}
 
 	public static DependencyProperty AccessKeyProperty { get; } = DependencyProperty.Register(

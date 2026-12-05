@@ -25,7 +25,10 @@ public partial class UIElement
 	void ApplyMediaToPeer(DependencyProperty dp, object? value)
 	{
 		if (dp == RenderTransformProperty)
+		{
+			NoteTransformAboutToChange();
 			Peer.RenderTransform = (value as Transform)?.Peer;
+		}
 	}
 
 	/// <summary>
@@ -119,7 +122,9 @@ public partial class UIElement
 		double toPlain = Distance(seen, plain), toRotated = Distance(seen, rotated);
 		if (Math.Abs(toPlain - toRotated) > 1e-3)
 			return toRotated < toPlain ? withTransformRemoved : withoutTransform;
-		// Nothing in the engine data tells a translation-only transform that GTK has applied from one it has not yet:
+		if (TryLayoutFromBaseline(element, reported, about, out var known))
+			return known;
+		// Otherwise nothing tells a translation-only transform that GTK has applied from one it has not yet:
 		// assume the settled state, which holds from the first layout after the transform was set.
 		return withTransformRemoved;
 	}

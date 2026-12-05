@@ -11,7 +11,7 @@ namespace Microsoft.UI.Xaml.Controls.Primitives;
 /// window origin, or next to <see cref="PlacementTarget"/>. Not an OS window: it never leaves the window bounds.
 /// </summary>
 [Markup.ContentProperty(Name = "Child")]
-public sealed class Popup : FrameworkElement
+public sealed partial class Popup : FrameworkElement
 {
 	EventHandler<object>? _opened;
 	EventHandler<object>? _closed;
@@ -146,6 +146,11 @@ public sealed class Popup : FrameworkElement
 
 	static void OnChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
 	{
+		if (d is Popup { _standinOf: true } standin)
+		{
+			standin.OnStandinChanged(e);
+			return;
+		}
 		var popup = (Popup)d;
 		if (e.Property == IsOpenProperty)
 		{
@@ -182,7 +187,7 @@ public sealed class Popup : FrameworkElement
 			layer = LightDismissOverlayMode == LightDismissOverlayMode.On
 				? OverlaySurface.ThemeBrush("SmokeFillColorDefaultBrush", theme, WpfMedia.Brushes.Transparent)
 				: WpfMedia.Brushes.Transparent;
-		_surface = new OverlaySurface(xamlRoot.Window, layer, () => IsOpen = false);
+		_surface = new OverlaySurface(xamlRoot.Window, layer, () => IsOpen = false) { RegisterAsPopup = false };
 		_surface.Show(wrapper, Position(xamlRoot.Window, wrapper));
 		_surface.Follow(size => Position(xamlRoot.Window, wrapper, size));
 		if (TakesFocus)

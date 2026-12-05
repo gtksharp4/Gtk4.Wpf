@@ -38,9 +38,21 @@ public sealed partial class BitmapImage
 	{
 		if (!IsAnimatedBitmap || IsPlaying)
 			return;
-		_timer ??= new DispatcherTimer();
-		_timer.Tick -= OnTick;
-		_timer.Tick += OnTick;
+		if (_timer == null)
+		{
+			// The GLib main loop roots a running timer: it holds the image weakly so that a page that is gone can
+			// be collected, and the timer stops itself once the image is.
+			var weak = new WeakReference<BitmapImage>(this);
+			var timer = new DispatcherTimer();
+			timer.Tick += (s, e) =>
+			{
+				if (weak.TryGetTarget(out var image))
+					image.OnTick(s, e);
+				else
+					timer.Stop();
+			};
+			_timer = timer;
+		}
 		_timer.Interval = TimeSpan.FromMilliseconds(_delays![_frame]);
 		_timer.Start();
 	}
@@ -106,15 +118,48 @@ public sealed partial class BitmapImage
 	internal static List<int> FrameDelays(byte[] data)
 	{
 		var delays = new List<int>();
-		for (int i = 13; i + 7 < data.Length; i++)
+		if (data.Length < 13)
+			return delays;
+		int i = 13;
+		if ((data[10] & 0x80) != 0)
+			i += 3 * (1 << ((data[10] & 7) + 1));
+		int pending = -1;
+		while (i < data.Length)
 		{
-			if (data[i] == 0x21 && data[i + 1] == 0xF9 && data[i + 2] == 0x04)
+			byte block = data[i++];
+			if (block == 0x21 && i + 1 < data.Length)
 			{
-				int centis = data[i + 4] | (data[i + 5] << 8);
-				delays.Add(centis <= 1 ? 100 : centis * 10);
-				i += 7;
+				byte label = data[i++];
+				if (label == 0xF9 && i + 4 < data.Length && data[i] == 4)
+				{
+					int centis = data[i + 2] | (data[i + 3] << 8);
+					pending = centis <= 1 ? 100 : centis * 10;
+				}
+				i = SkipSubBlocks(data, i);
+			}
+			else if (block == 0x2C && i + 9 <= data.Length)
+			{
+				byte packed = data[i + 8];
+				i += 9;
+				if ((packed & 0x80) != 0)
+					i += 3 * (1 << ((packed & 7) + 1));
+				i++;
+				i = SkipSubBlocks(data, i);
+				delays.Add(pending >= 0 ? pending : 100);
+				pending = -1;
+			}
+			else
+			{
+				break;
 			}
 		}
 		return delays;
+	}
+
+	static int SkipSubBlocks(byte[] data, int i)
+	{
+		while (i < data.Length && data[i] != 0)
+			i += data[i] + 1;
+		return i + 1;
 	}
 }

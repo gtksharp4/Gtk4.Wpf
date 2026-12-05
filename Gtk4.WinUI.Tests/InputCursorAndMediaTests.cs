@@ -75,6 +75,9 @@ public class InputCursorAndMediaTests : GtkTestBase
 			ElementSoundPlayer.Volume = -1;
 			Assert.Equal(0.0, ElementSoundPlayer.Volume);
 			ElementSoundPlayer.Play(ElementSoundKind.Invoke);
+			ElementSoundPlayer.Volume = double.NaN;
+			Assert.Equal(0.0, ElementSoundPlayer.Volume);
+			Assert.Throws<ArgumentOutOfRangeException>(() => ElementSoundPlayer.Play((ElementSoundKind)99));
 		}
 		finally
 		{
@@ -85,7 +88,7 @@ public class InputCursorAndMediaTests : GtkTestBase
 	}
 
 	// A two-frame GIF: a 1x1 image whose frames use palette index 0 and 1, 20 ms apart.
-	static readonly byte[] TwoFrameGif =
+	internal static readonly byte[] TwoFrameGif =
 	{
 		0x47, 0x49, 0x46, 0x38, 0x39, 0x61, 0x01, 0x00, 0x01, 0x00, 0x80, 0x00, 0x00,
 		0x00, 0x00, 0x00, 0xFF, 0xFF, 0xFF,
