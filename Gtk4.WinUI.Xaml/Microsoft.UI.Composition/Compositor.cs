@@ -11,7 +11,7 @@ namespace Microsoft.UI.Composition;
 /// The factory of the Composition objects. The visuals it creates are drawn by the GTK engine once one is hosted on
 /// an element (<c>ElementCompositionPreview.SetElementChildVisual</c>); animations run on the layer's animation clock.
 /// </summary>
-public sealed class Compositor : IDisposable
+public sealed partial class Compositor : IDisposable
 {
 	readonly List<CompositionScopedBatch> _openBatches = new List<CompositionScopedBatch>();
 

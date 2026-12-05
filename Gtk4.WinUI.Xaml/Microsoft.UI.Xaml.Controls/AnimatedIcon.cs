@@ -1,13 +1,12 @@
 namespace Microsoft.UI.Xaml.Controls;
 
 /// <summary>
-/// An icon that plays an animated visual. The animated visual sources (Lottie compositions) need the Composition
-/// layer, which is not implemented, so the Source property does not exist and the icon always shows its
-/// <see cref="FallbackIconSource"/> (the same fallback the real control shows when it has no Source): a
-/// SymbolIconSource or a FontIconSource. An ImageIconSource fallback draws nothing. The State attached property is
-/// stored and has no visual effect.
+/// An icon that plays an animated visual. <see cref="Source"/> (see AnimatedIcon.Source.cs) draws the visual of an
+/// IAnimatedVisualSource2 and the <c>State</c> attached property plays its transitions between markers. Without a
+/// Source, or when the source gives no visual, the icon shows its <see cref="FallbackIconSource"/>: a
+/// SymbolIconSource or a FontIconSource. An ImageIconSource fallback draws nothing.
 /// </summary>
-public class AnimatedIcon : IconElement
+public partial class AnimatedIcon : IconElement
 {
 	public AnimatedIcon()
 	{
@@ -20,7 +19,7 @@ public class AnimatedIcon : IconElement
 		nameof(MirroredWhenRightToLeft), typeof(bool), typeof(AnimatedIcon), new PropertyMetadata(false));
 
 	public static DependencyProperty StateProperty { get; } = DependencyProperty.RegisterAttached(
-		"State", typeof(string), typeof(AnimatedIcon), new PropertyMetadata(string.Empty));
+		"State", typeof(string), typeof(AnimatedIcon), new PropertyMetadata(string.Empty, OnStateChanged));
 
 	public IconSource FallbackIconSource
 	{
@@ -43,7 +42,8 @@ public class AnimatedIcon : IconElement
 	internal override void ApplyToPeer(DependencyProperty dp, object? value)
 	{
 		base.ApplyToPeer(dp, value);
-		if (dp != FallbackIconSourceProperty)
+		ApplySourcePeer(dp);
+		if (dp != FallbackIconSourceProperty || SourceLoaded)
 			return;
 		var peer = TextPeer;
 		switch (value)

@@ -157,8 +157,7 @@ public sealed partial class AppWindow
 		SetPresenter(appWindowPresenterKind switch
 		{
 			AppWindowPresenterKind.FullScreen => FullScreenPresenter.Create(),
-			AppWindowPresenterKind.CompactOverlay => throw new NotSupportedException(
-				"A compact overlay window needs an always-on-top window, which GTK 4 cannot request."),
+			AppWindowPresenterKind.CompactOverlay => CompactOverlayPresenter.Create(),
 			_ => OverlappedPresenter.Create(),
 		});
 

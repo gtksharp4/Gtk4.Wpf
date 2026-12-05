@@ -5,7 +5,7 @@ using Color = global::Windows.UI.Color;
 namespace Microsoft.UI.Composition;
 
 /// <summary>Draws a visual tree with Cairo, in the coordinates of the host widget.</summary>
-static class CompositionRenderer
+static partial class CompositionRenderer
 {
 	public static void Paint(Visual root, Cairo.Context cr, double width, double height) =>
 		PaintVisual(cr, root, new Vector2((float)width, (float)height));
@@ -259,7 +259,7 @@ static class CompositionRenderer
 				cr.SetSource(linear);
 				return gradient.ColorStops.Count > 0;
 			default:
-				return false;
+				return SetSurfaceBrush(cr, brush, x, y, width, height, out pattern);
 		}
 	}
 

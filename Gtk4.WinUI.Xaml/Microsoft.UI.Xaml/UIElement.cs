@@ -77,6 +77,7 @@ public partial class UIElement : DependencyObject
 	internal override void OnPropertyChangedCore(DependencyProperty dp, object? oldValue, object? newValue)
 	{
 		ApplyToPeer(dp, newValue);
+		OnVisualEffectPropertyChanged(dp, newValue);
 		OnTransitionPropertyChanged(dp, oldValue, newValue);
 	}
 

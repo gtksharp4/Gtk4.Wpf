@@ -20,11 +20,12 @@ public sealed class PersonPictureTemplateSettings : DependencyObject
 /// <see cref="Initials"/>, else from <see cref="DisplayName"/> (first letters of the first and the last word), else
 /// the glyph; a group shows the group glyph. The badge (BadgeNumber above 0, else BadgeGlyph; BadgeText is only stored,
 /// as WinUI uses it for the automation name) sits in a small
-/// circle at the bottom right. The picture is drawn inside a rounded border; the Contact property is not available
-/// (Windows contacts are not implemented) and neither are the ActualImageBrush and the BadgeImageSource drawing.
+/// circle at the bottom right. The picture is drawn inside a rounded border; the Contact property supplies the
+/// initials only
+/// (see PersonPicture.Contact.cs), and neither the ActualImageBrush nor the BadgeImageSource drawing is available.
 /// The size is 42 by 42 unless Width and Height are set.
 /// </summary>
-public class PersonPicture : Control
+public partial class PersonPicture : Control
 {
 	const string PersonGlyph = "\uE77B";
 	const string GroupGlyph = "\uE902";
@@ -164,7 +165,7 @@ public class PersonPicture : Control
 		}
 		if (dp == BadgeGlyphProperty || dp == BadgeImageSourceProperty || dp == BadgeNumberProperty
 			|| dp == BadgeTextProperty || dp == DisplayNameProperty || dp == InitialsProperty || dp == IsGroupProperty
-			|| dp == ProfilePictureProperty || dp == WidthProperty || dp == HeightProperty
+			|| dp == ProfilePictureProperty || dp == ContactProperty || dp == WidthProperty || dp == HeightProperty
 			|| dp == BackgroundProperty || dp == ForegroundProperty)
 			Update();
 	}
@@ -198,7 +199,7 @@ public class PersonPicture : Control
 	void Update()
 	{
 		double size = System.Math.Min(_root.Width, _root.Height);
-		string initials = Initials.Length > 0 ? Initials : InitialsOf(DisplayName);
+		string initials = ResolveInitials();
 		string shown = IsGroup ? GroupGlyph : initials.Length > 0 ? initials : PersonGlyph;
 		_settings.ActualInitials = IsGroup ? string.Empty : initials;
 		var foreground = Foreground ?? FluentBrush.Get(this, "TextFillColorPrimaryBrush");

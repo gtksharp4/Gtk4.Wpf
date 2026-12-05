@@ -97,6 +97,21 @@ public class ItemsRepeaterTests : GtkTestBase
 	}
 
 	[Fact]
+	public void UniformGridLayout_without_an_explicit_width_wraps_in_a_narrow_parent()
+	{
+		Run(() =>
+		{
+			var repeater = Repeater(7, new UniformGridLayout { MinColumnSpacing = 10, MinRowSpacing = 4 });
+			var grid = new Microsoft.UI.Xaml.Controls.Grid();
+			grid.Children.Add(repeater);
+			using var harness = new LayoutHarness(grid, 190, 300);
+			// One row would be 7 * 50 + 6 * 10 = 410: the repeater must not force its parent that wide.
+			Assert.True(harness.Allocation(repeater).Width <= 190.5, "the repeater widened its parent");
+			AssertRect(harness.Allocation(repeater.TryGetElement(3)), 0, 34, 50, 30);
+		});
+	}
+
+	[Fact]
 	public void UniformGridLayout_MaximumRowsOrColumns_limits_the_line()
 	{
 		Run(() =>

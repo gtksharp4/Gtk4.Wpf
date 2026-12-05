@@ -12,7 +12,7 @@ namespace Microsoft.UI.Xaml.Controls;
 /// <summary>
 /// The shared base of ListView and GridView: selection modes, item click, header and footer, scrolling. Pointer taps
 /// on a container select it (Extended mode honours Ctrl to toggle and Shift to extend from the anchor). Keyboard
-/// selection, drag and reorder, incremental loading, semantic zoom, grouping and the multi-select checkbox are not
+/// selection, drag and reorder, incremental loading, grouping and the multi-select checkbox are not
 /// implemented.
 /// </summary>
 public partial class ListViewBase : Selector
@@ -138,6 +138,8 @@ public partial class ListViewBase : Selector
 	{
 		int index = IndexFromContainer(container);
 		if (index < 0)
+			return;
+		if (SemanticZoomOwner?.ZoomFromTap(this, Items[index]) == true)
 			return;
 		_focusIndex = index;
 		if (IsItemClickEnabled)

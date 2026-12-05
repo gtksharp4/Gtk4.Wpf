@@ -367,7 +367,8 @@ public class WindowInputTests : GtkTestBase
 			window.AppWindow.SetPresenter(AppWindowPresenterKind.Overlapped);
 			Assert.Equal(AppWindowPresenterKind.Overlapped, window.AppWindow.Presenter.Kind);
 			Assert.Equal(Wpf.ResizeMode.CanResize, window.Peer.ResizeMode);
-			Assert.Throws<NotSupportedException>(() => window.AppWindow.SetPresenter(AppWindowPresenterKind.CompactOverlay));
+			window.AppWindow.SetPresenter(AppWindowPresenterKind.CompactOverlay);
+			Assert.Equal(AppWindowPresenterKind.CompactOverlay, window.AppWindow.Presenter.Kind);
 			Assert.Throws<ArgumentNullException>(() => window.AppWindow.SetPresenter((AppWindowPresenter)null!));
 		});
 	}

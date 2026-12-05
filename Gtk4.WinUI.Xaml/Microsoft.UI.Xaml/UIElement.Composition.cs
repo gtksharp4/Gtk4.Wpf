@@ -24,6 +24,11 @@ public partial class UIElement
 	internal void ApplyCompositionTransform(Wpf.Media.Transform? transform)
 	{
 		NoteTransformAboutToChange();
+		if (RenderTransform != null)
+		{
+			ApplyComposedTransform(transform);
+			return;
+		}
 		Peer.RenderTransformOrigin = transform == null
 			? new Wpf.Point(RenderTransformOrigin.X, RenderTransformOrigin.Y)
 			: new Wpf.Point(0, 0);

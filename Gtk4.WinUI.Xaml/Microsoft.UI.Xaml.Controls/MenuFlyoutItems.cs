@@ -151,6 +151,11 @@ public class MenuFlyoutItem : MenuFlyoutItemBase
 		CloseMenu();
 	}
 
+	/// <summary>Adds a control to the trailing column of the row (a split item shows its submenu button there).</summary>
+	internal virtual void AddTrailing(WpfC.Grid grid)
+	{
+	}
+
 	/// <summary>State change that happens before the Click event (a toggle flips, a radio selects).</summary>
 	internal virtual void OnActivated()
 	{
@@ -178,6 +183,7 @@ public class MenuFlyoutItem : MenuFlyoutItemBase
 			WpfC.Grid.SetColumn(accel, 2);
 			grid.Children.Add(accel);
 		}
+		AddTrailing(grid);
 		MenuRow.Apply(ButtonPeer, grid, IsEnabled);
 	}
 }
@@ -352,7 +358,10 @@ public sealed class MenuFlyoutSubItem : MenuFlyoutItemBase
 	}
 
 	/// <summary>Opens the submenu to the right of the item, or closes it when it is open.</summary>
-	internal void ToggleSubmenu()
+	internal void ToggleSubmenu() => ToggleSubmenu(ButtonPeer);
+
+	/// <summary>Opens the submenu to the right of <paramref name="anchor"/> (the item or a control in it), or closes it.</summary>
+	internal void ToggleSubmenu(Wpf.FrameworkElement anchor)
 	{
 		if (_submenu != null)
 		{
@@ -373,7 +382,7 @@ public sealed class MenuFlyoutSubItem : MenuFlyoutItemBase
 		}
 		chrome.Child = _panel;
 		chrome.Measure(new Wpf.Size(double.PositiveInfinity, double.PositiveInfinity));
-		var rect = window.RectInOverlay(ButtonPeer, null);
+		var rect = window.RectInOverlay(anchor, null);
 		var bounds = window.OverlaySize;
 		Func<Wpf.Size, Wpf.Point> place = size => OverlayPlacement.Compute(
 			FlyoutPlacementMode.RightEdgeAlignedTop, rect, size, bounds, 0, true);
