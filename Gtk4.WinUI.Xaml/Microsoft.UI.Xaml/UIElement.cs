@@ -86,7 +86,11 @@ public partial class UIElement : DependencyObject
 	public void Arrange(Rect finalRect) =>
 		Peer.Arrange(new Wpf.Rect(finalRect.X, finalRect.Y, finalRect.Width, finalRect.Height));
 
-	public void InvalidateMeasure() => Peer.InvalidateMeasure();
+	public void InvalidateMeasure()
+	{
+		Peer.InvalidateMeasure();
+		(Peer as HostedPanel)?.InvalidateHost();
+	}
 
 	public void InvalidateArrange() => Peer.InvalidateArrange();
 
