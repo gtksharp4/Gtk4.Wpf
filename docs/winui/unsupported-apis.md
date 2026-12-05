@@ -154,15 +154,13 @@ gets implemented fails the test until it is removed, and an entry that is not in
 Format: `name | reason`, one per line.
 
 ```census-unsupported
-Windows.Media.Core.MediaSource | media playback is not implemented
+Windows.Media.Core.MediaSource | media playback is not implemented: MediaPlayerElement needs a GTK media backend (GtkMediaFile), and the GTK runtime of the Windows build has none that decodes a file (the WPF MediaElement tests skip for it), so playback cannot be verified
 Microsoft.UI.Xaml.Hosting.ElementCompositionPreview | the Composition visual layer is not implemented
 Microsoft.UI.Composition.Visual | the Composition visual layer is not implemented
 Microsoft.UI.Xaml.Controls.ContainerContentChangingEventArgs | phased list-container recycling is not implemented
-Microsoft.UI.Xaml.UIElement.RenderTransform | Transform types are not implemented
 Microsoft.UI.Xaml.UIElement.Translation | the Composition property system is not implemented
 Microsoft.UI.Xaml.UIElement.StartAnimation | Composition animations are not implemented
 Microsoft.UI.Xaml.UIElement.StartBringIntoView | bring-into-view requests are not implemented
-Microsoft.UI.Xaml.UIElement.ManipulationMode | the manipulation (gesture) input pipeline is not implemented
 Microsoft.UI.Xaml.Controls.ListViewBase.PrepareConnectedAnimation | connected animations are not implemented
 Microsoft.UI.Xaml.Controls.ListViewBase.TryStartConnectedAnimationAsync | connected animations are not implemented
 Microsoft.UI.Xaml.FrameworkElement.SetThemeResourceBinding | theme-resource bindings in code are not implemented

@@ -66,6 +66,7 @@ public partial class UIElement : DependencyObject
 	internal virtual void ApplyToPeer(DependencyProperty dp, object? value)
 	{
 		ApplyInputToPeer(dp, value);
+		ApplyMediaToPeer(dp, value);
 		if (dp == VisibilityProperty) Peer.Visibility = ((Visibility)value!).ToWpf();
 		else if (dp == OpacityProperty) Peer.Opacity = (double)value!;
 		else if (dp == IsHitTestVisibleProperty) Peer.IsHitTestVisible = (bool)value!;
