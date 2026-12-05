@@ -1,0 +1,194 @@
+using System;
+using Windows.ApplicationModel.DataTransfer;
+using Windows.ApplicationModel.DataTransfer.DragDrop;
+using global::Windows.Foundation;
+using Microsoft.UI.Input;
+using Wpf = System.Windows;
+using WpfInput = System.Windows.Input;
+
+namespace Microsoft.UI.Xaml;
+
+public partial class UIElement
+{
+	const double DragThreshold = 4;
+
+	internal DragEventHandler? _dragEnter;
+	internal DragEventHandler? _dragOver;
+	internal DragEventHandler? _dragLeave;
+	internal DragEventHandler? _drop;
+	TypedEventHandler<UIElement, DragStartingEventArgs>? _dragStarting;
+	TypedEventHandler<UIElement, DropCompletedEventArgs>? _dropCompleted;
+	DragSession? _drag;
+	Wpf.Point? _dragOrigin;
+
+	public static DependencyProperty CanDragProperty { get; } = DependencyProperty.Register(
+		nameof(CanDrag), typeof(bool), typeof(UIElement), new PropertyMetadata(false,
+			(d, e) => ((UIElement)d).OnCanDragChanged((bool)e.NewValue)));
+
+	/// <summary>
+	/// Whether dragging the element with the left mouse button starts a drag (the pointer must move four pixels
+	/// from the press). DragStarting then fills the data, the elements with AllowDrop under the pointer get
+	/// DragEnter, DragOver, DragLeave and Drop, and the source gets DropCompleted. The drag stays inside the app.
+	/// </summary>
+	public bool CanDrag
+	{
+		get => (bool)GetValue(CanDragProperty);
+		set => SetValue(CanDragProperty, value);
+	}
+
+	public event DragEventHandler DragEnter
+	{
+		add => _dragEnter += value;
+		remove => _dragEnter -= value;
+	}
+
+	public event DragEventHandler DragOver
+	{
+		add => _dragOver += value;
+		remove => _dragOver -= value;
+	}
+
+	public event DragEventHandler DragLeave
+	{
+		add => _dragLeave += value;
+		remove => _dragLeave -= value;
+	}
+
+	public event DragEventHandler Drop
+	{
+		add => _drop += value;
+		remove => _drop -= value;
+	}
+
+	public event TypedEventHandler<UIElement, DragStartingEventArgs> DragStarting
+	{
+		add => _dragStarting += value;
+		remove => _dragStarting -= value;
+	}
+
+	public event TypedEventHandler<UIElement, DropCompletedEventArgs> DropCompleted
+	{
+		add => _dropCompleted += value;
+		remove => _dropCompleted -= value;
+	}
+
+	/// <summary>
+	/// Starts a drag of this element at <paramref name="pointerPoint"/>: raises DragStarting, then follows the mouse
+	/// while its button is down. The operation completes with the drop result, None when nothing accepted it.
+	/// </summary>
+	public IAsyncOperation<DataPackageOperation> StartDragAsync(PointerPoint pointerPoint)
+	{
+		if (pointerPoint == null)
+			throw new ArgumentNullException(nameof(pointerPoint));
+		return BeginDrag(pointerPoint.Position).Task.AsAsyncOperation();
+	}
+
+	/// <summary>The drag in progress with this element as its source, or null.</summary>
+	internal DragSession? ActiveDrag => _drag;
+
+	/// <summary>Starts a drag: DragStarting, then (unless cancelled) the session follows the pointer.</summary>
+	internal DragSession BeginDrag(global::Windows.Foundation.Point host)
+	{
+		var session = new DragSession(this);
+		_drag = session;
+		var args = new DragStartingEventArgs(session, host) { OriginalSource = this };
+		_dragStarting?.Invoke(this, args);
+		session.AllowedOperations = args.AllowedOperations;
+		session.WhenIdle(() =>
+		{
+			if (args.Cancel || args.AllowedOperations == DataPackageOperation.None)
+			{
+				session.Activate();
+				session.Finish(DataPackageOperation.None);
+				return;
+			}
+			session.Activate();
+			if (WpfInput.Mouse.LeftButton == WpfInput.MouseButtonState.Pressed)
+				Peer.CaptureMouse();
+		});
+		return session;
+	}
+
+	internal void EndDrag(DragSession session, DataPackageOperation result)
+	{
+		if (!ReferenceEquals(_drag, session))
+			return;
+		_drag = null;
+		if (Peer.IsMouseCaptured)
+			Peer.ReleaseMouseCapture();
+		_dropCompleted?.Invoke(this, new DropCompletedEventArgs(result) { OriginalSource = this });
+	}
+
+	void OnCanDragChanged(bool value)
+	{
+		Peer.MouseLeftButtonDown -= OnDragMouseDown;
+		Peer.MouseMove -= OnDragMouseMove;
+		Peer.MouseLeftButtonUp -= OnDragMouseUp;
+		Peer.LostMouseCapture -= OnDragLostCapture;
+		Peer.PreviewKeyDown -= OnDragKeyDown;
+		if (!value)
+			return;
+		Peer.MouseLeftButtonDown += OnDragMouseDown;
+		Peer.MouseMove += OnDragMouseMove;
+		Peer.MouseLeftButtonUp += OnDragMouseUp;
+		Peer.LostMouseCapture += OnDragLostCapture;
+		Peer.PreviewKeyDown += OnDragKeyDown;
+	}
+
+	global::Windows.Foundation.Point HostPoint(WpfInput.MouseEventArgs e)
+	{
+		var root = XamlRoot?.Content?.Peer ?? Peer;
+		var p = e.GetPosition(root);
+		return new global::Windows.Foundation.Point(p.X, p.Y);
+	}
+
+	static DragDropModifiers CurrentModifiers()
+	{
+		var result = DragDropModifiers.LeftButton;
+		var keys = WpfInput.Keyboard.Modifiers;
+		if ((keys & WpfInput.ModifierKeys.Shift) != 0) result |= DragDropModifiers.Shift;
+		if ((keys & WpfInput.ModifierKeys.Control) != 0) result |= DragDropModifiers.Control;
+		if ((keys & WpfInput.ModifierKeys.Alt) != 0) result |= DragDropModifiers.Alt;
+		return result;
+	}
+
+	void OnDragMouseDown(object sender, WpfInput.MouseButtonEventArgs e) => _dragOrigin = e.GetPosition(Peer);
+
+	void OnDragMouseMove(object sender, WpfInput.MouseEventArgs e)
+	{
+		if (_drag is { IsActive: true } active)
+		{
+			active.Move(HostPoint(e), CurrentModifiers());
+			return;
+		}
+		if (_drag != null || _dragOrigin is not { } origin || e.LeftButton != WpfInput.MouseButtonState.Pressed)
+			return;
+		var now = e.GetPosition(Peer);
+		if (Math.Abs(now.X - origin.X) < DragThreshold && Math.Abs(now.Y - origin.Y) < DragThreshold)
+			return;
+		_dragOrigin = null;
+		BeginDrag(HostPoint(e));
+	}
+
+	void OnDragMouseUp(object sender, WpfInput.MouseButtonEventArgs e)
+	{
+		_dragOrigin = null;
+		if (_drag is { IsActive: true } active)
+			active.Release(HostPoint(e), CurrentModifiers());
+	}
+
+	void OnDragLostCapture(object sender, WpfInput.MouseEventArgs e)
+	{
+		if (_drag is { IsActive: true } active)
+			active.Cancel(default, CurrentModifiers());
+	}
+
+	void OnDragKeyDown(object sender, WpfInput.KeyEventArgs e)
+	{
+		if (e.Key == WpfInput.Key.Escape && _drag is { IsActive: true } active)
+		{
+			active.Cancel(default, CurrentModifiers());
+			e.Handled = true;
+		}
+	}
+}
