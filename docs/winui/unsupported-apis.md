@@ -43,7 +43,10 @@ a rule is missing from the table below.
 | `Microsoft.Windows.AppLifecycle` | `AppInstance` (single-instance key through a per-user lock file, `Launch` and `Protocol` activation redirection over a named pipe, `Activated`; `Restart` restarts nothing and answers `Other`), `AppActivationArguments`, `ExtendedActivationKind` |
 | `Microsoft.Windows.ApplicationModel.WindowsAppRuntime` | `DeploymentManager`, `DeploymentResult`, `DeploymentStatus`, `DeploymentInitializeOptions`: `GetStatus` and `Initialize` answer `DeploymentStatus.Ok`, because the layer needs no Windows App Runtime install |
 | `Windows.Foundation.Metadata` | `ApiInformation` (reflection over the layer; contracts answered up to `UniversalApiContract` 7.0 and `FoundationContract` 3.0) |
-| `Windows.Graphics.Imaging` | `BitmapDecoder` (PNG, JPEG, GIF, BMP, TIFF: frames, `GetPixelDataAsync`, `GetSoftwareBitmapAsync`, `BitmapTransform` of scale, flip, rotation and crop), `BitmapEncoder` (the same formats, several frames for GIF and TIFF, transcoding), `SoftwareBitmap` (Bgra8, Rgba8, Gray8; no `IBuffer` members), `PixelDataProvider`, `BitmapFrame`, `BitmapCodecInformation`, the pixel, alpha, flip, rotation, interpolation, colour and EXIF enums. EXIF orientation and colour management are not applied |
+| `Windows.Graphics.Imaging` | `BitmapDecoder` (PNG, JPEG, GIF, BMP, TIFF: frames, `GetPixelDataAsync`, `GetSoftwareBitmapAsync`, `BitmapTransform` of scale, flip, rotation and crop), `BitmapEncoder` (the same formats, several frames for GIF and TIFF, transcoding), `SoftwareBitmap` (Bgra8, Rgba8, Gray8; `CopyToBuffer`, `CopyFromBuffer`), `PixelDataProvider`, `BitmapFrame`, `BitmapCodecInformation`, the pixel, alpha, flip, rotation, interpolation, colour and EXIF enums. EXIF orientation and colour management are not applied |
+| `Windows.Storage.Streams` (buffers) | `IBuffer`, `Buffer` (`Length` and `Capacity`), `WindowsRuntimeBufferExtensions` (`AsBuffer`, `AsStream`, `ToArray`, `CopyTo`, `GetByte`, `IsSameData`), `FileIO` and `PathIO` `ReadBufferAsync`/`WriteBufferAsync` |
+| `Windows.Storage.Search` | `QueryOptions`, `StorageFileQueryResult`, `IStorageQueryResultBase`, `CommonFileQuery`, `FolderDepth`, `IndexerOption`, `DateStackOption`, `SortEntry`; folder and item query results are not implemented |
+| `Microsoft.UI.Xaml` (drag and drop) | `UIElement.CanDrag`, `AllowDrop`, `DragStarting`, `DragEnter`, `DragOver`, `DragLeave`, `Drop`, `DropCompleted`, `StartDragAsync`, `DataPackageView.Properties`; in-app only |
 | `Windows.Storage.Streams` (references) | `RandomAccessStreamReference` from a file, a stream or a `file:`, `ms-appx:`, `ms-appdata:`, `http:` or `https:` URI; `DataPackage.SetBitmap`, `SetStorageItems` and `DataPackageView.GetBitmapAsync`, `GetStorageItemsAsync` (in-process); `Clipboard.IsHistoryEnabled` and `IsRoamingEnabled` answer false |
 | `Windows.Foundation.Collections` | `ValueSet` (values limited to WinRT value types, as the real one), `PropertySet`, `IPropertySet`, `IObservableMap<K, V>`, `IObservableVector<T>` |
 | `Windows.Globalization` | `Language` (tag, display and native names, ISO 639-2 `AbbreviatedName`, `Script`, `LayoutDirection`), `ApplicationLanguages` (`Languages`, `ManifestLanguages`, in-memory `PrimaryLanguageOverride`, which also starts the `ResourceLoader` lookup), `CalendarIdentifiers`, `ClockIdentifiers`, `DayOfWeek` |
@@ -62,7 +65,11 @@ Differences from Windows that apps can see:
   unpackaged app). Data lives in `<local application data>/Packages/<name>_<publisher id>/`.
 - `Clipboard.GetContent` returns what this process put on the clipboard (GTK 4 reads the clipboard asynchronously),
   and `ContentChanged` reports only this process's changes.
-- Input and output stream interfaces carry no `ReadAsync`/`WriteAsync` (no `IBuffer`); use `AsStream()`.
+- Input and output stream interfaces carry no `ReadAsync`/`WriteAsync`; use `AsStream()`. `IBuffer` is only the `Buffer` of this layer and `AsBuffer`.
+- `FrameworkElement.MeasureOverride` and `ArrangeOverride` take effect only on a class that derives directly from
+  `Panel`; on a subclass of `Grid`, `StackPanel`, `Canvas`, a control or a plain `FrameworkElement` they are not called
+  (a Debug trace says so once), and the value `ArrangeOverride` returns is ignored (the final size is used).
+- Drag and drop works inside the app only (`CanDrag`, `AllowDrop`, `StartDragAsync`); `Windows.ApplicationModel.DataTransfer.DragDrop.Core` is not implemented.
 - `StandardDataFormats` string values and the `(2)` suffix of `GenerateUniqueName` follow the Windows behaviour as
   documented; they are not checked against the Windows runtime.
 - Completion handlers and `await` continuations run on the thread pool when the caller has no synchronisation context.
@@ -82,8 +89,10 @@ Differences from Windows that apps can see:
 | `Windows.Services` | Windows services (maps, store) are not implemented |
 | `Windows.Perception` | mixed reality APIs are not implemented |
 | `Windows.Management` | Windows management APIs are not implemented |
-| `Windows.Graphics.Imaging` | thumbnails, bitmap properties, `BitmapBuffer`, `IBuffer`-based members, HEIF, WebP, JPEG XR and ICO are not implemented; `BitmapDecoder`, `BitmapEncoder` and `SoftwareBitmap` are |
+| `Windows.Graphics.Imaging` | thumbnails, bitmap properties, `BitmapBuffer`, HEIF, WebP, JPEG XR and ICO are not implemented; `BitmapDecoder`, `BitmapEncoder` and `SoftwareBitmap` are |
 | `Windows.Graphics.Printing` | printing is not implemented |
+| `Windows.Storage.Search` | the folder and item query results, content indexing and query change tracking are not implemented; `QueryOptions` and `StorageFileQueryResult` are |
+| `Windows.ApplicationModel.DataTransfer.DragDrop.Core` | `CoreDragDropManager` and the core drag and drop interop are not implemented; use `UIElement.CanDrag`, `AllowDrop` and `StartDragAsync` |
 | `Windows.Graphics.Capture` | screen capture is not implemented |
 | `Windows.Graphics.Display` | display information is not implemented |
 | `Windows.Foundation.Metadata` | the metadata attributes are not implemented; ApiInformation is |

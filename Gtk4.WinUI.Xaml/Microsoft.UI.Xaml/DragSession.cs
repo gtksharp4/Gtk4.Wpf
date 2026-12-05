@@ -125,20 +125,24 @@ sealed class DragSession
 		_result.TrySetResult(result);
 	}
 
-	/// <summary>Raises a drag event on each drop target of the chain, innermost first, until one handles it.</summary>
+	/// <summary>
+	/// Raises a drag event on each drop target of the chain, innermost first, with one set of arguments, until a
+	/// handler sets Handled. The result is the accepted operation the handlers left, limited to the allowed ones.
+	/// </summary>
 	DataPackageOperation Raise(List<UIElement> chain, Point host, DragDropModifiers modifiers,
 		Action<UIElement, DragEventArgs> invoke, DataPackageOperation preset)
 	{
-		var accepted = DataPackageOperation.None;
-		foreach (var element in chain.ToArray())
+		var targets = chain.ToArray();
+		if (targets.Length == 0)
+			return DataPackageOperation.None;
+		var args = new DragEventArgs(this, host, modifiers, targets[0]) { AcceptedOperation = preset };
+		foreach (var element in targets)
 		{
-			var args = new DragEventArgs(this, host, modifiers, element) { AcceptedOperation = preset };
 			invoke(element, args);
-			accepted = args.AcceptedOperation & AllowedOperations;
-			if (args.Handled || accepted != DataPackageOperation.None)
+			if (args.Handled)
 				break;
 		}
-		return accepted;
+		return args.AcceptedOperation & AllowedOperations;
 	}
 
 	List<UIElement> TargetsAt(Point host)

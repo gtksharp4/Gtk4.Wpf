@@ -183,6 +183,73 @@ public class DragAndContextTests : GtkTestBase
 		});
 	}
 
+
+	[Fact]
+	public void StartDragAsync_without_CanDrag_is_driven_by_the_peer_mouse_events_and_completes()
+	{
+		Run(() =>
+		{
+			using var rig = new Rig();
+			Assert.False(rig.Source.CanDrag);
+			rig.Target.AllowDrop = true;
+			var log = new List<string>();
+			rig.Target.DragOver += (s, e) => { log.Add("over"); e.AcceptedOperation = DataPackageOperation.Copy; };
+			rig.Target.Drop += (s, e) => { log.Add("drop"); e.AcceptedOperation = DataPackageOperation.Copy; };
+			DataPackageOperation completed = DataPackageOperation.None;
+			rig.Source.DropCompleted += (s, e) => completed = e.DropResult;
+			rig.Source.DragStarting += (s, e) => e.Data.SetText("x");
+			var op = rig.Source.StartDragAsync(Pointer(rig.Centre(rig.Source)));
+			Assert.NotNull(rig.Source.ActiveDrag);
+			var inTarget = new Wpf.Point(rig.Centre(rig.Target).X, 50);
+			rig.Source.Peer.RaiseMouseMove(inTarget);
+			rig.Source.Peer.RaiseMouseButton(WpfInput.MouseButton.Left, inTarget, 1, false);
+			Assert.Equal(new[] { "over", "over", "drop" }, log);
+			Assert.Equal(DataPackageOperation.Copy, completed);
+			Assert.Equal(DataPackageOperation.Copy, op.GetResults());
+			Assert.Null(rig.Source.ActiveDrag);
+			rig.Source.Peer.RaiseMouseMove(inTarget);
+			Assert.Equal(3, log.Count);
+		});
+	}
+
+	[Fact]
+	public void A_drag_event_bubbles_to_outer_targets_until_Handled_and_they_share_the_arguments()
+	{
+		Run(() =>
+		{
+			var inner = new Border { Width = 100, Height = 100, AllowDrop = true,
+				Background = new SolidColorBrush(Color.FromArgb(255, 1, 2, 3)) };
+			var outer = new Border { Child = inner, AllowDrop = true, Width = 100, Height = 100 };
+			var source = new Border { Width = 100, Height = 100 };
+			var row = new StackPanel { Orientation = Orientation.Horizontal };
+			row.Children.Add(source);
+			row.Children.Add(outer);
+			using var harness = new LayoutHarness(row, 300, 100);
+			var r = harness.Allocation(inner);
+			var host = new Point(r.X + 50, r.Y + 50);
+			object? innerOriginal = null;
+			DataPackageOperation outerSaw = DataPackageOperation.None;
+			object? outerOriginal = null;
+			inner.DragOver += (s, e) =>
+			{
+				innerOriginal = e.OriginalSource;
+				e.AcceptedOperation = DataPackageOperation.Copy;
+			};
+			outer.DragOver += (s, e) => { outerSaw = e.AcceptedOperation; outerOriginal = e.OriginalSource; };
+			var session = source.BeginDrag(host);
+			session.Move(host, DragDropModifiers.LeftButton);
+			Assert.Equal(DataPackageOperation.Copy, outerSaw);
+			Assert.Same(inner, innerOriginal);
+			Assert.Same(inner, outerOriginal);
+			Assert.Equal(DataPackageOperation.Copy, session.Accepted);
+
+			outerSaw = DataPackageOperation.None;
+			inner.DragOver += (s, e) => e.Handled = true;
+			session.Move(host, DragDropModifiers.LeftButton);
+			Assert.Equal(DataPackageOperation.None, outerSaw);
+			session.Cancel(default, DragDropModifiers.None);
+		});
+	}
 	[Fact]
 	public void AcceptedOperation_is_limited_to_the_allowed_operations_and_DragEventArgs_carry_position_and_data()
 	{

@@ -77,12 +77,12 @@ public static class WindowsRuntimeBufferExtensions
 		buffer != null && otherBuffer != null && ReferenceEquals(Bytes(buffer, out int a), Bytes(otherBuffer, out int b))
 		&& a == b;
 
-	/// <summary>A stream over the buffer's bytes (0 to Length); writes go to the buffer.</summary>
+	/// <summary>A fixed-size stream over the bytes 0 to Length; writes go to the buffer but do not grow it.</summary>
 	public static Stream AsStream(this IBuffer source)
 	{
 		if (source == null) throw new ArgumentNullException(nameof(source));
 		var bytes = Bytes(source, out int offset);
-		return new MemoryStream(bytes, offset, (int)source.Capacity, writable: true);
+		return new MemoryStream(bytes, offset, (int)source.Length, writable: true);
 	}
 
 	static byte[] Bytes(IBuffer buffer, out int offset)

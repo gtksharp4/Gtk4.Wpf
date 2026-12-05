@@ -141,4 +141,35 @@ public class LayoutOverridesTests : GtkTestBase
 
 		public Size CallArrange(Size s) => ArrangeOverride(s);
 	}
+
+	sealed class OverridingGrid : Grid
+	{
+		public int Calls;
+
+		protected override Size MeasureOverride(Size availableSize)
+		{
+			Calls++;
+			return base.MeasureOverride(availableSize);
+		}
+
+		protected override Size ArrangeOverride(Size finalSize)
+		{
+			Calls++;
+			return base.ArrangeOverride(finalSize);
+		}
+	}
+
+	[Fact]
+	public void The_overrides_of_a_Grid_subclass_are_not_called_and_the_Grid_lays_its_children_out()
+	{
+		Run(() =>
+		{
+			var grid = new OverridingGrid { HorizontalAlignment = HorizontalAlignment.Left };
+			var child = Box(20, 20);
+			grid.Children.Add(child);
+			using var harness = new LayoutHarness(grid, 300, 200);
+			Assert.Equal(0, grid.Calls);
+			Assert.Equal(20, harness.Allocation(child).Width, 1);
+		});
+	}
 }

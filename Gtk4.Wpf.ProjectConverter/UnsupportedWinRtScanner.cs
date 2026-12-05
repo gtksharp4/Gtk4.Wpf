@@ -46,8 +46,10 @@ static class UnsupportedWinRtScanner
 		("Windows.ApplicationModel.ExtendedExecution", "extended execution is not implemented"),
 		("Windows.ApplicationModel.UserActivities", "user activities are not implemented"),
 		("Windows.ApplicationModel.DataTransfer.ShareTarget", "sharing is not implemented"),
+		("Windows.ApplicationModel.DataTransfer.DragDrop.Core", "CoreDragDropManager and the core drag and drop interop are not implemented; use UIElement.CanDrag, AllowDrop and StartDragAsync"),
 		("Windows.ApplicationModel.DataTransfer.DataTransferManager", "the share contract is not implemented"),
 		("Windows.Storage.AccessCache", "StorageApplicationPermissions are not implemented: paths stay valid, no token is needed"),
+		("Windows.Storage.Search", "storage queries are implemented in part (QueryOptions, StorageFileQueryResult); folder and item query results, content indexing and query change tracking are not"),
 		("Windows.Storage.Compression", "storage compression is not implemented; use System.IO.Compression"),
 		("Windows.Storage.Provider", "cloud file providers are not implemented"),
 		("Windows.Storage.Streams.DataReader", "DataReader is not implemented; use StreamReader over AsStream()"),
@@ -101,11 +103,20 @@ static class UnsupportedWinRtScanner
 		"Microsoft.Windows.AppLifecycle",
 		"Windows.Foundation.Metadata",
 		"Windows.Graphics.Imaging",
+		"Windows.Storage.Search",
 	};
 
 	/// <summary>Types (or namespaces) below a rule's prefix that the layer implements, so they are not reported.</summary>
 	internal static readonly string[] ImplementedTypes =
 	{
+		"Windows.Storage.Search.QueryOptions",
+		"Windows.Storage.Search.StorageFileQueryResult",
+		"Windows.Storage.Search.IStorageQueryResultBase",
+		"Windows.Storage.Search.FolderDepth",
+		"Windows.Storage.Search.IndexerOption",
+		"Windows.Storage.Search.DateStackOption",
+		"Windows.Storage.Search.CommonFileQuery",
+		"Windows.Storage.Search.SortEntry",
 		"Windows.Globalization.DayOfWeek",
 		"Windows.Globalization.CalendarIdentifiers",
 		"Windows.Globalization.ClockIdentifiers",

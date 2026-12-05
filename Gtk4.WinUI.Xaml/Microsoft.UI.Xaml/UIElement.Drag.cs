@@ -80,7 +80,12 @@ public partial class UIElement
 	{
 		if (pointerPoint == null)
 			throw new ArgumentNullException(nameof(pointerPoint));
-		return BeginDrag(pointerPoint.Position).Task.AsAsyncOperation();
+		// The point is relative to an element the layer does not know, so the live mouse position is used when the
+		// left button is down.
+		var host = WpfInput.Mouse.LeftButton == WpfInput.MouseButtonState.Pressed
+			? CurrentHostPoint()
+			: pointerPoint.Position;
+		return BeginDrag(host).Task.AsAsyncOperation();
 	}
 
 	/// <summary>The drag in progress with this element as its source, or null.</summary>
@@ -91,6 +96,7 @@ public partial class UIElement
 	{
 		var session = new DragSession(this);
 		_drag = session;
+		SubscribeSession();
 		var args = new DragStartingEventArgs(session, host) { OriginalSource = this };
 		_dragStarting?.Invoke(this, args);
 		session.AllowedOperations = args.AllowedOperations;
@@ -114,25 +120,46 @@ public partial class UIElement
 		if (!ReferenceEquals(_drag, session))
 			return;
 		_drag = null;
+		UnsubscribeSession();
 		if (Peer.IsMouseCaptured)
 			Peer.ReleaseMouseCapture();
 		_dropCompleted?.Invoke(this, new DropCompletedEventArgs(result) { OriginalSource = this });
 	}
 
+	/// <summary>CanDrag only arms the press-and-threshold start; a running session has its own handlers.</summary>
 	void OnCanDragChanged(bool value)
 	{
 		Peer.MouseLeftButtonDown -= OnDragMouseDown;
 		Peer.MouseMove -= OnDragMouseMove;
-		Peer.MouseLeftButtonUp -= OnDragMouseUp;
-		Peer.LostMouseCapture -= OnDragLostCapture;
-		Peer.PreviewKeyDown -= OnDragKeyDown;
 		if (!value)
 			return;
 		Peer.MouseLeftButtonDown += OnDragMouseDown;
 		Peer.MouseMove += OnDragMouseMove;
+	}
+
+	/// <summary>Follows the pointer for the life of a session, whether it was started by CanDrag or StartDragAsync.</summary>
+	void SubscribeSession()
+	{
+		UnsubscribeSession();
+		Peer.MouseMove += OnDragSessionMove;
 		Peer.MouseLeftButtonUp += OnDragMouseUp;
 		Peer.LostMouseCapture += OnDragLostCapture;
 		Peer.PreviewKeyDown += OnDragKeyDown;
+	}
+
+	void UnsubscribeSession()
+	{
+		Peer.MouseMove -= OnDragSessionMove;
+		Peer.MouseLeftButtonUp -= OnDragMouseUp;
+		Peer.LostMouseCapture -= OnDragLostCapture;
+		Peer.PreviewKeyDown -= OnDragKeyDown;
+	}
+
+	global::Windows.Foundation.Point CurrentHostPoint()
+	{
+		var root = XamlRoot?.Content?.Peer ?? Peer;
+		var p = WpfInput.Mouse.GetPosition(root);
+		return new global::Windows.Foundation.Point(p.X, p.Y);
 	}
 
 	global::Windows.Foundation.Point HostPoint(WpfInput.MouseEventArgs e)
@@ -154,13 +181,14 @@ public partial class UIElement
 
 	void OnDragMouseDown(object sender, WpfInput.MouseButtonEventArgs e) => _dragOrigin = e.GetPosition(Peer);
 
-	void OnDragMouseMove(object sender, WpfInput.MouseEventArgs e)
+	void OnDragSessionMove(object sender, WpfInput.MouseEventArgs e)
 	{
 		if (_drag is { IsActive: true } active)
-		{
 			active.Move(HostPoint(e), CurrentModifiers());
-			return;
-		}
+	}
+
+	void OnDragMouseMove(object sender, WpfInput.MouseEventArgs e)
+	{
 		if (_drag != null || _dragOrigin is not { } origin || e.LeftButton != WpfInput.MouseButtonState.Pressed)
 			return;
 		var now = e.GetPosition(Peer);

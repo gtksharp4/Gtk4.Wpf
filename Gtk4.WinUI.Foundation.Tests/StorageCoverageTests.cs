@@ -41,6 +41,20 @@ public sealed class StorageCoverageTests : IDisposable
 	}
 
 	[Fact]
+	public void AsStream_spans_Length_not_Capacity()
+	{
+		var empty = new Windows.Storage.Streams.Buffer(16);
+		using (var stream = empty.AsStream())
+			Assert.Equal(0, stream.Length);
+		var partial = new Windows.Storage.Streams.Buffer(16) { Length = 5 };
+		using (var stream = partial.AsStream())
+		{
+			Assert.Equal(5, stream.Length);
+			Assert.Equal(5, stream.Read(new byte[16], 0, 16));
+		}
+	}
+
+	[Fact]
 	public void AsBuffer_ToArray_CopyTo_and_AsStream_share_the_bytes()
 	{
 		var bytes = new byte[] { 1, 2, 3, 4, 5 };
