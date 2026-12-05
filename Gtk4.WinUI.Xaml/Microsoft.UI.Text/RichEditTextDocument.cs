@@ -71,6 +71,36 @@ public sealed class RichEditTextDocument
 		_set(value.Replace("\r\n", "\n").Replace('\r', '\n'));
 	}
 
+	/// <summary>Reads the text (plain UTF-8, or RTF with FormatRtf) from the current position of the stream to its end.</summary>
+	public void LoadFromStream(TextSetOptions options, global::Windows.Storage.Streams.IRandomAccessStream value)
+	{
+		if (value == null) throw new ArgumentNullException(nameof(value));
+		using var reader = new System.IO.StreamReader(
+			System.IO.WindowsRuntimeStreamExtensions.AsStream(value), new UTF8Encoding(false), true, 1024, true);
+		SetText(options, reader.ReadToEnd());
+	}
+
+	/// <summary>Writes the text (plain UTF-8 without a byte order mark, or RTF with FormatRtf) to the stream.</summary>
+	public void SaveToStream(TextGetOptions options, global::Windows.Storage.Streams.IRandomAccessStream value)
+	{
+		if (value == null) throw new ArgumentNullException(nameof(value));
+		GetText(options, out string text);
+		var bytes = new UTF8Encoding(false).GetBytes(text);
+		var stream = System.IO.WindowsRuntimeStreamExtensions.AsStream(value);
+		stream.Write(bytes, 0, bytes.Length);
+		stream.Flush();
+	}
+
+	/// <summary>Undo groups are not modelled: this does nothing.</summary>
+	public void BeginUndoGroup()
+	{
+	}
+
+	/// <summary>Undo groups are not modelled: this does nothing.</summary>
+	public void EndUndoGroup()
+	{
+	}
+
 	static string ToRtf(string text)
 	{
 		var rtf = new StringBuilder(@"{\rtf1\ansi\deff0 ");

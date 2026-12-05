@@ -554,7 +554,13 @@ namespace Gtk4.MarkupCompiler.WinUI
 					return;
 				}
 				if (!_r.TryGetContentProperty(fq, out string prop, out bool isCollection))
-					throw Err(e, "The type '" + fq + "' has no content property, so it cannot contain child content.");
+				{
+					Type listItem = _r.ImplicitListItemType(fq);
+					if (listItem == null)
+						throw Err(e, "The type '" + fq + "' has no content property, so it cannot contain child content.");
+					foreach (Item i in items) Emit(v + ".Add(" + CollectionItem(e, i, listItem) + ");");
+					return;
+				}
 				AddContent(e, v, fq, prop, isCollection, items);
 			}
 

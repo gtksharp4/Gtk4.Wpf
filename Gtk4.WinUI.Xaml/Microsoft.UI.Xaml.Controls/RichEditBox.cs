@@ -70,6 +70,9 @@ public class RichEditBox : Control
 	public static DependencyProperty PlaceholderTextProperty { get; } = DependencyProperty.Register(
 		nameof(PlaceholderText), typeof(string), typeof(RichEditBox), new PropertyMetadata(string.Empty));
 
+	public static DependencyProperty SelectionFlyoutProperty { get; } = DependencyProperty.Register(
+		nameof(SelectionFlyout), typeof(Primitives.FlyoutBase), typeof(RichEditBox), new PropertyMetadata(null!));
+
 	public static DependencyProperty TextAlignmentProperty { get; } = DependencyProperty.Register(
 		nameof(TextAlignment), typeof(TextAlignment), typeof(RichEditBox), new PropertyMetadata(TextAlignment.Left));
 
@@ -125,6 +128,13 @@ public class RichEditBox : Control
 	{
 		get => (string)GetValue(PlaceholderTextProperty);
 		set => SetValue(PlaceholderTextProperty, value ?? string.Empty);
+	}
+
+	/// <summary>Stored only: no selection flyout is shown.</summary>
+	public Primitives.FlyoutBase SelectionFlyout
+	{
+		get => (Primitives.FlyoutBase)GetValue(SelectionFlyoutProperty);
+		set => SetValue(SelectionFlyoutProperty, value);
 	}
 
 	public TextAlignment TextAlignment

@@ -116,6 +116,7 @@ public class SelectorBar : Control
 	readonly ObservableCollection<SelectorBarItem> _items = new ObservableCollection<SelectorBarItem>();
 	readonly StackPanel _row = new StackPanel { Orientation = Orientation.Horizontal };
 	TypedEventHandler<SelectorBar, SelectorBarSelectionChangedEventArgs>? _selectionChanged;
+	SelectorBarItem? _selected;
 	bool _applying;
 
 	public SelectorBar()
@@ -176,7 +177,7 @@ public class SelectorBar : Control
 					old.Owner = null;
 					old.Tapped -= OnItemTapped;
 				}
-		var selected = SelectedItem;
+		var selected = _selected;
 		if (selected != null && !_items.Contains(selected))
 			Select(null);
 		else if (selected == null)
@@ -200,7 +201,7 @@ public class SelectorBar : Control
 			return;
 		if (selected)
 			Select(item);
-		else if (ReferenceEquals(SelectedItem, item))
+		else if (ReferenceEquals(_selected, item))
 			Select(null);
 	}
 
@@ -208,9 +209,15 @@ public class SelectorBar : Control
 	{
 		if (item != null && !_items.Contains(item))
 			item = null;
-		var old = SelectedItem;
-		if (ReferenceEquals(old, item))
+		if (!ReferenceEquals(SelectedItem, item))
+		{
+			_applying = true;
+			try { SetValue(SelectedItemProperty, item!); }
+			finally { _applying = false; }
+		}
+		if (ReferenceEquals(_selected, item))
 			return;
+		_selected = item;
 		_applying = true;
 		try
 		{

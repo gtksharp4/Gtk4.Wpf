@@ -147,9 +147,9 @@ public partial class RadioButtons : Control
 			ArrangeButtons();
 		}
 		else if (dp == SelectedIndexProperty)
-			Commit(ResolveIndex((int)value!), false);
+			Commit(ResolveIndex((int)value!), false, _items.Count == 0);
 		else if (dp == SelectedItemProperty)
-			Commit(value == null ? -1 : _items.IndexOf(value), false);
+			Commit(value == null ? -1 : _items.IndexOf(value), false, _items.Count == 0);
 	}
 
 	void Coerce(DependencyProperty dp, object value)
@@ -177,7 +177,7 @@ public partial class RadioButtons : Control
 			if (index < 0)
 				index = CheckedContainerIndex();
 		}
-		Commit(index, false);
+		Commit(index, false, index < 0 && previous == null && SelectedIndex >= _items.Count);
 	}
 
 	int CheckedContainerIndex()
@@ -256,7 +256,7 @@ public partial class RadioButtons : Control
 	}
 
 	/// <summary>Makes <paramref name="index"/> (or none, -1) the selection and raises SelectionChanged when it changed.</summary>
-	void Commit(int index, bool focus)
+	void Commit(int index, bool focus, bool keepPending = false)
 	{
 		object? oldItem = _selectedItem;
 		object? newItem = index >= 0 ? _items[index] : null;
@@ -266,7 +266,7 @@ public partial class RadioButtons : Control
 		_syncing = true;
 		try
 		{
-			if (!(_items.Count == 0 && index < 0))
+			if (!keepPending)
 			{
 				SetValue(SelectedIndexProperty, index);
 				SetValue(SelectedItemProperty, newItem!);

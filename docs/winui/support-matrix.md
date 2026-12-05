@@ -26,13 +26,13 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.UI.Dispatching` | 4 | 1 | 0 |
 | `Microsoft.UI.Input` | 5 | 0 | 13 |
 | `Microsoft.UI.System` | 0 | 0 | 1 |
-| `Microsoft.UI.Text` | 1 | 0 | 9 |
+| `Microsoft.UI.Text` | 3 | 1 | 7 |
 | `Microsoft.UI.Windowing` | 9 | 2 | 5 |
 | `Microsoft.UI.Xaml` | 60 | 6 | 18 |
 | `Microsoft.UI.Xaml.Automation` | 5 | 1 | 0 |
 | `Microsoft.UI.Xaml.Automation.Peers` | 40 | 1 | 2 |
 | `Microsoft.UI.Xaml.Automation.Provider` | 10 | 0 | 0 |
-| `Microsoft.UI.Xaml.Controls` | 179 | 20 | 147 |
+| `Microsoft.UI.Xaml.Controls` | 198 | 22 | 127 |
 | `Microsoft.UI.Xaml.Controls.AnimatedVisuals` | 0 | 0 | 7 |
 | `Microsoft.UI.Xaml.Controls.Charts` | 0 | 0 | 21 |
 | `Microsoft.UI.Xaml.Controls.Primitives` | 20 | 0 | 6 |
@@ -100,7 +100,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.UI.StartScreen` | 0 | 0 | 3 |
 | `Windows.UI.Text` | 3 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 0 | 0 | 1 |
-| **Total** | 587 | 44 | 481 |
+| **Total** | 608 | 47 | 459 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -246,10 +246,11 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ITextRange` | interface | unsupported |  |
 | `MarkerType` | enum | unsupported |  |
 | `RichEditMathMode` | enum | unsupported |  |
+| `RichEditTextDocument` | class | partial | `GetMathML`, `GetRange`, `Selection`, `SetMathML`, `SetMathMode` |
 | `TextConstants` | class | unsupported |  |
-| `TextGetOptions` | enum | unsupported |  |
+| `TextGetOptions` | enum | implemented |  |
 | `TextRangeUnit` | enum | unsupported |  |
-| `TextSetOptions` | enum | unsupported |  |
+| `TextSetOptions` | enum | implemented |  |
 
 ## Microsoft.UI.Windowing
 
@@ -439,7 +440,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `AnimatedIcon` | class | unsupported |  |
+| `AnimatedIcon` | class | partial | `Source` |
 | `AnimatedVisualPlayer` | class | unsupported |  |
 | `AnnotatedScrollBar` | class | unsupported |  |
 | `AnnotatedScrollBarDetailLabelRequestedEventArgs` | class | unsupported |  |
@@ -509,7 +510,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `DatePickerSelectedValueChangedEventArgs` | class | implemented |  |
 | `DatePickerValueChangedEventArgs` | class | implemented |  |
 | `DragItemsStartingEventArgs` | class | unsupported |  |
-| `DropDownButton` | class | unsupported |  |
+| `DropDownButton` | class | implemented |  |
 | `ExpandDirection` | enum | implemented |  |
 | `Expander` | class | partial | `TemplateSettings` |
 | `ExpanderCollapsedEventArgs` | class | implemented |  |
@@ -563,7 +564,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ItemClickEventHandler` | class | implemented |  |
 | `ItemCollection` | class | implemented |  |
 | `ItemCollectionTransitionProvider` | class | unsupported |  |
-| `ItemContainer` | class | unsupported |  |
+| `ItemContainer` | class | implemented |  |
 | `ItemContainerMultiSelectMode` | enum | unsupported |  |
 | `ItemContainerUserInvokeMode` | enum | unsupported |  |
 | `ItemContainerUserSelectMode` | enum | unsupported |  |
@@ -645,8 +646,8 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `PasswordBox` | class | implemented |  |
 | `PasswordBoxPasswordChangingEventArgs` | class | implemented |  |
 | `PasswordRevealMode` | enum | implemented |  |
-| `PersonPicture` | class | unsupported |  |
-| `PersonPictureTemplateSettings` | class | unsupported |  |
+| `PersonPicture` | class | partial | `Contact` |
+| `PersonPictureTemplateSettings` | class | implemented |  |
 | `PipsPager` | class | unsupported |  |
 | `PipsPagerButtonVisibility` | enum | unsupported |  |
 | `PipsPagerSelectedIndexChangedEventArgs` | class | unsupported |  |
@@ -663,7 +664,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ProgressRing` | class | partial | `TemplateSettings` |
 | `ProgressRingTemplateSettings` | class | unsupported |  |
 | `RadioButton` | class | implemented |  |
-| `RadioButtons` | class | unsupported |  |
+| `RadioButtons` | class | implemented |  |
 | `RadioMenuFlyoutItem` | class | partial | `GetAreCheckStatesEnabled`, `SetAreCheckStatesEnabled` |
 | `RatingControl` | class | implemented |  |
 | `RatingItemFontInfo` | class | implemented |  |
@@ -674,7 +675,8 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `RefreshStateChangedEventArgs` | class | unsupported |  |
 | `RefreshVisualizer` | class | unsupported |  |
 | `RelativePanel` | class | unsupported |  |
-| `RichEditBox` | class | unsupported |  |
+| `RichEditBox` | class | implemented |  |
+| `RichEditBoxTextChangingEventArgs` | class | implemented |  |
 | `RichTextBlock` | class | partial | `OverflowContentTarget`, `SelectedText`, `SelectionChanged`, `TextHighlighters` |
 | `RichTextBlockOverflow` | class | unsupported |  |
 | `RowDefinition` | class | implemented |  |
@@ -701,13 +703,13 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ScrollingZoomOptions` | class | unsupported |  |
 | `SelectionChangedEventArgs` | class | implemented |  |
 | `SelectionChangedEventHandler` | class | implemented |  |
-| `SelectorBar` | class | unsupported |  |
-| `SelectorBarItem` | class | unsupported |  |
-| `SelectorBarSelectionChangedEventArgs` | class | unsupported |  |
+| `SelectorBar` | class | implemented |  |
+| `SelectorBarItem` | class | implemented |  |
+| `SelectorBarSelectionChangedEventArgs` | class | implemented |  |
 | `SemanticZoom` | class | unsupported |  |
 | `Slider` | class | implemented |  |
-| `SplitButton` | class | unsupported |  |
-| `SplitButtonClickEventArgs` | class | unsupported |  |
+| `SplitButton` | class | implemented |  |
+| `SplitButtonClickEventArgs` | class | implemented |  |
 | `SplitMenuFlyoutItem` | class | unsupported |  |
 | `SplitView` | class | implemented |  |
 | `SplitViewDisplayMode` | enum | implemented |  |
@@ -717,12 +719,12 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `StackPanel` | class | implemented |  |
 | `StretchDirection` | enum | unsupported |  |
 | `StyleSelector` | class | unsupported |  |
-| `SwipeBehaviorOnInvoked` | enum | unsupported |  |
-| `SwipeControl` | class | unsupported |  |
-| `SwipeItem` | class | unsupported |  |
-| `SwipeItemInvokedEventArgs` | class | unsupported |  |
-| `SwipeItems` | class | unsupported |  |
-| `SwipeMode` | enum | unsupported |  |
+| `SwipeBehaviorOnInvoked` | enum | implemented |  |
+| `SwipeControl` | class | implemented |  |
+| `SwipeItem` | class | implemented |  |
+| `SwipeItemInvokedEventArgs` | class | implemented |  |
+| `SwipeItems` | class | implemented |  |
+| `SwipeMode` | enum | implemented |  |
 | `Symbol` | enum | implemented |  |
 | `SymbolIcon` | class | implemented |  |
 | `SymbolIconSource` | class | implemented |  |
@@ -757,8 +759,8 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `TitleBar` | class | partial | `AutoRefreshDragRegions`, `GetIsDragRegion`, `IsDragRegionProperty`, `RecomputeDragRegions`, `SetIsDragRegion`, `TemplateSettings` |
 | `TitleBarTemplateSettings` | class | unsupported |  |
 | `ToggleMenuFlyoutItem` | class | implemented |  |
-| `ToggleSplitButton` | class | unsupported |  |
-| `ToggleSplitButtonIsCheckedChangedEventArgs` | class | unsupported |  |
+| `ToggleSplitButton` | class | implemented |  |
+| `ToggleSplitButtonIsCheckedChangedEventArgs` | class | implemented |  |
 | `ToggleSwitch` | class | implemented |  |
 | `ToolTip` | class | implemented |  |
 | `ToolTipService` | class | implemented |  |
