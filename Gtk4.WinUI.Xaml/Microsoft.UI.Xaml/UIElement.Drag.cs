@@ -19,7 +19,10 @@ public partial class UIElement
 	TypedEventHandler<UIElement, DragStartingEventArgs>? _dragStarting;
 	TypedEventHandler<UIElement, DropCompletedEventArgs>? _dropCompleted;
 	DragSession? _drag;
-	Wpf.Point? _dragOrigin;
+	// Doubles, not a Wpf.Point?: a value-type field of an engine type would make loading UIElement need
+	// Gtk4.WindowsBase, which the markup compiler does not reference when it reflects over the app types.
+	double _dragOriginX, _dragOriginY;
+	bool _hasDragOrigin;
 
 	public static DependencyProperty CanDragProperty { get; } = DependencyProperty.Register(
 		nameof(CanDrag), typeof(bool), typeof(UIElement), new PropertyMetadata(false,
@@ -179,7 +182,11 @@ public partial class UIElement
 		return result;
 	}
 
-	void OnDragMouseDown(object sender, WpfInput.MouseButtonEventArgs e) => _dragOrigin = e.GetPosition(Peer);
+	void OnDragMouseDown(object sender, WpfInput.MouseButtonEventArgs e)
+	{
+		var origin = e.GetPosition(Peer);
+		(_dragOriginX, _dragOriginY, _hasDragOrigin) = (origin.X, origin.Y, true);
+	}
 
 	void OnDragSessionMove(object sender, WpfInput.MouseEventArgs e)
 	{
@@ -189,18 +196,18 @@ public partial class UIElement
 
 	void OnDragMouseMove(object sender, WpfInput.MouseEventArgs e)
 	{
-		if (_drag != null || _dragOrigin is not { } origin || e.LeftButton != WpfInput.MouseButtonState.Pressed)
+		if (_drag != null || !_hasDragOrigin || e.LeftButton != WpfInput.MouseButtonState.Pressed)
 			return;
 		var now = e.GetPosition(Peer);
-		if (Math.Abs(now.X - origin.X) < DragThreshold && Math.Abs(now.Y - origin.Y) < DragThreshold)
+		if (Math.Abs(now.X - _dragOriginX) < DragThreshold && Math.Abs(now.Y - _dragOriginY) < DragThreshold)
 			return;
-		_dragOrigin = null;
+		_hasDragOrigin = false;
 		BeginDrag(HostPoint(e));
 	}
 
 	void OnDragMouseUp(object sender, WpfInput.MouseButtonEventArgs e)
 	{
-		_dragOrigin = null;
+		_hasDragOrigin = false;
 		if (_drag is { IsActive: true } active)
 			active.Release(HostPoint(e), CurrentModifiers());
 	}
