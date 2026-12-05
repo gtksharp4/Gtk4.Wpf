@@ -140,7 +140,7 @@ Differences from Windows that apps can see:
 | `Windows.UI.WebUI` | WebUI is not implemented |
 | `Windows.UI.Xaml` | this is UWP XAML; WinUI 3 uses Microsoft.UI.Xaml |
 | `Microsoft.Windows.AppLifecycle` | ActivationRegistrationManager is not implemented; AppInstance is |
-| `Microsoft.Windows.AppNotifications` | only part of the API is implemented (no `AppNotificationManager` click activation on Windows, no standard toast background tasks) |
+| `Microsoft.Windows.AppNotifications` | only part of the API is implemented (`NotificationInvoked` is never raised (no click activation on any OS); on Linux and macOS only title and body are shown, not buttons, inputs, images or progress updates; no standard toast background tasks) |
 | `Microsoft.Windows.PushNotifications` | push notifications are not implemented |
 | `Microsoft.Windows.BadgeNotifications` | only part of the API is implemented: `BadgeNotificationManager` records the badge and has no visible effect |
 | `Microsoft.Windows.Management.Deployment` | package deployment is not implemented |

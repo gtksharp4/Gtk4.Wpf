@@ -69,8 +69,10 @@ public sealed class ResourceMap
 
 	public ResourceMap? TryGetSubtree(string reference)
 	{
-		string key = Key(reference) + ".";
 		var entries = Store.Entries(_map);
+		if (_prefix.Length == 0 && reference.Trim('/').Equals(_map, StringComparison.OrdinalIgnoreCase))
+			return entries == null ? null : new ResourceMap(_manager, _map, string.Empty);
+		string key = Key(reference) + ".";
 		return entries != null && entries.Keys.Any(k => k.StartsWith(key, StringComparison.Ordinal))
 			? new ResourceMap(_manager, _map, key) : null;
 	}

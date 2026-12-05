@@ -61,6 +61,7 @@ public sealed class MediaPlayer : IDisposable
 	bool _autoPlay;
 	bool _looping;
 	bool _opened;
+	bool _playRequested;
 	bool _disposed;
 	double _volume = 1.0;
 	bool _muted;
@@ -89,13 +90,15 @@ public sealed class MediaPlayer : IDisposable
 			_opened = false;
 			if (value is MediaSource media)
 			{
+				_playRequested = _autoPlay;
 				SetState(MediaPlayerState.Opening);
 				_engine.Source = media.Location;
-				if (_autoPlay)
+				if (_playRequested)
 					_engine.Play();
 			}
 			else
 			{
+				_playRequested = false;
 				_engine.Close();
 				_engine.Source = null;
 				SetState(MediaPlayerState.Closed);
@@ -107,7 +110,13 @@ public sealed class MediaPlayer : IDisposable
 	public bool AutoPlay
 	{
 		get => _autoPlay;
-		set => _autoPlay = value;
+		set
+		{
+			_autoPlay = value;
+			// AutoPlay set after the source (XAML attribute order) still applies to a source that is opening.
+			if (value && _source != null && !_opened)
+				_playRequested = true;
+		}
 	}
 
 	public bool IsLoopingEnabled
@@ -171,6 +180,7 @@ public sealed class MediaPlayer : IDisposable
 		ThrowIfDisposed();
 		if (_source == null)
 			return;
+		_playRequested = true;
 		_engine.Play();
 		if (_opened)
 			SetState(MediaPlayerState.Playing);
@@ -179,6 +189,7 @@ public sealed class MediaPlayer : IDisposable
 	public void Pause()
 	{
 		ThrowIfDisposed();
+		_playRequested = false;
 		_engine.Pause();
 		if (_opened)
 			SetState(MediaPlayerState.Paused);
@@ -201,12 +212,20 @@ public sealed class MediaPlayer : IDisposable
 		SetState(MediaPlayerState.Closed);
 	}
 
-	void Opened()
+	internal void Opened()
 	{
 		_opened = true;
 		if (_source is MediaSource media && _engine.NaturalDuration.HasTimeSpan)
 			media.Duration = _engine.NaturalDuration.TimeSpan;
-		SetState(_autoPlay ? MediaPlayerState.Playing : MediaPlayerState.Paused);
+		if (_playRequested)
+		{
+			_engine.Play();
+			SetState(MediaPlayerState.Playing);
+		}
+		else
+		{
+			SetState(MediaPlayerState.Paused);
+		}
 		MediaOpened?.Invoke(this, new object());
 	}
 

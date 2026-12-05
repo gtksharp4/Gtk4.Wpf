@@ -131,7 +131,7 @@ public sealed class AppNotificationManager
 		if (data == null)
 			throw new ArgumentNullException(nameof(data));
 		var backend = Backend;
-		return Async.Run(() =>
+		return Sync(() =>
 		{
 			if (backend == null)
 				return AppNotificationProgressResult.Unsupported;
@@ -192,10 +192,19 @@ public sealed class AppNotificationManager
 		NotificationInvoked?.Invoke(this, new AppNotificationActivatedEventArgs(
 			argument, NotificationArguments.Decode(argument), userInput));
 
+	// GApplication is not thread-safe: the work runs on the calling thread and the result is already complete.
+	static IAsyncOperation<T> Sync<T>(Func<T> work) => Async.FromTask(System.Threading.Tasks.Task.FromResult(work()));
+
+	static IAsyncAction Sync(Action work)
+	{
+		work();
+		return Async.FromTask(System.Threading.Tasks.Task.CompletedTask);
+	}
+
 	IAsyncAction Remove(Func<AppNotification, bool> match)
 	{
 		var backend = Backend;
-		return Async.Run(() =>
+		return Sync(() =>
 		{
 			List<AppNotification> removed;
 			lock (_gate)

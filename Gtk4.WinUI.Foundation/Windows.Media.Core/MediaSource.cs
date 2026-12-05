@@ -95,7 +95,10 @@ public sealed class MediaSource : IMediaPlaybackSource, IDisposable
 			throw new ArgumentNullException(nameof(uri));
 		if (!uri.IsAbsoluteUri)
 			throw new ArgumentException("The URI must be absolute.", nameof(uri));
-		return new MediaSource(uri, uri, null);
+		// GIO knows no ms-appx or ms-appdata scheme: the player opens the file they name.
+		bool appUri = uri.Scheme.Equals("ms-appx", StringComparison.OrdinalIgnoreCase)
+			|| uri.Scheme.Equals("ms-appdata", StringComparison.OrdinalIgnoreCase);
+		return new MediaSource(appUri ? new Uri(StoragePaths.ResolveUri(uri)) : uri, uri, null);
 	}
 
 	public static MediaSource CreateFromStorageFile(IStorageFile file)

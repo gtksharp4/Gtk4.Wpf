@@ -93,4 +93,14 @@ public sealed class ResourceManagerTests
 		Assert.Equal(0u, map.ResourceCount);
 		Assert.Null(map.TryGetValue("Title"));
 	}
+
+	[Fact]
+	public void The_subtree_named_after_the_map_is_the_whole_map()
+	{
+		var map = Manager().MainResourceMap;
+		var named = map.GetSubtree("ManagerMap");
+		Assert.Equal(map.ResourceCount, named.ResourceCount);
+		Assert.Equal("Main", named.GetValue("Title").ValueAsString);
+		Assert.Equal("Open", map.TryGetSubtree("managermap/")!.GetValue("Menu/File/Open").ValueAsString);
+	}
 }

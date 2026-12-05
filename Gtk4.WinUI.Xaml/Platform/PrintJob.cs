@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using global::Windows.Graphics.Printing;
+using global::Windows.Graphics.Printing.OptionDetails;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Printing;
 using WpfControls = System.Windows.Controls;
@@ -71,6 +72,7 @@ static class PrintJob
 			return true;
 		}
 		Apply(choice.Value, options);
+		PrintTaskOptionDetails.GetFromPrintTaskOptions(options).RaiseBeginValidation();
 
 		IReadOnlyList<UIElement> pages;
 		try

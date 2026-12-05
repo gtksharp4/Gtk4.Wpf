@@ -115,15 +115,33 @@ public class PrintDocument : DependencyObject
 	{
 	}
 
+	/// <summary>How long a job waits for <see cref="AddPagesComplete"/> after the <c>AddPages</c> handlers returned.</summary>
+	internal static TimeSpan AddPagesTimeout { get; set; } = TimeSpan.FromSeconds(10);
+
 	/// <summary>Runs <c>Paginate</c> then <c>AddPages</c> for a job with <paramref name="options"/>; returns the pages.</summary>
 	internal IReadOnlyList<UIElement> BuildPages(PrintTaskOptions options)
 	{
 		_pages.Clear();
 		AddPagesCompleted = false;
 		PreviewPageCount = 0;
+		_previews.Clear();
 		Paginate?.Invoke(this, new PaginateEventArgs(options, 1));
 		AddPages?.Invoke(this, new AddPagesEventArgs(options));
+		WaitForAddPagesComplete();
 		return _pages.ToArray();
+	}
+
+	// An app may add pages later and call AddPagesComplete then: keep the GTK loop running until it does.
+	void WaitForAddPagesComplete()
+	{
+		var end = DateTime.UtcNow + AddPagesTimeout;
+		while (!AddPagesCompleted && DateTime.UtcNow < end)
+		{
+			if (Gtk.Application.EventsPending())
+				Gtk.Application.RunIteration(false);
+			else
+				System.Threading.Thread.Sleep(5);
+		}
 	}
 }
 

@@ -74,7 +74,7 @@ static class UnsupportedWinRtScanner
 		("Windows.UI.WebUI", "WebUI is not implemented"),
 		("Windows.UI.Xaml", "this is UWP XAML; WinUI 3 uses Microsoft.UI.Xaml"),
 		("Microsoft.Windows.AppLifecycle", "AppInstance and activation redirection are not implemented"),
-		("Microsoft.Windows.AppNotifications", "only part of the app notification API is implemented"),
+		("Microsoft.Windows.AppNotifications", "NotificationInvoked is never raised (no click activation); only title and body are shown on Linux and macOS"),
 		("Microsoft.Windows.PushNotifications", "push notifications are not implemented"),
 		("Microsoft.Windows.BadgeNotifications", "only part of the badge notification API is implemented"),
 		("Microsoft.Windows.Management.Deployment", "package deployment is not implemented"),

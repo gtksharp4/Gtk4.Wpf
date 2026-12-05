@@ -328,24 +328,40 @@ public class PrintingTests : GtkTestBase, IDisposable
 		});
 	}
 
+	/// <summary>Runs <paramref name="action"/> on the GLib loop after <paramref name="milliseconds"/>.</summary>
+	static void Later(uint milliseconds, Action action) =>
+		GLib.Timeout.Add(milliseconds, new GLib.TimeoutHandler(() =>
+		{
+			action();
+			return false;
+		}));
+
 	[Fact]
-	public void A_deferral_in_the_request_handler_is_waited_for()
+	public void Deferrals_in_the_request_and_source_handlers_are_waited_for()
 	{
 		Run(() =>
 		{
 			using var h = new OverlayHarness();
 			PrintJob.Presenter = _ => A4();
 			var document = Document(1);
+			bool taskCreatedAfterHandler = false;
 			TypedEventHandler<PrintManager, PrintTaskRequestedEventArgs> handler = (m, a) =>
 			{
 				var deferral = a.Request.GetDeferral();
-				var task = a.Request.CreatePrintTask("deferred", args =>
+				Later(30, () =>
 				{
-					var inner = args.GetDeferral();
-					args.SetSource(document.DocumentSource);
-					inner.Complete();
+					a.Request.CreatePrintTask("deferred", args =>
+					{
+						var inner = args.GetDeferral();
+						Later(30, () =>
+						{
+							args.SetSource(document.DocumentSource);
+							inner.Complete();
+						});
+					});
+					taskCreatedAfterHandler = true;
+					deferral.Complete();
 				});
-				deferral.Complete();
 			};
 			_manager.PrintTaskRequested += handler;
 			try
@@ -356,7 +372,63 @@ public class PrintingTests : GtkTestBase, IDisposable
 			{
 				_manager.PrintTaskRequested -= handler;
 			}
+			Assert.True(taskCreatedAfterHandler);
 			Assert.Equal(1, PageCount(Pdf));
+		});
+	}
+
+	[Fact]
+	public void Pages_added_after_the_handler_returned_are_printed_once_AddPagesComplete_is_called()
+	{
+		Run(() =>
+		{
+			using var h = new OverlayHarness();
+			PrintJob.Presenter = _ => A4();
+			var document = new PrintDocument();
+			document.AddPages += (s, e) => Later(40, () =>
+			{
+				document.AddPage(Page("late 1"));
+				document.AddPage(Page("late 2"));
+				document.AddPagesComplete();
+			});
+			Assert.True(Print(document));
+			Assert.Equal(2, PageCount(Pdf));
+		});
+	}
+
+	[Fact]
+	public void A_job_that_never_completes_its_pages_is_abandoned_after_the_timeout()
+	{
+		Run(() =>
+		{
+			PrintJob.Presenter = _ => A4();
+			var timeout = PrintDocument.AddPagesTimeout;
+			PrintDocument.AddPagesTimeout = TimeSpan.FromMilliseconds(100);
+			try
+			{
+				var completed = new List<PrintTaskCompletion>();
+				Assert.True(Print(new PrintDocument(), t => t.Completed += (s, e) => completed.Add(e.Completion)));
+				Assert.Equal(new[] { PrintTaskCompletion.Abandoned }, completed);
+			}
+			finally
+			{
+				PrintDocument.AddPagesTimeout = timeout;
+			}
+		});
+	}
+
+	[Fact]
+	public void BeginValidation_is_raised_before_pagination()
+	{
+		Run(() =>
+		{
+			using var h = new OverlayHarness();
+			PrintJob.Presenter = _ => A4();
+			var log = new List<string>();
+			Assert.True(Print(Document(1, log), task =>
+				PrintTaskOptionDetails.GetFromPrintTaskOptions(task.Options).BeginValidation +=
+					(s, e) => log.Add("validate")));
+			Assert.Equal(new[] { "validate", "paginate", "addpages" }, log);
 		});
 	}
 
