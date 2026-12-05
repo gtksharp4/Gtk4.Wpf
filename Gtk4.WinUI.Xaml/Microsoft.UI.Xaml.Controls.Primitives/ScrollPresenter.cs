@@ -46,7 +46,12 @@ public partial class ScrollPresenter : FrameworkElement
 		_inner = inner;
 		_hosted = hosted;
 		if (hosted)
-			ContentHost.Set(this, (WpfC.ContentControl)Peer, inner);
+		{
+			var peer = (WpfC.ContentControl)Peer;
+			ContentHost.Set(this, peer, inner);
+			peer.HorizontalContentAlignment = Wpf.HorizontalAlignment.Stretch;
+			peer.VerticalContentAlignment = Wpf.VerticalAlignment.Stretch;
+		}
 		Forward();
 		SyncComputed();
 	}

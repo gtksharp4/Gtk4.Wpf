@@ -38,9 +38,10 @@ public sealed class ItemsViewSelectionChangedEventArgs
 /// work as there; the default layout is a <see cref="StackLayout"/>) inside a scroll viewer, with an item selection
 /// and item invocation. The selection is tracked on the template root of each item; the items are not wrapped in an
 /// <see cref="ItemContainer"/> (which draws the selection chrome in WinUI), so a selected item has no visual of its
-/// own. ScrollView, the scroll controller and the item transition provider are not offered.
+/// own. The items scroll in a <see cref="ScrollView"/> (the ScrollView property); the item transition provider is
+/// not offered.
 /// </summary>
-public class ItemsView : Control
+public partial class ItemsView : Control
 {
 	readonly ItemsRepeater _repeater = new ItemsRepeater();
 	readonly List<UIElement> _selected = new List<UIElement>();
@@ -50,12 +51,15 @@ public class ItemsView : Control
 
 	public ItemsView()
 	{
-		var scroll = (WpfC.ScrollViewer)Peer;
-		scroll.HorizontalScrollBarVisibility = WpfC.ScrollBarVisibility.Auto;
-		scroll.VerticalScrollBarVisibility = WpfC.ScrollBarVisibility.Auto;
+		_scrollView.ContentOrientation = ScrollingContentOrientation.Both;
+		_scrollView.Content = _repeater;
+		((HostedPanel)_repeater.Peer).MinimumIsNatural = true;
 		_repeater.ElementPrepared += (s, e) => e.Element.Tapped += OnElementTapped;
 		_repeater.ElementClearing += OnElementClearing;
-		ContentHost.Set(this, scroll, _repeater);
+		ContentHost.Set(this, (WpfC.ContentControl)Peer, _scrollView);
+		var host = (WpfC.ContentControl)Peer;
+		host.HorizontalContentAlignment = Wpf.HorizontalAlignment.Stretch;
+		host.VerticalContentAlignment = Wpf.VerticalAlignment.Stretch;
 	}
 
 	public static DependencyProperty CurrentItemIndexProperty { get; } = DependencyProperty.Register(
@@ -141,9 +145,7 @@ public class ItemsView : Control
 		remove => _selectionChanged -= value;
 	}
 
-	internal override Wpf.FrameworkElement CreatePeer() => new WpfC.ScrollViewer();
-
-	internal override IEnumerable<DependencyObject> LogicalChildren => new DependencyObject[] { _repeater };
+	internal override IEnumerable<DependencyObject> LogicalChildren => new DependencyObject[] { _scrollView };
 
 	public bool IsSelected(int itemIndex) =>
 		_repeater.TryGetElement(itemIndex) is { } element && _selected.Contains(element);
