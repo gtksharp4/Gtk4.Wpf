@@ -76,7 +76,8 @@ sealed partial class XamlLoader
 	{
 		// TargetType first: a Style's setters and a template's content are read against it.
 		var attributes = e.Attributes().Where(a => !a.IsNamespaceDeclaration)
-			.OrderBy(a => a.Name.LocalName == "TargetType" ? 0 : 1).ToList();
+			.OrderBy(a => a.Name.LocalName == "TargetType" ? 0
+				: a.Name.NamespaceName.Length == 0 && a.Name.LocalName == "RequestedTheme" ? 2 : 1).ToList();
 		if (obj is Setter setter)
 		{
 			ProcessSetter(setter, e);
@@ -154,7 +155,11 @@ sealed partial class XamlLoader
 		{
 			var ext = ParseExtension(trimmed);
 			string extName = ExtensionName(ext, ctx);
-			object? value = Evaluate(ext, extName, member.Type, ctx);
+			object? value = null;
+			if (extName == "ThemeResource" && obj is FrameworkElement themed)
+				ThemeResources.WithTheme(themed.ActualTheme, () => value = Evaluate(ext, extName, member.Type, ctx));
+			else
+				value = Evaluate(ext, extName, member.Type, ctx);
 			if (value is Data.BindingBase binding && obj is not Setter && member.Dp != null)
 			{
 				Data.BindingOperations.SetBinding((DependencyObject)obj, member.Dp, binding);
@@ -186,8 +191,11 @@ sealed partial class XamlLoader
 		{
 			if (!Equals(member.Get(s), last))
 				return;
-			last = Coerce(Resolve(ext.Positional.Count > 0 ? ext.Positional[0] : ext.Named.FirstOrDefault().Value, scopes, ctx),
-				member.Type, ctx);
+			var theme = ((FrameworkElement)s!).ActualTheme;
+			var resolved = last;
+			ThemeResources.WithTheme(theme, () => resolved = Coerce(Resolve(ext.Positional.Count > 0
+				? ext.Positional[0] : ext.Named.FirstOrDefault().Value, scopes, ctx), member.Type, ctx));
+			last = resolved;
 			member.Set(s, last);
 		};
 	}

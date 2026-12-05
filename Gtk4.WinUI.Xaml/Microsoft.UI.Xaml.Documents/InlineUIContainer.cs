@@ -7,7 +7,9 @@ namespace Microsoft.UI.Xaml.Documents;
 /// An inline that hosts a <see cref="UIElement"/> in the flow of a <c>TextBlock</c> or <c>RichTextBlock</c> paragraph.
 /// The element is drawn and laid out by the engine's inline host. It is not a child of the text control in the element
 /// tree: it does not inherit the text control's DataContext or resources through <see cref="FrameworkElement.Parent"/>.
-/// It contributes no characters to the text.
+/// It contributes no characters to the text. Limitation: the engine creates the host when the text control's widget
+/// is created, so a container added to a text control that is already shown is not displayed; add containers before
+/// the control is shown (as XAML loading does).
 /// </summary>
 [Markup.ContentProperty(Name = "Child")]
 public sealed class InlineUIContainer : Inline

@@ -88,6 +88,24 @@ public class XamlReaderTests : GtkTestBase
 	}
 
 	[Fact]
+	public void RequestedTheme_is_applied_after_the_attributes_that_resolve_theme_resources()
+	{
+		Run(() =>
+		{
+			var root = (Grid)XamlReader.Load(Xaml("Grid", "",
+				"<Grid.Resources><ResourceDictionary><ResourceDictionary.ThemeDictionaries>"
+				+ "<ResourceDictionary x:Key=\"Light\"><SolidColorBrush x:Key=\"K\" Color=\"Red\"/></ResourceDictionary>"
+				+ "<ResourceDictionary x:Key=\"Dark\"><SolidColorBrush x:Key=\"K\" Color=\"Blue\"/></ResourceDictionary>"
+				+ "</ResourceDictionary.ThemeDictionaries></ResourceDictionary></Grid.Resources>"
+				+ "<Grid x:Name=\"G\" RequestedTheme=\"Dark\" Background=\"{ThemeResource K}\"/>"));
+			var g = (Grid)root.FindName("G");
+			Assert.Equal(Microsoft.UI.Colors.Blue, ((SolidColorBrush)g.Background).Color);
+			g.RequestedTheme = ElementTheme.Light;
+			Assert.Equal(Microsoft.UI.Colors.Red, ((SolidColorBrush)g.Background).Color);
+		});
+	}
+
+	[Fact]
 	public void Resources_StaticResource_ThemeResource_and_x_Null()
 	{
 		Run(() =>
@@ -364,28 +382,31 @@ public class XamlReaderTests : GtkTestBase
 	[Fact]
 	public void The_controls_metadata_provider_describes_layer_types()
 	{
-		var provider = new Microsoft.UI.Xaml.XamlTypeInfo.XamlControlsXamlMetaDataProvider();
-		Microsoft.UI.Xaml.XamlTypeInfo.XamlControlsXamlMetaDataProvider.Initialize();
-		var button = provider.GetXamlType("Microsoft.UI.Xaml.Controls.Button");
-		Assert.Equal(typeof(Button), button.UnderlyingType);
-		Assert.True(button.IsConstructible);
-		Assert.Equal("Content", button.ContentProperty.Name);
-		Assert.Equal(typeof(Microsoft.UI.Xaml.Controls.Primitives.ButtonBase), button.BaseType.UnderlyingType);
-		var panel = provider.GetXamlType(typeof(StackPanel));
-		Assert.Equal("Children", panel.ContentProperty.Name);
-		var children = panel.GetMember("Children");
-		Assert.True(children.IsReadOnly);
-		Assert.True(children.Type.IsCollection);
-		Assert.Equal(typeof(UIElement), children.Type.ItemType.UnderlyingType);
-		var row = provider.GetXamlType(typeof(Grid)).GetMember("Row");
-		Assert.True(row.IsAttachable);
-		Assert.True(row.IsDependencyProperty);
-		var instance = (StackPanel)panel.ActivateInstance();
-		panel.AddToVector(children.GetValue(instance), new Button());
-		Assert.Single(instance.Children);
-		Assert.Null(provider.GetXamlType(typeof(string)));
-		Assert.Null(provider.GetXamlType("No.Such.Type"));
-		Assert.Equal(new Thickness(1, 2, 3, 4), provider.GetXamlType(typeof(Thickness)).CreateFromString("1,2,3,4"));
+		Run(() =>
+		{
+			var provider = new Microsoft.UI.Xaml.XamlTypeInfo.XamlControlsXamlMetaDataProvider();
+			Microsoft.UI.Xaml.XamlTypeInfo.XamlControlsXamlMetaDataProvider.Initialize();
+			var button = provider.GetXamlType("Microsoft.UI.Xaml.Controls.Button");
+			Assert.Equal(typeof(Button), button.UnderlyingType);
+			Assert.True(button.IsConstructible);
+			Assert.Equal("Content", button.ContentProperty.Name);
+			Assert.Equal(typeof(Microsoft.UI.Xaml.Controls.Primitives.ButtonBase), button.BaseType.UnderlyingType);
+			var panel = provider.GetXamlType(typeof(StackPanel));
+			Assert.Equal("Children", panel.ContentProperty.Name);
+			var children = panel.GetMember("Children");
+			Assert.True(children.IsReadOnly);
+			Assert.True(children.Type.IsCollection);
+			Assert.Equal(typeof(UIElement), children.Type.ItemType.UnderlyingType);
+			var row = provider.GetXamlType(typeof(Grid)).GetMember("Row");
+			Assert.True(row.IsAttachable);
+			Assert.True(row.IsDependencyProperty);
+			var instance = (StackPanel)panel.ActivateInstance();
+			panel.AddToVector(children.GetValue(instance), new Button());
+			Assert.Single(instance.Children);
+			Assert.Null(provider.GetXamlType(typeof(string)));
+			Assert.Null(provider.GetXamlType("No.Such.Type"));
+			Assert.Equal(new Thickness(1, 2, 3, 4), provider.GetXamlType(typeof(Thickness)).CreateFromString("1,2,3,4"));
+		});
 	}
 
 	[Fact]
@@ -439,10 +460,18 @@ public class XamlReaderTests : GtkTestBase
 	{
 		Run(() =>
 		{
-			var settings = DebugSettings.Instance;
-			settings.LayoutCycleTracingLevel = LayoutCycleTracingLevel.High;
-			Assert.Equal(LayoutCycleTracingLevel.High, settings.LayoutCycleTracingLevel);
-			settings.LayoutCycleTracingLevel = LayoutCycleTracingLevel.None;
+			Application.Start(p => new HelloApplication
+			{
+				Launched = a =>
+				{
+					var settings = a.DebugSettings;
+					Assert.Same(DebugSettings.Instance, settings);
+					settings.LayoutCycleTracingLevel = LayoutCycleTracingLevel.High;
+					Assert.Equal(LayoutCycleTracingLevel.High, settings.LayoutCycleTracingLevel);
+					settings.LayoutCycleTracingLevel = LayoutCycleTracingLevel.None;
+					a.Exit();
+				},
+			});
 		});
 	}
 
