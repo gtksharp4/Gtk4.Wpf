@@ -1,7 +1,7 @@
 namespace Microsoft.UI.Xaml.Controls;
 
 /// <summary>Chooses a <see cref="DataTemplate"/> per item. Override <c>SelectTemplateCore</c>.</summary>
-public class DataTemplateSelector
+public partial class DataTemplateSelector
 {
 	public DataTemplateSelector()
 	{
