@@ -11,10 +11,11 @@ namespace Microsoft.UI.Composition;
 public sealed class AnimationController : CompositionObject
 {
 	float _playbackRate = 1f;
-	float _progress;
+
 
 	internal AnimationController(Compositor compositor) : base(compositor)
 	{
+		Define("Progress", 0f);
 	}
 
 	internal CompositionAnimationRun? Run { get; set; }
@@ -29,14 +30,19 @@ public sealed class AnimationController : CompositionObject
 
 	public AnimationControllerProgressBehavior ProgressBehavior { get; set; }
 
-	/// <summary>The position in the animation (0 to 1); setting it jumps there, also while paused.</summary>
+	/// <summary>
+	/// The position in the animation (0 to 1); setting it jumps there, also while paused. It is an animatable property
+	/// of the controller: an expression animation can drive it (<c>controller.StartAnimation("Progress", expression)</c>),
+	/// as a generated animated visual does to tie its animations to the player's progress. While an expression drives
+	/// it, reading it back through an expression gives the value last written, not the running animation's position.
+	/// </summary>
 	public float Progress
 	{
 		get
 		{
 			var run = Run;
 			if (run == null)
-				return _progress;
+				return Get<float>("Progress");
 			double delay = run.Plan.Delay.TotalSeconds;
 			double active = run.Plan.Duration.TotalSeconds * (run.Plan.Forever ? 1 : run.Plan.IterationCount);
 			bool included = ProgressBehavior == AnimationControllerProgressBehavior.IncludesDelayTime;
@@ -46,18 +52,22 @@ public sealed class AnimationController : CompositionObject
 			double position = run.Elapsed.TotalSeconds - (included ? 0 : delay);
 			return (float)Math.Max(0, Math.Min(1, position / total));
 		}
-		set
-		{
-			_progress = Math.Max(0f, Math.Min(1f, value));
-			var run = Run;
-			if (run == null)
-				return;
-			double activeSeconds = run.Plan.Duration.TotalSeconds * (run.Plan.Forever ? 1 : run.Plan.IterationCount);
-			double seconds = ProgressBehavior == AnimationControllerProgressBehavior.IncludesDelayTime
-				? _progress * (run.Plan.Delay.TotalSeconds + activeSeconds)
-				: run.Plan.Delay.TotalSeconds + _progress * activeSeconds;
-			run.Seek(TimeSpan.FromSeconds(seconds));
-		}
+		set => Assign("Progress", Math.Max(0f, Math.Min(1f, value)));
+	}
+
+	internal override void OnChanged(string name)
+	{
+		if (name != "Progress")
+			return;
+		var run = Run;
+		if (run == null)
+			return;
+		float progress = Math.Max(0f, Math.Min(1f, Get<float>("Progress")));
+		double activeSeconds = run.Plan.Duration.TotalSeconds * (run.Plan.Forever ? 1 : run.Plan.IterationCount);
+		double seconds = ProgressBehavior == AnimationControllerProgressBehavior.IncludesDelayTime
+			? progress * (run.Plan.Delay.TotalSeconds + activeSeconds)
+			: run.Plan.Delay.TotalSeconds + progress * activeSeconds;
+		run.Seek(TimeSpan.FromSeconds(seconds));
 	}
 
 	public void Pause() => IsPaused = true;

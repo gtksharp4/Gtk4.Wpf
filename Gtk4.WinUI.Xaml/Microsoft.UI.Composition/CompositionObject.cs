@@ -10,7 +10,7 @@ namespace Microsoft.UI.Composition;
 /// and property sets reach them by the names the real API uses ("Offset", "Offset.X", "Opacity", ...). A change
 /// invalidates the visual tree the object belongs to, which repaints on the host widget.
 /// </summary>
-public class CompositionObject : IDisposable
+public partial class CompositionObject : IDisposable, IAnimationObject
 {
 	readonly Dictionary<string, object?> _values = new Dictionary<string, object?>();
 	readonly Dictionary<string, object?> _defaults = new Dictionary<string, object?>();
@@ -79,6 +79,7 @@ public class CompositionObject : IDisposable
 		if (old is CompositionObject previous)
 			previous.RemoveRenderParent(this);
 		_values[name] = value;
+		CompositionChanges.Stamp++;
 		if (value is CompositionObject next)
 			next.AddRenderParent(this);
 		OnChanged(name);
@@ -98,10 +99,23 @@ public class CompositionObject : IDisposable
 	internal void RemoveRenderParent(CompositionObject parent) => _renderParents.Remove(parent);
 
 	/// <summary>Schedules a repaint of every visual tree the object is part of.</summary>
+	bool _invalidating;
+
 	internal virtual void Invalidate()
 	{
-		foreach (var parent in _renderParents.ToArray())
-			parent.Invalidate();
+		// A surface brush of a visual surface whose source holds the same brush makes the parents a cycle.
+		if (_invalidating)
+			return;
+		_invalidating = true;
+		try
+		{
+			foreach (var parent in _renderParents.ToArray())
+				parent.Invalidate();
+		}
+		finally
+		{
+			_invalidating = false;
+		}
 	}
 
 	// ---- animation -------------------------------------------------------------------------------------------
@@ -170,7 +184,10 @@ public class CompositionObject : IDisposable
 		if (!TryResolve(propertyName, out var name, out int component, out bool degrees))
 			throw new ArgumentException("The object has no animatable property '" + propertyName + "'.", nameof(propertyName));
 		if (animation is not KeyFrameAnimation keyFrames)
-			throw new NotSupportedException(animation.GetType().Name + " is not supported: only key frame animations run.");
+		{
+			StartOtherAnimation(propertyName, name, component, degrees, animation);
+			return;
+		}
 		CheckValueType(propertyName, name, component, degrees, keyFrames);
 		var run = new CompositionAnimationRun(this, propertyName, name, component, degrees, keyFrames.CreatePlan(),
 			animationController);
@@ -189,6 +206,7 @@ public class CompositionObject : IDisposable
 
 	internal void Begin(CompositionAnimationRun run, string key)
 	{
+		CancelOtherRun(key);
 		_runs ??= new Dictionary<string, CompositionAnimationRun>();
 		if (_runs.TryGetValue(key, out var previous))
 			previous.Cancel();
@@ -208,6 +226,7 @@ public class CompositionObject : IDisposable
 			throw new ArgumentNullException(nameof(propertyName));
 		if (_runs != null && _runs.TryGetValue(propertyName, out var run))
 			run.Stop();
+		StopOtherRun(propertyName);
 	}
 
 	public void StartAnimationGroup(ICompositionAnimationBase value)
@@ -256,6 +275,11 @@ public class CompositionObject : IDisposable
 			: animation is CompositionAnimation single ? new[] { single } : Array.Empty<CompositionAnimation>();
 		foreach (var item in animations)
 		{
+			if (item is NaturalMotionAnimation motion)
+			{
+				started |= StartNaturalMotionImplicit(name, old, value, motion);
+				continue;
+			}
 			if (item is not KeyFrameAnimation keyFrames)
 				continue;
 			string target = string.IsNullOrEmpty(item.Target) ? name : item.Target;
@@ -281,5 +305,6 @@ public class CompositionObject : IDisposable
 		if (_runs != null)
 			foreach (var run in new List<CompositionAnimationRun>(_runs.Values))
 				run.Stop();
+		StopOtherRuns();
 	}
 }

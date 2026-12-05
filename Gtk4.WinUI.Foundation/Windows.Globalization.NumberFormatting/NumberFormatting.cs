@@ -40,7 +40,7 @@ public interface INumberParser
 /// the culture of the first of <see cref="Languages"/> (the current culture by default). Not implemented: number
 /// rounders, numeral systems other than Latn and the region-resolved properties' real values.
 /// </summary>
-public sealed class DecimalFormatter : INumberFormatter, INumberFormatter2, INumberParser
+public sealed partial class DecimalFormatter : INumberFormatter, INumberFormatter2, INumberParser
 {
 	readonly CultureInfo _culture;
 
@@ -104,6 +104,8 @@ public sealed class DecimalFormatter : INumberFormatter, INumberFormatter2, INum
 
 	public string FormatDouble(double value)
 	{
+		if (NumberRounder != null)
+			value = NumberRounder.RoundDouble(value);
 		if (double.IsNaN(value))
 			return "NaN";
 		if (double.IsInfinity(value))

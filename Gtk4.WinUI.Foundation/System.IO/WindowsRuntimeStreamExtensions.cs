@@ -1,6 +1,7 @@
 using System.Threading.Tasks;
 using Windows.Foundation;
 using Windows.Storage;
+using Windows.Storage.FileProperties;
 using Windows.Storage.Streams;
 
 namespace System.IO;
@@ -34,6 +35,8 @@ public static class WindowsRuntimeStreamExtensions
 		if (stream == null) throw new ArgumentNullException(nameof(stream));
 		if (stream is InMemoryRandomAccessStream memory)
 			return memory.Stream;
+		if (stream is StorageItemThumbnail thumbnail)
+			return thumbnail.Stream;
 		if (stream is IStreamBacked backed)
 			return backed.Stream;
 		throw new NotSupportedException($"{stream.GetType()} is not a stream provided by this layer.");

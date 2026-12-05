@@ -12,7 +12,7 @@ public interface ICompositionAnimationBase
 }
 
 /// <summary>Base of the animations. The parameters are stored for expression key frames.</summary>
-public class CompositionAnimation : CompositionObject, ICompositionAnimationBase
+public partial class CompositionAnimation : CompositionObject, ICompositionAnimationBase
 {
 	readonly Dictionary<string, object?> _parameters = new Dictionary<string, object?>();
 

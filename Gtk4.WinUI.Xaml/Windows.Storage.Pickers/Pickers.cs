@@ -68,7 +68,7 @@ public sealed class FileOpenPicker
 	}
 }
 
-public sealed class FileSavePicker
+public sealed partial class FileSavePicker
 {
 	public FileSavePicker()
 	{
@@ -92,8 +92,8 @@ public sealed class FileSavePicker
 		var request = new FileDialogRequest
 		{
 			Kind = FileDialogKind.Save,
-			InitialDirectory = PickerRequests.Location((int)SuggestedStartLocation),
-			FileName = SuggestedFileName,
+			InitialDirectory = SuggestedDirectory,
+			FileName = SuggestedName,
 			Filters = PickerRequests.Choices(FileTypeChoices),
 		};
 		return PickerRequests.Show(request, this).ThenAsync(t =>
