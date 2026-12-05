@@ -143,8 +143,12 @@ public class BindingExpression : BindingExpressionBase
 			if (current == null)
 				return false;
 			Watch(current, segment);
+			object failedOwner = current;
 			if (!BindingPath.TryRead(current, segment, out current))
+			{
+				BindingFailures.Report(_target, Property, _binding, segment, failedOwner);
 				return false;
+			}
 		}
 		value = current;
 		return true;
