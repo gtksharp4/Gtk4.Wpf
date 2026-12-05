@@ -78,6 +78,8 @@ public sealed partial class XamlBindingHelper
 		if (type == typeof(Color)) return ParseColor(text);
 		if (type == typeof(Brush) || type == typeof(SolidColorBrush)) return new SolidColorBrush(ParseColor(text));
 		if (type == typeof(Uri)) return new Uri(text, UriKind.RelativeOrAbsolute);
+		if (type == typeof(global::Windows.Media.Playback.IMediaPlaybackSource))
+			return global::Windows.Media.Core.MediaSource.CreateFromUri(new Uri(text.Trim(), UriKind.Absolute));
 		if (type == typeof(FontWeight)) return ParseFontWeight(text);
 		if (type == typeof(Microsoft.UI.Xaml.Input.InputScope))
 		{

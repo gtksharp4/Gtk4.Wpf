@@ -102,7 +102,7 @@ public class StylingGeneratorTests
 	}
 
 	[Fact]
-	public void ContentTemplate_template_bindings_bind_and_ContentTransitions_is_skipped()
+	public void ContentTemplate_and_ContentTransitions_template_bindings_bind()
 	{
 		using var gen = new WinUIXamlCodeGenerator { ItemType = "Page" };
 		gen.SetReferencePaths(RealPaths);
@@ -111,8 +111,8 @@ public class StylingGeneratorTests
 			+ " ContentTransitions=\"{TemplateBinding ContentTransitions}\"/>"
 			+ "</ControlTemplate></Page.Resources><Grid/>"), out _, "Test.xaml", "TestApp");
 		Assert.Contains("ContentPresenter.ContentTemplateProperty", code);
-		Assert.DoesNotContain("ContentTransitions", code);
-		Assert.Contains(gen.Messages, m => m.Contains("ContentTransitions"));
+		Assert.Contains("ContentPresenter.ContentTransitionsProperty", code);
+		Assert.DoesNotContain(gen.Messages, m => m.Contains("ContentTransitions"));
 		Assert.DoesNotContain(gen.Messages, m => m.Contains("'ContentTemplate'"));
 		AssertCompiles(code);
 	}

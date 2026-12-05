@@ -36,7 +36,7 @@ public sealed class SupportMatrixTests : IClassFixture<SurfaceFixture>
 		string text = new SupportMatrix(_context).Build();
 		Assert.Contains("| `Page` | class | implemented |", text);
 		Assert.Contains("| `AppInstance` | class | implemented |", text);
-		Assert.Contains("| `MediaSource` | class | unsupported | media playback is not implemented", text);
+		Assert.Contains("| `CompositionGraphicsDevice` | class | unsupported | the Win2D / Direct3D interop device has no GTK counterpart", text);
 		Assert.Contains("| **Total** |", text);
 	}
 }

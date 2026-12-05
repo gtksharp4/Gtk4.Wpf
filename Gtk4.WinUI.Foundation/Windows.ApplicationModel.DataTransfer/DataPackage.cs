@@ -75,7 +75,8 @@ public sealed partial class DataPackage
 		Set(formatId, Require(value));
 	}
 
-	public DataPackageView GetView() => new DataPackageView(Snapshot(), RequestedOperation);
+	public DataPackageView GetView() =>
+		new DataPackageView(Snapshot(), RequestedOperation) { Properties = new DataPackagePropertySetView(Properties) };
 
 	/// <summary>The formats in the order they were set.</summary>
 	internal IReadOnlyList<KeyValuePair<string, object>> Snapshot() =>

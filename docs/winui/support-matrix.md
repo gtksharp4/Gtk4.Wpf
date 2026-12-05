@@ -19,89 +19,91 @@ plus every type the layer implements. A real type no corpus project uses is not 
 |---|---|---|---|
 | `Microsoft.Graphics.DirectX` | 0 | 0 | 3 |
 | `Microsoft.UI` | 4 | 0 | 0 |
-| `Microsoft.UI.Composition` | 0 | 0 | 41 |
+| `Microsoft.UI.Composition` | 61 | 2 | 11 |
 | `Microsoft.UI.Composition.Scenes` | 0 | 0 | 9 |
 | `Microsoft.UI.Composition.SystemBackdrops` | 1 | 0 | 5 |
 | `Microsoft.UI.Content` | 0 | 0 | 2 |
 | `Microsoft.UI.Dispatching` | 5 | 0 | 0 |
-| `Microsoft.UI.Input` | 20 | 0 | 1 |
+| `Microsoft.UI.Input` | 22 | 0 | 0 |
 | `Microsoft.UI.System` | 0 | 0 | 1 |
-| `Microsoft.UI.Text` | 3 | 1 | 7 |
+| `Microsoft.UI.Text` | 15 | 2 | 1 |
 | `Microsoft.UI.Windowing` | 12 | 0 | 4 |
-| `Microsoft.UI.Xaml` | 75 | 5 | 7 |
+| `Microsoft.UI.Xaml` | 89 | 2 | 1 |
 | `Microsoft.UI.Xaml.Automation` | 6 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation.Peers` | 43 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation.Provider` | 10 | 0 | 0 |
-| `Microsoft.UI.Xaml.Controls` | 260 | 9 | 84 |
+| `Microsoft.UI.Xaml.Controls` | 299 | 7 | 54 |
 | `Microsoft.UI.Xaml.Controls.AnimatedVisuals` | 0 | 0 | 7 |
 | `Microsoft.UI.Xaml.Controls.Charts` | 0 | 0 | 21 |
-| `Microsoft.UI.Xaml.Controls.Primitives` | 28 | 0 | 4 |
+| `Microsoft.UI.Xaml.Controls.Primitives` | 33 | 0 | 2 |
 | `Microsoft.UI.Xaml.Controls.Tabular` | 0 | 0 | 18 |
 | `Microsoft.UI.Xaml.Data` | 18 | 0 | 0 |
-| `Microsoft.UI.Xaml.Documents` | 14 | 0 | 3 |
-| `Microsoft.UI.Xaml.Hosting` | 0 | 0 | 1 |
+| `Microsoft.UI.Xaml.Documents` | 16 | 0 | 1 |
+| `Microsoft.UI.Xaml.Hosting` | 0 | 1 | 0 |
 | `Microsoft.UI.Xaml.Input` | 46 | 0 | 0 |
 | `Microsoft.UI.Xaml.Markup` | 5 | 0 | 8 |
 | `Microsoft.UI.Xaml.Media` | 38 | 2 | 5 |
-| `Microsoft.UI.Xaml.Media.Animation` | 54 | 0 | 4 |
+| `Microsoft.UI.Xaml.Media.Animation` | 57 | 0 | 2 |
 | `Microsoft.UI.Xaml.Media.Imaging` | 1 | 1 | 1 |
 | `Microsoft.UI.Xaml.Navigation` | 10 | 0 | 0 |
-| `Microsoft.UI.Xaml.Printing` | 0 | 0 | 5 |
+| `Microsoft.UI.Xaml.Printing` | 8 | 0 | 0 |
 | `Microsoft.UI.Xaml.Shapes` | 7 | 0 | 0 |
 | `Microsoft.UI.Xaml.XamlTypeInfo` | 0 | 0 | 3 |
 | `Microsoft.Windows.AI.MachineLearning` | 0 | 0 | 7 |
 | `Microsoft.Windows.AppLifecycle` | 3 | 0 | 0 |
-| `Microsoft.Windows.AppNotifications` | 0 | 0 | 2 |
-| `Microsoft.Windows.AppNotifications.Builder` | 0 | 0 | 6 |
-| `Microsoft.Windows.ApplicationModel.Resources` | 1 | 0 | 4 |
+| `Microsoft.Windows.AppNotifications` | 7 | 0 | 0 |
+| `Microsoft.Windows.AppNotifications.Builder` | 11 | 0 | 0 |
+| `Microsoft.Windows.ApplicationModel.Resources` | 10 | 0 | 0 |
 | `Microsoft.Windows.ApplicationModel.WindowsAppRuntime` | 4 | 0 | 0 |
-| `Microsoft.Windows.BadgeNotifications` | 0 | 0 | 2 |
+| `Microsoft.Windows.BadgeNotifications` | 2 | 0 | 0 |
 | `Microsoft.Windows.Media.Capture` | 0 | 0 | 5 |
-| `Microsoft.Windows.Storage` | 0 | 0 | 3 |
+| `Microsoft.Windows.Storage` | 4 | 0 | 0 |
 | `Microsoft.Windows.Storage.Pickers` | 7 | 0 | 0 |
 | `System` | 1 | 0 | 0 |
 | `System.IO` | 2 | 0 | 0 |
+| `System.Runtime.InteropServices.WindowsRuntime` | 1 | 0 | 0 |
 | `WinRT` | 0 | 0 | 2 |
 | `WinRT.Interop` | 2 | 0 | 0 |
 | `Windows.ApplicationModel` | 3 | 0 | 0 |
 | `Windows.ApplicationModel.Activation` | 10 | 0 | 0 |
 | `Windows.ApplicationModel.Contacts` | 0 | 0 | 1 |
 | `Windows.ApplicationModel.Core` | 1 | 0 | 0 |
-| `Windows.ApplicationModel.DataTransfer` | 4 | 2 | 2 |
+| `Windows.ApplicationModel.DataTransfer` | 8 | 0 | 1 |
+| `Windows.ApplicationModel.DataTransfer.DragDrop` | 1 | 0 | 0 |
 | `Windows.ApplicationModel.Resources` | 1 | 0 | 0 |
 | `Windows.Devices.Geolocation` | 0 | 0 | 2 |
 | `Windows.Devices.Input` | 0 | 0 | 3 |
-| `Windows.Foundation` | 12 | 0 | 1 |
+| `Windows.Foundation` | 15 | 0 | 0 |
 | `Windows.Foundation.Collections` | 10 | 0 | 0 |
 | `Windows.Foundation.Metadata` | 1 | 0 | 0 |
 | `Windows.Globalization` | 6 | 0 | 0 |
 | `Windows.Globalization.NumberFormatting` | 3 | 1 | 2 |
-| `Windows.Graphics` | 3 | 0 | 0 |
-| `Windows.Graphics.Imaging` | 14 | 1 | 0 |
-| `Windows.Graphics.Printing` | 0 | 0 | 12 |
-| `Windows.Graphics.Printing.OptionDetails` | 0 | 0 | 6 |
+| `Windows.Graphics` | 4 | 0 | 0 |
+| `Windows.Graphics.Imaging` | 15 | 0 | 0 |
+| `Windows.Graphics.Printing` | 33 | 0 | 0 |
+| `Windows.Graphics.Printing.OptionDetails` | 13 | 0 | 0 |
 | `Windows.Media` | 0 | 0 | 1 |
 | `Windows.Media.Capture` | 0 | 0 | 5 |
 | `Windows.Media.Capture.Frames` | 0 | 0 | 1 |
-| `Windows.Media.Core` | 0 | 0 | 1 |
+| `Windows.Media.Core` | 5 | 1 | 0 |
 | `Windows.Media.MediaProperties` | 0 | 0 | 1 |
-| `Windows.Media.Playback` | 0 | 0 | 1 |
-| `Windows.Storage` | 15 | 3 | 1 |
-| `Windows.Storage.FileProperties` | 2 | 0 | 2 |
+| `Windows.Media.Playback` | 5 | 0 | 0 |
+| `Windows.Storage` | 18 | 1 | 1 |
+| `Windows.Storage.FileProperties` | 5 | 1 | 1 |
 | `Windows.Storage.Pickers` | 4 | 1 | 0 |
 | `Windows.Storage.Provider` | 0 | 0 | 1 |
-| `Windows.Storage.Search` | 0 | 0 | 2 |
-| `Windows.Storage.Streams` | 10 | 0 | 3 |
+| `Windows.Storage.Search` | 8 | 0 | 0 |
+| `Windows.Storage.Streams` | 12 | 0 | 1 |
 | `Windows.System` | 5 | 0 | 0 |
 | `Windows.System.Threading` | 0 | 0 | 2 |
 | `Windows.UI` | 1 | 0 | 0 |
-| `Windows.UI.Core` | 1 | 0 | 2 |
+| `Windows.UI.Core` | 3 | 0 | 0 |
 | `Windows.UI.Input.Inking` | 0 | 0 | 1 |
 | `Windows.UI.Popups` | 0 | 0 | 1 |
-| `Windows.UI.StartScreen` | 0 | 0 | 3 |
+| `Windows.UI.StartScreen` | 4 | 0 | 0 |
 | `Windows.UI.Text` | 3 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 0 | 0 | 1 |
-| **Total** | 789 | 26 | 333 |
+| **Total** | 1057 | 22 | 199 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -124,72 +126,105 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `AnimationDelayBehavior` | enum | unsupported |  |
-| `AnimationIterationBehavior` | enum | unsupported |  |
-| `CompositionAnimation` | class | unsupported |  |
-| `CompositionBitmapInterpolationMode` | enum | unsupported |  |
-| `CompositionBrush` | class | unsupported |  |
-| `CompositionColorBrush` | class | unsupported |  |
-| `CompositionColorSpace` | enum | unsupported |  |
-| `CompositionContainerShape` | class | unsupported |  |
-| `CompositionEffectBrush` | class | unsupported |  |
-| `CompositionEffectFactory` | class | unsupported |  |
-| `CompositionEffectSourceParameter` | class | unsupported |  |
-| `CompositionEllipseGeometry` | class | unsupported |  |
-| `CompositionGraphicsDevice` | class | unsupported |  |
-| `CompositionMaskBrush` | class | unsupported |  |
-| `CompositionMipmapSurface` | class | unsupported |  |
-| `CompositionObject` | class | unsupported |  |
-| `CompositionPath` | class | unsupported |  |
-| `CompositionPathGeometry` | class | unsupported |  |
-| `CompositionPropertySet` | class | unsupported |  |
-| `CompositionRoundedRectangleGeometry` | class | unsupported |  |
-| `CompositionSpriteShape` | class | unsupported |  |
-| `CompositionStretch` | enum | unsupported |  |
-| `CompositionStrokeCap` | enum | unsupported |  |
-| `CompositionStrokeLineJoin` | enum | unsupported |  |
-| `CompositionSurfaceBrush` | class | unsupported |  |
-| `CompositionVisualSurface` | class | unsupported |  |
-| `Compositor` | class | unsupported |  |
-| `ContainerVisual` | class | unsupported |  |
-| `CubicBezierEasingFunction` | class | unsupported |  |
-| `ExpressionAnimation` | class | unsupported |  |
-| `ICompositionSupportsSystemBackdrop` | interface | unsupported |  |
-| `InsetClip` | class | unsupported |  |
-| `LinearEasingFunction` | class | unsupported |  |
-| `ScalarKeyFrameAnimation` | class | unsupported |  |
-| `ShapeVisual` | class | unsupported |  |
-| `SpringVector3NaturalMotionAnimation` | class | unsupported |  |
-| `SpriteVisual` | class | unsupported |  |
-| `StepEasingFunction` | class | unsupported |  |
-| `Vector2KeyFrameAnimation` | class | unsupported |  |
-| `Vector3KeyFrameAnimation` | class | unsupported |  |
-| `Visual` | class | unsupported | the Composition visual layer is not implemented |
+| `AnimationController` | class | implemented |  |
+| `AnimationControllerProgressBehavior` | enum | implemented |  |
+| `AnimationDelayBehavior` | enum | implemented |  |
+| `AnimationDirection` | enum | implemented |  |
+| `AnimationIterationBehavior` | enum | implemented |  |
+| `AnimationStopBehavior` | enum | implemented |  |
+| `ColorKeyFrameAnimation` | class | implemented |  |
+| `CompositionAnimation` | class | partial | `SetExpressionReferenceParameter (listed)` |
+| `CompositionAnimationGroup` | class | implemented |  |
+| `CompositionBackfaceVisibility` | enum | implemented |  |
+| `CompositionBatchCompletedEventArgs` | class | implemented |  |
+| `CompositionBatchTypes` | enum | implemented |  |
+| `CompositionBitmapInterpolationMode` | enum | implemented |  |
+| `CompositionBorderMode` | enum | implemented |  |
+| `CompositionBrush` | class | implemented |  |
+| `CompositionClip` | class | implemented |  |
+| `CompositionColorBrush` | class | implemented |  |
+| `CompositionColorGradientStop` | class | implemented |  |
+| `CompositionColorGradientStopCollection` | class | implemented |  |
+| `CompositionColorSpace` | enum | implemented |  |
+| `CompositionCompositeMode` | enum | implemented |  |
+| `CompositionContainerShape` | class | implemented |  |
+| `CompositionEasingFunction` | class | implemented |  |
+| `CompositionEasingFunctionMode` | enum | implemented |  |
+| `CompositionEffectBrush` | class | unsupported | effects need an effect graph evaluated by the GPU compositor, which GTK does not offer |
+| `CompositionEffectFactory` | class | unsupported | effects need an effect graph evaluated by the GPU compositor, which GTK does not offer |
+| `CompositionEffectSourceParameter` | class | unsupported | effects need an effect graph evaluated by the GPU compositor, which GTK does not offer |
+| `CompositionEllipseGeometry` | class | implemented |  |
+| `CompositionGeometry` | class | implemented |  |
+| `CompositionGetValueStatus` | enum | implemented |  |
+| `CompositionGradientBrush` | class | implemented |  |
+| `CompositionGradientExtendMode` | enum | implemented |  |
+| `CompositionGraphicsDevice` | class | unsupported | the Win2D / Direct3D interop device has no GTK counterpart |
+| `CompositionLineGeometry` | class | implemented |  |
+| `CompositionLinearGradientBrush` | class | implemented |  |
+| `CompositionMappingMode` | enum | implemented |  |
+| `CompositionMaskBrush` | class | unsupported | mask brushes are not implemented |
+| `CompositionMipmapSurface` | class | unsupported | surfaces come from the Win2D / Direct3D interop device, which has no GTK counterpart |
+| `CompositionObject` | class | implemented |  |
+| `CompositionPath` | class | implemented |  |
+| `CompositionPathGeometry` | class | implemented |  |
+| `CompositionPropertySet` | class | implemented |  |
+| `CompositionRectangleGeometry` | class | implemented |  |
+| `CompositionRoundedRectangleGeometry` | class | implemented |  |
+| `CompositionScopedBatch` | class | implemented |  |
+| `CompositionShape` | class | implemented |  |
+| `CompositionShapeCollection` | class | implemented |  |
+| `CompositionSpriteShape` | class | implemented |  |
+| `CompositionStretch` | enum | implemented |  |
+| `CompositionStrokeCap` | enum | implemented |  |
+| `CompositionStrokeDashArray` | class | implemented |  |
+| `CompositionStrokeLineJoin` | enum | implemented |  |
+| `CompositionSurfaceBrush` | class | unsupported | surface brushes need Win2D or image surfaces, which the layer does not have |
+| `CompositionViewBox` | class | implemented |  |
+| `CompositionVisualSurface` | class | unsupported | visual surfaces are not implemented |
+| `Compositor` | class | partial | `CreateEffectFactory (listed)`, `CreateExpressionAnimation (listed)`, `CreateMaskBrush (listed)`, `CreateSpringVector3Animation (listed)`, `CreateSurfaceBrush (listed)`, `CreateVisualSurface (listed)` |
+| `ContainerVisual` | class | implemented |  |
+| `CubicBezierEasingFunction` | class | implemented |  |
+| `ExpressionAnimation` | class | unsupported | expression animations need an evaluator for the Composition expression language (references to other objects' properties, math functions) driven every frame, which the layer does not have; key frame animations are implemented |
+| `ICompositionAnimationBase` | interface | implemented |  |
+| `ICompositionSupportsSystemBackdrop` | interface | unsupported | system backdrops (Mica, acrylic) are drawn by the Windows compositor behind the window; GTK has no equivalent |
+| `ImplicitAnimationCollection` | class | implemented |  |
+| `InsetClip` | class | implemented |  |
+| `KeyFrameAnimation` | class | implemented |  |
+| `LinearEasingFunction` | class | implemented |  |
+| `ScalarKeyFrameAnimation` | class | implemented |  |
+| `ShapeVisual` | class | implemented |  |
+| `SpringVector3NaturalMotionAnimation` | class | unsupported | natural-motion animations (springs) are not implemented |
+| `SpriteVisual` | class | implemented |  |
+| `StepEasingFunction` | class | implemented |  |
+| `Vector2KeyFrameAnimation` | class | implemented |  |
+| `Vector3KeyFrameAnimation` | class | implemented |  |
+| `Visual` | class | implemented |  |
+| `VisualCollection` | class | implemented |  |
 
 ## Microsoft.UI.Composition.Scenes
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `SceneAlphaMode` | enum | unsupported |  |
-| `SceneAttributeSemantic` | enum | unsupported |  |
-| `SceneMesh` | class | unsupported |  |
-| `SceneMeshRendererComponent` | class | unsupported |  |
-| `SceneMetallicRoughnessMaterial` | class | unsupported |  |
-| `SceneNode` | class | unsupported |  |
-| `SceneSurfaceMaterialInput` | class | unsupported |  |
-| `SceneVisual` | class | unsupported |  |
-| `SceneWrappingMode` | enum | unsupported |  |
+| `SceneAlphaMode` | enum | unsupported | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart |
+| `SceneAttributeSemantic` | enum | unsupported | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart |
+| `SceneMesh` | class | unsupported | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart |
+| `SceneMeshRendererComponent` | class | unsupported | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart |
+| `SceneMetallicRoughnessMaterial` | class | unsupported | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart |
+| `SceneNode` | class | unsupported | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart |
+| `SceneSurfaceMaterialInput` | class | unsupported | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart |
+| `SceneVisual` | class | unsupported | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart |
+| `SceneWrappingMode` | enum | unsupported | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart |
 
 ## Microsoft.UI.Composition.SystemBackdrops
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `DesktopAcrylicController` | class | unsupported |  |
-| `DesktopAcrylicKind` | enum | unsupported |  |
-| `MicaController` | class | unsupported |  |
+| `DesktopAcrylicController` | class | unsupported | system backdrops are drawn by the Windows compositor behind the window; GTK has no equivalent |
+| `DesktopAcrylicKind` | enum | unsupported | system backdrops are drawn by the Windows compositor behind the window; GTK has no equivalent |
+| `MicaController` | class | unsupported | system backdrops are drawn by the Windows compositor behind the window; GTK has no equivalent |
 | `MicaKind` | enum | implemented |  |
-| `SystemBackdropConfiguration` | class | unsupported |  |
-| `SystemBackdropTheme` | enum | unsupported |  |
+| `SystemBackdropConfiguration` | class | unsupported | system backdrops are drawn by the Windows compositor behind the window; GTK has no equivalent |
+| `SystemBackdropTheme` | enum | unsupported | system backdrops are drawn by the Windows compositor behind the window; GTK has no equivalent |
 
 ## Microsoft.UI.Content
 
@@ -219,7 +254,8 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `HoldingEventArgs` | class | implemented |  |
 | `HoldingState` | enum | implemented |  |
 | `InputCursor` | class | implemented |  |
-| `InputKeyboardSource` | class | unsupported |  |
+| `InputKeyboardSource` | class | implemented |  |
+| `InputObject` | class | implemented |  |
 | `InputSystemCursor` | class | implemented |  |
 | `InputSystemCursorShape` | enum | implemented |  |
 | `ManipulationCompletedEventArgs` | class | implemented |  |
@@ -244,16 +280,23 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `FindOptions` | enum | unsupported |  |
+| `CaretType` | enum | implemented |  |
+| `FindOptions` | enum | implemented |  |
 | `FontWeights` | class | implemented |  |
-| `FormatEffect` | enum | unsupported |  |
-| `ITextRange` | interface | unsupported |  |
-| `MarkerType` | enum | unsupported |  |
-| `RichEditMathMode` | enum | unsupported |  |
-| `RichEditTextDocument` | class | partial | `GetMathML`, `GetRange`, `Selection`, `SetMathML`, `SetMathMode` |
-| `TextConstants` | class | unsupported |  |
+| `FormatEffect` | enum | implemented |  |
+| `ITextRange` | interface | partial | `CharacterFormat (listed)`, `ParagraphFormat (listed)` |
+| `ITextSelection` | interface | implemented |  |
+| `LetterCase` | enum | implemented |  |
+| `MarkerType` | enum | implemented |  |
+| `ParagraphAlignment` | enum | implemented |  |
+| `RangeGravity` | enum | implemented |  |
+| `RichEditMathMode` | enum | implemented |  |
+| `RichEditTextDocument` | class | partial | `GetMathML (listed)`, `SetMathML (listed)` |
+| `SelectionOptions` | enum | implemented |  |
+| `SelectionType` | enum | implemented |  |
+| `TextConstants` | class | unsupported | the undefined and auto values are sentinels of the Windows rich edit engine that the metadata does not state |
 | `TextGetOptions` | enum | implemented |  |
-| `TextRangeUnit` | enum | unsupported |  |
+| `TextRangeUnit` | enum | implemented |  |
 | `TextSetOptions` | enum | implemented |  |
 
 ## Microsoft.UI.Windowing
@@ -293,7 +336,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `CornerRadius` | struct | implemented |  |
 | `CreateDefaultValueCallback` | class | implemented |  |
 | `DataContextChangedEventArgs` | class | implemented |  |
-| `DataTemplate` | class | partial | `SetExtensionInstance` |
+| `DataTemplate` | class | implemented |  |
 | `DependencyObject` | class | implemented |  |
 | `DependencyObjectCollection` | class | implemented |  |
 | `DependencyProperty` | class | implemented |  |
@@ -302,8 +345,13 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `DependencyPropertyChangedEventHandler` | class | implemented |  |
 | `DispatcherShutdownMode` | enum | implemented |  |
 | `DispatcherTimer` | class | implemented |  |
-| `DragEventArgs` | class | unsupported |  |
-| `DragOperationDeferral` | class | unsupported |  |
+| `DragEventArgs` | class | implemented |  |
+| `DragEventHandler` | class | implemented |  |
+| `DragOperationDeferral` | class | implemented |  |
+| `DragStartingEventArgs` | class | implemented |  |
+| `DragUI` | class | implemented |  |
+| `DragUIOverride` | class | implemented |  |
+| `DropCompletedEventArgs` | class | implemented |  |
 | `Duration` | struct | implemented |  |
 | `DurationType` | enum | implemented |  |
 | `ElementFactoryGetArgs` | class | implemented |  |
@@ -318,12 +366,12 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ExceptionRoutedEventHandler` | class | implemented |  |
 | `FlowDirection` | enum | implemented |  |
 | `FocusState` | enum | implemented |  |
-| `FrameworkElement` | class | partial | `MeasureOverride` |
+| `FrameworkElement` | class | implemented |  |
 | `FrameworkTemplate` | class | implemented |  |
 | `GridLength` | struct | implemented |  |
 | `GridUnitType` | enum | implemented |  |
 | `HorizontalAlignment` | enum | implemented |  |
-| `IDataTemplateExtension` | interface | unsupported |  |
+| `IDataTemplateExtension` | interface | implemented |  |
 | `IElementFactory` | interface | implemented |  |
 | `LaunchActivatedEventArgs` | class | implemented |  |
 | `PropertyChangedCallback` | delegate | implemented |  |
@@ -332,7 +380,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ResourceDictionary` | class | implemented |  |
 | `RoutedEventArgs` | class | implemented |  |
 | `RoutedEventHandler` | delegate | implemented |  |
-| `ScalarTransition` | class | unsupported |  |
+| `ScalarTransition` | class | implemented |  |
 | `Setter` | class | implemented |  |
 | `SetterBase` | class | implemented |  |
 | `SetterBaseCollection` | class | implemented |  |
@@ -347,11 +395,11 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `TextTrimming` | enum | implemented |  |
 | `TextWrapping` | enum | implemented |  |
 | `Thickness` | struct | implemented |  |
-| `UIElement` | class | partial | `CenterPoint`, `ContextRequested`, `DragEnter`, `DragOver`, `Drop`, `OpacityTransition`, `PreviewKeyDown`, `PreviewKeyUp`, `Rotation`, `RotationTransition`, `Scale`, `ScaleTransition`, `StartAnimation (listed)`, `Transitions`, `Translation (listed)`, `TranslationTransition` |
+| `UIElement` | class | partial | `CenterPoint`, `Rotation`, `Scale` |
 | `UnhandledExceptionEventArgs` | class | implemented |  |
 | `UnhandledExceptionEventHandler` | class | implemented |  |
-| `Vector3Transition` | class | unsupported |  |
-| `Vector3TransitionComponents` | enum | unsupported |  |
+| `Vector3Transition` | class | implemented |  |
+| `Vector3TransitionComponents` | enum | implemented |  |
 | `VerticalAlignment` | enum | implemented |  |
 | `Visibility` | enum | implemented |  |
 | `VisualState` | class | implemented |  |
@@ -360,7 +408,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `VisualStateGroup` | class | implemented |  |
 | `VisualStateManager` | class | implemented |  |
 | `VisualTransition` | class | implemented |  |
-| `Window` | class | partial | `Compositor (listed)` |
+| `Window` | class | implemented |  |
 | `WindowActivatedEventArgs` | class | implemented |  |
 | `WindowActivationState` | enum | implemented |  |
 | `WindowEventArgs` | class | implemented |  |
@@ -448,7 +496,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
 | `AnimatedIcon` | class | partial | `Source` |
-| `AnimatedVisualPlayer` | class | unsupported |  |
+| `AnimatedVisualPlayer` | class | unsupported | plays an IAnimatedVisual, whose composition tree relies on expression animations and CompositionPropertySet, which are not implemented |
 | `AnnotatedScrollBar` | class | unsupported |  |
 | `AnnotatedScrollBarDetailLabelRequestedEventArgs` | class | unsupported |  |
 | `AnnotatedScrollBarLabel` | class | unsupported |  |
@@ -463,7 +511,8 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `AutoSuggestBoxTextChangedEventArgs` | class | implemented |  |
 | `AutoSuggestionBoxTextChangeReason` | enum | implemented |  |
 | `BackgroundSizing` | enum | implemented |  |
-| `BitmapIcon` | class | unsupported |  |
+| `BitmapIcon` | class | implemented |  |
+| `BitmapIconSource` | class | implemented |  |
 | `Border` | class | implemented |  |
 | `BreadcrumbBar` | class | implemented |  |
 | `BreadcrumbBarItem` | class | implemented |  |
@@ -494,7 +543,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ComboBoxTextSubmittedEventArgs` | class | implemented |  |
 | `CommandBar` | class | implemented |  |
 | `CommandBarDefaultLabelPosition` | enum | implemented |  |
-| `CommandBarFlyout` | class | unsupported |  |
+| `CommandBarFlyout` | class | implemented |  |
 | `CommandBarLabelPosition` | enum | implemented |  |
 | `CommandBarOverflowButtonVisibility` | enum | implemented |  |
 | `ContainerContentChangingEventArgs` | class | implemented |  |
@@ -536,15 +585,15 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `GridView` | class | implemented |  |
 | `GridViewItem` | class | implemented |  |
 | `HyperlinkButton` | class | implemented |  |
-| `IAnimatedVisual` | interface | unsupported |  |
-| `IAnimatedVisualSource` | interface | unsupported |  |
-| `IAnimatedVisualSource2` | interface | unsupported |  |
+| `IAnimatedVisual` | interface | unsupported | RootVisual is a Composition Visual tree built with expression animations and CompositionPropertySet, which are not implemented |
+| `IAnimatedVisualSource` | interface | unsupported | TryCreateAnimatedVisual builds a composition tree with expression animations and CompositionPropertySet, which are not implemented |
+| `IAnimatedVisualSource2` | interface | unsupported | TryCreateAnimatedVisual builds a composition tree with expression animations and CompositionPropertySet, which are not implemented |
 | `ICommandBarElement` | interface | implemented |  |
 | `IKeyIndexMapping` | interface | unsupported |  |
 | `IconElement` | class | implemented |  |
 | `IconSource` | class | implemented |  |
 | `Image` | class | implemented |  |
-| `ImageIcon` | class | unsupported |  |
+| `ImageIcon` | class | implemented |  |
 | `ImageIconSource` | class | implemented |  |
 | `IndexBasedLayoutOrientation` | enum | implemented |  |
 | `InfoBadge` | class | implemented |  |
@@ -555,19 +604,19 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `InfoBarClosingEventArgs` | class | implemented |  |
 | `InfoBarSeverity` | enum | implemented |  |
 | `InfoBarTemplateSettings` | class | implemented |  |
-| `InkCanvas` | class | unsupported |  |
+| `InkCanvas` | class | unsupported | ink input and rendering (Windows.UI.Input.Inking, InkPresenter) have no GTK counterpart; a canvas that cannot draw would hide that |
 | `InkPresenter` | class | unsupported |  |
 | `InkStrokeContainer` | class | unsupported |  |
-| `InkToolbar` | class | unsupported |  |
-| `InkToolbarBallpointPenButton` | class | unsupported |  |
-| `InkToolbarButtonFlyoutPlacement` | enum | unsupported |  |
-| `InkToolbarEraserButton` | class | unsupported |  |
-| `InkToolbarHighlighterButton` | class | unsupported |  |
-| `InkToolbarInitialControls` | enum | unsupported |  |
-| `InkToolbarPenButton` | class | unsupported |  |
-| `InkToolbarPencilButton` | class | unsupported |  |
-| `InkToolbarTool` | enum | unsupported |  |
-| `InkToolbarToolButton` | class | unsupported |  |
+| `InkToolbar` | class | unsupported | needs an InkCanvas and the Windows.UI.Input.Inking pen model |
+| `InkToolbarBallpointPenButton` | class | unsupported | part of the ink toolbar, which needs an InkCanvas |
+| `InkToolbarButtonFlyoutPlacement` | enum | unsupported | part of the ink toolbar, which needs an InkCanvas |
+| `InkToolbarEraserButton` | class | unsupported | part of the ink toolbar, which needs an InkCanvas |
+| `InkToolbarHighlighterButton` | class | unsupported | part of the ink toolbar, which needs an InkCanvas |
+| `InkToolbarInitialControls` | enum | unsupported | part of the ink toolbar, which needs an InkCanvas |
+| `InkToolbarPenButton` | class | unsupported | part of the ink toolbar, which needs an InkCanvas |
+| `InkToolbarPencilButton` | class | unsupported | part of the ink toolbar, which needs an InkCanvas |
+| `InkToolbarTool` | enum | unsupported | part of the ink toolbar, which needs an InkCanvas |
+| `InkToolbarToolButton` | class | unsupported | part of the ink toolbar, which needs an InkCanvas |
 | `IsTextTrimmedChangedEventArgs` | class | implemented |  |
 | `ItemClickEventArgs` | class | implemented |  |
 | `ItemClickEventHandler` | class | implemented |  |
@@ -602,16 +651,16 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ListBox` | class | implemented |  |
 | `ListBoxItem` | class | implemented |  |
 | `ListView` | class | implemented |  |
-| `ListViewBase` | class | partial | `PrepareConnectedAnimation (listed)`, `TryStartConnectedAnimationAsync (listed)` |
+| `ListViewBase` | class | implemented |  |
 | `ListViewItem` | class | implemented |  |
 | `ListViewPersistenceHelper` | class | unsupported |  |
 | `ListViewSelectionMode` | enum | implemented |  |
-| `MapControl` | class | unsupported |  |
+| `MapControl` | class | unsupported | needs a map service (Bing Maps tiles and a service token); there is no portable equivalent |
 | `MapElement` | class | unsupported |  |
 | `MapElementsLayer` | class | unsupported |  |
 | `MapIcon` | class | unsupported |  |
 | `MapLayer` | class | unsupported |  |
-| `MediaPlayerElement` | class | unsupported |  |
+| `MediaPlayerElement` | class | implemented |  |
 | `MediaTransportControls` | class | unsupported |  |
 | `MenuBar` | class | implemented |  |
 | `MenuBarItem` | class | implemented |  |
@@ -651,7 +700,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `PagerControlButtonVisibility` | enum | unsupported |  |
 | `PagerControlDisplayMode` | enum | unsupported |  |
 | `PagerControlTemplateSettings` | class | unsupported |  |
-| `Panel` | class | partial | `ChildrenTransitions` |
+| `Panel` | class | implemented |  |
 | `ParallaxSourceOffsetKind` | enum | unsupported |  |
 | `ParallaxView` | class | unsupported |  |
 | `PasswordBox` | class | implemented |  |
@@ -659,11 +708,11 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `PasswordRevealMode` | enum | implemented |  |
 | `PersonPicture` | class | partial | `Contact` |
 | `PersonPictureTemplateSettings` | class | implemented |  |
-| `PipsPager` | class | unsupported |  |
-| `PipsPagerButtonVisibility` | enum | unsupported |  |
-| `PipsPagerSelectedIndexChangedEventArgs` | class | unsupported |  |
-| `PipsPagerTemplateSettings` | class | unsupported |  |
-| `PipsPagerWrapMode` | enum | unsupported |  |
+| `PipsPager` | class | implemented |  |
+| `PipsPagerButtonVisibility` | enum | implemented |  |
+| `PipsPagerSelectedIndexChangedEventArgs` | class | implemented |  |
+| `PipsPagerTemplateSettings` | class | implemented |  |
+| `PipsPagerWrapMode` | enum | implemented |  |
 | `Pivot` | class | implemented |  |
 | `PivotHeaderFocusVisualPlacement` | enum | implemented |  |
 | `PivotItem` | class | implemented |  |
@@ -680,39 +729,45 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `RatingControl` | class | implemented |  |
 | `RatingItemFontInfo` | class | implemented |  |
 | `RatingItemInfo` | class | implemented |  |
-| `RefreshContainer` | class | unsupported |  |
-| `RefreshPullDirection` | enum | unsupported |  |
-| `RefreshRequestedEventArgs` | class | unsupported |  |
-| `RefreshStateChangedEventArgs` | class | unsupported |  |
-| `RefreshVisualizer` | class | unsupported |  |
+| `RefreshContainer` | class | implemented |  |
+| `RefreshPullDirection` | enum | implemented |  |
+| `RefreshRequestedEventArgs` | class | implemented |  |
+| `RefreshStateChangedEventArgs` | class | implemented |  |
+| `RefreshVisualizer` | class | implemented |  |
+| `RefreshVisualizerOrientation` | enum | implemented |  |
+| `RefreshVisualizerState` | enum | implemented |  |
 | `RelativePanel` | class | implemented |  |
 | `RichEditBox` | class | implemented |  |
 | `RichEditBoxTextChangingEventArgs` | class | implemented |  |
-| `RichTextBlock` | class | partial | `TextHighlighters` |
+| `RichTextBlock` | class | implemented |  |
 | `RichTextBlockOverflow` | class | implemented |  |
 | `RowDefinition` | class | implemented |  |
 | `RowDefinitionCollection` | class | implemented |  |
 | `ScrollBarVisibility` | enum | implemented |  |
 | `ScrollIntoViewAlignment` | enum | implemented |  |
 | `ScrollMode` | enum | implemented |  |
-| `ScrollView` | class | unsupported |  |
+| `ScrollView` | class | partial | `ExpressionAnimationSources`, `ScrollAnimationStarting`, `ScrollPresenter` |
 | `ScrollViewer` | class | implemented |  |
 | `ScrollViewerView` | class | implemented |  |
 | `ScrollViewerViewChangedEventArgs` | class | implemented |  |
 | `ScrollViewerViewChangingEventArgs` | class | implemented |  |
-| `ScrollingAnimationMode` | enum | unsupported |  |
-| `ScrollingChainMode` | enum | unsupported |  |
-| `ScrollingContentOrientation` | enum | unsupported |  |
-| `ScrollingInputKinds` | enum | unsupported |  |
-| `ScrollingInteractionState` | enum | unsupported |  |
-| `ScrollingRailMode` | enum | unsupported |  |
+| `ScrollingAnchorRequestedEventArgs` | class | implemented |  |
+| `ScrollingAnimationMode` | enum | implemented |  |
+| `ScrollingBringingIntoViewEventArgs` | class | implemented |  |
+| `ScrollingChainMode` | enum | implemented |  |
+| `ScrollingContentOrientation` | enum | implemented |  |
+| `ScrollingInputKinds` | enum | implemented |  |
+| `ScrollingInteractionState` | enum | implemented |  |
+| `ScrollingRailMode` | enum | implemented |  |
 | `ScrollingScrollAnimationStartingEventArgs` | class | unsupported |  |
-| `ScrollingScrollBarVisibility` | enum | unsupported |  |
-| `ScrollingScrollMode` | enum | unsupported |  |
-| `ScrollingScrollOptions` | class | unsupported |  |
-| `ScrollingSnapPointsMode` | enum | unsupported |  |
-| `ScrollingZoomMode` | enum | unsupported |  |
-| `ScrollingZoomOptions` | class | unsupported |  |
+| `ScrollingScrollBarVisibility` | enum | implemented |  |
+| `ScrollingScrollCompletedEventArgs` | class | implemented |  |
+| `ScrollingScrollMode` | enum | implemented |  |
+| `ScrollingScrollOptions` | class | implemented |  |
+| `ScrollingSnapPointsMode` | enum | implemented |  |
+| `ScrollingZoomCompletedEventArgs` | class | implemented |  |
+| `ScrollingZoomMode` | enum | implemented |  |
+| `ScrollingZoomOptions` | class | implemented |  |
 | `SelectionChangedEventArgs` | class | implemented |  |
 | `SelectionChangedEventHandler` | class | implemented |  |
 | `SelectionMode` | enum | implemented |  |
@@ -730,7 +785,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `SplitViewPanePlacement` | enum | implemented |  |
 | `StackLayout` | class | implemented |  |
 | `StackPanel` | class | implemented |  |
-| `StretchDirection` | enum | unsupported |  |
+| `StretchDirection` | enum | implemented |  |
 | `StyleSelector` | class | implemented |  |
 | `SwipeBehaviorOnInvoked` | enum | implemented |  |
 | `SwipeControl` | class | implemented |  |
@@ -741,7 +796,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Symbol` | enum | implemented |  |
 | `SymbolIcon` | class | implemented |  |
 | `SymbolIconSource` | class | implemented |  |
-| `SystemBackdropElement` | class | unsupported |  |
+| `SystemBackdropElement` | class | implemented |  |
 | `TabView` | class | implemented |  |
 | `TabViewCloseButtonOverlayMode` | enum | implemented |  |
 | `TabViewExternalTornOutTabsDroppedEventArgs` | class | implemented |  |
@@ -792,7 +847,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `UniformGridLayoutItemsStretch` | enum | implemented |  |
 | `UserControl` | class | implemented |  |
 | `VariableSizedWrapGrid` | class | unsupported |  |
-| `Viewbox` | class | unsupported |  |
+| `Viewbox` | class | implemented |  |
 | `VirtualizingLayout` | class | implemented |  |
 | `VirtualizingLayoutContext` | class | implemented |  |
 | `WebView2` | class | unsupported |  |
@@ -866,9 +921,12 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `RangeBaseValueChangedEventArgs` | class | implemented |  |
 | `RangeBaseValueChangedEventHandler` | delegate | implemented |  |
 | `RepeatButton` | class | implemented |  |
-| `ScrollBar` | class | unsupported |  |
-| `ScrollEventArgs` | class | unsupported |  |
+| `ScrollBar` | class | implemented |  |
+| `ScrollEventArgs` | class | implemented |  |
+| `ScrollEventHandler` | class | implemented |  |
+| `ScrollEventType` | enum | implemented |  |
 | `ScrollPresenter` | class | unsupported |  |
+| `ScrollingIndicatorMode` | enum | implemented |  |
 | `Selector` | class | implemented |  |
 | `SelectorItem` | class | implemented |  |
 | `SliderSnapsTo` | enum | implemented |  |
@@ -940,15 +998,15 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Run` | class | implemented |  |
 | `Span` | class | implemented |  |
 | `TextElement` | class | implemented |  |
-| `TextHighlighter` | class | unsupported |  |
-| `TextRange` | struct | unsupported |  |
+| `TextHighlighter` | class | implemented |  |
+| `TextRange` | struct | implemented |  |
 | `Underline` | class | implemented |  |
 
 ## Microsoft.UI.Xaml.Hosting
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `ElementCompositionPreview` | class | unsupported | the Composition visual layer is not implemented |
+| `ElementCompositionPreview` | class | partial | `GetScrollViewerManipulationPropertySet (listed)` |
 
 ## Microsoft.UI.Xaml.Input
 
@@ -1121,7 +1179,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `QuinticEase` | class | implemented |  |
 | `RepeatBehavior` | struct | implemented |  |
 | `RepeatBehaviorType` | enum | implemented |  |
-| `RepositionThemeTransition` | class | unsupported |  |
+| `RepositionThemeTransition` | class | implemented |  |
 | `SineEase` | class | implemented |  |
 | `SlideNavigationTransitionEffect` | enum | implemented |  |
 | `SlideNavigationTransitionInfo` | class | implemented |  |
@@ -1130,7 +1188,8 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `SuppressNavigationTransitionInfo` | class | implemented |  |
 | `Timeline` | class | implemented |  |
 | `TimelineCollection` | class | implemented |  |
-| `TransitionCollection` | class | unsupported |  |
+| `Transition` | class | implemented |  |
+| `TransitionCollection` | class | implemented |  |
 
 ## Microsoft.UI.Xaml.Media.Imaging
 
@@ -1159,11 +1218,14 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `AddPagesEventArgs` | class | unsupported |  |
-| `GetPreviewPageEventArgs` | class | unsupported |  |
-| `PaginateEventArgs` | class | unsupported |  |
-| `PreviewPageCountType` | enum | unsupported |  |
-| `PrintDocument` | class | unsupported |  |
+| `AddPagesEventArgs` | class | implemented |  |
+| `AddPagesEventHandler` | class | implemented |  |
+| `GetPreviewPageEventArgs` | class | implemented |  |
+| `GetPreviewPageEventHandler` | class | implemented |  |
+| `PaginateEventArgs` | class | implemented |  |
+| `PaginateEventHandler` | class | implemented |  |
+| `PreviewPageCountType` | enum | implemented |  |
+| `PrintDocument` | class | implemented |  |
 
 ## Microsoft.UI.Xaml.Shapes
 
@@ -1209,29 +1271,44 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `AppNotification` | class | unsupported |  |
-| `AppNotificationManager` | class | unsupported |  |
+| `AppNotification` | class | implemented |  |
+| `AppNotificationActivatedEventArgs` | class | implemented |  |
+| `AppNotificationManager` | class | implemented |  |
+| `AppNotificationPriority` | enum | implemented |  |
+| `AppNotificationProgressData` | class | implemented |  |
+| `AppNotificationProgressResult` | enum | implemented |  |
+| `AppNotificationSetting` | enum | implemented |  |
 
 ## Microsoft.Windows.AppNotifications.Builder
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `AppNotificationBuilder` | class | unsupported |  |
-| `AppNotificationButton` | class | unsupported |  |
-| `AppNotificationComboBox` | class | unsupported |  |
-| `AppNotificationImageCrop` | enum | unsupported |  |
-| `AppNotificationProgressBar` | class | unsupported |  |
-| `AppNotificationSoundEvent` | enum | unsupported |  |
+| `AppNotificationAudioLooping` | enum | implemented |  |
+| `AppNotificationBuilder` | class | implemented |  |
+| `AppNotificationButton` | class | implemented |  |
+| `AppNotificationButtonStyle` | enum | implemented |  |
+| `AppNotificationComboBox` | class | implemented |  |
+| `AppNotificationDuration` | enum | implemented |  |
+| `AppNotificationImageCrop` | enum | implemented |  |
+| `AppNotificationProgressBar` | class | implemented |  |
+| `AppNotificationScenario` | enum | implemented |  |
+| `AppNotificationSoundEvent` | enum | implemented |  |
+| `AppNotificationTextProperties` | class | implemented |  |
 
 ## Microsoft.Windows.ApplicationModel.Resources
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `ResourceCandidate` | class | unsupported |  |
-| `ResourceCandidateKind` | enum | unsupported |  |
-| `ResourceContext` | class | unsupported |  |
+| `IResourceContext` | interface | implemented |  |
+| `IResourceManager` | interface | implemented |  |
+| `KnownResourceQualifierName` | class | implemented |  |
+| `ResourceCandidate` | class | implemented |  |
+| `ResourceCandidateKind` | enum | implemented |  |
+| `ResourceContext` | class | implemented |  |
 | `ResourceLoader` | class | implemented |  |
-| `ResourceManager` | class | unsupported |  |
+| `ResourceManager` | class | implemented |  |
+| `ResourceMap` | class | implemented |  |
+| `ResourceNotFoundEventArgs` | class | implemented |  |
 
 ## Microsoft.Windows.ApplicationModel.WindowsAppRuntime
 
@@ -1246,8 +1323,8 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `BadgeNotificationGlyph` | enum | unsupported |  |
-| `BadgeNotificationManager` | class | unsupported |  |
+| `BadgeNotificationGlyph` | enum | implemented |  |
+| `BadgeNotificationManager` | class | implemented |  |
 
 ## Microsoft.Windows.Media.Capture
 
@@ -1263,9 +1340,10 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `ApplicationData` | class | unsupported |  |
-| `ApplicationDataContainer` | class | unsupported |  |
-| `ApplicationDataCreateDisposition` | enum | unsupported |  |
+| `ApplicationData` | class | implemented |  |
+| `ApplicationDataContainer` | class | implemented |  |
+| `ApplicationDataCreateDisposition` | enum | implemented |  |
+| `ApplicationDataLocality` | enum | implemented |  |
 
 ## Microsoft.Windows.Storage.Pickers
 
@@ -1291,6 +1369,12 @@ plus every type the layer implements. A real type no corpus project uses is not 
 |---|---|---|---|
 | `WindowsRuntimeStorageExtensions` | class | implemented |  |
 | `WindowsRuntimeStreamExtensions` | class | implemented |  |
+
+## System.Runtime.InteropServices.WindowsRuntime
+
+| Type | Kind | Status | Missing members or reason |
+|---|---|---|---|
+| `WindowsRuntimeBufferExtensions` | class | implemented |  |
 
 ## WinRT
 
@@ -1345,14 +1429,21 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `Clipboard` | class | partial | `SetContentWithOptions` |
-| `ClipboardContentOptions` | class | unsupported |  |
+| `Clipboard` | class | implemented |  |
+| `ClipboardContentOptions` | class | implemented |  |
 | `DataPackage` | class | implemented |  |
 | `DataPackageOperation` | enum | implemented |  |
 | `DataPackagePropertySet` | class | implemented |  |
-| `DataPackageView` | class | partial | `Properties` |
+| `DataPackagePropertySetView` | class | implemented |  |
+| `DataPackageView` | class | implemented |  |
 | `HtmlFormatHelper` | class | unsupported |  |
 | `StandardDataFormats` | class | implemented |  |
+
+## Windows.ApplicationModel.DataTransfer.DragDrop
+
+| Type | Kind | Status | Missing members or reason |
+|---|---|---|---|
+| `DragDropModifiers` | enum | implemented |  |
 
 ## Windows.ApplicationModel.Resources
 
@@ -1387,7 +1478,9 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `IAsyncAction` | interface | implemented |  |
 | `IAsyncInfo` | interface | implemented |  |
 | `IAsyncOperation`1` | interface | implemented |  |
-| `MemoryBuffer` | class | unsupported |  |
+| `IMemoryBuffer` | interface | implemented |  |
+| `IMemoryBufferReference` | interface | implemented |  |
+| `MemoryBuffer` | class | implemented |  |
 | `Point` | struct | implemented |  |
 | `Rect` | struct | implemented |  |
 | `Size` | struct | implemented |  |
@@ -1440,6 +1533,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
+| `IGeometrySource2D` | interface | implemented |  |
 | `PointInt32` | struct | implemented |  |
 | `RectInt32` | struct | implemented |  |
 | `SizeInt32` | struct | implemented |  |
@@ -1462,35 +1556,63 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ColorManagementMode` | enum | implemented |  |
 | `ExifOrientationMode` | enum | implemented |  |
 | `PixelDataProvider` | class | implemented |  |
-| `SoftwareBitmap` | class | partial | `CopyToBuffer` |
+| `SoftwareBitmap` | class | implemented |  |
 
 ## Windows.Graphics.Printing
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `IPrintDocumentSource` | interface | unsupported |  |
-| `PrintManager` | class | unsupported |  |
-| `PrintManagerInterop` | class | unsupported |  |
-| `PrintMediaSize` | enum | unsupported |  |
-| `PrintOrientation` | enum | unsupported |  |
-| `PrintPageDescription` | struct | unsupported |  |
-| `PrintPageRange` | class | unsupported |  |
-| `PrintTask` | class | unsupported |  |
-| `PrintTaskCompletion` | enum | unsupported |  |
-| `PrintTaskOptions` | class | unsupported |  |
-| `PrintTaskRequestedEventArgs` | class | unsupported |  |
-| `StandardPrintTaskOptions` | class | unsupported |  |
+| `IPrintDocumentSource` | interface | implemented |  |
+| `IPrintTaskOptionsCore` | interface | implemented |  |
+| `IPrintTaskOptionsCoreProperties` | interface | implemented |  |
+| `IPrintTaskOptionsCoreUIConfiguration` | interface | implemented |  |
+| `PrintBinding` | enum | implemented |  |
+| `PrintBordering` | enum | implemented |  |
+| `PrintCollation` | enum | implemented |  |
+| `PrintColorMode` | enum | implemented |  |
+| `PrintDuplex` | enum | implemented |  |
+| `PrintHolePunch` | enum | implemented |  |
+| `PrintManager` | class | implemented |  |
+| `PrintManagerInterop` | class | implemented |  |
+| `PrintMediaSize` | enum | implemented |  |
+| `PrintMediaType` | enum | implemented |  |
+| `PrintOrientation` | enum | implemented |  |
+| `PrintPageDescription` | struct | implemented |  |
+| `PrintPageInfo` | class | implemented |  |
+| `PrintPageRange` | class | implemented |  |
+| `PrintPageRangeOptions` | class | implemented |  |
+| `PrintQuality` | enum | implemented |  |
+| `PrintStaple` | enum | implemented |  |
+| `PrintTask` | class | implemented |  |
+| `PrintTaskCompletedEventArgs` | class | implemented |  |
+| `PrintTaskCompletion` | enum | implemented |  |
+| `PrintTaskOptions` | class | implemented |  |
+| `PrintTaskProgressingEventArgs` | class | implemented |  |
+| `PrintTaskRequest` | class | implemented |  |
+| `PrintTaskRequestedDeferral` | class | implemented |  |
+| `PrintTaskRequestedEventArgs` | class | implemented |  |
+| `PrintTaskSourceRequestedArgs` | class | implemented |  |
+| `PrintTaskSourceRequestedDeferral` | class | implemented |  |
+| `PrintTaskSourceRequestedHandler` | class | implemented |  |
+| `StandardPrintTaskOptions` | class | implemented |  |
 
 ## Windows.Graphics.Printing.OptionDetails
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `IPrintOptionDetails` | interface | unsupported |  |
-| `PrintCustomItemListOptionDetails` | class | unsupported |  |
-| `PrintCustomToggleOptionDetails` | class | unsupported |  |
-| `PrintPageRangeOptionDetails` | class | unsupported |  |
-| `PrintTaskOptionChangedEventArgs` | class | unsupported |  |
-| `PrintTaskOptionDetails` | class | unsupported |  |
+| `IPrintCustomOptionDetails` | interface | implemented |  |
+| `IPrintItemListOptionDetails` | interface | implemented |  |
+| `IPrintOptionDetails` | interface | implemented |  |
+| `IPrintTextOptionDetails` | interface | implemented |  |
+| `PrintCustomItemDetails` | class | implemented |  |
+| `PrintCustomItemListOptionDetails` | class | implemented |  |
+| `PrintCustomTextOptionDetails` | class | implemented |  |
+| `PrintCustomToggleOptionDetails` | class | implemented |  |
+| `PrintOptionStates` | enum | implemented |  |
+| `PrintOptionType` | enum | implemented |  |
+| `PrintPageRangeOptionDetails` | class | implemented |  |
+| `PrintTaskOptionChangedEventArgs` | class | implemented |  |
+| `PrintTaskOptionDetails` | class | implemented |  |
 
 ## Windows.Media
 
@@ -1518,7 +1640,12 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `MediaSource` | class | unsupported | media playback is not implemented: MediaPlayerElement needs a GTK media backend (GtkMediaFile), and the GTK runtime of the Windows build has none that decodes a file (the WPF MediaElement tests skip for it), so playback cannot be verified |
+| `IMediaSource` | interface | implemented |  |
+| `MediaSource` | class | partial | `CreateFromMediaFrameSource (listed)` |
+| `MediaSourceError` | class | implemented |  |
+| `MediaSourceOpenOperationCompletedEventArgs` | class | implemented |  |
+| `MediaSourceState` | enum | implemented |  |
+| `MediaSourceStateChangedEventArgs` | class | implemented |  |
 
 ## Windows.Media.MediaProperties
 
@@ -1530,7 +1657,11 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `MediaPlayer` | class | unsupported |  |
+| `IMediaPlaybackSource` | interface | implemented |  |
+| `MediaPlayer` | class | implemented |  |
+| `MediaPlayerError` | enum | implemented |  |
+| `MediaPlayerFailedEventArgs` | class | implemented |  |
+| `MediaPlayerState` | enum | implemented |  |
 
 ## Windows.Storage
 
@@ -1544,7 +1675,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `CreationCollisionOption` | enum | implemented |  |
 | `FileAccessMode` | enum | implemented |  |
 | `FileAttributes` | enum | implemented |  |
-| `FileIO` | class | partial | `ReadBufferAsync` |
+| `FileIO` | class | implemented |  |
 | `IStorageFile` | interface | implemented |  |
 | `IStorageFolder` | interface | implemented |  |
 | `IStorageItem` | interface | implemented |  |
@@ -1552,18 +1683,22 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `NameCollisionOption` | enum | implemented |  |
 | `PathIO` | class | implemented |  |
 | `StorageDeleteOption` | enum | implemented |  |
-| `StorageFile` | class | partial | `DisplayType`, `GetThumbnailAsync`, `Properties`, `Provider` |
-| `StorageFolder` | class | partial | `CreateFileQueryWithOptions` |
+| `StorageFile` | class | partial | `GetThumbnailAsync` |
+| `StorageFolder` | class | implemented |  |
 | `StorageItemTypes` | enum | implemented |  |
+| `StorageProvider` | class | implemented |  |
 
 ## Windows.Storage.FileProperties
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
 | `BasicProperties` | class | implemented |  |
+| `IStorageItemExtraProperties` | interface | implemented |  |
 | `ImageProperties` | class | unsupported |  |
+| `PropertyPrefetchOptions` | enum | implemented |  |
+| `StorageItemContentProperties` | class | partial | `GetImagePropertiesAsync` |
 | `ThumbnailMode` | enum | implemented |  |
-| `ThumbnailOptions` | enum | unsupported |  |
+| `ThumbnailOptions` | enum | implemented |  |
 
 ## Windows.Storage.Pickers
 
@@ -1585,16 +1720,22 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `FolderDepth` | enum | unsupported |  |
-| `QueryOptions` | class | unsupported |  |
+| `CommonFileQuery` | enum | implemented |  |
+| `DateStackOption` | enum | implemented |  |
+| `FolderDepth` | enum | implemented |  |
+| `IStorageQueryResultBase` | interface | implemented |  |
+| `IndexerOption` | enum | implemented |  |
+| `QueryOptions` | class | implemented |  |
+| `SortEntry` | struct | implemented |  |
+| `StorageFileQueryResult` | class | implemented |  |
 
 ## Windows.Storage.Streams
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `Buffer` | class | unsupported |  |
+| `Buffer` | class | implemented |  |
 | `DataReader` | class | unsupported |  |
-| `IBuffer` | interface | unsupported |  |
+| `IBuffer` | interface | implemented |  |
 | `IContentTypeProvider` | interface | implemented |  |
 | `IInputStream` | interface | implemented |  |
 | `IInputStreamReference` | interface | implemented |  |
@@ -1633,9 +1774,9 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `CoreInputDeviceTypes` | enum | unsupported |  |
+| `CoreInputDeviceTypes` | enum | implemented |  |
 | `CorePhysicalKeyStatus` | struct | implemented |  |
-| `CoreVirtualKeyStates` | enum | unsupported |  |
+| `CoreVirtualKeyStates` | enum | implemented |  |
 
 ## Windows.UI.Input.Inking
 
@@ -1653,9 +1794,10 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `JumpList` | class | unsupported |  |
-| `JumpListItem` | class | unsupported |  |
-| `JumpListSystemGroupKind` | enum | unsupported |  |
+| `JumpList` | class | implemented |  |
+| `JumpListItem` | class | implemented |  |
+| `JumpListItemKind` | enum | implemented |  |
+| `JumpListSystemGroupKind` | enum | implemented |  |
 
 ## Windows.UI.Text
 

@@ -74,8 +74,11 @@ public partial class UIElement : DependencyObject
 			Peer.RenderTransformOrigin = new Wpf.Point(((Point)value!).X, ((Point)value!).Y);
 	}
 
-	internal override void OnPropertyChangedCore(DependencyProperty dp, object? oldValue, object? newValue) =>
+	internal override void OnPropertyChangedCore(DependencyProperty dp, object? oldValue, object? newValue)
+	{
 		ApplyToPeer(dp, newValue);
+		OnTransitionPropertyChanged(dp, oldValue, newValue);
+	}
 
 	public void Measure(Size availableSize)
 	{
@@ -86,7 +89,11 @@ public partial class UIElement : DependencyObject
 	public void Arrange(Rect finalRect) =>
 		Peer.Arrange(new Wpf.Rect(finalRect.X, finalRect.Y, finalRect.Width, finalRect.Height));
 
-	public void InvalidateMeasure() => Peer.InvalidateMeasure();
+	public void InvalidateMeasure()
+	{
+		Peer.InvalidateMeasure();
+		(Peer as HostedPanel)?.InvalidateHost();
+	}
 
 	public void InvalidateArrange() => Peer.InvalidateArrange();
 

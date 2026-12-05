@@ -16,6 +16,7 @@ public partial class FrameworkElement : UIElement
 
 	protected FrameworkElement()
 	{
+		HookLayoutOverrides();
 	}
 
 	public static DependencyProperty WidthProperty { get; } = DependencyProperty.Register(
