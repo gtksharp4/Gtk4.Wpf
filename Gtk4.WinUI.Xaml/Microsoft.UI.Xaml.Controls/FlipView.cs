@@ -42,6 +42,7 @@ public class FlipView : Selector
 		_root.Children.Add(Presenter);
 		_root.Children.Add(_previous);
 		_root.Children.Add(_next);
+		SizeChanged += (s, e) => FitPages();
 		SelectionChanged += (s, e) =>
 		{
 			if (SelectedIndexes.Count > 0)
@@ -72,7 +73,10 @@ public class FlipView : Selector
 	{
 		base.OnContainerAdded(container, item, index);
 		if (container is UIElement element)
+		{
 			element.Visibility = SelectedIndexes.Contains(index) ? Visibility.Visible : Visibility.Collapsed;
+			Fit(element);
+		}
 	}
 
 	internal override void OnItemsSynchronized(global::Windows.Foundation.Collections.IVectorChangedEventArgs e)
@@ -105,6 +109,20 @@ public class FlipView : Selector
 		};
 		if (step != 0 && Step(step))
 			e.Handled = true;
+	}
+
+	// The items presenter stacks its panel at its natural height: a page takes the height of the control as a minimum.
+	void FitPages()
+	{
+		foreach (var container in Containers)
+			if (container is UIElement element)
+				Fit(element);
+	}
+
+	void Fit(UIElement element)
+	{
+		if (element is FrameworkElement page && !IsVertical)
+			page.MinHeight = ActualHeight;
 	}
 
 	bool Step(int delta)

@@ -69,6 +69,7 @@ public partial class ItemsRepeater : FrameworkElement
 		var host = (HostedPanel)Peer;
 		host.Measurer = MeasureLayout;
 		host.Arranger = ArrangeLayout;
+		host.MinimumIsNatural = true;
 		SetValue(LayoutProperty, new StackLayout());
 	}
 

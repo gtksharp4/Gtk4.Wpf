@@ -2,8 +2,8 @@ namespace Microsoft.UI.Xaml.Controls;
 
 /// <summary>
 /// ItemContainerStyle and ItemContainerStyleSelector of the TreeView: the style of each item container that has no
-/// style of its own (the selector is used while ItemContainerStyle is not set). ItemContainerTransitions is not
-/// supported.
+/// style of its own (the selector is used while ItemContainerStyle is not set). ItemContainerTransitions is stored in
+/// TreeView.Transitions.cs.
 /// </summary>
 public partial class TreeView
 {

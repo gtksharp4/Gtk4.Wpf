@@ -46,8 +46,14 @@ public partial class ListViewBase : ISemanticZoomInformation
 
 	public void MakeVisible(SemanticZoomLocation item)
 	{
-		if (item?.Item != null)
-			ScrollIntoView(item.Item, ScrollIntoViewAlignment.Leading);
+		if (item?.Item == null)
+			return;
+		object target = item.Item;
+		ScrollIntoView(target, ScrollIntoViewAlignment.Leading);
+		// A view that was hidden until now is laid out only after this call: scroll again once it is.
+		Peer.Dispatcher.BeginInvoke(
+			new System.Action(() => ScrollIntoView(target, ScrollIntoViewAlignment.Leading)),
+			System.Windows.Threading.DispatcherPriority.ApplicationIdle);
 	}
 
 	public void StartViewChangeFrom(SemanticZoomLocation source, SemanticZoomLocation destination)

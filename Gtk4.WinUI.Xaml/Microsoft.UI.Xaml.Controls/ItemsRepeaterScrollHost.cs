@@ -20,19 +20,24 @@ public sealed class ItemsRepeaterScrollHost : FrameworkElement
 	Wpf.Point _anchorPosition;
 	bool _correcting;
 	bool _correctionPending;
+	int _attempts;
+	bool _recordPending;
 
 	public ItemsRepeaterScrollHost()
 	{
+		var peer = (WpfC.ContentControl)Peer;
+		peer.HorizontalContentAlignment = Wpf.HorizontalAlignment.Stretch;
+		peer.VerticalContentAlignment = Wpf.VerticalAlignment.Stretch;
 	}
 
-	public static DependencyProperty ScrollViewerProperty { get; } = DependencyProperty.Register(
+	internal static DependencyProperty ScrollViewerProperty { get; } = DependencyProperty.Register(
 		nameof(ScrollViewer), typeof(ScrollViewer), typeof(ItemsRepeaterScrollHost),
 		new PropertyMetadata(null!, OnScrollViewerChanged));
 
-	public static DependencyProperty HorizontalAnchorRatioProperty { get; } = DependencyProperty.Register(
+	internal static DependencyProperty HorizontalAnchorRatioProperty { get; } = DependencyProperty.Register(
 		nameof(HorizontalAnchorRatio), typeof(double), typeof(ItemsRepeaterScrollHost), new PropertyMetadata(0.0));
 
-	public static DependencyProperty VerticalAnchorRatioProperty { get; } = DependencyProperty.Register(
+	internal static DependencyProperty VerticalAnchorRatioProperty { get; } = DependencyProperty.Register(
 		nameof(VerticalAnchorRatio), typeof(double), typeof(ItemsRepeaterScrollHost), new PropertyMetadata(0.0));
 
 	public ScrollViewer ScrollViewer
@@ -70,27 +75,44 @@ public sealed class ItemsRepeaterScrollHost : FrameworkElement
 		var host = (ItemsRepeaterScrollHost)d;
 		if (host._scroller != null)
 			host._scroller.ScrollChanged -= host.OnScrolled;
+		if (e.OldValue is ScrollViewer { Content: FrameworkElement oldContent })
+			oldContent.SizeChanged -= host.OnContentSizeChanged;
 		ContentHost.Set(host, (WpfC.ContentControl)host.Peer, e.NewValue);
 		host._anchor = null;
 		host._scroller = (e.NewValue as ScrollViewer)?.Peer as WpfC.ScrollViewer;
 		if (host._scroller != null)
 			host._scroller.ScrollChanged += host.OnScrolled;
+		if (e.NewValue is ScrollViewer { Content: FrameworkElement content })
+			content.SizeChanged += host.OnContentSizeChanged;
 	}
 
+	// The scroll viewer raises ScrollChanged for offset changes only: an extent change is seen as a size change of its
+	// content, while the elements still sit where the last layout put them (the anchor's remembered place).
 	void OnScrolled(object? sender, WpfC.ScrollChangedEventArgs e)
 	{
-		if (_correcting || !ReferenceEquals(e.OriginalSource, _scroller))
+		if (_correcting || _correctionPending || !ReferenceEquals(e.OriginalSource, _scroller))
 			return;
-		if (e.ExtentHeightChange != 0 || e.ExtentWidthChange != 0)
+		if (_recordPending)
+			return;
+		// The widgets move to the new offset with the next allocation: record then.
+		_recordPending = true;
+		Peer.Dispatcher.BeginInvoke(new Action(() =>
 		{
-			if (_anchor != null && !_correctionPending)
-			{
-				_correctionPending = true;
-				Peer.Dispatcher.BeginInvoke(new Action(Correct), Wpf.Threading.DispatcherPriority.ApplicationIdle);
-			}
+			_recordPending = false;
+			if (!_correcting && !_correctionPending)
+				Record();
+		}), Wpf.Threading.DispatcherPriority.ApplicationIdle);
+	}
+
+	void OnContentSizeChanged(object sender, SizeChangedEventArgs e)
+	{
+		if (_correcting || _correctionPending || _scroller == null)
 			return;
-		}
-		Record();
+		if (_anchor == null)
+			Record();
+		_attempts = 0;
+		_correctionPending = true;
+		Peer.Dispatcher.BeginInvoke(new Action(Correct), Wpf.Threading.DispatcherPriority.ApplicationIdle);
 	}
 
 	void Record()
@@ -106,7 +128,15 @@ public sealed class ItemsRepeaterScrollHost : FrameworkElement
 			return;
 		double dx = now.X - _anchorPosition.X, dy = now.Y - _anchorPosition.Y;
 		if (dx == 0 && dy == 0)
+		{
+			// The elements may not have been laid out yet: look again a few times.
+			if (++_attempts < 5)
+			{
+				_correctionPending = true;
+				Peer.Dispatcher.BeginInvoke(new Action(Correct), Wpf.Threading.DispatcherPriority.ApplicationIdle);
+			}
 			return;
+		}
 		_correcting = true;
 		try
 		{
