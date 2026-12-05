@@ -38,9 +38,9 @@ public sealed class ItemsViewSelectionChangedEventArgs
 /// work as there; the default layout is a <see cref="StackLayout"/>) inside a scroll viewer, with an item selection
 /// and item invocation. The selection is tracked on the template root of each item; the items are not wrapped in an
 /// <see cref="ItemContainer"/> (which draws the selection chrome in WinUI), so a selected item has no visual of its
-/// own. ScrollView, the scroll controller and the item transition provider are not offered.
+/// own. ScrollView and the scroll controller are not offered.
 /// </summary>
-public class ItemsView : Control
+public partial class ItemsView : Control
 {
 	readonly ItemsRepeater _repeater = new ItemsRepeater();
 	readonly List<UIElement> _selected = new List<UIElement>();

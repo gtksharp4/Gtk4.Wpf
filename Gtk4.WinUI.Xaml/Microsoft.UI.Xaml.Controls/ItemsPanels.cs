@@ -4,7 +4,7 @@ using WpfC = System.Windows.Controls;
 namespace Microsoft.UI.Xaml.Controls;
 
 /// <summary>The panel of a ListView. No virtualisation: it lays every container out, like a StackPanel.</summary>
-public sealed class ItemsStackPanel : Panel
+public sealed partial class ItemsStackPanel : Panel
 {
 	public ItemsStackPanel()
 	{

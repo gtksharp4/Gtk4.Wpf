@@ -54,7 +54,7 @@ public sealed class ItemsRepeaterElementIndexChangedEventArgs
 /// when the items arrive and cleared (<see cref="ElementClearing"/>) when its item leaves. The cache lengths are stored
 /// only. Without a scroll host the layouts see an unbounded realisation rectangle.
 /// </summary>
-public class ItemsRepeater : FrameworkElement
+public partial class ItemsRepeater : FrameworkElement
 {
 	readonly List<UIElement> _elements = new List<UIElement>();
 	readonly IReadOnlyList<UIElement> _readOnly;
@@ -69,6 +69,7 @@ public class ItemsRepeater : FrameworkElement
 		var host = (HostedPanel)Peer;
 		host.Measurer = MeasureLayout;
 		host.Arranger = ArrangeLayout;
+		host.MinimumIsNaturalVertical = true;
 		SetValue(LayoutProperty, new StackLayout());
 	}
 
@@ -229,6 +230,7 @@ public class ItemsRepeater : FrameworkElement
 		var element = _elements[index];
 		ElementClearing?.Invoke(this, new ItemsRepeaterElementClearingEventArgs(element));
 		_elements.RemoveAt(index);
+		NoteRemoved(element);
 		((Wpf.Controls.Panel)Peer).Children.Remove(element.Peer);
 		(element as FrameworkElement)?.SetParentCore(null);
 		if (_builtWith is IElementFactory factory)
@@ -241,6 +243,7 @@ public class ItemsRepeater : FrameworkElement
 		var element = CreateElement(index);
 		Attach(index, element);
 		ElementPrepared?.Invoke(this, new ItemsRepeaterElementPreparedEventArgs(element, index));
+		NoteAdded(element);
 	}
 
 	void Rebuild()
@@ -261,6 +264,7 @@ public class ItemsRepeater : FrameworkElement
 
 	void OnCollectionChanged(object? sender, NotifyCollectionChangedEventArgs e)
 	{
+		_trackingChange = e.Action;
 		switch (e.Action)
 		{
 			case NotifyCollectionChangedAction.Add:
@@ -314,6 +318,7 @@ public class ItemsRepeater : FrameworkElement
 		}
 		if (_context != null)
 			Layout?.ItemsChanged(_context, sender!, e);
+		_trackingChange = null;
 		Invalidate();
 	}
 
@@ -329,6 +334,7 @@ public class ItemsRepeater : FrameworkElement
 	{
 		if (Layout != null && _context != null)
 			Layout.Arrange(_context, new Size(final.Width, final.Height));
+		AfterArrange();
 		return final;
 	}
 
