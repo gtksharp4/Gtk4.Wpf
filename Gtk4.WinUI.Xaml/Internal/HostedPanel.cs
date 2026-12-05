@@ -283,11 +283,15 @@ static class HostLayoutCallbacks
 		minimumBaseline = naturalBaseline = -1;
 		if (widget is LayoutHostBox host)
 			host.Request(orientation, forSize, out minimum, out natural);
+		else
+			ControlLayoutHost.Of(widget)?.Request(orientation, forSize, out minimum, out natural);
 	}
 
 	static void Allocate(Gtk.Widget widget, int width, int height, int baseline)
 	{
 		if (widget is LayoutHostBox host)
 			host.Place(width, height);
+		else
+			ControlLayoutHost.Of(widget)?.Place(width, height);
 	}
 }

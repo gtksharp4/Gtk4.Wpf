@@ -36,6 +36,7 @@ public abstract partial class UIElement : Media.Visual
 			_owners.Remove(_widget);
 			_owners.Add(_widget, this);
 			OnWidgetCreated(_widget);
+			WidgetCreatedHook?.Invoke(_widget);
 			return _widget;
 		}
 	}
@@ -45,6 +46,9 @@ public abstract partial class UIElement : Media.Visual
 	/// Safe to call without forcing widget creation.
 	/// </summary>
 	internal virtual bool IsWidgetCreated => _widget != null;
+
+	/// <summary>Run once after the widget is created and set up; lets an owner (the WinUI layer) attach to it.</summary>
+	internal Action<Gtk.Widget>? WidgetCreatedHook { get; set; }
 
 	/// <summary>
 	/// Called once immediately after <see cref="Widget"/> is first created.
