@@ -25,7 +25,7 @@ public partial class Panel : FrameworkElement
 		set => SetValue(BackgroundProperty, value);
 	}
 
-	internal override Wpf.FrameworkElement CreatePeer() => new WpfC.Grid();
+	internal override Wpf.FrameworkElement CreatePeer() => OverridesLayout ? new HostedPanel() : new WpfC.Grid();
 
 	internal override IEnumerable<DependencyObject> LogicalChildren => Children;
 

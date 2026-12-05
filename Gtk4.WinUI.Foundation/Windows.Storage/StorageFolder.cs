@@ -9,7 +9,7 @@ using Windows.Storage.FileProperties;
 namespace Windows.Storage;
 
 /// <summary>A folder, identified by its path.</summary>
-public sealed class StorageFolder : IStorageFolder, IEquatable<StorageFolder>
+public sealed partial class StorageFolder : IStorageFolder, IEquatable<StorageFolder>
 {
 	string _path;
 

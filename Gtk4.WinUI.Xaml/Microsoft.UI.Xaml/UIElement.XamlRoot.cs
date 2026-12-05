@@ -44,7 +44,7 @@ public partial class UIElement
 	void OnContextFlyoutRightTapped(object sender, Input.RightTappedRoutedEventArgs e)
 	{
 		var flyout = ContextFlyout;
-		if (flyout == null || e.Handled)
+		if (flyout == null || e.Handled || RaiseContextRequested(e))
 			return;
 		e.Handled = true;
 		flyout.ShowAt(this, new FlyoutShowOptions { Position = e.GetPosition(this) });

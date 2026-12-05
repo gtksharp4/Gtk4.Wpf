@@ -147,17 +147,22 @@ public sealed partial class RichTextBlock : FrameworkElement
 		var peer = (WpfC.TextBlock)Peer;
 		peer.Inlines.Clear();
 		bool first = true;
+		int highlightOffset = 0;
 		foreach (var block in Blocks)
 		{
 			if (block is not Paragraph paragraph)
 				continue;
 			if (!first)
+			{
 				peer.Inlines.Add(new WpfD.LineBreak());
+				highlightOffset++;
+			}
 			first = false;
 			var span = new WpfD.Span();
 			paragraph.ApplyTextProperties(span);
 			foreach (var inline in paragraph.Inlines)
 				span.Inlines.Add(inline.CreatePeerInline());
+			highlightOffset = ApplyHighlighters(span, highlightOffset);
 			peer.Inlines.Add(span);
 		}
 	}

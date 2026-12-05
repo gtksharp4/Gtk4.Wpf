@@ -176,7 +176,7 @@ public class SwipeControl : ContentControl
 	}
 
 	/// <summary>Ends a drag of (dx, dy) from the press: opens, executes or closes by the mode and the distance.</summary>
-	internal void Drop(double dx, double dy)
+	internal new void Drop(double dx, double dy)
 	{
 		var side = _dragSide != Side.None ? _dragSide : SideFor(dx, dy);
 		_dragSide = Side.None;
