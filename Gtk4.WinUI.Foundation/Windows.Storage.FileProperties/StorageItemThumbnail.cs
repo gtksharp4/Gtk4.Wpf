@@ -29,7 +29,7 @@ public interface IThumbnailProperties
 /// and <see cref="Type"/> is <see cref="ThumbnailType.Icon"/>. <see cref="OriginalWidth"/> and
 /// <see cref="OriginalHeight"/> are the pixel size of the source image (the icon size for an icon).
 /// </summary>
-public sealed class StorageItemThumbnail : IRandomAccessStreamWithContentType, IStreamBacked
+public sealed class StorageItemThumbnail : IRandomAccessStreamWithContentType
 {
 	readonly IRandomAccessStreamWithContentType _stream;
 
@@ -42,7 +42,7 @@ public sealed class StorageItemThumbnail : IRandomAccessStreamWithContentType, I
 		OriginalHeight = originalHeight;
 	}
 
-	Stream IStreamBacked.Stream => ((IStreamBacked)_stream).Stream;
+	internal Stream Stream => ((IStreamBacked)_stream).Stream;
 
 	public bool CanRead => _stream.CanRead;
 

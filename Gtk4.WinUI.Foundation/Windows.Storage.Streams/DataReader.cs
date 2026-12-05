@@ -5,6 +5,7 @@ using System.Text;
 using System.Threading;
 using System.Threading.Tasks;
 using Windows.Foundation;
+using Windows.Storage.FileProperties;
 
 namespace Windows.Storage.Streams;
 
@@ -277,7 +278,8 @@ public sealed class DataReader : IDisposable
 	}
 
 	static Stream SourceOf(IInputStream stream) =>
-		stream is IStreamBacked backed ? backed.Stream
+		stream is StorageItemThumbnail thumbnail ? thumbnail.Stream
+		: stream is IStreamBacked backed ? backed.Stream
 		: stream is InMemoryRandomAccessStream memory ? memory.Stream
 		: throw new NotSupportedException(
 			"The stream is not one the layer creates; a DataReader reads file, in-memory and reference streams.");

@@ -28,7 +28,7 @@ public sealed partial class StorageFile
 		set
 		{
 			_thumbnailEngine = value;
-			_thumbnailEngineLoaded = true;
+			_thumbnailEngineLoaded = value != null;
 		}
 	}
 

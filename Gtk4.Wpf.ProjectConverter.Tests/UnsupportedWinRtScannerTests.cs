@@ -33,12 +33,12 @@ public class UnsupportedWinRtScannerTests : IDisposable
 	[Fact]
 	public void A_using_of_an_unsupported_namespace_is_reported_with_its_position()
 	{
-		var findings = Scan("using System;\nusing Windows.Devices.Geolocation;\n");
+		var findings = Scan("using System;\nusing Windows.Devices.Sensors;\n");
 
 		var finding = Assert.Single(findings);
 		Assert.Equal(2, finding.Line);
 		Assert.Equal(7, finding.Column);
-		Assert.Equal("Windows.Devices.Geolocation", finding.Name);
+		Assert.Equal("Windows.Devices.Sensors", finding.Name);
 		Assert.Equal("Windows.Devices", finding.Rule);
 	}
 
@@ -59,7 +59,7 @@ public class UnsupportedWinRtScannerTests : IDisposable
 	[Fact]
 	public void The_longest_matching_rule_decides_so_implemented_siblings_are_not_reported()
 	{
-		Assert.Single(Scan("using Windows.Storage.Streams.DataReader;"));
+		Assert.Single(Scan("using Windows.Storage.Streams.DataWriter;"));
 		Assert.Empty(Scan("var s = new Windows.Storage.Streams.InMemoryRandomAccessStream();"));
 		Assert.Single(Scan("using Windows.ApplicationModel.DataTransfer.DataTransferManager;"));
 		Assert.Empty(Scan("using Windows.ApplicationModel.DataTransfer;"));
@@ -92,7 +92,7 @@ public class UnsupportedWinRtScannerTests : IDisposable
 	public void Comments_are_ignored_and_a_line_reports_a_rule_once()
 	{
 		var findings = Scan(
-			"// using Windows.Devices.Geolocation;\n"
+			"// using Windows.Devices.Sensors;\n"
 			+ "/* Windows.Media.Capture\n   Windows.Web.Http */ int x;\n"
 			+ "var a = Windows.Devices.Sensors.X; var b = Windows.Devices.Usb.Y;\n");
 
@@ -150,7 +150,7 @@ public class UnsupportedWinRtScannerTests : IDisposable
 	public void Run_prints_MSBuild_diagnostics_and_fails_only_for_error(string severity, int exitCode, string expected)
 	{
 		File.WriteAllText(Path.Combine(_dir, "App.csproj"), "<Project />");
-		File.WriteAllText(Path.Combine(_dir, "A.cs"), "using Windows.Devices.Geolocation;\n");
+		File.WriteAllText(Path.Combine(_dir, "A.cs"), "using Windows.Devices.Sensors;\n");
 		var output = new StringWriter();
 
 		var exit = UnsupportedWinRtScanner.Run(Path.Combine(_dir, "App.csproj"), severity, output);
@@ -193,7 +193,7 @@ public class UnsupportedWinRtScannerTests : IDisposable
 	[Theory]
 	[InlineData("var d = Windows.UI.Core.CoreWindow.GetForCurrentThread();", "Windows.UI.Core")]
 	[InlineData("var c = new Windows.Globalization.Calendar();", "Windows.Globalization")]
-	[InlineData("var r = new Windows.Globalization.NumberFormatting.IncrementNumberRounder();", "Windows.Globalization")]
+	[InlineData("var r = new Windows.Globalization.NumberFormatting.CurrencyFormatter(\"USD\");", "Windows.Globalization")]
 	[InlineData("Windows.ApplicationModel.Resources.Core.ResourceManager m;", "Windows.ApplicationModel.Resources")]
 	[InlineData("Microsoft.Windows.AppLifecycle.ActivationRegistrationManager.RegisterForFileTypeActivation();",
 		"Microsoft.Windows.AppLifecycle")]
@@ -256,7 +256,7 @@ public class UnsupportedWinRtScannerTests : IDisposable
 			File.Copy(file, Path.Combine(package, "tools", Path.GetFileName(file)));
 		var app = Path.Combine(_dir, "app");
 		Directory.CreateDirectory(app);
-		File.WriteAllText(Path.Combine(app, "Program.cs"), "#if NEVER\nusing Windows.Devices.Geolocation;\n#endif\nclass P { }\n");
+		File.WriteAllText(Path.Combine(app, "Program.cs"), "#if NEVER\nusing Windows.Devices.Sensors;\n#endif\nclass P { }\n");
 		var project = Path.Combine(app, "App.csproj");
 		File.WriteAllText(project, $@"<Project Sdk=""Microsoft.NET.Sdk"">
   <Import Project=""{package}\build\Gtk4.WinUI.props"" />
