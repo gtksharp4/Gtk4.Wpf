@@ -12,6 +12,7 @@ namespace Microsoft.UI.Xaml.Controls;
 /// <see cref="SubMenuPresenterStyle"/> are stored (the submenu is not templated), and the keyboard navigation of the
 /// menu does not enter the submenu of a split item (use the pointer).
 /// </summary>
+[Markup.ContentProperty(Name = "Items")]
 public class SplitMenuFlyoutItem : MenuFlyoutItem
 {
 	readonly MenuFlyoutSubItem _sub = new MenuFlyoutSubItem();
