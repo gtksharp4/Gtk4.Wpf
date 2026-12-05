@@ -7,7 +7,7 @@ Gtk4.WinUI runs a WinUI 3 app on GTK 4 on Windows, Linux and macOS. The `Windows
 compilation and reports each reference to a known-unsupported namespace or type as diagnostic `GTK4WINUI001`:
 
 ```
-Program.cs(2,7): warning GTK4WINUI001: 'Windows.Devices.Geolocation' is not supported by Gtk4.WinUI: device APIs
+Program.cs(2,7): warning GTK4WINUI001: 'Windows.Devices.Sensors' is not supported by Gtk4.WinUI: device APIs
 (Bluetooth, geolocation, sensors, USB) have no portable GTK equivalent. See docs/winui/unsupported-apis.md.
 ```
 
@@ -56,6 +56,17 @@ a rule is missing from the table below.
 | `Windows.Graphics.Printing`, `Windows.Graphics.Printing.OptionDetails`, `Microsoft.UI.Xaml.Printing` | `PrintManager` (`ShowPrintUIAsync` opens the GTK print dialog; `PrintManagerInterop`), `PrintTask`, `PrintTaskOptions`, `PrintTaskOptionDetails` with custom item-list, toggle and text options and the page range option, `PrintDocument` with `Paginate` and `AddPages`; a page prints as the raster of its element through `Gtk.PrintOperation`. No print preview |
 | `Microsoft.Windows.AppNotifications`, `Microsoft.Windows.AppNotifications.Builder` | `AppNotificationBuilder` (toast XML), `AppNotificationManager` over `GNotification` where it reaches a desktop (Linux, macOS: title and body only); none on Windows, where `IsSupported()` is false and `Setting` is `Unsupported` |
 | `Microsoft.Windows.BadgeNotifications` | `BadgeNotificationManager` records the badge; nothing is drawn |
+| `Windows.Storage.Streams` (DataReader) | `DataReader` (`FromBuffer`, `LoadAsync`, all `Read*` members, byte order, UTF-8 and UTF-16 strings, `DetachBuffer`, `DetachStream`) over the streams the layer creates; no `DataWriter` |
+| `Windows.Storage` (thumbnails and image properties) | `StorageFile.GetThumbnailAsync` (a PNG `StorageItemThumbnail`: the image scaled down for PNG, JPEG, GIF, BMP and TIFF files, a generic drawn file icon of type `Icon` for any other file), `StorageItemContentProperties.GetImagePropertiesAsync` (`ImageProperties`: width and height from the file header; title, rating, keywords and date taken kept in the process; no EXIF), `CachedFileManager` and `FileUpdateStatus` (local files complete at once) |
+| `Windows.Storage.Pickers` (`SuggestedSaveFile`) | `FileSavePicker.SuggestedSaveFile` gives the dialog its name and folder |
+| `Microsoft.UI.Windowing` (displays) | `DisplayArea` (`Primary`, `FindAll`, `GetFromPoint`, `GetFromRect`, `GetFromWindowId`, `GetFromDisplayId`, `OuterBounds`; `WorkArea` equals `OuterBounds` and the first monitor is primary, as GTK 4 reports neither; logical pixels; no watcher), `CompactOverlayPresenter` (sizes the window to Small, Medium or Large and restores it; GTK cannot keep it on top) |
+| `Windows.UI.Popups` | `MessageDialog` over `Gtk.AlertDialog` (up to three `UICommand`s, default and cancel index, `InitializeWithWindow`), `UICommand`, `IUICommand` |
+| `Windows.System.Threading` | `ThreadPool.RunAsync` with a real priority queue (High before Normal before Low), `WorkItemHandler`, cancellation before the start and through the status; `TimeSliced` is accepted and has no effect |
+| `Windows.Globalization.NumberFormatting` (rounders) | `IncrementNumberRounder`, `SignificantDigitsNumberRounder`, `RoundingAlgorithm` (all eleven algorithms, rounded as decimals), `DecimalFormatter.NumberRounder` |
+| `Windows.ApplicationModel.DataTransfer` (HTML) | `HtmlFormatHelper.CreateHtmlFormat` and `GetStaticFragment` (clipboard HTML 1.0, UTF-8 byte offsets) |
+| `Windows.UI.ViewManagement`, `Windows.Devices.Input` | `AccessibilitySettings` (`HighContrast` from the GTK theme name or the contrast preference, `HighContrastChanged`), `KeyboardCapabilities`, `MouseCapabilities`, `TouchCapabilities` from the GDK seat (button count and wheels are assumed for a mouse, as GDK does not report them) |
+| `Windows.Devices.Geolocation`, `Windows.ApplicationModel.Contacts` | `Geopoint`, `BasicGeoposition`, `IGeoshape` (values only, no locator); `Contact` (names, notes and pictures; `PersonPicture.Contact` gives the initials when `Initials` and `DisplayName` give none) |
+| `WinRT` | `CastExtensions.As<T>` (a managed cast; no COM) |
 | `Windows.UI.StartScreen` | `JumpList` and `JumpListItem`: `IsSupported()` is false; `SaveAsync` and `LoadCurrentAsync` keep the list in memory for the process |
 | `Windows.Media.Core`, `Windows.Media.Playback`, `Microsoft.UI.Xaml.Controls.MediaPlayerElement` | `MediaSource` (URI, file, stream), `MediaPlayer` and `MediaPlayerElement` over `Gtk.MediaFile`; the Windows GTK runtime has no decoder, so there `MediaFailed` reports `SourceNotSupported` |
 | `Microsoft.Windows.Storage` | `ApplicationData` (`GetDefault`, `GetForUnpackaged`) and `ApplicationDataContainer` |
@@ -66,7 +77,9 @@ a rule is missing from the table below.
 Some namespaces are implemented in part: `Windows.Graphics.Imaging`, `Windows.Globalization`, `Windows.UI.Core`, `Windows.ApplicationModel.Resources`,
 `Windows.ApplicationModel.Core`, `Microsoft.Windows.ApplicationModel.Resources`, `Microsoft.Windows.AppLifecycle`,
 `Windows.Graphics.Printing`, `Microsoft.Windows.AppNotifications`, `Microsoft.Windows.BadgeNotifications`,
-`Windows.UI.StartScreen`, `Windows.Media.Core`, `Windows.Media.Playback` and
+`Windows.UI.StartScreen`, `Windows.Media.Core`, `Windows.Media.Playback`, `Windows.System.Threading`, `Windows.UI.Popups`,
+`Windows.ApplicationModel.Contacts`, `Windows.Devices.Geolocation`, `Windows.Devices.Input`, `Windows.Storage.Provider`,
+`Windows.UI.ViewManagement` and
 `Windows.Foundation.Metadata`. The scanner does not report a `using` of such a namespace, nor a use of an implemented
 type in it (`UnsupportedWinRtScanner.ImplementedTypes`); it reports a qualified use of any other type below it.
 
@@ -76,7 +89,7 @@ Differences from Windows that apps can see:
   unpackaged app). Data lives in `<local application data>/Packages/<name>_<publisher id>/`.
 - `Clipboard.GetContent` returns what this process put on the clipboard (GTK 4 reads the clipboard asynchronously),
   and `ContentChanged` reports only this process's changes.
-- Input and output stream interfaces carry no `ReadAsync`/`WriteAsync`; use `AsStream()`. `IBuffer` is only the `Buffer` of this layer and `AsBuffer`.
+- Input and output stream interfaces carry no `ReadAsync`/`WriteAsync`; use `AsStream()` (`DataReader` reads the streams the layer creates). `IBuffer` is only the `Buffer` of this layer and `AsBuffer`.
 - `FrameworkElement.MeasureOverride` and `ArrangeOverride` take effect only on a class that derives directly from
   `Panel`; on a subclass of `Grid`, `StackPanel`, `Canvas`, a control or a plain `FrameworkElement` they are not called
   (a Debug trace says so once), and the value `ArrangeOverride` returns is ignored (the final size is used).
@@ -89,7 +102,7 @@ Differences from Windows that apps can see:
 
 | Namespace or type | Why |
 |---|---|
-| `Windows.Devices` | device APIs (Bluetooth, geolocation, sensors, USB) have no portable GTK equivalent |
+| `Windows.Devices` | device APIs (Bluetooth, geolocation, sensors, USB) have no portable GTK equivalent; `Windows.Devices.Geolocation.Geopoint`, `BasicGeoposition` and the `Windows.Devices.Input` capabilities are implemented |
 | `Windows.Media` | media capture and speech APIs are not implemented; `Windows.Media.Core.MediaSource` and `Windows.Media.Playback.MediaPlayer` are |
 | `Windows.Networking` | WinRT sockets, connectivity and push notifications are not implemented; use System.Net |
 | `Windows.Security` | WinRT credentials and cryptography are not implemented; use System.Security |
@@ -109,7 +122,7 @@ Differences from Windows that apps can see:
 | `Windows.Foundation.Metadata` | the metadata attributes are not implemented; ApiInformation is |
 | `Windows.Foundation.Diagnostics` | WinRT diagnostics are not implemented |
 | `Windows.ApplicationModel.Background` | background tasks are not implemented |
-| `Windows.ApplicationModel.Contacts` | contacts are not implemented |
+| `Windows.ApplicationModel.Contacts` | the contact store, pickers and the contact list types are not implemented; `Contact` is, with its names and pictures |
 | `Windows.ApplicationModel.Email` | email is not implemented |
 | `Windows.ApplicationModel.Calls` | calls are not implemented |
 | `Windows.ApplicationModel.Chat` | chat is not implemented |
@@ -124,11 +137,9 @@ Differences from Windows that apps can see:
 | `Windows.ApplicationModel.DataTransfer.DataTransferManager` | the share contract is not implemented |
 | `Windows.Storage.AccessCache` | StorageApplicationPermissions are not implemented: paths stay valid, no token is needed |
 | `Windows.Storage.Compression` | storage compression is not implemented; use System.IO.Compression |
-| `Windows.Storage.Provider` | cloud file providers are not implemented |
-| `Windows.Storage.Streams.DataReader` | DataReader is not implemented; use StreamReader over AsStream() |
+| `Windows.Storage.Provider` | cloud file providers are not implemented; `FileUpdateStatus` is |
 | `Windows.Storage.Streams.DataWriter` | DataWriter is not implemented; use StreamWriter over AsStream() |
-| `Windows.Storage.FileProperties.StorageItemThumbnail` | thumbnails are not implemented |
-| `Windows.System.Threading` | ThreadPool and ThreadPoolTimer are not implemented; use System.Threading |
+| `Windows.System.Threading` | `ThreadPoolTimer` and the other timers are not implemented; `ThreadPool` is |
 | `Windows.System.Power` | power state APIs are not implemented |
 | `Windows.System.Profile` | system profile APIs are not implemented |
 | `Windows.System.UserProfile` | user profile APIs are not implemented |
@@ -137,11 +148,11 @@ Differences from Windows that apps can see:
 | `Windows.System.Display` | display requests are not implemented |
 | `Windows.UI.Notifications` | toast and tile notifications are not implemented |
 | `Windows.UI.StartScreen` | secondary tiles are not implemented; `JumpList` is, and `JumpList.IsSupported()` is false |
-| `Windows.UI.Popups` | MessageDialog is not implemented; use Microsoft.UI.Xaml.Controls.ContentDialog |
+| `Windows.UI.Popups` | `PopupMenu` and the other pop-up types are not implemented; `MessageDialog` and `UICommand` are |
 | `Windows.UI.Core` | CoreWindow and CoreDispatcher are not implemented (CorePhysicalKeyStatus is); use DispatcherQueue |
 | `Windows.UI.Composition` | the UWP composition layer is not implemented |
 | `Windows.UI.Input` | UWP input types are not implemented; use Microsoft.UI.Input |
-| `Windows.UI.ViewManagement` | UISettings and ApplicationView are not implemented |
+| `Windows.UI.ViewManagement` | `UISettings` and `ApplicationView` are not implemented; `AccessibilitySettings` is |
 | `Windows.UI.WebUI` | WebUI is not implemented |
 | `Windows.UI.Xaml` | this is UWP XAML; WinUI 3 uses Microsoft.UI.Xaml |
 | `Microsoft.Windows.AppLifecycle` | ActivationRegistrationManager is not implemented; AppInstance is |
@@ -240,6 +251,8 @@ Microsoft.UI.Text.ITextRange.CharacterFormat | the RichEditBox holds plain text:
 Microsoft.UI.Text.ITextRange.ParagraphFormat | the RichEditBox holds plain text: there are no paragraph formats
 Microsoft.UI.Text.RichEditTextDocument.GetMathML | the RichEditBox does not render or edit math
 Microsoft.UI.Text.RichEditTextDocument.SetMathML | the RichEditBox does not render or edit math
+Microsoft.UI.System.ThemeSettings | the namespace Microsoft.UI.System, once declared, makes every bare System.* reference in the layer's own Microsoft.UI.* code resolve into it; the type waits for a sweep of those references to global::System. The high-contrast reading it would give is available as Windows.UI.ViewManagement.AccessibilitySettings.
+WinRT.ComWrappersSupport | its members marshal COM objects and interface pointers (InitializeComWrappers, TryUnwrapObject, CreateCCWForObject); the layer has no COM objects to wrap
 ```
 
 See also: [support-matrix.md](support-matrix.md) (per-type status), [census.md](census.md),

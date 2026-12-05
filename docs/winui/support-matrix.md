@@ -18,7 +18,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | Namespace | Implemented | Partial | Unsupported |
 |---|---|---|---|
 | `Microsoft.Graphics.DirectX` | 0 | 0 | 3 |
-| `Microsoft.UI` | 4 | 0 | 0 |
+| `Microsoft.UI` | 5 | 0 | 0 |
 | `Microsoft.UI.Composition` | 61 | 2 | 11 |
 | `Microsoft.UI.Composition.Scenes` | 0 | 0 | 9 |
 | `Microsoft.UI.Composition.SystemBackdrops` | 1 | 0 | 5 |
@@ -27,12 +27,12 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.UI.Input` | 22 | 0 | 0 |
 | `Microsoft.UI.System` | 0 | 0 | 1 |
 | `Microsoft.UI.Text` | 15 | 2 | 1 |
-| `Microsoft.UI.Windowing` | 12 | 0 | 4 |
+| `Microsoft.UI.Windowing` | 16 | 0 | 0 |
 | `Microsoft.UI.Xaml` | 89 | 2 | 1 |
 | `Microsoft.UI.Xaml.Automation` | 6 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation.Peers` | 43 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation.Provider` | 10 | 0 | 0 |
-| `Microsoft.UI.Xaml.Controls` | 299 | 7 | 54 |
+| `Microsoft.UI.Xaml.Controls` | 300 | 6 | 54 |
 | `Microsoft.UI.Xaml.Controls.AnimatedVisuals` | 0 | 0 | 7 |
 | `Microsoft.UI.Xaml.Controls.Charts` | 0 | 0 | 21 |
 | `Microsoft.UI.Xaml.Controls.Primitives` | 33 | 0 | 2 |
@@ -62,22 +62,22 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `System` | 1 | 0 | 0 |
 | `System.IO` | 2 | 0 | 0 |
 | `System.Runtime.InteropServices.WindowsRuntime` | 1 | 0 | 0 |
-| `WinRT` | 0 | 0 | 2 |
+| `WinRT` | 1 | 0 | 1 |
 | `WinRT.Interop` | 2 | 0 | 0 |
 | `Windows.ApplicationModel` | 3 | 0 | 0 |
 | `Windows.ApplicationModel.Activation` | 10 | 0 | 0 |
-| `Windows.ApplicationModel.Contacts` | 0 | 0 | 1 |
+| `Windows.ApplicationModel.Contacts` | 1 | 0 | 0 |
 | `Windows.ApplicationModel.Core` | 1 | 0 | 0 |
-| `Windows.ApplicationModel.DataTransfer` | 8 | 0 | 1 |
+| `Windows.ApplicationModel.DataTransfer` | 9 | 0 | 0 |
 | `Windows.ApplicationModel.DataTransfer.DragDrop` | 1 | 0 | 0 |
 | `Windows.ApplicationModel.Resources` | 1 | 0 | 0 |
-| `Windows.Devices.Geolocation` | 0 | 0 | 2 |
-| `Windows.Devices.Input` | 0 | 0 | 3 |
+| `Windows.Devices.Geolocation` | 5 | 0 | 0 |
+| `Windows.Devices.Input` | 3 | 0 | 0 |
 | `Windows.Foundation` | 15 | 0 | 0 |
 | `Windows.Foundation.Collections` | 10 | 0 | 0 |
 | `Windows.Foundation.Metadata` | 1 | 0 | 0 |
 | `Windows.Globalization` | 6 | 0 | 0 |
-| `Windows.Globalization.NumberFormatting` | 3 | 1 | 2 |
+| `Windows.Globalization.NumberFormatting` | 8 | 0 | 0 |
 | `Windows.Graphics` | 4 | 0 | 0 |
 | `Windows.Graphics.Imaging` | 15 | 0 | 0 |
 | `Windows.Graphics.Printing` | 33 | 0 | 0 |
@@ -88,22 +88,22 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.Media.Core` | 5 | 1 | 0 |
 | `Windows.Media.MediaProperties` | 0 | 0 | 1 |
 | `Windows.Media.Playback` | 5 | 0 | 0 |
-| `Windows.Storage` | 18 | 1 | 1 |
-| `Windows.Storage.FileProperties` | 5 | 1 | 1 |
-| `Windows.Storage.Pickers` | 4 | 1 | 0 |
-| `Windows.Storage.Provider` | 0 | 0 | 1 |
+| `Windows.Storage` | 20 | 0 | 0 |
+| `Windows.Storage.FileProperties` | 11 | 0 | 0 |
+| `Windows.Storage.Pickers` | 5 | 0 | 0 |
+| `Windows.Storage.Provider` | 1 | 0 | 0 |
 | `Windows.Storage.Search` | 8 | 0 | 0 |
-| `Windows.Storage.Streams` | 12 | 0 | 1 |
+| `Windows.Storage.Streams` | 16 | 0 | 0 |
 | `Windows.System` | 5 | 0 | 0 |
-| `Windows.System.Threading` | 0 | 0 | 2 |
+| `Windows.System.Threading` | 4 | 0 | 0 |
 | `Windows.UI` | 1 | 0 | 0 |
 | `Windows.UI.Core` | 3 | 0 | 0 |
 | `Windows.UI.Input.Inking` | 0 | 0 | 1 |
-| `Windows.UI.Popups` | 0 | 0 | 1 |
+| `Windows.UI.Popups` | 5 | 0 | 0 |
 | `Windows.UI.StartScreen` | 4 | 0 | 0 |
 | `Windows.UI.Text` | 3 | 0 | 0 |
-| `Windows.UI.ViewManagement` | 0 | 0 | 1 |
-| **Total** | 1057 | 22 | 199 |
+| `Windows.UI.ViewManagement` | 1 | 0 | 0 |
+| **Total** | 1103 | 17 | 177 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -119,6 +119,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 |---|---|---|---|
 | `ColorHelper` | class | implemented |  |
 | `Colors` | class | implemented |  |
+| `DisplayId` | struct | implemented |  |
 | `Win32Interop` | class | implemented |  |
 | `WindowId` | struct | implemented |  |
 
@@ -274,7 +275,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `ThemeSettings` | class | unsupported |  |
+| `ThemeSettings` | class | unsupported | the namespace Microsoft.UI.System, once declared, makes every bare System.* reference in the layer's own Microsoft.UI.* code resolve into it; the type waits for a sweep of those references to global::System. The high-contrast reading it would give is available as Windows.UI.ViewManagement.AccessibilitySettings. |
 
 ## Microsoft.UI.Text
 
@@ -309,10 +310,10 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `AppWindowPresenter` | class | implemented |  |
 | `AppWindowPresenterKind` | enum | implemented |  |
 | `AppWindowTitleBar` | class | implemented |  |
-| `CompactOverlayPresenter` | class | unsupported |  |
-| `CompactOverlaySize` | enum | unsupported |  |
-| `DisplayArea` | class | unsupported |  |
-| `DisplayAreaFallback` | enum | unsupported |  |
+| `CompactOverlayPresenter` | class | implemented |  |
+| `CompactOverlaySize` | enum | implemented |  |
+| `DisplayArea` | class | implemented |  |
+| `DisplayAreaFallback` | enum | implemented |  |
 | `FullScreenPresenter` | class | implemented |  |
 | `IconShowOptions` | enum | implemented |  |
 | `OverlappedPresenter` | class | implemented |  |
@@ -706,7 +707,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `PasswordBox` | class | implemented |  |
 | `PasswordBoxPasswordChangingEventArgs` | class | implemented |  |
 | `PasswordRevealMode` | enum | implemented |  |
-| `PersonPicture` | class | partial | `Contact` |
+| `PersonPicture` | class | implemented |  |
 | `PersonPictureTemplateSettings` | class | implemented |  |
 | `PipsPager` | class | implemented |  |
 | `PipsPagerButtonVisibility` | enum | implemented |  |
@@ -1380,8 +1381,8 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `CastExtensions` | class | unsupported |  |
-| `ComWrappersSupport` | class | unsupported |  |
+| `CastExtensions` | class | implemented |  |
+| `ComWrappersSupport` | class | unsupported | its members marshal COM objects and interface pointers (InitializeComWrappers, TryUnwrapObject, CreateCCWForObject); the layer has no COM objects to wrap |
 
 ## WinRT.Interop
 
@@ -1417,7 +1418,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `Contact` | class | unsupported |  |
+| `Contact` | class | implemented |  |
 
 ## Windows.ApplicationModel.Core
 
@@ -1436,7 +1437,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `DataPackagePropertySet` | class | implemented |  |
 | `DataPackagePropertySetView` | class | implemented |  |
 | `DataPackageView` | class | implemented |  |
-| `HtmlFormatHelper` | class | unsupported |  |
+| `HtmlFormatHelper` | class | implemented |  |
 | `StandardDataFormats` | class | implemented |  |
 
 ## Windows.ApplicationModel.DataTransfer.DragDrop
@@ -1455,16 +1456,19 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `BasicGeoposition` | struct | unsupported |  |
-| `Geopoint` | class | unsupported |  |
+| `AltitudeReferenceSystem` | enum | implemented |  |
+| `BasicGeoposition` | struct | implemented |  |
+| `Geopoint` | class | implemented |  |
+| `GeoshapeType` | enum | implemented |  |
+| `IGeoshape` | interface | implemented |  |
 
 ## Windows.Devices.Input
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `KeyboardCapabilities` | class | unsupported |  |
-| `MouseCapabilities` | class | unsupported |  |
-| `TouchCapabilities` | class | unsupported |  |
+| `KeyboardCapabilities` | class | implemented |  |
+| `MouseCapabilities` | class | implemented |  |
+| `TouchCapabilities` | class | implemented |  |
 
 ## Windows.Foundation
 
@@ -1522,12 +1526,14 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `DecimalFormatter` | class | partial | `NumberRounder` |
+| `DecimalFormatter` | class | implemented |  |
 | `INumberFormatter` | interface | implemented |  |
 | `INumberFormatter2` | interface | implemented |  |
 | `INumberParser` | interface | implemented |  |
-| `IncrementNumberRounder` | class | unsupported |  |
-| `RoundingAlgorithm` | enum | unsupported |  |
+| `INumberRounder` | interface | implemented |  |
+| `IncrementNumberRounder` | class | implemented |  |
+| `RoundingAlgorithm` | enum | implemented |  |
+| `SignificantDigitsNumberRounder` | class | implemented |  |
 
 ## Windows.Graphics
 
@@ -1671,7 +1677,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ApplicationDataContainer` | class | implemented |  |
 | `ApplicationDataCreateDisposition` | enum | implemented |  |
 | `ApplicationDataLocality` | enum | implemented |  |
-| `CachedFileManager` | class | unsupported |  |
+| `CachedFileManager` | class | implemented |  |
 | `CreationCollisionOption` | enum | implemented |  |
 | `FileAccessMode` | enum | implemented |  |
 | `FileAttributes` | enum | implemented |  |
@@ -1683,7 +1689,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `NameCollisionOption` | enum | implemented |  |
 | `PathIO` | class | implemented |  |
 | `StorageDeleteOption` | enum | implemented |  |
-| `StorageFile` | class | partial | `GetThumbnailAsync` |
+| `StorageFile` | class | implemented |  |
 | `StorageFolder` | class | implemented |  |
 | `StorageItemTypes` | enum | implemented |  |
 | `StorageProvider` | class | implemented |  |
@@ -1694,18 +1700,22 @@ plus every type the layer implements. A real type no corpus project uses is not 
 |---|---|---|---|
 | `BasicProperties` | class | implemented |  |
 | `IStorageItemExtraProperties` | interface | implemented |  |
-| `ImageProperties` | class | unsupported |  |
+| `IThumbnailProperties` | interface | implemented |  |
+| `ImageProperties` | class | implemented |  |
+| `PhotoOrientation` | enum | implemented |  |
 | `PropertyPrefetchOptions` | enum | implemented |  |
-| `StorageItemContentProperties` | class | partial | `GetImagePropertiesAsync` |
+| `StorageItemContentProperties` | class | implemented |  |
+| `StorageItemThumbnail` | class | implemented |  |
 | `ThumbnailMode` | enum | implemented |  |
 | `ThumbnailOptions` | enum | implemented |  |
+| `ThumbnailType` | enum | implemented |  |
 
 ## Windows.Storage.Pickers
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
 | `FileOpenPicker` | class | implemented |  |
-| `FileSavePicker` | class | partial | `SuggestedSaveFile` |
+| `FileSavePicker` | class | implemented |  |
 | `FolderPicker` | class | implemented |  |
 | `PickerLocationId` | enum | implemented |  |
 | `PickerViewMode` | enum | implemented |  |
@@ -1714,7 +1724,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `FileUpdateStatus` | enum | unsupported |  |
+| `FileUpdateStatus` | enum | implemented |  |
 
 ## Windows.Storage.Search
 
@@ -1734,7 +1744,9 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
 | `Buffer` | class | implemented |  |
-| `DataReader` | class | unsupported |  |
+| `ByteOrder` | enum | implemented |  |
+| `DataReader` | class | implemented |  |
+| `DataReaderLoadOperation` | class | implemented |  |
 | `IBuffer` | interface | implemented |  |
 | `IContentTypeProvider` | interface | implemented |  |
 | `IInputStream` | interface | implemented |  |
@@ -1744,6 +1756,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `IRandomAccessStreamReference` | interface | implemented |  |
 | `IRandomAccessStreamWithContentType` | interface | implemented |  |
 | `InMemoryRandomAccessStream` | class | implemented |  |
+| `InputStreamOptions` | enum | implemented |  |
 | `RandomAccessStreamReference` | class | implemented |  |
 | `UnicodeEncoding` | enum | implemented |  |
 
@@ -1761,8 +1774,10 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `ThreadPool` | class | unsupported |  |
-| `WorkItemHandler` | delegate | unsupported |  |
+| `ThreadPool` | class | implemented |  |
+| `WorkItemHandler` | delegate | implemented |  |
+| `WorkItemOptions` | enum | implemented |  |
+| `WorkItemPriority` | enum | implemented |  |
 
 ## Windows.UI
 
@@ -1788,7 +1803,11 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `MessageDialog` | class | unsupported |  |
+| `IUICommand` | interface | implemented |  |
+| `MessageDialog` | class | implemented |  |
+| `MessageDialogOptions` | enum | implemented |  |
+| `UICommand` | class | implemented |  |
+| `UICommandInvokedHandler` | class | implemented |  |
 
 ## Windows.UI.StartScreen
 
@@ -1811,4 +1830,4 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `AccessibilitySettings` | class | unsupported |  |
+| `AccessibilitySettings` | class | implemented |  |
