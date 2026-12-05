@@ -24,11 +24,11 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.UI.Composition.SystemBackdrops` | 1 | 0 | 5 |
 | `Microsoft.UI.Content` | 0 | 0 | 2 |
 | `Microsoft.UI.Dispatching` | 4 | 1 | 0 |
-| `Microsoft.UI.Input` | 5 | 0 | 13 |
+| `Microsoft.UI.Input` | 20 | 0 | 1 |
 | `Microsoft.UI.System` | 0 | 0 | 1 |
 | `Microsoft.UI.Text` | 1 | 0 | 9 |
 | `Microsoft.UI.Windowing` | 9 | 2 | 5 |
-| `Microsoft.UI.Xaml` | 60 | 6 | 18 |
+| `Microsoft.UI.Xaml` | 65 | 6 | 14 |
 | `Microsoft.UI.Xaml.Automation` | 5 | 1 | 0 |
 | `Microsoft.UI.Xaml.Automation.Peers` | 40 | 1 | 2 |
 | `Microsoft.UI.Xaml.Automation.Provider` | 10 | 0 | 0 |
@@ -40,11 +40,11 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.UI.Xaml.Data` | 18 | 0 | 0 |
 | `Microsoft.UI.Xaml.Documents` | 14 | 0 | 3 |
 | `Microsoft.UI.Xaml.Hosting` | 0 | 0 | 1 |
-| `Microsoft.UI.Xaml.Input` | 28 | 0 | 14 |
+| `Microsoft.UI.Xaml.Input` | 46 | 0 | 0 |
 | `Microsoft.UI.Xaml.Markup` | 3 | 1 | 9 |
-| `Microsoft.UI.Xaml.Media` | 26 | 2 | 13 |
+| `Microsoft.UI.Xaml.Media` | 38 | 2 | 5 |
 | `Microsoft.UI.Xaml.Media.Animation` | 54 | 0 | 4 |
-| `Microsoft.UI.Xaml.Media.Imaging` | 0 | 2 | 1 |
+| `Microsoft.UI.Xaml.Media.Imaging` | 1 | 1 | 1 |
 | `Microsoft.UI.Xaml.Navigation` | 10 | 0 | 0 |
 | `Microsoft.UI.Xaml.Printing` | 0 | 0 | 5 |
 | `Microsoft.UI.Xaml.Shapes` | 7 | 0 | 0 |
@@ -100,7 +100,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.UI.StartScreen` | 0 | 0 | 3 |
 | `Windows.UI.Text` | 3 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 0 | 0 | 1 |
-| **Total** | 587 | 44 | 481 |
+| **Total** | 638 | 43 | 443 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -211,24 +211,27 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `DraggingEventArgs` | class | unsupported |  |
-| `GestureRecognizer` | class | unsupported |  |
-| `GestureSettings` | enum | unsupported |  |
-| `HoldingEventArgs` | class | unsupported |  |
+| `DraggingEventArgs` | class | implemented |  |
+| `DraggingState` | enum | implemented |  |
+| `GestureRecognizer` | class | implemented |  |
+| `GestureSettings` | enum | implemented |  |
+| `HoldingEventArgs` | class | implemented |  |
 | `HoldingState` | enum | implemented |  |
-| `InputCursor` | class | unsupported |  |
+| `InputCursor` | class | implemented |  |
 | `InputKeyboardSource` | class | unsupported |  |
-| `InputSystemCursor` | class | unsupported |  |
-| `InputSystemCursorShape` | enum | unsupported |  |
-| `ManipulationCompletedEventArgs` | class | unsupported |  |
-| `ManipulationStartedEventArgs` | class | unsupported |  |
-| `ManipulationUpdatedEventArgs` | class | unsupported |  |
+| `InputSystemCursor` | class | implemented |  |
+| `InputSystemCursorShape` | enum | implemented |  |
+| `ManipulationCompletedEventArgs` | class | implemented |  |
+| `ManipulationDelta` | struct | implemented |  |
+| `ManipulationStartedEventArgs` | class | implemented |  |
+| `ManipulationUpdatedEventArgs` | class | implemented |  |
+| `ManipulationVelocities` | struct | implemented |  |
 | `PointerDeviceType` | enum | implemented |  |
 | `PointerPoint` | class | implemented |  |
 | `PointerPointProperties` | class | implemented |  |
 | `PointerUpdateKind` | enum | implemented |  |
-| `RightTappedEventArgs` | class | unsupported |  |
-| `TappedEventArgs` | class | unsupported |  |
+| `RightTappedEventArgs` | class | implemented |  |
+| `TappedEventArgs` | class | implemented |  |
 
 ## Microsoft.UI.System
 
@@ -301,10 +304,11 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `DragOperationDeferral` | class | unsupported |  |
 | `Duration` | struct | implemented |  |
 | `DurationType` | enum | implemented |  |
-| `ElementSoundKind` | enum | unsupported |  |
-| `ElementSoundPlayer` | class | unsupported |  |
-| `ElementSoundPlayerState` | enum | unsupported |  |
-| `ElementSpatialAudioMode` | enum | unsupported |  |
+| `ElementSoundKind` | enum | implemented |  |
+| `ElementSoundMode` | enum | implemented |  |
+| `ElementSoundPlayer` | class | implemented |  |
+| `ElementSoundPlayerState` | enum | implemented |  |
+| `ElementSpatialAudioMode` | enum | implemented |  |
 | `ElementTheme` | enum | implemented |  |
 | `ExceptionRoutedEventArgs` | class | implemented |  |
 | `ExceptionRoutedEventHandler` | class | implemented |  |
@@ -339,7 +343,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `TextTrimming` | enum | implemented |  |
 | `TextWrapping` | enum | implemented |  |
 | `Thickness` | struct | implemented |  |
-| `UIElement` | class | partial | `AllowDrop`, `AllowDropProperty`, `BringIntoViewRequested`, `CenterPoint`, `ContextRequested`, `DragEnter`, `DragOver`, `Drop`, `ManipulationCompleted`, `ManipulationDelta`, `ManipulationInertiaStarting`, `ManipulationMode (listed)`, `ManipulationStarted`, `OpacityTransition`, `PreviewKeyDown`, `PreviewKeyUp`, `ProtectedCursor`, `RenderTransform (listed)`, `Rotation`, `RotationTransition`, `Scale`, `ScaleTransition`, `StartAnimation (listed)`, `StartBringIntoView (listed)`, `TransformToVisual`, `Transitions`, `Translation (listed)`, `TranslationTransition` |
+| `UIElement` | class | partial | `AllowDrop`, `AllowDropProperty`, `BringIntoViewRequested`, `CenterPoint`, `ContextRequested`, `DragEnter`, `DragOver`, `Drop`, `OpacityTransition`, `PreviewKeyDown`, `PreviewKeyUp`, `Rotation`, `RotationTransition`, `Scale`, `ScaleTransition`, `StartAnimation (listed)`, `StartBringIntoView (listed)`, `Transitions`, `Translation (listed)`, `TranslationTransition` |
 | `UnhandledExceptionEventArgs` | class | implemented |  |
 | `UnhandledExceptionEventHandler` | class | implemented |  |
 | `Vector3Transition` | class | unsupported |  |
@@ -933,17 +937,21 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
+| `CanExecuteRequestedEventArgs` | class | implemented |  |
 | `CharacterReceivedRoutedEventArgs` | class | implemented |  |
-| `ContextRequestedEventArgs` | class | unsupported |  |
+| `ContextRequestedEventArgs` | class | implemented |  |
 | `DoubleTappedEventHandler` | class | implemented |  |
 | `DoubleTappedRoutedEventArgs` | class | implemented |  |
-| `ExecuteRequestedEventArgs` | class | unsupported |  |
+| `ExecuteRequestedEventArgs` | class | implemented |  |
 | `FocusInputDeviceKind` | enum | implemented |  |
 | `FocusManager` | class | implemented |  |
 | `FocusNavigationDirection` | enum | implemented |  |
 | `GettingFocusEventArgs` | class | implemented |  |
 | `HoldingEventHandler` | class | implemented |  |
 | `HoldingRoutedEventArgs` | class | implemented |  |
+| `InertiaExpansionBehavior` | class | implemented |  |
+| `InertiaRotationBehavior` | class | implemented |  |
+| `InertiaTranslationBehavior` | class | implemented |  |
 | `InputScope` | class | implemented |  |
 | `InputScopeName` | class | implemented |  |
 | `InputScopeNameValue` | enum | implemented |  |
@@ -953,28 +961,28 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `KeyboardAcceleratorInvokedEventArgs` | class | implemented |  |
 | `KeyboardNavigationMode` | enum | implemented |  |
 | `LosingFocusEventArgs` | class | implemented |  |
-| `ManipulationCompletedEventHandler` | delegate | unsupported |  |
-| `ManipulationCompletedRoutedEventArgs` | class | unsupported |  |
-| `ManipulationDeltaEventHandler` | delegate | unsupported |  |
-| `ManipulationDeltaRoutedEventArgs` | class | unsupported |  |
-| `ManipulationInertiaStartingEventHandler` | delegate | unsupported |  |
-| `ManipulationInertiaStartingRoutedEventArgs` | class | unsupported |  |
-| `ManipulationModes` | enum | unsupported |  |
-| `ManipulationStartedEventHandler` | delegate | unsupported |  |
-| `ManipulationStartedRoutedEventArgs` | class | unsupported |  |
+| `ManipulationCompletedEventHandler` | delegate | implemented |  |
+| `ManipulationCompletedRoutedEventArgs` | class | implemented |  |
+| `ManipulationDeltaEventHandler` | delegate | implemented |  |
+| `ManipulationDeltaRoutedEventArgs` | class | implemented |  |
+| `ManipulationInertiaStartingEventHandler` | delegate | implemented |  |
+| `ManipulationInertiaStartingRoutedEventArgs` | class | implemented |  |
+| `ManipulationModes` | enum | implemented |  |
+| `ManipulationStartedEventHandler` | delegate | implemented |  |
+| `ManipulationStartedRoutedEventArgs` | class | implemented |  |
 | `NoFocusCandidateFoundEventArgs` | class | implemented |  |
 | `Pointer` | class | implemented |  |
 | `PointerEventHandler` | delegate | implemented |  |
 | `PointerRoutedEventArgs` | class | implemented |  |
 | `RightTappedEventHandler` | class | implemented |  |
 | `RightTappedRoutedEventArgs` | class | implemented |  |
-| `StandardUICommand` | class | unsupported |  |
-| `StandardUICommandKind` | enum | unsupported |  |
+| `StandardUICommand` | class | implemented |  |
+| `StandardUICommandKind` | enum | implemented |  |
 | `TappedEventHandler` | class | implemented |  |
 | `TappedRoutedEventArgs` | class | implemented |  |
 | `XYFocusKeyboardNavigationMode` | enum | implemented |  |
 | `XYFocusNavigationStrategy` | enum | implemented |  |
-| `XamlUICommand` | class | unsupported |  |
+| `XamlUICommand` | class | implemented |  |
 
 ## Microsoft.UI.Xaml.Markup
 
@@ -1002,14 +1010,14 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Brush` | class | implemented |  |
 | `BrushMappingMode` | enum | implemented |  |
 | `ColorInterpolationMode` | enum | implemented |  |
-| `CompositeTransform` | class | unsupported |  |
+| `CompositeTransform` | class | implemented |  |
 | `CompositionTarget` | class | unsupported |  |
 | `DesktopAcrylicBackdrop` | class | implemented |  |
 | `DoubleCollection` | class | implemented |  |
 | `EllipseGeometry` | class | implemented |  |
 | `FillRule` | enum | implemented |  |
 | `FontFamily` | class | implemented |  |
-| `GeneralTransform` | class | unsupported |  |
+| `GeneralTransform` | class | implemented |  |
 | `Geometry` | class | implemented |  |
 | `GradientBrush` | class | implemented |  |
 | `GradientSpreadMethod` | enum | implemented |  |
@@ -1021,8 +1029,8 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `LoadedImageSourceLoadCompletedEventArgs` | class | unsupported |  |
 | `LoadedImageSourceLoadStatus` | enum | unsupported |  |
 | `LoadedImageSurface` | class | unsupported |  |
-| `Matrix` | struct | unsupported |  |
-| `MatrixTransform` | class | unsupported |  |
+| `Matrix` | struct | implemented |  |
+| `MatrixTransform` | class | implemented |  |
 | `MicaBackdrop` | class | implemented |  |
 | `PathGeometry` | class | implemented |  |
 | `PenLineCap` | enum | implemented |  |
@@ -1030,14 +1038,18 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `PointCollection` | class | implemented |  |
 | `RadialGradientBrush` | class | partial | `InterpolationSpace` |
 | `RectangleGeometry` | class | implemented |  |
-| `ScaleTransform` | class | unsupported |  |
+| `RotateTransform` | class | implemented |  |
+| `ScaleTransform` | class | implemented |  |
+| `SkewTransform` | class | implemented |  |
 | `SolidColorBrush` | class | implemented |  |
 | `Stretch` | enum | implemented |  |
 | `SystemBackdrop` | class | implemented |  |
 | `ThemeShadow` | class | unsupported |  |
-| `TransformGroup` | class | unsupported |  |
-| `TranslateTransform` | class | unsupported |  |
-| `VisualTreeHelper` | class | unsupported |  |
+| `Transform` | class | implemented |  |
+| `TransformCollection` | class | implemented |  |
+| `TransformGroup` | class | implemented |  |
+| `TranslateTransform` | class | implemented |  |
+| `VisualTreeHelper` | class | implemented |  |
 | `XamlCompositionBrushBase` | class | partial | `CompositionBrush` |
 
 ## Microsoft.UI.Xaml.Media.Animation
@@ -1107,7 +1119,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `BitmapImage` | class | partial | `IsAnimatedBitmap`, `Play`, `Stop` |
+| `BitmapImage` | class | implemented |  |
 | `BitmapSource` | class | partial | `SetSource`, `SetSourceAsync` |
 | `WriteableBitmap` | class | unsupported |  |
 
@@ -1476,7 +1488,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `MediaSource` | class | unsupported | media playback is not implemented |
+| `MediaSource` | class | unsupported | media playback is not implemented: MediaPlayerElement needs a GTK media backend (GtkMediaFile), and the GTK runtime of the Windows build has none that decodes a file (the WPF MediaElement tests skip for it), so playback cannot be verified |
 
 ## Windows.Media.MediaProperties
 

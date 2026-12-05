@@ -155,7 +155,7 @@ Microsoft.Windows.ApplicationModel.WindowsAppRuntime.DeploymentResult | Windows 
 Microsoft.Windows.AppLifecycle.ExtendedActivationKind | app lifecycle and activation redirection are Windows packaging concepts
 Microsoft.Windows.AppLifecycle.AppInstance | single-instance redirection is not implemented; see Microsoft.Windows.AppLifecycle above
 Microsoft.Windows.AppLifecycle.AppActivationArguments | activation arguments come with AppInstance, which is not implemented
-Windows.Media.Core.MediaSource | media playback is not implemented
+Windows.Media.Core.MediaSource | media playback is not implemented: MediaPlayerElement needs a GTK media backend (GtkMediaFile), and the GTK runtime of the Windows build has none that decodes a file (the WPF MediaElement tests skip for it), so playback cannot be verified
 Windows.Foundation.Metadata.ApiInformation | feature detection against Windows API contracts has no meaning off Windows
 Microsoft.UI.Xaml.Hosting.ElementCompositionPreview | the Composition visual layer is not implemented
 Microsoft.UI.Composition.Visual | the Composition visual layer is not implemented
