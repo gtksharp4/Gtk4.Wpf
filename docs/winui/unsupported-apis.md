@@ -182,6 +182,19 @@ Implemented types whose behaviour has a documented gap (the type exists, so it i
   not the layout position as in WinUI; `Size` follows the element (updated on its size change) but layout does not
   write `Offset`, so an implicit `Offset` animation with `this.FinalValue` does not run when layout moves the element.
   `UIElement.Rotation` is the animation target `Rotation` (degrees) of the element's visual.
+- `CompositionSurfaceBrush` / `CompositionMaskBrush` / `CompositionVisualSurface`: drawn by the Cairo renderer. Surfaces are
+  `LoadedImageSurface` and `CompositionVisualSurface` only (no Direct3D surfaces); `SnapToPixels` is stored, and every
+  interpolation mode but NearestNeighbor draws bilinear. A zero `SourceSize` of a visual surface takes the visual size and
+  the source visual's own offset is left out.
+- `XamlCompositionBrushBase.CompositionBrush`: painted by shapes and elements that draw their brush with Cairo (`Shape.Fill`,
+  `Stroke`); `OnDisconnected` is never called and a change is shown at the next repaint.
+- `ThemeShadow`: a drop shadow of the element's pixels sized by `Translation.Z`, not cast onto `Receivers`.
+- `EntranceThemeTransition`: played for `UIElement.Transitions` when the element loads; stored only in
+  `ChildrenTransitions`, `ContentTransitions` and `ItemContainerTransitions`. `ContinuumNavigationTransitionInfo` is stored only.
+- `RadialGradientBrush.InterpolationSpace`: Hsl and linear spaces are drawn as 16 sRGB sub-stops per segment.
+- `CompositionTarget`: `Rendering` and `Rendered` come from the WPF layer's 16 ms frame callback; `SurfaceContentsLost` never fires.
+- `UIElement.Rotation`, `Scale`, `CenterPoint`, `TransformMatrix`: the element's visual transform, composed after its
+  `RenderTransform` (about `RenderTransformOrigin`); `RotationAxis` and the z parts are stored, the engine draws in 2D.
 
 ## Census items not implemented
 
@@ -198,19 +211,13 @@ Microsoft.UI.Composition.ExpressionAnimation | expression animations need an eva
 Microsoft.UI.Composition.CompositionAnimation.SetExpressionReferenceParameter | belongs to expression animations; it takes an IAnimationObject, an interface the layer does not declare
 Microsoft.UI.Composition.Compositor.CreateExpressionAnimation | expression animations are not implemented
 Microsoft.UI.Composition.Compositor.CreateEffectFactory | effects need an effect graph evaluated by the GPU compositor (Win2D IGraphicsEffect), which GTK does not offer
-Microsoft.UI.Composition.Compositor.CreateMaskBrush | mask brushes composite two brushes in the GPU compositor; the layer draws colour and linear gradient brushes only
-Microsoft.UI.Composition.Compositor.CreateSurfaceBrush | surface brushes show Win2D or image surfaces (CompositionDrawingSurface, ICompositionSurface), which the layer does not have
-Microsoft.UI.Composition.Compositor.CreateVisualSurface | visual surfaces render a visual tree into a texture for another brush, which the layer does not do
 Microsoft.UI.Composition.Compositor.CreateSpringVector3Animation | natural-motion animations (springs) are not implemented
 Microsoft.UI.Composition.SpringVector3NaturalMotionAnimation | natural-motion animations (springs) are not implemented
 Microsoft.UI.Composition.CompositionEffectBrush | effects need an effect graph evaluated by the GPU compositor, which GTK does not offer
 Microsoft.UI.Composition.CompositionEffectFactory | effects need an effect graph evaluated by the GPU compositor, which GTK does not offer
 Microsoft.UI.Composition.CompositionEffectSourceParameter | effects need an effect graph evaluated by the GPU compositor, which GTK does not offer
 Microsoft.UI.Composition.CompositionGraphicsDevice | the Win2D / Direct3D interop device has no GTK counterpart
-Microsoft.UI.Composition.CompositionMaskBrush | mask brushes are not implemented
 Microsoft.UI.Composition.CompositionMipmapSurface | surfaces come from the Win2D / Direct3D interop device, which has no GTK counterpart
-Microsoft.UI.Composition.CompositionSurfaceBrush | surface brushes need Win2D or image surfaces, which the layer does not have
-Microsoft.UI.Composition.CompositionVisualSurface | visual surfaces are not implemented
 Microsoft.UI.Composition.ICompositionSupportsSystemBackdrop | system backdrops (Mica, acrylic) are drawn by the Windows compositor behind the window; GTK has no equivalent
 Microsoft.UI.Composition.SystemBackdrops.DesktopAcrylicController | system backdrops are drawn by the Windows compositor behind the window; GTK has no equivalent
 Microsoft.UI.Composition.SystemBackdrops.DesktopAcrylicKind | system backdrops are drawn by the Windows compositor behind the window; GTK has no equivalent

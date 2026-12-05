@@ -98,10 +98,23 @@ public class CompositionObject : IDisposable
 	internal void RemoveRenderParent(CompositionObject parent) => _renderParents.Remove(parent);
 
 	/// <summary>Schedules a repaint of every visual tree the object is part of.</summary>
+	bool _invalidating;
+
 	internal virtual void Invalidate()
 	{
-		foreach (var parent in _renderParents.ToArray())
-			parent.Invalidate();
+		// A surface brush of a visual surface whose source holds the same brush makes the parents a cycle.
+		if (_invalidating)
+			return;
+		_invalidating = true;
+		try
+		{
+			foreach (var parent in _renderParents.ToArray())
+				parent.Invalidate();
+		}
+		finally
+		{
+			_invalidating = false;
+		}
 	}
 
 	// ---- animation -------------------------------------------------------------------------------------------

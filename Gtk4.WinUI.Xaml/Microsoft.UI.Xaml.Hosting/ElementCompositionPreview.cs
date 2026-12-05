@@ -9,8 +9,8 @@ namespace Microsoft.UI.Xaml.Hosting;
 /// <summary>
 /// Connects the Composition layer to XAML elements. <see cref="GetElementVisual"/> gives the visual of an element:
 /// its Opacity, Offset, Scale, RotationAngle, CenterPoint, TransformMatrix and Translation move and fade the
-/// element (the transform becomes the element's engine render transform, unless the element sets its own
-/// <c>RenderTransform</c>). Fallback: <c>Offset</c> starts at zero and is a delta from the layout position (layout
+/// element (the transform becomes the element's engine render transform, applied after the element's own
+/// <c>RenderTransform</c> if it has one). Fallback: <c>Offset</c> starts at zero and is a delta from the layout position (layout
 /// does not write it, so implicit Offset animations do not follow layout changes); <c>Size</c> follows the element.
 /// <see cref="SetElementChildVisual"/> draws a visual tree over the element.
 /// </summary>
@@ -118,7 +118,12 @@ sealed class ElementVisual : ContainerVisual
 		{
 			_element.Peer.Opacity = Get<float>("Opacity");
 		}
-		else if (name == "Offset" || name == "Translation" || name == "Scale" || name == "RotationAngle"
+		else if (name == "Translation")
+		{
+			ApplyTransform();
+			_element.UpdateThemeShadow();
+		}
+		else if (name == "Offset" || name == "Scale" || name == "RotationAngle"
 			|| name == "CenterPoint" || name == "TransformMatrix" || name == "AnchorPoint" || name == "Size")
 		{
 			ApplyTransform();
@@ -127,9 +132,6 @@ sealed class ElementVisual : ContainerVisual
 
 	internal void ApplyTransform()
 	{
-		// An element with a RenderTransform of its own keeps it.
-		if (_element.RenderTransform != null)
-			return;
 		var offset = Get<Vector3>("Offset") + Get<Vector3>("Translation");
 		var anchor = Get<Vector2>("AnchorPoint");
 		var size = Get<Vector2>("Size");
