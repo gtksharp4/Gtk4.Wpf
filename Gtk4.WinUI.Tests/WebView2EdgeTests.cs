@@ -337,6 +337,9 @@ public class WebView2EdgeTests : GtkTestBase
 			Assert.True(done.IsSuccess, h.Describe());
 			Assert.Equal("\"Mapped\"", h.Script("document.title"));
 			Assert.Equal("\"https://app.example\"", h.Script("location.origin"));
+			// The reference for the other engines: a missing file of a mapped host is not a success.
+			var missing = h.LoadUri(new Uri("https://app.example/missing.html"));
+			Assert.False(missing.IsSuccess, h.Describe());
 			h.Core.ClearVirtualHostNameToFolderMapping("app.example");
 		});
 	}

@@ -496,8 +496,10 @@ sealed partial class WebKitGtkEngine : IWebViewEngine
 				if (_completedId == _loadId)
 					break;
 				_completedId = _loadId;
-				bool ok = _pendingFailure == 0;
-				int status = ok ? StatusCode() : 0;
+				int status = _pendingFailure == 0 ? StatusCode() : 0;
+				// An HTTP error response is not a success in WebView2 (the Edge engine reports a missing
+				// mapped file that way too).
+				bool ok = _pendingFailure == 0 && status < 400;
 				NavigationCompleted?.Invoke(this, new WebViewNavigationCompletedArgs(ok, status, _pendingFailure,
 					_loadId));
 				RaiseHistoryIfChanged();

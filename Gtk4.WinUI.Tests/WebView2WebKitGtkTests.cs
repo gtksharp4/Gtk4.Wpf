@@ -256,6 +256,7 @@ public class WebView2WebKitGtkTests : GtkTestBase
 
 				Assert.True(page.Navigate(() => page.Core.Navigate("https://app.test/missing.html")));
 				Assert.Equal(404, page.Completed[^1].HttpStatusCode);
+				Assert.False(page.Completed[^1].IsSuccess);
 				page.Core.ClearVirtualHostNameToFolderMapping("app.test");
 			}
 			finally
