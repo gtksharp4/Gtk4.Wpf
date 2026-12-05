@@ -30,6 +30,8 @@ if ($LASTEXITCODE) { exit $LASTEXITCODE }
 # XF_GTK_REQUIRE_NATIVE turns "no display / no GTK runtime" from a harness skip into a failure, so a
 # broken install goes red rather than green-by-absence.
 $env:XF_GTK_REQUIRE_NATIVE = '1'
+# The windows runner has the WebView2 runtime: the Edge engine tests fail instead of skipping without it.
+$env:GTK4_REQUIRE_WEBVIEW = '1'
 
 # The logic suites (WindowsBase DP/dispatcher, MarkupCompiler XAML->code, Wpf.ProjectConverter) need
 # no GTK runtime or display.
