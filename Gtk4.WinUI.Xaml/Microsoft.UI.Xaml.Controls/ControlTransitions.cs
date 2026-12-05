@@ -14,8 +14,29 @@ public partial class ItemsControl
 	public TransitionCollection ItemContainerTransitions { get; set; } = null!;
 }
 
+// Dependency properties, as in WinUI: control templates bind them with {TemplateBinding ContentTransitions}.
 public partial class ContentPresenter
 {
+	public static DependencyProperty ContentTransitionsProperty { get; } = DependencyProperty.Register(
+		nameof(ContentTransitions), typeof(TransitionCollection), typeof(ContentPresenter), new PropertyMetadata(null!));
+
 	/// <summary>The transitions of the content when it changes; stored only.</summary>
-	public TransitionCollection ContentTransitions { get; set; } = null!;
+	public TransitionCollection ContentTransitions
+	{
+		get => (TransitionCollection)GetValue(ContentTransitionsProperty);
+		set => SetValue(ContentTransitionsProperty, value);
+	}
+}
+
+public partial class ContentControl
+{
+	public static DependencyProperty ContentTransitionsProperty { get; } = DependencyProperty.Register(
+		nameof(ContentTransitions), typeof(TransitionCollection), typeof(ContentControl), new PropertyMetadata(null!));
+
+	/// <summary>The transitions of the content when it changes; stored only.</summary>
+	public TransitionCollection ContentTransitions
+	{
+		get => (TransitionCollection)GetValue(ContentTransitionsProperty);
+		set => SetValue(ContentTransitionsProperty, value);
+	}
 }
