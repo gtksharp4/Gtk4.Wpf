@@ -109,7 +109,7 @@ static class ImageIconPeer
 {
 	public static Wpf.FrameworkElement Create() => new WpfC.Image
 	{
-		Stretch = System.Windows.Media.Stretch.Uniform,
+		Stretch = global::System.Windows.Media.Stretch.Uniform,
 		HorizontalAlignment = Wpf.HorizontalAlignment.Center,
 		VerticalAlignment = Wpf.VerticalAlignment.Center,
 	};

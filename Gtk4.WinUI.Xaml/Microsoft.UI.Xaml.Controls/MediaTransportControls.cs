@@ -125,7 +125,7 @@ public class MediaTransportControls : Control
 		foreach (var element in _buttons.Children)
 			if (element is Button button)
 				button.Foreground = light;
-		ContentHost.Set(this, (System.Windows.Controls.ContentControl)Peer, _root);
+		ContentHost.Set(this, (global::System.Windows.Controls.ContentControl)Peer, _root);
 		ApplyLayout();
 		Refresh();
 	}

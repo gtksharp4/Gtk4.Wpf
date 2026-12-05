@@ -42,7 +42,7 @@ public partial class TreeView : Control
 		_scroll.VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
 		_scroll.HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled;
 		_scroll.Content = _panel;
-		ContentHost.Set(this, (System.Windows.Controls.ContentControl)Peer, _scroll);
+		ContentHost.Set(this, (global::System.Windows.Controls.ContentControl)Peer, _scroll);
 		_source.VectorChanged += OnSourceChanged;
 		SelectedNodes = new SelectionList<TreeViewNode>(this, n => n, n => n);
 		SelectedItems = new SelectionList<object>(this, ItemOf, FindNode);

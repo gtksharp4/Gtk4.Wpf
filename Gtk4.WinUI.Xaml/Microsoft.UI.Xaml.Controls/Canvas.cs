@@ -34,9 +34,9 @@ public class Canvas : Panel
 	public static void SetZIndex(UIElement element, int value) => Check(element).SetValue(ZIndexProperty, value);
 
 	static UIElement Check(UIElement element) =>
-		element ?? throw new System.ArgumentNullException(nameof(element));
+		element ?? throw new global::System.ArgumentNullException(nameof(element));
 
-	static void Apply(DependencyObject d, System.Action<Wpf.UIElement> apply)
+	static void Apply(DependencyObject d, global::System.Action<Wpf.UIElement> apply)
 	{
 		if (d is UIElement element)
 			apply(element.Peer);

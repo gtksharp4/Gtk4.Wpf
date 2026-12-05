@@ -124,8 +124,8 @@ public partial class CompositionObject
 
 	bool StartNaturalMotionImplicit(string name, object? old, object? value, NaturalMotionAnimation animation)
 	{
-		if (animation is not Vector3NaturalMotionAnimation spring || old is not System.Numerics.Vector3
-			|| value is not System.Numerics.Vector3)
+		if (animation is not Vector3NaturalMotionAnimation spring || old is not global::System.Numerics.Vector3
+			|| value is not global::System.Numerics.Vector3)
 			return false;
 		string target = string.IsNullOrEmpty(animation.Target) ? name : animation.Target;
 		if (target != name)

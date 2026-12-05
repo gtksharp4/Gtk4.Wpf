@@ -30,7 +30,7 @@ public partial class RadioButtons : Control
 		_root.Children.Add(_header);
 		_root.Children.Add(_grid);
 		_items.VectorChanged += (s, e) => OnItemsChanged();
-		ContentHost.Set(this, (System.Windows.Controls.ContentControl)Peer, _root);
+		ContentHost.Set(this, (global::System.Windows.Controls.ContentControl)Peer, _root);
 		HorizontalAlignment = HorizontalAlignment.Left;
 	}
 
@@ -44,7 +44,7 @@ public partial class RadioButtons : Control
 		nameof(ItemTemplate), typeof(object), typeof(RadioButtons), new PropertyMetadata(null!));
 
 	public static DependencyProperty ItemsProperty { get; } = DependencyProperty.Register(
-		nameof(Items), typeof(System.Collections.Generic.IList<object>), typeof(RadioButtons),
+		nameof(Items), typeof(global::System.Collections.Generic.IList<object>), typeof(RadioButtons),
 		new PropertyMetadata(null!));
 
 	public static DependencyProperty ItemsSourceProperty { get; } = DependencyProperty.Register(
@@ -78,7 +78,7 @@ public partial class RadioButtons : Control
 		set => SetValue(ItemTemplateProperty, value);
 	}
 
-	public System.Collections.Generic.IList<object> Items => _items;
+	public global::System.Collections.Generic.IList<object> Items => _items;
 
 	/// <summary>The collection the items come from. Set it only while <see cref="Items"/> is empty.</summary>
 	public object ItemsSource
@@ -117,7 +117,7 @@ public partial class RadioButtons : Control
 	public UIElement ContainerFromIndex(int index) =>
 		index >= 0 && index < _buttons.Count ? _buttons[index] : null!;
 
-	internal override System.Collections.Generic.IEnumerable<DependencyObject> LogicalChildren =>
+	internal override global::System.Collections.Generic.IEnumerable<DependencyObject> LogicalChildren =>
 		new DependencyObject[] { _root };
 
 	internal override void ApplyToPeer(DependencyProperty dp, object? value)

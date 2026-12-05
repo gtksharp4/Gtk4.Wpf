@@ -73,7 +73,7 @@ static class PolyPeer
 {
 	public static void Apply(Wpf.FrameworkElement peer, PointCollection? points)
 	{
-		var wpf = new System.Windows.Shapes.PointCollection();
+		var wpf = new global::System.Windows.Shapes.PointCollection();
 		if (points != null)
 			foreach (var p in points)
 				wpf.Add(new Wpf.Point(p.X, p.Y));
@@ -83,7 +83,7 @@ static class PolyPeer
 
 	public static void ApplyFillRule(Wpf.FrameworkElement peer, FillRule rule)
 	{
-		var wpf = rule == FillRule.Nonzero ? System.Windows.Shapes.FillRule.Nonzero : System.Windows.Shapes.FillRule.EvenOdd;
+		var wpf = rule == FillRule.Nonzero ? global::System.Windows.Shapes.FillRule.Nonzero : global::System.Windows.Shapes.FillRule.EvenOdd;
 		if (peer is WpfS.Polygon polygon) polygon.FillRule = wpf;
 		else ((WpfS.Polyline)peer).FillRule = wpf;
 	}

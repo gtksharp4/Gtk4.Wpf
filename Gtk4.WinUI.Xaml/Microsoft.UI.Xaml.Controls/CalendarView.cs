@@ -51,7 +51,7 @@ public partial class CalendarView : Control
 		_title.Click += (s, e) => ZoomOut();
 		_previous.Click += (s, e) => Navigate(-1);
 		_next.Click += (s, e) => Navigate(1);
-		ContentHost.Set(this, (System.Windows.Controls.ContentControl)Peer, _root);
+		ContentHost.Set(this, (global::System.Windows.Controls.ContentControl)Peer, _root);
 		Rebuild();
 	}
 

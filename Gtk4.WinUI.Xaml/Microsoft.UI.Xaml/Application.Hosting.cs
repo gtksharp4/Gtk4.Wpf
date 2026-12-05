@@ -19,8 +19,8 @@ public partial class Application
 		_started = true;
 		try
 		{
-			System.Windows.Application.InitGtk();
-			var dispatcher = System.Windows.Threading.Dispatcher.CurrentDispatcher;
+			global::System.Windows.Application.InitGtk();
+			var dispatcher = global::System.Windows.Threading.Dispatcher.CurrentDispatcher;
 			dispatcher.UnhandledException += OnDispatcherUnhandled;
 			DispatcherQueue.CreateForCurrentThread();
 			var app = create();
@@ -59,7 +59,7 @@ public partial class Application
 	{
 		try
 		{
-			System.Windows.Threading.Dispatcher.CurrentDispatcher.UnhandledException -= OnDispatcherUnhandled;
+			global::System.Windows.Threading.Dispatcher.CurrentDispatcher.UnhandledException -= OnDispatcherUnhandled;
 		}
 		finally
 		{

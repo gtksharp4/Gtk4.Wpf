@@ -17,7 +17,7 @@ static partial class NativeProviders
 	public static void RequireEnabled(UIElement element)
 	{
 		if (element is Control { IsEnabled: false })
-			throw new System.Windows.Automation.ElementNotEnabledException();
+			throw new global::System.Windows.Automation.ElementNotEnabledException();
 	}
 
 	public static IRawElementProviderSimple? ProviderOf(UIElement? element) =>

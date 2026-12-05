@@ -43,7 +43,7 @@ public class BreadcrumbBar : Control
 	public BreadcrumbBar()
 	{
 		_items.VectorChanged += OnItemsChanged;
-		ContentHost.Set(this, (System.Windows.Controls.ContentControl)Peer, _row);
+		ContentHost.Set(this, (global::System.Windows.Controls.ContentControl)Peer, _row);
 	}
 
 	public static DependencyProperty ItemTemplateProperty { get; } = DependencyProperty.Register(

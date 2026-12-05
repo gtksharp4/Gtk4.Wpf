@@ -205,7 +205,7 @@ static class LayoutScope
 	}
 }
 
-sealed class LayoutHostBox : Gtk.Box, System.Windows.Media.IBackdrop
+sealed class LayoutHostBox : Gtk.Box, global::System.Windows.Media.IBackdrop
 {
 	readonly HostedPanel _owner;
 
@@ -219,7 +219,7 @@ sealed class LayoutHostBox : Gtk.Box, System.Windows.Media.IBackdrop
 	}
 
 	protected override void OnSnapshot(Gtk.Snapshot snapshot) =>
-		System.Windows.Media.BrushPaint.Snapshot(this, snapshot, base.OnSnapshot);
+		global::System.Windows.Media.BrushPaint.Snapshot(this, snapshot, base.OnSnapshot);
 
 	internal void Request(Gtk.Orientation orientation, int forSize, out int minimum, out int natural) =>
 		_owner.GtkRequest(orientation, forSize, out minimum, out natural);

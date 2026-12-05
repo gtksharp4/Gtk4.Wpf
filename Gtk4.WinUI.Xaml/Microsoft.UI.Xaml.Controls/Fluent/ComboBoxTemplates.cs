@@ -215,7 +215,7 @@ static class ComboBoxTemplates
 
 		VisualState Item(string name, string background, string foreground, bool selected)
 		{
-			var setters = new System.Collections.Generic.List<Setter>
+			var setters = new global::System.Collections.Generic.List<Setter>
 			{
 				ThemeSetter("LayoutRoot.Background", background),
 				ThemeSetter("ContentPresenter.Foreground", foreground),

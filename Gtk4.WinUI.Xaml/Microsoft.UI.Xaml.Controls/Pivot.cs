@@ -80,7 +80,7 @@ public class Pivot : ItemsControl
 		Grid.SetRow(Presenter, 2);
 		_root.Children.Add(_title);
 		_root.Children.Add(_headerRow);
-		ContentHost.Set(this, (System.Windows.Controls.ContentControl)Peer, _root);
+		ContentHost.Set(this, (global::System.Windows.Controls.ContentControl)Peer, _root);
 		_root.Children.Add(Presenter);
 	}
 
@@ -244,7 +244,7 @@ public class Pivot : ItemsControl
 	/// <summary>The header of page <paramref name="index"/> in the strip (what a tap selects).</summary>
 	internal UIElement HeaderElement(int index) => _cells[index].Root;
 
-	internal override System.Collections.Generic.IEnumerable<DependencyObject> LogicalChildren =>
+	internal override global::System.Collections.Generic.IEnumerable<DependencyObject> LogicalChildren =>
 		new DependencyObject[] { _root };
 
 	protected override bool IsItemItsOwnContainerOverride(object item) => item is PivotItem;

@@ -368,18 +368,18 @@ public sealed class CompositionPath
 	internal static CompositionPath FromGeometry(Microsoft.UI.Xaml.Media.Geometry geometry) =>
 		new CompositionPath(new PeerGeometrySource(geometry.CreatePeerGeometry()));
 
-	internal System.Windows.Media.Geometry? PeerGeometry => (Source as PeerGeometrySource)?.Geometry;
+	internal global::System.Windows.Media.Geometry? PeerGeometry => (Source as PeerGeometrySource)?.Geometry;
 }
 
 /// <summary>A geometry source backed by the engine's own geometry.</summary>
 sealed class PeerGeometrySource : IGeometrySource2D
 {
-	public PeerGeometrySource(System.Windows.Media.Geometry geometry)
+	public PeerGeometrySource(global::System.Windows.Media.Geometry geometry)
 	{
 		Geometry = geometry;
 	}
 
-	public System.Windows.Media.Geometry Geometry { get; }
+	public global::System.Windows.Media.Geometry Geometry { get; }
 }
 
 /// <summary>Maps a region of the shape space of a <see cref="ShapeVisual"/> onto the visual.</summary>

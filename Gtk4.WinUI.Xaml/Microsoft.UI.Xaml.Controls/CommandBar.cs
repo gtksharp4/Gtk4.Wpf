@@ -22,7 +22,7 @@ public class CommandBar : AppBar
 	{
 		Content = "\u2026",
 		BorderThickness = new Wpf.Thickness(0),
-		Background = System.Windows.Media.Brushes.Transparent,
+		Background = global::System.Windows.Media.Brushes.Transparent,
 		MinWidth = 40,
 		VerticalAlignment = Wpf.VerticalAlignment.Stretch,
 	};
@@ -226,7 +226,7 @@ public class CommandBar : AppBar
 
 	void OnSecondaryClick(object sender, RoutedEventArgs e) => IsOpen = false;
 
-	internal override System.Collections.Generic.IEnumerable<DependencyObject> LogicalChildren
+	internal override global::System.Collections.Generic.IEnumerable<DependencyObject> LogicalChildren
 	{
 		get
 		{

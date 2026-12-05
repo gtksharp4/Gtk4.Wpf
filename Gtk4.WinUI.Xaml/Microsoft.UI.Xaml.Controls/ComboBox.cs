@@ -206,7 +206,7 @@ public partial class ComboBox : Selector
 
 	internal Popup? PopupPart => _popup;
 
-	internal override System.Collections.Generic.IEnumerable<DependencyObject> LogicalChildren =>
+	internal override global::System.Collections.Generic.IEnumerable<DependencyObject> LogicalChildren =>
 		TemplateChildren ?? Array.Empty<DependencyObject>();
 
 	protected override bool IsItemItsOwnContainerOverride(object item) => item is ComboBoxItem;

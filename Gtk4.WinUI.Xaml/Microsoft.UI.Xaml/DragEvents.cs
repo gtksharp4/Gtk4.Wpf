@@ -19,7 +19,7 @@ public sealed class DragOperationDeferral
 		_completed = completed;
 	}
 
-	public void Complete() => System.Threading.Interlocked.Exchange(ref _completed, null)?.Invoke();
+	public void Complete() => global::System.Threading.Interlocked.Exchange(ref _completed, null)?.Invoke();
 }
 
 /// <summary>

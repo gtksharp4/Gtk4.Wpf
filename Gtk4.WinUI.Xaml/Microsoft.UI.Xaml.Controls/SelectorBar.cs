@@ -122,7 +122,7 @@ public class SelectorBar : Control
 	public SelectorBar()
 	{
 		_items.CollectionChanged += OnItemsChanged;
-		ContentHost.Set(this, (System.Windows.Controls.ContentControl)Peer, _row);
+		ContentHost.Set(this, (global::System.Windows.Controls.ContentControl)Peer, _row);
 		HorizontalAlignment = HorizontalAlignment.Left;
 	}
 

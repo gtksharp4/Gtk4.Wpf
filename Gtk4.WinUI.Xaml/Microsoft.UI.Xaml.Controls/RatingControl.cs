@@ -103,7 +103,7 @@ public class RatingControl : Control
 		_caption.Visibility = Visibility.Collapsed;
 		_outer.Children.Add(_row);
 		_outer.Children.Add(_caption);
-		ContentHost.Set(this, (System.Windows.Controls.ContentControl)Peer, _outer);
+		ContentHost.Set(this, (global::System.Windows.Controls.ContentControl)Peer, _outer);
 		Rebuild();
 	}
 

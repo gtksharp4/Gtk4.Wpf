@@ -64,7 +64,7 @@ public class CalendarDatePicker : Control
 			if (IsCalendarOpen)
 				IsCalendarOpen = false;
 		};
-		ContentHost.Set(this, (System.Windows.Controls.ContentControl)Peer, _root);
+		ContentHost.Set(this, (global::System.Windows.Controls.ContentControl)Peer, _root);
 		HorizontalAlignment = HorizontalAlignment.Left;
 		UpdateText();
 	}

@@ -126,10 +126,10 @@ public sealed partial class AppWindow
 		if (iconPath == null) throw new ArgumentNullException(nameof(iconPath));
 		try
 		{
-			string full = System.IO.Path.IsPathRooted(iconPath)
+			string full = global::System.IO.Path.IsPathRooted(iconPath)
 				? iconPath
-				: System.IO.Path.Combine(AppContext.BaseDirectory, iconPath);
-			if (System.IO.File.Exists(full))
+				: global::System.IO.Path.Combine(AppContext.BaseDirectory, iconPath);
+			if (global::System.IO.File.Exists(full))
 				_peer.Icon = new Wpf.Media.Imaging.BitmapImage(new Uri(full));
 		}
 		catch (Exception)

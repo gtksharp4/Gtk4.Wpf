@@ -53,7 +53,7 @@ public sealed partial class AutomationProperties
 	static DependencyObject Require(DependencyObject element) =>
 		element ?? throw new ArgumentNullException(nameof(element));
 
-	static void Apply(DependencyObject d, Action<System.Windows.DependencyObject> apply)
+	static void Apply(DependencyObject d, Action<global::System.Windows.DependencyObject> apply)
 	{
 		if (d is UIElement element)
 			apply(element.Peer);

@@ -43,7 +43,7 @@ static class ItemTemplates
 		return style;
 	}
 
-	static ControlTemplate Create(System.Type target, bool grid) => GtkTemplateRuntime.CreateControlTemplate(target, owner =>
+	static ControlTemplate Create(global::System.Type target, bool grid) => GtkTemplateRuntime.CreateControlTemplate(target, owner =>
 	{
 		var item = (SelectorItem)owner!;
 		// A list row is inset 4 px from the sides and 2 px from the rows around it; the selected pill is that inset box.

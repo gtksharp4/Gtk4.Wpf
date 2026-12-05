@@ -26,7 +26,7 @@ sealed class ItemContainers
 		}
 		var result = new List<NavigationViewItemBase>();
 		var used = new HashSet<object>(ReferenceEqualityComparer.Instance);
-		foreach (var d in data ?? System.Linq.Enumerable.Empty<object>())
+		foreach (var d in data ?? global::System.Linq.Enumerable.Empty<object>())
 		{
 			if (d == null)
 				continue;

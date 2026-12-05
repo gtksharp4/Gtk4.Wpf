@@ -79,7 +79,7 @@ public partial class Shape
 
 	void ApplyStrokeToPeer(WpfS.Shape peer, DependencyProperty dp, object? value)
 	{
-		if (dp == StretchProperty) peer.Stretch = (System.Windows.Media.Stretch)(int)(Stretch)value!;
+		if (dp == StretchProperty) peer.Stretch = (global::System.Windows.Media.Stretch)(int)(Stretch)value!;
 		else if (dp == StrokeDashArrayProperty)
 		{
 			if (value is DoubleCollection dashes)
@@ -91,22 +91,22 @@ public partial class Shape
 		}
 		else if (dp == StrokeDashCapProperty) peer.StrokeDashCap = DashCap((PenLineCap)value!);
 		else if (dp == StrokeDashOffsetProperty) peer.StrokeDashOffset = (double)value!;
-		else if (dp == StrokeEndLineCapProperty) peer.StrokeEndLineCap = (System.Windows.Media.PenLineCap)(int)(PenLineCap)value!;
-		else if (dp == StrokeStartLineCapProperty) peer.StrokeStartLineCap = (System.Windows.Media.PenLineCap)(int)(PenLineCap)value!;
-		else if (dp == StrokeLineJoinProperty) peer.StrokeLineJoin = (System.Windows.Media.PenLineJoin)(int)(PenLineJoin)value!;
+		else if (dp == StrokeEndLineCapProperty) peer.StrokeEndLineCap = (global::System.Windows.Media.PenLineCap)(int)(PenLineCap)value!;
+		else if (dp == StrokeStartLineCapProperty) peer.StrokeStartLineCap = (global::System.Windows.Media.PenLineCap)(int)(PenLineCap)value!;
+		else if (dp == StrokeLineJoinProperty) peer.StrokeLineJoin = (global::System.Windows.Media.PenLineJoin)(int)(PenLineJoin)value!;
 		else if (dp == StrokeMiterLimitProperty) peer.StrokeMiterLimit = (double)value!;
 	}
 
-	static System.Windows.Media.PenDashCap DashCap(PenLineCap cap) => cap switch
+	static global::System.Windows.Media.PenDashCap DashCap(PenLineCap cap) => cap switch
 	{
-		PenLineCap.Round => System.Windows.Media.PenDashCap.Round,
-		PenLineCap.Triangle => System.Windows.Media.PenDashCap.Triangle,
-		_ => System.Windows.Media.PenDashCap.Flat,
+		PenLineCap.Round => global::System.Windows.Media.PenDashCap.Round,
+		PenLineCap.Triangle => global::System.Windows.Media.PenDashCap.Triangle,
+		_ => global::System.Windows.Media.PenDashCap.Flat,
 	};
 
-	static System.Windows.Media.DoubleCollection ToWpfDashes(DoubleCollection dashes)
+	static global::System.Windows.Media.DoubleCollection ToWpfDashes(DoubleCollection dashes)
 	{
-		var wpf = new System.Windows.Media.DoubleCollection();
+		var wpf = new global::System.Windows.Media.DoubleCollection();
 		foreach (var d in dashes)
 			wpf.Add(d);
 		return wpf;

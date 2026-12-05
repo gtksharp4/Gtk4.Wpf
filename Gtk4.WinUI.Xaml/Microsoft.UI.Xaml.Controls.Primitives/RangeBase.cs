@@ -30,7 +30,7 @@ public class RangeBase : Control
 	double _adjustFrom;
 
 	/// <summary>The peer of a bare RangeBase subclass; derived controls override it with their own.</summary>
-	internal override System.Windows.FrameworkElement CreatePeer() => new System.Windows.Controls.ProgressBar();
+	internal override global::System.Windows.FrameworkElement CreatePeer() => new global::System.Windows.Controls.ProgressBar();
 
 	protected RangeBase()
 	{

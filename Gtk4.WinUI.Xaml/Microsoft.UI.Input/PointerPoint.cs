@@ -77,7 +77,7 @@ public sealed class PointerPoint
 		Properties = properties;
 		IsInContact = inContact;
 		FrameId = frameId;
-		Timestamp = (ulong)System.Environment.TickCount64 * 1000UL;
+		Timestamp = (ulong)global::System.Environment.TickCount64 * 1000UL;
 	}
 
 	public uint FrameId { get; }

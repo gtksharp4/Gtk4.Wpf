@@ -39,7 +39,7 @@ public class TreeViewItem : ListViewItem
 		_row.Children.Add(_indent);
 		_row.Children.Add(_glyphHost);
 		_row.Children.Add(_presenter);
-		ContentHost.Set(this, (System.Windows.Controls.ContentControl)Peer, _row);
+		ContentHost.Set(this, (global::System.Windows.Controls.ContentControl)Peer, _row);
 		_glyphHost.Tapped += (s, e) =>
 		{
 			if (Node == null || !CanExpand)
@@ -193,7 +193,7 @@ public class TreeViewItem : ListViewItem
 	void RefreshGlyph()
 	{
 		bool expanded = IsExpanded;
-		int depth = Node == null ? 0 : System.Math.Max(Node.Depth, 0);
+		int depth = Node == null ? 0 : global::System.Math.Max(Node.Depth, 0);
 		_indent.Width = depth * 16;
 		_indent.Visibility = depth > 0 ? Visibility.Visible : Visibility.Collapsed;
 		_settings.Set(CanExpand, expanded, depth);

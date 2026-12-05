@@ -13,13 +13,13 @@ public delegate void RoutedEventHandler(object sender, RoutedEventArgs e);
 
 public sealed class UnhandledExceptionEventArgs
 {
-	internal UnhandledExceptionEventArgs(System.Exception exception)
+	internal UnhandledExceptionEventArgs(global::System.Exception exception)
 	{
 		Exception = exception;
 		Message = exception.Message;
 	}
 
-	public System.Exception Exception { get; }
+	public global::System.Exception Exception { get; }
 
 	public string Message { get; }
 

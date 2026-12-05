@@ -51,7 +51,7 @@ public class SplitView : Control
 		_grid.ColumnDefinitions.Add(_right);
 		_grid.Children.Add(_contentHost);
 		_grid.Children.Add(_paneHost);
-		ContentHost.Set(this, (System.Windows.Controls.ContentControl)Peer, _grid);
+		ContentHost.Set(this, (global::System.Windows.Controls.ContentControl)Peer, _grid);
 		Update();
 	}
 

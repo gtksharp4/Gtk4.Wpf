@@ -96,15 +96,15 @@ public partial class Grid
 		int columnSpan = (int)element.GetValue(ColumnSpanProperty);
 		if (grid?.RowsPadded == true)
 		{
-			int rowCount = System.Math.Max(1, grid.RowDefinitions.Count);
-			row = System.Math.Min(System.Math.Max(row, 0), rowCount - 1);
-			rowSpan = System.Math.Min(System.Math.Max(rowSpan, 1), rowCount - row);
+			int rowCount = global::System.Math.Max(1, grid.RowDefinitions.Count);
+			row = global::System.Math.Min(global::System.Math.Max(row, 0), rowCount - 1);
+			rowSpan = global::System.Math.Min(global::System.Math.Max(rowSpan, 1), rowCount - row);
 		}
 		if (grid?.ColumnsPadded == true)
 		{
-			int columnCount = System.Math.Max(1, grid.ColumnDefinitions.Count);
-			column = System.Math.Min(System.Math.Max(column, 0), columnCount - 1);
-			columnSpan = System.Math.Min(System.Math.Max(columnSpan, 1), columnCount - column);
+			int columnCount = global::System.Math.Max(1, grid.ColumnDefinitions.Count);
+			column = global::System.Math.Min(global::System.Math.Max(column, 0), columnCount - 1);
+			columnSpan = global::System.Math.Min(global::System.Math.Max(columnSpan, 1), columnCount - column);
 		}
 		var peer = element.Peer;
 		int rowOffset = grid?.RowsPadded == true ? 1 : 0;

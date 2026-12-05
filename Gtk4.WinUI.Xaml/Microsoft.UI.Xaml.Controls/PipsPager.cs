@@ -85,7 +85,7 @@ public class PipsPager : Control
 			_focused = false;
 			UpdateButtons();
 		};
-		ContentHost.Set(this, (System.Windows.Controls.ContentControl)Peer, _root);
+		ContentHost.Set(this, (global::System.Windows.Controls.ContentControl)Peer, _root);
 		Rebuild();
 	}
 

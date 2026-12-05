@@ -60,7 +60,7 @@ public partial class PersonPicture : Control
 		_root.Children.Add(_text);
 		_root.Children.Add(_pictureHost);
 		_root.Children.Add(_badge);
-		ContentHost.Set(this, (System.Windows.Controls.ContentControl)Peer, _root);
+		ContentHost.Set(this, (global::System.Windows.Controls.ContentControl)Peer, _root);
 		Update();
 	}
 
@@ -179,7 +179,7 @@ public partial class PersonPicture : Control
 		foreach (char c in name)
 		{
 			if (c == '(' || c == '[' || c == '{') depth++;
-			else if (c == ')' || c == ']' || c == '}') depth = System.Math.Max(0, depth - 1);
+			else if (c == ')' || c == ']' || c == '}') depth = global::System.Math.Max(0, depth - 1);
 			else if (depth == 0 && char.IsLetterOrDigit(c)) current.Append(c);
 			else if (current.Length > 0 && depth == 0)
 			{
@@ -198,7 +198,7 @@ public partial class PersonPicture : Control
 
 	void Update()
 	{
-		double size = System.Math.Min(_root.Width, _root.Height);
+		double size = global::System.Math.Min(_root.Width, _root.Height);
 		string initials = ResolveInitials();
 		string shown = IsGroup ? GroupGlyph : initials.Length > 0 ? initials : PersonGlyph;
 		_settings.ActualInitials = IsGroup ? string.Empty : initials;
@@ -208,7 +208,7 @@ public partial class PersonPicture : Control
 		_text.Foreground = foreground;
 		bool glyph = IsGroup || initials.Length == 0;
 		_text.FontFamily = glyph ? IconFont : _textFont;
-		_text.FontSize = System.Math.Max(8, size * (glyph ? 0.4 : 0.38));
+		_text.FontSize = global::System.Math.Max(8, size * (glyph ? 0.4 : 0.38));
 		var picture = ProfilePicture;
 		_picture.Source = picture;
 		_pictureHost.Visibility = picture == null ? Visibility.Collapsed : Visibility.Visible;
@@ -220,13 +220,13 @@ public partial class PersonPicture : Control
 		_badge.Visibility = badge.Length > 0 ? Visibility.Visible : Visibility.Collapsed;
 		_badgeText.Text = badge;
 		_badgeText.FontFamily = BadgeNumber <= 0 ? IconFont : _textFont;
-		double badgeSize = System.Math.Max(16, size * 0.4);
+		double badgeSize = global::System.Math.Max(16, size * 0.4);
 		_badge.Height = badgeSize;
 		_badge.MinWidth = badgeSize;
 		_badge.CornerRadius = new CornerRadius(badgeSize / 2);
 		_badge.Padding = new Thickness(4, 0, 4, 0);
 		_badge.Background = FluentBrush.Get(this, "AccentFillColorDefaultBrush");
-		_badgeText.FontSize = System.Math.Max(8, badgeSize * 0.6);
+		_badgeText.FontSize = global::System.Math.Max(8, badgeSize * 0.6);
 		_badgeText.Foreground = FluentBrush.Get(this, "TextOnAccentFillColorPrimaryBrush");
 	}
 }
