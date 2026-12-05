@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Runtime.InteropServices;
 using System.Text;
 using System.Threading.Tasks;
@@ -21,11 +22,13 @@ namespace Gtk4.WinUI.Tests;
 /// </summary>
 public class WebView2EdgeTests : GtkTestBase
 {
-	static readonly string UserData = Path.Combine(Path.GetTempPath(), "gtk4-wv2-tests-" + Environment.ProcessId);
+	static readonly string RunRoot = Path.Combine(Path.GetTempPath(), "gtk4-wv2-tests-" + Environment.ProcessId);
+	static readonly string UserData = Path.Combine(RunRoot, "profile");
 
 	static WebView2EdgeTests()
 	{
 		Environment.SetEnvironmentVariable("WEBVIEW2_USER_DATA_FOLDER", UserData);
+		AppDomain.CurrentDomain.ProcessExit += (s, e) => DeleteRunRoot();
 	}
 
 	public WebView2EdgeTests()
@@ -61,6 +64,15 @@ public class WebView2EdgeTests : GtkTestBase
 
 	[DllImport("user32.dll", CharSet = CharSet.Unicode)]
 	static extern int GetClassName(IntPtr hwnd, StringBuilder text, int count);
+
+	[DllImport("user32.dll")]
+	static extern IntPtr GetFocus();
+
+	[DllImport("user32.dll")]
+	static extern IntPtr SetFocus(IntPtr hwnd);
+
+	[DllImport("user32.dll")]
+	static extern IntPtr SendMessage(IntPtr hwnd, uint message, IntPtr wParam, IntPtr lParam);
 
 	delegate bool EnumProc(IntPtr hwnd, IntPtr lParam);
 
@@ -152,9 +164,21 @@ public class WebView2EdgeTests : GtkTestBase
 		}
 	}
 
+	// Best effort: the browser processes may still hold files of the profile when the test host exits.
+	static void DeleteRunRoot()
+	{
+		try
+		{
+			Directory.Delete(RunRoot, true);
+		}
+		catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
+		{
+		}
+	}
+
 	static string TempPage(string html)
 	{
-		var dir = Path.Combine(Path.GetTempPath(), "gtk4-wv2-" + Guid.NewGuid().ToString("N"));
+		var dir = Path.Combine(RunRoot, "pages", Guid.NewGuid().ToString("N"));
 		Directory.CreateDirectory(dir);
 		var file = Path.Combine(dir, "index.html");
 		File.WriteAllText(file, html);
@@ -395,6 +419,7 @@ public class WebView2EdgeTests : GtkTestBase
 		}
 	}
 
+	/// <summary>The layer's host window (a child of the toplevel) that contains the browser's Chrome window.</summary>
 	static IntPtr FindBrowserWindow(IntPtr hwnd)
 	{
 		IntPtr found = IntPtr.Zero;
@@ -402,8 +427,13 @@ public class WebView2EdgeTests : GtkTestBase
 		{
 			var name = new StringBuilder(64);
 			GetClassName(c, name, 64);
-			if (found == IntPtr.Zero && GetParent(c) == hwnd && name.ToString().StartsWith("Chrome_WidgetWin"))
-				found = c;
+			if (found == IntPtr.Zero && name.ToString().StartsWith("Chrome_WidgetWin"))
+			{
+				IntPtr top = c;
+				while (GetParent(top) != hwnd && GetParent(top) != IntPtr.Zero)
+					top = GetParent(top);
+				found = top;
+			}
 			return true;
 		}, IntPtr.Zero);
 		return found;
@@ -491,6 +521,7 @@ public class WebView2EdgeTests : GtkTestBase
 				string last = "";
 				Assert.True(Pump(() => Tracks(out last), 8000), last);
 				int firstWidth = int.Parse(System.Text.RegularExpressions.Regex.Match(last, @" (\d+)x").Groups[1].Value);
+// The color reaches the browser unchanged (A,R,G,B order of COREWEBVIEW2_COLOR): the blank page is green.				string pixel = "";				Assert.True(Pump(() =>				{					IntPtr host = FindBrowserWindow(hwnd);					GetWindowRect(host, out var hr);					var origin = new Point();					ClientToScreen(hwnd, ref origin);					var (px, w, h) = Capture(hwnd);					int x = (hr.Left + hr.Right) / 2 - origin.X, y = (hr.Top + hr.Bottom) / 2 - origin.Y;					if (x < 0 || y < 0 || x >= w || y >= h)						return false;					pixel = BitConverter.ToUInt32(px, (y * w + x) * 4).ToString("X8");					return pixel == "FF00FF00";				}, 8000), "background pixel " + pixel);
 
 				window.AppWindow.Resize(new SizeInt32(1000, 700));
 				Assert.True(Pump(() =>
@@ -512,6 +543,110 @@ public class WebView2EdgeTests : GtkTestBase
 				web.Close();
 				window.Close();
 			}
+		});
+	}
+
+	[Fact]
+	public void The_browser_stays_inside_the_viewport_of_a_scrolled_ScrollViewer()
+	{
+		Run(() =>
+		{
+			var grid = new Grid();
+			grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(40) });
+			grid.RowDefinitions.Add(new RowDefinition { Height = new GridLength(200) });
+			grid.RowDefinitions.Add(new RowDefinition());
+			var header = new Microsoft.UI.Xaml.Controls.Border
+			{
+				Background = new Microsoft.UI.Xaml.Media.SolidColorBrush(global::Windows.UI.Color.FromArgb(255, 255, 0, 0)),
+			};
+			var web = new WebView2 { Height = 400 };
+			var content = new StackPanel();
+			content.Children.Add(new Microsoft.UI.Xaml.Controls.Border { Height = 100 });
+			content.Children.Add(web);
+			content.Children.Add(new Microsoft.UI.Xaml.Controls.Border { Height = 300 });
+			var scroll = new ScrollViewer { Content = content };
+			Grid.SetRow(scroll, 1);
+			grid.Children.Add(header);
+			grid.Children.Add(scroll);
+			var window = new Microsoft.UI.Xaml.Window { NoActivate = true, Content = grid };
+			window.AppWindow.Resize(new SizeInt32(800, 600));
+			try
+			{
+				window.Activate();
+				Assert.True(Pump(() => window.Visible));
+				var init = web.EnsureCoreWebView2Async().AsTask();
+				Assert.True(Pump(() => init.IsCompleted, 30000));
+				init.GetAwaiter().GetResult();
+				IntPtr hwnd = WindowNative.GetWindowHandle(window);
+				double scale = GetDpiForWindow(hwnd) / 96.0;
+				// The viewport starts where the red header ends (the window has a client-side title bar above it).
+int lastRed = -1;				Assert.True(Pump(() =>				{					var (shot, shotW, shotH) = Capture(hwnd);					lastRed = -1;					for (int y = 0; y < shotH; y++)						if (BitConverter.ToUInt32(shot, (y * shotW + 60) * 4) == 0xFFFF0000)							lastRed = y;					return lastRed > 0;				}, 8000), "header not found");
+				int viewTop = lastRed + 1, viewBottom = viewTop + (int)Math.Round(200 * scale);
+
+				bool Inside(out string state)
+				{
+					IntPtr child = FindBrowserWindow(hwnd);
+					state = "no browser window";
+					if (child == IntPtr.Zero)
+						return true;
+					GetWindowRect(child, out var cr);
+					var origin = new Point();
+					ClientToScreen(hwnd, ref origin);
+					int top = cr.Top - origin.Y, bottom = cr.Bottom - origin.Y;
+					state = $"offset {scroll.VerticalOffset} webH {web.ActualHeight} browser {top}..{bottom} visible {IsWindowVisible(child)}, viewport {viewTop}..{viewBottom}";
+					return !IsWindowVisible(child) || (top >= viewTop - 2 && bottom <= viewBottom + 2);
+				}
+
+				string last = "";
+				scroll.ChangeView(null, 150, null);
+				Assert.True(Pump(() => scroll.VerticalOffset > 100, 8000), "did not scroll");
+				Assert.True(Pump(() =>
+				{
+					bool inside = Inside(out last);
+					return inside && FindBrowserWindow(hwnd) != IntPtr.Zero && IsWindowVisible(FindBrowserWindow(hwnd));
+				}, 8000), last);
+				Pump(() => false, 500);
+				Assert.True(Inside(out last), last);
+
+				// Scrolled until the element is out of the viewport: the browser is hidden, not drawn over the header.
+				scroll.ChangeView(null, scroll.ScrollableHeight, null);
+				Assert.True(Pump(() => Inside(out last), 8000), last);
+				Pump(() => false, 500);
+				Assert.True(Inside(out last), last);
+			}
+			finally
+			{
+				web.Close();
+				window.Close();
+			}
+		});
+	}
+
+	[Fact]
+	public void A_click_on_GTK_content_takes_the_keyboard_focus_back_from_the_browser()
+	{
+		Run(() =>
+		{
+			using var h = new Harness(this);
+			h.Init();
+			h.LoadHtml("<html><body>f</body></html>");
+			IntPtr hwnd = WindowNative.GetWindowHandle(h.Window);
+			IntPtr browser = FindBrowserWindow(hwnd);
+			Assert.NotEqual(IntPtr.Zero, browser);
+			// Focus the browser's child window directly, then deliver the message a click on GTK content produces.
+			IntPtr inner = IntPtr.Zero;
+			EnumChildWindows(browser, (c, l) =>
+			{
+				if (inner == IntPtr.Zero)
+					inner = c;
+				return true;
+			}, IntPtr.Zero);
+			Assert.NotEqual(IntPtr.Zero, inner);
+			SetFocus(inner);
+			if (GetFocus() != inner)
+				Assert.Skip("The test window cannot take Win32 focus without being activated.");
+			SendMessage(hwnd, 0x0201, IntPtr.Zero, IntPtr.Zero);
+			Assert.Equal(hwnd, GetFocus());
 		});
 	}
 

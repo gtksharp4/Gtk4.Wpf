@@ -24,6 +24,11 @@ sealed class EdgeWebViewEngine : IWebViewEngine
 	ICoreWebView2Controller? _controller;
 	ICoreWebView2? _core;
 	IntPtr _hwnd;
+	IntPtr _clipHwnd;
+	EdgeNative.SubclassProc? _subclass;
+	bool _minimized;
+	bool _clipShown;
+	NativeRect _clipBounds;
 	bool _started;
 	bool _disposed;
 	bool _hostVisible;
@@ -43,6 +48,7 @@ sealed class EdgeWebViewEngine : IWebViewEngine
 		{
 			AttachClock();
 			TryStart();
+			FollowToplevel();
 		};
 		_placeholder.Unmapped += (s, e) =>
 		{
@@ -155,6 +161,7 @@ sealed class EdgeWebViewEngine : IWebViewEngine
 			if (_hwnd == IntPtr.Zero)
 				return;
 			_started = true;
+			CreateClipWindow();
 			var environmentOptions = new EdgeEnvironmentOptions(_options.AdditionalBrowserArguments, _options.Language);
 			var completion = new EdgeCompletion(OnEnvironmentCreated);
 			int hr = EdgeNative.CreateCoreWebView2EnvironmentWithOptions(
@@ -168,6 +175,77 @@ sealed class EdgeWebViewEngine : IWebViewEngine
 			_started = true;
 			_initialized.TrySetException(e);
 		}
+	}
+
+	const uint WsChild = 0x40000000, WsClipChildren = 0x02000000;
+	const uint SwpNoZOrder = 0x0004, SwpNoActivate = 0x0010, SwpShowWindow = 0x0040;
+
+	// The controller lives in a plain child window of the toplevel that is sized to the visible part of the element:
+	// the browser is clipped by that window when an ancestor (a ScrollViewer) hides part of the element.
+	void CreateClipWindow()
+	{
+		_clipHwnd = EdgeNative.CreateWindowExW(
+			0, "Static", null, WsChild | WsClipChildren, 0, 0, 1, 1, _hwnd, IntPtr.Zero, IntPtr.Zero, IntPtr.Zero);
+		if (_clipHwnd == IntPtr.Zero)
+			throw new COMException("The WebView2 host window could not be created.", Marshal.GetHRForLastWin32Error());
+		InstallSubclass();
+	}
+
+	void InstallSubclass()
+	{
+		_subclass ??= OnToplevelMessage;
+		EdgeNative.SetWindowSubclass(_hwnd, _subclass, (UIntPtr)1, UIntPtr.Zero);
+	}
+
+	// When the element is mapped under another window, the host window and the subclass move with it.
+	void FollowToplevel()
+	{
+		if (_clipHwnd == IntPtr.Zero || _disposed)
+			return;
+		IntPtr current = FindWindowHandle();
+		if (current == IntPtr.Zero || current == _hwnd)
+			return;
+		if (_subclass != null)
+			EdgeNative.RemoveWindowSubclass(_hwnd, _subclass, (UIntPtr)1);
+		_hwnd = current;
+		EdgeNative.SetParent(_clipHwnd, _hwnd);
+		InstallSubclass();
+		_boundsKnown = false;
+		UpdateBounds();
+		_controller?.NotifyParentWindowPositionChanged();
+	}
+
+	const uint WmMove = 0x0003, WmSize = 0x0005, WmWindowPosChanged = 0x0047;
+	const uint WmLButtonDown = 0x0201, WmRButtonDown = 0x0204, WmMButtonDown = 0x0207, WmPointerDown = 0x0246;
+
+	// WebView2 needs to know when the parent moves (its own popups, accessibility), is minimized, and a click on GTK
+	// content must take the keyboard focus back from the browser window, which GDK does not do.
+	IntPtr OnToplevelMessage(IntPtr hwnd, uint message, IntPtr wParam, IntPtr lParam, UIntPtr id, UIntPtr refData)
+	{
+		switch (message)
+		{
+			case WmMove:
+			case WmWindowPosChanged:
+				EdgeCallbacks.Guard(() => _controller?.NotifyParentWindowPositionChanged());
+				break;
+			case WmSize:
+				bool minimized = wParam == (IntPtr)1;
+				if (minimized != _minimized)
+				{
+					_minimized = minimized;
+					EdgeCallbacks.Guard(UpdateBounds);
+				}
+				break;
+			case WmLButtonDown:
+			case WmRButtonDown:
+			case WmMButtonDown:
+			case WmPointerDown:
+				IntPtr focus = EdgeNative.GetFocus();
+				if (focus != hwnd && focus != IntPtr.Zero && EdgeNative.IsChild(_clipHwnd, focus))
+					EdgeNative.SetFocus(hwnd);
+				break;
+		}
+		return EdgeNative.DefSubclassProc(hwnd, message, wParam, lParam);
 	}
 
 	static string? NullIfEmpty(string value) => value.Length == 0 ? null : value;
@@ -232,11 +310,11 @@ sealed class EdgeWebViewEngine : IWebViewEngine
 			if (_options.ProfileName.Length != 0)
 				controllerOptions.put_ProfileName(_options.ProfileName);
 			controllerOptions.put_IsInPrivateModeEnabled(_options.IsInPrivateModeEnabled);
-			env10.CreateCoreWebView2ControllerWithOptions(_hwnd, controllerOptions, completion);
+			env10.CreateCoreWebView2ControllerWithOptions(_clipHwnd, controllerOptions, completion);
 		}
 		else
 		{
-			env.CreateCoreWebView2Controller(_hwnd, completion);
+			env.CreateCoreWebView2Controller(_clipHwnd, completion);
 		}
 	}
 
@@ -301,18 +379,38 @@ sealed class EdgeWebViewEngine : IWebViewEngine
 		var controller = _controller;
 		if (controller == null || _disposed)
 			return;
-		var bounds = default(NativeRect);
-		bool visible = _hostVisible && TryComputeBounds(out bounds);
+		var full = default(NativeRect);
+		var clip = default(NativeRect);
+		bool visible = _hostVisible && !_minimized && TryComputeBounds(out full, out clip);
 		if (!visible)
 		{
 			SetControllerVisible(false);
+			if (_clipShown)
+			{
+				_clipShown = false;
+				EdgeNative.ShowWindow(_clipHwnd, 0);
+			}
 			return;
 		}
-		if (!_boundsKnown || !bounds.Equals(_bounds))
+		// The controller keeps the element's full size, offset inside the host window by what is clipped away.
+		var inside = new NativeRect
 		{
-			_bounds = bounds;
+			Left = full.Left - clip.Left, Top = full.Top - clip.Top,
+			Right = full.Right - clip.Left, Bottom = full.Bottom - clip.Top,
+		};
+		if (!_boundsKnown || !clip.Equals(_clipBounds) || !_clipShown)
+		{
+			_clipBounds = clip;
+			EdgeNative.SetWindowPos(
+				_clipHwnd, IntPtr.Zero, clip.Left, clip.Top, clip.Right - clip.Left, clip.Bottom - clip.Top,
+				SwpNoZOrder | SwpNoActivate | SwpShowWindow);
+			_clipShown = true;
+		}
+		if (!_boundsKnown || !inside.Equals(_bounds))
+		{
+			_bounds = inside;
 			_boundsKnown = true;
-			controller.put_Bounds(bounds);
+			controller.put_Bounds(inside);
 		}
 		SetControllerVisible(true);
 	}
@@ -327,9 +425,11 @@ sealed class EdgeWebViewEngine : IWebViewEngine
 
 	// The element's rectangle in the HWND's client pixels: GTK widget bounds in the native, plus the offset of the
 	// surface inside the native (client-side shadows), times the surface scale.
-	bool TryComputeBounds(out NativeRect bounds)
+	// "clip" is the part of it that no ancestor with hidden overflow (ScrolledWindow, Viewport, ...) cuts off.
+	bool TryComputeBounds(out NativeRect bounds, out NativeRect clip)
 	{
 		bounds = default;
+		clip = default;
 		IntPtr widget = _placeholder.Handle;
 		IntPtr native = EdgeNative.WidgetGetNative(widget);
 		if (native == IntPtr.Zero || !_placeholder.IsMapped)
@@ -341,15 +441,33 @@ sealed class EdgeWebViewEngine : IWebViewEngine
 		double scale = EdgeNative.SurfaceGetScale(surface);
 		if (scale <= 0)
 			scale = 1;
-		bounds = new NativeRect
+		bounds = ToPixels(rect, tx, ty, scale);
+		clip = bounds;
+		for (IntPtr parent = EdgeNative.WidgetGetParent(widget); parent != IntPtr.Zero && parent != native;
+			parent = EdgeNative.WidgetGetParent(parent))
 		{
-			Left = (int)Math.Round((rect.X + tx) * scale),
-			Top = (int)Math.Round((rect.Y + ty) * scale),
-			Right = (int)Math.Round((rect.X + rect.Width + tx) * scale),
-			Bottom = (int)Math.Round((rect.Y + rect.Height + ty) * scale),
-		};
-		return bounds.Right > bounds.Left && bounds.Bottom > bounds.Top;
+			const int OverflowHidden = 1;
+			if (EdgeNative.WidgetGetOverflow(parent) != OverflowHidden
+				|| !EdgeNative.WidgetComputeBounds(parent, native, out var ancestor))
+				continue;
+			var cut = ToPixels(ancestor, tx, ty, scale);
+			clip = new NativeRect
+			{
+				Left = Math.Max(clip.Left, cut.Left), Top = Math.Max(clip.Top, cut.Top),
+				Right = Math.Min(clip.Right, cut.Right), Bottom = Math.Min(clip.Bottom, cut.Bottom),
+			};
+		}
+		return bounds.Right > bounds.Left && bounds.Bottom > bounds.Top
+			&& clip.Right > clip.Left && clip.Bottom > clip.Top;
 	}
+
+	static NativeRect ToPixels(EdgeNative.GrapheneRect rect, double tx, double ty, double scale) => new NativeRect
+	{
+		Left = (int)Math.Round((rect.X + tx) * scale),
+		Top = (int)Math.Round((rect.Y + ty) * scale),
+		Right = (int)Math.Round((rect.X + rect.Width + tx) * scale),
+		Bottom = (int)Math.Round((rect.Y + rect.Height + ty) * scale),
+	};
 
 	public void Navigate(string uri) => _core!.Navigate(uri);
 
@@ -473,5 +591,12 @@ sealed class EdgeWebViewEngine : IWebViewEngine
 			Marshal.FinalReleaseComObject(core);
 		if (environment != null)
 			Marshal.FinalReleaseComObject(environment);
+		if (_hwnd != IntPtr.Zero && _subclass != null)
+			EdgeNative.RemoveWindowSubclass(_hwnd, _subclass, (UIntPtr)1);
+		if (_clipHwnd != IntPtr.Zero)
+		{
+			EdgeNative.DestroyWindow(_clipHwnd);
+			_clipHwnd = IntPtr.Zero;
+		}
 	}
 }

@@ -33,9 +33,11 @@ How it works:
 Deviations from the real control:
 
 - **Airspace.** The browser is a native child window drawn above the GTK content in the same surface. Nothing in the
-  GTK tree (popups, flyouts, adorners, content dialogs) can paint over it, and the corners of a clipped or rounded
-  parent are not applied to it. It is clipped only by the window.
-- **Focus and keyboard.** The browser takes focus on click. Tab traversal does not move focus into or out of the
+  GTK tree (popups, flyouts, adorners, content dialogs) can paint over it, and rounded corners of a parent are not
+  applied to it. It lives in a host child window sized to the part of the element that ancestors with hidden overflow
+  (ScrollViewer, Border) leave visible, so a scrolled element is clipped by its viewport and hidden once it is out of it.
+- **Focus and keyboard.** The browser takes focus on click; a click on GTK content gives the focus back (the toplevel is
+  subclassed). Moving focus programmatically from GTK to another widget does not take it from the browser. Tab traversal does not move focus into or out of the
   browser (`MoveFocus` and `MoveFocusRequested` are not wired), and accelerator keys are not forwarded to the host.
 - **Not wired:** zoom factor, the `NewWindowRequested` event (popups open as the runtime decides), frames, cookies,
   downloads, printing, host objects, web resource interception, permissions, dev tools window, composition hosting.

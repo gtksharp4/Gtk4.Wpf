@@ -85,9 +85,16 @@ interface ICoreWebView2Controller
 
 	void put_Bounds(NativeRect bounds);
 
-	void Unused05(); void Unused06(); void Unused07(); void Unused08(); void Unused09(); void Unused10();
+	void Unused05(); void Unused06(); void Unused07(); void Unused08(); void Unused09();
+
+	void MoveFocus(int reason);
+
 	void Unused11(); void Unused12(); void Unused13(); void Unused14(); void Unused15(); void Unused16();
-	void Unused17(); void Unused18(); void Unused19(); void Unused20();
+	void Unused17(); void Unused18();
+
+	IntPtr get_ParentWindow();
+
+	void put_ParentWindow(IntPtr parentWindow);
 
 	void NotifyParentWindowPositionChanged();
 

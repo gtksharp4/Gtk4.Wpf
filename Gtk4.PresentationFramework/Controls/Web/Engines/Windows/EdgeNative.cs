@@ -43,4 +43,57 @@ static class EdgeNative
 
 	[DllImport(Gtk, EntryPoint = "gdk_win32_surface_get_handle", CallingConvention = CallingConvention.Cdecl)]
 	internal static extern IntPtr SurfaceGetHandle(IntPtr surface);
+
+	[DllImport(Gtk, EntryPoint = "gtk_widget_get_parent", CallingConvention = CallingConvention.Cdecl)]
+	internal static extern IntPtr WidgetGetParent(IntPtr widget);
+
+	[DllImport(Gtk, EntryPoint = "gtk_widget_get_overflow", CallingConvention = CallingConvention.Cdecl)]
+	internal static extern int WidgetGetOverflow(IntPtr widget);
+
+	const string User32 = "user32.dll";
+	const string Comctl32 = "comctl32.dll";
+
+	internal delegate IntPtr SubclassProc(
+		IntPtr hwnd, uint message, IntPtr wParam, IntPtr lParam, UIntPtr id, UIntPtr refData);
+
+	[DllImport(User32, CharSet = CharSet.Unicode, SetLastError = true)]
+	internal static extern IntPtr CreateWindowExW(
+		uint exStyle, string className, string? windowName, uint style, int x, int y, int width, int height,
+		IntPtr parent, IntPtr menu, IntPtr instance, IntPtr param);
+
+	[DllImport(User32)]
+	[return: MarshalAs(UnmanagedType.Bool)]
+	internal static extern bool DestroyWindow(IntPtr hwnd);
+
+	[DllImport(User32)]
+	[return: MarshalAs(UnmanagedType.Bool)]
+	internal static extern bool SetWindowPos(IntPtr hwnd, IntPtr after, int x, int y, int cx, int cy, uint flags);
+
+	[DllImport(User32)]
+	[return: MarshalAs(UnmanagedType.Bool)]
+	internal static extern bool ShowWindow(IntPtr hwnd, int command);
+
+	[DllImport(User32)]
+	internal static extern IntPtr SetParent(IntPtr child, IntPtr newParent);
+
+	[DllImport(User32)]
+	internal static extern IntPtr GetFocus();
+
+	[DllImport(User32)]
+	internal static extern IntPtr SetFocus(IntPtr hwnd);
+
+	[DllImport(User32)]
+	[return: MarshalAs(UnmanagedType.Bool)]
+	internal static extern bool IsChild(IntPtr parent, IntPtr window);
+
+	[DllImport(Comctl32)]
+	[return: MarshalAs(UnmanagedType.Bool)]
+	internal static extern bool SetWindowSubclass(IntPtr hwnd, SubclassProc proc, UIntPtr id, UIntPtr refData);
+
+	[DllImport(Comctl32)]
+	[return: MarshalAs(UnmanagedType.Bool)]
+	internal static extern bool RemoveWindowSubclass(IntPtr hwnd, SubclassProc proc, UIntPtr id);
+
+	[DllImport(Comctl32)]
+	internal static extern IntPtr DefSubclassProc(IntPtr hwnd, uint message, IntPtr wParam, IntPtr lParam);
 }
