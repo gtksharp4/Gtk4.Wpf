@@ -178,8 +178,8 @@ public partial class Window
 	{
 		if (TitleBar.GetIsDragRegion(element) is bool drag)
 			WpfShell.WindowChrome.SetIsHitTestVisibleInChrome(element.Peer, !drag);
-		else if (element is Control and not TitleBar)
-			WpfShell.WindowChrome.SetIsHitTestVisibleInChrome(element.Peer, true);
+		else
+			WpfShell.WindowChrome.SetIsHitTestVisibleInChrome(element.Peer, element is Control and not TitleBar);
 		foreach (var child in element.LogicalChildren)
 			if (child is UIElement e)
 				MarkInteractive(e);

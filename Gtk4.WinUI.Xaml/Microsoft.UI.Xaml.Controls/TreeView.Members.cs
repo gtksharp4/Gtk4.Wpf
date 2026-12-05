@@ -25,6 +25,9 @@ public partial class TreeView
 		set => SetValue(ItemContainerStyleSelectorProperty, value);
 	}
 
+	readonly System.Runtime.CompilerServices.ConditionalWeakTable<TreeViewItem, Style> _appliedStyles =
+		new System.Runtime.CompilerServices.ConditionalWeakTable<TreeViewItem, Style>();
+
 	void ApplyMemberToPeer(DependencyProperty dp)
 	{
 		if (dp == ItemContainerStyleProperty || dp == ItemContainerStyleSelectorProperty)
@@ -33,8 +36,15 @@ public partial class TreeView
 
 	TreeViewItem ApplyItemContainerStyle(TreeViewItem item, object? content)
 	{
-		if (item.Style == null)
-			item.Style = ItemContainerStyle ?? ItemContainerStyleSelector?.SelectStyle(content!, item)!;
+		var wanted = ItemContainerStyle ?? ItemContainerStyleSelector?.SelectStyle(content!, item)!;
+		bool ours = _appliedStyles.TryGetValue(item, out var applied) && ReferenceEquals(applied, item.Style);
+		if (item.Style != null && !ours)
+			return item;
+		if (!ReferenceEquals(item.Style, wanted))
+			item.Style = wanted!;
+		_appliedStyles.Remove(item);
+		if (wanted != null)
+			_appliedStyles.Add(item, wanted);
 		return item;
 	}
 }

@@ -132,6 +132,27 @@ public class PartialControlMemberTests : GtkTestBase
 	}
 
 	[Fact]
+	public void NavigationView_SelectionFollowsFocus_selects_the_nested_item_that_took_focus_not_its_parent()
+	{
+		Run(() =>
+		{
+			var child = new NavigationViewItem { Content = "Child" };
+			var parent = new NavigationViewItem { Content = "Parent", IsExpanded = true };
+			parent.MenuItems.Add(child);
+			var view = new NavigationView
+			{
+				PaneDisplayMode = NavigationViewPaneDisplayMode.Left,
+				SelectionFollowsFocus = NavigationViewSelectionFollowsFocus.Enabled,
+			};
+			view.MenuItems.Add(parent);
+			using var h = new LayoutHarness(view, 500, 300);
+			child.Focus(FocusState.Programmatic);
+			Assert.True(LayoutHarness.Pump(() => ReferenceEquals(view.SelectedItem, child)));
+			Assert.False(parent.IsSelected);
+		});
+	}
+
+	[Fact]
 	public void NavigationView_TemplateSettings_follows_the_pane_state()
 	{
 		Run(() =>
@@ -227,6 +248,8 @@ public class PartialControlMemberTests : GtkTestBase
 			Assert.True(WpfShell.WindowChrome.GetIsHitTestVisibleInChrome(panel.Peer));
 			TitleBar.SetIsDragRegion(button, null);
 			Assert.True(WpfShell.WindowChrome.GetIsHitTestVisibleInChrome(button.Peer));
+			TitleBar.SetIsDragRegion(panel, null);
+			Assert.False(WpfShell.WindowChrome.GetIsHitTestVisibleInChrome(panel.Peer));
 		});
 	}
 
@@ -344,10 +367,10 @@ public class PartialControlMemberTests : GtkTestBase
 		Run(() =>
 		{
 			var expander = new Expander { Header = "H", Content = new Border { Height = 80 } };
-			Assert.True(expander.TemplateSettings.ContentHeight >= 80, expander.TemplateSettings.ContentHeight.ToString());
+			Assert.Equal(80 + 32, expander.TemplateSettings.ContentHeight);
 			Assert.Equal(-expander.TemplateSettings.ContentHeight, expander.TemplateSettings.NegativeContentHeight);
 			expander.Content = new Border { Height = 200 };
-			Assert.True(expander.TemplateSettings.ContentHeight >= 200);
+			Assert.Equal(200 + 32, expander.TemplateSettings.ContentHeight);
 		});
 	}
 
@@ -462,6 +485,25 @@ public class PartialControlMemberTests : GtkTestBase
 			var selector = new TreeSelector();
 			tree.ItemContainerStyleSelector = selector;
 			Assert.All(tree.Items(), i => Assert.Same(selector.Chosen, i.Style));
+		});
+	}
+
+	[Fact]
+	public void TreeView_ItemContainerStyle_restyles_a_node_whose_content_is_a_TreeViewItem()
+	{
+		Run(() =>
+		{
+			var tree = new TreeView();
+			var own = new TreeViewItem { Content = "own" };
+			tree.RootNodes.Add(new TreeViewNode { Content = own });
+			var a = StyleOf(typeof(TreeViewItem), (FrameworkElement.TagProperty, "a"));
+			var b = StyleOf(typeof(TreeViewItem), (FrameworkElement.TagProperty, "b"));
+			tree.ItemContainerStyle = a;
+			Assert.Same(a, own.Style);
+			tree.ItemContainerStyle = b;
+			Assert.Same(b, own.Style);
+			tree.ItemContainerStyle = null!;
+			Assert.Null(own.Style);
 		});
 	}
 

@@ -27,7 +27,7 @@ public sealed class NumberBoxValueChangedEventArgs
 /// A numeric input: a text box that holds a Value between Minimum and Maximum, with optional spin buttons (Inline, or
 /// Compact in a popup while the box has focus), keyboard stepping (Up/Down by SmallChange, PageUp/PageDown by
 /// LargeChange), wrapping and simple expressions (+ - * / ^ and parentheses). The text is committed with Enter or when
-/// the box loses focus. Not implemented: TextReadingOrder, the selection flyout, input scopes.
+/// the box loses focus. TextReadingOrder is stored only. Not implemented: the selection flyout, input scopes.
 /// </summary>
 public partial class NumberBox : Control
 {

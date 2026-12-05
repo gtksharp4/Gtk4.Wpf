@@ -18,7 +18,11 @@ public partial class NavigationViewItem
 		set => SetValue(InfoBadgeProperty, value);
 	}
 
-	void InitializeMembers() => GotFocus += (s, e) => Owner?.OnItemFocused(this);
+	void InitializeMembers() => GotFocus += (s, e) =>
+	{
+		if (ReferenceEquals(e.OriginalSource, this))
+			Owner?.OnItemFocused(this);
+	};
 
 	void ApplyMemberToPeer(DependencyProperty dp, object? value)
 	{
