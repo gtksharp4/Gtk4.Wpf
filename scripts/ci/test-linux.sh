@@ -20,7 +20,7 @@ sudo apt-get update -qq
 # fonts-dejavu-core: a runner with no fonts makes Pango measure bold and regular identically and the
 # font-attribute tests fail. dbus-x11: the GTK 4 accessibility stack wants a session bus.
 sudo apt-get install -y -qq --no-install-recommends \
-  libgtk-4-1 \
+  libgtk-4-1 libwebkitgtk-6.0-4 \
   libgl1-mesa-dri libglx-mesa0 \
   xvfb dbus-x11 fonts-dejavu-core
 
@@ -96,8 +96,12 @@ run_annotated "Linux Wpf.Testing.Tests" run_ui_tests || failed=1
 
 # The WinUI elements on real GTK 4 widgets, under the same Xvfb setup.
 echo "== WinUI tests (real GTK 4 widgets, headless under Xvfb) =="
+# The WebView2 tests run the real WebKitGTK engine; GTK4_REQUIRE_WEBVIEW makes a missing library a failure. Under
+# a CI VM (Ubuntu 24.04 restricts unprivileged user namespaces) WebKit cannot start its bubblewrap sandbox and
+# aborts, so the harness (not the product) turns the sandbox off.
 run_winui_tests() {
-  GDK_BACKEND=x11 XF_GTK_REQUIRE_NATIVE=1 GSETTINGS_BACKEND=memory \
+  GDK_BACKEND=x11 XF_GTK_REQUIRE_NATIVE=1 GTK4_REQUIRE_WEBVIEW=1 GSETTINGS_BACKEND=memory \
+    WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1 \
     xvfb-run -a --server-args="-screen 0 1280x1024x24" \
       dotnet test Gtk4.WinUI.Tests -c Debug --no-build --logger trx
 }
