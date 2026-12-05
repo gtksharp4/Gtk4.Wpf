@@ -137,10 +137,31 @@ public class WebView2 : FrameworkElement
 	{
 		if (_closed)
 			return Task.FromException(new InvalidOperationException("The WebView2 was closed.")).AsAsyncAction();
-		_initialization ??= InitializeAsync(
-			environment ?? new CoreWebView2Environment(string.Empty, string.Empty, null, string.Empty),
-			controllerOptions);
+		if (_initialization == null)
+		{
+			// Published before it runs: an engine that completes at once would re-enter through the events.
+			var completion = new TaskCompletionSource<object?>();
+			_initialization = completion.Task;
+			_ = Initialize(
+				environment ?? new CoreWebView2Environment(string.Empty, string.Empty, null, string.Empty),
+				controllerOptions, completion);
+		}
 		return _initialization.AsAsyncAction();
+	}
+
+	async Task Initialize(
+		CoreWebView2Environment environment, CoreWebView2ControllerOptions? controllerOptions,
+		TaskCompletionSource<object?> completion)
+	{
+		try
+		{
+			await InitializeAsync(environment, controllerOptions).ConfigureAwait(true);
+			completion.SetResult(null);
+		}
+		catch (Exception e)
+		{
+			completion.SetException(e);
+		}
 	}
 
 	async Task InitializeAsync(CoreWebView2Environment environment, CoreWebView2ControllerOptions? controllerOptions)

@@ -54,7 +54,10 @@ internal static class WebViewEngines
 	/// <summary>Replaces the availability probe together with <see cref="Factory"/>.</summary>
 	internal static Func<WebViewEngineAvailability>? ProbeOverride { get; set; }
 
-	/// <summary>Creates the engine of this OS, or says why there is none. Never throws.</summary>
+	/// <summary>
+	/// Creates the engine of this OS, or says why there is none. Never throws. The task of a real engine completes on
+	/// the GTK/UI thread: the element continues on whatever thread completes it, and no synchronization context exists.
+	/// </summary>
 	public static async Task<WebViewEngineResult> CreateAsync(WebViewEngineOptions options)
 	{
 		try
