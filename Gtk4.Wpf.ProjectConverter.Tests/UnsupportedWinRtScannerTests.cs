@@ -164,6 +164,76 @@ public class UnsupportedWinRtScannerTests : IDisposable
 		}
 	}
 
+
+	[Theory]
+	[InlineData("using Windows.ApplicationModel.Resources;")]
+	[InlineData("using Microsoft.Windows.ApplicationModel.Resources;")]
+	[InlineData("using Windows.Globalization;")]
+	[InlineData("using Windows.Globalization.NumberFormatting;")]
+	[InlineData("using Windows.UI.Core;")]
+	[InlineData("using Microsoft.Windows.ApplicationModel.WindowsAppRuntime;")]
+	[InlineData("using Microsoft.Windows.AppLifecycle;")]
+	[InlineData("using Windows.Foundation.Metadata;")]
+	[InlineData("var l = new Windows.ApplicationModel.Resources.ResourceLoader();")]
+	[InlineData("var d = Windows.Globalization.DayOfWeek.Monday; var c = Windows.Globalization.CalendarIdentifiers.Gregorian;")]
+	[InlineData("var i = Microsoft.Windows.AppLifecycle.AppInstance.GetCurrent();")]
+	[InlineData("var p = Windows.Foundation.Metadata.ApiInformation.IsTypePresent(\"X\");")]
+	[InlineData("Windows.UI.Core.CorePhysicalKeyStatus s;")]
+	[InlineData("using Windows.Graphics.Imaging;")]
+	[InlineData("var d = await Windows.Graphics.Imaging.BitmapDecoder.CreateAsync(s);")]
+	[InlineData("Windows.Storage.Streams.RandomAccessStreamReference r;")]
+	[InlineData("Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride = \"fr-FR\";")]
+	[InlineData("var l = new Windows.Globalization.Language(\"de-DE\");")]
+	[InlineData("var f = new Windows.Globalization.NumberFormatting.DecimalFormatter();")]
+	public void The_implemented_types_of_a_partly_implemented_namespace_are_not_reported(string source)
+	{
+		Assert.Empty(Scan(source + "\n"));
+	}
+
+	[Theory]
+	[InlineData("var d = Windows.UI.Core.CoreWindow.GetForCurrentThread();", "Windows.UI.Core")]
+	[InlineData("var c = new Windows.Globalization.Calendar();", "Windows.Globalization")]
+	[InlineData("var r = new Windows.Globalization.NumberFormatting.IncrementNumberRounder();", "Windows.Globalization")]
+	[InlineData("Windows.ApplicationModel.Resources.Core.ResourceManager m;", "Windows.ApplicationModel.Resources")]
+	[InlineData("Microsoft.Windows.AppLifecycle.ActivationRegistrationManager.RegisterForFileTypeActivation();",
+		"Microsoft.Windows.AppLifecycle")]
+	[InlineData("Windows.Foundation.Metadata.ApiContractAttribute a;", "Windows.Foundation.Metadata")]
+	[InlineData("Windows.Graphics.Imaging.BitmapProperties p;", "Windows.Graphics.Imaging")]
+	public void The_other_types_of_a_partly_implemented_namespace_are_still_reported(string source, string rule)
+	{
+		Assert.Equal(rule, Assert.Single(Scan(source + "\n")).Rule);
+	}
+
+	[Fact]
+	public void ImplementedTypes_lists_every_public_type_the_layer_declares_in_a_partly_implemented_namespace()
+	{
+		var typeDeclaration = new System.Text.RegularExpressions.Regex(
+			@"^public\s+(?:sealed\s+|static\s+|abstract\s+|partial\s+|readonly\s+)*(?:class|interface|enum|struct|record|delegate\s+[\w<>?,\s]+?)\s+(?<name>\w+)",
+			System.Text.RegularExpressions.RegexOptions.Multiline);
+		var declared = new HashSet<string>();
+		foreach (var project in new[] { "Gtk4.WinUI.Foundation", "Gtk4.WinUI.Xaml" })
+		{
+			foreach (var file in Directory.EnumerateFiles(RepoFile(project), "*.cs", SearchOption.AllDirectories))
+			{
+				if (file.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar)
+					|| file.Contains(Path.DirectorySeparatorChar + "obj-wsl" + Path.DirectorySeparatorChar))
+					continue;
+				var text = File.ReadAllText(file);
+				var ns = System.Text.RegularExpressions.Regex.Match(text, @"^namespace\s+(?<ns>[\w.]+)\s*;",
+					System.Text.RegularExpressions.RegexOptions.Multiline).Groups["ns"].Value;
+				if (Array.IndexOf(UnsupportedWinRtScanner.PartialNamespaces, ns) < 0)
+					continue;
+				foreach (System.Text.RegularExpressions.Match m in typeDeclaration.Matches(text))
+					declared.Add(ns + "." + m.Groups["name"].Value);
+			}
+		}
+
+		var missing = declared.Where(t => !UnsupportedWinRtScanner.ImplementedTypes.Contains(t)).OrderBy(t => t).ToList();
+
+		Assert.NotEmpty(declared);
+		Assert.True(missing.Count == 0, "Not in ImplementedTypes: " + string.Join(", ", missing));
+	}
+
 	[Fact]
 	public void Every_rule_is_documented_in_unsupported_apis_md()
 	{

@@ -106,6 +106,7 @@ public sealed partial class BitmapImage
 	void Load()
 	{
 		var uri = UriSource;
+		ResetAnimation();
 		_peer = null;
 		PixelWidth = PixelHeight = 0;
 		if (uri == null)
@@ -129,6 +130,7 @@ public sealed partial class BitmapImage
 			_peer = image;
 			PixelWidth = image.PixelWidth;
 			PixelHeight = image.PixelHeight;
+			DetectAnimation(path);
 		}
 		catch (Exception e) when (e is IOException or NotSupportedException or ArgumentException
 			or InvalidOperationException or UriFormatException)

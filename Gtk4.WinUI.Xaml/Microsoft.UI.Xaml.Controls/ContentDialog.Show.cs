@@ -67,7 +67,7 @@ public partial class ContentDialog
 		var theme = DialogTheme(window.Content);
 		BuildCard(theme);
 		var smoke = OverlaySurface.ThemeBrush("SmokeFillColorDefaultBrush", theme, WpfMedia.Brushes.Transparent);
-		_surface = new OverlaySurface(window, smoke, null);
+		_surface = new OverlaySurface(window, smoke, null) { Owner = this };
 		_surface.Show(_card!, null);
 		_keyHandler = OnWindowKeyDown;
 		window.Peer.AddHandler(Wpf.UIElement.KeyDownEvent, _keyHandler);

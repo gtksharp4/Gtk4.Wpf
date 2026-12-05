@@ -8,7 +8,7 @@ namespace Microsoft.UI.Windowing;
 /// The title bar of a window. ExtendsContentIntoTitleBar, the caption-button colours and the height option drive the
 /// drawn title bar (see Window); the other colours and the drag rectangles are stored only.
 /// </summary>
-public sealed class AppWindowTitleBar
+public sealed partial class AppWindowTitleBar
 {
 	readonly Window? _owner;
 	Color? _buttonBackground;

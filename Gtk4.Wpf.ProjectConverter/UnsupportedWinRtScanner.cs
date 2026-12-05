@@ -22,7 +22,7 @@ static class UnsupportedWinRtScanner
 		("Windows.Security", "WinRT credentials and cryptography are not implemented; use System.Security"),
 		("Windows.Web", "WinRT web and HTTP clients are not implemented; use System.Net.Http"),
 		("Windows.Data", "WinRT JSON and XML DOM types are not implemented; use System.Text.Json and System.Xml"),
-		("Windows.Globalization", "WinRT globalization types are not implemented; use System.Globalization"),
+		("Windows.Globalization", "WinRT globalization types other than Language, ApplicationLanguages, the identifiers, DayOfWeek and the number formatters of NumberFormatting are not implemented; use System.Globalization"),
 		("Windows.Gaming", "gaming and gamepad APIs are not implemented"),
 		("Windows.Services", "Windows services (maps, store) are not implemented"),
 		("Windows.Perception", "mixed reality APIs are not implemented"),
@@ -56,7 +56,6 @@ static class UnsupportedWinRtScanner
 		("Windows.Storage.Streams.DataWriter", "DataWriter needs IBuffer, which is not implemented; use StreamWriter over AsStream()"),
 		("Windows.Storage.Streams.Buffer", "IBuffer is not implemented; use byte arrays"),
 		("Windows.Storage.Streams.IBuffer", "IBuffer is not implemented; use byte arrays"),
-		("Windows.Storage.Streams.RandomAccessStreamReference", "RandomAccessStreamReference is not implemented"),
 		("Windows.Storage.FileProperties.StorageItemThumbnail", "thumbnails are not implemented"),
 		("Windows.System.Threading", "ThreadPool and ThreadPoolTimer are not implemented; use System.Threading"),
 		("Windows.System.Power", "power state APIs are not implemented"),
@@ -89,7 +88,61 @@ static class UnsupportedWinRtScanner
 		("Microsoft.Xaml.Interactivity", "the WinUI XAML Behaviors package binds the real Windows App SDK; its package is removed by the conversion"),
 		("Microsoft.Xaml.Interactions", "the WinUI XAML Behaviors package binds the real Windows App SDK; its package is removed by the conversion"),
 		("Microsoft.Graphics.Canvas", "Win2D binds Direct2D and the real Windows App SDK; its package is removed by the conversion"),
-		("Microsoft.Windows.ApplicationModel.WindowsAppRuntime", "the Windows App SDK runtime deployment (DeploymentManager) is not implemented"),
+	};
+
+	/// <summary>
+	/// Namespaces the layer implements in part. The namespace itself (a <c>using</c>) is not reported; a type
+	/// below it is, through the rule, unless it is one of <see cref="ImplementedTypes"/>.
+	/// </summary>
+	internal static readonly string[] PartialNamespaces =
+	{
+		"Windows.Globalization",
+		"Windows.Globalization.NumberFormatting",
+		"Windows.UI.Core",
+		"Windows.ApplicationModel.Resources",
+		"Windows.ApplicationModel.Core",
+		"Microsoft.Windows.ApplicationModel.Resources",
+		"Microsoft.Windows.AppLifecycle",
+		"Windows.Foundation.Metadata",
+		"Windows.Graphics.Imaging",
+	};
+
+	/// <summary>Types (or namespaces) below a rule's prefix that the layer implements, so they are not reported.</summary>
+	internal static readonly string[] ImplementedTypes =
+	{
+		"Windows.Globalization.DayOfWeek",
+		"Windows.Globalization.CalendarIdentifiers",
+		"Windows.Globalization.ClockIdentifiers",
+		"Windows.Globalization.Language",
+		"Windows.Globalization.ApplicationLanguages",
+		"Windows.Globalization.LanguageLayoutDirection",
+		"Windows.Globalization.NumberFormatting.INumberFormatter",
+		"Windows.Globalization.NumberFormatting.INumberFormatter2",
+		"Windows.Globalization.NumberFormatting.INumberParser",
+		"Windows.Globalization.NumberFormatting.DecimalFormatter",
+		"Windows.UI.Core.CorePhysicalKeyStatus",
+		"Windows.ApplicationModel.Resources.ResourceLoader",
+		"Windows.ApplicationModel.Core.AppRestartFailureReason",
+		"Microsoft.Windows.ApplicationModel.Resources.ResourceLoader",
+		"Microsoft.Windows.AppLifecycle.AppInstance",
+		"Microsoft.Windows.AppLifecycle.AppActivationArguments",
+		"Microsoft.Windows.AppLifecycle.ExtendedActivationKind",
+		"Windows.Foundation.Metadata.ApiInformation",
+		"Windows.Graphics.Imaging.BitmapDecoder",
+		"Windows.Graphics.Imaging.BitmapEncoder",
+		"Windows.Graphics.Imaging.BitmapFrame",
+		"Windows.Graphics.Imaging.BitmapCodecInformation",
+		"Windows.Graphics.Imaging.SoftwareBitmap",
+		"Windows.Graphics.Imaging.PixelDataProvider",
+		"Windows.Graphics.Imaging.BitmapTransform",
+		"Windows.Graphics.Imaging.BitmapBounds",
+		"Windows.Graphics.Imaging.BitmapPixelFormat",
+		"Windows.Graphics.Imaging.BitmapAlphaMode",
+		"Windows.Graphics.Imaging.BitmapFlip",
+		"Windows.Graphics.Imaging.BitmapRotation",
+		"Windows.Graphics.Imaging.BitmapInterpolationMode",
+		"Windows.Graphics.Imaging.ColorManagementMode",
+		"Windows.Graphics.Imaging.ExifOrientationMode",
 	};
 
 	static readonly Regex _using = new Regex(
@@ -114,6 +167,9 @@ static class UnsupportedWinRtScanner
 			if (covered && (best == null || rule.Prefix.Length > best.Value.Prefix.Length))
 				best = rule;
 		}
+		if (best != null && (Array.IndexOf(PartialNamespaces, name) >= 0 || ImplementedTypes.Any(t => name == t
+			|| name.StartsWith(t + ".", StringComparison.Ordinal))))
+			return null;
 		return best;
 	}
 

@@ -77,7 +77,7 @@ public class NavigationViewItemBase : ContentControl
 /// Grid/Border/ContentPresenter composite with Fluent brushes; the Fluent states (hover, selected) follow the pointer
 /// and IsSelected. Keyboard navigation is not implemented.
 /// </summary>
-public class NavigationViewItem : NavigationViewItemBase
+public partial class NavigationViewItem : NavigationViewItemBase
 {
 	readonly Grid _root = new Grid();
 	readonly Grid _row = new Grid { Height = 40 };
@@ -143,6 +143,7 @@ public class NavigationViewItem : NavigationViewItemBase
 		};
 		HorizontalContentAlignment = HorizontalAlignment.Stretch;
 		HorizontalAlignment = HorizontalAlignment.Stretch;
+		InitializeMembers();
 		UpdateVisual();
 	}
 
@@ -242,6 +243,7 @@ public class NavigationViewItem : NavigationViewItemBase
 	internal override void ApplyToPeer(DependencyProperty dp, object? value)
 	{
 		base.ApplyToPeer(dp, value);
+		ApplyMemberToPeer(dp, value);
 		if (dp == IconProperty)
 			_iconHost.Child = (IconElement)value!;
 		else if (dp == IsExpandedProperty)
@@ -296,6 +298,7 @@ public class NavigationViewItem : NavigationViewItemBase
 		_presenter.Visibility = IsCompactMode ? Visibility.Collapsed : Visibility.Visible;
 		_childPanel.Visibility = IsExpanded && HasChildren && !IsCompactMode ? Visibility.Visible : Visibility.Collapsed;
 		_root.Opacity = IsEnabled ? 1 : 0.4;
+		UpdateInfoBadge();
 	}
 }
 

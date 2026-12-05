@@ -49,7 +49,7 @@ public partial class UIElement : DependencyObject
 		set => SetValue(IsHitTestVisibleProperty, value);
 	}
 
-	public Size DesiredSize => Peer.DesiredSize.ToWinUI();
+	public Size DesiredSize => _layoutDesired ?? Peer.DesiredSize.ToWinUI();
 
 	public Size RenderSize => Peer.RenderSize.ToWinUI();
 
@@ -66,6 +66,7 @@ public partial class UIElement : DependencyObject
 	internal virtual void ApplyToPeer(DependencyProperty dp, object? value)
 	{
 		ApplyInputToPeer(dp, value);
+		ApplyMediaToPeer(dp, value);
 		if (dp == VisibilityProperty) Peer.Visibility = ((Visibility)value!).ToWpf();
 		else if (dp == OpacityProperty) Peer.Opacity = (double)value!;
 		else if (dp == IsHitTestVisibleProperty) Peer.IsHitTestVisible = (bool)value!;
@@ -76,8 +77,11 @@ public partial class UIElement : DependencyObject
 	internal override void OnPropertyChangedCore(DependencyProperty dp, object? oldValue, object? newValue) =>
 		ApplyToPeer(dp, newValue);
 
-	public void Measure(Size availableSize) =>
+	public void Measure(Size availableSize)
+	{
 		Peer.Measure(new Wpf.Size(availableSize.IsEmpty ? 0 : availableSize.Width, availableSize.IsEmpty ? 0 : availableSize.Height));
+		UpdateLayoutDesired(availableSize);
+	}
 
 	public void Arrange(Rect finalRect) =>
 		Peer.Arrange(new Wpf.Rect(finalRect.X, finalRect.Y, finalRect.Width, finalRect.Height));

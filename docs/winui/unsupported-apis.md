@@ -39,14 +39,22 @@ a rule is missing from the table below.
 | `Windows.System` | `Launcher` (URI, file, folder over `Gtk.UriLauncher`/`Gtk.FileLauncher`), `LauncherOptions` (accepted, ignored) |
 | `Microsoft.UI.Xaml.Automation` | `AutomationProperties` `Name`, `AutomationId`, `HelpText`, `LabeledBy`, `AccessibilityView`, `LiveSetting`; `Automation.Peers` (`AutomationPeer`, `FrameworkElementAutomationPeer` and the stock control peers) and the common `Automation.Provider` patterns, served to the UI Automation tree |
 | `Windows.ApplicationModel.Resources`, `Microsoft.Windows.ApplicationModel.Resources` | `ResourceLoader` over the application's `.resw` files |
-| `Windows.ApplicationModel.Activation` | `ActivationKind`, `ApplicationExecutionState`, `IActivatedEventArgs`, `LaunchActivatedEventArgs` |
-| `Windows.Globalization.NumberFormatting` | `INumberFormatter`, `INumberFormatter2`, `INumberParser`, `DecimalFormatter` (and `Windows.Globalization.DayOfWeek`) |
-| `Windows.UI.Core` | `CorePhysicalKeyStatus` only |
+| `Windows.ApplicationModel.Activation` | `ActivationKind`, `ApplicationExecutionState`, `IActivatedEventArgs`, `ILaunchActivatedEventArgs`, `IProtocolActivatedEventArgs`, `IFileActivatedEventArgs`, `IStartupTaskActivatedEventArgs`, `LaunchActivatedEventArgs`, `ProtocolActivatedEventArgs`, `FileActivatedEventArgs` |
+| `Microsoft.Windows.AppLifecycle` | `AppInstance` (single-instance key through a per-user lock file, `Launch` and `Protocol` activation redirection over a named pipe, `Activated`; `Restart` restarts nothing and answers `Other`), `AppActivationArguments`, `ExtendedActivationKind` |
+| `Microsoft.Windows.ApplicationModel.WindowsAppRuntime` | `DeploymentManager`, `DeploymentResult`, `DeploymentStatus`, `DeploymentInitializeOptions`: `GetStatus` and `Initialize` answer `DeploymentStatus.Ok`, because the layer needs no Windows App Runtime install |
+| `Windows.Foundation.Metadata` | `ApiInformation` (reflection over the layer; contracts answered up to `UniversalApiContract` 7.0 and `FoundationContract` 3.0) |
+| `Windows.Graphics.Imaging` | `BitmapDecoder` (PNG, JPEG, GIF, BMP, TIFF: frames, `GetPixelDataAsync`, `GetSoftwareBitmapAsync`, `BitmapTransform` of scale, flip, rotation and crop), `BitmapEncoder` (the same formats, several frames for GIF and TIFF, transcoding), `SoftwareBitmap` (Bgra8, Rgba8, Gray8; no `IBuffer` members), `PixelDataProvider`, `BitmapFrame`, `BitmapCodecInformation`, the pixel, alpha, flip, rotation, interpolation, colour and EXIF enums. EXIF orientation and colour management are not applied |
+| `Windows.Storage.Streams` (references) | `RandomAccessStreamReference` from a file, a stream or a `file:`, `ms-appx:`, `ms-appdata:`, `http:` or `https:` URI; `DataPackage.SetBitmap`, `SetStorageItems` and `DataPackageView.GetBitmapAsync`, `GetStorageItemsAsync` (in-process); `Clipboard.IsHistoryEnabled` and `IsRoamingEnabled` answer false |
+| `Windows.Foundation.Collections` | `ValueSet` (values limited to WinRT value types, as the real one), `PropertySet`, `IPropertySet`, `IObservableMap<K, V>`, `IObservableVector<T>` |
+| `Windows.Globalization` | `Language` (tag, display and native names, ISO 639-2 `AbbreviatedName`, `Script`, `LayoutDirection`), `ApplicationLanguages` (`Languages`, `ManifestLanguages`, in-memory `PrimaryLanguageOverride`, which also starts the `ResourceLoader` lookup), `CalendarIdentifiers`, `ClockIdentifiers`, `DayOfWeek` |
+| `Windows.ApplicationModel.Core` | `AppRestartFailureReason` |
+| `Windows.Globalization.NumberFormatting` | `INumberFormatter`, `INumberFormatter2`, `INumberParser`, `DecimalFormatter` |
+| `Windows.UI.Core` | `CorePhysicalKeyStatus` |
 
-The scanner rules for `Windows.ApplicationModel.Resources`, `Microsoft.Windows.ApplicationModel.Resources`,
-`Windows.Globalization` and `Windows.UI.Core` (in the table below) predate these types and still report the whole
-namespace, so a use of the implemented types above gets a `GTK4WINUI001` diagnostic although it compiles. The rules
-live in `UnsupportedWinRtScanner.Rules` and are not changed here.
+Some namespaces are implemented in part: `Windows.Graphics.Imaging`, `Windows.Globalization`, `Windows.UI.Core`, `Windows.ApplicationModel.Resources`,
+`Windows.ApplicationModel.Core`, `Microsoft.Windows.ApplicationModel.Resources`, `Microsoft.Windows.AppLifecycle` and
+`Windows.Foundation.Metadata`. The scanner does not report a `using` of such a namespace, nor a use of an implemented
+type in it (`UnsupportedWinRtScanner.ImplementedTypes`); it reports a qualified use of any other type below it.
 
 Differences from Windows that apps can see:
 
@@ -69,16 +77,16 @@ Differences from Windows that apps can see:
 | `Windows.Security` | WinRT credentials and cryptography are not implemented; use System.Security |
 | `Windows.Web` | WinRT web and HTTP clients are not implemented; use System.Net.Http |
 | `Windows.Data` | WinRT JSON and XML DOM types are not implemented; use System.Text.Json and System.Xml |
-| `Windows.Globalization` | WinRT globalization types are not implemented; use System.Globalization |
+| `Windows.Globalization` | WinRT globalization types other than `Language`, `ApplicationLanguages`, the identifiers, `DayOfWeek` and the number formatters of `NumberFormatting` are not implemented; use System.Globalization |
 | `Windows.Gaming` | gaming and gamepad APIs are not implemented |
 | `Windows.Services` | Windows services (maps, store) are not implemented |
 | `Windows.Perception` | mixed reality APIs are not implemented |
 | `Windows.Management` | Windows management APIs are not implemented |
-| `Windows.Graphics.Imaging` | WinRT imaging (BitmapDecoder, SoftwareBitmap) is not implemented |
+| `Windows.Graphics.Imaging` | thumbnails, bitmap properties, `BitmapBuffer`, `IBuffer`-based members, HEIF, WebP, JPEG XR and ICO are not implemented; `BitmapDecoder`, `BitmapEncoder` and `SoftwareBitmap` are |
 | `Windows.Graphics.Printing` | printing is not implemented |
 | `Windows.Graphics.Capture` | screen capture is not implemented |
 | `Windows.Graphics.Display` | display information is not implemented |
-| `Windows.Foundation.Metadata` | ApiInformation and the metadata attributes are not implemented |
+| `Windows.Foundation.Metadata` | the metadata attributes are not implemented; ApiInformation is |
 | `Windows.Foundation.Diagnostics` | WinRT diagnostics are not implemented |
 | `Windows.ApplicationModel.Background` | background tasks are not implemented |
 | `Windows.ApplicationModel.Contacts` | contacts are not implemented |
@@ -87,8 +95,8 @@ Differences from Windows that apps can see:
 | `Windows.ApplicationModel.Chat` | chat is not implemented |
 | `Windows.ApplicationModel.Appointments` | appointments are not implemented |
 | `Windows.ApplicationModel.Store` | the Microsoft Store APIs are not implemented |
-| `Windows.ApplicationModel.Resources` | the WinRT resource loader is not implemented |
-| `Windows.ApplicationModel.Core` | CoreApplication is not implemented; use Microsoft.UI.Xaml.Application |
+| `Windows.ApplicationModel.Resources` | the resource managers (`.Core`, `.Management`) are not implemented; ResourceLoader is |
+| `Windows.ApplicationModel.Core` | CoreApplication is not implemented (AppRestartFailureReason is); use Microsoft.UI.Xaml.Application |
 | `Windows.ApplicationModel.AppService` | app services are not implemented |
 | `Windows.ApplicationModel.ExtendedExecution` | extended execution is not implemented |
 | `Windows.ApplicationModel.UserActivities` | user activities are not implemented |
@@ -103,7 +111,6 @@ Differences from Windows that apps can see:
 | `Windows.Storage.Streams.DataWriter` | DataWriter needs IBuffer, which is not implemented; use StreamWriter over AsStream() |
 | `Windows.Storage.Streams.Buffer` | IBuffer is not implemented; use byte arrays |
 | `Windows.Storage.Streams.IBuffer` | IBuffer is not implemented; use byte arrays |
-| `Windows.Storage.Streams.RandomAccessStreamReference` | RandomAccessStreamReference is not implemented |
 | `Windows.Storage.FileProperties.StorageItemThumbnail` | thumbnails are not implemented |
 | `Windows.System.Threading` | ThreadPool and ThreadPoolTimer are not implemented; use System.Threading |
 | `Windows.System.Power` | power state APIs are not implemented |
@@ -115,13 +122,13 @@ Differences from Windows that apps can see:
 | `Windows.UI.Notifications` | toast and tile notifications are not implemented |
 | `Windows.UI.StartScreen` | jump lists and tiles are not implemented |
 | `Windows.UI.Popups` | MessageDialog is not implemented; use Microsoft.UI.Xaml.Controls.ContentDialog |
-| `Windows.UI.Core` | CoreWindow and CoreDispatcher are not implemented; use DispatcherQueue |
+| `Windows.UI.Core` | CoreWindow and CoreDispatcher are not implemented (CorePhysicalKeyStatus is); use DispatcherQueue |
 | `Windows.UI.Composition` | the UWP composition layer is not implemented |
 | `Windows.UI.Input` | UWP input types are not implemented; use Microsoft.UI.Input |
 | `Windows.UI.ViewManagement` | UISettings and ApplicationView are not implemented |
 | `Windows.UI.WebUI` | WebUI is not implemented |
 | `Windows.UI.Xaml` | this is UWP XAML; WinUI 3 uses Microsoft.UI.Xaml |
-| `Microsoft.Windows.AppLifecycle` | AppInstance and activation redirection are not implemented |
+| `Microsoft.Windows.AppLifecycle` | ActivationRegistrationManager is not implemented; AppInstance is |
 | `Microsoft.Windows.AppNotifications` | app notifications are not implemented |
 | `Microsoft.Windows.PushNotifications` | push notifications are not implemented |
 | `Microsoft.Windows.BadgeNotifications` | badge notifications are not implemented |
@@ -131,8 +138,7 @@ Differences from Windows that apps can see:
 | `Microsoft.Windows.System.Power` | power state APIs are not implemented |
 | `Microsoft.Windows.ApplicationModel.DynamicDependency` | dynamic dependencies are not implemented |
 | `Microsoft.Windows.ApplicationModel.Background` | background tasks are not implemented |
-| `Microsoft.Windows.ApplicationModel.Resources` | the Windows App SDK resource manager is not implemented |
-| `Microsoft.Windows.ApplicationModel.WindowsAppRuntime` | the Windows App SDK runtime deployment (DeploymentManager) is not implemented |
+| `Microsoft.Windows.ApplicationModel.Resources` | the Windows App SDK resource manager is not implemented; ResourceLoader is |
 | `CommunityToolkit.WinUI` | the Windows Community Toolkit for WinUI binds the real Windows App SDK; its package is removed by the conversion |
 | `Microsoft.Xaml.Interactivity` | the WinUI XAML Behaviors package binds the real Windows App SDK; its package is removed by the conversion |
 | `Microsoft.Xaml.Interactions` | the WinUI XAML Behaviors package binds the real Windows App SDK; its package is removed by the conversion |
@@ -148,25 +154,11 @@ gets implemented fails the test until it is removed, and an entry that is not in
 Format: `name | reason`, one per line.
 
 ```census-unsupported
-Microsoft.Windows.ApplicationModel.WindowsAppRuntime.DeploymentInitializeOptions | Windows App Runtime deployment bootstrap; the layer needs no runtime install
-Microsoft.Windows.ApplicationModel.WindowsAppRuntime.DeploymentManager | Windows App Runtime deployment bootstrap; the layer needs no runtime install
-Microsoft.Windows.ApplicationModel.WindowsAppRuntime.DeploymentStatus | Windows App Runtime deployment bootstrap; the layer needs no runtime install
-Microsoft.Windows.ApplicationModel.WindowsAppRuntime.DeploymentResult | Windows App Runtime deployment bootstrap; the layer needs no runtime install
-Microsoft.Windows.AppLifecycle.ExtendedActivationKind | app lifecycle and activation redirection are Windows packaging concepts
-Microsoft.Windows.AppLifecycle.AppInstance | single-instance redirection is not implemented; see Microsoft.Windows.AppLifecycle above
-Microsoft.Windows.AppLifecycle.AppActivationArguments | activation arguments come with AppInstance, which is not implemented
-Windows.Media.Core.MediaSource | media playback is not implemented
-Windows.Foundation.Metadata.ApiInformation | feature detection against Windows API contracts has no meaning off Windows
+Windows.Media.Core.MediaSource | media playback is not implemented: MediaPlayerElement needs a GTK media backend (GtkMediaFile), and the GTK runtime of the Windows build has none that decodes a file (the WPF MediaElement tests skip for it), so playback cannot be verified
 Microsoft.UI.Xaml.Hosting.ElementCompositionPreview | the Composition visual layer is not implemented
 Microsoft.UI.Composition.Visual | the Composition visual layer is not implemented
-Windows.Storage.Streams.RandomAccessStreamReference | RandomAccessStreamReference is not implemented
-Windows.Graphics.Imaging.BitmapDecoder | WinRT imaging is not implemented
-Microsoft.UI.Xaml.Controls.ContainerContentChangingEventArgs | phased list-container recycling is not implemented
-Microsoft.UI.Xaml.UIElement.RenderTransform | Transform types are not implemented
 Microsoft.UI.Xaml.UIElement.Translation | the Composition property system is not implemented
 Microsoft.UI.Xaml.UIElement.StartAnimation | Composition animations are not implemented
-Microsoft.UI.Xaml.UIElement.StartBringIntoView | bring-into-view requests are not implemented
-Microsoft.UI.Xaml.UIElement.ManipulationMode | the manipulation (gesture) input pipeline is not implemented
 Microsoft.UI.Xaml.Controls.ListViewBase.PrepareConnectedAnimation | connected animations are not implemented
 Microsoft.UI.Xaml.Controls.ListViewBase.TryStartConnectedAnimationAsync | connected animations are not implemented
 Microsoft.UI.Xaml.FrameworkElement.SetThemeResourceBinding | theme-resource bindings in code are not implemented

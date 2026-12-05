@@ -24,7 +24,7 @@ sealed class SupportMatrix
 	{
 		var (types, members) = CensusData.Load();
 		var unsupported = CensusData.Unsupported();
-		var ours = _context.OurTypes().GroupBy(t => t.FullName!).ToDictionary(g => g.Key, g => g.First());
+		var ours = _context.OurTypes().GroupBy(t => CensusName(t, types)).ToDictionary(g => g.Key, g => g.First());
 		var membersByType = members.GroupBy(m => CensusData.SplitMember(m.Name).Type)
 			.ToDictionary(g => g.Key, g => g.Select(m => CensusData.SplitMember(m.Name).Member).Distinct().ToList());
 
@@ -85,6 +85,20 @@ sealed class SupportMatrix
 			}
 		}
 		return sb.ToString();
+	}
+
+	/// <summary>The census spells a generic type <c>Name&lt;A, B&gt;</c>; the metadata spells it <c>Name`2</c>.</summary>
+	static string CensusName(Type type, IEnumerable<CensusRow> census)
+	{
+		string name = type.FullName!;
+		int tick = name.IndexOf('`');
+		if (tick < 0)
+			return name;
+		string prefix = name[..tick] + "<";
+		int arity = type.GetGenericArguments().Length;
+		var match = census.FirstOrDefault(c => c.Name.StartsWith(prefix, StringComparison.Ordinal)
+			&& c.Name.Count(ch => ch == ',') + 1 == arity);
+		return match?.Name ?? name;
 	}
 
 	static bool IsCompilerGenerated(Type t) => t.Name.StartsWith('<') || t.FullName!.Contains('+');

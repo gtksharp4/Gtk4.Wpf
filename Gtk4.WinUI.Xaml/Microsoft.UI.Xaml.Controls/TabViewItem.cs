@@ -7,9 +7,9 @@ namespace Microsoft.UI.Xaml.Controls;
 /// <summary>
 /// One tab of a <see cref="TabView"/>. Its Header, IconSource and close button are drawn in the tab strip by the
 /// TabView; its Content is shown in the content area while the tab is selected, so the content is never parented to
-/// the item itself. TabViewTemplateSettings is not implemented.
+/// the item itself.
 /// </summary>
-public class TabViewItem : ListViewItem
+public partial class TabViewItem : ListViewItem
 {
 	TypedEventHandler<TabViewItem, TabViewTabCloseRequestedEventArgs>? _closeRequested;
 
@@ -77,6 +77,7 @@ public class TabViewItem : ListViewItem
 	internal override void ApplyToPeer(DependencyProperty dp, object? value)
 	{
 		base.ApplyToPeer(dp, value);
+		ApplyMemberToPeer(dp, value);
 		if (dp == IsSelectedProperty)
 			Owner?.OnItemSelectedChanged(this, (bool)value!);
 		else if (dp == ContentProperty || dp == ContentTemplateProperty || dp == ContentTemplateSelectorProperty)

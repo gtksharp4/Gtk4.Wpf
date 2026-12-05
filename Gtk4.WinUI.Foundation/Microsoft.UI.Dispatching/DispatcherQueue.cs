@@ -14,7 +14,7 @@ public enum DispatcherQueuePriority
 }
 
 /// <summary>The WinUI view of a thread's dispatcher; backed by the WindowsBase <see cref="Dispatcher"/>.</summary>
-public sealed class DispatcherQueue
+public sealed partial class DispatcherQueue
 {
 	[ThreadStatic]
 	static DispatcherQueue? _current;

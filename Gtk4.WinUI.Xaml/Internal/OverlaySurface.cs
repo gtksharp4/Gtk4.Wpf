@@ -33,6 +33,14 @@ sealed class OverlaySurface
 
 	public bool IsShown { get; private set; }
 
+	/// <summary>The element a stand-in popup reports as its Child while shown (null: none).</summary>
+	public UIElement? Owner { get; set; }
+
+	/// <summary>False for the surface of a real Popup, which registers itself.</summary>
+	public bool RegisterAsPopup { get; set; } = true;
+
+	Controls.Primitives.Popup? _standin;
+
 	/// <summary>The full-size layer behind the card (null when there is none).</summary>
 	public WpfC.Border? Layer => _layer;
 
@@ -55,6 +63,11 @@ sealed class OverlaySurface
 			_window.AddOverlay(_layer);
 		_window.AddOverlay(card);
 		IsShown = true;
+		if (RegisterAsPopup)
+		{
+			_standin = Controls.Primitives.Popup.CreateStandin(Owner, _dismissed);
+			Media.OpenPopups.Opened(_standin, _window);
+		}
 	}
 
 	/// <summary>
@@ -107,6 +120,11 @@ sealed class OverlaySurface
 			return;
 		bool focusInside = _card!.IsKeyboardFocusWithin;
 		IsShown = false;
+		if (_standin != null)
+		{
+			Media.OpenPopups.Closed(_standin);
+			_standin = null;
+		}
 		_window.RemoveOverlay(_card!);
 		if (_layer != null)
 			_window.RemoveOverlay(_layer);

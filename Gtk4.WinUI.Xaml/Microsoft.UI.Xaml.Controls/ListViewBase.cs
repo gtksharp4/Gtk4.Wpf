@@ -116,11 +116,13 @@ public partial class ListViewBase : Selector
 	{
 		base.OnContainerAdded(container, item, index);
 		((UIElement)container).Tapped += OnContainerTapped;
+		RaiseContainerContentChanging(container, item, index, false);
 	}
 
 	protected override void ClearContainerForItemOverride(DependencyObject element, object item)
 	{
 		((UIElement)element).Tapped -= OnContainerTapped;
+		RaiseContainerContentChanging(element, item, IndexFromContainer(element), true);
 		base.ClearContainerForItemOverride(element, item);
 	}
 

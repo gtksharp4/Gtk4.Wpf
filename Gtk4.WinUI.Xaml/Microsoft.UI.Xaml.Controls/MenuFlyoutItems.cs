@@ -211,7 +211,7 @@ public class ToggleMenuFlyoutItem : MenuFlyoutItem
 }
 
 /// <summary>A radio item: checking it unchecks the other items of the same group in the same menu.</summary>
-public class RadioMenuFlyoutItem : MenuFlyoutItem
+public partial class RadioMenuFlyoutItem : MenuFlyoutItem
 {
 	public RadioMenuFlyoutItem()
 	{

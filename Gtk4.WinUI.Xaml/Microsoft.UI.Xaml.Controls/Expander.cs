@@ -120,6 +120,7 @@ public partial class Expander : ContentControl
 		_content.ContentTemplate = ContentTemplate;
 		_content.ContentTemplateSelector = ContentTemplateSelector;
 		_content.Content = content!;
+		UpdateTemplateSettings();
 	}
 
 	internal override void OnActualThemeChangedCore(ElementTheme theme) => Update();
@@ -152,5 +153,6 @@ public partial class Expander : ContentControl
 		_chevron.Text = IsExpanded == up ? "\u2304" : "\u2303";
 		_frame.Background = FluentBrush.Get(this, "CardBackgroundFillColorDefaultBrush");
 		_frame.BorderBrush = FluentBrush.Get(this, "CardStrokeColorDefaultBrush");
+		UpdateTemplateSettings();
 	}
 }

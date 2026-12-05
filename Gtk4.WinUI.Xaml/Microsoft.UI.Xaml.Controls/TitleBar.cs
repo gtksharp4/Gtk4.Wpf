@@ -14,7 +14,7 @@ namespace Microsoft.UI.Xaml.Controls;
 /// duplicated until the custom GTK title bar of phase 2.
 /// </summary>
 [Markup.ContentProperty(Name = "Content")]
-public class TitleBar : Control
+public partial class TitleBar : Control
 {
 	readonly WpfC.Grid _grid;
 	readonly WpfC.TextBlock _title = new WpfC.TextBlock { VerticalAlignment = Wpf.VerticalAlignment.Center };
@@ -147,6 +147,7 @@ public class TitleBar : Control
 	internal override void ApplyToPeer(DependencyProperty dp, object? value)
 	{
 		base.ApplyToPeer(dp, value);
+		ApplyMemberToPeer(dp, value);
 		if (dp == TitleProperty || dp == SubtitleProperty || dp == IconSourceProperty || dp == IsBackButtonVisibleProperty
 			|| dp == IsPaneToggleButtonVisibleProperty)
 			Rebuild();
