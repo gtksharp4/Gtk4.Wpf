@@ -282,3 +282,32 @@ public class CoreCoverageMembersTests : GtkTestBase
 		return false;
 	}
 }
+
+public class DispatcherTimerTests : GtkTestBase
+{
+	[Fact]
+	public void DispatcherTimer_ticks_on_the_UI_thread_until_stopped()
+	{
+		Run(() =>
+		{
+			int ticks = 0;
+			var timer = new Microsoft.UI.Xaml.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(10) };
+			Assert.False(timer.IsEnabled);
+			object? sender = null;
+			timer.Tick += (s, e) =>
+			{
+				sender = s;
+				ticks++;
+			};
+			timer.Start();
+			Assert.True(timer.IsEnabled);
+			Assert.True(LayoutHarness.Pump(() => ticks >= 3), "ticks " + ticks);
+			timer.Stop();
+			Assert.False(timer.IsEnabled);
+			Assert.Same(timer, sender);
+			int after = ticks;
+			LayoutHarness.Pump(() => false, 100);
+			Assert.Equal(after, ticks);
+		});
+	}
+}

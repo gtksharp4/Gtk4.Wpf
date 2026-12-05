@@ -28,7 +28,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.UI.System` | 0 | 0 | 1 |
 | `Microsoft.UI.Text` | 1 | 0 | 9 |
 | `Microsoft.UI.Windowing` | 12 | 0 | 4 |
-| `Microsoft.UI.Xaml` | 64 | 5 | 15 |
+| `Microsoft.UI.Xaml` | 71 | 5 | 8 |
 | `Microsoft.UI.Xaml.Automation` | 6 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation.Peers` | 43 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation.Provider` | 10 | 0 | 0 |
@@ -100,7 +100,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.UI.StartScreen` | 0 | 0 | 3 |
 | `Windows.UI.Text` | 3 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 0 | 0 | 1 |
-| **Total** | 609 | 34 | 470 |
+| **Total** | 616 | 34 | 463 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -290,21 +290,21 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `DataContextChangedEventArgs` | class | implemented |  |
 | `DataTemplate` | class | partial | `SetExtensionInstance` |
 | `DependencyObject` | class | implemented |  |
-| `DependencyObjectCollection` | class | unsupported |  |
+| `DependencyObjectCollection` | class | implemented |  |
 | `DependencyProperty` | class | implemented |  |
 | `DependencyPropertyChangedCallback` | class | implemented |  |
 | `DependencyPropertyChangedEventArgs` | class | implemented |  |
 | `DependencyPropertyChangedEventHandler` | class | implemented |  |
 | `DispatcherShutdownMode` | enum | implemented |  |
-| `DispatcherTimer` | class | unsupported |  |
+| `DispatcherTimer` | class | implemented |  |
 | `DragEventArgs` | class | unsupported |  |
 | `DragOperationDeferral` | class | unsupported |  |
 | `Duration` | struct | implemented |  |
 | `DurationType` | enum | implemented |  |
-| `ElementSoundKind` | enum | unsupported |  |
-| `ElementSoundPlayer` | class | unsupported |  |
-| `ElementSoundPlayerState` | enum | unsupported |  |
-| `ElementSpatialAudioMode` | enum | unsupported |  |
+| `ElementSoundKind` | enum | implemented |  |
+| `ElementSoundPlayer` | class | implemented |  |
+| `ElementSoundPlayerState` | enum | implemented |  |
+| `ElementSpatialAudioMode` | enum | implemented |  |
 | `ElementTheme` | enum | implemented |  |
 | `ExceptionRoutedEventArgs` | class | implemented |  |
 | `ExceptionRoutedEventHandler` | class | implemented |  |
@@ -335,7 +335,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Style` | class | implemented |  |
 | `TargetPropertyPath` | class | implemented |  |
 | `TextAlignment` | enum | implemented |  |
-| `TextReadingOrder` | enum | unsupported |  |
+| `TextReadingOrder` | enum | implemented |  |
 | `TextTrimming` | enum | implemented |  |
 | `TextWrapping` | enum | implemented |  |
 | `Thickness` | struct | implemented |  |
