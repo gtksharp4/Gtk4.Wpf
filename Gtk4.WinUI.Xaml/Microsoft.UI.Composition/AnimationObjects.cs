@@ -188,26 +188,47 @@ interface ICompositionTicker
 
 static partial class CompositionClock
 {
-	static readonly List<ICompositionTicker> _tickers = new List<ICompositionTicker>();
+	// Weak: the animated object owns its run (CompositionObject._otherRuns), so an object nobody references any more
+	// takes its expression with it and the timer can stop.
+	static readonly List<WeakReference<ICompositionTicker>> _tickers = new List<WeakReference<ICompositionTicker>>();
 	static long _expressionStamp = -1;
 
-	static bool HasTickers => _tickers.Count > 0;
+	static bool HasTickers => Live().Count > 0;
+
+	/// <summary>The number of running tickers that are still alive (for tests).</summary>
+	internal static int TickerCount => Live().Count;
+
+	static List<ICompositionTicker> Live()
+	{
+		var live = new List<ICompositionTicker>(_tickers.Count);
+		_tickers.RemoveAll(w =>
+		{
+			if (w.TryGetTarget(out var ticker))
+			{
+				live.Add(ticker);
+				return false;
+			}
+			return true;
+		});
+		return live;
+	}
 
 	public static void AddTicker(ICompositionTicker ticker)
 	{
-		if (!_tickers.Contains(ticker))
-			_tickers.Add(ticker);
+		if (!Live().Contains(ticker))
+			_tickers.Add(new WeakReference<ICompositionTicker>(ticker));
 		_expressionStamp = -1;
 		EnsureTimer();
 	}
 
-	public static void RemoveTicker(ICompositionTicker ticker) => _tickers.Remove(ticker);
+	public static void RemoveTicker(ICompositionTicker ticker) =>
+		_tickers.RemoveAll(w => !w.TryGetTarget(out var t) || ReferenceEquals(t, ticker));
 
 	static void AdvanceTickers(TimeSpan delta)
 	{
 		if (_tickers.Count == 0)
 			return;
-		var all = _tickers.ToArray();
+		var all = Live();
 		foreach (var ticker in all)
 			if (!ticker.IsExpression)
 				ticker.Tick(delta);
@@ -218,11 +239,19 @@ static partial class CompositionClock
 		{
 			long before = CompositionChanges.Stamp;
 			foreach (var ticker in all)
-				if (ticker.IsExpression && _tickers.Contains(ticker))
+				if (ticker.IsExpression && IsRunning(ticker))
 					ticker.Tick(delta);
 			if (CompositionChanges.Stamp == before)
 				break;
 		}
 		_expressionStamp = CompositionChanges.Stamp;
+	}
+
+	static bool IsRunning(ICompositionTicker ticker)
+	{
+		foreach (var w in _tickers)
+			if (w.TryGetTarget(out var t) && ReferenceEquals(t, ticker))
+				return true;
+		return false;
 	}
 }

@@ -239,7 +239,7 @@ public class AnimatedVisualPlayerTests : GtkTestBase, IDisposable
 			var action = player.PlayAsync(0, 1, false);
 			Step(500);
 			player.Pause();
-			Assert.False(player.IsPlaying);
+			Assert.True(player.IsPlaying);
 			Step(1000);
 			Assert.Equal(0.25f, Progress(player), 3);
 			player.Resume();
@@ -272,6 +272,69 @@ public class AnimatedVisualPlayerTests : GtkTestBase, IDisposable
 		});
 	}
 
+
+	[Fact]
+	public void Stop_returns_to_where_the_play_started_and_does_nothing_without_one()
+	{
+		Run(() =>
+		{
+			var player = new AnimatedVisualPlayer { AutoPlay = false, Source = new FakeSource() };
+			player.SetProgress(0.8);
+			player.Stop();
+			Assert.Equal(0.8f, Progress(player), 3);
+			var action = player.PlayAsync(0.5, 1, false);
+			Step(500);
+			Assert.Equal(0.75f, Progress(player), 3);
+			player.Stop();
+			Assert.Equal(0.5f, Progress(player), 3);
+			Assert.True(action.AsTask().IsCompleted);
+			Assert.False(player.IsPlaying);
+		});
+	}
+
+	[Fact]
+	public void Turning_AutoPlay_on_starts_the_loop_of_a_loaded_visual()
+	{
+		Run(() =>
+		{
+			var player = new AnimatedVisualPlayer { AutoPlay = false, Source = new FakeSource() };
+			Assert.False(player.IsPlaying);
+			player.AutoPlay = true;
+			Assert.True(player.IsPlaying);
+			Step(1000);
+			Assert.Equal(0.5f, Progress(player), 3);
+		});
+	}
+
+	[Fact]
+	public void Leaving_the_tree_unloads_the_visual_and_entering_it_again_recreates_it()
+	{
+		Run(() =>
+		{
+			var source = new FakeSource();
+			var player = new AnimatedVisualPlayer { Source = source };
+			var panel = new StackPanel { Children = { player } };
+			var window = new Window { NoActivate = true, Content = panel };
+			window.Activate();
+			try
+			{
+				Assert.True(Pump(() => player.IsLoaded), "the player did not load");
+				Assert.True(player.IsAnimatedVisualLoaded);
+				panel.Children.Remove(player);
+				Assert.True(Pump(() => !player.IsAnimatedVisualLoaded), "the visual was not unloaded");
+				Assert.True(source.Created[0].Disposed);
+				Assert.False(player.IsPlaying);
+				panel.Children.Add(player);
+				Assert.True(Pump(() => player.IsAnimatedVisualLoaded), "the visual was not recreated");
+				Assert.Equal(2, source.Created.Count);
+				Assert.True(player.IsPlaying);
+			}
+			finally
+			{
+				window.Close();
+			}
+		});
+	}
 	[Fact]
 	public void Changing_the_source_disposes_the_old_visual_and_loads_the_new_one()
 	{

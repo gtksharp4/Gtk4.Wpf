@@ -18,6 +18,9 @@ public partial class AnimatedIcon
 {
 	static readonly List<WeakReference<AnimatedIcon>> _playing = new List<WeakReference<AnimatedIcon>>();
 	AnimatedVisualHost? _host;
+	bool _registered;
+	bool _sizedWidth;
+	bool _sizedHeight;
 
 	public static DependencyProperty SourceProperty { get; } = DependencyProperty.Register(
 		nameof(Source), typeof(IAnimatedVisualSource2), typeof(AnimatedIcon), new PropertyMetadata(null!));
@@ -49,20 +52,40 @@ public partial class AnimatedIcon
 			peer.Text = string.Empty;
 			var natural = _host.NaturalSize;
 			if (double.IsNaN(Width) && natural.X > 0)
+			{
 				peer.Width = natural.X;
+				_sizedWidth = true;
+			}
 			if (double.IsNaN(Height) && natural.Y > 0)
+			{
 				peer.Height = natural.Y;
+				_sizedHeight = true;
+			}
 			peer.SizeChanged -= PeerSizeChanged;
 			peer.SizeChanged += PeerSizeChanged;
 			PassForeground();
 			_host.Arrange(new Size(peer.ActualWidth, peer.ActualHeight), Stretch.Uniform);
 			_host.SetProgress(0);
-			lock (_playing)
-				_playing.Add(new WeakReference<AnimatedIcon>(this));
+			if (!_registered)
+			{
+				_registered = true;
+				lock (_playing)
+					_playing.Add(new WeakReference<AnimatedIcon>(this));
+			}
 		}
 		else
 		{
 			peer.SizeChanged -= PeerSizeChanged;
+			if (_sizedWidth)
+			{
+				_sizedWidth = false;
+				peer.ClearValue(System.Windows.FrameworkElement.WidthProperty);
+			}
+			if (_sizedHeight)
+			{
+				_sizedHeight = false;
+				peer.ClearValue(System.Windows.FrameworkElement.HeightProperty);
+			}
 			ApplyToPeer(FallbackIconSourceProperty, FallbackIconSource);
 		}
 	}

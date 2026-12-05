@@ -182,6 +182,12 @@ public class CompositionExpressionRenderingTests : GtkTestBase, IDisposable
 				Assert.Equal(Vector3.Zero, start);
 				set.TryGetVector3("Scale", out var scale);
 				Assert.Equal(new Vector3(1, 1, 1), scale);
+				set.TryGetVector3("Pan", out var pan);
+				Assert.Equal(Vector3.Zero, pan);
+				set.TryGetVector3("CenterPoint", out var center);
+				Assert.Equal(Vector3.Zero, center);
+				set.TryGetMatrix4x4("Matrix", out var matrix);
+				Assert.Equal(Matrix4x4.Identity, matrix);
 				var follower = window.Compositor.CreateSpriteVisual();
 				var expression = window.Compositor.CreateExpressionAnimation("-scroll.Translation.Y / 10");
 				expression.SetReferenceParameter("scroll", set);
@@ -196,6 +202,10 @@ public class CompositionExpressionRenderingTests : GtkTestBase, IDisposable
 				}), "the property set did not follow");
 				Step(16);
 				Assert.Equal(12f, follower.Opacity, 3);
+				set.TryGetVector3("Pan", out var panned);
+				Assert.Equal(-120f, panned.Y);
+				set.TryGetMatrix4x4("Matrix", out var scrolled);
+				Assert.Equal(-120f, scrolled.M42);
 			}
 			finally
 			{

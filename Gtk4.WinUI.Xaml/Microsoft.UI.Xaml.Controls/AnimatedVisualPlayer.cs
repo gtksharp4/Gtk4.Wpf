@@ -12,17 +12,22 @@ namespace Microsoft.UI.Xaml.Controls;
 /// scaled by <see cref="Stretch"/> and drives the scalar "Progress" property of <c>RootVisual.Properties</c>
 /// (<see cref="ProgressObject"/>) with a linear animation over the visual's <see cref="Duration"/>. With
 /// <see cref="AutoPlay"/> (the default) the visual loops from 0 to 1 once it loaded. When the source gives no visual
-/// the <see cref="FallbackContent"/> template is shown. <see cref="IsPlaying"/> is false while paused;
-/// <see cref="Stop"/> returns to progress 0. <see cref="AnimationOptimization"/> is stored only.
+/// the <see cref="FallbackContent"/> template is shown. <see cref="IsPlaying"/> stays true while paused, as in the real player;
+/// <see cref="Stop"/> returns to where the current play started and does nothing when none is underway.
+/// Leaving the tree unloads the visual and entering it again recreates it. The "Progress" of a visual's own
+/// <c>AnimationController</c> can be bound to <c>_.Progress</c> with an expression animation. <see cref="AnimationOptimization"/> is stored only.
 /// </summary>
 public class AnimatedVisualPlayer : FrameworkElement
 {
 	readonly AnimatedVisualHost _host;
 	UIElement? _fallback;
+	bool _unloaded;
 
 	public AnimatedVisualPlayer()
 	{
 		_host = new AnimatedVisualHost(this, UpdateState);
+		Loaded += (s, e) => OnPlayerLoaded();
+		Unloaded += (s, e) => OnPlayerUnloaded();
 	}
 
 	public static DependencyProperty AnimationOptimizationProperty { get; } = DependencyProperty.Register(
@@ -116,8 +121,8 @@ public class AnimatedVisualPlayer : FrameworkElement
 
 	public void Resume() => _host.Resume();
 
-	/// <summary>Stops the animation and returns to progress 0.</summary>
-	public void Stop() => _host.SetProgress(0);
+	/// <summary>Stops a play that is underway and returns to the progress it started from; does nothing otherwise.</summary>
+	public void Stop() => _host.StopPlay();
 
 	/// <summary>Stops the animation and shows a progress.</summary>
 	public void SetProgress(double progress) => _host.SetProgress(progress);
@@ -138,12 +143,40 @@ public class AnimatedVisualPlayer : FrameworkElement
 			LoadSource();
 		else if (dp == StretchProperty)
 			((HostedPanel)Peer).InvalidateHost();
+		else if (dp == AutoPlayProperty)
+		{
+			if ((bool)value! && IsAnimatedVisualLoaded && !_host.IsPlaying)
+				_ = _host.Play(0, 1, true, PlaybackRate);
+		}
 		else if (dp == PlaybackRateProperty)
 			_host.SetRate((double)value!);
 	}
 
+	// As the real player: leaving the tree unloads the visual (its animations stop and it can be collected), entering
+	// it again recreates the visual.
+	void OnPlayerUnloaded()
+	{
+		if (IsLoaded || !_host.HasVisual)
+			return;
+		_unloaded = true;
+		_host.Unload();
+		SetValue(IsAnimatedVisualLoadedProperty, false);
+		SetValue(DiagnosticsProperty, null!);
+		SetValue(DurationProperty, TimeSpan.Zero);
+		ShowFallback(false);
+		UpdateState();
+		((HostedPanel)Peer).InvalidateHost();
+	}
+
+	void OnPlayerLoaded()
+	{
+		if (_unloaded)
+			LoadSource();
+	}
+
 	void LoadSource()
 	{
+		_unloaded = false;
 		bool loaded = _host.Load(Source);
 		SetValue(IsAnimatedVisualLoadedProperty, loaded);
 		SetValue(DiagnosticsProperty, _host.Diagnostics!);

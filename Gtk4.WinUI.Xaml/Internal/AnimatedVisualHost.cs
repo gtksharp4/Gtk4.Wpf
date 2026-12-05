@@ -25,6 +25,7 @@ sealed class AnimatedVisualHost
 	CompositionScopedBatch? _batch;
 	bool _paused;
 	bool _running;
+	double _playFrom;
 
 	public AnimatedVisualHost(UIElement owner, Action changed)
 	{
@@ -36,8 +37,10 @@ sealed class AnimatedVisualHost
 
 	public object? Diagnostics { get; private set; }
 
-	/// <summary>The animation is running (not paused, not finished).</summary>
-	public bool IsPlaying => _running && !_paused;
+	/// <summary>A play is underway: true while paused too, as in the real player; false once it finished.</summary>
+	public bool IsPlaying => _running;
+
+	public bool HasVisual => Visual != null;
 
 	public Vector2 NaturalSize => Visual?.Size ?? Vector2.Zero;
 
@@ -150,6 +153,7 @@ sealed class AnimatedVisualHost
 		props.StartAnimation(Progress, animation);
 		batch.End();
 		_running = true;
+		_playFrom = fromProgress;
 		_paused = false;
 		SetRate(playbackRate);
 		if (!looped)
@@ -209,6 +213,13 @@ sealed class AnimatedVisualHost
 		playing?.TrySetResult(null);
 		if (notify && was)
 			_changed();
+	}
+
+	/// <summary>The real player's Stop: only while a play is underway, back to where that play started.</summary>
+	public void StopPlay()
+	{
+		if (_running)
+			SetProgress(_playFrom);
 	}
 
 	public void SetProgress(double progress)

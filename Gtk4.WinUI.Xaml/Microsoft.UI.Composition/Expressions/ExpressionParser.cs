@@ -291,9 +291,15 @@ sealed class ExpressionParser
 		else if (token.Kind == Kind.Identifier)
 		{
 			_index++;
-			if (token.Text == "true" || token.Text == "false")
+			if (string.Equals(token.Text, "true", StringComparison.OrdinalIgnoreCase)
+				|| string.Equals(token.Text, "false", StringComparison.OrdinalIgnoreCase))
 			{
-				object boxed = token.Text == "true";
+				object boxed = string.Equals(token.Text, "true", StringComparison.OrdinalIgnoreCase);
+				result = c => boxed;
+			}
+			else if (string.Equals(token.Text, "Pi", StringComparison.OrdinalIgnoreCase))
+			{
+				object boxed = (float)Math.PI;
 				result = c => boxed;
 			}
 			else
@@ -360,7 +366,7 @@ sealed class ExpressionParser
 		if (Current.Kind == Kind.Symbol && Current.Text == "(")
 			throw Error("unknown function '" + name + "'");
 		_index = mark;
-		if (first == "this")
+		if (string.Equals(first, "this", StringComparison.OrdinalIgnoreCase))
 			return ParseThis();
 		_parameters.Add(first);
 		return c => c.Parameters.TryGetValue(first, out var value) && value != null

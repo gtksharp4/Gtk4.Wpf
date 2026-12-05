@@ -13,9 +13,10 @@ namespace Microsoft.UI.Composition;
 /// <c>Dot</c>, <c>Cross</c>, <c>Normalize</c>), constructors (<c>Vector2</c>, <c>Vector3</c>, <c>Vector4</c>,
 /// <c>ColorRgb</c>), <c>ColorLerp</c>, and matrices and quaternions (<c>Matrix3x2.Create*</c>,
 /// <c>Matrix4x4.Create*</c>, <c>Quaternion.CreateFromAxisAngle</c>, <c>Quaternion.Slerp</c>,
-/// <c>Quaternion.Concatenate</c>, <c>Quaternion.Inverse</c>, <c>Inverse</c>, <c>Transform</c>). Scalars are floats.
+/// <c>Quaternion.Concatenate</c>, <c>Quaternion.Inverse</c>, <c>Inverse</c>, <c>Transform</c>). Scalars are floats. Names are case-insensitive; the constructors,
+/// <c>Scale</c>, <c>Slerp</c> and the colour functions are in ExpressionFunctions.More.cs.
 /// </summary>
-static class ExpressionFunctions
+static partial class ExpressionFunctions
 {
 	sealed class Function
 	{
@@ -46,12 +47,13 @@ static class ExpressionFunctions
 
 	static Dictionary<string, Function> Build()
 	{
-		var t = new Dictionary<string, Function>(StringComparer.Ordinal);
+		var t = new Dictionary<string, Function>(StringComparer.OrdinalIgnoreCase);
 		void Scalar(string name, Func<float, float> f) => Add(t, name, 1, 1, a => f(F(a, 0, name)));
 		Scalar("Acos", x => (float)Math.Acos(x));
 		Scalar("Asin", x => (float)Math.Asin(x));
 		Scalar("Atan", x => (float)Math.Atan(x));
 		Scalar("Ceiling", x => (float)Math.Ceiling(x));
+		Scalar("Ceil", x => (float)Math.Ceiling(x));
 		Scalar("Cos", x => (float)Math.Cos(x));
 		Scalar("Floor", x => (float)Math.Floor(x));
 		Scalar("Ln", x => (float)Math.Log(x));
@@ -140,7 +142,7 @@ static class ExpressionFunctions
 		Add(t, "Matrix3x2.CreateTranslation", 1, 1, a => Matrix3x2.CreateTranslation(V2(a, 0, "CreateTranslation")));
 		Add(t, "Matrix3x2.CreateFromTranslation", 1, 1,
 			a => Matrix3x2.CreateTranslation(V2(a, 0, "CreateFromTranslation")));
-		Add(t, "Matrix3x2.CreateScale", 1, 2, a => a[0] is float s ? Matrix3x2.CreateScale(s)
+		Add(t, "Matrix3x2.CreateScale", 1, 1, a => a[0] is float s ? Matrix3x2.CreateScale(s)
 			: Matrix3x2.CreateScale(V2(a, 0, "CreateScale")));
 		Add(t, "Matrix3x2.CreateFromScale", 1, 1, a => Matrix3x2.CreateScale(V2(a, 0, "CreateFromScale")));
 		Add(t, "Matrix3x2.CreateRotation", 1, 2, a => a.Length == 1 ? Matrix3x2.CreateRotation(F(a, 0, "CreateRotation"))
@@ -149,7 +151,7 @@ static class ExpressionFunctions
 		Add(t, "Matrix4x4.CreateTranslation", 1, 1, a => Matrix4x4.CreateTranslation(V3(a, 0, "CreateTranslation")));
 		Add(t, "Matrix4x4.CreateFromTranslation", 1, 1,
 			a => Matrix4x4.CreateTranslation(V3(a, 0, "CreateFromTranslation")));
-		Add(t, "Matrix4x4.CreateScale", 1, 2, a => a[0] is float s ? Matrix4x4.CreateScale(s)
+		Add(t, "Matrix4x4.CreateScale", 1, 1, a => a[0] is float s ? Matrix4x4.CreateScale(s)
 			: Matrix4x4.CreateScale(V3(a, 0, "CreateScale")));
 		Add(t, "Matrix4x4.CreateFromScale", 1, 1, a => Matrix4x4.CreateScale(V3(a, 0, "CreateFromScale")));
 		Add(t, "Matrix4x4.CreateFromAxisAngle", 2, 2,
@@ -197,6 +199,7 @@ static class ExpressionFunctions
 			(Vector4 v, Matrix4x4 m) => Vector4.Transform(v, m),
 			_ => throw new InvalidOperationException("Transform needs a vector and a matrix or quaternion."),
 		});
+		AddMore(t);
 		return t;
 	}
 

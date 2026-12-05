@@ -124,10 +124,23 @@ sealed class ExpressionRun : ICompositionRun, ICompositionTicker
 		{
 			return;
 		}
+		if (HasNaN(value))
+			return;
 		var current = _target.ReadChannel(_name, _component, _degrees);
 		if (!Equals(current, value) && (current == null || current.GetType() == value.GetType()))
 			_target.WriteChannel(_name, _component, _degrees, value);
 	}
+
+	// A NaN result keeps the previously calculated value.
+	static bool HasNaN(object value) => value switch
+	{
+		float f => float.IsNaN(f),
+		Vector2 v => float.IsNaN(v.X) || float.IsNaN(v.Y),
+		Vector3 v => float.IsNaN(v.X) || float.IsNaN(v.Y) || float.IsNaN(v.Z),
+		Vector4 v => float.IsNaN(v.X) || float.IsNaN(v.Y) || float.IsNaN(v.Z) || float.IsNaN(v.W),
+		Quaternion q => float.IsNaN(q.X) || float.IsNaN(q.Y) || float.IsNaN(q.Z) || float.IsNaN(q.W),
+		_ => false,
+	};
 
 	public void Stop() => End();
 
