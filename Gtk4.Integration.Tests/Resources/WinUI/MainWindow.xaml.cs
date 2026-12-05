@@ -15,6 +15,7 @@ public sealed partial class MainWindow : Window
     public MainWindow()
     {
         InitializeComponent();
+        System.Console.WriteLine(WebViewProbe.Describe());
 
         ExtendsContentIntoTitleBar = true;
         SetTitleBar(AppTitleBar);

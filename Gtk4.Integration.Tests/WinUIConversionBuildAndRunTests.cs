@@ -64,11 +64,22 @@ public class WinUIConversionBuildAndRunTests
 		Assert.True(File.Exists(Path.Combine(Path.GetDirectoryName(exe)!, "Assets", "AppIcon.ico")),
 			"The template's Content assets were not copied to the output.");
 
-		var run = BuildRunner.Run(exe, "", Path.GetDirectoryName(exe)!, TimeSpan.FromSeconds(90), smokeEnvironment: "1");
+		// WebView2: the app compiled against the layer's Microsoft.Web.WebView2.Core (no CS0433 with the package's own
+		// assembly), only the native loader reached the output, and the loader is found at run time.
+		string outDir = Path.GetDirectoryName(exe)!;
+		Assert.True(Directory.GetFiles(outDir, "WebView2Loader.dll", SearchOption.AllDirectories).Length > 0,
+			"WebView2Loader.dll did not reach the output.");
+		Assert.Empty(Directory.GetFiles(outDir, "Microsoft.Web.WebView2.Core.dll", SearchOption.AllDirectories));
+
+		var run = BuildRunner.Run(exe, "", outDir, TimeSpan.FromSeconds(90), smokeEnvironment: "1");
 		Assert.True(run.ExitCode == 0, $"Exit code {run.ExitCode}.{Environment.NewLine}{run.Output}");
 		var line = Regex.Match(run.Output, @"^GTK4-WINUI-SMOKE title=""(?<title>[^""]*)"" names=(?<names>[^\r\n]*?) texts=(?<texts>[^\r\n]*)\r?$",
 			RegexOptions.Multiline);
 		Assert.True(line.Success, "No smoke line:" + Environment.NewLine + run.Output);
+		var web = Regex.Match(run.Output, @"^GTK4-WEBVIEW2 version=(?<version>\S*) core=none\r?$", RegexOptions.Multiline);
+		Assert.True(web.Success, "No WebView2 probe line:" + Environment.NewLine + run.Output);
+		if (Environment.GetEnvironmentVariable("GTK4_REQUIRE_WEBVIEW") == "1")
+			Assert.NotEmpty(web.Groups["version"].Value);
 		Assert.Equal("HelloWinUI", line.Groups["title"].Value);
 		var names = line.Groups["names"].Value.Split(',');
 		Assert.Contains("AppTitleBar", names);

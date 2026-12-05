@@ -143,7 +143,8 @@ public class WebView2 : FrameworkElement
 			var completion = new TaskCompletionSource<object?>();
 			_initialization = completion.Task;
 			_ = Initialize(
-				environment ?? new CoreWebView2Environment(string.Empty, string.Empty, null, string.Empty),
+				environment ?? new CoreWebView2Environment(
+					string.Empty, string.Empty, null, WebViewEngines.Probe().BrowserVersion),
 				controllerOptions, completion);
 		}
 		return _initialization.AsAsyncAction();
