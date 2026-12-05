@@ -9,12 +9,14 @@ namespace Microsoft.UI.Xaml.Controls;
 /// <summary>
 /// A read-only, index-based view of the items of an ItemsRepeater. A list is read in place; any other enumerable is
 /// copied once. <see cref="CollectionChanged"/> forwards the changes of an <c>INotifyCollectionChanged</c> source and
-/// of an <c>IObservableVector&lt;object&gt;</c>. There is no key mapping, so <see cref="HasKeyIndexMapping"/> is
-/// false and the key methods throw <see cref="NotSupportedException"/>.
+/// of an <c>IObservableVector&lt;object&gt;</c>. A source that implements <see cref="IKeyIndexMapping"/> gives the view a
+/// key mapping (<see cref="HasKeyIndexMapping"/>); for any other source it is false and the key methods throw
+/// <see cref="NotSupportedException"/>.
 /// </summary>
 public class ItemsSourceView : INotifyCollectionChanged
 {
 	readonly IList _list;
+	readonly IKeyIndexMapping? _mapping;
 	NotifyCollectionChangedEventHandler? _sourceHandler;
 	INotifyCollectionChanged? _notifying;
 	IObservableVector<object>? _vector;
@@ -31,6 +33,7 @@ public class ItemsSourceView : INotifyCollectionChanged
 			IEnumerable items => ToList(items),
 			_ => throw new ArgumentException("The source must be an enumerable collection.", nameof(source)),
 		};
+		_mapping = source as IKeyIndexMapping;
 		if (source is INotifyCollectionChanged notifying)
 		{
 			_notifying = notifying;
@@ -57,7 +60,7 @@ public class ItemsSourceView : INotifyCollectionChanged
 
 	public int Count => _list.Count;
 
-	public bool HasKeyIndexMapping => false;
+	public bool HasKeyIndexMapping => _mapping != null;
 
 	public event NotifyCollectionChangedEventHandler? CollectionChanged;
 
@@ -65,9 +68,11 @@ public class ItemsSourceView : INotifyCollectionChanged
 
 	public int IndexOf(object item) => _list.IndexOf(item);
 
-	public string KeyFromIndex(int index) => throw new NotSupportedException("There is no key mapping.");
+	public string KeyFromIndex(int index) =>
+		_mapping?.KeyFromIndex(index) ?? throw new NotSupportedException("There is no key mapping.");
 
-	public int IndexFromKey(string key) => throw new NotSupportedException("There is no key mapping.");
+	public int IndexFromKey(string key) =>
+		_mapping?.IndexFromKey(key) ?? throw new NotSupportedException("There is no key mapping.");
 
 	static List<object> ToList(IEnumerable items)
 	{

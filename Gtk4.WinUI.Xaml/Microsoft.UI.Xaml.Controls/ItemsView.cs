@@ -40,7 +40,7 @@ public sealed class ItemsViewSelectionChangedEventArgs
 /// <see cref="ItemContainer"/> (which draws the selection chrome in WinUI), so a selected item has no visual of its
 /// own. ScrollView, the scroll controller and the item transition provider are not offered.
 /// </summary>
-public class ItemsView : Control
+public partial class ItemsView : Control
 {
 	readonly ItemsRepeater _repeater = new ItemsRepeater();
 	readonly List<UIElement> _selected = new List<UIElement>();

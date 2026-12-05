@@ -139,6 +139,8 @@ public partial class ListViewBase : Selector
 		int index = IndexFromContainer(container);
 		if (index < 0)
 			return;
+		if (SemanticZoomOwner?.ZoomFromTap(this, Items[index]) == true)
+			return;
 		_focusIndex = index;
 		if (IsItemClickEnabled)
 			_itemClick?.Invoke(this, new ItemClickEventArgs { ClickedItem = Items[index], OriginalSource = container });
