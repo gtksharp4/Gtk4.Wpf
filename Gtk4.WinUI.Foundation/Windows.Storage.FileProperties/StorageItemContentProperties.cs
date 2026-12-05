@@ -21,7 +21,7 @@ public interface IStorageItemExtraProperties
 /// System.DateModified, System.DateCreated, System.ItemTypeText) are read from the file system and others are the
 /// values saved in this process. The typed music, video, image and document property sets are not provided.
 /// </summary>
-public sealed class StorageItemContentProperties : IStorageItemExtraProperties
+public sealed partial class StorageItemContentProperties : IStorageItemExtraProperties
 {
 	static readonly ConcurrentDictionary<string, ConcurrentDictionary<string, object>> _saved =
 		new ConcurrentDictionary<string, ConcurrentDictionary<string, object>>(StoragePaths.PathComparer);
