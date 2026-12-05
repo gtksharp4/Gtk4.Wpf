@@ -36,9 +36,9 @@ public sealed class ItemsViewSelectionChangedEventArgs
 /// <summary>
 /// A scrolling collection view: an <see cref="ItemsRepeater"/> (so <see cref="Layout"/> and <see cref="ItemTemplate"/>
 /// work as there; the default layout is a <see cref="StackLayout"/>) inside a scroll viewer, with an item selection
-/// and item invocation. The selection is tracked on the template root of each item; WinUI's ItemContainer, which
-/// draws the selection chrome, is not implemented, so a selected item has no visual of its own. ScrollView, the
-/// scroll controller and the item transition provider are not offered.
+/// and item invocation. The selection is tracked on the template root of each item; the items are not wrapped in an
+/// <see cref="ItemContainer"/> (which draws the selection chrome in WinUI), so a selected item has no visual of its
+/// own. ScrollView, the scroll controller and the item transition provider are not offered.
 /// </summary>
 public class ItemsView : Control
 {
