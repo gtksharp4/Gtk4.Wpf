@@ -7,7 +7,7 @@ namespace Microsoft.UI.Xaml.Controls;
 /// SymbolIconSource or a FontIconSource. An ImageIconSource fallback draws nothing. The State attached property is
 /// stored and has no visual effect.
 /// </summary>
-public class AnimatedIcon : IconElement
+public partial class AnimatedIcon : IconElement
 {
 	public AnimatedIcon()
 	{
@@ -20,7 +20,7 @@ public class AnimatedIcon : IconElement
 		nameof(MirroredWhenRightToLeft), typeof(bool), typeof(AnimatedIcon), new PropertyMetadata(false));
 
 	public static DependencyProperty StateProperty { get; } = DependencyProperty.RegisterAttached(
-		"State", typeof(string), typeof(AnimatedIcon), new PropertyMetadata(string.Empty));
+		"State", typeof(string), typeof(AnimatedIcon), new PropertyMetadata(string.Empty, OnStateChanged));
 
 	public IconSource FallbackIconSource
 	{
@@ -43,7 +43,8 @@ public class AnimatedIcon : IconElement
 	internal override void ApplyToPeer(DependencyProperty dp, object? value)
 	{
 		base.ApplyToPeer(dp, value);
-		if (dp != FallbackIconSourceProperty)
+		ApplySourcePeer(dp);
+		if (dp != FallbackIconSourceProperty || SourceLoaded)
 			return;
 		var peer = TextPeer;
 		switch (value)
