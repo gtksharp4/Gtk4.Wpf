@@ -24,7 +24,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.UI.Composition.SystemBackdrops` | 1 | 0 | 5 |
 | `Microsoft.UI.Content` | 0 | 0 | 2 |
 | `Microsoft.UI.Dispatching` | 5 | 0 | 0 |
-| `Microsoft.UI.Input` | 20 | 0 | 1 |
+| `Microsoft.UI.Input` | 22 | 0 | 0 |
 | `Microsoft.UI.System` | 0 | 0 | 1 |
 | `Microsoft.UI.Text` | 3 | 1 | 7 |
 | `Microsoft.UI.Windowing` | 12 | 0 | 4 |
@@ -32,7 +32,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.UI.Xaml.Automation` | 6 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation.Peers` | 43 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation.Provider` | 10 | 0 | 0 |
-| `Microsoft.UI.Xaml.Controls` | 260 | 9 | 84 |
+| `Microsoft.UI.Xaml.Controls` | 261 | 9 | 83 |
 | `Microsoft.UI.Xaml.Controls.AnimatedVisuals` | 0 | 0 | 7 |
 | `Microsoft.UI.Xaml.Controls.Charts` | 0 | 0 | 21 |
 | `Microsoft.UI.Xaml.Controls.Primitives` | 28 | 0 | 4 |
@@ -46,18 +46,18 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.UI.Xaml.Media.Animation` | 54 | 0 | 4 |
 | `Microsoft.UI.Xaml.Media.Imaging` | 1 | 1 | 1 |
 | `Microsoft.UI.Xaml.Navigation` | 10 | 0 | 0 |
-| `Microsoft.UI.Xaml.Printing` | 0 | 0 | 5 |
+| `Microsoft.UI.Xaml.Printing` | 8 | 0 | 0 |
 | `Microsoft.UI.Xaml.Shapes` | 7 | 0 | 0 |
 | `Microsoft.UI.Xaml.XamlTypeInfo` | 0 | 0 | 3 |
 | `Microsoft.Windows.AI.MachineLearning` | 0 | 0 | 7 |
 | `Microsoft.Windows.AppLifecycle` | 3 | 0 | 0 |
-| `Microsoft.Windows.AppNotifications` | 0 | 0 | 2 |
-| `Microsoft.Windows.AppNotifications.Builder` | 0 | 0 | 6 |
-| `Microsoft.Windows.ApplicationModel.Resources` | 1 | 0 | 4 |
+| `Microsoft.Windows.AppNotifications` | 7 | 0 | 0 |
+| `Microsoft.Windows.AppNotifications.Builder` | 11 | 0 | 0 |
+| `Microsoft.Windows.ApplicationModel.Resources` | 10 | 0 | 0 |
 | `Microsoft.Windows.ApplicationModel.WindowsAppRuntime` | 4 | 0 | 0 |
-| `Microsoft.Windows.BadgeNotifications` | 0 | 0 | 2 |
+| `Microsoft.Windows.BadgeNotifications` | 2 | 0 | 0 |
 | `Microsoft.Windows.Media.Capture` | 0 | 0 | 5 |
-| `Microsoft.Windows.Storage` | 0 | 0 | 3 |
+| `Microsoft.Windows.Storage` | 4 | 0 | 0 |
 | `Microsoft.Windows.Storage.Pickers` | 7 | 0 | 0 |
 | `System` | 1 | 0 | 0 |
 | `System.IO` | 2 | 0 | 0 |
@@ -71,21 +71,21 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.ApplicationModel.Resources` | 1 | 0 | 0 |
 | `Windows.Devices.Geolocation` | 0 | 0 | 2 |
 | `Windows.Devices.Input` | 0 | 0 | 3 |
-| `Windows.Foundation` | 12 | 0 | 1 |
+| `Windows.Foundation` | 15 | 0 | 0 |
 | `Windows.Foundation.Collections` | 10 | 0 | 0 |
 | `Windows.Foundation.Metadata` | 1 | 0 | 0 |
 | `Windows.Globalization` | 6 | 0 | 0 |
 | `Windows.Globalization.NumberFormatting` | 3 | 1 | 2 |
 | `Windows.Graphics` | 3 | 0 | 0 |
 | `Windows.Graphics.Imaging` | 14 | 1 | 0 |
-| `Windows.Graphics.Printing` | 0 | 0 | 12 |
-| `Windows.Graphics.Printing.OptionDetails` | 0 | 0 | 6 |
+| `Windows.Graphics.Printing` | 33 | 0 | 0 |
+| `Windows.Graphics.Printing.OptionDetails` | 13 | 0 | 0 |
 | `Windows.Media` | 0 | 0 | 1 |
 | `Windows.Media.Capture` | 0 | 0 | 5 |
 | `Windows.Media.Capture.Frames` | 0 | 0 | 1 |
-| `Windows.Media.Core` | 0 | 0 | 1 |
+| `Windows.Media.Core` | 5 | 1 | 0 |
 | `Windows.Media.MediaProperties` | 0 | 0 | 1 |
-| `Windows.Media.Playback` | 0 | 0 | 1 |
+| `Windows.Media.Playback` | 5 | 0 | 0 |
 | `Windows.Storage` | 15 | 3 | 1 |
 | `Windows.Storage.FileProperties` | 2 | 0 | 2 |
 | `Windows.Storage.Pickers` | 4 | 1 | 0 |
@@ -95,13 +95,13 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.System` | 5 | 0 | 0 |
 | `Windows.System.Threading` | 0 | 0 | 2 |
 | `Windows.UI` | 1 | 0 | 0 |
-| `Windows.UI.Core` | 1 | 0 | 2 |
+| `Windows.UI.Core` | 3 | 0 | 0 |
 | `Windows.UI.Input.Inking` | 0 | 0 | 1 |
 | `Windows.UI.Popups` | 0 | 0 | 1 |
-| `Windows.UI.StartScreen` | 0 | 0 | 3 |
+| `Windows.UI.StartScreen` | 4 | 0 | 0 |
 | `Windows.UI.Text` | 3 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 0 | 0 | 1 |
-| **Total** | 789 | 26 | 333 |
+| **Total** | 898 | 27 | 283 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -219,7 +219,8 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `HoldingEventArgs` | class | implemented |  |
 | `HoldingState` | enum | implemented |  |
 | `InputCursor` | class | implemented |  |
-| `InputKeyboardSource` | class | unsupported |  |
+| `InputKeyboardSource` | class | implemented |  |
+| `InputObject` | class | implemented |  |
 | `InputSystemCursor` | class | implemented |  |
 | `InputSystemCursorShape` | enum | implemented |  |
 | `ManipulationCompletedEventArgs` | class | implemented |  |
@@ -611,7 +612,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `MapElementsLayer` | class | unsupported |  |
 | `MapIcon` | class | unsupported |  |
 | `MapLayer` | class | unsupported |  |
-| `MediaPlayerElement` | class | unsupported |  |
+| `MediaPlayerElement` | class | implemented |  |
 | `MediaTransportControls` | class | unsupported |  |
 | `MenuBar` | class | implemented |  |
 | `MenuBarItem` | class | implemented |  |
@@ -1159,11 +1160,14 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `AddPagesEventArgs` | class | unsupported |  |
-| `GetPreviewPageEventArgs` | class | unsupported |  |
-| `PaginateEventArgs` | class | unsupported |  |
-| `PreviewPageCountType` | enum | unsupported |  |
-| `PrintDocument` | class | unsupported |  |
+| `AddPagesEventArgs` | class | implemented |  |
+| `AddPagesEventHandler` | class | implemented |  |
+| `GetPreviewPageEventArgs` | class | implemented |  |
+| `GetPreviewPageEventHandler` | class | implemented |  |
+| `PaginateEventArgs` | class | implemented |  |
+| `PaginateEventHandler` | class | implemented |  |
+| `PreviewPageCountType` | enum | implemented |  |
+| `PrintDocument` | class | implemented |  |
 
 ## Microsoft.UI.Xaml.Shapes
 
@@ -1209,29 +1213,44 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `AppNotification` | class | unsupported |  |
-| `AppNotificationManager` | class | unsupported |  |
+| `AppNotification` | class | implemented |  |
+| `AppNotificationActivatedEventArgs` | class | implemented |  |
+| `AppNotificationManager` | class | implemented |  |
+| `AppNotificationPriority` | enum | implemented |  |
+| `AppNotificationProgressData` | class | implemented |  |
+| `AppNotificationProgressResult` | enum | implemented |  |
+| `AppNotificationSetting` | enum | implemented |  |
 
 ## Microsoft.Windows.AppNotifications.Builder
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `AppNotificationBuilder` | class | unsupported |  |
-| `AppNotificationButton` | class | unsupported |  |
-| `AppNotificationComboBox` | class | unsupported |  |
-| `AppNotificationImageCrop` | enum | unsupported |  |
-| `AppNotificationProgressBar` | class | unsupported |  |
-| `AppNotificationSoundEvent` | enum | unsupported |  |
+| `AppNotificationAudioLooping` | enum | implemented |  |
+| `AppNotificationBuilder` | class | implemented |  |
+| `AppNotificationButton` | class | implemented |  |
+| `AppNotificationButtonStyle` | enum | implemented |  |
+| `AppNotificationComboBox` | class | implemented |  |
+| `AppNotificationDuration` | enum | implemented |  |
+| `AppNotificationImageCrop` | enum | implemented |  |
+| `AppNotificationProgressBar` | class | implemented |  |
+| `AppNotificationScenario` | enum | implemented |  |
+| `AppNotificationSoundEvent` | enum | implemented |  |
+| `AppNotificationTextProperties` | class | implemented |  |
 
 ## Microsoft.Windows.ApplicationModel.Resources
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `ResourceCandidate` | class | unsupported |  |
-| `ResourceCandidateKind` | enum | unsupported |  |
-| `ResourceContext` | class | unsupported |  |
+| `IResourceContext` | interface | implemented |  |
+| `IResourceManager` | interface | implemented |  |
+| `KnownResourceQualifierName` | class | implemented |  |
+| `ResourceCandidate` | class | implemented |  |
+| `ResourceCandidateKind` | enum | implemented |  |
+| `ResourceContext` | class | implemented |  |
 | `ResourceLoader` | class | implemented |  |
-| `ResourceManager` | class | unsupported |  |
+| `ResourceManager` | class | implemented |  |
+| `ResourceMap` | class | implemented |  |
+| `ResourceNotFoundEventArgs` | class | implemented |  |
 
 ## Microsoft.Windows.ApplicationModel.WindowsAppRuntime
 
@@ -1246,8 +1265,8 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `BadgeNotificationGlyph` | enum | unsupported |  |
-| `BadgeNotificationManager` | class | unsupported |  |
+| `BadgeNotificationGlyph` | enum | implemented |  |
+| `BadgeNotificationManager` | class | implemented |  |
 
 ## Microsoft.Windows.Media.Capture
 
@@ -1263,9 +1282,10 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `ApplicationData` | class | unsupported |  |
-| `ApplicationDataContainer` | class | unsupported |  |
-| `ApplicationDataCreateDisposition` | enum | unsupported |  |
+| `ApplicationData` | class | implemented |  |
+| `ApplicationDataContainer` | class | implemented |  |
+| `ApplicationDataCreateDisposition` | enum | implemented |  |
+| `ApplicationDataLocality` | enum | implemented |  |
 
 ## Microsoft.Windows.Storage.Pickers
 
@@ -1387,7 +1407,9 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `IAsyncAction` | interface | implemented |  |
 | `IAsyncInfo` | interface | implemented |  |
 | `IAsyncOperation`1` | interface | implemented |  |
-| `MemoryBuffer` | class | unsupported |  |
+| `IMemoryBuffer` | interface | implemented |  |
+| `IMemoryBufferReference` | interface | implemented |  |
+| `MemoryBuffer` | class | implemented |  |
 | `Point` | struct | implemented |  |
 | `Rect` | struct | implemented |  |
 | `Size` | struct | implemented |  |
@@ -1468,29 +1490,57 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `IPrintDocumentSource` | interface | unsupported |  |
-| `PrintManager` | class | unsupported |  |
-| `PrintManagerInterop` | class | unsupported |  |
-| `PrintMediaSize` | enum | unsupported |  |
-| `PrintOrientation` | enum | unsupported |  |
-| `PrintPageDescription` | struct | unsupported |  |
-| `PrintPageRange` | class | unsupported |  |
-| `PrintTask` | class | unsupported |  |
-| `PrintTaskCompletion` | enum | unsupported |  |
-| `PrintTaskOptions` | class | unsupported |  |
-| `PrintTaskRequestedEventArgs` | class | unsupported |  |
-| `StandardPrintTaskOptions` | class | unsupported |  |
+| `IPrintDocumentSource` | interface | implemented |  |
+| `IPrintTaskOptionsCore` | interface | implemented |  |
+| `IPrintTaskOptionsCoreProperties` | interface | implemented |  |
+| `IPrintTaskOptionsCoreUIConfiguration` | interface | implemented |  |
+| `PrintBinding` | enum | implemented |  |
+| `PrintBordering` | enum | implemented |  |
+| `PrintCollation` | enum | implemented |  |
+| `PrintColorMode` | enum | implemented |  |
+| `PrintDuplex` | enum | implemented |  |
+| `PrintHolePunch` | enum | implemented |  |
+| `PrintManager` | class | implemented |  |
+| `PrintManagerInterop` | class | implemented |  |
+| `PrintMediaSize` | enum | implemented |  |
+| `PrintMediaType` | enum | implemented |  |
+| `PrintOrientation` | enum | implemented |  |
+| `PrintPageDescription` | struct | implemented |  |
+| `PrintPageInfo` | class | implemented |  |
+| `PrintPageRange` | class | implemented |  |
+| `PrintPageRangeOptions` | class | implemented |  |
+| `PrintQuality` | enum | implemented |  |
+| `PrintStaple` | enum | implemented |  |
+| `PrintTask` | class | implemented |  |
+| `PrintTaskCompletedEventArgs` | class | implemented |  |
+| `PrintTaskCompletion` | enum | implemented |  |
+| `PrintTaskOptions` | class | implemented |  |
+| `PrintTaskProgressingEventArgs` | class | implemented |  |
+| `PrintTaskRequest` | class | implemented |  |
+| `PrintTaskRequestedDeferral` | class | implemented |  |
+| `PrintTaskRequestedEventArgs` | class | implemented |  |
+| `PrintTaskSourceRequestedArgs` | class | implemented |  |
+| `PrintTaskSourceRequestedDeferral` | class | implemented |  |
+| `PrintTaskSourceRequestedHandler` | class | implemented |  |
+| `StandardPrintTaskOptions` | class | implemented |  |
 
 ## Windows.Graphics.Printing.OptionDetails
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `IPrintOptionDetails` | interface | unsupported |  |
-| `PrintCustomItemListOptionDetails` | class | unsupported |  |
-| `PrintCustomToggleOptionDetails` | class | unsupported |  |
-| `PrintPageRangeOptionDetails` | class | unsupported |  |
-| `PrintTaskOptionChangedEventArgs` | class | unsupported |  |
-| `PrintTaskOptionDetails` | class | unsupported |  |
+| `IPrintCustomOptionDetails` | interface | implemented |  |
+| `IPrintItemListOptionDetails` | interface | implemented |  |
+| `IPrintOptionDetails` | interface | implemented |  |
+| `IPrintTextOptionDetails` | interface | implemented |  |
+| `PrintCustomItemDetails` | class | implemented |  |
+| `PrintCustomItemListOptionDetails` | class | implemented |  |
+| `PrintCustomTextOptionDetails` | class | implemented |  |
+| `PrintCustomToggleOptionDetails` | class | implemented |  |
+| `PrintOptionStates` | enum | implemented |  |
+| `PrintOptionType` | enum | implemented |  |
+| `PrintPageRangeOptionDetails` | class | implemented |  |
+| `PrintTaskOptionChangedEventArgs` | class | implemented |  |
+| `PrintTaskOptionDetails` | class | implemented |  |
 
 ## Windows.Media
 
@@ -1518,7 +1568,12 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `MediaSource` | class | unsupported | media playback is not implemented: MediaPlayerElement needs a GTK media backend (GtkMediaFile), and the GTK runtime of the Windows build has none that decodes a file (the WPF MediaElement tests skip for it), so playback cannot be verified |
+| `IMediaSource` | interface | implemented |  |
+| `MediaSource` | class | partial | `CreateFromMediaFrameSource (listed)` |
+| `MediaSourceError` | class | implemented |  |
+| `MediaSourceOpenOperationCompletedEventArgs` | class | implemented |  |
+| `MediaSourceState` | enum | implemented |  |
+| `MediaSourceStateChangedEventArgs` | class | implemented |  |
 
 ## Windows.Media.MediaProperties
 
@@ -1530,7 +1585,11 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `MediaPlayer` | class | unsupported |  |
+| `IMediaPlaybackSource` | interface | implemented |  |
+| `MediaPlayer` | class | implemented |  |
+| `MediaPlayerError` | enum | implemented |  |
+| `MediaPlayerFailedEventArgs` | class | implemented |  |
+| `MediaPlayerState` | enum | implemented |  |
 
 ## Windows.Storage
 
@@ -1633,9 +1692,9 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `CoreInputDeviceTypes` | enum | unsupported |  |
+| `CoreInputDeviceTypes` | enum | implemented |  |
 | `CorePhysicalKeyStatus` | struct | implemented |  |
-| `CoreVirtualKeyStates` | enum | unsupported |  |
+| `CoreVirtualKeyStates` | enum | implemented |  |
 
 ## Windows.UI.Input.Inking
 
@@ -1653,9 +1712,10 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `JumpList` | class | unsupported |  |
-| `JumpListItem` | class | unsupported |  |
-| `JumpListSystemGroupKind` | enum | unsupported |  |
+| `JumpList` | class | implemented |  |
+| `JumpListItem` | class | implemented |  |
+| `JumpListItemKind` | enum | implemented |  |
+| `JumpListSystemGroupKind` | enum | implemented |  |
 
 ## Windows.UI.Text
 
