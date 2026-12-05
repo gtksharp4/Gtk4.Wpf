@@ -62,6 +62,34 @@ public class CommandWeakRequeryTests
 		Assert.Equal(0, callCount);
 	}
 
+	[Fact]
+	public void A_live_Button_stays_subscribed_to_RequerySuggested_across_a_GC()
+	{
+		// RoutedCommand.CanExecuteChanged forwards to the weak RequerySuggested list, so the button must hold its
+		// own handler: otherwise a GC unsubscribes it and the button never re-enables (CommandSampleTests on CI).
+		GC.Collect();
+		GC.WaitForPendingFinalizers();
+		GC.Collect();
+		int before = CommandManager.LiveRequeryHandlerCount;
+
+		var btn = new System.Windows.Controls.Button
+		{
+			Command = new RoutedCommand("GcBtn", typeof(CommandWeakRequeryTests))
+		};
+		GC.Collect();
+		GC.WaitForPendingFinalizers();
+		GC.Collect();
+
+		try
+		{
+			Assert.Equal(before + 1, CommandManager.LiveRequeryHandlerCount);
+		}
+		finally
+		{
+			btn.Dispose();
+		}
+	}
+
 	// ── E3 ──────────────────────────────────────────────────────────────────────
 
 	[Fact]

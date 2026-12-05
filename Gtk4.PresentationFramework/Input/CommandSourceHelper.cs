@@ -11,6 +11,9 @@ internal sealed class CommandSourceHelper
 {
 	readonly ICommandSource _owner;
 	readonly Action _refreshEnabled;
+	// RoutedCommand.CanExecuteChanged forwards to CommandManager.RequerySuggested, which holds handlers weakly; as in
+	// WPF (ButtonBase keeps its handler in a field) the source keeps the delegate alive, or a GC silently unsubscribes it.
+	readonly EventHandler _canExecuteChanged;
 
 	ICommand? _currentCommand;
 
@@ -22,6 +25,7 @@ internal sealed class CommandSourceHelper
 	{
 		_owner = owner;
 		_refreshEnabled = refreshEnabled;
+		_canExecuteChanged = OnCanExecuteChanged;
 	}
 
 	/// <summary>
@@ -34,12 +38,12 @@ internal sealed class CommandSourceHelper
 		if (ReferenceEquals(oldCommand, newCommand)) return;
 
 		if (oldCommand != null)
-			oldCommand.CanExecuteChanged -= OnCanExecuteChanged;
+			oldCommand.CanExecuteChanged -= _canExecuteChanged;
 
 		_currentCommand = newCommand;
 
 		if (newCommand != null)
-			newCommand.CanExecuteChanged += OnCanExecuteChanged;
+			newCommand.CanExecuteChanged += _canExecuteChanged;
 
 		_refreshEnabled();
 	}
@@ -77,7 +81,7 @@ internal sealed class CommandSourceHelper
 	{
 		if (_currentCommand != null)
 		{
-			_currentCommand.CanExecuteChanged -= OnCanExecuteChanged;
+			_currentCommand.CanExecuteChanged -= _canExecuteChanged;
 			_currentCommand = null;
 		}
 	}
