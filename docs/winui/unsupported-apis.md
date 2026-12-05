@@ -155,6 +155,18 @@ Differences from Windows that apps can see:
 | `Microsoft.Xaml.Interactions` | the WinUI XAML Behaviors package binds the real Windows App SDK; its package is removed by the conversion |
 | `Microsoft.Graphics.Canvas` | Win2D binds Direct2D and the real Windows App SDK; its package is removed by the conversion |
 
+## Composition fallbacks
+
+Implemented types whose behaviour has a documented gap (the type exists, so it is not in the lists above):
+
+- `CompositionPath` / `CompositionPathGeometry`: only the geometries of `Microsoft.UI.Xaml.Media` (made by the layer)
+  draw. A path over any other `IGeometrySource2D` (a custom source, a Win2D `CanvasGeometry`) is accepted and draws
+  nothing, with no error.
+- `ElementCompositionPreview.GetElementVisual`: `Offset` starts at zero and is a **delta** from the layout position,
+  not the layout position as in WinUI; `Size` follows the element (updated on its size change) but layout does not
+  write `Offset`, so an implicit `Offset` animation with `this.FinalValue` does not run when layout moves the element.
+  `UIElement.Rotation` is the animation target `Rotation` (degrees) of the element's visual.
+
 ## Census items not implemented
 
 [census.md](census.md) ranks the real API by corpus use. The block below is read by
@@ -166,16 +178,42 @@ Format: `name | reason`, one per line.
 
 ```census-unsupported
 Windows.Media.Core.MediaSource.CreateFromMediaFrameSource | media capture is not implemented
-Microsoft.UI.Xaml.Hosting.ElementCompositionPreview | the Composition visual layer is not implemented
-Microsoft.UI.Composition.Visual | the Composition visual layer is not implemented
-Microsoft.UI.Xaml.UIElement.Translation | the Composition property system is not implemented
-Microsoft.UI.Xaml.UIElement.StartAnimation | Composition animations are not implemented
-Microsoft.UI.Xaml.Controls.ListViewBase.PrepareConnectedAnimation | connected animations are not implemented
-Microsoft.UI.Xaml.Controls.ListViewBase.TryStartConnectedAnimationAsync | connected animations are not implemented
+Microsoft.UI.Composition.ExpressionAnimation | expression animations need an evaluator for the Composition expression language (references to other objects' properties, math functions) driven every frame, which the layer does not have; key frame animations are implemented
+Microsoft.UI.Composition.CompositionAnimation.SetExpressionReferenceParameter | belongs to expression animations; it takes an IAnimationObject, an interface the layer does not declare
+Microsoft.UI.Composition.Compositor.CreateExpressionAnimation | expression animations are not implemented
+Microsoft.UI.Composition.Compositor.CreateEffectFactory | effects need an effect graph evaluated by the GPU compositor (Win2D IGraphicsEffect), which GTK does not offer
+Microsoft.UI.Composition.Compositor.CreateMaskBrush | mask brushes composite two brushes in the GPU compositor; the layer draws colour and linear gradient brushes only
+Microsoft.UI.Composition.Compositor.CreateSurfaceBrush | surface brushes show Win2D or image surfaces (CompositionDrawingSurface, ICompositionSurface), which the layer does not have
+Microsoft.UI.Composition.Compositor.CreateVisualSurface | visual surfaces render a visual tree into a texture for another brush, which the layer does not do
+Microsoft.UI.Composition.Compositor.CreateSpringVector3Animation | natural-motion animations (springs) are not implemented
+Microsoft.UI.Composition.SpringVector3NaturalMotionAnimation | natural-motion animations (springs) are not implemented
+Microsoft.UI.Composition.CompositionEffectBrush | effects need an effect graph evaluated by the GPU compositor, which GTK does not offer
+Microsoft.UI.Composition.CompositionEffectFactory | effects need an effect graph evaluated by the GPU compositor, which GTK does not offer
+Microsoft.UI.Composition.CompositionEffectSourceParameter | effects need an effect graph evaluated by the GPU compositor, which GTK does not offer
+Microsoft.UI.Composition.CompositionGraphicsDevice | the Win2D / Direct3D interop device has no GTK counterpart
+Microsoft.UI.Composition.CompositionMaskBrush | mask brushes are not implemented
+Microsoft.UI.Composition.CompositionMipmapSurface | surfaces come from the Win2D / Direct3D interop device, which has no GTK counterpart
+Microsoft.UI.Composition.CompositionSurfaceBrush | surface brushes need Win2D or image surfaces, which the layer does not have
+Microsoft.UI.Composition.CompositionVisualSurface | visual surfaces are not implemented
+Microsoft.UI.Composition.ICompositionSupportsSystemBackdrop | system backdrops (Mica, acrylic) are drawn by the Windows compositor behind the window; GTK has no equivalent
+Microsoft.UI.Composition.SystemBackdrops.DesktopAcrylicController | system backdrops are drawn by the Windows compositor behind the window; GTK has no equivalent
+Microsoft.UI.Composition.SystemBackdrops.DesktopAcrylicKind | system backdrops are drawn by the Windows compositor behind the window; GTK has no equivalent
+Microsoft.UI.Composition.SystemBackdrops.MicaController | system backdrops are drawn by the Windows compositor behind the window; GTK has no equivalent
+Microsoft.UI.Composition.SystemBackdrops.SystemBackdropConfiguration | system backdrops are drawn by the Windows compositor behind the window; GTK has no equivalent
+Microsoft.UI.Composition.SystemBackdrops.SystemBackdropTheme | system backdrops are drawn by the Windows compositor behind the window; GTK has no equivalent
+Microsoft.UI.Composition.Scenes.SceneAlphaMode | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart
+Microsoft.UI.Composition.Scenes.SceneAttributeSemantic | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart
+Microsoft.UI.Composition.Scenes.SceneMesh | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart
+Microsoft.UI.Composition.Scenes.SceneMeshRendererComponent | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart
+Microsoft.UI.Composition.Scenes.SceneMetallicRoughnessMaterial | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart
+Microsoft.UI.Composition.Scenes.SceneNode | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart
+Microsoft.UI.Composition.Scenes.SceneSurfaceMaterialInput | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart
+Microsoft.UI.Composition.Scenes.SceneVisual | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart
+Microsoft.UI.Composition.Scenes.SceneWrappingMode | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart
+Microsoft.UI.Xaml.Hosting.ElementCompositionPreview.GetScrollViewerManipulationPropertySet | the property set of a scroll viewer exists to feed expression animations (parallax), which are not implemented
 Microsoft.UI.Xaml.FrameworkElement.SetThemeResourceBinding | theme-resource bindings in code are not implemented
 Microsoft.UI.Xaml.Window.Width | not a member of the real Window: the census resolved the Gallery's own extension; use AppWindow.Resize
 Microsoft.UI.Xaml.Window.Height | not a member of the real Window: the census resolved the Gallery's own extension; use AppWindow.Resize
-Microsoft.UI.Xaml.Window.Compositor | the Composition layer is not implemented
 ```
 
 See also: [support-matrix.md](support-matrix.md) (per-type status), [census.md](census.md),

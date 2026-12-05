@@ -19,7 +19,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 |---|---|---|---|
 | `Microsoft.Graphics.DirectX` | 0 | 0 | 3 |
 | `Microsoft.UI` | 4 | 0 | 0 |
-| `Microsoft.UI.Composition` | 0 | 0 | 41 |
+| `Microsoft.UI.Composition` | 61 | 2 | 11 |
 | `Microsoft.UI.Composition.Scenes` | 0 | 0 | 9 |
 | `Microsoft.UI.Composition.SystemBackdrops` | 1 | 0 | 5 |
 | `Microsoft.UI.Content` | 0 | 0 | 2 |
@@ -28,18 +28,18 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.UI.System` | 0 | 0 | 1 |
 | `Microsoft.UI.Text` | 3 | 1 | 7 |
 | `Microsoft.UI.Windowing` | 12 | 0 | 4 |
-| `Microsoft.UI.Xaml` | 75 | 5 | 7 |
+| `Microsoft.UI.Xaml` | 76 | 4 | 7 |
 | `Microsoft.UI.Xaml.Automation` | 6 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation.Peers` | 43 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation.Provider` | 10 | 0 | 0 |
-| `Microsoft.UI.Xaml.Controls` | 261 | 9 | 83 |
+| `Microsoft.UI.Xaml.Controls` | 262 | 8 | 83 |
 | `Microsoft.UI.Xaml.Controls.AnimatedVisuals` | 0 | 0 | 7 |
 | `Microsoft.UI.Xaml.Controls.Charts` | 0 | 0 | 21 |
 | `Microsoft.UI.Xaml.Controls.Primitives` | 28 | 0 | 4 |
 | `Microsoft.UI.Xaml.Controls.Tabular` | 0 | 0 | 18 |
 | `Microsoft.UI.Xaml.Data` | 18 | 0 | 0 |
 | `Microsoft.UI.Xaml.Documents` | 14 | 0 | 3 |
-| `Microsoft.UI.Xaml.Hosting` | 0 | 0 | 1 |
+| `Microsoft.UI.Xaml.Hosting` | 0 | 1 | 0 |
 | `Microsoft.UI.Xaml.Input` | 46 | 0 | 0 |
 | `Microsoft.UI.Xaml.Markup` | 5 | 0 | 8 |
 | `Microsoft.UI.Xaml.Media` | 38 | 2 | 5 |
@@ -76,7 +76,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.Foundation.Metadata` | 1 | 0 | 0 |
 | `Windows.Globalization` | 6 | 0 | 0 |
 | `Windows.Globalization.NumberFormatting` | 3 | 1 | 2 |
-| `Windows.Graphics` | 3 | 0 | 0 |
+| `Windows.Graphics` | 4 | 0 | 0 |
 | `Windows.Graphics.Imaging` | 14 | 1 | 0 |
 | `Windows.Graphics.Printing` | 33 | 0 | 0 |
 | `Windows.Graphics.Printing.OptionDetails` | 13 | 0 | 0 |
@@ -101,7 +101,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.UI.StartScreen` | 4 | 0 | 0 |
 | `Windows.UI.Text` | 3 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 0 | 0 | 1 |
-| **Total** | 898 | 27 | 283 |
+| **Total** | 962 | 28 | 252 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -124,72 +124,105 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `AnimationDelayBehavior` | enum | unsupported |  |
-| `AnimationIterationBehavior` | enum | unsupported |  |
-| `CompositionAnimation` | class | unsupported |  |
-| `CompositionBitmapInterpolationMode` | enum | unsupported |  |
-| `CompositionBrush` | class | unsupported |  |
-| `CompositionColorBrush` | class | unsupported |  |
-| `CompositionColorSpace` | enum | unsupported |  |
-| `CompositionContainerShape` | class | unsupported |  |
-| `CompositionEffectBrush` | class | unsupported |  |
-| `CompositionEffectFactory` | class | unsupported |  |
-| `CompositionEffectSourceParameter` | class | unsupported |  |
-| `CompositionEllipseGeometry` | class | unsupported |  |
-| `CompositionGraphicsDevice` | class | unsupported |  |
-| `CompositionMaskBrush` | class | unsupported |  |
-| `CompositionMipmapSurface` | class | unsupported |  |
-| `CompositionObject` | class | unsupported |  |
-| `CompositionPath` | class | unsupported |  |
-| `CompositionPathGeometry` | class | unsupported |  |
-| `CompositionPropertySet` | class | unsupported |  |
-| `CompositionRoundedRectangleGeometry` | class | unsupported |  |
-| `CompositionSpriteShape` | class | unsupported |  |
-| `CompositionStretch` | enum | unsupported |  |
-| `CompositionStrokeCap` | enum | unsupported |  |
-| `CompositionStrokeLineJoin` | enum | unsupported |  |
-| `CompositionSurfaceBrush` | class | unsupported |  |
-| `CompositionVisualSurface` | class | unsupported |  |
-| `Compositor` | class | unsupported |  |
-| `ContainerVisual` | class | unsupported |  |
-| `CubicBezierEasingFunction` | class | unsupported |  |
-| `ExpressionAnimation` | class | unsupported |  |
-| `ICompositionSupportsSystemBackdrop` | interface | unsupported |  |
-| `InsetClip` | class | unsupported |  |
-| `LinearEasingFunction` | class | unsupported |  |
-| `ScalarKeyFrameAnimation` | class | unsupported |  |
-| `ShapeVisual` | class | unsupported |  |
-| `SpringVector3NaturalMotionAnimation` | class | unsupported |  |
-| `SpriteVisual` | class | unsupported |  |
-| `StepEasingFunction` | class | unsupported |  |
-| `Vector2KeyFrameAnimation` | class | unsupported |  |
-| `Vector3KeyFrameAnimation` | class | unsupported |  |
-| `Visual` | class | unsupported | the Composition visual layer is not implemented |
+| `AnimationController` | class | implemented |  |
+| `AnimationControllerProgressBehavior` | enum | implemented |  |
+| `AnimationDelayBehavior` | enum | implemented |  |
+| `AnimationDirection` | enum | implemented |  |
+| `AnimationIterationBehavior` | enum | implemented |  |
+| `AnimationStopBehavior` | enum | implemented |  |
+| `ColorKeyFrameAnimation` | class | implemented |  |
+| `CompositionAnimation` | class | partial | `SetExpressionReferenceParameter (listed)` |
+| `CompositionAnimationGroup` | class | implemented |  |
+| `CompositionBackfaceVisibility` | enum | implemented |  |
+| `CompositionBatchCompletedEventArgs` | class | implemented |  |
+| `CompositionBatchTypes` | enum | implemented |  |
+| `CompositionBitmapInterpolationMode` | enum | implemented |  |
+| `CompositionBorderMode` | enum | implemented |  |
+| `CompositionBrush` | class | implemented |  |
+| `CompositionClip` | class | implemented |  |
+| `CompositionColorBrush` | class | implemented |  |
+| `CompositionColorGradientStop` | class | implemented |  |
+| `CompositionColorGradientStopCollection` | class | implemented |  |
+| `CompositionColorSpace` | enum | implemented |  |
+| `CompositionCompositeMode` | enum | implemented |  |
+| `CompositionContainerShape` | class | implemented |  |
+| `CompositionEasingFunction` | class | implemented |  |
+| `CompositionEasingFunctionMode` | enum | implemented |  |
+| `CompositionEffectBrush` | class | unsupported | effects need an effect graph evaluated by the GPU compositor, which GTK does not offer |
+| `CompositionEffectFactory` | class | unsupported | effects need an effect graph evaluated by the GPU compositor, which GTK does not offer |
+| `CompositionEffectSourceParameter` | class | unsupported | effects need an effect graph evaluated by the GPU compositor, which GTK does not offer |
+| `CompositionEllipseGeometry` | class | implemented |  |
+| `CompositionGeometry` | class | implemented |  |
+| `CompositionGetValueStatus` | enum | implemented |  |
+| `CompositionGradientBrush` | class | implemented |  |
+| `CompositionGradientExtendMode` | enum | implemented |  |
+| `CompositionGraphicsDevice` | class | unsupported | the Win2D / Direct3D interop device has no GTK counterpart |
+| `CompositionLineGeometry` | class | implemented |  |
+| `CompositionLinearGradientBrush` | class | implemented |  |
+| `CompositionMappingMode` | enum | implemented |  |
+| `CompositionMaskBrush` | class | unsupported | mask brushes are not implemented |
+| `CompositionMipmapSurface` | class | unsupported | surfaces come from the Win2D / Direct3D interop device, which has no GTK counterpart |
+| `CompositionObject` | class | implemented |  |
+| `CompositionPath` | class | implemented |  |
+| `CompositionPathGeometry` | class | implemented |  |
+| `CompositionPropertySet` | class | implemented |  |
+| `CompositionRectangleGeometry` | class | implemented |  |
+| `CompositionRoundedRectangleGeometry` | class | implemented |  |
+| `CompositionScopedBatch` | class | implemented |  |
+| `CompositionShape` | class | implemented |  |
+| `CompositionShapeCollection` | class | implemented |  |
+| `CompositionSpriteShape` | class | implemented |  |
+| `CompositionStretch` | enum | implemented |  |
+| `CompositionStrokeCap` | enum | implemented |  |
+| `CompositionStrokeDashArray` | class | implemented |  |
+| `CompositionStrokeLineJoin` | enum | implemented |  |
+| `CompositionSurfaceBrush` | class | unsupported | surface brushes need Win2D or image surfaces, which the layer does not have |
+| `CompositionViewBox` | class | implemented |  |
+| `CompositionVisualSurface` | class | unsupported | visual surfaces are not implemented |
+| `Compositor` | class | partial | `CreateEffectFactory (listed)`, `CreateExpressionAnimation (listed)`, `CreateMaskBrush (listed)`, `CreateSpringVector3Animation (listed)`, `CreateSurfaceBrush (listed)`, `CreateVisualSurface (listed)` |
+| `ContainerVisual` | class | implemented |  |
+| `CubicBezierEasingFunction` | class | implemented |  |
+| `ExpressionAnimation` | class | unsupported | expression animations need an evaluator for the Composition expression language (references to other objects' properties, math functions) driven every frame, which the layer does not have; key frame animations are implemented |
+| `ICompositionAnimationBase` | interface | implemented |  |
+| `ICompositionSupportsSystemBackdrop` | interface | unsupported | system backdrops (Mica, acrylic) are drawn by the Windows compositor behind the window; GTK has no equivalent |
+| `ImplicitAnimationCollection` | class | implemented |  |
+| `InsetClip` | class | implemented |  |
+| `KeyFrameAnimation` | class | implemented |  |
+| `LinearEasingFunction` | class | implemented |  |
+| `ScalarKeyFrameAnimation` | class | implemented |  |
+| `ShapeVisual` | class | implemented |  |
+| `SpringVector3NaturalMotionAnimation` | class | unsupported | natural-motion animations (springs) are not implemented |
+| `SpriteVisual` | class | implemented |  |
+| `StepEasingFunction` | class | implemented |  |
+| `Vector2KeyFrameAnimation` | class | implemented |  |
+| `Vector3KeyFrameAnimation` | class | implemented |  |
+| `Visual` | class | implemented |  |
+| `VisualCollection` | class | implemented |  |
 
 ## Microsoft.UI.Composition.Scenes
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `SceneAlphaMode` | enum | unsupported |  |
-| `SceneAttributeSemantic` | enum | unsupported |  |
-| `SceneMesh` | class | unsupported |  |
-| `SceneMeshRendererComponent` | class | unsupported |  |
-| `SceneMetallicRoughnessMaterial` | class | unsupported |  |
-| `SceneNode` | class | unsupported |  |
-| `SceneSurfaceMaterialInput` | class | unsupported |  |
-| `SceneVisual` | class | unsupported |  |
-| `SceneWrappingMode` | enum | unsupported |  |
+| `SceneAlphaMode` | enum | unsupported | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart |
+| `SceneAttributeSemantic` | enum | unsupported | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart |
+| `SceneMesh` | class | unsupported | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart |
+| `SceneMeshRendererComponent` | class | unsupported | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart |
+| `SceneMetallicRoughnessMaterial` | class | unsupported | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart |
+| `SceneNode` | class | unsupported | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart |
+| `SceneSurfaceMaterialInput` | class | unsupported | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart |
+| `SceneVisual` | class | unsupported | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart |
+| `SceneWrappingMode` | enum | unsupported | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart |
 
 ## Microsoft.UI.Composition.SystemBackdrops
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `DesktopAcrylicController` | class | unsupported |  |
-| `DesktopAcrylicKind` | enum | unsupported |  |
-| `MicaController` | class | unsupported |  |
+| `DesktopAcrylicController` | class | unsupported | system backdrops are drawn by the Windows compositor behind the window; GTK has no equivalent |
+| `DesktopAcrylicKind` | enum | unsupported | system backdrops are drawn by the Windows compositor behind the window; GTK has no equivalent |
+| `MicaController` | class | unsupported | system backdrops are drawn by the Windows compositor behind the window; GTK has no equivalent |
 | `MicaKind` | enum | implemented |  |
-| `SystemBackdropConfiguration` | class | unsupported |  |
-| `SystemBackdropTheme` | enum | unsupported |  |
+| `SystemBackdropConfiguration` | class | unsupported | system backdrops are drawn by the Windows compositor behind the window; GTK has no equivalent |
+| `SystemBackdropTheme` | enum | unsupported | system backdrops are drawn by the Windows compositor behind the window; GTK has no equivalent |
 
 ## Microsoft.UI.Content
 
@@ -348,7 +381,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `TextTrimming` | enum | implemented |  |
 | `TextWrapping` | enum | implemented |  |
 | `Thickness` | struct | implemented |  |
-| `UIElement` | class | partial | `CenterPoint`, `ContextRequested`, `DragEnter`, `DragOver`, `Drop`, `OpacityTransition`, `PreviewKeyDown`, `PreviewKeyUp`, `Rotation`, `RotationTransition`, `Scale`, `ScaleTransition`, `StartAnimation (listed)`, `Transitions`, `Translation (listed)`, `TranslationTransition` |
+| `UIElement` | class | partial | `CenterPoint`, `ContextRequested`, `DragEnter`, `DragOver`, `Drop`, `OpacityTransition`, `PreviewKeyDown`, `PreviewKeyUp`, `Rotation`, `RotationTransition`, `Scale`, `ScaleTransition`, `Transitions`, `TranslationTransition` |
 | `UnhandledExceptionEventArgs` | class | implemented |  |
 | `UnhandledExceptionEventHandler` | class | implemented |  |
 | `Vector3Transition` | class | unsupported |  |
@@ -361,7 +394,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `VisualStateGroup` | class | implemented |  |
 | `VisualStateManager` | class | implemented |  |
 | `VisualTransition` | class | implemented |  |
-| `Window` | class | partial | `Compositor (listed)` |
+| `Window` | class | implemented |  |
 | `WindowActivatedEventArgs` | class | implemented |  |
 | `WindowActivationState` | enum | implemented |  |
 | `WindowEventArgs` | class | implemented |  |
@@ -603,7 +636,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ListBox` | class | implemented |  |
 | `ListBoxItem` | class | implemented |  |
 | `ListView` | class | implemented |  |
-| `ListViewBase` | class | partial | `PrepareConnectedAnimation (listed)`, `TryStartConnectedAnimationAsync (listed)` |
+| `ListViewBase` | class | implemented |  |
 | `ListViewItem` | class | implemented |  |
 | `ListViewPersistenceHelper` | class | unsupported |  |
 | `ListViewSelectionMode` | enum | implemented |  |
@@ -949,7 +982,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `ElementCompositionPreview` | class | unsupported | the Composition visual layer is not implemented |
+| `ElementCompositionPreview` | class | partial | `GetScrollViewerManipulationPropertySet (listed)` |
 
 ## Microsoft.UI.Xaml.Input
 
@@ -1462,6 +1495,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
+| `IGeometrySource2D` | interface | implemented |  |
 | `PointInt32` | struct | implemented |  |
 | `RectInt32` | struct | implemented |  |
 | `SizeInt32` | struct | implemented |  |

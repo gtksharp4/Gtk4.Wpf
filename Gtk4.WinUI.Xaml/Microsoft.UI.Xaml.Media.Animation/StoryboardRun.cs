@@ -231,5 +231,7 @@ static class AnimationClock
 	{
 		foreach (var run in _active.ToArray())
 			run.Tick(delta);
+		if (Manual)
+			global::Microsoft.UI.Composition.CompositionClock.Advance(delta);
 	}
 }
