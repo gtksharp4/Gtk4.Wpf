@@ -31,7 +31,8 @@ static class ResourceStore
 	static Dictionary<string, string>? Load(string map)
 	{
 		string baseDirectory = AppContext.BaseDirectory;
-		string key = baseDirectory + "|" + CultureInfo.CurrentUICulture.Name + "|" + map;
+		string key = baseDirectory + "|" + CultureInfo.CurrentUICulture.Name + "|"
+			+ global::Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride + "|" + map;
 		lock (_cache)
 		{
 			if (_cache.TryGetValue(key, out var cached))
@@ -46,6 +47,20 @@ static class ResourceStore
 	{
 		string strings = Path.Combine(baseDirectory, "Strings");
 		var languages = new List<string>();
+		string languageOverride = global::Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride;
+		if (languageOverride.Length > 0)
+		{
+			try
+			{
+				for (var culture = CultureInfo.GetCultureInfo(languageOverride); !string.IsNullOrEmpty(culture.Name);
+					culture = culture.Parent)
+					languages.Add(culture.Name);
+			}
+			catch (CultureNotFoundException)
+			{
+				languages.Add(languageOverride);
+			}
+		}
 		for (var culture = CultureInfo.CurrentUICulture; !string.IsNullOrEmpty(culture.Name); culture = culture.Parent)
 			languages.Add(culture.Name);
 		languages.Add("en-US");

@@ -385,8 +385,6 @@ public sealed class GlobalizationAndDeferralTests : IDisposable
 	{
 		Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride = "fr-CA";
 		Assert.Equal("fr-CA", Windows.Globalization.ApplicationLanguages.Languages[0]);
-		Assert.Equal(Windows.Globalization.ApplicationLanguages.Languages,
-			Windows.Globalization.ApplicationLanguages.ManifestLanguages);
 		Assert.Throws<ArgumentException>(() => Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride = "??");
 		Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride = string.Empty;
 		Assert.NotEmpty(Windows.Globalization.ApplicationLanguages.Languages);

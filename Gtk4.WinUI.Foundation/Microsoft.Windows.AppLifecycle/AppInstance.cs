@@ -141,16 +141,17 @@ public sealed class AppInstance
 		_server = null;
 		if (_lock != null)
 		{
-			_lock.Dispose();
-			_lock = null;
+			// The pid file goes before the lock, so a process that takes the lock next never has its file deleted.
 			try
 			{
 				File.Delete(_pidFile);
 			}
-			catch (IOException)
+			catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
 			{
-				// Another process that raced for the key replaces the file.
+				// A reader has it open; the next owner overwrites it.
 			}
+			_lock.Dispose();
+			_lock = null;
 		}
 	}
 
@@ -242,15 +243,43 @@ public sealed class AppInstance
 
 	static string PipeName(string key) => "Gtk4.WinUI.AppInstance." + Hash(key);
 
+	// The owner writes its pid after taking the lock, so wait briefly while the file is missing or names a dead process.
 	static uint ReadPid(string pidFile)
+	{
+		uint pid = 0;
+		for (var attempt = 0; attempt < 20; attempt++)
+		{
+			pid = ReadPidOnce(pidFile);
+			if (pid != 0 && IsRunning(pid))
+				return pid;
+			Thread.Sleep(25);
+		}
+		return pid;
+	}
+
+	static uint ReadPidOnce(string pidFile)
 	{
 		try
 		{
 			return uint.TryParse(File.ReadAllText(pidFile).Trim(), out var pid) ? pid : 0;
 		}
-		catch (IOException)
+		catch (Exception e) when (e is IOException || e is UnauthorizedAccessException)
 		{
 			return 0;
+		}
+	}
+
+	static bool IsRunning(uint pid)
+	{
+		try
+		{
+			using var process = System.Diagnostics.Process.GetProcessById((int)pid);
+			return !process.HasExited;
+		}
+		catch (Exception e) when (e is ArgumentException || e is InvalidOperationException
+			|| e is System.ComponentModel.Win32Exception)
+		{
+			return false;
 		}
 	}
 }

@@ -40,16 +40,16 @@ a rule is missing from the table below.
 | `Microsoft.UI.Xaml.Automation` | `AutomationProperties` `Name`, `AutomationId`, `HelpText`, `LabeledBy`, `AccessibilityView`, `LiveSetting`; `Automation.Peers` (`AutomationPeer`, `FrameworkElementAutomationPeer` and the stock control peers) and the common `Automation.Provider` patterns, served to the UI Automation tree |
 | `Windows.ApplicationModel.Resources`, `Microsoft.Windows.ApplicationModel.Resources` | `ResourceLoader` over the application's `.resw` files |
 | `Windows.ApplicationModel.Activation` | `ActivationKind`, `ApplicationExecutionState`, `IActivatedEventArgs`, `ILaunchActivatedEventArgs`, `IProtocolActivatedEventArgs`, `IFileActivatedEventArgs`, `IStartupTaskActivatedEventArgs`, `LaunchActivatedEventArgs`, `ProtocolActivatedEventArgs`, `FileActivatedEventArgs` |
-| `Microsoft.Windows.AppLifecycle` | ActivationRegistrationManager is not implemented; AppInstance is |
+| `Microsoft.Windows.AppLifecycle` | `AppInstance` (single-instance key through a per-user lock file, `Launch` and `Protocol` activation redirection over a named pipe, `Activated`; `Restart` restarts nothing and answers `Other`), `AppActivationArguments`, `ExtendedActivationKind` |
 | `Microsoft.Windows.ApplicationModel.WindowsAppRuntime` | `DeploymentManager`, `DeploymentResult`, `DeploymentStatus`, `DeploymentInitializeOptions`: `GetStatus` and `Initialize` answer `DeploymentStatus.Ok`, because the layer needs no Windows App Runtime install |
-| `Windows.Foundation.Metadata` | the metadata attributes are not implemented; ApiInformation is |
+| `Windows.Foundation.Metadata` | `ApiInformation` (reflection over the layer; contracts answered up to `UniversalApiContract` 7.0 and `FoundationContract` 3.0) |
 | `Windows.Graphics.Imaging` | `BitmapDecoder` (PNG, JPEG, GIF, BMP, TIFF: frames, `GetPixelDataAsync`, `GetSoftwareBitmapAsync`, `BitmapTransform` of scale, flip, rotation and crop), `BitmapEncoder` (the same formats, several frames for GIF and TIFF, transcoding), `SoftwareBitmap` (Bgra8, Rgba8, Gray8; no `IBuffer` members), `PixelDataProvider`, `BitmapFrame`, `BitmapCodecInformation`, the pixel, alpha, flip, rotation, interpolation, colour and EXIF enums. EXIF orientation and colour management are not applied |
 | `Windows.Storage.Streams` (references) | `RandomAccessStreamReference` from a file, a stream or a `file:`, `ms-appx:`, `ms-appdata:`, `http:` or `https:` URI; `DataPackage.SetBitmap`, `SetStorageItems` and `DataPackageView.GetBitmapAsync`, `GetStorageItemsAsync` (in-process); `Clipboard.IsHistoryEnabled` and `IsRoamingEnabled` answer false |
 | `Windows.Foundation.Collections` | `ValueSet` (values limited to WinRT value types, as the real one), `PropertySet`, `IPropertySet`, `IObservableMap<K, V>`, `IObservableVector<T>` |
-| `Windows.Globalization` | WinRT globalization types other than the identifiers, `DayOfWeek` and `NumberFormatting` are not implemented; use System.Globalization |
-| `Windows.ApplicationModel.Core` | CoreApplication is not implemented (AppRestartFailureReason is); use Microsoft.UI.Xaml.Application |
+| `Windows.Globalization` | `Language` (tag, display and native names, ISO 639-2 `AbbreviatedName`, `Script`, `LayoutDirection`), `ApplicationLanguages` (`Languages`, `ManifestLanguages`, in-memory `PrimaryLanguageOverride`, which also starts the `ResourceLoader` lookup), `CalendarIdentifiers`, `ClockIdentifiers`, `DayOfWeek` |
+| `Windows.ApplicationModel.Core` | `AppRestartFailureReason` |
 | `Windows.Globalization.NumberFormatting` | `INumberFormatter`, `INumberFormatter2`, `INumberParser`, `DecimalFormatter` |
-| `Windows.UI.Core` | CoreWindow and CoreDispatcher are not implemented (CorePhysicalKeyStatus is); use DispatcherQueue |
+| `Windows.UI.Core` | `CorePhysicalKeyStatus` |
 
 Some namespaces are implemented in part: `Windows.Graphics.Imaging`, `Windows.Globalization`, `Windows.UI.Core`, `Windows.ApplicationModel.Resources`,
 `Windows.ApplicationModel.Core`, `Microsoft.Windows.ApplicationModel.Resources`, `Microsoft.Windows.AppLifecycle` and
@@ -77,7 +77,7 @@ Differences from Windows that apps can see:
 | `Windows.Security` | WinRT credentials and cryptography are not implemented; use System.Security |
 | `Windows.Web` | WinRT web and HTTP clients are not implemented; use System.Net.Http |
 | `Windows.Data` | WinRT JSON and XML DOM types are not implemented; use System.Text.Json and System.Xml |
-| `Windows.Globalization` | WinRT globalization types other than the identifiers, `DayOfWeek` and `NumberFormatting` are not implemented; use System.Globalization |
+| `Windows.Globalization` | WinRT globalization types other than `Language`, `ApplicationLanguages`, the identifiers, `DayOfWeek` and the number formatters of `NumberFormatting` are not implemented; use System.Globalization |
 | `Windows.Gaming` | gaming and gamepad APIs are not implemented |
 | `Windows.Services` | Windows services (maps, store) are not implemented |
 | `Windows.Perception` | mixed reality APIs are not implemented |

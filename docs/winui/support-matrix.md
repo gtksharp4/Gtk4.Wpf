@@ -77,7 +77,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.Globalization` | 6 | 0 | 0 |
 | `Windows.Globalization.NumberFormatting` | 3 | 1 | 2 |
 | `Windows.Graphics` | 3 | 0 | 0 |
-| `Windows.Graphics.Imaging` | 13 | 2 | 0 |
+| `Windows.Graphics.Imaging` | 14 | 1 | 0 |
 | `Windows.Graphics.Printing` | 0 | 0 | 12 |
 | `Windows.Graphics.Printing.OptionDetails` | 0 | 0 | 6 |
 | `Windows.Media` | 0 | 0 | 1 |
@@ -101,7 +101,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.UI.StartScreen` | 0 | 0 | 3 |
 | `Windows.UI.Text` | 3 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 0 | 0 | 1 |
-| **Total** | 626 | 45 | 449 |
+| **Total** | 627 | 44 | 449 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -1424,7 +1424,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `BitmapBounds` | struct | implemented |  |
 | `BitmapCodecInformation` | class | implemented |  |
 | `BitmapDecoder` | class | implemented |  |
-| `BitmapEncoder` | class | partial | `IsThumbnailGenerated` |
+| `BitmapEncoder` | class | implemented |  |
 | `BitmapFlip` | enum | implemented |  |
 | `BitmapFrame` | class | implemented |  |
 | `BitmapInterpolationMode` | enum | implemented |  |

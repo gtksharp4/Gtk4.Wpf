@@ -182,6 +182,9 @@ public class UnsupportedWinRtScannerTests : IDisposable
 	[InlineData("using Windows.Graphics.Imaging;")]
 	[InlineData("var d = await Windows.Graphics.Imaging.BitmapDecoder.CreateAsync(s);")]
 	[InlineData("Windows.Storage.Streams.RandomAccessStreamReference r;")]
+	[InlineData("Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride = \"fr-FR\";")]
+	[InlineData("var l = new Windows.Globalization.Language(\"de-DE\");")]
+	[InlineData("var f = new Windows.Globalization.NumberFormatting.DecimalFormatter();")]
 	public void The_implemented_types_of_a_partly_implemented_namespace_are_not_reported(string source)
 	{
 		Assert.Empty(Scan(source + "\n"));
@@ -190,6 +193,7 @@ public class UnsupportedWinRtScannerTests : IDisposable
 	[Theory]
 	[InlineData("var d = Windows.UI.Core.CoreWindow.GetForCurrentThread();", "Windows.UI.Core")]
 	[InlineData("var c = new Windows.Globalization.Calendar();", "Windows.Globalization")]
+	[InlineData("var r = new Windows.Globalization.NumberFormatting.IncrementNumberRounder();", "Windows.Globalization")]
 	[InlineData("Windows.ApplicationModel.Resources.Core.ResourceManager m;", "Windows.ApplicationModel.Resources")]
 	[InlineData("Microsoft.Windows.AppLifecycle.ActivationRegistrationManager.RegisterForFileTypeActivation();",
 		"Microsoft.Windows.AppLifecycle")]
@@ -198,6 +202,36 @@ public class UnsupportedWinRtScannerTests : IDisposable
 	public void The_other_types_of_a_partly_implemented_namespace_are_still_reported(string source, string rule)
 	{
 		Assert.Equal(rule, Assert.Single(Scan(source + "\n")).Rule);
+	}
+
+	[Fact]
+	public void ImplementedTypes_lists_every_public_type_the_layer_declares_in_a_partly_implemented_namespace()
+	{
+		var typeDeclaration = new System.Text.RegularExpressions.Regex(
+			@"^public\s+(?:sealed\s+|static\s+|abstract\s+|partial\s+|readonly\s+)*(?:class|interface|enum|struct|record|delegate\s+[\w<>?,\s]+?)\s+(?<name>\w+)",
+			System.Text.RegularExpressions.RegexOptions.Multiline);
+		var declared = new HashSet<string>();
+		foreach (var project in new[] { "Gtk4.WinUI.Foundation", "Gtk4.WinUI.Xaml" })
+		{
+			foreach (var file in Directory.EnumerateFiles(RepoFile(project), "*.cs", SearchOption.AllDirectories))
+			{
+				if (file.Contains(Path.DirectorySeparatorChar + "obj" + Path.DirectorySeparatorChar)
+					|| file.Contains(Path.DirectorySeparatorChar + "obj-wsl" + Path.DirectorySeparatorChar))
+					continue;
+				var text = File.ReadAllText(file);
+				var ns = System.Text.RegularExpressions.Regex.Match(text, @"^namespace\s+(?<ns>[\w.]+)\s*;",
+					System.Text.RegularExpressions.RegexOptions.Multiline).Groups["ns"].Value;
+				if (Array.IndexOf(UnsupportedWinRtScanner.PartialNamespaces, ns) < 0)
+					continue;
+				foreach (System.Text.RegularExpressions.Match m in typeDeclaration.Matches(text))
+					declared.Add(ns + "." + m.Groups["name"].Value);
+			}
+		}
+
+		var missing = declared.Where(t => !UnsupportedWinRtScanner.ImplementedTypes.Contains(t)).OrderBy(t => t).ToList();
+
+		Assert.NotEmpty(declared);
+		Assert.True(missing.Count == 0, "Not in ImplementedTypes: " + string.Join(", ", missing));
 	}
 
 	[Fact]

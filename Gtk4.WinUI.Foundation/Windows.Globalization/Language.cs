@@ -20,6 +20,13 @@ public enum LanguageLayoutDirection
 /// </summary>
 public sealed class Language
 {
+	static readonly string[] _grandfathered =
+	{
+		"art-lojban", "cel-gaulish", "en-GB-oed", "i-ami", "i-bnn", "i-default", "i-enochian", "i-hak", "i-klingon",
+		"i-lux", "i-mingo", "i-navajo", "i-pwn", "i-tao", "i-tay", "i-tsu", "no-bok", "no-nyn", "sgn-BE-FR",
+		"sgn-BE-NL", "sgn-CH-DE", "zh-guoyu", "zh-hakka", "zh-min", "zh-min-nan", "zh-xiang",
+	};
+
 	static readonly Regex _wellFormed = new Regex(
 		@"^[A-Za-z]{2,3}(-[A-Za-z]{4})?(-([A-Za-z]{2}|[0-9]{3}))?(-([A-Za-z0-9]{5,8}|[0-9][A-Za-z0-9]{3}))*"
 		+ @"(-[A-WY-Za-wy-z0-9](-[A-Za-z0-9]{2,8})+)*(-[xX](-[A-Za-z0-9]{1,8})+)?$",
@@ -33,7 +40,7 @@ public sealed class Language
 			throw new ArgumentNullException(nameof(languageTag));
 		if (!IsWellFormed(languageTag))
 			throw new ArgumentException("The language tag is not well formed.", nameof(languageTag));
-		LanguageTag = languageTag;
+		LanguageTag = Canonicalize(languageTag);
 		try
 		{
 			_culture = CultureInfo.GetCultureInfo(languageTag);
@@ -52,8 +59,8 @@ public sealed class Language
 
 	public string NativeName => _culture.NativeName;
 
-	/// <summary>The Windows three-letter language name, for example ENU.</summary>
-	public string AbbreviatedName => _culture.ThreeLetterWindowsLanguageName;
+	/// <summary>The ISO 639-2 three-letter language code in upper case, for example ENG.</summary>
+	public string AbbreviatedName => _culture.ThreeLetterISOLanguageName.ToUpperInvariant();
 
 	public LanguageLayoutDirection LayoutDirection =>
 		_culture.TextInfo.IsRightToLeft ? LanguageLayoutDirection.Rtl : LanguageLayoutDirection.Ltr;
@@ -86,7 +93,40 @@ public sealed class Language
 		}
 	}
 
-	public static bool IsWellFormed(string languageTag) => languageTag != null && _wellFormed.IsMatch(languageTag);
+	public static bool IsWellFormed(string languageTag) => languageTag != null
+		&& (_wellFormed.IsMatch(languageTag) || IsPrivateUse(languageTag) || IsGrandfathered(languageTag));
+
+	static bool IsPrivateUse(string tag) =>
+		Regex.IsMatch(tag, @"^[xX](-[A-Za-z0-9]{1,8})+$", RegexOptions.CultureInvariant);
+
+	static bool IsGrandfathered(string tag) =>
+		Array.Exists(_grandfathered, g => string.Equals(g, tag, StringComparison.OrdinalIgnoreCase));
+
+	// Language lower case, script title case, region upper case, extensions lower case; grandfathered tags keep
+	// their registered form.
+	static string Canonicalize(string tag)
+	{
+		var registered = Array.Find(_grandfathered, g => string.Equals(g, tag, StringComparison.OrdinalIgnoreCase));
+		if (registered != null)
+			return registered;
+		var parts = tag.Split('-');
+		bool afterSingleton = false;
+		for (var i = 0; i < parts.Length; i++)
+		{
+			var part = parts[i];
+			if (afterSingleton || part.Length == 1 || i == 0)
+				parts[i] = part.ToLowerInvariant();
+			else if (part.Length == 4 && part.All(char.IsLetter))
+				parts[i] = char.ToUpperInvariant(part[0]) + part.Substring(1).ToLowerInvariant();
+			else if (part.Length == 2 && part.All(char.IsLetter))
+				parts[i] = part.ToUpperInvariant();
+			else
+				parts[i] = part.ToLowerInvariant();
+			if (part.Length == 1)
+				afterSingleton = true;
+		}
+		return string.Join("-", parts);
+	}
 
 	/// <summary>Always false: the layer has no input method languages to switch.</summary>
 	public static bool TrySetInputMethodLanguageTag(string languageTag) => false;

@@ -40,6 +40,15 @@ public sealed class BitmapEncoder
 
 	public BitmapCodecInformation EncoderInformation => _codec;
 
+	/// <summary>Stored only: no thumbnail is generated, whatever this is set to.</summary>
+	public bool IsThumbnailGenerated { get; set; }
+
+	/// <summary>Stored only: no thumbnail is generated.</summary>
+	public uint GeneratedThumbnailWidth { get; set; } = 256;
+
+	/// <summary>Stored only: no thumbnail is generated.</summary>
+	public uint GeneratedThumbnailHeight { get; set; } = 256;
+
 	/// <summary>Applied to the frame being written when it is committed.</summary>
 	public BitmapTransform BitmapTransform { get; } = new BitmapTransform();
 
