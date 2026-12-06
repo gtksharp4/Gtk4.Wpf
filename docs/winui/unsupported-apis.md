@@ -213,12 +213,6 @@ Microsoft.UI.Composition.CompositionEffectFactory | effects need an effect graph
 Microsoft.UI.Composition.CompositionEffectSourceParameter | effects need an effect graph evaluated by the GPU compositor, which GTK does not offer
 Microsoft.UI.Composition.CompositionGraphicsDevice | the Win2D / Direct3D interop device has no GTK counterpart
 Microsoft.UI.Composition.CompositionMipmapSurface | surfaces come from the Win2D / Direct3D interop device, which has no GTK counterpart
-Microsoft.UI.Composition.ICompositionSupportsSystemBackdrop | system backdrops (Mica, acrylic) are drawn by the Windows compositor behind the window; GTK has no equivalent
-Microsoft.UI.Composition.SystemBackdrops.DesktopAcrylicController | system backdrops are drawn by the Windows compositor behind the window; GTK has no equivalent
-Microsoft.UI.Composition.SystemBackdrops.DesktopAcrylicKind | system backdrops are drawn by the Windows compositor behind the window; GTK has no equivalent
-Microsoft.UI.Composition.SystemBackdrops.MicaController | system backdrops are drawn by the Windows compositor behind the window; GTK has no equivalent
-Microsoft.UI.Composition.SystemBackdrops.SystemBackdropConfiguration | system backdrops are drawn by the Windows compositor behind the window; GTK has no equivalent
-Microsoft.UI.Composition.SystemBackdrops.SystemBackdropTheme | system backdrops are drawn by the Windows compositor behind the window; GTK has no equivalent
 Microsoft.UI.Composition.Scenes.SceneAlphaMode | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart
 Microsoft.UI.Composition.Scenes.SceneAttributeSemantic | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart
 Microsoft.UI.Composition.Scenes.SceneMesh | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart
@@ -248,7 +242,6 @@ Microsoft.UI.Text.ITextRange.CharacterFormat | the RichEditBox holds plain text:
 Microsoft.UI.Text.ITextRange.ParagraphFormat | the RichEditBox holds plain text: there are no paragraph formats
 Microsoft.UI.Text.RichEditTextDocument.GetMathML | the RichEditBox does not render or edit math
 Microsoft.UI.Text.RichEditTextDocument.SetMathML | the RichEditBox does not render or edit math
-Microsoft.UI.System.ThemeSettings | the namespace Microsoft.UI.System, once declared, makes every bare System.* reference in the layer's own Microsoft.UI.* code resolve into it; the type waits for a sweep of those references to global::System. The high-contrast reading it would give is available as Windows.UI.ViewManagement.AccessibilitySettings.
 WinRT.ComWrappersSupport | its members marshal COM objects and interface pointers (InitializeComWrappers, TryUnwrapObject, CreateCCWForObject); the layer has no COM objects to wrap
 ```
 
