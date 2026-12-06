@@ -80,6 +80,13 @@ public class AnimatedVisualSourceTests : GtkTestBase, IDisposable
 					yield return sprite2;
 	}
 
+	// Two frames: a value that reads a progress-bound property set sees it one frame after the progress changed.
+	static void SettleProgress(IAnimatedVisual visual, float progress)
+	{
+		SetProgress(visual, progress);
+		Step(16);
+	}
+
 	static void SetProgress(IAnimatedVisual visual, float progress)
 	{
 		visual.RootVisual.Properties.InsertScalar("Progress", progress);
@@ -88,7 +95,7 @@ public class AnimatedVisualSourceTests : GtkTestBase, IDisposable
 
 	[Theory]
 	[MemberData(nameof(Sources))]
-	public void Every_source_creates_a_48_pixel_visual_with_a_progress_property(string name, long unused)
+	public void Every_source_creates_a_48_pixel_visual_with_a_progress_property(string name, long unusedColumn)
 	{
 		Run(() =>
 		{
@@ -110,6 +117,10 @@ public class AnimatedVisualSourceTests : GtkTestBase, IDisposable
 	[InlineData("Back", 1.3333333)]
 	[InlineData("Find", 1.3333333)]
 	[InlineData("GlobalNavigationButton", 1.3333333)]
+	[InlineData("ChevronDownSmall", 0.4833333)]
+	[InlineData("ChevronRightDownSmall", 3.6666666)]
+	[InlineData("ChevronUpDownSmall", 4.3333333)]
+	[InlineData("Settings", 2.0)]
 	public void The_durations_are_the_ones_of_the_lottie_files(string name, double seconds)
 	{
 		Run(() =>
@@ -166,7 +177,7 @@ public class AnimatedVisualSourceTests : GtkTestBase, IDisposable
 
 	[Theory]
 	[MemberData(nameof(Sources))]
-	public void Every_marker_pair_is_ordered_inside_the_progress_range(string name, long unused)
+	public void Every_marker_pair_is_ordered_inside_the_progress_range(string name, long unusedColumn)
 	{
 		var markers = Make(name).Markers;
 		var starts = markers.Keys.Where(k => k.EndsWith("_Start")).ToList();
@@ -183,7 +194,7 @@ public class AnimatedVisualSourceTests : GtkTestBase, IDisposable
 
 	[Theory]
 	[MemberData(nameof(Sources))]
-	public void The_default_foreground_is_black_and_SetColorProperty_recolours_a_created_visual(string name, long unused)
+	public void The_default_foreground_is_black_and_SetColorProperty_recolours_a_created_visual(string name, long unusedColumn)
 	{
 		Run(() =>
 		{
@@ -262,6 +273,98 @@ public class AnimatedVisualSourceTests : GtkTestBase, IDisposable
 		});
 	}
 
+
+	[Theory]
+	[MemberData(nameof(Sources))]
+	public void Disposing_a_visual_releases_its_animations_from_the_clock(string name, long unusedColumn)
+	{
+		Run(() =>
+		{
+			var source = Make(name);
+			var baseline = CompositionClock.RunCount;
+			var tickers = CompositionClock.TickerCount;
+			for (int i = 0; i < 5; i++)
+			{
+				var visual = source.TryCreateAnimatedVisual(Compositor, out _);
+				Assert.True(CompositionClock.RunCount > baseline);
+				visual.Dispose();
+				Assert.Equal(baseline, CompositionClock.RunCount);
+			}
+			GC.Collect();
+			GC.WaitForPendingFinalizers();
+			Assert.Equal(tickers, CompositionClock.TickerCount);
+		});
+	}
+
+	static IEnumerable<Vector2> ShapeOffsets(Visual visual)
+	{
+		if (visual is ShapeVisual shapeVisual)
+			foreach (var shape in shapeVisual.Shapes)
+				foreach (var offset in ShapeOffsets(shape))
+					yield return offset;
+		if (visual is ContainerVisual container)
+			foreach (var child in container.Children)
+				foreach (var offset in ShapeOffsets(child))
+					yield return offset;
+	}
+
+	static IEnumerable<Vector2> ShapeOffsets(CompositionShape shape)
+	{
+		yield return shape.Offset;
+		if (shape is CompositionContainerShape container)
+			foreach (var inner in container.Shapes)
+				foreach (var offset in ShapeOffsets(inner))
+					yield return offset;
+	}
+
+	[Fact]
+	public void Find_moves_the_handle_through_the_values_between_its_poses()
+	{
+		Run(() =>
+		{
+			var visual = new AnimatedFindVisualSource().TryCreateAnimatedVisual(Compositor, out _);
+			SettleProgress(visual, 0.1f);
+			Assert.Contains(ShapeOffsets(visual.RootVisual), o => Math.Abs(o.X - 5.647f) < 0.01f);
+			SettleProgress(visual, 0.18f);
+			Assert.Contains(ShapeOffsets(visual.RootVisual), o => o.X > 5.7f && o.X < 7.3f
+				&& Math.Abs(o.X - 5.647f) > 0.05f && o.Y < -249.4f && o.Y > -250.9f);
+			SettleProgress(visual, 0.2375f);
+			Assert.Contains(ShapeOffsets(visual.RootVisual), o => Math.Abs(o.X - 7.397f) < 0.01f);
+		});
+	}
+
+	[Fact]
+	public void Back_returns_the_arrow_from_the_pressed_pose_through_the_in_between_values()
+	{
+		Run(() =>
+		{
+			var source = new AnimatedBackVisualSource();
+			var visual = source.TryCreateAnimatedVisual(Compositor, out _);
+			var pressed = ((ContainerVisual)visual.RootVisual).Children.Cast<ContainerVisual>().First();
+			var arrow = Assert.IsType<CompositionContainerShape>(
+				((ShapeVisual)pressed.Children.First()).Shapes.OfType<CompositionContainerShape>().Single());
+			SettleProgress(visual, 0.625f);
+			Assert.Equal(20.25f, arrow.Offset.X, 2);
+			SettleProgress(visual, 0.68f);
+			Assert.InRange(arrow.Offset.X, 20.3f, 23.9f);
+			SettleProgress(visual, 0.7375f);
+			Assert.Equal(24f, arrow.Offset.X, 2);
+		});
+	}
+
+	[Fact]
+	public void A_step_easing_with_a_single_frame_initial_step_leaves_it_at_once()
+	{
+		var compositor = new Compositor();
+		var holdThenStep = compositor.CreateStepEasingFunction();
+		holdThenStep.IsFinalStepSingleFrame = true;
+		var stepThenHold = compositor.CreateStepEasingFunction();
+		stepThenHold.IsInitialStepSingleFrame = true;
+		Assert.Equal(0f, holdThenStep.Ease(0.5f));
+		Assert.Equal(1f, stepThenHold.Ease(0.01f));
+		Assert.Equal(0f, stepThenHold.Ease(0f));
+		Assert.Equal(1f, stepThenHold.Ease(1f));
+	}
 	[Fact]
 	public void An_icon_with_a_source_draws_it_and_the_fallback_is_used_without_one()
 	{

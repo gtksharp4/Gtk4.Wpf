@@ -11,8 +11,8 @@ namespace Microsoft.UI.Xaml.Controls.AnimatedVisuals;
 /// The animated Settings icon of WinUI. The composition tree is the Lottie-generated one of microsoft-ui-xaml
 /// (MIT, the LottieGen output ported to C#): the same shapes, key frames and markers, built on the layer's
 /// composition engine. The "Foreground" colour property (<see cref="IAnimatedVisualSource2.SetColorProperty"/>)
-/// colours the icon. Simplification: a key frame that holds an expression (the generator's smoothing between two
-/// Lottie segments) holds the value of the key frame before it in this layer's animation runtime.
+/// colours the icon. Expression key frames (the generator's smoothing between two Lottie segments) are evaluated
+/// by the animation runtime against the progress-bound properties, like the other key frames.
 /// </summary>
 public sealed class AnimatedSettingsVisualSource : IAnimatedVisualSource, IAnimatedVisualSource2
 {
@@ -89,7 +89,11 @@ public sealed class AnimatedSettingsVisualSource : IAnimatedVisualSource, IAnima
 
 		public Vector2 Size => new Vector2(48.0F, 48.0F);
 
-		public void Dispose() => _root?.Dispose();
+		public void Dispose()
+		{
+			DisposeAnimatedObjects();
+			_root?.Dispose();
+		}
 
 		BooleanKeyFrameAnimation IsVisibleBooleanAnimation_0()
 		{

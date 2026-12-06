@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Numerics;
 using Microsoft.UI.Composition;
 using global::Windows.Graphics;
@@ -14,6 +15,7 @@ abstract class LottieVisualBase
 {
 	readonly ExpressionAnimation _reusableExpressionAnimation;
 	readonly CompositionPropertySet _themeProperties;
+	readonly List<CompositionObject> _animated = new List<CompositionObject>();
 
 	protected LottieVisualBase(Compositor compositor, CompositionPropertySet themeProperties, long durationTicks)
 	{
@@ -27,13 +29,15 @@ abstract class LottieVisualBase
 
 	protected long DurationTicks { get; }
 
-	protected static void StartProgressBoundAnimation(CompositionObject target, string animatedPropertyName,
+	protected void StartProgressBoundAnimation(CompositionObject target, string animatedPropertyName,
 		CompositionAnimation animation, ExpressionAnimation controllerProgressExpression)
 	{
 		target.StartAnimation(animatedPropertyName, animation);
 		var controller = target.TryGetAnimationController(animatedPropertyName);
 		controller.Pause();
 		controller.StartAnimation("Progress", controllerProgressExpression);
+		_animated.Add(target);
+		_animated.Add(controller);
 	}
 
 	protected void BindProperty(CompositionObject target, string animatedPropertyName, string expression,
@@ -43,9 +47,18 @@ abstract class LottieVisualBase
 		_reusableExpressionAnimation.Expression = expression;
 		_reusableExpressionAnimation.SetReferenceParameter(referenceParameterName, referencedObject);
 		target.StartAnimation(animatedPropertyName, _reusableExpressionAnimation);
+		_animated.Add(target);
 	}
 
 	protected CompositionPropertySet ThemeProperties => _themeProperties;
+
+	/// <summary>Stops every animation the visual started: they are held by the clock until their target is disposed.</summary>
+	protected void DisposeAnimatedObjects()
+	{
+		foreach (var item in _animated)
+			item.Dispose();
+		_animated.Clear();
+	}
 
 	protected BooleanKeyFrameAnimation CreateBooleanKeyFrameAnimation(float initialProgress, bool initialValue)
 	{

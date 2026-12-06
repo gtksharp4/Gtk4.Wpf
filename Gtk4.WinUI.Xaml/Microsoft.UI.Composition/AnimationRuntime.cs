@@ -11,10 +11,29 @@ namespace Microsoft.UI.Composition;
 sealed class CompositionAnimationPlan
 {
 	readonly List<KeyFrameAnimation.KeyFrame> _frames;
+	readonly Dictionary<string, object?> _parameters;
+	readonly Dictionary<KeyFrameAnimation.KeyFrame, CompiledExpression> _expressions =
+		new Dictionary<KeyFrameAnimation.KeyFrame, CompiledExpression>();
 
 	public CompositionAnimationPlan(KeyFrameAnimation source)
 	{
 		_frames = source.Frames.ToList();
+		_parameters = source.SnapshotParameters();
+		foreach (var frame in _frames)
+		{
+			if (frame.Expression == null
+				|| frame.Expression.Equals("this.FinalValue", StringComparison.OrdinalIgnoreCase)
+				|| frame.Expression.Equals("this.StartingValue", StringComparison.OrdinalIgnoreCase))
+				continue;
+			try
+			{
+				_expressions[frame] = ExpressionParser.Parse(frame.Expression);
+			}
+			catch (Exception e) when (e is ArgumentException || e is InvalidOperationException)
+			{
+				// An expression the parser does not know keeps the previous frame's value.
+			}
+		}
 		Duration = source.Duration;
 		Delay = source.DelayTime;
 		DelayBehavior = source.DelayBehavior;
@@ -24,6 +43,8 @@ sealed class CompositionAnimationPlan
 		StopBehavior = source.StopBehavior;
 		ColorSpace = (source as ColorKeyFrameAnimation)?.InterpolationColorSpace ?? CompositionColorSpace.Auto;
 	}
+
+	public bool HasExpressions => _expressions.Count > 0;
 
 	public TimeSpan Duration { get; }
 
@@ -68,6 +89,23 @@ sealed class CompositionAnimationPlan
 				return final ?? initial;
 			if (frame.Expression.Equals("this.StartingValue", StringComparison.OrdinalIgnoreCase))
 				return initial;
+			if (_expressions.TryGetValue(frame, out var compiled))
+			{
+				try
+				{
+					return compiled.Evaluate(new ExpressionContext
+					{
+						Parameters = _parameters,
+						StartingValue = initial,
+						FinalValue = final ?? initial,
+						CurrentValue = () => initial,
+					});
+				}
+				catch (Exception)
+				{
+					// An error while evaluating keeps the previous frame's value, like an ExpressionAnimation.
+				}
+			}
 			return index > 0 ? ValueOf(index - 1) : initial;
 		}
 
@@ -168,7 +206,12 @@ sealed class CompositionAnimationRun
 		if (_controller != null)
 		{
 			if (_controller.IsPaused)
+			{
+				// A frame that reads a property set follows it while the animation is held at its progress.
+				if (_plan.HasExpressions)
+					Apply();
 				return;
+			}
 			delta = TimeSpan.FromTicks((long)(delta.Ticks * _controller.PlaybackRate));
 		}
 		delta = TimeSpan.FromTicks((long)(delta.Ticks * _target.Compositor.GlobalPlaybackRate));
