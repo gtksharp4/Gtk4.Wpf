@@ -4,7 +4,7 @@ using Microsoft.UI.Xaml.Controls;
 
 namespace Microsoft.UI.Xaml.Automation.Peers;
 
-public class GridViewAutomationPeer : ListViewBaseAutomationPeer
+public partial class GridViewAutomationPeer : ListViewBaseAutomationPeer
 {
 	public GridViewAutomationPeer(GridView owner) : base(owner)
 	{

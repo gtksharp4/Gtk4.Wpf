@@ -418,6 +418,9 @@ public sealed class AutoSuggestBox : ItemsControl
 	void RaiseSuggestionChosen(object item) =>
 		_suggestionChosen?.Invoke(this, new AutoSuggestBoxSuggestionChosenEventArgs { SelectedItem = item });
 
+	/// <summary>Submits the typed text as the query (the automation Invoke): QuerySubmitted, then the list closes.</summary>
+	internal void SubmitTypedQuery() => SubmitQuery(null);
+
 	void SubmitQuery(object? chosen)
 	{
 		_querySubmitted?.Invoke(this, new AutoSuggestBoxQuerySubmittedEventArgs

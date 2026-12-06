@@ -30,7 +30,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.UI.Windowing` | 16 | 0 | 0 |
 | `Microsoft.UI.Xaml` | 114 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation` | 6 | 0 | 0 |
-| `Microsoft.UI.Xaml.Automation.Peers` | 43 | 0 | 0 |
+| `Microsoft.UI.Xaml.Automation.Peers` | 107 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation.Provider` | 10 | 0 | 0 |
 | `Microsoft.UI.Xaml.Controls` | 407 | 0 | 30 |
 | `Microsoft.UI.Xaml.Controls.AnimatedVisuals` | 7 | 0 | 0 |
@@ -106,7 +106,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.UI.StartScreen` | 4 | 0 | 0 |
 | `Windows.UI.Text` | 4 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 1 | 0 | 0 |
-| **Total** | 1477 | 3 | 111 |
+| **Total** | 1541 | 3 | 111 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -522,6 +522,11 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
 | `AccessibilityView` | enum | implemented |  |
+| `AnimatedVisualPlayerAutomationPeer` | class | implemented |  |
+| `AppBarAutomationPeer` | class | implemented |  |
+| `AppBarButtonAutomationPeer` | class | implemented |  |
+| `AppBarToggleButtonAutomationPeer` | class | implemented |  |
+| `AutoSuggestBoxAutomationPeer` | class | implemented |  |
 | `AutomationControlType` | enum | implemented |  |
 | `AutomationEvents` | enum | implemented |  |
 | `AutomationHeadingLevel` | enum | implemented |  |
@@ -530,40 +535,99 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `AutomationNotificationProcessing` | enum | implemented |  |
 | `AutomationOrientation` | enum | implemented |  |
 | `AutomationPeer` | class | implemented |  |
+| `BreadcrumbBarItemAutomationPeer` | class | implemented |  |
 | `ButtonAutomationPeer` | class | implemented |  |
 | `ButtonBaseAutomationPeer` | class | implemented |  |
+| `CalendarDatePickerAutomationPeer` | class | implemented |  |
 | `CheckBoxAutomationPeer` | class | implemented |  |
 | `ComboBoxAutomationPeer` | class | implemented |  |
 | `ComboBoxItemAutomationPeer` | class | implemented |  |
+| `ComboBoxItemDataAutomationPeer` | class | implemented |  |
+| `DatePickerAutomationPeer` | class | implemented |  |
+| `DatePickerFlyoutPresenterAutomationPeer` | class | implemented |  |
+| `DropDownButtonAutomationPeer` | class | implemented |  |
 | `ExpanderAutomationPeer` | class | implemented |  |
+| `FlipViewAutomationPeer` | class | implemented |  |
+| `FlipViewItemAutomationPeer` | class | implemented |  |
+| `FlipViewItemDataAutomationPeer` | class | implemented |  |
+| `FlyoutPresenterAutomationPeer` | class | implemented |  |
 | `FrameworkElementAutomationPeer` | class | implemented |  |
 | `GridViewAutomationPeer` | class | implemented |  |
+| `GridViewHeaderItemAutomationPeer` | class | implemented |  |
 | `GridViewItemAutomationPeer` | class | implemented |  |
+| `GridViewItemDataAutomationPeer` | class | implemented |  |
+| `GroupItemAutomationPeer` | class | implemented |  |
+| `HubAutomationPeer` | class | implemented |  |
+| `HubSectionAutomationPeer` | class | implemented |  |
 | `HyperlinkButtonAutomationPeer` | class | implemented |  |
+| `ImageAutomationPeer` | class | implemented |  |
+| `InfoBarAutomationPeer` | class | implemented |  |
+| `ItemAutomationPeer` | class | implemented |  |
+| `ItemContainerAutomationPeer` | class | implemented |  |
 | `ItemsControlAutomationPeer` | class | implemented |  |
+| `ItemsViewAutomationPeer` | class | implemented |  |
+| `ListBoxAutomationPeer` | class | implemented |  |
+| `ListBoxItemAutomationPeer` | class | implemented |  |
+| `ListBoxItemDataAutomationPeer` | class | implemented |  |
+| `ListPickerFlyoutPresenterAutomationPeer` | class | implemented |  |
 | `ListViewAutomationPeer` | class | implemented |  |
 | `ListViewBaseAutomationPeer` | class | implemented |  |
+| `ListViewBaseHeaderItemAutomationPeer` | class | implemented |  |
+| `ListViewHeaderItemAutomationPeer` | class | implemented |  |
 | `ListViewItemAutomationPeer` | class | implemented |  |
+| `ListViewItemDataAutomationPeer` | class | implemented |  |
+| `MediaPlayerElementAutomationPeer` | class | implemented |  |
+| `MediaTransportControlsAutomationPeer` | class | implemented |  |
 | `MenuBarAutomationPeer` | class | implemented |  |
 | `MenuBarItemAutomationPeer` | class | implemented |  |
+| `MenuFlyoutItemAutomationPeer` | class | implemented |  |
+| `MenuFlyoutPresenterAutomationPeer` | class | implemented |  |
 | `NavigationViewAutomationPeer` | class | implemented |  |
 | `NavigationViewItemAutomationPeer` | class | implemented |  |
 | `NumberBoxAutomationPeer` | class | implemented |  |
 | `PasswordBoxAutomationPeer` | class | implemented |  |
 | `PatternInterface` | enum | implemented |  |
+| `PersonPictureAutomationPeer` | class | implemented |  |
+| `PickerFlyoutPresenterAutomationPeer` | class | implemented |  |
+| `PipsPagerAutomationPeer` | class | implemented |  |
+| `PivotAutomationPeer` | class | implemented |  |
+| `PivotItemAutomationPeer` | class | implemented |  |
+| `PivotItemDataAutomationPeer` | class | implemented |  |
 | `ProgressBarAutomationPeer` | class | implemented |  |
+| `ProgressRingAutomationPeer` | class | implemented |  |
 | `RadioButtonAutomationPeer` | class | implemented |  |
+| `RadioButtonsAutomationPeer` | class | implemented |  |
 | `RangeBaseAutomationPeer` | class | implemented |  |
+| `RatingControlAutomationPeer` | class | implemented |  |
+| `RepeatButtonAutomationPeer` | class | implemented |  |
+| `RepeaterAutomationPeer` | class | implemented |  |
+| `RichEditBoxAutomationPeer` | class | implemented |  |
+| `RichTextBlockAutomationPeer` | class | implemented |  |
+| `RichTextBlockOverflowAutomationPeer` | class | implemented |  |
+| `ScrollBarAutomationPeer` | class | implemented |  |
+| `ScrollPresenterAutomationPeer` | class | implemented |  |
 | `ScrollViewerAutomationPeer` | class | implemented |  |
 | `SelectorAutomationPeer` | class | implemented |  |
+| `SelectorBarItemAutomationPeer` | class | implemented |  |
+| `SelectorItemAutomationPeer` | class | implemented |  |
+| `SemanticZoomAutomationPeer` | class | implemented |  |
 | `SliderAutomationPeer` | class | implemented |  |
+| `SplitButtonAutomationPeer` | class | implemented |  |
+| `SplitMenuFlyoutItemAutomationPeer` | class | implemented |  |
 | `TabViewAutomationPeer` | class | implemented |  |
 | `TabViewItemAutomationPeer` | class | implemented |  |
+| `TeachingTipAutomationPeer` | class | implemented |  |
 | `TextBlockAutomationPeer` | class | implemented |  |
 | `TextBoxAutomationPeer` | class | implemented |  |
+| `ThumbAutomationPeer` | class | implemented |  |
+| `TimePickerAutomationPeer` | class | implemented |  |
+| `TimePickerFlyoutPresenterAutomationPeer` | class | implemented |  |
 | `ToggleButtonAutomationPeer` | class | implemented |  |
+| `ToggleMenuFlyoutItemAutomationPeer` | class | implemented |  |
+| `ToggleSplitButtonAutomationPeer` | class | implemented |  |
 | `ToggleSwitchAutomationPeer` | class | implemented |  |
 | `TreeViewItemAutomationPeer` | class | implemented |  |
+| `WebView2AutomationPeer` | class | implemented |  |
 
 ## Microsoft.UI.Xaml.Automation.Provider
 
