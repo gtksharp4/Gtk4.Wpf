@@ -4,7 +4,7 @@ using System.Numerics;
 namespace Microsoft.UI.Composition;
 
 /// <summary>Maps the linear progress of a key frame segment (0 to 1) to the eased progress.</summary>
-public class CompositionEasingFunction : CompositionObject
+public partial class CompositionEasingFunction : CompositionObject
 {
 	internal CompositionEasingFunction(Compositor compositor) : base(compositor)
 	{

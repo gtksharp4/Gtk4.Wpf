@@ -47,6 +47,7 @@ static class VectorMath
 			case Vector4 a when to is Vector4 b: return Vector4.Lerp(a, b, t);
 			case Quaternion a when to is Quaternion b: return Quaternion.Slerp(a, b, t);
 			case Color a when to is Color b: return LerpColor(a, b, t, space);
+			case CompositionPath a when to is CompositionPath b: return PathMorph.Lerp(a, b, t);
 			case bool a: return t < 1f ? a : to;
 			default: return t < 1f ? from : to;
 		}
