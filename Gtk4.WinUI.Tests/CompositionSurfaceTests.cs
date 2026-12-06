@@ -295,9 +295,8 @@ public sealed class CompositionSurfaceTests : GtkTestBase
 		controller.Commit();
 		visual.Opacity = 0.75f;
 		Assert.Equal(2, needed);
-		Assert.True(controller.EnsurePreviousCommitCompletedAsync().Status == global::Windows.Foundation.AsyncStatus.Completed
-			|| controller.EnsurePreviousCommitCompletedAsync().Status != global::Windows.Foundation.AsyncStatus.Error);
-		Assert.True(compositor.RequestCommitAsync() != null);
+		Assert.Equal(global::Windows.Foundation.AsyncStatus.Completed, controller.EnsurePreviousCommitCompletedAsync().Status);
+		Assert.Equal(global::Windows.Foundation.AsyncStatus.Completed, compositor.RequestCommitAsync().Status);
 		new Compositor().CreateSpriteVisual().Opacity = 0.1f;
 		Assert.Equal(2, needed);
 	}
@@ -338,6 +337,52 @@ public sealed class CompositionSurfaceTests : GtkTestBase
 			var two = Assert.IsAssignableFrom<IVisualElement2>(element);
 			Assert.Same(ElementCompositionPreview.GetElementVisual(element), two.GetVisualInternal());
 			Assert.Same(ElementCompositionPreview.GetElementVisual(element), element.GetVisualInternal());
+		});
+	}
+
+	[Fact]
+	public void A_surface_beyond_the_size_cap_is_refused_without_a_large_allocation()
+	{
+		Run(() =>
+		{
+			var device = _c.CreateGraphicsDevice();
+			const DirectXPixelFormat format = DirectXPixelFormat.B8G8R8A8UIntNormalized;
+			const DirectXAlphaMode alpha = DirectXAlphaMode.Premultiplied;
+			Assert.Throws<ArgumentOutOfRangeException>(() =>
+				device.CreateDrawingSurface2(new SizeInt32(20000, 20000), format, alpha));
+			Assert.Throws<ArgumentOutOfRangeException>(() =>
+				device.CreateDrawingSurface2(new SizeInt32(40000, 1), format, alpha));
+			Assert.Throws<ArgumentOutOfRangeException>(() =>
+				device.CreateVirtualDrawingSurface(new SizeInt32(100000, 100000), format, alpha));
+			Assert.Throws<ArgumentOutOfRangeException>(() =>
+				device.CreateMipmapSurface(new SizeInt32(20000, 20000), format, alpha));
+			var visual = _c.CreateSpriteVisual();
+			Assert.Throws<ArgumentOutOfRangeException>(() =>
+				device.CaptureAsync(visual, new SizeInt32(20000, 20000), format, alpha, 1f));
+			var surface = Surface(10, 10);
+			Assert.Throws<ArgumentOutOfRangeException>(() => surface.Resize(new SizeInt32(20000, 20000)));
+			Assert.Equal(new SizeInt32(10, 10), surface.SizeInt32);
+			var largest = Surface(4096, 3000);
+			Assert.Equal(new SizeInt32(4096, 3000), largest.SizeInt32);
+		});
+	}
+
+	[Fact]
+	public void A_brush_reads_the_pixels_a_surface_draws_after_they_change_without_a_copy_per_paint()
+	{
+		Run(() =>
+		{
+			var surface = Surface(10, 10);
+			Fill(surface, 1, 0, 0);
+			var brush = _c.CreateSurfaceBrush(surface);
+			var sprite = _c.CreateSpriteVisual();
+			sprite.Size = new Vector2(10, 10);
+			sprite.Brush = brush;
+			var root = _c.CreateContainerVisual();
+			root.Children.InsertAtTop(sprite);
+			Near(new Shot(root, 10, 10).At(5, 5), 255, 255, 0, 0, 1, "first paint");
+			Fill(surface, 0, 0, 1);
+			Near(new Shot(root, 10, 10).At(5, 5), 255, 0, 0, 255, 1, "after the surface changed");
 		});
 	}
 }

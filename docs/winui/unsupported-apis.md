@@ -332,9 +332,11 @@ All of it is drawn on the CPU by the Cairo renderer, over the area a brush or la
 
 - **Effect graphs** (`Compositor.CreateEffectFactory`, `CompositionEffectFactory`, `CompositionEffectBrush`,
   `CompositionEffectSourceParameter`, `LayerVisual.Effect`). `Windows.Graphics.Effects.IGraphicsEffect` is the real
-  interface; the effect classes come from Win2D (`Microsoft.Graphics.Canvas.Effects`), which the layer does not ship. The
-  factory reads the graph by **type name and public properties**, so Win2D's classes (or an application's own of the same
-  name and shape) work: `GaussianBlurEffect` (`BlurAmount` is the standard deviation; the edge of the area fades as against a
+  interface; the effect classes come from Win2D (`Microsoft.Graphics.Canvas.Effects`), which the layer does not ship
+  and whose package the project conversion removes (see `Microsoft.Graphics.Canvas` below and the `GTK4WINUI001` scan). The
+  factory reads the graph by **type name and public properties**, so only classes an application defines itself with
+  Win2D's names, namespace and shapes (the way the tests do) are recognised, besides `SceneLightingEffect` on its own; an
+  unmodified app that uses Win2D's effect classes does not compile after the conversion. The recognised kinds are: `GaussianBlurEffect` (`BlurAmount` is the standard deviation; the edge of the area fades as against a
   transparent border), `ColorMatrixEffect` (`Matrix5x4` fields `M11`..`M54`, row vector, on the straight colour),
   `SaturationEffect` (0 is the luminance grey, 1 the source, values above 1 as 1), `OpacityEffect`, `TintEffect`,
   `BlendEffect` (modes Multiply, Screen, Darken, Lighten, ColorBurn, LinearBurn, ColorDodge, LinearDodge, Overlay, SoftLight,
@@ -351,8 +353,10 @@ All of it is drawn on the CPU by the Cairo renderer, over the area a brush or la
 - `CompositionBackdropBrush`: shows the pixels already drawn in the same visual tree (and the same opacity group) under the
   painted area. The window content and the host element under the tree are not behind it.
 - **Lights** (`AmbientLight`, `DistantLight`, `PointLight`, `SpotLight`, `CompositionLight.Targets`,
-  `ExclusionsFromTargets`, `IsEnabled`, `SceneLightingEffect`). As in Composition, a light only changes what an effect that
-  contains a `SceneLightingEffect` draws (a plain brush is not lit); the effect yields, per pixel, the light that reaches a
+  `ExclusionsFromTargets`, `IsEnabled`, `SceneLightingEffect`). A visual lit by at least one light shows its brush times the default light (ambient plus diffuse with `DiffuseAmount` 1, no
+  specular; what no light reaches is black), as in Composition; this applies to the brush of a `SpriteVisual` up to the effect
+  size cap above (a bigger sprite is drawn unlit), not to a backdrop brush, not to a layer visual's content and not to shapes.
+  A brush whose effect graph contains a `SceneLightingEffect` shades itself instead: the effect yields, per pixel, the light that reaches a
   surface facing the viewer (or following the effect's `NormalMapSource`): ambient times `AmbientAmount`, plus diffuse (normal
   against the direction of the light) times `DiffuseAmount`, plus Blinn-Phong specular times `SpecularAmount` with exponent
   `SpecularShine`; both `ReflectanceModel`s shade as Blinn-Phong. A light applies to the targets and their descendants, the
@@ -361,11 +365,15 @@ All of it is drawn on the CPU by the Cairo renderer, over the area a brush or la
   in radians), `MaxAttenuationCutoff` 0 meaning unlimited. A spot light steps between the inner colour, the outer colour and
   nothing, with no interpolation. `CoordinateSpace` is honoured by the sum of the offsets up the tree; rotation and scale of
   the visuals are not followed, and the `Direction` is not rotated.
-- `XamlLight`: `OnConnected` / `OnDisconnected` run when the light is added to / removed from `UIElement.Lights`;
-  `AddTargetElement` adds the element's visual to the light's `CompositionLight.Targets` (a target added before a light of
-  that id connects applies on connection). The element is lit through its composition visual, so the light reaches visual
-  trees hosted on it (`ElementCompositionPreview.SetElementChildVisual`) whose effects use a scene lighting effect, and not the
-  elements drawn with GTK widgets. `AddTargetBrush` records the brush and lights nothing.
+- `XamlLight`: the light connects when its owner (the element whose `Lights` holds it) is loaded, or at once if it already is,
+  and `OnConnected` / `OnDisconnected` run on load and unload of the owner and on removal from `UIElement.Lights`.
+  `AddTargetElement` adds the element's visual to the `CompositionLight.Targets` of every connected light of that id whose
+  owner is the element or one of its ancestors, so two panels that each hold a light of one id light only their own targets (a
+  target added before a light connects applies on connection). The registries of targets hold elements and brushes weakly,
+  and a light that disconnects drops its targets. Deviation from WinUI: the element is lit through its composition visual, so
+  the light reaches visual trees hosted on it (`ElementCompositionPreview.SetElementChildVisual`) and not the elements drawn
+  with GTK widgets, whereas WinUI lights the targeted element and its children. `AddTargetBrush` records the brush and
+  lights nothing.
 - **Drawing surfaces** (`CompositionDrawingSurface`, `CompositionVirtualDrawingSurface`, `CompositionMipmapSurface`,
   `CompositionGraphicsDevice`, `ICompositionSurfaceFacade`, `RenderingDeviceReplacedEventArgs`): Cairo images that a
   `CompositionSurfaceBrush` draws, 32 bits per pixel whatever `PixelFormat` and `AlphaMode` say. On Windows an application gets
@@ -374,7 +382,10 @@ All of it is drawn on the CPU by the Cairo renderer, over the area a brush or la
   surface from the public API is empty. `Resize` keeps the overlapping content; a scroll leaves the pixels it exposes with
   their old value (the real ones are undefined); `Trim` of a virtual surface clears the content outside the rectangles; a mipmap
   surface halves down to 1 by 1 and a brush draws level 0. `CaptureAsync` draws the visual from its own top left corner
-  without scaling and completes at once; `RenderingDeviceReplaced` never fires (there is no GPU device to lose).
+  without scaling and completes at once; `RenderingDeviceReplaced` never fires (there is no GPU device to lose). One Cairo image
+  backs a surface, a virtual one included (Windows uses sparse tiles), so a size beyond 8192 pixels on a side or 16 million
+  pixels in all throws `ArgumentOutOfRangeException` (also from `Resize`, `CreateMipmapSurface` and `CaptureAsync`); a brush
+  reads the surface's image without a copy.
 - **Projected shadows** (`CompositionProjectedShadow` and its caster and receiver types): the silhouette of each caster (its
   `Brush` alpha, else the rendered alpha of its visual) is projected onto the plane of each receiving `SpriteVisual` along the
   light (a shift for a distant light, a scale about the point under a point or spot light), blurred by the height times

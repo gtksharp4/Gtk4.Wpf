@@ -43,7 +43,8 @@ static partial class CompositionRenderer
 		if (visual is SpriteVisual sprite && sprite.Brush != null)
 		{
 			cr.Rectangle(0, 0, size.X, size.Y);
-			bool painted = SetBrush(cr, sprite.Brush, 0, 0, size.X, size.Y, out var spritePattern);
+			bool painted = SetLitBrush(cr, visual, sprite.Brush, size, out var spritePattern)
+				|| SetBrush(cr, sprite.Brush, 0, 0, size.X, size.Y, out spritePattern);
 			if (painted)
 				cr.Fill();
 			else

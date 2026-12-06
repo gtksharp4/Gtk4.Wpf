@@ -120,15 +120,65 @@ public sealed class CompositionLightTests : GtkTestBase, IDisposable
 	}
 
 	[Fact]
-	public void A_light_with_a_brush_that_ignores_it_changes_nothing()
+	public void A_plain_brush_under_an_ambient_light_is_multiplied_by_its_colour_and_intensity()
+	{
+		Run(() =>
+		{
+			var light = _c.CreateAmbientLight();
+			light.Intensity = 0.5f;
+			var sprite = Sprite(_c.CreateColorBrush(Color.FromArgb(255, 200, 0, 0)));
+			light.Targets.Add(sprite);
+			Near(new Shot(Root(sprite), 100, 100).At(5, 5), 255, 100, 0, 0, 2, "half the ambient light");
+			light.IsEnabled = false;
+			Near(new Shot(Root(sprite), 100, 100).At(5, 5), 255, 200, 0, 0, 1, "no light, no change");
+		});
+	}
+
+	[Fact]
+	public void A_plain_brush_under_a_point_light_is_black_where_the_light_does_not_reach()
 	{
 		Run(() =>
 		{
 			var light = _c.CreatePointLight();
+			light.Offset = new Vector3(50, 50, 40);
+			light.MaxAttenuationCutoff = 60f;
 			var sprite = Sprite(_c.CreateColorBrush(Color.FromArgb(255, 200, 0, 0)));
 			light.Targets.Add(sprite);
-			light.Offset = new Vector3(50, 50, 40);
-			Near(new Shot(Root(sprite), 100, 100).At(5, 5), 255, 200, 0, 0, 1, "a plain brush is not lit");
+			var shot = new Shot(Root(sprite), 100, 100);
+			Near(shot.At(50, 50), 255, 200, 0, 0, 3, "under the light");
+			Near(shot.At(5, 5), 255, 0, 0, 0, 1, "beyond the cutoff");
+		});
+	}
+
+	[Fact]
+	public void A_plain_brush_under_an_ambient_and_a_point_light_gets_both()
+	{
+		Run(() =>
+		{
+			var ambient = _c.CreateAmbientLight();
+			ambient.Intensity = 0.25f;
+			var point = _c.CreatePointLight();
+			point.Offset = new Vector3(50, 50, 40);
+			point.MaxAttenuationCutoff = 60f;
+			var sprite = Sprite(_c.CreateColorBrush(Color.FromArgb(255, 200, 0, 0)));
+			ambient.Targets.Add(sprite);
+			point.Targets.Add(sprite);
+			var shot = new Shot(Root(sprite), 100, 100);
+			Near(shot.At(50, 50), 255, 250, 0, 0, 3, "ambient plus point");
+			Near(shot.At(5, 5), 255, 50, 0, 0, 2, "ambient only");
+		});
+	}
+
+	[Fact]
+	public void A_brush_that_shades_itself_with_a_scene_lighting_effect_is_not_lit_twice()
+	{
+		Run(() =>
+		{
+			var light = _c.CreateAmbientLight();
+			light.Intensity = 0.5f;
+			var sprite = Sprite(Lit(ambient: 1f));
+			light.Targets.Add(sprite);
+			Near(new Shot(Root(sprite), 100, 100).At(5, 5), 255, 64, 64, 64, 3, "gray times half the light, once");
 		});
 	}
 
@@ -408,41 +458,88 @@ public sealed class CompositionLightTests : GtkTestBase, IDisposable
 		protected override void OnDisconnected(UIElement oldElement) => Disconnected++;
 	}
 
-	[Fact]
-	public void An_element_connects_a_light_added_to_its_lights_and_disconnects_it_on_removal()
+	/// <summary>A loaded grid in a window: the light connects when its owner is loaded.</summary>
+	static Window ShowGrid(Grid owner)
 	{
-		Run(() =>
-		{
-			var element = new Grid();
-			var light = new TestLight("a");
-			Assert.Empty(element.Lights);
-			element.Lights.Add(light);
-			Assert.Equal(1, light.Connected);
-			Assert.Single(element.Lights);
-			Assert.Same(element.Lights, element.Lights);
-			Assert.True(element.Lights.Remove(light));
-			Assert.Equal(1, light.Disconnected);
-			element.Lights.Add(light);
-			element.Lights.Clear();
-			Assert.Equal(2, light.Disconnected);
-			Assert.Throws<ArgumentNullException>(() => element.Lights.Add(null!));
-		});
+		owner.Width = 200;
+		owner.Height = 120;
+		owner.HorizontalAlignment = HorizontalAlignment.Left;
+		owner.VerticalAlignment = VerticalAlignment.Top;
+		var window = new Window { NoActivate = true, Content = owner };
+		window.Activate();
+		Assert.True(Pump(() => owner.IsLoaded && owner.Peer.Widget.Width > 0), "not loaded");
+		return window;
 	}
 
 	[Fact]
-	public void Targets_added_by_light_id_light_the_visual_of_the_element()
+	public void A_light_connects_when_its_owner_is_loaded_and_disconnects_when_it_is_removed()
 	{
 		Run(() =>
 		{
 			var owner = new Grid();
-			var target = new Grid();
+			var light = new TestLight("a");
+			owner.Lights.Add(light);
+			Assert.Equal(0, light.Connected);
+			var window = ShowGrid(owner);
+			try
+			{
+				Assert.Equal(1, light.Connected);
+				Assert.Single(owner.Lights);
+				Assert.Same(owner.Lights, owner.Lights);
+				Assert.True(owner.Lights.Remove(light));
+				Assert.Equal(1, light.Disconnected);
+				owner.Lights.Add(light);
+				Assert.Equal(2, light.Connected);
+				owner.Lights.Clear();
+				Assert.Equal(2, light.Disconnected);
+				Assert.Throws<ArgumentNullException>(() => owner.Lights.Add(null!));
+			}
+			finally
+			{
+				window.Close();
+			}
+		});
+	}
+
+	[Fact]
+	public void A_light_added_to_a_loaded_owner_connects_at_once_and_unloading_the_owner_disconnects_it()
+	{
+		Run(() =>
+		{
+			var owner = new Grid();
+			var window = ShowGrid(owner);
+			var light = new TestLight("loaded");
+			owner.Lights.Add(light);
+			Assert.Equal(1, light.Connected);
+			window.Close();
+			Assert.True(Pump(() => !owner.IsLoaded), "still loaded");
+			Assert.Equal(1, light.Disconnected);
+		});
+	}
+
+	[Fact]
+	public void Targets_added_by_light_id_light_the_visual_of_a_target_under_the_owner()
+	{
+		Run(() =>
+		{
+			var owner = new Grid();
+			var target = new Border();
+			owner.Children.Add(target);
 			var light = new TestLight("by-id");
 			owner.Lights.Add(light);
-			XamlLight.AddTargetElement("by-id", target);
-			var visual = ElementCompositionPreview.GetElementVisual(target);
-			Assert.Contains(visual, light.Light!.Targets);
-			XamlLight.RemoveTargetElement("by-id", target);
-			Assert.DoesNotContain(visual, light.Light!.Targets);
+			var window = ShowGrid(owner);
+			try
+			{
+				XamlLight.AddTargetElement("by-id", target);
+				var visual = ElementCompositionPreview.GetElementVisual(target);
+				Assert.Contains(visual, light.Light!.Targets);
+				XamlLight.RemoveTargetElement("by-id", target);
+				Assert.DoesNotContain(visual, light.Light!.Targets);
+			}
+			finally
+			{
+				window.Close();
+			}
 		});
 	}
 
@@ -452,13 +549,61 @@ public sealed class CompositionLightTests : GtkTestBase, IDisposable
 		Run(() =>
 		{
 			var owner = new Grid();
-			var target = new Grid();
+			var target = new Border();
+			owner.Children.Add(target);
 			XamlLight.AddTargetElement("early", target);
 			var light = new TestLight("early");
 			owner.Lights.Add(light);
-			Assert.Contains(ElementCompositionPreview.GetElementVisual(target), light.Light!.Targets);
-			owner.Lights.Remove(light);
-			XamlLight.RemoveTargetElement("early", target);
+			var window = ShowGrid(owner);
+			try
+			{
+				Assert.Contains(ElementCompositionPreview.GetElementVisual(target), light.Light!.Targets);
+				XamlLight.RemoveTargetElement("early", target);
+			}
+			finally
+			{
+				window.Close();
+			}
+		});
+	}
+
+	[Fact]
+	public void Two_lights_with_one_id_in_sibling_subtrees_light_only_their_own_targets()
+	{
+		Run(() =>
+		{
+			var root = new Grid();
+			var left = new Grid();
+			var right = new Grid();
+			var leftTarget = new Border();
+			var rightTarget = new Border();
+			left.Children.Add(leftTarget);
+			right.Children.Add(rightTarget);
+			root.Children.Add(left);
+			root.Children.Add(right);
+			int pending = XamlLight.PendingRequestCount();
+			var leftLight = new TestLight("shared");
+			var rightLight = new TestLight("shared");
+			left.Lights.Add(leftLight);
+			right.Lights.Add(rightLight);
+			var window = ShowGrid(root);
+			try
+			{
+				Assert.True(Pump(() => left.IsLoaded && right.IsLoaded), "not loaded");
+				XamlLight.AddTargetElement("shared", leftTarget);
+				XamlLight.AddTargetElement("shared", rightTarget);
+				var leftVisual = ElementCompositionPreview.GetElementVisual(leftTarget);
+				var rightVisual = ElementCompositionPreview.GetElementVisual(rightTarget);
+				Assert.Equal(new[] { leftVisual }, leftLight.Light!.Targets.ToArray());
+				Assert.Equal(new[] { rightVisual }, rightLight.Light!.Targets.ToArray());
+				XamlLight.RemoveTargetElement("shared", leftTarget);
+				XamlLight.RemoveTargetElement("shared", rightTarget);
+				Assert.Equal(pending, XamlLight.PendingRequestCount());
+			}
+			finally
+			{
+				window.Close();
+			}
 		});
 	}
 
@@ -468,18 +613,89 @@ public sealed class CompositionLightTests : GtkTestBase, IDisposable
 		Run(() =>
 		{
 			var owner = new Grid();
-			var target = new Grid();
+			var target = new Border();
+			owner.Children.Add(target);
 			var light = new TestLight("tree");
 			owner.Lights.Add(light);
-			XamlLight.AddTargetElement("tree", target);
-			var sprite = Sprite(Lit(ambient: 1f), 20);
-			ElementCompositionPreview.SetElementChildVisual(target, sprite);
-			Assert.Single(LightRegistry.For(sprite, Vector3.Zero), l => l.Kind == LightKind.Ambient);
-			var elsewhere = Sprite(Lit(ambient: 1f), 20);
-			Assert.Empty(LightRegistry.For(elsewhere, Vector3.Zero));
-			owner.Lights.Remove(light);
-			XamlLight.RemoveTargetElement("tree", target);
+			var window = ShowGrid(owner);
+			try
+			{
+				XamlLight.AddTargetElement("tree", target);
+				var sprite = Sprite(Lit(ambient: 1f), 20);
+				ElementCompositionPreview.SetElementChildVisual(target, sprite);
+				Assert.Single(LightRegistry.For(sprite, Vector3.Zero), l => l.Kind == LightKind.Ambient);
+				var elsewhere = Sprite(Lit(ambient: 1f), 20);
+				Assert.Empty(LightRegistry.For(elsewhere, Vector3.Zero));
+				XamlLight.RemoveTargetElement("tree", target);
+			}
+			finally
+			{
+				window.Close();
+			}
 		});
+	}
+
+static int RedAt(Window window, int x, int y)	{		try		{			return WidgetPixels.Capture(window.Peer.Widget).At(x, y).R;		}		catch (IndexOutOfRangeException)		{			return 255;		}	}
+	[Fact]
+	public void A_light_change_redraws_the_visual_tree_hosted_on_a_targeted_element_and_changes_its_pixels()
+	{
+		Run(() =>
+		{
+			var owner = new Grid();
+			var target = new Border { Width = 100, Height = 100, HorizontalAlignment = HorizontalAlignment.Left,
+				VerticalAlignment = VerticalAlignment.Top };
+			owner.Children.Add(target);
+			var light = new TestLight("redraw");
+			owner.Lights.Add(light);
+			var window = ShowGrid(owner);
+			try
+			{
+				XamlLight.AddTargetElement("redraw", target);
+				var compositor = window.Compositor;
+				var sprite = compositor.CreateSpriteVisual();
+				sprite.Size = new Vector2(100, 100);
+				sprite.Brush = compositor.CreateColorBrush(Color.FromArgb(255, 200, 0, 0));
+				ElementCompositionPreview.SetElementChildVisual(target, sprite);
+				var ambient = (AmbientLight)light.Light!;
+				ambient.Intensity = 1f;
+				Pump(() => false, 400);
+				Assert.True(target.Peer.Widget.ComputeBounds(window.Peer.Widget, out var bounds), "no bounds");
+				int x = (int)bounds.X + 50, y = (int)bounds.Y + 50;
+				var before = WidgetPixels.Capture(window.Peer.Widget).At(x, y);
+				Assert.True(before.R > 150, $"lit red, was {before.R}");
+				ambient.Intensity = 0f;
+				Assert.True(Pump(() => RedAt(window, x, y) < 40, 5000),
+					"the light change did not redraw");
+				XamlLight.RemoveTargetElement("redraw", target);
+			}
+			finally
+			{
+				window.Close();
+			}
+		});
+	}
+
+	[global::System.Runtime.CompilerServices.MethodImpl(global::System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+	static (WeakReference Element, WeakReference Brush) RequestTargetsThatNothingElseReferences()
+	{
+		var target = new Border();
+		var brush = new SolidColorBrush();
+		XamlLight.AddTargetElement("pending-leak", target);
+		XamlLight.AddTargetBrush("pending-leak", brush);
+		return (new WeakReference(target), new WeakReference(brush));
+	}
+
+	[Fact]
+	public void The_targets_waiting_for_a_light_do_not_keep_their_elements_or_brushes_alive()
+	{
+		var (element, brush) = Run(() => RequestTargetsThatNothingElseReferences());
+		bool collected = Run(() => Pump(() =>
+		{
+			GC.Collect();
+			GC.WaitForPendingFinalizers();
+			return !element.IsAlive && !brush.IsAlive;
+		}, 10000));
+		Assert.True(collected, "a pending target is still reachable");
 	}
 
 	[Fact]
@@ -487,12 +703,16 @@ public sealed class CompositionLightTests : GtkTestBase, IDisposable
 	{
 		Run(() =>
 		{
+			var brush = new SolidColorBrush();
 			Assert.Throws<ArgumentNullException>(() => XamlLight.AddTargetElement(null!, new Grid()));
 			Assert.Throws<ArgumentNullException>(() => XamlLight.AddTargetElement("x", null!));
 			Assert.Throws<ArgumentNullException>(() => XamlLight.AddTargetBrush("x", null!));
-			Assert.Throws<ArgumentNullException>(() => XamlLight.RemoveTargetBrush(null!, new SolidColorBrush()));
-			XamlLight.AddTargetBrush("brush-id", new SolidColorBrush());
-			XamlLight.RemoveTargetBrush("brush-id", new SolidColorBrush());
+			Assert.Throws<ArgumentNullException>(() => XamlLight.RemoveTargetBrush(null!, brush));
+			int before = XamlLight.PendingRequestCount();
+			XamlLight.AddTargetBrush("brush-id", brush);
+			Assert.Equal(before + 1, XamlLight.PendingRequestCount());
+			XamlLight.RemoveTargetBrush("brush-id", brush);
+			Assert.Equal(before, XamlLight.PendingRequestCount());
 		});
 	}
 }

@@ -429,6 +429,16 @@ static class EffectEvaluator
 		float specularAmount = Float(node, context, "SpecularAmount");
 		float shine = Math.Max(1f, Float(node, context, "SpecularShine"));
 		FloatImage? normals = node.NormalMap != null ? Input(node.NormalMap, context, cache) : null;
+		return Light(w, h, context.Lights, ambientAmount, diffuseAmount, specularAmount, shine, normals);
+	}
+
+	/// <summary>The light of a visual that has no scene lighting effect: ambient and diffuse, no specular.</summary>
+	public static FloatImage DefaultLight(int w, int h, IReadOnlyList<LightSnapshot> lights) =>
+		Light(w, h, lights, 1f, 1f, 0f, 16f, null);
+
+	static FloatImage Light(int w, int h, IReadOnlyList<LightSnapshot> lights, float ambientAmount,
+		float diffuseAmount, float specularAmount, float shine, FloatImage? normals)
+	{
 		var image = new FloatImage(w, h);
 		for (int y = 0; y < h; y++)
 		{
@@ -449,7 +459,7 @@ static class EffectEvaluator
 				}
 				float r = 0, g = 0, b = 0;
 				var position = new Vector3(x + 0.5f, y + 0.5f, 0);
-				foreach (var light in context.Lights)
+				foreach (var light in lights)
 				{
 					var (color, direction) = light.Sample(position);
 					if (light.Kind == LightKind.Ambient)

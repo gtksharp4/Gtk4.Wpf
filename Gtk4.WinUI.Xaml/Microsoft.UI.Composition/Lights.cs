@@ -7,10 +7,12 @@ namespace Microsoft.UI.Composition;
 
 /// <summary>
 /// Base of the composition lights. A light lights the visuals of <see cref="Targets"/> and their descendants, except
-/// those of <see cref="ExclusionsFromTargets"/> (the nearest listed visual up the tree decides). As in Composition a
-/// light only changes what an effect that asks for it draws: a <see cref="Effects.SceneLightingEffect"/> in the effect
-/// graph of a brush (or layer) of a lit visual yields the light the visual gets, and the usual graph multiplies it with
-/// the lit image; a plain brush is not affected. The defaults the metadata does not give are chosen as documented on
+/// those of <see cref="ExclusionsFromTargets"/> (the nearest listed visual up the tree decides). A lit sprite shows its
+/// brush times the default light (ambient plus diffuse, no specular; what no light reaches is black), as in Composition
+/// (up to the effect size cap; a bigger sprite is drawn unlit, and layer content, shapes and backdrop brushes are not
+/// lit). A <see cref="Effects.SceneLightingEffect"/> in the effect graph of a brush (or layer) yields the light the
+/// visual gets instead, and the usual graph multiplies it with the lit image. The defaults the metadata does not give
+/// are chosen as documented on
 /// each light. The light is evaluated on a surface that faces the viewer (or follows the normal map of the effect),
 /// per pixel.
 /// </summary>
@@ -45,6 +47,7 @@ public class CompositionLight : CompositionObject
 			base.Invalidate();
 			foreach (var visual in Targets)
 				visual.Invalidate();
+			CompositionHost.InvalidateAll();
 		}
 		finally
 		{

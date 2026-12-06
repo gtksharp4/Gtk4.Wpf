@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Windows.Documents;
 using Wpf = System.Windows;
 
@@ -15,9 +16,17 @@ sealed class CompositionHost : Adorner
 	AdornerLayer? _layer;
 	bool _installed;
 
+	static readonly global::System.Collections.Generic.List<WeakReference<CompositionHost>> Live =
+		new global::System.Collections.Generic.List<WeakReference<CompositionHost>>();
+
 	public CompositionHost(Wpf.UIElement element) : base(element)
 	{
 		IsHitTestVisible = false;
+		lock (Live)
+		{
+			Live.RemoveAll(w => !w.TryGetTarget(out _));
+			Live.Add(new WeakReference<CompositionHost>(this));
+		}
 		if (element is Wpf.FrameworkElement framework)
 		{
 			framework.Loaded += (s, e) => Install();
@@ -61,6 +70,16 @@ sealed class CompositionHost : Adorner
 	}
 
 	public void Invalidate() => _area?.QueueDraw();
+
+	/// <summary>Queues a redraw of every host: a light reaches the visual trees through the elements it targets.</summary>
+	public static void InvalidateAll()
+	{
+		CompositionHost[] hosts;
+		lock (Live)
+			hosts = Live.Select(w => w.TryGetTarget(out var h) ? h : null!).Where(h => h != null).ToArray();
+		foreach (var host in hosts)
+			host.Invalidate();
+	}
 
 	/// <summary>Adds the adorner to the layer of the window the element is in.</summary>
 	public void Install()

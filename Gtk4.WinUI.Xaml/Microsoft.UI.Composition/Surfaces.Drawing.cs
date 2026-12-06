@@ -20,17 +20,23 @@ public interface ICompositionSurfaceFacade
 /// Composition interop (<c>ICompositionDrawingSurfaceInterop</c>) or Win2D's <c>CanvasComposition</c>; neither exists on
 /// GTK, so the surface has no public way to put pixels in, and nothing creates one for an application: the layer's own
 /// code (and its tests) draw through internal members. <see cref="Resize"/> keeps the overlapping part of the old
-/// content; the pixels a scroll exposes keep their old value (the real surface leaves them undefined).
+/// content; the pixels a scroll exposes keep their old value (the real surface leaves them undefined). One image backs
+/// the surface, so a size beyond 8192 pixels on a side or 16 million pixels in all throws
+/// <see cref="ArgumentOutOfRangeException"/> (as does <see cref="Resize"/>).
 /// </summary>
 public class CompositionDrawingSurface : CompositionObject, ICompositionSurface
 {
+	/// <summary>The largest side of the backing image, and its pixel budget (64 MB at 32 bits per pixel).</summary>
+	internal const int MaxSide = 8192;
+
+	internal const long MaxPixels = 16_000_000;
+
 	Cairo.ImageSurface _image;
 
 	internal CompositionDrawingSurface(Compositor compositor, SizeInt32 size, DirectXPixelFormat pixelFormat,
 		DirectXAlphaMode alphaMode) : base(compositor)
 	{
-		if (size.Width < 0 || size.Height < 0)
-			throw new ArgumentOutOfRangeException(nameof(size));
+		CheckSize(size.Width, size.Height, nameof(size));
 		PixelFormat = pixelFormat;
 		AlphaMode = alphaMode;
 		_image = Create(size.Width, size.Height);
@@ -47,6 +53,14 @@ public class CompositionDrawingSurface : CompositionObject, ICompositionSurface
 	internal event Action? PixelsChanged;
 
 
+	/// <summary>A negative size, or one beyond the cap, is refused: one Cairo image backs the whole surface.</summary>
+	static void CheckSize(int width, int height, string parameter)
+	{
+		if (width < 0 || height < 0 || width > MaxSide || height > MaxSide || (long)width * height > MaxPixels)
+			throw new ArgumentOutOfRangeException(parameter,
+				"A drawing surface is at most " + MaxSide + " pixels on a side and " + MaxPixels + " in all.");
+	}
+
 	static Cairo.ImageSurface Create(int width, int height) =>
 		new Cairo.ImageSurface(Cairo.Format.Argb32, Math.Max(1, width), Math.Max(1, height));
 
@@ -59,8 +73,7 @@ public class CompositionDrawingSurface : CompositionObject, ICompositionSurface
 
 	public void Resize(SizeInt32 sizePixels)
 	{
-		if (sizePixels.Width < 0 || sizePixels.Height < 0)
-			throw new ArgumentOutOfRangeException(nameof(sizePixels));
+		CheckSize(sizePixels.Width, sizePixels.Height, nameof(sizePixels));
 		var resized = Create(sizePixels.Width, sizePixels.Height);
 		using (var ctx = new Cairo.Context(resized))
 		{
@@ -147,16 +160,11 @@ public class CompositionDrawingSurface : CompositionObject, ICompositionSurface
 		return (data[3], data[2], data[1], data[0]);
 	}
 
+	/// <summary>The image itself, lent for one paint (see <c>PixelLease</c>): no copy is made.</summary>
 	internal Cairo.ImageSurface? AcquireImage()
 	{
-		var copy = Create(_image.Width, _image.Height);
-		using (var ctx = new Cairo.Context(copy))
-		{
-			ctx.SetSourceSurface(_image, 0, 0);
-			ctx.Paint();
-		}
-		copy.Flush();
-		return copy;
+		_image.Flush();
+		return _image;
 	}
 
 	/// <summary>Discards the content outside the rectangles (a virtual surface gives that memory back).</summary>
@@ -179,7 +187,10 @@ public class CompositionDrawingSurface : CompositionObject, ICompositionSurface
 }
 
 /// <summary>
-/// A drawing surface of a size the GPU could not hold at once. <see cref="Trim"/> tells which regions stay in use:
+/// A drawing surface of a size the GPU could not hold at once. Fallback: Windows backs it with sparse tiles; here one
+/// image backs it, so it has the size cap of <see cref="CompositionDrawingSurface"/> (8192 on a side, 16 million pixels;
+/// a bigger size throws <see cref="ArgumentOutOfRangeException"/>).
+/// <see cref="Trim"/> tells which regions stay in use:
 /// the layer discards the content outside them, so the application has to draw it again before it is shown (the real
 /// surface frees the memory of the unused tiles).
 /// </summary>

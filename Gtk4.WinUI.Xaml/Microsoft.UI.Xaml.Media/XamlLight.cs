@@ -7,24 +7,43 @@ using Microsoft.UI.Xaml.Hosting;
 namespace Microsoft.UI.Xaml.Media;
 
 /// <summary>
-/// A light that is added to <see cref="UIElement.Lights"/>. An element connects the light (<see cref="OnConnected"/>
-/// is where a subclass creates its <see cref="CompositionLight"/>) and <see cref="OnDisconnected"/> runs when it
-/// leaves; <see cref="GetId"/> names the light so that <see cref="AddTargetElement"/> and
-/// <see cref="AddTargetBrush"/> can pick it. Fallbacks: an element is lit through its composition visual, so the light
-/// reaches the visual trees hosted on it (<see cref="ElementCompositionPreview.SetElementChildVisual"/>) whose effects
-/// use a scene lighting effect, and not the elements the layer draws with GTK widgets; a target brush is recorded
-/// (<see cref="TargetBrushes"/>) and lights nothing, because XAML brushes are not built from composition brushes here.
-/// A target added before a light of that id connects applies when it does.
+/// A light that is added to <see cref="UIElement.Lights"/>. The light connects when its owner element is loaded (at
+/// once if it already is) and <see cref="OnConnected"/> is where a subclass creates its <see cref="CompositionLight"/>;
+/// <see cref="OnDisconnected"/> runs when the owner is unloaded or the light leaves the collection. <see cref="GetId"/>
+/// names the light so that <see cref="AddTargetElement"/> and <see cref="AddTargetBrush"/> can pick it: a target
+/// element reaches the lights of that id attached to the target itself or to one of its ancestors, so two panels that
+/// each hold a light of the same id light only their own targets. Fallbacks: an element is lit through its composition
+/// visual, so the light reaches the visual trees hosted on it (<see cref="ElementCompositionPreview.SetElementChildVisual"/>)
+/// and not the elements the layer draws with GTK widgets (in WinUI a light lights the element and its children); a
+/// target brush is recorded (<see cref="TargetBrushes"/>) and lights nothing, because XAML brushes are not built from
+/// composition brushes here. A target added before a light of that id connects applies when it does. The static
+/// registries hold only weak references, so a page that leaves the tree is collected with its lights.
 /// </summary>
 public partial class XamlLight : DependencyObject
 {
-	static readonly Dictionary<string, XamlLight> Connected = new Dictionary<string, XamlLight>();
-	static readonly Dictionary<string, List<UIElement>> PendingElements = new Dictionary<string, List<UIElement>>();
-	static readonly Dictionary<string, List<Brush>> PendingBrushes = new Dictionary<string, List<Brush>>();
+	sealed class Request
+	{
+		public string Id = string.Empty;
+		public WeakReference<UIElement>? Element;
+		public WeakReference<Brush>? Brush;
+	}
 
-	readonly List<UIElement> _elements = new List<UIElement>();
+	sealed class Owner
+	{
+		public UIElement Element = null!;
+		public bool Connected;
+		public RoutedEventHandler? Loaded;
+		public RoutedEventHandler? Unloaded;
+	}
+
+	/// <summary>The targets asked for by id, whether or not a light of that id is connected.</summary>
+	static readonly List<Request> Requests = new List<Request>();
+
+	/// <summary>The lights that have a connected owner.</summary>
+	static readonly List<WeakReference<XamlLight>> Active = new List<WeakReference<XamlLight>>();
+
+	readonly List<Owner> _owners = new List<Owner>();
 	readonly List<UIElement> _targets = new List<UIElement>();
-	string? _connectedId;
 
 	public XamlLight()
 	{
@@ -72,15 +91,11 @@ public partial class XamlLight : DependencyObject
 			throw new ArgumentNullException(nameof(lightId));
 		if (element == null)
 			throw new ArgumentNullException(nameof(element));
-		if (Connected.TryGetValue(lightId, out var light))
-		{
-			light.Target(element, true);
-			return;
-		}
-		if (!PendingElements.TryGetValue(lightId, out var list))
-			PendingElements[lightId] = list = new List<UIElement>();
-		if (!list.Contains(element))
-			list.Add(element);
+		if (FindRequest(lightId, element, null) == null)
+			Requests.Add(new Request { Id = lightId, Element = new WeakReference<UIElement>(element) });
+		foreach (var light in ActiveLights(lightId))
+			if (light.Covers(element))
+				light.Target(element, true);
 	}
 
 	public static void RemoveTargetElement(string lightId, UIElement element)
@@ -89,10 +104,11 @@ public partial class XamlLight : DependencyObject
 			throw new ArgumentNullException(nameof(lightId));
 		if (element == null)
 			throw new ArgumentNullException(nameof(element));
-		if (Connected.TryGetValue(lightId, out var light))
+		var request = FindRequest(lightId, element, null);
+		if (request != null)
+			Requests.Remove(request);
+		foreach (var light in ActiveLights(lightId))
 			light.Target(element, false);
-		if (PendingElements.TryGetValue(lightId, out var list))
-			list.Remove(element);
 	}
 
 	public static void AddTargetBrush(string lightId, Brush brush)
@@ -101,16 +117,11 @@ public partial class XamlLight : DependencyObject
 			throw new ArgumentNullException(nameof(lightId));
 		if (brush == null)
 			throw new ArgumentNullException(nameof(brush));
-		if (Connected.TryGetValue(lightId, out var light))
-		{
+		if (FindRequest(lightId, null, brush) == null)
+			Requests.Add(new Request { Id = lightId, Brush = new WeakReference<Brush>(brush) });
+		foreach (var light in ActiveLights(lightId))
 			if (!light.TargetBrushes.Contains(brush))
 				light.TargetBrushes.Add(brush);
-			return;
-		}
-		if (!PendingBrushes.TryGetValue(lightId, out var list))
-			PendingBrushes[lightId] = list = new List<Brush>();
-		if (!list.Contains(brush))
-			list.Add(brush);
 	}
 
 	public static void RemoveTargetBrush(string lightId, Brush brush)
@@ -119,10 +130,63 @@ public partial class XamlLight : DependencyObject
 			throw new ArgumentNullException(nameof(lightId));
 		if (brush == null)
 			throw new ArgumentNullException(nameof(brush));
-		if (Connected.TryGetValue(lightId, out var light))
+		var request = FindRequest(lightId, null, brush);
+		if (request != null)
+			Requests.Remove(request);
+		foreach (var light in ActiveLights(lightId))
 			light.TargetBrushes.Remove(brush);
-		if (PendingBrushes.TryGetValue(lightId, out var list))
-			list.Remove(brush);
+	}
+
+	/// <summary>The number of targets asked for that are still alive; the registries do not keep targets alive.</summary>
+	internal static int PendingRequestCount()
+	{
+		Prune();
+		return Requests.Count;
+	}
+
+	static void Prune() =>
+		Requests.RemoveAll(r => r.Element != null && !r.Element.TryGetTarget(out _)
+			|| r.Brush != null && !r.Brush.TryGetTarget(out _));
+
+	static Request? FindRequest(string id, UIElement? element, Brush? brush)
+	{
+		Prune();
+		foreach (var request in Requests)
+		{
+			if (request.Id != id)
+				continue;
+			if (element != null && request.Element != null && request.Element.TryGetTarget(out var e)
+				&& ReferenceEquals(e, element))
+				return request;
+			if (brush != null && request.Brush != null && request.Brush.TryGetTarget(out var b)
+				&& ReferenceEquals(b, brush))
+				return request;
+		}
+		return null;
+	}
+
+	static List<XamlLight> ActiveLights(string id)
+	{
+		var result = new List<XamlLight>();
+		Active.RemoveAll(w => !w.TryGetTarget(out _));
+		foreach (var weak in Active)
+			if (weak.TryGetTarget(out var light) && string.Equals(light.GetId() ?? string.Empty, id))
+				result.Add(light);
+		return result;
+	}
+
+	/// <summary>Whether a connected owner is the element or one of its ancestors.</summary>
+	bool Covers(UIElement element)
+	{
+		foreach (var owner in _owners)
+		{
+			if (!owner.Connected)
+				continue;
+			for (DependencyObject? node = element; node != null; node = (node as FrameworkElement)?.ParentCore)
+				if (ReferenceEquals(node, owner.Element))
+					return true;
+		}
+		return false;
 	}
 
 	void Target(UIElement element, bool add)
@@ -142,40 +206,80 @@ public partial class XamlLight : DependencyObject
 
 	// ---- the connection by UIElement.Lights ------------------------------------------------------------------
 
-	internal void Connect(UIElement element)
+	internal void Attach(UIElement element)
 	{
-		_elements.Add(element);
-		OnConnected(element);
-		if (_connectedId != null)
-			return;
-		string id = GetId() ?? string.Empty;
-		if (id.Length == 0)
-			return;
-		_connectedId = id;
-		Connected[id] = this;
-		if (PendingElements.TryGetValue(id, out var elements))
+		var owner = new Owner { Element = element };
+		_owners.Add(owner);
+		if (element is FrameworkElement framework)
 		{
-			PendingElements.Remove(id);
-			foreach (var target in elements)
-				Target(target, true);
+			owner.Loaded = (s, e) => ConnectOwner(owner);
+			owner.Unloaded = (s, e) => DisconnectOwner(owner);
+			framework.Loaded += owner.Loaded;
+			framework.Unloaded += owner.Unloaded;
+			if (framework.IsLoaded)
+				ConnectOwner(owner);
 		}
-		if (PendingBrushes.TryGetValue(id, out var brushes))
+		else
 		{
-			PendingBrushes.Remove(id);
-			TargetBrushes.AddRange(brushes);
+			ConnectOwner(owner);
 		}
 	}
 
-	internal void Disconnect(UIElement element)
+	internal void Detach(UIElement element)
 	{
-		if (!_elements.Remove(element))
+		var owner = _owners.Find(o => ReferenceEquals(o.Element, element));
+		if (owner == null)
 			return;
-		OnDisconnected(element);
-		if (_elements.Count > 0 || _connectedId == null)
+		if (owner.Element is FrameworkElement framework)
+		{
+			framework.Loaded -= owner.Loaded;
+			framework.Unloaded -= owner.Unloaded;
+		}
+		DisconnectOwner(owner);
+		_owners.Remove(owner);
+	}
+
+	void ConnectOwner(Owner owner)
+	{
+		if (owner.Connected)
 			return;
-		if (Connected.TryGetValue(_connectedId, out var current) && ReferenceEquals(current, this))
-			Connected.Remove(_connectedId);
-		_connectedId = null;
+		owner.Connected = true;
+		OnConnected(owner.Element);
+		if (!Active.Exists(w => w.TryGetTarget(out var l) && ReferenceEquals(l, this)))
+			Active.Add(new WeakReference<XamlLight>(this));
+		string id = GetId() ?? string.Empty;
+		if (id.Length == 0)
+			return;
+		Prune();
+		foreach (var request in Requests.ToArray())
+		{
+			if (request.Id != id)
+				continue;
+			if (request.Element != null && request.Element.TryGetTarget(out var element) && Covers(element))
+				Target(element, true);
+			if (request.Brush != null && request.Brush.TryGetTarget(out var brush) && !TargetBrushes.Contains(brush))
+				TargetBrushes.Add(brush);
+		}
+	}
+
+	void DisconnectOwner(Owner owner)
+	{
+		if (!owner.Connected)
+			return;
+		owner.Connected = false;
+		OnDisconnected(owner.Element);
+		if (_owners.Exists(o => o.Connected))
+		{
+			// The targets of the owner that left are no longer covered.
+			foreach (var element in _targets.ToArray())
+				if (!Covers(element))
+					Target(element, false);
+			return;
+		}
+		foreach (var element in _targets.ToArray())
+			Target(element, false);
+		TargetBrushes.Clear();
+		Active.RemoveAll(w => !w.TryGetTarget(out var l) || ReferenceEquals(l, this));
 	}
 }
 
@@ -201,9 +305,9 @@ sealed class XamlLightCollection : IList<XamlLight>
 		{
 			if (value == null)
 				throw new ArgumentNullException(nameof(value));
-			_items[index].Disconnect(_owner);
+			_items[index].Detach(_owner);
 			_items[index] = value;
-			value.Connect(_owner);
+			value.Attach(_owner);
 		}
 	}
 
@@ -212,7 +316,7 @@ sealed class XamlLightCollection : IList<XamlLight>
 		if (item == null)
 			throw new ArgumentNullException(nameof(item));
 		_items.Add(item);
-		item.Connect(_owner);
+		item.Attach(_owner);
 	}
 
 	public void Insert(int index, XamlLight item)
@@ -220,14 +324,14 @@ sealed class XamlLightCollection : IList<XamlLight>
 		if (item == null)
 			throw new ArgumentNullException(nameof(item));
 		_items.Insert(index, item);
-		item.Connect(_owner);
+		item.Attach(_owner);
 	}
 
 	public bool Remove(XamlLight item)
 	{
 		if (!_items.Remove(item))
 			return false;
-		item.Disconnect(_owner);
+		item.Detach(_owner);
 		return true;
 	}
 
@@ -235,7 +339,7 @@ sealed class XamlLightCollection : IList<XamlLight>
 	{
 		var item = _items[index];
 		_items.RemoveAt(index);
-		item.Disconnect(_owner);
+		item.Detach(_owner);
 	}
 
 	public void Clear()
@@ -243,7 +347,7 @@ sealed class XamlLightCollection : IList<XamlLight>
 		var items = _items.ToArray();
 		_items.Clear();
 		foreach (var item in items)
-			item.Disconnect(_owner);
+			item.Detach(_owner);
 	}
 
 	public bool Contains(XamlLight item) => _items.Contains(item);

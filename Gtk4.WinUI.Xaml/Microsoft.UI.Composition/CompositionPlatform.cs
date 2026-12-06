@@ -139,11 +139,11 @@ namespace Microsoft.UI.Composition.Diagnostics
 
 	/// <summary>
 	/// The debug overlays of a compositor. Fallback: the layer draws no heat maps; the calls record which subtrees were
-	/// asked for (<see cref="IsShown"/>) and show nothing, as the real overlays are a debugging aid only.
+	/// asked for (<see cref="IsShown"/>, held weakly) and show nothing, as the real overlays are a debugging aid only.
 	/// </summary>
 	public sealed class CompositionDebugHeatMaps
 	{
-		readonly Dictionary<Visual, string> _shown = new Dictionary<Visual, string>();
+		readonly ConditionalWeakTable<Visual, string> _shown = new ConditionalWeakTable<Visual, string>();
 
 		internal CompositionDebugHeatMaps()
 		{
@@ -167,19 +167,19 @@ namespace Microsoft.UI.Composition.Diagnostics
 		public void ShowMemoryUsage(Visual subtree)
 		{
 			Check(subtree);
-			_shown[subtree] = "memory";
+			_shown.AddOrUpdate(subtree, "memory");
 		}
 
 		public void ShowOverdraw(Visual subtree, CompositionDebugOverdrawContentKinds contentKinds)
 		{
 			Check(subtree);
-			_shown[subtree] = "overdraw";
+			_shown.AddOrUpdate(subtree, "overdraw");
 		}
 
 		public void ShowRedraw(Visual subtree)
 		{
 			Check(subtree);
-			_shown[subtree] = "redraw";
+			_shown.AddOrUpdate(subtree, "redraw");
 		}
 	}
 
