@@ -161,7 +161,6 @@ public enum SupportedTextSelection
 	Multiple = 2,
 }
 
-[global::System.Flags]
 public enum SynchronizedInputType
 {
 	KeyUp = 1,

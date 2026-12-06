@@ -15,23 +15,23 @@ using WinUIText = Microsoft.UI.Xaml.Automation.Text;
 namespace Gtk4.WinUI.Testing.Tests;
 
 /// <summary>A control whose peer is every one of the providers at once, as an app's custom control can be.</summary>
-public sealed class Console : Control
+public sealed class ProviderConsole : Control
 {
 	public string Text { get; set; } = "hello world";
 
 	public List<string> Calls { get; } = new List<string>();
 
-	protected override AutomationPeer OnCreateAutomationPeer() => new ConsolePeer(this);
+	protected override AutomationPeer OnCreateAutomationPeer() => new ProviderConsolePeer(this);
 }
 
-public sealed class ConsolePeer : FrameworkElementAutomationPeer, IValueProvider, ITransformProvider,
+public sealed class ProviderConsolePeer : FrameworkElementAutomationPeer, IValueProvider, ITransformProvider,
 	IWindowProvider, IDockProvider, ITextProvider, IMultipleViewProvider, IVirtualizedItemProvider,
 	IItemContainerProvider
 {
-	readonly Console _console;
+	readonly ProviderConsole _console;
 	WinUIAutomation.WindowVisualState _visual = WinUIAutomation.WindowVisualState.Normal;
 
-	public ConsolePeer(Console owner) : base(owner) => _console = owner;
+	public ProviderConsolePeer(ProviderConsole owner) : base(owner) => _console = owner;
 
 	public bool IsReadOnly => false;
 
@@ -75,11 +75,11 @@ public sealed class ConsolePeer : FrameworkElementAutomationPeer, IValueProvider
 
 	public bool WaitForInputIdle(int milliseconds) => true;
 
-	public WinUIAutomation.DockPosition DockPosition { get; private set; } = WinUIAutomation.DockPosition.None;
+	public WinUIAutomation.DockPosition DockPosition { get; set; } = WinUIAutomation.DockPosition.None;
 
 	public void SetDockPosition(WinUIAutomation.DockPosition dockPosition) => DockPosition = dockPosition;
 
-	public WinUIText.TextPatternRangeEndpoint LastEndpoint { get; private set; }
+	public WinUIText.TextPatternRangeEndpoint LastEndpoint { get; set; }
 
 	public ITextRangeProvider DocumentRange => new StringRange(this, 0, _console.Text.Length);
 
@@ -122,11 +122,11 @@ public sealed class ConsolePeer : FrameworkElementAutomationPeer, IValueProvider
 /// <summary>A text range over the console's string; the members the tests use are real, the rest are not offered.</summary>
 sealed class StringRange : ITextRangeProvider
 {
-	readonly ConsolePeer _peer;
+	readonly ProviderConsolePeer _peer;
 	int _start;
 	int _end;
 
-	public StringRange(ConsolePeer peer, int start, int end)
+	public StringRange(ProviderConsolePeer peer, int start, int end)
 	{
 		_peer = peer;
 		_start = start;
@@ -283,7 +283,7 @@ public sealed class ProviderBridgeWindow : Window
 	public ProviderBridgeWindow()
 	{
 		Title = "Providers";
-		Console = new Console { Name = "TheConsole" };
+		ProviderConsole = new ProviderConsole { Name = "TheConsole" };
 		Table = new CellTable { Name = "TheTable" };
 		Cells = new[,]
 		{
@@ -292,14 +292,14 @@ public sealed class ProviderBridgeWindow : Window
 		};
 		((CellTablePeer)FrameworkElementAutomationPeer.CreatePeerForElement(Table)).Cells = (r, c) => Cells[r, c];
 		var stack = new StackPanel();
-		stack.Children.Add(Console);
+		stack.Children.Add(ProviderConsole);
 		stack.Children.Add(Table);
 		foreach (var cell in Cells)
 			stack.Children.Add(cell);
 		Content = stack;
 	}
 
-	public Console Console { get; }
+	public ProviderConsole ProviderConsole { get; }
 
 	public CellTable Table { get; }
 
@@ -311,7 +311,7 @@ public class AutomationProviderBridgeTests : WinUIUiWindowTest<ProviderBridgeWin
 {
 	ProviderBridgeWindow Page => (ProviderBridgeWindow)App.Window;
 
-	ConsolePeer ConsoleOf() => (ConsolePeer)FrameworkElementAutomationPeer.CreatePeerForElement(Page.Console);
+	ProviderConsolePeer ConsoleOf() => (ProviderConsolePeer)FrameworkElementAutomationPeer.CreatePeerForElement(Page.ProviderConsole);
 
 	AutomationElement TheConsole => App.Find(By.AutomationId("TheConsole"));
 
@@ -343,7 +343,7 @@ public class AutomationProviderBridgeTests : WinUIUiWindowTest<ProviderBridgeWin
 		window.SetWindowVisualState(WindowVisualState.Maximized);
 		Assert.Equal(WindowVisualState.Maximized, window.Current.WindowVisualState);
 		window.Close();
-		Assert.Contains("Close", App.Invoke(() => Page.Console.Calls.ToArray()));
+		Assert.Contains("Close", App.Invoke(() => Page.ProviderConsole.Calls.ToArray()));
 	}
 
 	[WinUIUiFact]
@@ -353,7 +353,7 @@ public class AutomationProviderBridgeTests : WinUIUiWindowTest<ProviderBridgeWin
 		Assert.True(transform.Current.CanMove);
 		Assert.False(transform.Current.CanResize);
 		transform.Move(5, 6);
-		Assert.Contains("Move 5,6", App.Invoke(() => Page.Console.Calls.ToArray()));
+		Assert.Contains("Move 5,6", App.Invoke(() => Page.ProviderConsole.Calls.ToArray()));
 		Assert.ThrowsAny<Exception>(() => transform.Resize(10, 10));
 	}
 
@@ -382,10 +382,10 @@ public class AutomationProviderBridgeTests : WinUIUiWindowTest<ProviderBridgeWin
 	{
 		var value = (ValuePattern)TheConsole.GetCurrentPattern(ValuePattern.Pattern);
 		value.SetValue("changed");
-		Assert.Equal("changed", App.Invoke(() => Page.Console.Text));
-		App.Invoke(() => Page.Console.IsEnabled = false);
+		Assert.Equal("changed", App.Invoke(() => Page.ProviderConsole.Text));
+		App.Invoke(() => Page.ProviderConsole.IsEnabled = false);
 		Assert.Throws<System.Windows.Automation.ElementNotEnabledException>(() => value.SetValue("again"));
-		Assert.Equal("changed", App.Invoke(() => Page.Console.Text));
+		Assert.Equal("changed", App.Invoke(() => Page.ProviderConsole.Text));
 	}
 
 	[WinUIUiFact]
@@ -438,7 +438,7 @@ public class AutomationProviderBridgeTests : WinUIUiWindowTest<ProviderBridgeWin
 		var changes = new List<AutomationPropertyChangedEventArgs>();
 		var level = WinUIAutomation.AutomationElementIdentifiers.LevelProperty.Engine;
 		Automation.AddAutomationPropertyChangedEventHandler(TheConsole, TreeScope.Element, (s, e) => changes.Add(e), level);
-		App.Invoke(() => WinUIAutomation.AutomationProperties.SetLevel(Page.Console, 4));
+		App.Invoke(() => WinUIAutomation.AutomationProperties.SetLevel(Page.ProviderConsole, 4));
 		App.WaitUntil(() => changes.Count > 0, description: "the Level change");
 		Assert.Equal(4, changes[0].NewValue);
 		Assert.Equal(4, App.Invoke(() => ConsoleOf().GetLevel()));

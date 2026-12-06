@@ -56,7 +56,7 @@ public partial class AutomationPeer
 	public void SetParent(AutomationPeer peer)
 	{
 		_explicitParent = peer;
-		Engine?.SetParent(peer?.EngineOrBridge);
+		EngineOrBridge?.SetParent(peer?.EngineOrBridge);
 	}
 
 	/// <summary>

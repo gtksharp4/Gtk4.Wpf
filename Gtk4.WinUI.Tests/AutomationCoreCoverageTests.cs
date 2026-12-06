@@ -122,7 +122,7 @@ public class AutomationCoreCoverageTests : GtkTestBase
 		Assert.Equal(5, (int)AutomationStructureChangeType.ChildrenReordered);
 		Assert.Equal(70015, (int)AutomationStyleId.BulletedList);
 		Assert.Equal(4, (int)WindowInteractionState.NotResponding);
-		Assert.True(typeof(SynchronizedInputType).IsDefined(typeof(FlagsAttribute), false));
+		Assert.False(typeof(SynchronizedInputType).IsDefined(typeof(FlagsAttribute), false));
 		Assert.Equal(63, Enum.GetValues<SynchronizedInputType>().Sum(v => (int)v));
 	}
 
@@ -362,7 +362,18 @@ public class AutomationCoreCoverageTests : GtkTestBase
 			var parent = new NodePeer("p");
 			peer.SetParent(parent);
 			Assert.Same(parent, peer.GetParent());
+			Assert.NotNull(peer.EngineOrBridge);
+			Assert.Same(parent.EngineOrBridge, peer.EngineOrBridge!.GetParent());
 		});
+	}
+
+	[Fact]
+	public void RawElementProviderRuntimeId_compares_by_value()
+	{
+		var a = new RawElementProviderRuntimeId(1, 2);
+		Assert.True(a == new RawElementProviderRuntimeId(1, 2));
+		Assert.True(a != new RawElementProviderRuntimeId(1, 3));
+		Assert.Equal(a.GetHashCode(), new RawElementProviderRuntimeId(1, 2).GetHashCode());
 	}
 
 	[Fact]
