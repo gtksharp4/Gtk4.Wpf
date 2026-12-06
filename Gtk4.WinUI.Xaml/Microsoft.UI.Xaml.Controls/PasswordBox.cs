@@ -4,7 +4,7 @@ using WpfC = System.Windows.Controls;
 
 namespace Microsoft.UI.Xaml.Controls;
 
-public sealed class PasswordBox : Control
+public sealed partial class PasswordBox : Control
 {
 	RoutedEventHandler? _passwordChanged;
 	TypedEventHandler<PasswordBox, PasswordBoxPasswordChangingEventArgs>? _passwordChanging;
@@ -14,6 +14,7 @@ public sealed class PasswordBox : Control
 	{
 		HorizontalContentAlignment = HorizontalAlignment.Left;
 		((WpfC.PasswordBox)Peer).PasswordChanged += (s, e) => OnPeerPasswordChanged();
+		HookClipboard();
 		ApplyFluentLook(ThemeResources.LookupTheme);
 	}
 
