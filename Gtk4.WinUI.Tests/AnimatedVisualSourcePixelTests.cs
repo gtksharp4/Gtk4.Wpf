@@ -50,8 +50,17 @@ public class AnimatedVisualSourcePixelTests : GtkTestBase
 			Assert.True(Pump(Covered), "not laid out");
 			Pump(() => false, 500);
 			Assert.True(Covered(), "the window no longer covers the host");
+			// The widget paintable can render an empty (0x0) node until GTK draws the window again, which a loaded
+			// machine delays past the wait above: capture until the capture covers the host.
 			var pixels = WidgetPixels.Capture(window.Peer.Widget);
-			Assert.True(pixels.Width >= x0 + Size && pixels.Height >= y0 + Size,
+			bool CaptureCovers() => pixels.Width >= x0 + Size && pixels.Height >= y0 + Size;
+			Pump(() =>
+			{
+				if (!CaptureCovers())
+					pixels = WidgetPixels.Capture(window.Peer.Widget);
+				return CaptureCovers();
+			}, 3000);
+			Assert.True(CaptureCovers(),
 				$"the capture is {pixels.Width}x{pixels.Height}, smaller than the host at {x0},{y0} plus {Size} px");
 			var ink = new bool[Size, Size];
 			for (int y = 0; y < Size; y++)
