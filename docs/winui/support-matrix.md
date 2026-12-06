@@ -22,13 +22,13 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.UI.Composition` | 74 | 1 | 5 |
 | `Microsoft.UI.Composition.Scenes` | 0 | 0 | 9 |
 | `Microsoft.UI.Composition.SystemBackdrops` | 9 | 0 | 0 |
-| `Microsoft.UI.Content` | 0 | 0 | 2 |
+| `Microsoft.UI.Content` | 11 | 0 | 0 |
 | `Microsoft.UI.Dispatching` | 5 | 0 | 0 |
 | `Microsoft.UI.Input` | 22 | 0 | 0 |
 | `Microsoft.UI.System` | 1 | 0 | 0 |
 | `Microsoft.UI.Text` | 27 | 1 | 1 |
 | `Microsoft.UI.Windowing` | 16 | 0 | 0 |
-| `Microsoft.UI.Xaml` | 97 | 1 | 0 |
+| `Microsoft.UI.Xaml` | 98 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation` | 6 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation.Peers` | 43 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation.Provider` | 10 | 0 | 0 |
@@ -105,7 +105,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.UI.StartScreen` | 4 | 0 | 0 |
 | `Windows.UI.Text` | 4 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 1 | 0 | 0 |
-| **Total** | 1257 | 4 | 120 |
+| **Total** | 1269 | 3 | 118 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -244,8 +244,17 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `ChildSiteLink` | class | unsupported |  |
-| `ContentIsland` | class | unsupported |  |
+| `ChildSiteLink` | class | implemented |  |
+| `ContentCoordinateConverter` | class | implemented |  |
+| `ContentCoordinateRoundingMode` | enum | implemented |  |
+| `ContentDeferral` | class | implemented |  |
+| `ContentEnvironmentStateChangedEventArgs` | class | implemented |  |
+| `ContentIsland` | class | implemented |  |
+| `ContentIslandEnvironment` | class | implemented |  |
+| `ContentIslandStateChangedEventArgs` | class | implemented |  |
+| `ContentLayoutDirection` | enum | implemented |  |
+| `ContentSiteEnvironmentView` | class | implemented |  |
+| `ContentSiteView` | class | implemented |  |
 
 ## Microsoft.UI.Dispatching
 
@@ -445,7 +454,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `WindowSizeChangedEventArgs` | class | implemented |  |
 | `WindowVisibilityChangedEventArgs` | class | implemented |  |
 | `XamlResourceReferenceFailedEventArgs` | class | implemented |  |
-| `XamlRoot` | class | partial | `ContentIsland`, `ContentIslandEnvironment` |
+| `XamlRoot` | class | implemented |  |
 | `XamlRootChangedEventArgs` | class | implemented |  |
 
 ## Microsoft.UI.Xaml.Automation
