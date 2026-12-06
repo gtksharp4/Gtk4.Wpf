@@ -200,11 +200,14 @@ static partial class CompositionClock
 
 	static bool HasTickers => Live().Count > 0;
 
-	/// <summary>The number of running animations the clock holds (for tests).</summary>
-	internal static int RunCount => _runs.Count;
+	/// <summary>The running animations the clock holds, copied (for tests).</summary>
+	internal static object[] Runs => _runs.ToArray();
 
 	/// <summary>The number of running tickers that are still alive (for tests).</summary>
 	internal static int TickerCount => Live().Count;
+
+	/// <summary>The running tickers that are still alive, copied (for tests).</summary>
+	internal static object[] Tickers => Live().ToArray();
 
 	static List<ICompositionTicker> Live()
 	{

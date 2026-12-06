@@ -281,18 +281,20 @@ public class AnimatedVisualSourceTests : GtkTestBase, IDisposable
 		Run(() =>
 		{
 			var source = Make(name);
-			var baseline = CompositionClock.RunCount;
-			var tickers = CompositionClock.TickerCount;
+			// Count only what this test adds: animations other tests left running may finish meanwhile.
+			var runs = new HashSet<object>(CompositionClock.Runs, ReferenceEqualityComparer.Instance);
+			var tickers = new HashSet<object>(CompositionClock.Tickers, ReferenceEqualityComparer.Instance);
+			int NewRuns() => CompositionClock.Runs.Count(r => !runs.Contains(r));
 			for (int i = 0; i < 5; i++)
 			{
 				var visual = source.TryCreateAnimatedVisual(Compositor, out _);
-				Assert.True(CompositionClock.RunCount > baseline);
+				Assert.True(NewRuns() > 0);
 				visual.Dispose();
-				Assert.Equal(baseline, CompositionClock.RunCount);
+				Assert.Equal(0, NewRuns());
 			}
 			GC.Collect();
 			GC.WaitForPendingFinalizers();
-			Assert.Equal(tickers, CompositionClock.TickerCount);
+			Assert.Equal(0, CompositionClock.Tickers.Count(t => !tickers.Contains(t)));
 		});
 	}
 
