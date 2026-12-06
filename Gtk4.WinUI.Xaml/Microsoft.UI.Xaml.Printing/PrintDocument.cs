@@ -140,7 +140,7 @@ public class PrintDocument : DependencyObject
 			if (Gtk.Application.EventsPending())
 				Gtk.Application.RunIteration(false);
 			else
-				System.Threading.Thread.Sleep(5);
+				global::System.Threading.Thread.Sleep(5);
 		}
 	}
 }

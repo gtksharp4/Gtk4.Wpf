@@ -136,7 +136,7 @@ public class ColorPicker : Control
 		_green.TextChanged += (s, e) => OnChannelEdited(_green, 1);
 		_blue.TextChanged += (s, e) => OnChannelEdited(_blue, 2);
 		_alphaText.TextChanged += (s, e) => OnAlphaEdited();
-		ContentHost.Set(this, (System.Windows.Controls.ContentControl)Peer, _outer);
+		ContentHost.Set(this, (global::System.Windows.Controls.ContentControl)Peer, _outer);
 		HorizontalAlignment = HorizontalAlignment.Left;
 		_previous = Color;
 		DeriveHsv(Color, true);

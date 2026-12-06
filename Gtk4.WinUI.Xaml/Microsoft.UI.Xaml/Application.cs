@@ -91,11 +91,11 @@ public partial class Application
 		if (_started)
 			throw new InvalidOperationException("The application is already started.");
 		_started = true;
-		System.Windows.Threading.Dispatcher? dispatcher = null;
+		global::System.Windows.Threading.Dispatcher? dispatcher = null;
 		try
 		{
-			System.Windows.Application.InitGtk();
-			dispatcher = System.Windows.Threading.Dispatcher.CurrentDispatcher;
+			global::System.Windows.Application.InitGtk();
+			dispatcher = global::System.Windows.Threading.Dispatcher.CurrentDispatcher;
 			dispatcher.UnhandledException += OnDispatcherUnhandled;
 			DispatcherQueue.CreateForCurrentThread();
 			callback(new ApplicationInitializationCallbackParams());
@@ -113,7 +113,7 @@ public partial class Application
 		}
 	}
 
-	static void OnDispatcherUnhandled(object sender, System.Windows.Threading.DispatcherUnhandledExceptionEventArgs e)
+	static void OnDispatcherUnhandled(object sender, global::System.Windows.Threading.DispatcherUnhandledExceptionEventArgs e)
 	{
 		var app = _current;
 		if (app?._unhandled == null)
@@ -151,7 +151,7 @@ public partial class Application
 
 	void Run(string arguments)
 	{
-		var dispatcher = System.Windows.Threading.Dispatcher.CurrentDispatcher;
+		var dispatcher = global::System.Windows.Threading.Dispatcher.CurrentDispatcher;
 		dispatcher.BeginInvoke(() => Guard(() => OnLaunched(new LaunchActivatedEventArgs(arguments))));
 		var smoke = SmokeProbe.FromEnvironment(this);
 		smoke?.Begin();
@@ -160,7 +160,7 @@ public partial class Application
 		smoke?.End();
 		_loop = null;
 		if (_failure != null)
-			System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(_failure).Throw();
+			global::System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(_failure).Throw();
 	}
 
 	/// <summary>Runs <paramref name="action"/>; an exception goes to UnhandledException, then ends the loop.</summary>

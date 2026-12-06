@@ -32,7 +32,7 @@ static class ThemeResources
 	}
 
 	/// <summary>The primary text brush of <paramref name="theme"/> as a WPF brush (Light for Default).</summary>
-	public static System.Windows.Media.Brush? TextBrush(ElementTheme theme) =>
+	public static global::System.Windows.Media.Brush? TextBrush(ElementTheme theme) =>
 		FluentResources.TryGet("TextFillColorPrimaryBrush", theme, out var brush) ? ((Media.Brush)brush).ToWpf() : null;
 
 	public static void Observe(Window window)

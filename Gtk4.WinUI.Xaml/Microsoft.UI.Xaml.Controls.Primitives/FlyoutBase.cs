@@ -263,7 +263,7 @@ public class FlyoutBase : DependencyObject
 			CornerRadius = new Wpf.CornerRadius(8),
 			Padding = padding,
 		};
-		chrome.SetValue(System.Windows.Documents.TextElement.ForegroundProperty, ThemeResources.TextBrush(theme));
+		chrome.SetValue(global::System.Windows.Documents.TextElement.ForegroundProperty, ThemeResources.TextBrush(theme));
 		return chrome;
 	}
 }

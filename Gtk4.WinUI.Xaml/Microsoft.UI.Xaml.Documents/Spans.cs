@@ -24,7 +24,7 @@ public class Span : Inline
 			inline.Owner = Owner;
 	}
 
-	internal override void AppendText(System.Text.StringBuilder text)
+	internal override void AppendText(global::System.Text.StringBuilder text)
 	{
 		foreach (var inline in Inlines)
 			inline.AppendText(text);
@@ -75,7 +75,7 @@ public sealed class LineBreak : Inline
 	{
 	}
 
-	internal override void AppendText(System.Text.StringBuilder text) => text.Append((char)10);
+	internal override void AppendText(global::System.Text.StringBuilder text) => text.Append((char)10);
 
 	internal override WpfD.Inline CreatePeerInline() => new WpfD.LineBreak();
 }
@@ -183,5 +183,5 @@ public sealed class BlockCollection : IList<Block>
 
 	public IEnumerator<Block> GetEnumerator() => _list.GetEnumerator();
 
-	System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
+	global::System.Collections.IEnumerator global::System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
 }

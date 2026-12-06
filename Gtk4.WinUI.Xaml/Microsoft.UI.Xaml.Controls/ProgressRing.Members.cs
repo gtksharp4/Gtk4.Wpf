@@ -13,8 +13,8 @@ public partial class ProgressRing
 
 	void UpdateTemplateSettings()
 	{
-		double side = System.Math.Max(ActualWidth, ActualHeight);
-		double diameter = System.Math.Max(1, side * 0.1);
+		double side = global::System.Math.Max(ActualWidth, ActualHeight);
+		double diameter = global::System.Math.Max(1, side * 0.1);
 		_templateSettings.MaxSideLength = side;
 		_templateSettings.EllipseDiameter = diameter;
 		_templateSettings.EllipseOffset = new Thickness(0, side / 2 - diameter, 0, 0);

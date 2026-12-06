@@ -14,7 +14,7 @@ public delegate void HoldingEventHandler(object sender, HoldingRoutedEventArgs e
 /// <summary>The position of a gesture, shared by the four gesture argument types.</summary>
 static class GesturePosition
 {
-	public static Point Of(System.Windows.Input.MouseEventArgs? source, UIElement? relativeTo)
+	public static Point Of(global::System.Windows.Input.MouseEventArgs? source, UIElement? relativeTo)
 	{
 		if (source == null || relativeTo == null)
 			return default;
@@ -33,7 +33,7 @@ public sealed class TappedRoutedEventArgs : RoutedEventArgs
 
 	public PointerDeviceType PointerDeviceType => PointerDeviceType.Mouse;
 
-	internal System.Windows.Input.MouseEventArgs? Source { get; set; }
+	internal global::System.Windows.Input.MouseEventArgs? Source { get; set; }
 
 	public Point GetPosition(UIElement relativeTo) => GesturePosition.Of(Source, relativeTo);
 }
@@ -48,7 +48,7 @@ public sealed class DoubleTappedRoutedEventArgs : RoutedEventArgs
 
 	public PointerDeviceType PointerDeviceType => PointerDeviceType.Mouse;
 
-	internal System.Windows.Input.MouseEventArgs? Source { get; set; }
+	internal global::System.Windows.Input.MouseEventArgs? Source { get; set; }
 
 	public Point GetPosition(UIElement relativeTo) => GesturePosition.Of(Source, relativeTo);
 }
@@ -63,7 +63,7 @@ public sealed class RightTappedRoutedEventArgs : RoutedEventArgs
 
 	public PointerDeviceType PointerDeviceType => PointerDeviceType.Mouse;
 
-	internal System.Windows.Input.MouseEventArgs? Source { get; set; }
+	internal global::System.Windows.Input.MouseEventArgs? Source { get; set; }
 
 	public Point GetPosition(UIElement relativeTo) => GesturePosition.Of(Source, relativeTo);
 }
@@ -81,7 +81,7 @@ public sealed class HoldingRoutedEventArgs : RoutedEventArgs
 
 	public PointerDeviceType PointerDeviceType => PointerDeviceType.Touch;
 
-	internal System.Windows.Input.MouseEventArgs? Source { get; set; }
+	internal global::System.Windows.Input.MouseEventArgs? Source { get; set; }
 
 	public Point GetPosition(UIElement relativeTo) => GesturePosition.Of(Source, relativeTo);
 }

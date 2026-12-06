@@ -79,18 +79,18 @@ public partial class AnimatedIcon
 			if (_sizedWidth)
 			{
 				_sizedWidth = false;
-				peer.ClearValue(System.Windows.FrameworkElement.WidthProperty);
+				peer.ClearValue(global::System.Windows.FrameworkElement.WidthProperty);
 			}
 			if (_sizedHeight)
 			{
 				_sizedHeight = false;
-				peer.ClearValue(System.Windows.FrameworkElement.HeightProperty);
+				peer.ClearValue(global::System.Windows.FrameworkElement.HeightProperty);
 			}
 			ApplyToPeer(FallbackIconSourceProperty, FallbackIconSource);
 		}
 	}
 
-	void PeerSizeChanged(object sender, System.Windows.SizeChangedEventArgs e) =>
+	void PeerSizeChanged(object sender, global::System.Windows.SizeChangedEventArgs e) =>
 		_host?.Arrange(new Size(TextPeer.ActualWidth, TextPeer.ActualHeight), Stretch.Uniform);
 
 	void PassForeground()

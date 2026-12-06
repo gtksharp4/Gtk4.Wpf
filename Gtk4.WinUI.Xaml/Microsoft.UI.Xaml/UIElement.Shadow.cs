@@ -43,7 +43,7 @@ public partial class UIElement
 		_themeShadowDepth = depth;
 		_themeShadowEffect = new WpfEffects.DropShadowEffect
 		{
-			Color = System.Windows.Media.Colors.Black,
+			Color = global::System.Windows.Media.Colors.Black,
 			Opacity = 0.25,
 			BlurRadius = depth / 2,
 			ShadowDepth = depth / 8,

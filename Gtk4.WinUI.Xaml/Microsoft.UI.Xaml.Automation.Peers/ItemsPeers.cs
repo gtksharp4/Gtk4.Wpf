@@ -43,7 +43,7 @@ public class SelectorAutomationPeer : ItemsControlAutomationPeer, ISelectionProv
 		Raise(selector, e.AddedItems, selected);
 	}
 
-	static void Raise(Selector selector, System.Collections.Generic.IList<object> items, AutomationEvents raised)
+	static void Raise(Selector selector, global::System.Collections.Generic.IList<object> items, AutomationEvents raised)
 	{
 		if (!ListenerExists(raised))
 			return;

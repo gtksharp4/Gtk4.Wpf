@@ -53,7 +53,7 @@ public sealed class PathGeometry : Geometry
 	{
 		var geometry = WpfMedia.Geometry.Parse(Data ?? string.Empty);
 		if (Data != null && !HasFillRuleCommand(Data) && geometry is WpfMedia.PathGeometry path)
-			path.FillRule = FillRule == FillRule.Nonzero ? System.Windows.Shapes.FillRule.Nonzero : System.Windows.Shapes.FillRule.EvenOdd;
+			path.FillRule = FillRule == FillRule.Nonzero ? global::System.Windows.Shapes.FillRule.Nonzero : global::System.Windows.Shapes.FillRule.EvenOdd;
 		return geometry;
 	}
 
@@ -98,7 +98,7 @@ public sealed class EllipseGeometry : Geometry
 	}
 
 	internal override WpfMedia.Geometry CreatePeerGeometry() =>
-		new WpfMedia.EllipseGeometry(new System.Windows.Point(Center.X, Center.Y), RadiusX, RadiusY);
+		new WpfMedia.EllipseGeometry(new global::System.Windows.Point(Center.X, Center.Y), RadiusX, RadiusY);
 }
 
 public sealed class RectangleGeometry : Geometry
@@ -117,7 +117,7 @@ public sealed class RectangleGeometry : Geometry
 	}
 
 	internal override WpfMedia.Geometry CreatePeerGeometry() =>
-		new WpfMedia.RectangleGeometry(new System.Windows.Rect(Rect.X, Rect.Y, Rect.Width, Rect.Height));
+		new WpfMedia.RectangleGeometry(new global::System.Windows.Rect(Rect.X, Rect.Y, Rect.Width, Rect.Height));
 }
 
 public sealed class LineGeometry : Geometry
@@ -145,7 +145,7 @@ public sealed class LineGeometry : Geometry
 	}
 
 	internal override WpfMedia.Geometry CreatePeerGeometry() => new WpfMedia.LineGeometry(
-		new System.Windows.Point(StartPoint.X, StartPoint.Y), new System.Windows.Point(EndPoint.X, EndPoint.Y));
+		new global::System.Windows.Point(StartPoint.X, StartPoint.Y), new global::System.Windows.Point(EndPoint.X, EndPoint.Y));
 }
 
 public sealed class PointCollection : IList<Point>

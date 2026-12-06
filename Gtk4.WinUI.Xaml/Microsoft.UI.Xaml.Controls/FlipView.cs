@@ -38,7 +38,7 @@ public class FlipView : Selector
 		_next.Click += (s, e) => Step(1);
 		_previous.Visibility = Visibility.Collapsed;
 		_next.Visibility = Visibility.Collapsed;
-		ContentHost.Set(this, (System.Windows.Controls.ContentControl)Peer, _root);
+		ContentHost.Set(this, (global::System.Windows.Controls.ContentControl)Peer, _root);
 		_root.Children.Add(Presenter);
 		_root.Children.Add(_previous);
 		_root.Children.Add(_next);
@@ -93,7 +93,7 @@ public class FlipView : Selector
 	{
 		base.ApplyToPeer(dp, value);
 		if (dp == ItemsPanelProperty)
-			Peer.Dispatcher.BeginInvoke(new Action(UpdatePages), System.Windows.Threading.DispatcherPriority.Normal);
+			Peer.Dispatcher.BeginInvoke(new Action(UpdatePages), global::System.Windows.Threading.DispatcherPriority.Normal);
 	}
 
 	protected override void OnKeyDown(KeyRoutedEventArgs e)

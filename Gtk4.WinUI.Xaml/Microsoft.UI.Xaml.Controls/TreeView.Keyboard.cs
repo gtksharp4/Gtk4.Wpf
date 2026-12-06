@@ -32,10 +32,10 @@ public partial class TreeView
 		switch (key)
 		{
 			case VirtualKey.Down:
-				MoveKeyTo(_visible[System.Math.Min(_visible.Count - 1, index + 1)]);
+				MoveKeyTo(_visible[global::System.Math.Min(_visible.Count - 1, index + 1)]);
 				return true;
 			case VirtualKey.Up:
-				MoveKeyTo(_visible[System.Math.Max(0, index - 1)]);
+				MoveKeyTo(_visible[global::System.Math.Max(0, index - 1)]);
 				return true;
 			case VirtualKey.Home:
 				MoveKeyTo(_visible[0]);

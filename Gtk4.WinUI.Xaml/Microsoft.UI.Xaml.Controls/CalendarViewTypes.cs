@@ -107,7 +107,7 @@ public class CalendarViewDayItem : Control
 		_stack.Children.Add(Label);
 		_stack.Children.Add(Density);
 		Frame.Child = _stack;
-		ContentHost.Set(this, (System.Windows.Controls.ContentControl)Peer, Frame);
+		ContentHost.Set(this, (global::System.Windows.Controls.ContentControl)Peer, Frame);
 		Width = 40;
 		Height = 40;
 	}
@@ -139,7 +139,7 @@ public class CalendarViewDayItem : Control
 
 	internal void SetDate(DateTimeOffset date) => SetValue(DateProperty, date);
 
-	internal override System.Collections.Generic.IEnumerable<DependencyObject> LogicalChildren =>
+	internal override global::System.Collections.Generic.IEnumerable<DependencyObject> LogicalChildren =>
 		new DependencyObject[] { Frame };
 
 	internal override void ApplyToPeer(DependencyProperty dp, object? value)

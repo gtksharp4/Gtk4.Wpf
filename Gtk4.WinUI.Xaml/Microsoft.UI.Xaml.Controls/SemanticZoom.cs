@@ -87,7 +87,7 @@ public sealed class SemanticZoom : Control
 
 	public SemanticZoom()
 	{
-		var peer = (System.Windows.Controls.ContentControl)Peer;
+		var peer = (global::System.Windows.Controls.ContentControl)Peer;
 		peer.HorizontalContentAlignment = Wpf.HorizontalAlignment.Stretch;
 		peer.VerticalContentAlignment = Wpf.VerticalAlignment.Stretch;
 		_zoomOut.Visibility = Visibility.Collapsed;

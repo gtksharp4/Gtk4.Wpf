@@ -43,7 +43,7 @@ public class RichEditBox : Control
 		_box.TextChanging += (s, e) =>
 			_textChanging?.Invoke(this, new RichEditBoxTextChangingEventArgs(e.IsContentChanging));
 		_box.SelectionChanged += (s, e) => _selectionChanged?.Invoke(this, new RoutedEventArgs { OriginalSource = this });
-		ContentHost.Set(this, (System.Windows.Controls.ContentControl)Peer, _root);
+		ContentHost.Set(this, (global::System.Windows.Controls.ContentControl)Peer, _root);
 		HorizontalAlignment = HorizontalAlignment.Stretch;
 	}
 

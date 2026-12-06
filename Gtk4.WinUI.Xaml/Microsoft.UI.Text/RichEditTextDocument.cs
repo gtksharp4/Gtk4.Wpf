@@ -75,8 +75,8 @@ public sealed partial class RichEditTextDocument
 	public void LoadFromStream(TextSetOptions options, global::Windows.Storage.Streams.IRandomAccessStream value)
 	{
 		if (value == null) throw new ArgumentNullException(nameof(value));
-		using var reader = new System.IO.StreamReader(
-			System.IO.WindowsRuntimeStreamExtensions.AsStream(value), new UTF8Encoding(false), true, 1024, true);
+		using var reader = new global::System.IO.StreamReader(
+			global::System.IO.WindowsRuntimeStreamExtensions.AsStream(value), new UTF8Encoding(false), true, 1024, true);
 		SetText(options, reader.ReadToEnd());
 	}
 
@@ -86,7 +86,7 @@ public sealed partial class RichEditTextDocument
 		if (value == null) throw new ArgumentNullException(nameof(value));
 		GetText(options, out string text);
 		var bytes = new UTF8Encoding(false).GetBytes(text);
-		var stream = System.IO.WindowsRuntimeStreamExtensions.AsStream(value);
+		var stream = global::System.IO.WindowsRuntimeStreamExtensions.AsStream(value);
 		stream.Write(bytes, 0, bytes.Length);
 		stream.Flush();
 	}
@@ -120,8 +120,8 @@ public sealed partial class RichEditTextDocument
 		value = '\0';
 		if (index + 1 >= rtf.Length)
 			return false;
-		if (!int.TryParse(rtf.Substring(index, 2), System.Globalization.NumberStyles.AllowHexSpecifier,
-			System.Globalization.CultureInfo.InvariantCulture, out int b))
+		if (!int.TryParse(rtf.Substring(index, 2), global::System.Globalization.NumberStyles.AllowHexSpecifier,
+			global::System.Globalization.CultureInfo.InvariantCulture, out int b))
 			return false;
 		value = (char)b;
 		return true;

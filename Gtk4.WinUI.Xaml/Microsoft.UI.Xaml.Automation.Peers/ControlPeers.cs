@@ -49,7 +49,7 @@ public class ToggleButtonAutomationPeer : ButtonBaseAutomationPeer, IToggleProvi
 
 	// A RadioButton peer is a toggle provider by type but exposes the SelectionItem pattern only: it answers from the
 	// owner then.
-	bool EngineToggles => Engine?.GetPattern(System.Windows.Automation.Peers.PatternInterface.Toggle) != null;
+	bool EngineToggles => Engine?.GetPattern(global::System.Windows.Automation.Peers.PatternInterface.Toggle) != null;
 
 	public ToggleState ToggleState => EngineToggles
 		? Provider<IToggleProvider>(PatternInterface.Toggle).ToggleState
@@ -67,7 +67,7 @@ public class ToggleButtonAutomationPeer : ButtonBaseAutomationPeer, IToggleProvi
 		else if (IsEnabled())
 			((ToggleButton)Owner).Toggle();
 		else
-			throw new System.Windows.Automation.ElementNotEnabledException();
+			throw new global::System.Windows.Automation.ElementNotEnabledException();
 	}
 
 	protected override object? GetPatternCore(PatternInterface patternInterface) =>

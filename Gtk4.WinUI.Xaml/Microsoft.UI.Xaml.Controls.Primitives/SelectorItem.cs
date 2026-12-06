@@ -72,7 +72,7 @@ public partial class SelectorItem : ContentControl
 			return;
 		if (owner.SelectionEnabled)
 		{
-			var next = new System.Collections.Generic.List<int>(owner.SelectedIndexes);
+			var next = new global::System.Collections.Generic.List<int>(owner.SelectedIndexes);
 			if ((bool)e.NewValue)
 			{
 				// Single mode: the newest selection wins over the one already held.

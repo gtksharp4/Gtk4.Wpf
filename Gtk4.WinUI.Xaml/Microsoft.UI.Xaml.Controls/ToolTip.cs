@@ -122,7 +122,7 @@ public class ToolTip : ContentControl
 			MaxWidth = 320,
 			Child = Peer,
 		};
-		card.SetValue(System.Windows.Documents.TextElement.ForegroundProperty, ThemeResources.TextBrush(theme));
+		card.SetValue(global::System.Windows.Documents.TextElement.ForegroundProperty, ThemeResources.TextBrush(theme));
 		card.IsHitTestVisible = false;
 		_card = card;
 		card.Measure(new Wpf.Size(double.PositiveInfinity, double.PositiveInfinity));

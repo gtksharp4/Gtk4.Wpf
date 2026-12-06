@@ -87,7 +87,7 @@ public partial class TabView : Control
 		_contentBorder.Child = _contentHost;
 		_root.Children.Add(_stripBar);
 		_root.Children.Add(_contentBorder);
-		ContentHost.Set(this, (System.Windows.Controls.ContentControl)Peer, _root);
+		ContentHost.Set(this, (global::System.Windows.Controls.ContentControl)Peer, _root);
 		KeyDown += OnTabViewKeyDown;
 		_stripGrid.SizeChanged += (s, e) => ApplyEqualWidths();
 		// The header, footer and add button may be measured after the strip: their sizes change the tabs' room.

@@ -71,7 +71,7 @@ static class AppBarCommandLayout
 	{
 		var peer = (WpfC.Control)button.Peer;
 		peer.BorderThickness = new Wpf.Thickness(0);
-		peer.Background = System.Windows.Media.Brushes.Transparent;
+		peer.Background = global::System.Windows.Media.Brushes.Transparent;
 		var iconPeer = icon?.Peer;
 		if (iconPeer?.Parent is WpfC.Panel old)
 			old.Children.Remove(iconPeer);

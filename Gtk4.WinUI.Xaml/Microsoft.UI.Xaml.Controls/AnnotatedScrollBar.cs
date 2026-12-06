@@ -129,7 +129,7 @@ public class AnnotatedScrollBar : Control
 			_hover = false;
 			_detailGrid.Visibility = Visibility.Collapsed;
 		};
-		ContentHost.Set(this, (System.Windows.Controls.ContentControl)Peer, _root);
+		ContentHost.Set(this, (global::System.Windows.Controls.ContentControl)Peer, _root);
 		ApplyRange();
 	}
 

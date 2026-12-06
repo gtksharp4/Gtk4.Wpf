@@ -35,7 +35,7 @@ public partial class ItemsView
 			{
 				bounds = item.TransformToVisual(_repeater).TransformBounds(new Rect(0, 0, item.ActualWidth, item.ActualHeight));
 			}
-			catch (System.ArgumentException)
+			catch (global::System.ArgumentException)
 			{
 				continue;
 			}

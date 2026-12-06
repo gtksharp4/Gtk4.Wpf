@@ -22,5 +22,5 @@ public class FontFamily
 
 	public override int GetHashCode() => StringComparer.OrdinalIgnoreCase.GetHashCode(Source);
 
-	internal System.Windows.Media.FontFamily ToWpf() => new System.Windows.Media.FontFamily(Source);
+	internal global::System.Windows.Media.FontFamily ToWpf() => new global::System.Windows.Media.FontFamily(Source);
 }

@@ -25,8 +25,8 @@ public partial class TreeView
 		set => SetValue(ItemContainerStyleSelectorProperty, value);
 	}
 
-	readonly System.Runtime.CompilerServices.ConditionalWeakTable<TreeViewItem, Style> _appliedStyles =
-		new System.Runtime.CompilerServices.ConditionalWeakTable<TreeViewItem, Style>();
+	readonly global::System.Runtime.CompilerServices.ConditionalWeakTable<TreeViewItem, Style> _appliedStyles =
+		new global::System.Runtime.CompilerServices.ConditionalWeakTable<TreeViewItem, Style>();
 
 	void ApplyMemberToPeer(DependencyProperty dp)
 	{

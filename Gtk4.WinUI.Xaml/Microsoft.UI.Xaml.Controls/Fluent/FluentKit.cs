@@ -134,7 +134,7 @@ static class FluentKit
 			list.Add(group);
 		root.ActualThemeChanged += (s, e) =>
 		{
-			foreach (var group in VisualStateManager.GroupsOf(root) ?? new System.Collections.Generic.List<VisualStateGroup>())
+			foreach (var group in VisualStateManager.GroupsOf(root) ?? new global::System.Collections.Generic.List<VisualStateGroup>())
 				group.CurrentState?.Activate(root, startStoryboard: false);
 		};
 		return root;

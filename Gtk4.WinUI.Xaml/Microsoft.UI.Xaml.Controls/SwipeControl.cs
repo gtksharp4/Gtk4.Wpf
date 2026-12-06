@@ -44,7 +44,7 @@ public class SwipeControl : ContentControl
 	{
 		_root.Children.Add(_itemsLayer);
 		_root.Children.Add(_content);
-		ContentHost.Set(this, (System.Windows.Controls.ContentControl)Peer, _root);
+		ContentHost.Set(this, (global::System.Windows.Controls.ContentControl)Peer, _root);
 		PointerPressed += OnPointerPressed;
 		PointerMoved += OnPointerMoved;
 		PointerReleased += OnPointerReleased;

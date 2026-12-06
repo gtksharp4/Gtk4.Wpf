@@ -151,7 +151,7 @@ public partial class ItemsRepeater : FrameworkElement
 
 	internal override Wpf.FrameworkElement CreatePeer() => new HostedPanel();
 
-	internal override System.Collections.Generic.IEnumerable<DependencyObject> LogicalChildren => _elements;
+	internal override global::System.Collections.Generic.IEnumerable<DependencyObject> LogicalChildren => _elements;
 
 	internal override void ApplyToPeer(DependencyProperty dp, object? value)
 	{

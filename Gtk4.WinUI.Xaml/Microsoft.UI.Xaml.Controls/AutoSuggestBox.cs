@@ -63,7 +63,7 @@ public sealed class AutoSuggestBox : ItemsControl
 		_suggestScroll.VerticalScrollBarVisibility = ScrollBarVisibility.Auto;
 		_card.Child = _suggestScroll;
 		_popup.Child = _card;
-		ContentHost.Set(this, (System.Windows.Controls.ContentControl)Peer, _root);
+		ContentHost.Set(this, (global::System.Windows.Controls.ContentControl)Peer, _root);
 		_suggestScroll.Content = Presenter;
 		_box.TextChanged += OnBoxTextChanged;
 		_box.KeyDown += OnBoxKeyDown;

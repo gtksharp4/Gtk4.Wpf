@@ -65,8 +65,8 @@ public sealed partial class RichTextBlock
 		foreach (var highlighter in _highlighters!)
 			foreach (var range in highlighter.Ranges)
 			{
-				cuts.Add(System.Math.Clamp(range.StartIndex - offset, 0, text.Length));
-				cuts.Add(System.Math.Clamp(range.StartIndex + range.Length - offset, 0, text.Length));
+				cuts.Add(global::System.Math.Clamp(range.StartIndex - offset, 0, text.Length));
+				cuts.Add(global::System.Math.Clamp(range.StartIndex + range.Length - offset, 0, text.Length));
 			}
 		var points = cuts.ToList();
 		if (points.Count == 2)

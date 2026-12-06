@@ -38,7 +38,7 @@ public class ItemContainer : Control
 	internal void Present(UIElement? element)
 	{
 		_presented = element;
-		ContentHost.Set(this, (System.Windows.Controls.ContentControl)Peer, element);
+		ContentHost.Set(this, (global::System.Windows.Controls.ContentControl)Peer, element);
 	}
 
 	internal virtual void OnIsSelectedChanged(bool selected)
@@ -46,7 +46,7 @@ public class ItemContainer : Control
 	}
 
 	internal override IEnumerable<DependencyObject> LogicalChildren =>
-		_presented != null ? new DependencyObject[] { _presented } : System.Array.Empty<DependencyObject>();
+		_presented != null ? new DependencyObject[] { _presented } : global::System.Array.Empty<DependencyObject>();
 
 	internal override void ApplyToPeer(DependencyProperty dp, object? value)
 	{

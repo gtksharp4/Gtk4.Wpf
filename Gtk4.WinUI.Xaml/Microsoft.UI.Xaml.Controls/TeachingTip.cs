@@ -80,7 +80,7 @@ public partial class TeachingTip : ContentControl
 		_stack.Children.Add(_heroBottom);
 		_card.Child = _stack;
 		_popup.Child = _card;
-		ContentHost.Set(this, (System.Windows.Controls.ContentControl)Peer, _popup);
+		ContentHost.Set(this, (global::System.Windows.Controls.ContentControl)Peer, _popup);
 		_action.Click += (s, e) =>
 		{
 			_actionButtonClick?.Invoke(this, null!);

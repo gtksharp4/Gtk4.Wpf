@@ -24,7 +24,7 @@ public class IconElement : FrameworkElement
 
 	internal override Wpf.FrameworkElement CreatePeer() => new WpfC.TextBlock
 	{
-		FontFamily = new System.Windows.Media.FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"),
+		FontFamily = new global::System.Windows.Media.FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets"),
 		FontSize = 20,
 		HorizontalAlignment = Wpf.HorizontalAlignment.Center,
 		VerticalAlignment = Wpf.VerticalAlignment.Center,

@@ -44,7 +44,7 @@ public class InfoBadge : Control
 
 	public InfoBadge()
 	{
-		ContentHost.Set(this, (System.Windows.Controls.ContentControl)Peer, _pill);
+		ContentHost.Set(this, (global::System.Windows.Controls.ContentControl)Peer, _pill);
 		HorizontalAlignment = HorizontalAlignment.Center;
 		VerticalAlignment = VerticalAlignment.Center;
 		Update();
@@ -74,12 +74,12 @@ public class InfoBadge : Control
 		set
 		{
 			if (value < -1)
-				throw new System.ArgumentOutOfRangeException(nameof(value));
+				throw new global::System.ArgumentOutOfRangeException(nameof(value));
 			SetValue(ValueProperty, value);
 		}
 	}
 
-	internal override System.Collections.Generic.IEnumerable<DependencyObject> LogicalChildren =>
+	internal override global::System.Collections.Generic.IEnumerable<DependencyObject> LogicalChildren =>
 		new DependencyObject[] { _pill };
 
 	internal override void OnActualThemeChangedCore(ElementTheme theme) => Update();
@@ -99,7 +99,7 @@ public class InfoBadge : Control
 		_settings.IconElement = icon!;
 		if (value >= 0)
 		{
-			_text.Text = value.ToString(System.Globalization.CultureInfo.InvariantCulture);
+			_text.Text = value.ToString(global::System.Globalization.CultureInfo.InvariantCulture);
 			_pill.Child = _text;
 			_pill.Height = 16;
 			_pill.Width = double.NaN;
