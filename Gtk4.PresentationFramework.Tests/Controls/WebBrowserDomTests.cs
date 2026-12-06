@@ -115,26 +115,4 @@ public class WebBrowserDomTests
 		// The quote is escaped and the whole selector stays a single JSON string literal.
 		Assert.Equal("document.querySelector(\"a\\\"]);alert(1);//\")?.innerHTML", _js);
 	}
-
-	// ── Integration: WebBrowser.Dom routes through the host ─────────────────────
-
-	[Fact]
-	public void WebBrowser_Dom_routes_through_the_host()
-	{
-		var original = WebBrowser.HostFactory;
-		var fake = new FakeWebBrowserHost { ExecuteScriptResult = "page title" };
-		WebBrowser.HostFactory = () => fake;
-		try
-		{
-			using var wb = new WebBrowser();
-			var title = wb.Dom.Title;
-
-			Assert.Equal("document.title", fake.LastExecutedScript);
-			Assert.Equal("page title", title);
-		}
-		finally
-		{
-			WebBrowser.HostFactory = original;
-		}
-	}
 }

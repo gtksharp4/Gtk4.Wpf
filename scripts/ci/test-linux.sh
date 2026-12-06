@@ -79,7 +79,8 @@ run_annotated "Linux WinUI.MarkupCompiler.Tests" dotnet test Gtk4.WinUI.MarkupCo
 # installed above, so an unusable environment means the apt or Xvfb step silently broke.
 echo "== PresentationFramework tests (real GTK 4 widgets, headless under Xvfb) =="
 run_gtk_tests() {
-  GDK_BACKEND=x11 XF_GTK_REQUIRE_NATIVE=1 GSETTINGS_BACKEND=memory \
+  GDK_BACKEND=x11 XF_GTK_REQUIRE_NATIVE=1 GTK4_REQUIRE_WEBVIEW=1 GSETTINGS_BACKEND=memory \
+    WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1 \
     xvfb-run -a --server-args="-screen 0 1280x1024x24" \
       dotnet test Gtk4.PresentationFramework.Tests -c Debug --no-build --logger trx
 }

@@ -1,165 +1,229 @@
 using System;
+using System.IO;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Windows.Controls.Web.Engines;
 using System.Windows.Navigation;
 
 namespace System.Windows.Controls;
 
 public partial class WebBrowser
 {
+	const int EFail = unchecked((int)0x80004005);
+	const string AboutBlank = "about:blank";
+
 	// ── Events ────────────────────────────────────────────────────────────────
 
-	/// <summary>Raised before navigation; set <c>Cancel = true</c> to abort.</summary>
-	public event EventHandler<NavigatingCancelEventArgs>? Navigating;
+	/// <summary>Raised before a navigation starts; set <c>Cancel</c> to stop it (nothing else is raised then).</summary>
+	public event NavigatingCancelEventHandler? Navigating;
 
-	/// <summary>Raised after the host accepts the navigation request.</summary>
+	/// <summary>Raised once the browser has started to load the new document.</summary>
 	public event NavigatedEventHandler? Navigated;
 
-	/// <summary>Raised when the page finishes loading.</summary>
+	/// <summary>Raised when the document has finished loading.</summary>
 	public event LoadCompletedEventHandler? LoadCompleted;
 
-	// ── B1: single-fire LoadCompleted guard ───────────────────────────────────
+	// ── Navigate ──────────────────────────────────────────────────────────────
+
+	/// <summary>Navigates to <paramref name="source"/>; <c>null</c> navigates to <c>about:blank</c>.</summary>
+	/// <exception cref="ArgumentException"><paramref name="source"/> is not an absolute URI.</exception>
+	public void Navigate(Uri? source) => Navigate(source, null, null, null);
+
+	/// <summary>Navigates to the absolute URI <paramref name="source"/>.</summary>
+	/// <exception cref="ArgumentNullException"><paramref name="source"/> is null.</exception>
+	/// <exception cref="UriFormatException"><paramref name="source"/> is not a valid absolute URI.</exception>
+	public void Navigate(string source) => Navigate(source, null, null, null);
 
 	/// <summary>
-	/// Set when navigation is dispatched to the host.  Cleared by
-	/// <see cref="OnHostLoadCompleted"/> once the host confirms.  When the host
-	/// never confirms (e.g. the fake with no SimulateLoadCompleted call), the
-	/// control fires <see cref="LoadCompleted"/> once from the navigation method
-	/// at dispatch time.
+	/// Navigates to <paramref name="source"/>. <paramref name="targetFrameName"/>, <paramref name="postData"/> and
+	/// <paramref name="additionalHeaders"/> are accepted and ignored: the engines navigate the top-level document
+	/// by URI only (see <c>docs/wpf-webbrowser.md</c>).
 	/// </summary>
-	bool _loadPending;
-
-	// ── Navigation methods ────────────────────────────────────────────────────
-
-	/// <summary>Navigates to <paramref name="source"/>.</summary>
-	public void Navigate(Uri source)
+	public void Navigate(Uri? source, string? targetFrameName, byte[]? postData, string? additionalHeaders)
 	{
-		if (source == null) throw new ArgumentNullException(nameof(source));
-		NavigateCore(source, NavigationMode.New);
+		ThrowIfDisposed();
+		string target = AboutBlank;
+		if (source != null)
+		{
+			if (!source.IsAbsoluteUri)
+				throw new ArgumentException("The URI must be absolute.", nameof(source));
+			target = source.AbsoluteUri;
+		}
+		WhenReady(engine => engine.Navigate(target));
+	}
+
+	/// <summary>See <see cref="Navigate(Uri, string, byte[], string)"/>; <paramref name="source"/> is parsed as an absolute URI.</summary>
+	public void Navigate(string source, string? targetFrameName, byte[]? postData, string? additionalHeaders) =>
+		Navigate(new Uri(source), targetFrameName, postData, additionalHeaders);
+
+	/// <summary>Loads <paramref name="text"/> as an HTML document; <see cref="Source"/> is <c>null</c> afterwards.</summary>
+	/// <exception cref="ArgumentNullException"><paramref name="text"/> is null or empty.</exception>
+	public void NavigateToString(string text)
+	{
+		if (string.IsNullOrEmpty(text))
+			throw new ArgumentNullException(nameof(text));
+		ThrowIfDisposed();
+		WhenReady(engine => engine.NavigateToString(text));
 	}
 
 	/// <summary>
-	/// WPF overload with extra parameters accepted for source compatibility.
-	/// <paramref name="targetFrameName"/>, <paramref name="postData"/> and
-	/// <paramref name="additionalHeaders"/> are ignored; only the URI is acted upon.
+	/// Loads the HTML in <paramref name="stream"/>, from its current position to its end. The encoding is taken from
+	/// a byte order mark, else from a <c>&lt;meta charset&gt;</c> in the first KB, else UTF-8.
 	/// </summary>
-	public void Navigate(
-		Uri source,
-		string? targetFrameName,
-		byte[]? postData,
-		string? additionalHeaders)
+	public void NavigateToStream(Stream stream)
 	{
-		Navigate(source);
+		if (stream == null)
+			throw new ArgumentNullException(nameof(stream));
+		ThrowIfDisposed();
+		var buffer = new MemoryStream();
+		stream.CopyTo(buffer);
+		string text = DecodeHtml(buffer.ToArray());
+		if (text.Length == 0)
+			Navigate((Uri?)null);
+		else
+			NavigateToString(text);
 	}
 
-	/// <summary>Loads raw <paramref name="html"/>; fires <see cref="LoadCompleted"/>.</summary>
-	public void NavigateToString(string html)
-	{
-		if (html == null) throw new ArgumentNullException(nameof(html));
-		Host.NavigateToString(html);
-		// Best-effort: fire LoadCompleted immediately (no URI for string navigations).
-		LoadCompleted?.Invoke(this, new NavigationEventArgs(null, null, null, this, true));
-	}
-
-	/// <summary>Navigates back; does nothing when <see cref="CanGoBack"/> is false.</summary>
+	/// <summary>Navigates back.</summary>
+	/// <exception cref="COMException">There is no document to go back to.</exception>
 	public void GoBack()
 	{
-		if (!CanGoBack) return;
-		var target = PeekBack();
-		var args = new NavigatingCancelEventArgs(null, target, NavigationMode.Back);
-		Navigating?.Invoke(this, args);
-		if (args.Cancel) return;
-
-		var uri = HistoryGoBack();
-		Host.GoBack();
-		CommitNavigation(uri, fromJournal: true);
+		ThrowIfDisposed();
+		if (!CanGoBack)
+			throw new COMException("There is no document to navigate back to.", EFail);
+		_nextMode = NavigationMode.Back;
+		WhenReady(engine => engine.GoBack());
 	}
 
-	/// <summary>Navigates forward; does nothing when <see cref="CanGoForward"/> is false.</summary>
+	/// <summary>Navigates forward.</summary>
+	/// <exception cref="COMException">There is no document to go forward to.</exception>
 	public void GoForward()
 	{
-		if (!CanGoForward) return;
-		var target = PeekForward();
-		var args = new NavigatingCancelEventArgs(null, target, NavigationMode.Forward);
-		Navigating?.Invoke(this, args);
-		if (args.Cancel) return;
-
-		var uri = HistoryGoForward();
-		Host.GoForward();
-		CommitNavigation(uri, fromJournal: true);
+		ThrowIfDisposed();
+		if (!CanGoForward)
+			throw new COMException("There is no document to navigate forward to.", EFail);
+		_nextMode = NavigationMode.Forward;
+		WhenReady(engine => engine.GoForward());
 	}
 
-	/// <summary>Reloads the current source URI.</summary>
-	public void Refresh()
+	/// <summary>Reloads the current document.</summary>
+	public void Refresh() => Refresh(false);
+
+	/// <summary>
+	/// Reloads the current document. <paramref name="noCache"/> is accepted and ignored: the engines have no
+	/// cache-bypassing reload. Does nothing before a document is loaded.
+	/// </summary>
+	public void Refresh(bool noCache)
 	{
-		var uri = HistoryCurrent();
-		if (uri == null) return;
-		var args = new NavigatingCancelEventArgs(null, uri, NavigationMode.Refresh);
-		Navigating?.Invoke(this, args);
-		if (args.Cancel) return;
-
-		Host.Refresh();
-		CommitNavigation(uri, fromJournal: true);
-	}
-
-	// ── Internal navigation core ──────────────────────────────────────────────
-
-	void NavigateCore(Uri uri, NavigationMode mode)
-	{
-		var args = new NavigatingCancelEventArgs(null, uri, mode);
-		Navigating?.Invoke(this, args);
-		if (args.Cancel) return;
-
-		HistoryPush(uri);
-		_loadPending = true;
-		Host.Navigate(uri);
-
-		// Write Source DP without re-triggering OnSourceDpChanged.
-		_suppressSourceCallback = true;
-		try { SetValue(SourceProperty, uri); }
-		finally { _suppressSourceCallback = false; }
-
-		UpdatePlaceholder();
-		Navigated?.Invoke(this, new NavigationEventArgs(uri, null, null, this, true));
-
-		// Fire LoadCompleted only when the host won't confirm via its event.
-		// _loadPending stays true until OnHostLoadCompleted fires.
-		// For hosts that never signal, fire immediately (exactly once).
-		// When the host confirms synchronously, _loadPending is already false here.
-		if (_loadPending)
-		{
-			_loadPending = false;
-			LoadCompleted?.Invoke(this, new NavigationEventArgs(uri, null, null, this, true));
-		}
-	}
-
-	void CommitNavigation(Uri uri, bool fromJournal)
-	{
-		_suppressSourceCallback = true;
-		try { SetValue(SourceProperty, uri); }
-		finally { _suppressSourceCallback = false; }
-
-		UpdatePlaceholder();
-
-		if (!fromJournal)
+		ThrowIfDisposed();
+		if (!_hasDocument)
 			return;
+		_nextMode = NavigationMode.Refresh;
+		WhenReady(engine => engine.Reload());
+	}
 
-		_loadPending = true;
-		Navigated?.Invoke(this, new NavigationEventArgs(uri, null, null, this, true));
+	// ── Engine events ─────────────────────────────────────────────────────────
 
-		// Same single-fire logic as NavigateCore.
-		if (_loadPending)
+	void OnNavigationStarting(object? sender, WebViewNavigationStartingArgs e)
+	{
+		Uri.TryCreate(e.Uri, UriKind.Absolute, out Uri? uri);
+		var args = new NavigatingCancelEventArgs(null, uri, _nextMode);
+		_nextMode = NavigationMode.New;
+		Navigating?.Invoke(this, args);
+		if (args.Cancel)
+			e.Cancel = true;
+		else
+			_navigatedRaised = false;
+	}
+
+	void OnContentLoading(object? sender, WebViewContentLoadingArgs e) => RaiseNavigated();
+
+	void OnNavigationCompleted(object? sender, WebViewNavigationCompletedArgs e)
+	{
+		_nextMode = NavigationMode.New;
+		SyncHistory();
+		if (!e.IsSuccess && e.WebErrorStatus == 14)
 		{
-			_loadPending = false;
-			LoadCompleted?.Invoke(this, new NavigationEventArgs(uri, null, null, this, true));
+			// Cancelled: only Navigating was raised; Source returns to the document that is still shown.
+			SyncSource();
+			return;
+		}
+		RaiseNavigated();
+		_navigatedRaised = false;
+		LoadCompleted?.Invoke(this, new NavigationEventArgs(CurrentUri(), null, null, this, true));
+	}
+
+	void OnHistoryChanged(object? sender, EventArgs e) => SyncHistory();
+
+	void RaiseNavigated()
+	{
+		if (_navigatedRaised)
+			return;
+		_navigatedRaised = true;
+		_hasDocument = true;
+		SyncSource();
+		Navigated?.Invoke(this, new NavigationEventArgs(CurrentUri(), null, null, this, true));
+	}
+
+	Uri? CurrentUri() =>
+		Uri.TryCreate(_engine?.Source, UriKind.Absolute, out Uri? uri) ? uri : null;
+
+	void SyncHistory()
+	{
+		if (_engine == null)
+			return;
+		SetValue(CanGoBackPropertyKey, _engine.CanGoBack);
+		SetValue(CanGoForwardPropertyKey, _engine.CanGoForward);
+	}
+
+	void SyncSource()
+	{
+		var uri = CurrentUri();
+		if (uri != null && (uri.Scheme == "about" || uri.Scheme == "data"))
+			uri = null;
+		_syncingSource = true;
+		try
+		{
+			SetValue(SourceProperty, uri);
+		}
+		finally
+		{
+			_syncingSource = false;
 		}
 	}
 
-	void OnHostLoadCompleted(Uri? uri)
+	// ── Stream decoding ───────────────────────────────────────────────────────
+
+	static readonly Regex MetaCharset = new Regex(
+		@"<meta[^>]+charset\s*=\s*[""']?\s*([A-Za-z0-9_\-:.]+)", RegexOptions.IgnoreCase | RegexOptions.CultureInvariant);
+
+	static string DecodeHtml(byte[] bytes)
 	{
-		// Host confirmed page load.  If we already fired optimistically
-		// (_loadPending == false), do not fire again.
-		if (!_loadPending) return;
-		_loadPending = false;
-		var effective = uri ?? HistoryCurrent();
-		LoadCompleted?.Invoke(this, new NavigationEventArgs(effective, null, null, this, true));
+		if (bytes.Length >= 4 && bytes[0] == 0xFF && bytes[1] == 0xFE && bytes[2] == 0 && bytes[3] == 0)
+			return new UTF32Encoding(false, true).GetString(bytes, 4, bytes.Length - 4);
+		if (bytes.Length >= 4 && bytes[0] == 0 && bytes[1] == 0 && bytes[2] == 0xFE && bytes[3] == 0xFF)
+			return new UTF32Encoding(true, true).GetString(bytes, 4, bytes.Length - 4);
+		if (bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF)
+			return Encoding.UTF8.GetString(bytes, 3, bytes.Length - 3);
+		if (bytes.Length >= 2 && bytes[0] == 0xFF && bytes[1] == 0xFE)
+			return Encoding.Unicode.GetString(bytes, 2, bytes.Length - 2);
+		if (bytes.Length >= 2 && bytes[0] == 0xFE && bytes[1] == 0xFF)
+			return Encoding.BigEndianUnicode.GetString(bytes, 2, bytes.Length - 2);
+		var head = Encoding.ASCII.GetString(bytes, 0, Math.Min(bytes.Length, 1024));
+		var match = MetaCharset.Match(head);
+		if (match.Success)
+		{
+			try
+			{
+				Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+				return Encoding.GetEncoding(match.Groups[1].Value).GetString(bytes);
+			}
+			catch (ArgumentException)
+			{
+				// Unknown or unavailable code page: fall through to UTF-8.
+			}
+		}
+		return new UTF8Encoding(false).GetString(bytes);
 	}
 }

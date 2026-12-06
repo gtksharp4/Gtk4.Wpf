@@ -1,168 +1,219 @@
 using System;
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using System.Windows.Controls.Web.Engines;
 using System.Windows.Navigation;
 
 namespace System.Windows.Controls;
 
 /// <summary>
-/// WPF-compatible web-browser control backed by a <see cref="IWebBrowserHost"/>.
+/// WPF-compatible web browser. The page renders inside the GTK window with the engine of the operating system: Edge
+/// WebView2 on Windows, WebKitGTK on Linux, WKWebView on macOS (see <c>docs/wpf-webbrowser.md</c>).
 /// </summary>
 /// <remarks>
-/// <b>Windowing:</b> the backing GTK widget is a <see cref="Gtk.Box"/> containing a
-/// placeholder <see cref="Gtk.Label"/> that shows the current source URI.  Web content
-/// renders in Photino's own native top-level window (not embedded in the GTK tree).
-/// True in-widget embedding is a future refinement.
-///
-/// <b>InvokeScript:</b> routes to <see cref="IWebBrowserHost.ExecuteScript"/>.  Through
-/// the default Photino host this sends a web message and returns <c>null</c> immediately
-/// (Photino has no synchronous JS-eval API).  Inject a custom host to get real return values.
-///
-/// <b>Navigate overload with extra args:</b> the <c>targetFrameName</c>, <c>postData</c>
-/// and <c>additionalHeaders</c> parameters are accepted for WPF source compatibility but
-/// ignored; only the URI is acted upon.
+/// The engine is created on first use (a navigation, <see cref="Source"/>, <see cref="NavigateToString"/>) and starts
+/// once its widget is in a shown window; calls made before that are queued and run in order. Where no engine exists
+/// the control stays an empty slot: navigation does nothing, <see cref="Document"/> is <c>null</c> and
+/// <see cref="InvokeScript(string)"/> throws <see cref="InvalidOperationException"/>.
 /// </remarks>
 public sealed partial class WebBrowser : Control, IDisposable
 {
-	// ── Host factory (injectable seam) ────────────────────────────────────────
+	readonly WebViewHostSlot _slot;
+	readonly List<Action<IWebViewEngine>> _pending = new List<Action<IWebViewEngine>>();
+	IWebViewEngine? _engine;
+	bool _initStarted;
+	bool _ready;
+	bool _disposed;
+	bool _hasDocument;
+	bool _syncingSource;
+	bool _navigatedRaised;
+	NavigationMode _nextMode = NavigationMode.New;
 
-	/// <summary>
-	/// Factory used to create the <see cref="IWebBrowserHost"/> for each
-	/// <see cref="WebBrowser"/> instance.  Replace this in tests to inject a fake.
-	/// <para>
-	/// Default: a visible CefSharp browser on Windows (the net10.0-windows package variant),
-	/// Photino on every other platform/variant.
-	/// </para>
-	/// </summary>
-	public static Func<IWebBrowserHost> HostFactory { get; set; } = CreateDefaultHost;
-
-	// True only in the Windows package variant, where the CefSharp backend is compiled in.
-	internal const bool CefSharpCompiledIn =
-#if WINDOWS
-		true;
-#else
-		false;
-#endif
-
-	/// <summary>
-	/// Pure backend-selection decision: use CefSharp when running on Windows <i>and</i> the CefSharp
-	/// backend is compiled into this build; use Photino otherwise. Kept separate so it is testable
-	/// without instantiating a native host.
-	/// </summary>
-	internal static bool ShouldUseCefSharp(bool isWindows, bool cefSharpCompiledIn)
-		=> isWindows && cefSharpCompiledIn;
-
-	static IWebBrowserHost CreateDefaultHost()
+	/// <summary>Creates a browser; its engine is created on first use.</summary>
+	public WebBrowser()
 	{
-		if (ShouldUseCefSharp(OperatingSystem.IsWindows(), CefSharpCompiledIn))
-		{
-#if WINDOWS
-			return new CefSharpWebBrowserHost();
-#endif
-		}
-		return new PhotinoWebBrowserHost();
+		_slot = new WebViewHostSlot(() => IsVisible);
+		IsVisibleChanged += (s, e) => _slot.NotifyLayout();
 	}
 
-	IWebBrowserHost? _host;
+	// ── Source ────────────────────────────────────────────────────────────────
 
-	IWebBrowserHost Host
-	{
-		get
-		{
-			if (_host == null)
-			{
-				_host = HostFactory();
-				_host.LoadCompleted += OnHostLoadCompleted;
-			}
-			return _host;
-		}
-	}
-
-	// ── Source DP ─────────────────────────────────────────────────────────────
-
-	/// <summary>URI of the currently loaded document.</summary>
+	/// <summary>Identifies <see cref="Source"/>.</summary>
 	public static readonly DependencyProperty SourceProperty =
 		DependencyProperty.Register(
-			nameof(Source),
-			typeof(Uri),
-			typeof(WebBrowser),
+			nameof(Source), typeof(Uri), typeof(WebBrowser),
 			new PropertyMetadata(null, OnSourceDpChanged));
 
 	static void OnSourceDpChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
 	{
-		// Guard against re-entry from NavigateCore writing back to Source.
-		var wb = (WebBrowser)d;
-		if (wb._suppressSourceCallback) return;
-		if (e.NewValue is Uri uri)
-			wb.Navigate(uri);
+		var browser = (WebBrowser)d;
+		if (browser._syncingSource || browser._disposed)
+			return;
+		browser.Navigate((Uri?)e.NewValue);
 	}
 
-	bool _suppressSourceCallback;
-
-	/// <summary>Gets or sets the current source URI.  Setting triggers navigation.</summary>
+	/// <summary>
+	/// The document's URI; setting it navigates (<c>null</c> navigates to <c>about:blank</c>). It is <c>null</c> for
+	/// <c>about:blank</c> and for a document loaded with <see cref="NavigateToString"/> or <see cref="NavigateToStream"/>.
+	/// </summary>
 	public Uri? Source
 	{
 		get => (Uri?)GetValue(SourceProperty);
 		set => SetValue(SourceProperty, value);
 	}
 
-	// ── CanGoBack / CanGoForward (read-only DPs) ──────────────────────────────
+	// ── CanGoBack / CanGoForward ──────────────────────────────────────────────
 
 	internal static readonly DependencyPropertyKey CanGoBackPropertyKey =
-		DependencyProperty.RegisterReadOnly(
-			nameof(CanGoBack), typeof(bool), typeof(WebBrowser),
+		DependencyProperty.RegisterReadOnly(nameof(CanGoBack), typeof(bool), typeof(WebBrowser),
 			new PropertyMetadata(false));
 
-	/// <summary>Read-only DP — true when back-navigation is possible.</summary>
-	public static readonly DependencyProperty CanGoBackProperty =
-		CanGoBackPropertyKey.DependencyProperty;
+	/// <summary>Identifies <see cref="CanGoBack"/>.</summary>
+	public static readonly DependencyProperty CanGoBackProperty = CanGoBackPropertyKey.DependencyProperty;
 
 	/// <summary>True when <see cref="GoBack"/> is possible.</summary>
 	public bool CanGoBack => (bool)(GetValue(CanGoBackProperty) ?? false);
 
 	internal static readonly DependencyPropertyKey CanGoForwardPropertyKey =
-		DependencyProperty.RegisterReadOnly(
-			nameof(CanGoForward), typeof(bool), typeof(WebBrowser),
+		DependencyProperty.RegisterReadOnly(nameof(CanGoForward), typeof(bool), typeof(WebBrowser),
 			new PropertyMetadata(false));
 
-	/// <summary>Read-only DP — true when forward-navigation is possible.</summary>
-	public static readonly DependencyProperty CanGoForwardProperty =
-		CanGoForwardPropertyKey.DependencyProperty;
+	/// <summary>Identifies <see cref="CanGoForward"/>.</summary>
+	public static readonly DependencyProperty CanGoForwardProperty = CanGoForwardPropertyKey.DependencyProperty;
 
 	/// <summary>True when <see cref="GoForward"/> is possible.</summary>
 	public bool CanGoForward => (bool)(GetValue(CanGoForwardProperty) ?? false);
 
-	// ── GTK backing widget ────────────────────────────────────────────────────
-
-	Gtk.Box? _container;
-	Gtk.Label? _placeholder;
+	// ── Layout ────────────────────────────────────────────────────────────────
 
 	/// <inheritdoc/>
-	protected override Gtk.Widget CreateWidget()
+	protected override Gtk.Widget CreateWidget() => _slot.CreateBox();
+
+	/// <inheritdoc/>
+	protected override Size MeasureOverride(Size availableSize) => new Size(0, 0);
+
+	/// <inheritdoc/>
+	protected override Size ArrangeOverride(Size finalSize)
 	{
-		_container = new Gtk.Box(Gtk.Orientation.Vertical, 0);
-		_placeholder = new Gtk.Label("(web content in external window)");
-		_container.Append(_placeholder);
-		return _container;
+		var size = base.ArrangeOverride(finalSize);
+		_slot.NotifyLayout();
+		return size;
 	}
 
-	internal void UpdatePlaceholder()
+	// ── Engine lifecycle ──────────────────────────────────────────────────────
+
+	/// <summary>Why there is no engine (set once creation or start-up failed), or <c>null</c>.</summary>
+	internal string? UnavailableReason { get; private set; }
+
+	internal bool HasEngine => _engine != null && _ready;
+
+	// Runs the action now, or after the engine started (creating it first); dropped when there is none.
+	void WhenReady(Action<IWebViewEngine> action)
 	{
-		if (_placeholder == null) return;
-		var uri = HistoryCurrent();
-		_placeholder.Text = uri != null
-			? $"WebBrowser: {uri}"
-			: "(web content in external window)";
+		if (_disposed)
+			return;
+		if (_ready && _engine != null)
+		{
+			action(_engine);
+			return;
+		}
+		if (UnavailableReason != null)
+			return;
+		_pending.Add(action);
+		EnsureEngine();
 	}
 
-	// ── Lifecycle ─────────────────────────────────────────────────────────────
+	void EnsureEngine()
+	{
+		if (_initStarted)
+			return;
+		_initStarted = true;
+		var result = WebViewEngines.Create(new WebViewEngineOptions());
+		if (!result.IsAvailable)
+		{
+			UnavailableReason = result.Reason;
+			_pending.Clear();
+			return;
+		}
+		var engine = result.Engine!;
+		_engine = engine;
+		Subscribe(engine);
+		_slot.Attach(engine);
+		_ = StartEngine(engine);
+	}
 
-	/// <summary>Disposes the host; tears down the native Photino window deterministically.</summary>
+	async Task StartEngine(IWebViewEngine engine)
+	{
+		try
+		{
+			await engine.InitializeAsync().ConfigureAwait(true);
+			if (_disposed)
+				return;
+			if (_objectForScripting != null)
+				await RegisterExternalAsync(engine).ConfigureAwait(true);
+		}
+		catch (Exception e)
+		{
+			if (!_disposed)
+			{
+				UnavailableReason = e.Message;
+				Unsubscribe(engine);
+				_engine = null;
+				_slot.Attach(null);
+				engine.Dispose();
+			}
+			_pending.Clear();
+			return;
+		}
+		if (_disposed)
+			return;
+		_ready = true;
+		var queued = _pending.ToArray();
+		_pending.Clear();
+		foreach (var action in queued)
+			action(engine);
+	}
+
+	void Subscribe(IWebViewEngine engine)
+	{
+		engine.NavigationStarting += OnNavigationStarting;
+		engine.ContentLoading += OnContentLoading;
+		engine.NavigationCompleted += OnNavigationCompleted;
+		engine.HistoryChanged += OnHistoryChanged;
+		engine.WebMessageReceived += OnWebMessage;
+	}
+
+	void Unsubscribe(IWebViewEngine engine)
+	{
+		engine.NavigationStarting -= OnNavigationStarting;
+		engine.ContentLoading -= OnContentLoading;
+		engine.NavigationCompleted -= OnNavigationCompleted;
+		engine.HistoryChanged -= OnHistoryChanged;
+		engine.WebMessageReceived -= OnWebMessage;
+	}
+
+	void ThrowIfDisposed()
+	{
+		if (_disposed)
+			throw new ObjectDisposedException(nameof(WebBrowser));
+	}
+
+	/// <summary>Disposes the browser engine; every other member throws <see cref="ObjectDisposedException"/> afterwards.</summary>
 	public void Dispose()
 	{
-		if (_host != null)
+		if (_disposed)
+			return;
+		_disposed = true;
+		_pending.Clear();
+		var engine = _engine;
+		_engine = null;
+		_ready = false;
+		_hasDocument = false;
+		if (engine != null)
 		{
-			_host.LoadCompleted -= OnHostLoadCompleted;
-			_host.Dispose();
-			_host = null;
+			Unsubscribe(engine);
+			_slot.Attach(null);
+			engine.Dispose();
 		}
 	}
 }
