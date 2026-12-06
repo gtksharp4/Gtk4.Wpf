@@ -56,6 +56,7 @@ runs the script through the engine and **blocks the GTK thread**, pumping the ma
 - Result conversion: `null`/`undefined` to `null`, string, bool, an integral number in `int` range to `int` (as IE's
   `VT_I4`), other numbers to `double`, an array to `object[]`, an object to `Dictionary<string, object?>` (IE returns a
   COM object). A value without a JSON form is returned as its string.
+- A function that returns a `Promise` gives `null` (the value is not awaited).
 - Only globals created with `function`/`var` are found (`window[name]`), not `let`/`const` at top level.
 - The caller's `args` array is not reversed in place (the real control does).
 

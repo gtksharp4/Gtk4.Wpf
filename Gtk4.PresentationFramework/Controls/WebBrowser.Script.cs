@@ -67,7 +67,7 @@ public partial class WebBrowser
 		for (int i = 0; i < args.Length; i++)
 			encoded[i] = WebBrowserScriptValues.Encode(args[i]);
 		string script = "(function(n,a){var f=window[n];if(typeof f!=='function')return {k:'nf'};" +
-			"try{var r=f.apply(window,a);if(r===undefined)r=null;" +
+			"try{var r=f.apply(window,a);if(r===undefined||(r&&typeof r.then==='function'))r=null;" +
 			"try{JSON.stringify(r)}catch(e){r=String(r)}return {k:'ok',v:r};}" +
 			"catch(e){return {k:'ex',m:String(e&&e.message||e)}}})(" +
 			WebViewBridge.QuoteJs(scriptName) + ",[" + string.Join(",", encoded) + "])";
@@ -95,7 +95,7 @@ public partial class WebBrowser
 			case "ex":
 				throw new COMException(root.GetProperty("m").GetString(), DispEException);
 			default:
-				return WebBrowserScriptValues.FromElement(root.GetProperty("v"));
+				return root.TryGetProperty("v", out var value) ? WebBrowserScriptValues.FromElement(value) : null;
 		}
 	}
 
