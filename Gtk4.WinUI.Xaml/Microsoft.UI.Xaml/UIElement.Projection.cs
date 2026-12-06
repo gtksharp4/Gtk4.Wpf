@@ -1,5 +1,6 @@
 using System;
 using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Media.Media3D;
 
 namespace Microsoft.UI.Xaml;
 
@@ -42,6 +43,12 @@ public partial class UIElement
 
 	internal void RefreshProjection()
 	{
+		if (_transform3D is CompositeTransform3D)
+		{
+			var (combined3D, combined2D, combinedOrigin) = BuildTransform3D();
+			Peer.SetProjection(combined3D, combined2D, combinedOrigin);
+			return;
+		}
 		if (_projection == null)
 		{
 			Peer.SetProjection(null, null, null);

@@ -25,7 +25,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 		static readonly string[] _presentationNamespaces =
 		{
 			Ui, Ui + ".Controls", Ui + ".Controls.Primitives", Ui + ".Media", Ui + ".Media.Imaging",
-			Ui + ".Media.Animation", Ui + ".Shapes", Ui + ".Documents", Ui + ".Data", Ui + ".Input",
+			Ui + ".Media.Animation", Ui + ".Media.Media3D", Ui + ".Shapes", Ui + ".Documents", Ui + ".Data", Ui + ".Input",
 			Ui + ".Navigation", Ui + ".Automation",
 			// WinUI's XAML type system also maps Windows.UI.Color into the default namespace (<Color x:Key=...>).
 			"Windows.UI",
