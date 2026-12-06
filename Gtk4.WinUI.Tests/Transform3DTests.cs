@@ -31,7 +31,7 @@ public class Transform3DTests : GtkTestBase
 			{
 				last = WidgetPixels.Capture(Window.Peer.Widget);
 				return ok(last);
-			}), what + (last == null ? "" : " (red box " + RedBox(last) + ")"));
+			}), what + (last == null ? "" : " (red box " + RedBox(last) + ", 3d " + System.Windows.Media.RendererCapabilities.DrawsThreeD(Window.Peer.Widget) + ")"));
 			return last!;
 		}
 	}
