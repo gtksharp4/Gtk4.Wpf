@@ -103,6 +103,31 @@ public class AccessKeyTests : GtkTestBase
 	}
 
 	[Fact]
+	public void A_window_without_access_keys_never_enters_display_mode_and_keeps_Escape_for_the_elements()
+	{
+		Run(() =>
+		{
+			try
+			{
+				var rig = new Rig();
+				rig.Root.Children.Add(new Button());
+				TapAlt(rig);
+				Assert.False(AccessKeyManager.IsDisplayModeEnabled);
+				var escapes = 0;
+				rig.Root.KeyDown += (s, e) => escapes++;
+				Press(rig, WpfInput.Key.Escape);
+				Assert.Equal(1, escapes);
+				AccessKeyManager.EnterDisplayMode(rig.Window.Content.XamlRoot);
+				Assert.False(AccessKeyManager.IsDisplayModeEnabled);
+			}
+			finally
+			{
+				Reset();
+			}
+		});
+	}
+
+	[Fact]
 	public void Typing_the_access_key_invokes_the_button_and_leaves_display_mode()
 	{
 		Run(() =>

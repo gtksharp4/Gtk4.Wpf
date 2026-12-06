@@ -14,7 +14,8 @@ namespace Microsoft.UI.Xaml.Input;
 /// complete: <see cref="UIElement.AccessKeyInvoked"/> and then, unless handled, the default action (a button clicks,
 /// anything else takes focus). An element with <see cref="UIElement.IsAccessKeyScope"/> enters its own scope instead
 /// of leaving display mode. Alt held with an access key does the same without the display step. Escape leaves a scope,
-/// then display mode; a mouse press leaves display mode. Setting <see cref="AreKeyTipsEnabled"/> to false turns all of
+/// then display mode; a mouse press leaves display mode. A window with no access key never enters display mode, so the keys stay with
+/// its elements (a MenuBar opens on Alt itself). Setting <see cref="AreKeyTipsEnabled"/> to false turns all of
 /// this off.
 /// The layer draws no key tips: GTK has no counterpart of the key tip popup, so an app that wants the tips draws them
 /// from the display events. The KeyTip* properties are kept for it. Elements in popups, flyouts and menus are not
@@ -61,6 +62,10 @@ public static class AccessKeyManager
 		if (_displayMode && !ReferenceEquals(_window, XamlRoot.Window))
 			ExitDisplayMode();
 		if (_displayMode)
+			return;
+		// With no access key in the window there is nothing to show, and the keys stay with the elements (a MenuBar
+		// opens on Alt itself).
+		if (InScope(XamlRoot.Window, null).Count == 0)
 			return;
 		_window = XamlRoot.Window;
 		_pressed = string.Empty;
