@@ -142,7 +142,7 @@ public sealed class CompositionScopedBatch : CompositionObject
 }
 
 /// <summary>Named values (scalar, vector, colour, matrix, boolean) an animation can drive.</summary>
-public sealed class CompositionPropertySet : CompositionObject
+public sealed partial class CompositionPropertySet : CompositionObject
 {
 	internal CompositionPropertySet(Compositor compositor) : base(compositor)
 	{
