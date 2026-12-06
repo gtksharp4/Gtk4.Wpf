@@ -114,6 +114,14 @@ sealed class WinUIPeerBridge : WpfPeers.FrameworkElementAutomationPeer
 
 	protected override WpfPeers.AutomationPeer? GetLabeledByCore() => Peer.GetLabeledBy()?.EngineOrBridge;
 
+	protected override List<WpfPeers.AutomationPeer>? GetControlledPeersCore()
+	{
+		var controlled = Peer.GetControlledPeers().Select(c => c is FrameworkElementAutomationPeer fe
+				? fe.Owner.Peer.GetAutomationPeer() : c?.EngineOrBridge)
+			.OfType<WpfPeers.AutomationPeer>().ToList();
+		return controlled.Count > 0 ? controlled : null;
+	}
+
 	protected override Wpf.Rect GetBoundingRectangleCore()
 	{
 		var r = Peer.GetBoundingRectangle();

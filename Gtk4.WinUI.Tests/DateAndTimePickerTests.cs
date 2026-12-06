@@ -210,7 +210,7 @@ public class DateAndTimePickerTests : GtkTestBase
 	{
 		InEnglish(() =>
 		{
-			var p = new TimePicker();
+			var p = new TimePicker { ClockIdentifier = "12HourClock" };
 			Assert.Equal(new TimeSpan(-1), p.Time);
 			Assert.Null(p.SelectedTime);
 			p.Time = TimeSpan.Zero;

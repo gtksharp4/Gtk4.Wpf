@@ -133,23 +133,28 @@ public class RangeBaseAutomationPeer : FrameworkElementAutomationPeer, IRangeVal
 	{
 	}
 
-	public bool IsReadOnly => Provider<IRangeValueProvider>(PatternInterface.RangeValue).IsReadOnly;
+	/// <summary>The range the pattern reads; a peer whose engine element has no range of its own answers from the owner.</summary>
+	internal virtual IRangeValueProvider Range => Provider<IRangeValueProvider>(PatternInterface.RangeValue);
 
-	public double LargeChange => Provider<IRangeValueProvider>(PatternInterface.RangeValue).LargeChange;
+	internal virtual bool SupportsRange => SelfIfSupported(PatternInterface.RangeValue) != null;
 
-	public double Maximum => Provider<IRangeValueProvider>(PatternInterface.RangeValue).Maximum;
+	public bool IsReadOnly => Range.IsReadOnly;
 
-	public double Minimum => Provider<IRangeValueProvider>(PatternInterface.RangeValue).Minimum;
+	public double LargeChange => Range.LargeChange;
 
-	public double SmallChange => Provider<IRangeValueProvider>(PatternInterface.RangeValue).SmallChange;
+	public double Maximum => Range.Maximum;
 
-	public double Value => Provider<IRangeValueProvider>(PatternInterface.RangeValue).Value;
+	public double Minimum => Range.Minimum;
 
-	public void SetValue(double value) => Provider<IRangeValueProvider>(PatternInterface.RangeValue).SetValue(value);
+	public double SmallChange => Range.SmallChange;
+
+	public double Value => Range.Value;
+
+	public void SetValue(double value) => Range.SetValue(value);
 
 	protected override object? GetPatternCore(PatternInterface patternInterface) =>
 		patternInterface == PatternInterface.RangeValue
-			? SelfIfSupported(patternInterface) : base.GetPatternCore(patternInterface);
+			? (SupportsRange ? this : null) : base.GetPatternCore(patternInterface);
 }
 
 public class SliderAutomationPeer : RangeBaseAutomationPeer

@@ -20,29 +20,31 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.Graphics.DirectX` | 0 | 0 | 3 |
 | `Microsoft.UI` | 7 | 0 | 0 |
 | `Microsoft.UI.Composition` | 106 | 1 | 5 |
+| `Microsoft.UI.Composition.Interactions` | 26 | 0 | 0 |
 | `Microsoft.UI.Composition.Scenes` | 0 | 0 | 9 |
 | `Microsoft.UI.Composition.SystemBackdrops` | 9 | 0 | 0 |
 | `Microsoft.UI.Content` | 11 | 0 | 0 |
 | `Microsoft.UI.Dispatching` | 5 | 0 | 0 |
-| `Microsoft.UI.Input` | 22 | 0 | 0 |
+| `Microsoft.UI.Input` | 40 | 0 | 0 |
 | `Microsoft.UI.System` | 1 | 0 | 0 |
 | `Microsoft.UI.Text` | 27 | 1 | 1 |
 | `Microsoft.UI.Windowing` | 16 | 0 | 0 |
-| `Microsoft.UI.Xaml` | 114 | 0 | 0 |
-| `Microsoft.UI.Xaml.Automation` | 6 | 0 | 0 |
-| `Microsoft.UI.Xaml.Automation.Peers` | 43 | 0 | 0 |
-| `Microsoft.UI.Xaml.Automation.Provider` | 10 | 0 | 0 |
-| `Microsoft.UI.Xaml.Controls` | 407 | 0 | 30 |
+| `Microsoft.UI.Xaml` | 128 | 0 | 0 |
+| `Microsoft.UI.Xaml.Automation` | 48 | 0 | 0 |
+| `Microsoft.UI.Xaml.Automation.Peers` | 116 | 0 | 0 |
+| `Microsoft.UI.Xaml.Automation.Provider` | 36 | 0 | 0 |
+| `Microsoft.UI.Xaml.Automation.Text` | 2 | 0 | 0 |
+| `Microsoft.UI.Xaml.Controls` | 419 | 0 | 30 |
 | `Microsoft.UI.Xaml.Controls.AnimatedVisuals` | 7 | 0 | 0 |
 | `Microsoft.UI.Xaml.Controls.Charts` | 0 | 0 | 21 |
-| `Microsoft.UI.Xaml.Controls.Primitives` | 67 | 0 | 0 |
+| `Microsoft.UI.Xaml.Controls.Primitives` | 94 | 0 | 0 |
 | `Microsoft.UI.Xaml.Controls.Tabular` | 0 | 0 | 18 |
 | `Microsoft.UI.Xaml.Data` | 20 | 0 | 0 |
-| `Microsoft.UI.Xaml.Documents` | 17 | 0 | 0 |
+| `Microsoft.UI.Xaml.Documents` | 22 | 0 | 0 |
 | `Microsoft.UI.Xaml.Hosting` | 1 | 0 | 0 |
-| `Microsoft.UI.Xaml.Input` | 46 | 0 | 0 |
+| `Microsoft.UI.Xaml.Input` | 61 | 0 | 0 |
 | `Microsoft.UI.Xaml.Markup` | 21 | 0 | 0 |
-| `Microsoft.UI.Xaml.Media` | 73 | 0 | 0 |
+| `Microsoft.UI.Xaml.Media` | 75 | 0 | 0 |
 | `Microsoft.UI.Xaml.Media.Animation` | 92 | 0 | 0 |
 | `Microsoft.UI.Xaml.Media.Imaging` | 12 | 0 | 0 |
 | `Microsoft.UI.Xaml.Media.Media3D` | 1 | 0 | 0 |
@@ -106,7 +108,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.UI.StartScreen` | 4 | 0 | 0 |
 | `Windows.UI.Text` | 4 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 1 | 0 | 0 |
-| **Total** | 1477 | 3 | 111 |
+| **Total** | 1739 | 3 | 111 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -245,6 +247,37 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `VisualCollection` | class | implemented |  |
 | `VisualUnorderedCollection` | class | implemented |  |
 
+## Microsoft.UI.Composition.Interactions
+
+| Type | Kind | Status | Missing members or reason |
+|---|---|---|---|
+| `CompositionConditionalValue` | class | implemented |  |
+| `CompositionInteractionSourceCollection` | class | implemented |  |
+| `ICompositionInteractionSource` | interface | implemented |  |
+| `IInteractionTrackerOwner` | interface | implemented |  |
+| `InteractionBindingAxisModes` | enum | implemented |  |
+| `InteractionChainingMode` | enum | implemented |  |
+| `InteractionSourceConfiguration` | class | implemented |  |
+| `InteractionSourceMode` | enum | implemented |  |
+| `InteractionSourceRedirectionMode` | enum | implemented |  |
+| `InteractionTracker` | class | implemented |  |
+| `InteractionTrackerClampingOption` | enum | implemented |  |
+| `InteractionTrackerCustomAnimationStateEnteredArgs` | class | implemented |  |
+| `InteractionTrackerIdleStateEnteredArgs` | class | implemented |  |
+| `InteractionTrackerInertiaModifier` | class | implemented |  |
+| `InteractionTrackerInertiaMotion` | class | implemented |  |
+| `InteractionTrackerInertiaNaturalMotion` | class | implemented |  |
+| `InteractionTrackerInertiaRestingValue` | class | implemented |  |
+| `InteractionTrackerInertiaStateEnteredArgs` | class | implemented |  |
+| `InteractionTrackerInteractingStateEnteredArgs` | class | implemented |  |
+| `InteractionTrackerPositionUpdateOption` | enum | implemented |  |
+| `InteractionTrackerRequestIgnoredArgs` | class | implemented |  |
+| `InteractionTrackerValuesChangedArgs` | class | implemented |  |
+| `InteractionTrackerVector2InertiaModifier` | class | implemented |  |
+| `InteractionTrackerVector2InertiaNaturalMotion` | class | implemented |  |
+| `VisualInteractionSource` | class | implemented |  |
+| `VisualInteractionSourceRedirectionMode` | enum | implemented |  |
+
 ## Microsoft.UI.Composition.Scenes
 
 | Type | Kind | Status | Missing members or reason |
@@ -303,28 +336,46 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
+| `CharacterReceivedEventArgs` | class | implemented |  |
+| `ContextMenuKeyEventArgs` | class | implemented |  |
 | `DraggingEventArgs` | class | implemented |  |
 | `DraggingState` | enum | implemented |  |
+| `FocusChangedEventArgs` | class | implemented |  |
+| `FocusNavigationReason` | enum | implemented |  |
+| `FocusNavigationRequest` | class | implemented |  |
+| `FocusNavigationRequestEventArgs` | class | implemented |  |
+| `FocusNavigationResult` | enum | implemented |  |
 | `GestureRecognizer` | class | implemented |  |
 | `GestureSettings` | enum | implemented |  |
 | `HoldingEventArgs` | class | implemented |  |
 | `HoldingState` | enum | implemented |  |
+| `IPointerPointTransform` | interface | implemented |  |
 | `InputCursor` | class | implemented |  |
+| `InputDesktopNamedResourceCursor` | class | implemented |  |
+| `InputDesktopResourceCursor` | class | implemented |  |
+| `InputFocusController` | class | implemented |  |
 | `InputKeyboardSource` | class | implemented |  |
 | `InputObject` | class | implemented |  |
+| `InputPointerSource` | class | implemented |  |
+| `InputPointerSourceDeviceKinds` | enum | implemented |  |
 | `InputSystemCursor` | class | implemented |  |
 | `InputSystemCursorShape` | enum | implemented |  |
+| `KeyEventArgs` | class | implemented |  |
 | `ManipulationCompletedEventArgs` | class | implemented |  |
 | `ManipulationDelta` | struct | implemented |  |
 | `ManipulationStartedEventArgs` | class | implemented |  |
 | `ManipulationUpdatedEventArgs` | class | implemented |  |
 | `ManipulationVelocities` | struct | implemented |  |
+| `PhysicalKeyStatus` | struct | implemented |  |
 | `PointerDeviceType` | enum | implemented |  |
+| `PointerEventArgs` | class | implemented |  |
 | `PointerPoint` | class | implemented |  |
 | `PointerPointProperties` | class | implemented |  |
+| `PointerPredictor` | class | implemented |  |
 | `PointerUpdateKind` | enum | implemented |  |
 | `RightTappedEventArgs` | class | implemented |  |
 | `TappedEventArgs` | class | implemented |  |
+| `VirtualKeyStates` | enum | implemented |  |
 
 ## Microsoft.UI.System
 
@@ -393,6 +444,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 |---|---|---|---|
 | `AdaptiveTrigger` | class | implemented |  |
 | `Application` | class | implemented |  |
+| `ApplicationHighContrastAdjustment` | enum | implemented |  |
 | `ApplicationInitializationCallback` | class | implemented |  |
 | `ApplicationInitializationCallbackParams` | class | implemented |  |
 | `ApplicationTheme` | enum | implemented |  |
@@ -401,6 +453,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `BringIntoViewOptions` | class | implemented |  |
 | `BringIntoViewRequestedEventArgs` | class | implemented |  |
 | `BrushTransition` | class | implemented |  |
+| `ColorPaletteResources` | class | implemented |  |
 | `CornerRadius` | struct | implemented |  |
 | `CreateDefaultValueCallback` | class | implemented |  |
 | `DataContextChangedEventArgs` | class | implemented |  |
@@ -427,6 +480,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `EffectiveViewportChangedEventArgs` | class | implemented |  |
 | `ElementFactoryGetArgs` | class | implemented |  |
 | `ElementFactoryRecycleArgs` | class | implemented |  |
+| `ElementHighContrastAdjustment` | enum | implemented |  |
 | `ElementSoundKind` | enum | implemented |  |
 | `ElementSoundMode` | enum | implemented |  |
 | `ElementSoundPlayer` | class | implemented |  |
@@ -438,6 +492,14 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ExceptionRoutedEventHandler` | class | implemented |  |
 | `FlowDirection` | enum | implemented |  |
 | `FocusState` | enum | implemented |  |
+| `FocusVisualKind` | enum | implemented |  |
+| `FontCapitals` | enum | implemented |  |
+| `FontEastAsianLanguage` | enum | implemented |  |
+| `FontEastAsianWidths` | enum | implemented |  |
+| `FontFraction` | enum | implemented |  |
+| `FontNumeralAlignment` | enum | implemented |  |
+| `FontNumeralStyle` | enum | implemented |  |
+| `FontVariants` | enum | implemented |  |
 | `FrameworkElement` | class | implemented |  |
 | `FrameworkTemplate` | class | implemented |  |
 | `GridLength` | struct | implemented |  |
@@ -450,6 +512,8 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `LayoutCycleDebugBreakLevel` | enum | implemented |  |
 | `LayoutCycleException` | class | implemented |  |
 | `LayoutCycleTracingLevel` | enum | implemented |  |
+| `LineStackingStrategy` | enum | implemented |  |
+| `OpticalMarginAlignment` | enum | implemented |  |
 | `PointHelper` | class | implemented |  |
 | `PropertyChangedCallback` | delegate | implemented |  |
 | `PropertyMetadata` | class | implemented |  |
@@ -474,6 +538,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `TemplatePartAttribute` | class | implemented |  |
 | `TemplateVisualStateAttribute` | class | implemented |  |
 | `TextAlignment` | enum | implemented |  |
+| `TextLineBounds` | enum | implemented |  |
 | `TextReadingOrder` | enum | implemented |  |
 | `TextTrimming` | enum | implemented |  |
 | `TextWrapping` | enum | implemented |  |
@@ -510,75 +575,223 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
+| `AnnotationPatternIdentifiers` | class | implemented |  |
+| `AnnotationType` | enum | implemented |  |
+| `AutomationActiveEnd` | enum | implemented |  |
+| `AutomationAnimationStyle` | enum | implemented |  |
+| `AutomationAnnotation` | class | implemented |  |
+| `AutomationBulletStyle` | enum | implemented |  |
+| `AutomationCaretBidiMode` | enum | implemented |  |
+| `AutomationCaretPosition` | enum | implemented |  |
 | `AutomationElementIdentifiers` | class | implemented |  |
+| `AutomationFlowDirections` | enum | implemented |  |
+| `AutomationOutlineStyles` | enum | implemented |  |
 | `AutomationProperties` | class | implemented |  |
 | `AutomationProperty` | class | implemented |  |
+| `AutomationStyleId` | enum | implemented |  |
+| `AutomationTextDecorationLineStyle` | enum | implemented |  |
+| `AutomationTextEditChangeType` | enum | implemented |  |
+| `DockPatternIdentifiers` | class | implemented |  |
+| `DockPosition` | enum | implemented |  |
+| `DragPatternIdentifiers` | class | implemented |  |
+| `DropTargetPatternIdentifiers` | class | implemented |  |
+| `ElementNotAvailableException` | class | implemented |  |
+| `ElementNotEnabledException` | class | implemented |  |
+| `ExpandCollapsePatternIdentifiers` | class | implemented |  |
 | `ExpandCollapseState` | enum | implemented |  |
+| `GridItemPatternIdentifiers` | class | implemented |  |
+| `GridPatternIdentifiers` | class | implemented |  |
+| `MultipleViewPatternIdentifiers` | class | implemented |  |
+| `RangeValuePatternIdentifiers` | class | implemented |  |
+| `RowOrColumnMajor` | enum | implemented |  |
 | `ScrollAmount` | enum | implemented |  |
+| `ScrollPatternIdentifiers` | class | implemented |  |
+| `SelectionItemPatternIdentifiers` | class | implemented |  |
+| `SelectionPatternIdentifiers` | class | implemented |  |
+| `SpreadsheetItemPatternIdentifiers` | class | implemented |  |
+| `StylesPatternIdentifiers` | class | implemented |  |
+| `SupportedTextSelection` | enum | implemented |  |
+| `SynchronizedInputType` | enum | implemented |  |
+| `TableItemPatternIdentifiers` | class | implemented |  |
+| `TablePatternIdentifiers` | class | implemented |  |
+| `TogglePatternIdentifiers` | class | implemented |  |
 | `ToggleState` | enum | implemented |  |
+| `TransformPattern2Identifiers` | class | implemented |  |
+| `TransformPatternIdentifiers` | class | implemented |  |
+| `ValuePatternIdentifiers` | class | implemented |  |
+| `WindowInteractionState` | enum | implemented |  |
+| `WindowPatternIdentifiers` | class | implemented |  |
+| `WindowVisualState` | enum | implemented |  |
+| `ZoomUnit` | enum | implemented |  |
 
 ## Microsoft.UI.Xaml.Automation.Peers
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
 | `AccessibilityView` | enum | implemented |  |
+| `AnimatedVisualPlayerAutomationPeer` | class | implemented |  |
+| `AppBarAutomationPeer` | class | implemented |  |
+| `AppBarButtonAutomationPeer` | class | implemented |  |
+| `AppBarToggleButtonAutomationPeer` | class | implemented |  |
+| `AutoSuggestBoxAutomationPeer` | class | implemented |  |
 | `AutomationControlType` | enum | implemented |  |
 | `AutomationEvents` | enum | implemented |  |
 | `AutomationHeadingLevel` | enum | implemented |  |
+| `AutomationLandmarkType` | enum | implemented |  |
 | `AutomationLiveSetting` | enum | implemented |  |
+| `AutomationNavigationDirection` | enum | implemented |  |
 | `AutomationNotificationKind` | enum | implemented |  |
 | `AutomationNotificationProcessing` | enum | implemented |  |
 | `AutomationOrientation` | enum | implemented |  |
 | `AutomationPeer` | class | implemented |  |
+| `AutomationPeerAnnotation` | class | implemented |  |
+| `AutomationStructureChangeType` | enum | implemented |  |
+| `BreadcrumbBarItemAutomationPeer` | class | implemented |  |
 | `ButtonAutomationPeer` | class | implemented |  |
 | `ButtonBaseAutomationPeer` | class | implemented |  |
+| `CalendarDatePickerAutomationPeer` | class | implemented |  |
 | `CheckBoxAutomationPeer` | class | implemented |  |
+| `ColorPickerSliderAutomationPeer` | class | implemented |  |
+| `ColorSpectrumAutomationPeer` | class | implemented |  |
 | `ComboBoxAutomationPeer` | class | implemented |  |
 | `ComboBoxItemAutomationPeer` | class | implemented |  |
+| `ComboBoxItemDataAutomationPeer` | class | implemented |  |
+| `DatePickerAutomationPeer` | class | implemented |  |
+| `DatePickerFlyoutPresenterAutomationPeer` | class | implemented |  |
+| `DropDownButtonAutomationPeer` | class | implemented |  |
 | `ExpanderAutomationPeer` | class | implemented |  |
+| `FlipViewAutomationPeer` | class | implemented |  |
+| `FlipViewItemAutomationPeer` | class | implemented |  |
+| `FlipViewItemDataAutomationPeer` | class | implemented |  |
+| `FlyoutPresenterAutomationPeer` | class | implemented |  |
 | `FrameworkElementAutomationPeer` | class | implemented |  |
 | `GridViewAutomationPeer` | class | implemented |  |
+| `GridViewHeaderItemAutomationPeer` | class | implemented |  |
 | `GridViewItemAutomationPeer` | class | implemented |  |
+| `GridViewItemDataAutomationPeer` | class | implemented |  |
+| `GroupItemAutomationPeer` | class | implemented |  |
+| `HubAutomationPeer` | class | implemented |  |
+| `HubSectionAutomationPeer` | class | implemented |  |
 | `HyperlinkButtonAutomationPeer` | class | implemented |  |
+| `ImageAutomationPeer` | class | implemented |  |
+| `InfoBarAutomationPeer` | class | implemented |  |
+| `ItemAutomationPeer` | class | implemented |  |
+| `ItemContainerAutomationPeer` | class | implemented |  |
 | `ItemsControlAutomationPeer` | class | implemented |  |
+| `ItemsViewAutomationPeer` | class | implemented |  |
+| `ListBoxAutomationPeer` | class | implemented |  |
+| `ListBoxItemAutomationPeer` | class | implemented |  |
+| `ListBoxItemDataAutomationPeer` | class | implemented |  |
+| `ListPickerFlyoutPresenterAutomationPeer` | class | implemented |  |
 | `ListViewAutomationPeer` | class | implemented |  |
 | `ListViewBaseAutomationPeer` | class | implemented |  |
+| `ListViewBaseHeaderItemAutomationPeer` | class | implemented |  |
+| `ListViewHeaderItemAutomationPeer` | class | implemented |  |
 | `ListViewItemAutomationPeer` | class | implemented |  |
+| `ListViewItemDataAutomationPeer` | class | implemented |  |
+| `LoopingSelectorAutomationPeer` | class | implemented |  |
+| `LoopingSelectorItemAutomationPeer` | class | implemented |  |
+| `MediaPlayerElementAutomationPeer` | class | implemented |  |
+| `MediaTransportControlsAutomationPeer` | class | implemented |  |
 | `MenuBarAutomationPeer` | class | implemented |  |
 | `MenuBarItemAutomationPeer` | class | implemented |  |
+| `MenuFlyoutItemAutomationPeer` | class | implemented |  |
+| `MenuFlyoutPresenterAutomationPeer` | class | implemented |  |
 | `NavigationViewAutomationPeer` | class | implemented |  |
 | `NavigationViewItemAutomationPeer` | class | implemented |  |
 | `NumberBoxAutomationPeer` | class | implemented |  |
 | `PasswordBoxAutomationPeer` | class | implemented |  |
 | `PatternInterface` | enum | implemented |  |
+| `PersonPictureAutomationPeer` | class | implemented |  |
+| `PickerFlyoutPresenterAutomationPeer` | class | implemented |  |
+| `PipsPagerAutomationPeer` | class | implemented |  |
+| `PivotAutomationPeer` | class | implemented |  |
+| `PivotItemAutomationPeer` | class | implemented |  |
+| `PivotItemDataAutomationPeer` | class | implemented |  |
 | `ProgressBarAutomationPeer` | class | implemented |  |
+| `ProgressRingAutomationPeer` | class | implemented |  |
 | `RadioButtonAutomationPeer` | class | implemented |  |
+| `RadioButtonsAutomationPeer` | class | implemented |  |
 | `RangeBaseAutomationPeer` | class | implemented |  |
+| `RatingControlAutomationPeer` | class | implemented |  |
+| `RawElementProviderRuntimeId` | struct | implemented |  |
+| `RepeatButtonAutomationPeer` | class | implemented |  |
+| `RepeaterAutomationPeer` | class | implemented |  |
+| `RichEditBoxAutomationPeer` | class | implemented |  |
+| `RichTextBlockAutomationPeer` | class | implemented |  |
+| `RichTextBlockOverflowAutomationPeer` | class | implemented |  |
+| `ScrollBarAutomationPeer` | class | implemented |  |
+| `ScrollPresenterAutomationPeer` | class | implemented |  |
 | `ScrollViewerAutomationPeer` | class | implemented |  |
 | `SelectorAutomationPeer` | class | implemented |  |
+| `SelectorBarItemAutomationPeer` | class | implemented |  |
+| `SelectorItemAutomationPeer` | class | implemented |  |
+| `SemanticZoomAutomationPeer` | class | implemented |  |
 | `SliderAutomationPeer` | class | implemented |  |
+| `SplitButtonAutomationPeer` | class | implemented |  |
+| `SplitMenuFlyoutItemAutomationPeer` | class | implemented |  |
 | `TabViewAutomationPeer` | class | implemented |  |
 | `TabViewItemAutomationPeer` | class | implemented |  |
+| `TeachingTipAutomationPeer` | class | implemented |  |
 | `TextBlockAutomationPeer` | class | implemented |  |
 | `TextBoxAutomationPeer` | class | implemented |  |
+| `ThumbAutomationPeer` | class | implemented |  |
+| `TimePickerAutomationPeer` | class | implemented |  |
+| `TimePickerFlyoutPresenterAutomationPeer` | class | implemented |  |
 | `ToggleButtonAutomationPeer` | class | implemented |  |
+| `ToggleMenuFlyoutItemAutomationPeer` | class | implemented |  |
+| `ToggleSplitButtonAutomationPeer` | class | implemented |  |
 | `ToggleSwitchAutomationPeer` | class | implemented |  |
 | `TreeViewItemAutomationPeer` | class | implemented |  |
+| `WebView2AutomationPeer` | class | implemented |  |
 
 ## Microsoft.UI.Xaml.Automation.Provider
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
+| `IAnnotationProvider` | interface | implemented |  |
+| `ICustomNavigationProvider` | interface | implemented |  |
+| `IDockProvider` | interface | implemented |  |
+| `IDragProvider` | interface | implemented |  |
+| `IDropTargetProvider` | interface | implemented |  |
 | `IExpandCollapseProvider` | interface | implemented |  |
+| `IGridItemProvider` | interface | implemented |  |
+| `IGridProvider` | interface | implemented |  |
 | `IInvokeProvider` | interface | implemented |  |
+| `IItemContainerProvider` | interface | implemented |  |
+| `IMultipleViewProvider` | interface | implemented |  |
+| `IObjectModelProvider` | interface | implemented |  |
 | `IRangeValueProvider` | interface | implemented |  |
 | `IRawElementProviderSimple` | class | implemented |  |
 | `IScrollItemProvider` | interface | implemented |  |
 | `IScrollProvider` | interface | implemented |  |
 | `ISelectionItemProvider` | interface | implemented |  |
 | `ISelectionProvider` | interface | implemented |  |
+| `ISpreadsheetItemProvider` | interface | implemented |  |
+| `ISpreadsheetProvider` | interface | implemented |  |
+| `IStylesProvider` | interface | implemented |  |
+| `ISynchronizedInputProvider` | interface | implemented |  |
+| `ITableItemProvider` | interface | implemented |  |
+| `ITableProvider` | interface | implemented |  |
+| `ITextChildProvider` | interface | implemented |  |
+| `ITextEditProvider` | interface | implemented |  |
+| `ITextProvider` | interface | implemented |  |
+| `ITextProvider2` | interface | implemented |  |
+| `ITextRangeProvider` | interface | implemented |  |
+| `ITextRangeProvider2` | interface | implemented |  |
 | `IToggleProvider` | interface | implemented |  |
+| `ITransformProvider` | interface | implemented |  |
+| `ITransformProvider2` | interface | implemented |  |
 | `IValueProvider` | interface | implemented |  |
+| `IVirtualizedItemProvider` | interface | implemented |  |
+| `IWindowProvider` | interface | implemented |  |
+
+## Microsoft.UI.Xaml.Automation.Text
+
+| Type | Kind | Status | Missing members or reason |
+|---|---|---|---|
+| `TextPatternRangeEndpoint` | enum | implemented |  |
+| `TextUnit` | enum | implemented |  |
 
 ## Microsoft.UI.Xaml.Controls
 
@@ -620,6 +833,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `CalendarViewDisplayMode` | enum | implemented |  |
 | `CalendarViewSelectedDatesChangedEventArgs` | class | implemented |  |
 | `CalendarViewSelectionMode` | enum | implemented |  |
+| `CandidateWindowBoundsChangedEventArgs` | class | implemented |  |
 | `Canvas` | class | implemented |  |
 | `CharacterCasing` | enum | implemented |  |
 | `CheckBox` | class | implemented |  |
@@ -630,6 +844,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ClickMode` | enum | implemented |  |
 | `ColorChangedEventArgs` | class | implemented |  |
 | `ColorPicker` | class | implemented |  |
+| `ColorPickerHsvChannel` | enum | implemented |  |
 | `ColorSpectrumComponents` | enum | implemented |  |
 | `ColorSpectrumShape` | enum | implemented |  |
 | `ColumnDefinition` | class | implemented |  |
@@ -885,6 +1100,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `RefreshVisualizerState` | enum | implemented |  |
 | `RelativePanel` | class | implemented |  |
 | `RichEditBox` | class | implemented |  |
+| `RichEditBoxSelectionChangingEventArgs` | class | implemented |  |
 | `RichEditBoxTextChangingEventArgs` | class | implemented |  |
 | `RichTextBlock` | class | implemented |  |
 | `RichTextBlockOverflow` | class | implemented |  |
@@ -957,6 +1173,9 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `TabViewItem` | class | implemented |  |
 | `TabViewItemTemplateSettings` | class | implemented |  |
 | `TabViewTabCloseRequestedEventArgs` | class | implemented |  |
+| `TabViewTabDragCompletedEventArgs` | class | implemented |  |
+| `TabViewTabDragStartingEventArgs` | class | implemented |  |
+| `TabViewTabDroppedOutsideEventArgs` | class | implemented |  |
 | `TabViewTabTearOutRequestedEventArgs` | class | implemented |  |
 | `TabViewTabTearOutWindowRequestedEventArgs` | class | implemented |  |
 | `TabViewWidthMode` | enum | implemented |  |
@@ -971,10 +1190,14 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `TextBlock` | class | implemented |  |
 | `TextBox` | class | implemented |  |
 | `TextBoxBeforeTextChangingEventArgs` | class | implemented |  |
+| `TextBoxSelectionChangingEventArgs` | class | implemented |  |
 | `TextBoxTextChangingEventArgs` | class | implemented |  |
 | `TextChangedEventArgs` | class | implemented |  |
 | `TextChangedEventHandler` | delegate | implemented |  |
 | `TextCommandBarFlyout` | class | implemented |  |
+| `TextCompositionChangedEventArgs` | class | implemented |  |
+| `TextCompositionEndedEventArgs` | class | implemented |  |
+| `TextCompositionStartedEventArgs` | class | implemented |  |
 | `TimePickedEventArgs` | class | implemented |  |
 | `TimePicker` | class | implemented |  |
 | `TimePickerFlyout` | class | implemented |  |
@@ -991,6 +1214,8 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ToolTipService` | class | implemented |  |
 | `TreeView` | class | implemented |  |
 | `TreeViewCollapsedEventArgs` | class | implemented |  |
+| `TreeViewDragItemsCompletedEventArgs` | class | implemented |  |
+| `TreeViewDragItemsStartingEventArgs` | class | implemented |  |
 | `TreeViewExpandingEventArgs` | class | implemented |  |
 | `TreeViewItem` | class | implemented |  |
 | `TreeViewItemInvokedEventArgs` | class | implemented |  |
@@ -1065,11 +1290,24 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
 | `AnimationDirection` | enum | implemented |  |
+| `AppBarButtonTemplateSettings` | class | implemented |  |
+| `AppBarTemplateSettings` | class | implemented |  |
+| `AppBarToggleButtonTemplateSettings` | class | implemented |  |
 | `ButtonBase` | class | implemented |  |
+| `CalendarPanel` | class | implemented |  |
 | `CalendarViewTemplateSettings` | class | implemented |  |
+| `CarouselPanel` | class | implemented |  |
+| `ColorPickerSlider` | class | implemented |  |
+| `ColorSpectrum` | class | implemented |  |
 | `ComboBoxTemplateSettings` | class | implemented |  |
+| `CommandBarFlyoutCommandBar` | class | implemented |  |
+| `CommandBarFlyoutCommandBarTemplateSettings` | class | implemented |  |
 | `CommandBarTemplateSettings` | class | implemented |  |
 | `ComponentResourceLocation` | enum | implemented |  |
+| `CornerRadiusFilterConverter` | class | implemented |  |
+| `CornerRadiusFilterKind` | enum | implemented |  |
+| `CornerRadiusToThicknessConverter` | class | implemented |  |
+| `CornerRadiusToThicknessConverterKind` | enum | implemented |  |
 | `DragCompletedEventArgs` | class | implemented |  |
 | `DragCompletedEventHandler` | class | implemented |  |
 | `DragDeltaEventArgs` | class | implemented |  |
@@ -1089,15 +1327,25 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `IScrollController` | interface | implemented |  |
 | `IScrollControllerPanningInfo` | interface | implemented |  |
 | `IScrollSnapPointsInfo` | interface | implemented |  |
+| `InfoBarPanel` | class | implemented |  |
 | `ItemsChangedEventArgs` | class | implemented |  |
 | `ItemsChangedEventHandler` | class | implemented |  |
+| `LayoutInformation` | class | implemented |  |
 | `ListViewItemPresenter` | class | implemented |  |
 | `ListViewItemPresenterCheckMode` | enum | implemented |  |
 | `ListViewItemPresenterSelectionIndicatorMode` | enum | implemented |  |
 | `ListViewItemTemplateSettings` | class | implemented |  |
+| `LoopingSelector` | class | implemented |  |
+| `LoopingSelectorItem` | class | implemented |  |
+| `LoopingSelectorPanel` | class | implemented |  |
 | `MenuFlyoutItemTemplateSettings` | class | implemented |  |
+| `MenuFlyoutPresenterTemplateSettings` | class | implemented |  |
+| `NavigationViewItemPresenter` | class | implemented |  |
+| `NavigationViewItemPresenterTemplateSettings` | class | implemented |  |
 | `OrientedVirtualizingPanel` | class | implemented |  |
 | `PickerFlyoutBase` | class | implemented |  |
+| `PivotHeaderItem` | class | implemented |  |
+| `PivotHeaderPanel` | class | implemented |  |
 | `PlacementMode` | enum | implemented |  |
 | `Popup` | class | implemented |  |
 | `PopupPlacementMode` | enum | implemented |  |
@@ -1126,9 +1374,13 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `SnapPointBase` | class | implemented |  |
 | `SnapPointsAlignment` | enum | implemented |  |
 | `SplitViewTemplateSettings` | class | implemented |  |
+| `TabViewListView` | class | implemented |  |
 | `Thumb` | class | implemented |  |
+| `TickBar` | class | implemented |  |
 | `TickPlacement` | enum | implemented |  |
 | `ToggleButton` | class | implemented |  |
+| `ToggleSwitchTemplateSettings` | class | implemented |  |
+| `ToolTipTemplateSettings` | class | implemented |  |
 | `ZoomSnapPoint` | class | implemented |  |
 | `ZoomSnapPointBase` | class | implemented |  |
 
@@ -1187,6 +1439,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Block` | class | implemented |  |
 | `BlockCollection` | class | implemented |  |
 | `Bold` | class | implemented |  |
+| `Glyphs` | class | implemented |  |
 | `Hyperlink` | class | implemented |  |
 | `HyperlinkClickEventArgs` | class | implemented |  |
 | `Inline` | class | implemented |  |
@@ -1194,13 +1447,17 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `InlineUIContainer` | class | implemented |  |
 | `Italic` | class | implemented |  |
 | `LineBreak` | class | implemented |  |
+| `LogicalDirection` | enum | implemented |  |
 | `Paragraph` | class | implemented |  |
 | `Run` | class | implemented |  |
 | `Span` | class | implemented |  |
 | `TextElement` | class | implemented |  |
 | `TextHighlighter` | class | implemented |  |
+| `TextPointer` | class | implemented |  |
 | `TextRange` | struct | implemented |  |
+| `Typography` | class | implemented |  |
 | `Underline` | class | implemented |  |
+| `UnderlineStyle` | enum | implemented |  |
 
 ## Microsoft.UI.Xaml.Hosting
 
@@ -1212,14 +1469,22 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
+| `AccessKeyDisplayDismissedEventArgs` | class | implemented |  |
+| `AccessKeyDisplayRequestedEventArgs` | class | implemented |  |
+| `AccessKeyInvokedEventArgs` | class | implemented |  |
+| `AccessKeyManager` | class | implemented |  |
 | `CanExecuteRequestedEventArgs` | class | implemented |  |
 | `CharacterReceivedRoutedEventArgs` | class | implemented |  |
 | `ContextRequestedEventArgs` | class | implemented |  |
 | `DoubleTappedEventHandler` | class | implemented |  |
 | `DoubleTappedRoutedEventArgs` | class | implemented |  |
 | `ExecuteRequestedEventArgs` | class | implemented |  |
+| `FindNextElementOptions` | class | implemented |  |
 | `FocusInputDeviceKind` | enum | implemented |  |
 | `FocusManager` | class | implemented |  |
+| `FocusManagerGotFocusEventArgs` | class | implemented |  |
+| `FocusManagerLostFocusEventArgs` | class | implemented |  |
+| `FocusMovementResult` | class | implemented |  |
 | `FocusNavigationDirection` | enum | implemented |  |
 | `GettingFocusEventArgs` | class | implemented |  |
 | `HoldingEventHandler` | class | implemented |  |
@@ -1232,8 +1497,10 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `InputScopeNameValue` | enum | implemented |  |
 | `KeyEventHandler` | class | implemented |  |
 | `KeyRoutedEventArgs` | class | implemented |  |
+| `KeyTipPlacementMode` | enum | implemented |  |
 | `KeyboardAccelerator` | class | implemented |  |
 | `KeyboardAcceleratorInvokedEventArgs` | class | implemented |  |
+| `KeyboardAcceleratorPlacementMode` | enum | implemented |  |
 | `KeyboardNavigationMode` | enum | implemented |  |
 | `LosingFocusEventArgs` | class | implemented |  |
 | `ManipulationCompletedEventHandler` | delegate | implemented |  |
@@ -1243,12 +1510,16 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ManipulationInertiaStartingEventHandler` | delegate | implemented |  |
 | `ManipulationInertiaStartingRoutedEventArgs` | class | implemented |  |
 | `ManipulationModes` | enum | implemented |  |
+| `ManipulationPivot` | class | implemented |  |
 | `ManipulationStartedEventHandler` | delegate | implemented |  |
 | `ManipulationStartedRoutedEventArgs` | class | implemented |  |
+| `ManipulationStartingEventHandler` | class | implemented |  |
+| `ManipulationStartingRoutedEventArgs` | class | implemented |  |
 | `NoFocusCandidateFoundEventArgs` | class | implemented |  |
 | `Pointer` | class | implemented |  |
 | `PointerEventHandler` | delegate | implemented |  |
 | `PointerRoutedEventArgs` | class | implemented |  |
+| `ProcessKeyboardAcceleratorEventArgs` | class | implemented |  |
 | `RightTappedEventHandler` | class | implemented |  |
 | `RightTappedRoutedEventArgs` | class | implemented |  |
 | `StandardUICommand` | class | implemented |  |
@@ -1257,6 +1528,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `TappedRoutedEventArgs` | class | implemented |  |
 | `XYFocusKeyboardNavigationMode` | enum | implemented |  |
 | `XYFocusNavigationStrategy` | enum | implemented |  |
+| `XYFocusNavigationStrategyOverride` | enum | implemented |  |
 | `XamlUICommand` | class | implemented |  |
 
 ## Microsoft.UI.Xaml.Markup
@@ -1304,6 +1576,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `CompositionTarget` | class | implemented |  |
 | `DesktopAcrylicBackdrop` | class | implemented |  |
 | `DoubleCollection` | class | implemented |  |
+| `ElementCompositeMode` | enum | implemented |  |
 | `EllipseGeometry` | class | implemented |  |
 | `FastPlayFallbackBehaviour` | enum | implemented |  |
 | `FillRule` | enum | implemented |  |
@@ -1352,6 +1625,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `SkewTransform` | class | implemented |  |
 | `SolidColorBrush` | class | implemented |  |
 | `Stretch` | enum | implemented |  |
+| `StyleSimulations` | enum | implemented |  |
 | `SweepDirection` | enum | implemented |  |
 | `SystemBackdrop` | class | implemented |  |
 | `ThemeShadow` | class | implemented |  |

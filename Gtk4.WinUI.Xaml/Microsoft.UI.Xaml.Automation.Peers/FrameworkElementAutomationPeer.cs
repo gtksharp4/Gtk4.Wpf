@@ -7,7 +7,7 @@ using WpfPeers = System.Windows.Automation.Peers;
 namespace Microsoft.UI.Xaml.Automation.Peers;
 
 /// <summary>The automation peer of a <see cref="FrameworkElement"/>; the base of every control's peer.</summary>
-public class FrameworkElementAutomationPeer : AutomationPeer
+public partial class FrameworkElementAutomationPeer : AutomationPeer
 {
 	WpfPeers.AutomationPeer? _engine;
 

@@ -6,7 +6,7 @@ namespace Microsoft.UI.Xaml.Controls;
 /// A toggle command of a command bar: like an AppBarButton, with a checked state shown as a subtle fill in the bar and
 /// a check mark in the icon column of the overflow row. Template settings are not implemented.
 /// </summary>
-public class AppBarToggleButton : ToggleButton, ICommandBarElement
+public partial class AppBarToggleButton : ToggleButton, ICommandBarElement
 {
 	public AppBarToggleButton()
 	{

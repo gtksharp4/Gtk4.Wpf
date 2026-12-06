@@ -8,7 +8,7 @@ namespace Microsoft.UI.Xaml.Controls;
 /// A button of a command bar: an icon and a label, shown stacked in the bar and as a menu row in the overflow.
 /// Template settings are not implemented.
 /// </summary>
-public class AppBarButton : Button, ICommandBarElement
+public partial class AppBarButton : Button, ICommandBarElement
 {
 	public AppBarButton()
 	{

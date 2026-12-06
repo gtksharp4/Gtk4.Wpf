@@ -17,10 +17,10 @@ public class InputObject
 }
 
 /// <summary>
-/// Reads the keyboard. Only <see cref="GetKeyStateForCurrentThread"/> exists: it reports <c>Down</c> from the keys the
+/// Reads the keyboard. Key states report <c>Down</c> from the keys the
 /// engine saw pressed (the toggle state of Caps Lock and Num Lock is not tracked, so <c>Locked</c> is never reported).
 /// </summary>
-public sealed class InputKeyboardSource : InputObject
+public sealed partial class InputKeyboardSource : InputObject
 {
 	InputKeyboardSource()
 	{
@@ -29,7 +29,7 @@ public sealed class InputKeyboardSource : InputObject
 	public static CoreVirtualKeyStates GetKeyStateForCurrentThread(VirtualKey virtualKey) =>
 		IsDown(virtualKey) ? CoreVirtualKeyStates.Down : CoreVirtualKeyStates.None;
 
-	static bool IsDown(VirtualKey key)
+	internal static bool IsDown(VirtualKey key)
 	{
 		var modifiers = WpfInput.Keyboard.Modifiers;
 		switch (key)

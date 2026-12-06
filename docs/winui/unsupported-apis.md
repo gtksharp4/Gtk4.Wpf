@@ -37,7 +37,7 @@ a rule is missing from the table below.
 | `Windows.ApplicationModel` | `Package.Current` (identity derived from the entry assembly), `PackageId`, `PackageVersion` |
 | `Windows.ApplicationModel.DataTransfer` | `Clipboard`, `DataPackage`, `DataPackageView`, `StandardDataFormats` (text, HTML, RTF, URI, custom formats) |
 | `Windows.System` | `Launcher` (URI, file, folder over `Gtk.UriLauncher`/`Gtk.FileLauncher`), `LauncherOptions` (accepted, ignored) |
-| `Microsoft.UI.Xaml.Automation` | `AutomationProperties` `Name`, `AutomationId`, `HelpText`, `LabeledBy`, `AccessibilityView`, `LiveSetting`; `Automation.Peers` (`AutomationPeer`, `FrameworkElementAutomationPeer` and the stock control peers) and the common `Automation.Provider` patterns, served to the UI Automation tree |
+| `Microsoft.UI.Xaml.Automation` | `AutomationProperties` (all of the projection: the descriptive, relation and landmark attributes too), the pattern identifier classes, `AutomationAnnotation`, the enums and exceptions; `Automation.Peers` (`AutomationPeer`, `FrameworkElementAutomationPeer` and the stock control peers) and the `Automation.Provider` interfaces, served to the UI Automation tree (see "Automation gaps") |
 | `Windows.ApplicationModel.Resources`, `Microsoft.Windows.ApplicationModel.Resources` | `ResourceLoader` over the application's `.resw` files |
 | `Windows.ApplicationModel.Activation` | `ActivationKind`, `ApplicationExecutionState`, `IActivatedEventArgs`, `ILaunchActivatedEventArgs`, `IProtocolActivatedEventArgs`, `IFileActivatedEventArgs`, `IStartupTaskActivatedEventArgs`, `LaunchActivatedEventArgs`, `ProtocolActivatedEventArgs`, `FileActivatedEventArgs` |
 | `Microsoft.Windows.AppLifecycle` | `AppInstance` (single-instance key through a per-user lock file, `Launch` and `Protocol` activation redirection over a named pipe, `Activated`; `Restart` restarts nothing and answers `Other`), `AppActivationArguments`, `ExtendedActivationKind` |
@@ -172,6 +172,64 @@ Differences from Windows that apps can see:
 | `Microsoft.Xaml.Interactions` | the WinUI XAML Behaviors package binds the real Windows App SDK; its package is removed by the conversion |
 | `Microsoft.Graphics.Canvas` | Win2D binds Direct2D and the real Windows App SDK; its package is removed by the conversion |
 
+## Automation gaps
+
+The engine's UI Automation tree is the in-process one of `Gtk4.PresentationFramework`; the WinUI layer answers it through
+`WinUIPeerBridge` and `PatternBridge`.
+
+- Patterns the bridge carries both ways between the peer and the engine tree: invoke, toggle, value, range value, selection,
+  selection item, expand/collapse, scroll, scroll item, grid, grid item, table, table item, window, transform, text. The engine has
+  no provider interface for dock, multiple view, item container, virtualized item, drag, drop target, styles, annotation,
+  spreadsheet, spreadsheet item, transform 2, text edit, text child, synchronized input, custom navigation and object model: a
+  peer that provides them serves them to WinUI callers (`GetPattern`, `Navigate`), the engine's tree does not list them.
+- `ITransformProvider2`, `ITextProvider2` and `ITextRangeProvider2` of a custom peer reach the engine as their base interface
+  (`ITransformProvider`, `ITextProvider`, `ITextRangeProvider`): zoom, the caret range, annotation ranges and the range context
+  menu are served to WinUI callers only. `ITextRangeProvider.FindAttribute` and `GetAttributeValue` take the attribute ids of
+  the engine's text pattern.
+- A custom `ITableProvider` or `ITableItemProvider` is also the grid pattern for the engine tree, as in UI Automation: when the
+  peer does not implement `IGridProvider` / `IGridItemProvider` too, the grid members answer 0 rows and columns, a span of 1,
+  and `GetItem` throws `NotSupportedException`.
+- The attributes `AutomationProperties` stores for which the engine's accessibility tree has no attribute (full description,
+  landmark type, localized landmark type, culture, `IsPeripheral`, `IsDataValidForForm`, level, position and size in set,
+  described-by, flows-to, flows-from, annotations, item type, localized control type, access key) are answered by the peer
+  (`Get*Core`), raised as property-changed events when a client listens, and read by an in-process client through the peer's
+  `GetPositionInSet`, `GetSizeOfSet` and `GetLevel`; the GTK accessibility tree does not show them. Level, position and size in
+  set follow the attached property while it is greater than 0, and the engine's answer (-1) otherwise. `GetCulture` is the
+  attached LCID, else the UI culture of the thread.
+- `AutomationProperties.AutomationControlType` replaces the control type of the peer while it is not `Custom`.
+- `AutomationPeer.ShowContextMenu` and `RaiseTextEditTextChangedEvent` are not implemented (there is no engine context-menu
+  request and no text-edit event to raise). `GetElementFromPoint` takes the coordinates `GetPeerFromPoint` takes. The text
+  pattern is served for `TextBox`, `PasswordBox` is a value only; `TextBlock` and `RichTextBlock` peers have no text pattern.
+- `ElementNotEnabledException` and `ElementNotAvailableException` carry the engine's exception of the same name as inner
+  exception when a pattern of the engine's tree throws it, and the other way for a custom provider that throws them.
+
+## Text and typography fallbacks
+
+Implemented types whose behaviour has a documented gap:
+
+- `Typography` (attached properties): the values of a `TextBlock`, `RichTextBlock` or text element go to Pango `font_features`
+  (OpenType tags). A font that lacks a feature draws the text unchanged, as in WinUI. They are not inherited by content of other
+  elements, and `ContentPresenter`, `Control` and other hosts of text do not read them.
+- `TextPointer`: `Offset` counts characters (a run its text, a line break, an `InlineUIContainer` and the gap between two
+  paragraphs one each), not the symbols of the WinUI text tree, so an element start and its content start have the same
+  offset. `ContentStart`, `ContentEnd`, `ElementStart` and `ElementEnd` of an element are null outside a text control.
+  `GetCharacterRect` is all zero until the control is laid out.
+- `TextBlock` / `RichTextBlock` selection (`Select`, `SelectAll`, `SelectedText`, `SelectionStart`, `SelectionEnd`,
+  `SelectionChanged`, `CopySelectionToClipboard`): a model only. The engine draws no selection highlight and the user cannot select
+  the text with the pointer. A change of the text drops the selection. `TextBlock.BaselineOffset`, `GetAlphaMask`,
+  `ContextMenuOpening`, `SelectionHighlightColor` and `SelectionFlyout` are not implemented.
+- `LineStackingStrategy`, `TextLineBounds` and `OpticalMarginAlignment` (on `TextBlock`, `RichTextBlock` and, for the first,
+  `Block`): stored. A GTK label has no line-box or side-bearing control, so lines keep their natural boxes.
+- `Hyperlink.UnderlineStyle`: stored; the GTK label draws the underline of a link itself.
+- `Glyphs`: drawn by the WPF engine's Glyphs (Pango). `Indices`, `IsColorFontEnabled` and `ColorFontPaletteIndex` are stored and not
+  applied; the font file of `FontUri` is not loaded (the default sans family is drawn when its family name cannot be read).
+- `ColorPaletteResources`: each color is stored under its `System...Color` key together with the brushes the layer's built-in
+  Fluent resources make from that color. Like WinUI, the Fluent control brushes (`ControlFillColorDefaultBrush`...) are not made
+  from the palette, so only controls that use the `SystemControl...` brushes follow it.
+- `Application.FocusVisualKind`, `Application.HighContrastAdjustment`, `UIElement.HighContrastAdjustment`,
+  `UIElement.CompositeMode`: stored. The layer draws one kind of focus visual, does not recolor elements in a high contrast
+  theme, and composites every element source-over (`MinBlend` needs the backdrop, which a GTK snapshot does not offer).
+
 ## Composition fallbacks
 
 Implemented types whose behaviour has a documented gap (the type exists, so it is not in the lists above):
@@ -229,6 +287,108 @@ Implemented types whose behaviour has a documented gap (the type exists, so it i
 - `Microsoft.UI.Content`: `XamlRoot.ContentIsland` follows the window (size, GTK scale factor, visibility, window and display ids; the layout direction is the window surface's, not the content's `FlowDirection`). `ContentIsland.GetByVisual` does not resolve the visual of an element in the window (element visuals are not parented to the island root); `ContentIsland.Create` and `ChildSiteLink` place a child island's root visual in the placement visual (size, transform, pointer hit testing, visibility from the link). `ContentIsland.RequestSize` is only recorded (`ContentSiteView.RequestedSize`); the window origin of `ContentCoordinateConverter` is `AppWindow.Position`. Not implemented: `CreateForSystemVisual` and the other system-composition members, `SystemBackdrop`, `Popups`, `IsHitTestVisibleWhenTransparent`, automation providers, `ContentSite`, `ContentSiteEnvironment`, the site bridges and `ContentEnvironmentSettingChangedEventArgs`.
 - `UIElement.Rotation`, `Scale`, `CenterPoint`, `TransformMatrix`: the element's visual transform, composed after its
   `RenderTransform` (about `RenderTransformOrigin`); `RotationAxis` and the z parts are stored, the engine draws in 2D.
+- `Microsoft.UI.Composition.Interactions`: `InteractionTracker` is a real state machine (idle, interacting, inertia, custom
+  animation) on the animation clock, and its owner callbacks and `ValuesChanged` are raised synchronously (the real ones are
+  asynchronous). Not in the metadata, so chosen here: `MinPosition`/`MaxPosition` start at zero and `MinScale`/`MaxScale` at 1;
+  the decay rate is the part of the velocity lost per second (0.95 when null; nearer 1 stops sooner, as documented); input that ends always passes through inertia (even with no velocity); inertia ends below 2 px/s (2 %/s for the scale); custom animations are clamped to the ranges;
+  `ManipulationRedirectionMode` starts at `CapableTouchpadOnly`, the source modes at `Disabled`, the rails off and every axis of
+  `PointerWheelConfig` enabled; the `centerPoint` of `TryUpdateScale*` is a point of the content at scale 1 that stays under the
+  viewport; a request that arrives in inertia or in a custom animation stops it (idle) unless it starts a motion; a second
+  custom animation request does not raise `CustomAnimationStateEntered` again. Real WinUI redirects touch only; the layer redirects the left mouse button of `TryRedirectForManipulation` (engine has no touch), and the trackers start interacting and the element captures the mouse only after a 4 px move, and not at all when every source mode is disabled. Input of a `VisualInteractionSource` comes
+  only from the engine's mouse events on the element of the visual (`ElementCompositionPreview.GetElementVisual`): a drag
+  after `TryRedirectForManipulation`, the wheel (a notch carries 48 px by inertia, Shift scrolls X, Ctrl scales by 0.1 per
+  notch about the pointer). The engine delivers no pinch or touch manipulation, and a touchpad is not told apart from a wheel,
+  so `CapableTouchpadOnly` never feeds anything; chaining applies to the wheel only (Auto: the notch is left unhandled at the
+  end of the range, Always: never handled, Never: always handled). A source of a visual that has no element takes no input.
+  `InteractionTrackerInertiaMotion` is evaluated each frame as the axis position and ends with the natural decay;
+  `InteractionTrackerInertiaNaturalMotion` ignores the animation's `InitialValue` and `InitialVelocity`.
+  `IsPositionRoundingSuggested` is true while inertia is slower than 100 px/s and after it. `StartAnimation("Position")` on a
+  tracker is not blocked (the real one rejects it): use `TryUpdatePositionWithAnimation`. `VisualInteractionSource.CreateFromIVisualElement` is not
+  implemented (`IVisualElement` is not in the layer).
+- Primitives (`Microsoft.UI.Xaml.Controls.Primitives`): `ScrollContentPresenter` is not implemented (the WPF peer's presenter is a GTK gap
+  and layout overrides are unsupported on `ContentPresenter`). `PivotPanel` is not in the 2.7.0 projection. `LoopingSelector`,
+  `LoopingSelectorItem`, `LoopingSelectorPanel`, `TickBar`, `CalendarPanel`, `CarouselPanel`, `PivotHeaderPanel`,
+  `PivotHeaderItem`, `InfoBarPanel`, `ColorSpectrum`, `ColorPickerSlider` have real layout and input but are approximations of
+  the Microsoft templates' behaviour: `LoopingSelector` shows an odd number of rows and moves by tap, wheel and keys (no
+  inertial scrolling); `TickBar` draws nothing in the layer (the layer's `Slider` is a native widget that hosts no template) unless
+  the internal `Bind` connects it to a slider; `CalendarPanel` is a 7-column uniform grid; `CarouselPanel` is a vertical
+  looping stack; `PivotHeaderPanel` places its items at their `Canvas.Left` and `Canvas.Top`. `ColorSpectrum` draws a
+  256 px picture stretched to the control and keeps its marker inside the picture. The picture is drawn by `ColorPicker` and by a
+  `ColorSpectrum` in a `ColorPicker` template, whose parts `ColorSpectrum`, `ThirdDimensionSlider` and `AlphaSlider` are synced.
+- Text events: `TextBox.SelectionChanging` and `RichEditBox.SelectionChanging` are raised and can be cancelled. The
+  `TextCompositionStarted/Changed/Ended` and `CandidateWindowBoundsChanged` events of `TextBox` and `RichEditBox` exist but are
+  never raised (the layer has no IME integration). `TabView.TabDragStarting`, `TabDragCompleted`, `TabDroppedOutside`, `TabStripDragOver`,
+  `TabStripDrop` and the `TreeView.DragItems` events exist but are never raised (no drag and drop between elements).
+- Template settings: `AppBarButton`, `AppBarToggleButton`, `AppBar`, `MenuFlyoutPresenter`, `ToggleSwitch`, `ToolTip`,
+  `NavigationViewItemPresenter` and `CommandBarFlyoutCommandBar` settings hold computed values where the layer can compute them
+  (the compact-pane icon widths, the minimal AppBar height, the ToggleSwitch knob travel, the flyout width and height); the other
+  members stay 0 (they describe animation distances and clip geometry of Microsoft templates).
+- `LayoutInformation`: `GetLayoutSlot` and `GetAvailableSize` read the GTK allocation (widened by the margin) and the last measure
+  constraint; `GetLayoutExceptionElement` returns null.
+
+## Automation peers: documented gaps
+
+The control peers of `Microsoft.UI.Xaml.Automation.Peers` exist for every control the layer has that has a peer type in 2.7.0 (the tree below the
+driver and a UI Automation client sees them through the bridge). Gaps:
+
+- The item data peers (`ItemAutomationPeer`, `SelectorItemAutomationPeer`, `ListViewItemDataAutomationPeer` and its
+  siblings, `PivotItemDataAutomationPeer`) do not implement `IVirtualizedItemProvider`, `IItemContainerProvider` or
+  `IDropTargetProvider` (not in the layer's `Automation.Provider`), so `Realize` is a public method only, and
+  `ItemsControlAutomationPeer.FindItemByProperty` is left out. `GetChildren` of a list still returns the realized
+  containers' peers, not data peers.
+- `AppBarAutomationPeer` supports ExpandCollapse and Toggle (open is expanded and on) and `Close`; the Window pattern
+  members (`SetVisualState`, `WaitForInputIdle`, `IsModal` and the others) are left out, there being no window of a bar.
+- `ComboBoxItemDataAutomationPeer.ScrollIntoView` does nothing (the drop-down has no scroll position to move).
+  `FlipViewItemDataAutomationPeer.ScrollIntoView` flips to the item, as the view shows one item at a time.
+- `PivotItemAutomationPeer` supports SelectionItem (WinUI gives its page peer no patterns and selects through the data
+  peer), so a client that finds a page in the tree can select it.
+- `RatingControlAutomationPeer` exposes RangeValue from `GetPattern` (0 to `MaxRating`), though the projection lists no
+  provider interface on the type; `ScrollBarAutomationPeer` answers RangeValue from the bar, the engine element having none.
+- `ColorPickerSliderAutomationPeer`, `ColorSpectrumAutomationPeer` (Slider), `LoopingSelectorAutomationPeer` (List:
+  Selection is the item in the middle row, Scroll is vertical by item and by screen) and
+  `LoopingSelectorItemAutomationPeer` (ListItem: SelectionItem and ScrollItem select the row's item) are the peers of the
+  primitives; the real `IItemContainerProvider` of the column is left out. Not implemented, because the control or the
+  interface behind them is not in the layer: `LoopingSelectorItemDataAutomationPeer` (`IVirtualizedItemProvider`),
+  `TreeViewListAutomationPeer` and `TreeViewItemDataAutomationPeer` (`TreeViewList` is not a type of the layer).
+  `MenuFlyoutSubItem` and `TitleBar` have no peer type in 2.7.0 (checked against the real metadata), so they get the
+  generic element peer.
+- The control types of `AnimatedVisualPlayer` (Image), `PersonPicture` (Image), `PipsPager` (List), `ItemContainer` and
+  `SelectorBarItem` (ListItem), `BreadcrumbBarItem` (Button), `MediaPlayerElement` and `MediaTransportControls` (Group),
+  and `ToggleMenuFlyoutItem` (CheckBox), `TeachingTip` (Window), `InfoBar` (StatusBar), `ScrollPresenter` (Pane), the
+  `ListView` and `GridView` header items (Header) and the four primitives peers above
+  are the layer's reading of the WinUI peers, not checked against a running Windows App SDK.
+
+## Input: documented gaps and fallbacks
+
+- `AccessKeyManager` and `UIElement.AccessKey`: Alt pressed and released alone (or `EnterDisplayMode`), and Alt with an
+  access key, drive display mode, narrowing, scopes (`IsAccessKeyScope`, `AccessKeyScopeOwner`), `AccessKeyDisplayRequested`,
+  `AccessKeyDisplayDismissed` and `AccessKeyInvoked`, and the default action (a button clicks, a toggle toggles, anything else
+  takes focus). **No key tips are drawn**: GTK has no key tip popup, so an app draws them from the display events; the
+  `KeyTip*` properties and `KeyboardAcceleratorPlacementMode` and `KeyboardAcceleratorPlacementTarget` are stored, nothing
+  reads them. Only the window content is walked: elements in popups, flyouts and menus are not found. `AreKeyTipsEnabled`
+  false turns access keys off altogether (display mode and Alt with a key), which is this layer's reading of the property.
+- `FocusManager.TryMoveFocusAsync` and `TryFocusAsync` do the work on the calling thread and return a completed operation.
+  Directional moves rank the candidates by GTK widget bounds relative to the window content; `XYFocusNavigationStrategy.Auto`
+  prefers a candidate in the projection of the start and falls back to the nearest in the direction (WinUI picks by input
+  device). `FocusManager.GettingFocus`, `LosingFocus`, `GotFocus` and `LostFocus` see the focus changes of elements inside
+  windows only.
+- `UIElement.ProcessKeyboardAccelerators` and `OnKeyboardAcceleratorInvoked`: raised from the element a key press came from
+  up through its ancestors; the `Invoked` handlers of the accelerator run first, then `OnKeyboardAcceleratorInvoked`, then
+  the default action.
+- `ManipulationStarting` is raised on the press of an element whose `ManipulationMode` has a translate mode (not None or
+  System) and that has a handler; `Mode` decides what the manipulation does. `Container` and `Pivot` are kept for the handler but positions stay relative to the element and there is no
+  rotation. `ManipulationInertiaStarting` is never raised (the layer has no inertia).
+- `InputDesktopResourceCursor` and `InputDesktopNamedResourceCursor` map the standard `IDC_*` cursors to GTK cursors; any other
+  resource shows the arrow. `InputCustomCursor` and `InputCursor.CreateFromCoreCursor` are not implemented.
+- `InputPointerSource`, `InputKeyboardSource` and `InputFocusController` (`GetForIsland`) work from the window that hosts the
+  island. The pointer is the mouse (`DeviceKinds` is Mouse); `PointerRoutedTo`, `PointerRoutedAway` and
+  `PointerRoutedReleased` are never raised. `PointerPredictor.GetPredictedPoints` returns no points. Key states report Down
+  or None, never Locked. `InputFocusController.DepartFocus` asks the parent island, which raises `NavigateFocusRequested` and
+  then moves focus into its content; a window island has no parent and answers NotMoved.
+- `InputNonClientPointerSource`, `NonClientRegionKind` and the move-size types are not implemented: the title bar of
+  `AppWindow` does not use drag rectangles or regions. `InputActivationListener`, `InputLightDismissAction`,
+  `InputPreTranslateKeyboardSource`, `InputFocusNavigationHost`, `MouseWheelParameters` and the cross-slide types are not
+  implemented.
 
 ## Census items not implemented
 

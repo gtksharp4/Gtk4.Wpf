@@ -2,7 +2,7 @@ using Wpf = System.Windows;
 
 namespace Microsoft.UI.Xaml.Controls;
 
-public sealed class ToggleSwitch : Control
+public sealed partial class ToggleSwitch : Control
 {
 	RoutedEventHandler? _toggled;
 

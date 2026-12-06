@@ -40,6 +40,7 @@ public partial class Window
 		_peer.IsVisibleChanged += OnPeerVisibleChanged;
 		_peer.SizeChanged += OnPeerSizeChanged;
 		_peer.KeyDown += OnPeerKeyDown;
+		HookAccessKeys();
 	}
 
 	/// <summary>Always null in desktop WinUI.</summary>
@@ -230,7 +231,7 @@ public partial class Window
 			return;
 		var key = KeyMap.ToVirtualKey(e.SystemKey != WpfInput.Key.None ? e.SystemKey : e.Key);
 		var source = e.OriginalSource is Wpf.DependencyObject d ? UIElement.OwnerOf(d) : null;
-		if (UIElement.ProcessAccelerators(_content, key, KeyMap.ToModifiers(WpfInput.Keyboard.Modifiers), source))
+		if (UIElement.RouteAccelerators(_content, key, KeyMap.ToModifiers(WpfInput.Keyboard.Modifiers), source))
 			e.Handled = true;
 	}
 }

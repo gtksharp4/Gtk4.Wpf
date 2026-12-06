@@ -70,5 +70,6 @@ public partial class TextElement
 		if (HasLocalValue(ForegroundProperty) && Foreground != null) peer.Foreground = Foreground.ToWpf();
 		if (peer is WpfD.Inline inline && HasLocalValue(TextDecorationsProperty))
 			inline.TextDecorations = TextDecorations.ToWpf();
+		TypographyBridge.Apply(this, peer);
 	}
 }

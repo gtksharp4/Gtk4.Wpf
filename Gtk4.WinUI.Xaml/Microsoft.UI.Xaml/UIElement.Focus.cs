@@ -130,7 +130,8 @@ public partial class UIElement
 	/// the element's default (a button clicks). True when one ran.
 	/// </summary>
 	internal static bool ProcessAccelerators(
-		DependencyObject root, VirtualKey key, VirtualKeyModifiers modifiers, UIElement? source)
+		DependencyObject root, VirtualKey key, VirtualKeyModifiers modifiers, UIElement? source,
+		DependencyObject? skip = null)
 	{
 		if (key == VirtualKey.None)
 			return false;
@@ -146,6 +147,8 @@ public partial class UIElement
 				var args = new KeyboardAcceleratorInvokedEventArgs(element, accelerator);
 				accelerator.RaiseInvoked(args);
 				if (!args.Handled)
+					element.OnKeyboardAcceleratorInvoked(args);
+				if (!args.Handled)
 					element.InvokeDefaultAction();
 				return true;
 			}
@@ -154,7 +157,7 @@ public partial class UIElement
 		if (children == null)
 			return false;
 		foreach (var child in children)
-			if (ProcessAccelerators(child, key, modifiers, source))
+			if (!ReferenceEquals(child, skip) && ProcessAccelerators(child, key, modifiers, source))
 				return true;
 		return false;
 	}

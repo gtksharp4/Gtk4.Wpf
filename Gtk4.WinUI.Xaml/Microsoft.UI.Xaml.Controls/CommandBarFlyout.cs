@@ -15,7 +15,7 @@ namespace Microsoft.UI.Xaml.Controls;
 [Markup.ContentProperty(Name = "PrimaryCommands")]
 public class CommandBarFlyout : FlyoutBase
 {
-	readonly CommandBar _bar = new CommandBar { IsDynamicOverflowEnabled = false };
+	readonly CommandBar _bar = new CommandBarFlyoutCommandBar { IsDynamicOverflowEnabled = false };
 	readonly HashSet<object> _hooked = new HashSet<object>();
 
 	public CommandBarFlyout()

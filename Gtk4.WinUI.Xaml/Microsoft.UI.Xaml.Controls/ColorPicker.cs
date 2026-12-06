@@ -43,7 +43,7 @@ public sealed class ColorChangedEventArgs
 /// drawn as a box. Typing a complete value in a box applies it at once. Hue is 0-359 (MinHue and MaxHue bound
 /// the slider and spectrum), saturation and value 0-100, alpha is shown as a percentage.
 /// </summary>
-public class ColorPicker : Control
+public partial class ColorPicker : Control
 {
 	const double SpectrumSize = 256;
 
@@ -547,6 +547,7 @@ public class ColorPicker : Control
 			SetText(_blue, color.B.ToString(CultureInfo.InvariantCulture));
 			SetText(_alphaText, Math.Round(color.A / 255.0 * 100).ToString(CultureInfo.InvariantCulture));
 			RefreshSpectrum(map);
+			SyncTemplateParts();
 		}
 		finally
 		{

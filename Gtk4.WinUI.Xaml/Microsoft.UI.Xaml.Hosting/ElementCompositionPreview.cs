@@ -92,6 +92,9 @@ sealed class ElementVisual : ContainerVisual
 {
 	readonly UIElement _element;
 
+	/// <summary>The element the visual belongs to (the interaction sources feed on its input).</summary>
+	internal UIElement Element => _element;
+
 	public ElementVisual(Compositor compositor, UIElement element) : base(compositor)
 	{
 		_element = element;

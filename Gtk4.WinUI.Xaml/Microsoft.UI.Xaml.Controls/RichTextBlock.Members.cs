@@ -4,9 +4,9 @@ using WpfC = System.Windows.Controls;
 namespace Microsoft.UI.Xaml.Controls;
 
 /// <summary>
-/// OverflowContentTarget, SelectedText and SelectionChanged of the RichTextBlock. The layer cannot select text inside
-/// the text block, so SelectedText is always empty and SelectionChanged is never raised. The target of the overflow
-/// chain is stored and gets no text: the block shows all of its content.
+/// OverflowContentTarget, SelectedText and SelectionChanged of the RichTextBlock. The selection is a model (see
+/// RichTextBlock.Pointers.cs). The target of the overflow chain is stored and gets no text: the block shows all of
+/// its content.
 /// </summary>
 public sealed partial class RichTextBlock
 {
@@ -32,8 +32,8 @@ public sealed partial class RichTextBlock
 
 	public event RoutedEventHandler SelectionChanged
 	{
-		add { }
-		remove { }
+		add => _selectionChanged += value;
+		remove => _selectionChanged -= value;
 	}
 
 	void ApplyMemberToPeer(DependencyProperty dp, object? value)

@@ -15,7 +15,7 @@ public interface ICommandBarElement
 }
 
 /// <summary>The base of the command bar: a bar with an open (expanded) state. Template settings are not implemented.</summary>
-public class AppBar : ContentControl
+public partial class AppBar : ContentControl
 {
 	EventHandler<object>? _opening;
 	EventHandler<object>? _opened;

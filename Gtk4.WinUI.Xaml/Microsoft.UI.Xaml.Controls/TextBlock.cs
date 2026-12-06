@@ -83,6 +83,7 @@ public sealed partial class TextBlock : FrameworkElement
 			string text = (string?)value ?? string.Empty;
 			ReplaceInlines(text);
 			peer.Text = text;
+			OnContentChanged();
 		}
 		else if (dp == FontSizeProperty) peer.FontSize = (double)value!;
 		else if (dp == ForegroundProperty) ApplyForeground(peer);
@@ -121,6 +122,7 @@ public sealed partial class TextBlock : FrameworkElement
 				peer.Inlines.Add(inline.CreatePeerInline());
 			}
 			SetValue(TextProperty, text.ToString());
+			OnContentChanged();
 		}
 		finally { _syncing = false; }
 	}

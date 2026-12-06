@@ -12,7 +12,8 @@ namespace Microsoft.UI.Xaml;
 /// Manipulation events, raised from a mouse drag. Scope: the translate modes (<see cref="ManipulationModes.TranslateX"/>,
 /// <see cref="ManipulationModes.TranslateY"/>, <see cref="ManipulationModes.All"/>; the rails modes move freely),
 /// started after a drag of about four pixels with the left button. Rotate, scale and inertia need a second finger or a
-/// solver and are never raised; <see cref="ManipulationModes.System"/> alone raises nothing. A drag starts at the
+/// solver and are never raised; <see cref="ManipulationModes.System"/> and None raise nothing, ManipulationStarting
+/// included. A drag starts at the
 /// innermost element that has a translate mode and a listener, and its ancestors do not see it.
 /// </summary>
 public partial class UIElement
@@ -21,6 +22,7 @@ public partial class UIElement
 	static readonly ConditionalWeakTable<WpfInput.MouseButtonEventArgs, object> _claimedPresses =
 		new ConditionalWeakTable<WpfInput.MouseButtonEventArgs, object>();
 
+	ManipulationStartingEventHandler? _manipulationStarting;
 	ManipulationStartedEventHandler? _manipulationStarted;
 	ManipulationDeltaEventHandler? _manipulationDelta;
 	ManipulationCompletedEventHandler? _manipulationCompleted;
@@ -37,6 +39,13 @@ public partial class UIElement
 	{
 		get => (ManipulationModes)GetValue(ManipulationModeProperty);
 		set => SetValue(ManipulationModeProperty, value);
+	}
+
+	/// <summary>Raised on the press, before the manipulation starts; the handler can change the mode.</summary>
+	public event ManipulationStartingEventHandler ManipulationStarting
+	{
+		add { _manipulationStarting += value; HookManipulation(); }
+		remove => _manipulationStarting -= value;
 	}
 
 	public event ManipulationStartedEventHandler ManipulationStarted
@@ -93,8 +102,19 @@ public partial class UIElement
 
 	void OnManipulationDown(object sender, WpfInput.MouseButtonEventArgs e)
 	{
-		var settings = SettingsOf(ManipulationMode);
-		if (settings == GestureSettings.None || _claimedPresses.TryGetValue(e, out _))
+		if (_claimedPresses.TryGetValue(e, out _))
+			return;
+		var mode = ManipulationMode;
+		if (SettingsOf(mode) == GestureSettings.None)
+			return;
+		if (_manipulationStarting != null)
+		{
+			var starting = new ManipulationStartingRoutedEventArgs { Container = this, Mode = mode, OriginalSource = this };
+			_manipulationStarting(this, starting);
+			mode = starting.Mode;
+		}
+		var settings = SettingsOf(mode);
+		if (settings == GestureSettings.None)
 			return;
 		_claimedPresses.Add(e, this);
 		var engine = _manipulationEngine!;

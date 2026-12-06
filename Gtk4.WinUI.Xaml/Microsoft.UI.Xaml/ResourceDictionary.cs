@@ -69,15 +69,22 @@ public class ResourceDictionary : DependencyObject, IDictionary<object, object>
 			value = null!;
 			return false;
 		}
+		(this as ColorPaletteResources)?.SyncTheme();
 		if (_items.TryGetValue(key, out value!))
 			return true;
 		for (int i = _merged.Count - 1; i >= 0; i--)
 			if (_merged[i].Lookup(key, out value, depth + 1))
 				return true;
 		foreach (var theme in ActiveThemes())
-			if (_themes.TryGetValue(theme, out var dictionary) && dictionary is ResourceDictionary rd
-				&& rd.Lookup(key, out value, depth + 1))
+		{
+			if (!_themes.TryGetValue(theme, out var dictionary) || dictionary is not ResourceDictionary rd)
+				continue;
+			// A palette inside a Light or Dark theme dictionary makes its brushes for that theme.
+			if (rd is ColorPaletteResources palette && theme != "Default")
+				palette.PinTheme(theme == "Light");
+			if (rd.Lookup(key, out value, depth + 1))
 				return true;
+		}
 		if (depth == 0 && UseFluentFallback && FluentResources.TryGet(key, ThemeResources.LookupTheme, out value))
 			return true;
 		value = null!;
