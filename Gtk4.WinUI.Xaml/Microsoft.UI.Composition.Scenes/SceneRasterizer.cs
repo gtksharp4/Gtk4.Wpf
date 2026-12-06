@@ -358,9 +358,10 @@ static class SceneRasterizer
 
 		public static Texture? From(SceneSurfaceMaterialInput input)
 		{
-			using var image = SurfacePixels.Acquire(input.Surface);
-			if (image == null || image.Width <= 0 || image.Height <= 0)
+			using var lease = SurfacePixels.Acquire(input.Surface);
+			if (lease == null || lease.Width <= 0 || lease.Height <= 0)
 				return null;
+			Cairo.ImageSurface image = lease;
 			image.Flush();
 			int w = image.Width, h = image.Height, stride = image.Stride;
 			var raw = new byte[stride * h];
