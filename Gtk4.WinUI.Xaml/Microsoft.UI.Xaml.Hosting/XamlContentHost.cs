@@ -14,7 +14,7 @@ namespace Microsoft.UI.Xaml.Hosting;
 /// is hidden or the island is not connected, disabled with the site and not hit-testable when the site does not
 /// process pointer input. It follows <see cref="ContentIsland.StateChanged"/>.
 /// </summary>
-sealed class XamlContentHost : IDisposable
+sealed partial class XamlContentHost : IDisposable
 {
 	readonly ContentIsland _island;
 	readonly WpfC.Grid _host = new WpfC.Grid
@@ -35,6 +35,7 @@ sealed class XamlContentHost : IDisposable
 		_changed = (s, e) => Update();
 		island.StateChanged += _changed;
 		island.Closed += Dispose;
+		RegisterFocus();
 		Update();
 	}
 

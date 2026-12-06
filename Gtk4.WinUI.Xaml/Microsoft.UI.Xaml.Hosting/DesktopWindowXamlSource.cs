@@ -100,7 +100,7 @@ public class DesktopWindowXamlSource : IDisposable
 		_island = island;
 		_host = new XamlContentHost(island) { Content = _content };
 		_host.Element.GotKeyboardFocus += OnGotKeyboardFocus;
-		_host.Element.KeyDown += OnKeyDown;
+		_host.Departing += OnDeparting;
 		bridge.Closed += Dispose;
 		SiteBridgeZOrder.Track(bridge.Core.Window, bridge.Core, _host.Element);
 	}
@@ -115,34 +115,13 @@ public class DesktopWindowXamlSource : IDisposable
 		ThrowIfDisposed();
 		if (request == null)
 			throw new ArgumentNullException(nameof(request));
-		if (_content == null || _host == null)
-			return new XamlSourceFocusNavigationResult(false);
-		UIElement? target;
-		switch (request.Reason)
-		{
-			case XamlSourceFocusNavigationReason.Last:
-				target = FocusManager.FindLastFocusableElement(_content) as UIElement;
-				break;
-			case XamlSourceFocusNavigationReason.Left:
-			case XamlSourceFocusNavigationReason.Up:
-			case XamlSourceFocusNavigationReason.Right:
-			case XamlSourceFocusNavigationReason.Down:
-				target = FocusManager.FindNextElement(DirectionOf(request.Reason), new FindNextElementOptions
-				{
-					SearchRoot = _content,
-					HintRect = request.HintRect,
-				}) as UIElement ?? FocusManager.FindFirstFocusableElement(_content) as UIElement;
-				break;
-			default:
-				target = FocusManager.FindFirstFocusableElement(_content) as UIElement;
-				break;
-		}
-		if (target == null)
+		if (_host == null)
 			return new XamlSourceFocusNavigationResult(false);
 		_pendingRequest = request;
 		try
 		{
-			return new XamlSourceFocusNavigationResult(target.Focus(FocusState.Programmatic));
+			var result = _host.MoveFocusInto(KindOf(request.Reason), request.HintRect);
+			return new XamlSourceFocusNavigationResult(result == global::Microsoft.UI.Input.FocusNavigationResult.Moved);
 		}
 		finally
 		{
@@ -158,7 +137,7 @@ public class DesktopWindowXamlSource : IDisposable
 		if (_host != null)
 		{
 			_host.Element.GotKeyboardFocus -= OnGotKeyboardFocus;
-			_host.Element.KeyDown -= OnKeyDown;
+			_host.Departing -= OnDeparting;
 			SiteBridgeZOrder.Untrack(_host.Element);
 		}
 		_bridge?.Dispose();
@@ -181,78 +160,33 @@ public class DesktopWindowXamlSource : IDisposable
 			_pendingRequest ?? new XamlSourceFocusNavigationRequest(XamlSourceFocusNavigationReason.Programmatic)));
 	}
 
-	void OnKeyDown(object sender, WpfInput.KeyEventArgs e)
+	bool OnDeparting(FocusKind kind, Rect hint)
 	{
-		if (e.Handled || _content == null || _takeFocusRequested == null)
-			return;
-		var modifiers = WpfInput.Keyboard.Modifiers;
-		if ((modifiers & (WpfInput.ModifierKeys.Control | WpfInput.ModifierKeys.Alt)) != 0)
-			return;
-		var focused = FocusManager.GetFocusedElement() as UIElement;
-		var reason = ReasonToLeave(e.Key, (modifiers & WpfInput.ModifierKeys.Shift) != 0, focused);
-		if (reason == null)
-			return;
-		e.Handled = true;
+		if (_takeFocusRequested == null)
+			return false;
 		_takeFocusRequested(this, new DesktopWindowXamlSourceTakeFocusRequestedEventArgs(
-			new XamlSourceFocusNavigationRequest(reason.Value, HintOf(focused))));
+			new XamlSourceFocusNavigationRequest(ReasonOf(kind), hint)));
+		return true;
 	}
 
-	/// <summary>The reason to hand focus on when <paramref name="key"/> from <paramref name="focused"/> leaves the content.</summary>
-	XamlSourceFocusNavigationReason? ReasonToLeave(WpfInput.Key key, bool shift, UIElement? focused)
+	static FocusKind KindOf(XamlSourceFocusNavigationReason reason) => reason switch
 	{
-		var content = _content!;
-		if (key == WpfInput.Key.Tab)
-		{
-			var order = UIElement.TabOrderBelow(content).ToList();
-			if (order.Count == 0 || focused == null)
-				return shift ? XamlSourceFocusNavigationReason.Last : XamlSourceFocusNavigationReason.First;
-			bool atEdge = ReferenceEquals(order[shift ? 0 : order.Count - 1], focused);
-			return atEdge ? (shift ? XamlSourceFocusNavigationReason.Last : XamlSourceFocusNavigationReason.First)
-				: (XamlSourceFocusNavigationReason?)null;
-		}
-		var direction = key switch
-		{
-			WpfInput.Key.Left => FocusNavigationDirection.Left,
-			WpfInput.Key.Right => FocusNavigationDirection.Right,
-			WpfInput.Key.Up => FocusNavigationDirection.Up,
-			WpfInput.Key.Down => FocusNavigationDirection.Down,
-			_ => FocusNavigationDirection.None,
-		};
-		if (direction == FocusNavigationDirection.None || focused == null)
-			return null;
-		var next = FocusManager.FindNextElement(direction, new FindNextElementOptions { SearchRoot = content });
-		return next == null ? ReasonOf(direction) : (XamlSourceFocusNavigationReason?)null;
-	}
-
-	Rect HintOf(UIElement? focused)
-	{
-		if (focused == null || _host == null)
-			return default;
-		try
-		{
-			var origin = focused.Peer.TranslatePoint(new Wpf.Point(0, 0), _host.Element);
-			return new Rect(origin.X, origin.Y, focused.Peer.ActualWidth, focused.Peer.ActualHeight);
-		}
-		catch (InvalidOperationException)
-		{
-			return default;
-		}
-	}
-
-	static FocusNavigationDirection DirectionOf(XamlSourceFocusNavigationReason reason) => reason switch
-	{
-		XamlSourceFocusNavigationReason.Left => FocusNavigationDirection.Left,
-		XamlSourceFocusNavigationReason.Up => FocusNavigationDirection.Up,
-		XamlSourceFocusNavigationReason.Right => FocusNavigationDirection.Right,
-		_ => FocusNavigationDirection.Down,
+		XamlSourceFocusNavigationReason.Last => FocusKind.Last,
+		XamlSourceFocusNavigationReason.Left => FocusKind.Left,
+		XamlSourceFocusNavigationReason.Up => FocusKind.Up,
+		XamlSourceFocusNavigationReason.Right => FocusKind.Right,
+		XamlSourceFocusNavigationReason.Down => FocusKind.Down,
+		_ => FocusKind.First,
 	};
 
-	static XamlSourceFocusNavigationReason ReasonOf(FocusNavigationDirection direction) => direction switch
+	static XamlSourceFocusNavigationReason ReasonOf(FocusKind kind) => kind switch
 	{
-		FocusNavigationDirection.Left => XamlSourceFocusNavigationReason.Left,
-		FocusNavigationDirection.Up => XamlSourceFocusNavigationReason.Up,
-		FocusNavigationDirection.Right => XamlSourceFocusNavigationReason.Right,
-		_ => XamlSourceFocusNavigationReason.Down,
+		FocusKind.Last => XamlSourceFocusNavigationReason.Last,
+		FocusKind.Left => XamlSourceFocusNavigationReason.Left,
+		FocusKind.Up => XamlSourceFocusNavigationReason.Up,
+		FocusKind.Right => XamlSourceFocusNavigationReason.Right,
+		FocusKind.Down => XamlSourceFocusNavigationReason.Down,
+		_ => XamlSourceFocusNavigationReason.First,
 	};
 }
 

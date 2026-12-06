@@ -16,6 +16,8 @@ public sealed class DesktopPopupSiteBridge : IClosableNotifier, IContentSiteAuto
 	IContentSiteLink, IDisposable
 {
 	readonly SiteBridgeCore _core;
+
+	internal SiteBridgeCore Core => _core;
 	ContentSiteView? _view;
 
 	DesktopPopupSiteBridge(SiteBridgeCore core, ContentIsland parent)

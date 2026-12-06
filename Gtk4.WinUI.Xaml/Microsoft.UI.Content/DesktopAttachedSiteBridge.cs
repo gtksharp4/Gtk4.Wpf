@@ -10,6 +10,8 @@ namespace Microsoft.UI.Content;
 public sealed class DesktopAttachedSiteBridge : IClosableNotifier, IContentSiteBridge, IContentSiteInput, IDisposable
 {
 	readonly SiteBridgeCore _core;
+
+	internal SiteBridgeCore Core => _core;
 	readonly WindowId _windowId;
 	ContentSiteView? _view;
 

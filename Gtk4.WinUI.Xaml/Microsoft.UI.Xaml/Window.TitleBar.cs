@@ -95,9 +95,11 @@ public partial class Window
 
 	WpfC.Grid BuildHost()
 	{
-		var minimize = CaptionButton("\u2500", () => _peer.WindowState = Wpf.WindowState.Minimized);
-		_maximizeButton = CaptionButton("\u25A1", ToggleMaximize);
-		var close = CaptionButton("\u2715", CloseByUser);
+		var minimize = CaptionButton("\u2500", () => _peer.WindowState = Wpf.WindowState.Minimized,
+			global::Microsoft.UI.Input.NonClientRegionKind.Minimize);
+		_maximizeButton = CaptionButton("\u25A1", ToggleMaximize,
+			global::Microsoft.UI.Input.NonClientRegionKind.Maximize);
+		var close = CaptionButton("\u2715", CloseByUser, global::Microsoft.UI.Input.NonClientRegionKind.Close);
 		_captionButtons = new WpfC.StackPanel
 		{
 			Orientation = WpfC.Orientation.Horizontal,
@@ -108,10 +110,11 @@ public partial class Window
 		_captionButtons.Children.Add(_maximizeButton);
 		_captionButtons.Children.Add(close);
 		_peer.StateChanged += (s, e) => UpdateMaximizeGlyph();
+		HookCaptionTap();
 		return new WpfC.Grid();
 	}
 
-	WpfC.Button CaptionButton(string glyph, Action click)
+	WpfC.Button CaptionButton(string glyph, Action click, global::Microsoft.UI.Input.NonClientRegionKind kind)
 	{
 		var button = new WpfC.Button
 		{
@@ -123,6 +126,7 @@ public partial class Window
 		};
 		button.Click += (s, e) => click();
 		WpfShell.WindowChrome.SetIsHitTestVisibleInChrome(button, true);
+		HookNonClientButton(button, kind);
 		return button;
 	}
 
