@@ -443,7 +443,7 @@ namespace GenApp
 				};
 				app.Launched = a =>
 				{
-					var loader = new Windows.ApplicationModel.Resources.ResourceLoader();
+					var loader = new Windows.ApplicationModel.Resources.ResourceLoader("Cov7Map");
 					answer = loader.GetString("Cov7Only");
 					loader.GetString("Cov7Only");
 					missing = loader.GetString("Cov7Nothing");
@@ -453,7 +453,7 @@ namespace GenApp
 			Assert.Equal("from the custom manager", answer);
 			Assert.Equal(string.Empty, missing);
 			Assert.Equal(1, requests);
-			Assert.Equal(string.Empty, new Windows.ApplicationModel.Resources.ResourceLoader().GetString("Cov7Only"));
+			Assert.Equal(string.Empty, new Windows.ApplicationModel.Resources.ResourceLoader("Cov7Map").GetString("Cov7Only"));
 		});
 	}
 
