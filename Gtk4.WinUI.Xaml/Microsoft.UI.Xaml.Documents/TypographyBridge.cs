@@ -21,7 +21,8 @@ static class TypographyBridge
 		const BindingFlags Flags = BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly;
 		foreach (var property in typeof(Typography).GetProperties(Flags))
 		{
-			if (property.PropertyType != typeof(DependencyProperty) || !property.Name.EndsWith("Property", StringComparison.Ordinal))
+			if (property.PropertyType != typeof(DependencyProperty)
+				|| !property.Name.EndsWith("Property", StringComparison.Ordinal))
 				continue;
 			var target = typeof(WpfD.Typography).GetField(property.Name, Flags)?.GetValue(null) as Wpf.DependencyProperty;
 			if (target != null)
@@ -32,7 +33,7 @@ static class TypographyBridge
 
 	internal static bool IsTypography(DependencyProperty dp) => Map.ContainsKey(dp);
 
-	/// <summary>Copies the locally set Typography values of <paramref name="source"/> to <paramref name="target"/>.</summary>
+	/// <summary>Copies the locally set Typography values of <paramref name="source"/> to the peer.</summary>
 	internal static void Apply(DependencyObject source, Wpf.DependencyObject target)
 	{
 		foreach (var pair in Map)

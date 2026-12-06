@@ -1,7 +1,7 @@
 namespace Microsoft.UI.Xaml.Controls;
 
 /// <summary>
-/// <c>LineStackingStrategy</c>, <c>TextLineBounds</c> and <c>OpticalMarginAlignment</c> of the RichTextBlock. They are stored
+/// <c>LineStackingStrategy</c>, <c>TextLineBounds</c> and <c>OpticalMarginAlignment</c> of the RichTextBlock are stored
 /// and not applied: a GTK label has no line-box or side-bearing control, so the lines keep their natural boxes.
 /// </summary>
 public sealed partial class RichTextBlock

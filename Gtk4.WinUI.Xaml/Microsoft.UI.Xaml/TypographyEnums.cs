@@ -1,6 +1,6 @@
 namespace Microsoft.UI.Xaml;
 
-/// <summary>The capital letter forms of <c>Typography.Capitals</c> (OpenType <c>smcp</c>, <c>c2sc</c>, <c>pcap</c>, ...).</summary>
+/// <summary>The capital letter forms of <c>Typography.Capitals</c> (OpenType <c>smcp</c>, <c>c2sc</c>, ...).</summary>
 public enum FontCapitals
 {
 	Normal = 0,

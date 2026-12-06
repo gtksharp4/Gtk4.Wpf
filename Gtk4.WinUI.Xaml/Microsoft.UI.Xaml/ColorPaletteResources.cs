@@ -5,9 +5,10 @@ using Windows.UI;
 namespace Microsoft.UI.Xaml;
 
 /// <summary>
-/// A resource dictionary of the system palette colors (<c>SystemAccentColor</c>, <c>SystemBaseHighColor</c>, ...) that an
-/// app overrides for a part of the tree. Setting a property stores the color under its resource key and also stores a
-/// brush for each built-in Fluent brush the layer makes from that color (for example <c>SystemControlForegroundBaseHighBrush</c>
+/// A resource dictionary of the system palette colors (<c>SystemAccentColor</c>, <c>SystemBaseHighColor</c>, ...) that
+/// an app overrides for a part of the tree. Setting a property stores the color under its resource key and also stores
+/// a brush for each built-in Fluent brush the layer makes from that color (for example
+/// <c>SystemControlForegroundBaseHighBrush</c>
 /// from <c>SystemBaseHighColor</c>), so that a control under the dictionary resolves the new color. A property set to
 /// null removes the color and those brushes. As in WinUI, only the brushes made from these colors change: the Fluent
 /// control brushes (<c>ControlFillColorDefaultBrush</c> and the like) are not derived from the palette.
