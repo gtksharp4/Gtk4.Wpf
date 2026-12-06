@@ -226,8 +226,10 @@ public class HubTests : GtkTestBase
 			hub.MakeVisible(new SemanticZoomLocation { Item = hub.Sections[4] });
 			Assert.True(LayoutHarness.Pump(() => hub.Scroller.HorizontalOffset > 0));
 			hub.ScrollToSection(hub.Sections[0]);
+			Assert.True(LayoutHarness.Pump(() => hub.Scroller.HorizontalOffset < 1));
 			hub.MakeVisible(new SemanticZoomLocation { Item = "Section 4" });
 			Assert.True(LayoutHarness.Pump(() => hub.Scroller.HorizontalOffset > 0));
+			Assert.True(LayoutHarness.Pump(() => hub.SectionsInView.Contains(hub.Sections[4])));
 		});
 	}
 }

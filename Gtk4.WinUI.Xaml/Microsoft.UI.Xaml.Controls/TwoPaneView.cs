@@ -192,12 +192,10 @@ public partial class TwoPaneView : Control
 
 	TwoPaneViewMode ModeFor(Size size)
 	{
-		if (size.Width > MinWideModeWidth)
-			return WideModeConfiguration == TwoPaneViewWideModeConfiguration.SinglePane
-				? TwoPaneViewMode.SinglePane : TwoPaneViewMode.Wide;
-		if (size.Height > MinTallModeHeight)
-			return TallModeConfiguration == TwoPaneViewTallModeConfiguration.SinglePane
-				? TwoPaneViewMode.SinglePane : TwoPaneViewMode.Tall;
+		if (size.Width > MinWideModeWidth && WideModeConfiguration != TwoPaneViewWideModeConfiguration.SinglePane)
+			return TwoPaneViewMode.Wide;
+		if (size.Height > MinTallModeHeight && TallModeConfiguration != TwoPaneViewTallModeConfiguration.SinglePane)
+			return TwoPaneViewMode.Tall;
 		return TwoPaneViewMode.SinglePane;
 	}
 

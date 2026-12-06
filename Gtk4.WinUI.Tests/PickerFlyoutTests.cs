@@ -441,4 +441,24 @@ public class PickerFlyoutTests : GtkTestBase
 			Assert.Throws<ArgumentNullException>(() => PickerFlyoutBase.GetTitle(null!));
 		});
 	}
+
+	[Fact]
+	public void Clicking_the_already_selected_item_of_a_single_ListPickerFlyout_picks_it_and_closes()
+	{
+		Run(() =>
+		{
+			using var h = new OverlayHarness();
+			var flyout = NewList();
+			flyout.SelectedIndex = 1;
+			var task = flyout.ShowAtAsync(h.Target).AsTask();
+			Assert.True(OverlayHarness.Pump(() => flyout.List!.ContainerFromIndex(1) != null));
+			Assert.False(task.IsCompleted);
+
+			flyout.List!.HandleContainerTap(flyout.List.ContainerFromIndex(1), false, false);
+
+			Assert.True(task.IsCompleted);
+			Assert.False(flyout.IsOpen);
+			Assert.Equal("Banana", ((Fruit)Assert.Single(task.Result)).Name);
+		});
+	}
 }

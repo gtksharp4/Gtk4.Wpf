@@ -182,4 +182,18 @@ public class TwoPaneViewTests : GtkTestBase
 			f.WaitMode(TwoPaneViewMode.SinglePane);
 		});
 	}
+
+	[Fact]
+	public void A_wide_view_with_a_SinglePane_wide_configuration_falls_back_to_the_tall_mode()
+	{
+		Run(() =>
+		{
+			using var f = new Fixture(900, 800);
+			f.WaitMode(TwoPaneViewMode.Wide);
+			f.View.WideModeConfiguration = TwoPaneViewWideModeConfiguration.SinglePane;
+			f.WaitMode(TwoPaneViewMode.Tall);
+			f.View.TallModeConfiguration = TwoPaneViewTallModeConfiguration.SinglePane;
+			f.WaitMode(TwoPaneViewMode.SinglePane);
+		});
+	}
 }

@@ -174,6 +174,19 @@ public sealed class ListPickerFlyout : PickerFlyoutBase
 			if (!_populating && !multiple && list.SelectedIndex >= 0)
 				Confirm();
 		};
+		// Choosing the item that is already selected raises no SelectionChanged: pick it on the click.
+		if (!multiple)
+		{
+			list.IsItemClickEnabled = true;
+			list.ItemClick += (s, e) =>
+			{
+				if (_populating || !IsOpen)
+					return;
+				list.SelectedItem = e.ClickedItem;
+				if (IsOpen)
+					Confirm();
+			};
+		}
 		presenter.Surface.Body.Child = list;
 		_list = list;
 		return presenter;

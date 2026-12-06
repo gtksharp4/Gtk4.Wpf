@@ -5,11 +5,14 @@ namespace Microsoft.UI.Xaml.Controls;
 
 /// <summary>
 /// The command bar flyout of the text controls: Cut, Copy, Paste and Select All as primary commands, acting on the
-/// <see cref="TextBox"/> the flyout is shown at. The commands are added each time the flyout opens; a target that is
+/// <see cref="TextBox"/> the flyout is shown at. The commands are inserted before any command the app added, once,
+/// when the flyout first opens; a target that is
 /// not a TextBox gets the bar without effect (RichEditBox and PasswordBox commands are not implemented).
 /// </summary>
 public class TextCommandBarFlyout : CommandBarFlyout
 {
+	bool _populated;
+
 	public TextCommandBarFlyout()
 	{
 		Opening += (s, e) => Populate();
@@ -17,12 +20,18 @@ public class TextCommandBarFlyout : CommandBarFlyout
 
 	void Populate()
 	{
-		if (PrimaryCommands.Count > 0)
+		if (_populated)
 			return;
-		PrimaryCommands.Add(Command("Cut", Symbol.Cut, t => t.Cut()));
-		PrimaryCommands.Add(Command("Copy", Symbol.Copy, t => t.Copy()));
-		PrimaryCommands.Add(Command("Paste", Symbol.Paste, t => t.Paste()));
-		PrimaryCommands.Add(Command("Select All", Symbol.SelectAll, t => t.SelectAll()));
+		_populated = true;
+		var commands = new AppBarButton[]
+		{
+			Command("Cut", Symbol.Cut, t => t.Cut()),
+			Command("Copy", Symbol.Copy, t => t.Copy()),
+			Command("Paste", Symbol.Paste, t => t.Paste()),
+			Command("Select All", Symbol.SelectAll, t => t.SelectAll()),
+		};
+		for (int i = 0; i < commands.Length; i++)
+			PrimaryCommands.Insert(i, commands[i]);
 	}
 
 	AppBarButton Command(string label, Symbol symbol, global::System.Action<WpfC.TextBox> act)
