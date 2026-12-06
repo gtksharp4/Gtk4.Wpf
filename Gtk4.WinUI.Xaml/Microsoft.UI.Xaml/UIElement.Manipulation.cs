@@ -21,6 +21,7 @@ public partial class UIElement
 	static readonly ConditionalWeakTable<WpfInput.MouseButtonEventArgs, object> _claimedPresses =
 		new ConditionalWeakTable<WpfInput.MouseButtonEventArgs, object>();
 
+	ManipulationStartingEventHandler? _manipulationStarting;
 	ManipulationStartedEventHandler? _manipulationStarted;
 	ManipulationDeltaEventHandler? _manipulationDelta;
 	ManipulationCompletedEventHandler? _manipulationCompleted;
@@ -37,6 +38,13 @@ public partial class UIElement
 	{
 		get => (ManipulationModes)GetValue(ManipulationModeProperty);
 		set => SetValue(ManipulationModeProperty, value);
+	}
+
+	/// <summary>Raised on the press, before the manipulation starts; the handler can change the mode.</summary>
+	public event ManipulationStartingEventHandler ManipulationStarting
+	{
+		add { _manipulationStarting += value; HookManipulation(); }
+		remove => _manipulationStarting -= value;
 	}
 
 	public event ManipulationStartedEventHandler ManipulationStarted
@@ -93,8 +101,17 @@ public partial class UIElement
 
 	void OnManipulationDown(object sender, WpfInput.MouseButtonEventArgs e)
 	{
-		var settings = SettingsOf(ManipulationMode);
-		if (settings == GestureSettings.None || _claimedPresses.TryGetValue(e, out _))
+		if (_claimedPresses.TryGetValue(e, out _))
+			return;
+		var mode = ManipulationMode;
+		if (_manipulationStarting != null)
+		{
+			var starting = new ManipulationStartingRoutedEventArgs { Container = this, Mode = mode, OriginalSource = this };
+			_manipulationStarting(this, starting);
+			mode = starting.Mode;
+		}
+		var settings = SettingsOf(mode);
+		if (settings == GestureSettings.None)
 			return;
 		_claimedPresses.Add(e, this);
 		var engine = _manipulationEngine!;
