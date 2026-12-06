@@ -87,7 +87,7 @@ public sealed class HyperlinkClickEventArgs : RoutedEventArgs
 	}
 }
 
-public sealed class Hyperlink : Span
+public sealed partial class Hyperlink : Span
 {
 	TypedEventHandler<Hyperlink, HyperlinkClickEventArgs>? _click;
 
@@ -119,7 +119,7 @@ public sealed class Hyperlink : Span
 	}
 }
 
-public class Block : TextElement
+public partial class Block : TextElement
 {
 	internal Block()
 	{

@@ -28,7 +28,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.UI.System` | 1 | 0 | 0 |
 | `Microsoft.UI.Text` | 27 | 1 | 1 |
 | `Microsoft.UI.Windowing` | 16 | 0 | 0 |
-| `Microsoft.UI.Xaml` | 114 | 0 | 0 |
+| `Microsoft.UI.Xaml` | 128 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation` | 48 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation.Peers` | 112 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation.Provider` | 36 | 0 | 0 |
@@ -39,11 +39,11 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.UI.Xaml.Controls.Primitives` | 94 | 0 | 0 |
 | `Microsoft.UI.Xaml.Controls.Tabular` | 0 | 0 | 18 |
 | `Microsoft.UI.Xaml.Data` | 20 | 0 | 0 |
-| `Microsoft.UI.Xaml.Documents` | 17 | 0 | 0 |
+| `Microsoft.UI.Xaml.Documents` | 22 | 0 | 0 |
 | `Microsoft.UI.Xaml.Hosting` | 1 | 0 | 0 |
 | `Microsoft.UI.Xaml.Input` | 61 | 0 | 0 |
 | `Microsoft.UI.Xaml.Markup` | 21 | 0 | 0 |
-| `Microsoft.UI.Xaml.Media` | 73 | 0 | 0 |
+| `Microsoft.UI.Xaml.Media` | 75 | 0 | 0 |
 | `Microsoft.UI.Xaml.Media.Animation` | 92 | 0 | 0 |
 | `Microsoft.UI.Xaml.Media.Imaging` | 12 | 0 | 0 |
 | `Microsoft.UI.Xaml.Media.Media3D` | 1 | 0 | 0 |
@@ -107,7 +107,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.UI.StartScreen` | 4 | 0 | 0 |
 | `Windows.UI.Text` | 4 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 1 | 0 | 0 |
-| **Total** | 1688 | 3 | 111 |
+| **Total** | 1709 | 3 | 111 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -412,6 +412,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 |---|---|---|---|
 | `AdaptiveTrigger` | class | implemented |  |
 | `Application` | class | implemented |  |
+| `ApplicationHighContrastAdjustment` | enum | implemented |  |
 | `ApplicationInitializationCallback` | class | implemented |  |
 | `ApplicationInitializationCallbackParams` | class | implemented |  |
 | `ApplicationTheme` | enum | implemented |  |
@@ -420,6 +421,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `BringIntoViewOptions` | class | implemented |  |
 | `BringIntoViewRequestedEventArgs` | class | implemented |  |
 | `BrushTransition` | class | implemented |  |
+| `ColorPaletteResources` | class | implemented |  |
 | `CornerRadius` | struct | implemented |  |
 | `CreateDefaultValueCallback` | class | implemented |  |
 | `DataContextChangedEventArgs` | class | implemented |  |
@@ -446,6 +448,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `EffectiveViewportChangedEventArgs` | class | implemented |  |
 | `ElementFactoryGetArgs` | class | implemented |  |
 | `ElementFactoryRecycleArgs` | class | implemented |  |
+| `ElementHighContrastAdjustment` | enum | implemented |  |
 | `ElementSoundKind` | enum | implemented |  |
 | `ElementSoundMode` | enum | implemented |  |
 | `ElementSoundPlayer` | class | implemented |  |
@@ -457,6 +460,14 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ExceptionRoutedEventHandler` | class | implemented |  |
 | `FlowDirection` | enum | implemented |  |
 | `FocusState` | enum | implemented |  |
+| `FocusVisualKind` | enum | implemented |  |
+| `FontCapitals` | enum | implemented |  |
+| `FontEastAsianLanguage` | enum | implemented |  |
+| `FontEastAsianWidths` | enum | implemented |  |
+| `FontFraction` | enum | implemented |  |
+| `FontNumeralAlignment` | enum | implemented |  |
+| `FontNumeralStyle` | enum | implemented |  |
+| `FontVariants` | enum | implemented |  |
 | `FrameworkElement` | class | implemented |  |
 | `FrameworkTemplate` | class | implemented |  |
 | `GridLength` | struct | implemented |  |
@@ -469,6 +480,8 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `LayoutCycleDebugBreakLevel` | enum | implemented |  |
 | `LayoutCycleException` | class | implemented |  |
 | `LayoutCycleTracingLevel` | enum | implemented |  |
+| `LineStackingStrategy` | enum | implemented |  |
+| `OpticalMarginAlignment` | enum | implemented |  |
 | `PointHelper` | class | implemented |  |
 | `PropertyChangedCallback` | delegate | implemented |  |
 | `PropertyMetadata` | class | implemented |  |
@@ -493,6 +506,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `TemplatePartAttribute` | class | implemented |  |
 | `TemplateVisualStateAttribute` | class | implemented |  |
 | `TextAlignment` | enum | implemented |  |
+| `TextLineBounds` | enum | implemented |  |
 | `TextReadingOrder` | enum | implemented |  |
 | `TextTrimming` | enum | implemented |  |
 | `TextWrapping` | enum | implemented |  |
@@ -1389,6 +1403,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Block` | class | implemented |  |
 | `BlockCollection` | class | implemented |  |
 | `Bold` | class | implemented |  |
+| `Glyphs` | class | implemented |  |
 | `Hyperlink` | class | implemented |  |
 | `HyperlinkClickEventArgs` | class | implemented |  |
 | `Inline` | class | implemented |  |
@@ -1396,13 +1411,17 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `InlineUIContainer` | class | implemented |  |
 | `Italic` | class | implemented |  |
 | `LineBreak` | class | implemented |  |
+| `LogicalDirection` | enum | implemented |  |
 | `Paragraph` | class | implemented |  |
 | `Run` | class | implemented |  |
 | `Span` | class | implemented |  |
 | `TextElement` | class | implemented |  |
 | `TextHighlighter` | class | implemented |  |
+| `TextPointer` | class | implemented |  |
 | `TextRange` | struct | implemented |  |
+| `Typography` | class | implemented |  |
 | `Underline` | class | implemented |  |
+| `UnderlineStyle` | enum | implemented |  |
 
 ## Microsoft.UI.Xaml.Hosting
 
@@ -1521,6 +1540,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `CompositionTarget` | class | implemented |  |
 | `DesktopAcrylicBackdrop` | class | implemented |  |
 | `DoubleCollection` | class | implemented |  |
+| `ElementCompositeMode` | enum | implemented |  |
 | `EllipseGeometry` | class | implemented |  |
 | `FastPlayFallbackBehaviour` | enum | implemented |  |
 | `FillRule` | enum | implemented |  |
@@ -1569,6 +1589,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `SkewTransform` | class | implemented |  |
 | `SolidColorBrush` | class | implemented |  |
 | `Stretch` | enum | implemented |  |
+| `StyleSimulations` | enum | implemented |  |
 | `SweepDirection` | enum | implemented |  |
 | `SystemBackdrop` | class | implemented |  |
 | `ThemeShadow` | class | implemented |  |

@@ -203,6 +203,33 @@ The engine's UI Automation tree is the in-process one of `Gtk4.PresentationFrame
 - `ElementNotEnabledException` and `ElementNotAvailableException` carry the engine's exception of the same name as inner
   exception when a pattern of the engine's tree throws it, and the other way for a custom provider that throws them.
 
+## Text and typography fallbacks
+
+Implemented types whose behaviour has a documented gap:
+
+- `Typography` (attached properties): the values of a `TextBlock`, `RichTextBlock` or text element go to Pango `font_features`
+  (OpenType tags). A font that lacks a feature draws the text unchanged, as in WinUI. They are not inherited by content of other
+  elements, and `ContentPresenter`, `Control` and other hosts of text do not read them.
+- `TextPointer`: `Offset` counts characters (a run its text, a line break, an `InlineUIContainer` and the gap between two
+  paragraphs one each), not the symbols of the WinUI text tree, so an element start and its content start have the same
+  offset. `ContentStart`, `ContentEnd`, `ElementStart` and `ElementEnd` of an element are null outside a text control.
+  `GetCharacterRect` is all zero until the control is laid out.
+- `TextBlock` / `RichTextBlock` selection (`Select`, `SelectAll`, `SelectedText`, `SelectionStart`, `SelectionEnd`,
+  `SelectionChanged`, `CopySelectionToClipboard`): a model only. The engine draws no selection highlight and the user cannot select
+  the text with the pointer. A change of the text drops the selection. `TextBlock.BaselineOffset`, `GetAlphaMask`,
+  `ContextMenuOpening`, `SelectionHighlightColor` and `SelectionFlyout` are not implemented.
+- `LineStackingStrategy`, `TextLineBounds` and `OpticalMarginAlignment` (on `TextBlock`, `RichTextBlock` and, for the first,
+  `Block`): stored. A GTK label has no line-box or side-bearing control, so lines keep their natural boxes.
+- `Hyperlink.UnderlineStyle`: stored; the GTK label draws the underline of a link itself.
+- `Glyphs`: drawn by the WPF engine's Glyphs (Pango). `Indices`, `IsColorFontEnabled` and `ColorFontPaletteIndex` are stored and not
+  applied; the font file of `FontUri` is not loaded (the default sans family is drawn when its family name cannot be read).
+- `ColorPaletteResources`: each color is stored under its `System...Color` key together with the brushes the layer's built-in
+  Fluent resources make from that color. Like WinUI, the Fluent control brushes (`ControlFillColorDefaultBrush`...) are not made
+  from the palette, so only controls that use the `SystemControl...` brushes follow it.
+- `Application.FocusVisualKind`, `Application.HighContrastAdjustment`, `UIElement.HighContrastAdjustment`,
+  `UIElement.CompositeMode`: stored. The layer draws one kind of focus visual, does not recolor elements in a high contrast
+  theme, and composites every element source-over (`MinBlend` needs the backdrop, which a GTK snapshot does not offer).
+
 ## Composition fallbacks
 
 Implemented types whose behaviour has a documented gap (the type exists, so it is not in the lists above):
