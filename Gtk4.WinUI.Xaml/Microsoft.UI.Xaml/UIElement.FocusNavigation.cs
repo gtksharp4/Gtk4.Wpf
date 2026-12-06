@@ -161,9 +161,15 @@ public partial class UIElement
 		for (DependencyObject? node = this; node != null; node = (node as FrameworkElement)?.ParentCore)
 		{
 			if (node is UIElement element)
+			{
 				element._noFocusCandidate?.Invoke(element, args);
+				element.InvokeHandledToo(NoFocusCandidateFoundEvent, args);
+			}
 			if (args.Handled)
+			{
+				InvokeHandledTooAbove(node, NoFocusCandidateFoundEvent, args);
 				break;
+			}
 		}
 		return args.Handled;
 	}
