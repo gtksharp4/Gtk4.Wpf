@@ -80,6 +80,10 @@ sealed class BindingPath
 	public static bool TryRead(object owner, Segment segment, out object? value)
 	{
 		value = null;
+		if (CustomPropertyAccess.TryRead(owner, segment, out value, out bool handled))
+			return true;
+		if (handled)
+			return false;
 		try
 		{
 			if (segment.IsIndexer)
@@ -98,6 +102,10 @@ sealed class BindingPath
 
 	public static bool TryWrite(object owner, Segment segment, object? value, Func<Type, object?, object?> convert)
 	{
+		if (CustomPropertyAccess.TryWrite(owner, segment, value, convert, out bool handled))
+			return true;
+		if (handled)
+			return false;
 		if (segment.IsIndexer)
 		{
 			var indexer = FindIndexer(owner.GetType(), segment.Index!, out object? key);
@@ -124,6 +132,10 @@ sealed class BindingPath
 	/// <summary>The CLR type a write to the segment must produce, or null when it is not writable.</summary>
 	public static Type? WriteType(object owner, Segment segment)
 	{
+		if (CustomPropertyAccess.TryWriteType(owner, segment, out var customType, out bool handled))
+			return customType;
+		if (handled)
+			return null;
 		if (segment.IsIndexer)
 		{
 			var indexer = FindIndexer(owner.GetType(), segment.Index!, out _);

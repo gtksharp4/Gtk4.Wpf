@@ -41,6 +41,7 @@ public partial class Application
 	bool _exiting;
 	Exception? _failure;
 	UnhandledExceptionEventHandler? _unhandled;
+	global::Windows.Foundation.TypedEventHandler<object, ResourceManagerRequestedEventArgs>? _resourceManagerRequested;
 
 	public Application()
 	{
@@ -81,6 +82,25 @@ public partial class Application
 	}
 
 	/// <summary>
+	/// Raised once, at the first lookup of an app string (x:Uid, ResourceLoader) after a handler was added: the handler
+	/// may set <c>CustomResourceManager</c>, which then answers the lookups it has a value for.
+	/// </summary>
+	public event global::Windows.Foundation.TypedEventHandler<object, ResourceManagerRequestedEventArgs> ResourceManagerRequested
+	{
+		add
+		{
+			_resourceManagerRequested += value;
+			global::Windows.ApplicationModel.Resources.ResourceStore.ManagerRequest = RequestResourceManager;
+		}
+		remove
+		{
+			_resourceManagerRequested -= value;
+			if (_resourceManagerRequested == null)
+				global::Windows.ApplicationModel.Resources.ResourceStore.ManagerRequest = null;
+		}
+	}
+
+	/// <summary>
 	/// Starts the application on the calling thread, which becomes the UI thread: initialises GTK, creates the
 	/// thread's <see cref="DispatcherQueue"/>, runs <paramref name="callback"/> (which creates the application), posts
 	/// <see cref="OnLaunched"/> and runs the loop until <see cref="Exit"/> or the last window closes.
@@ -107,6 +127,7 @@ public partial class Application
 		{
 			if (dispatcher != null)
 				dispatcher.UnhandledException -= OnDispatcherUnhandled;
+			ResetResourceManagerRequest();
 			_current = null;
 			_started = false;
 			DispatcherQueue.ResetCurrentThread();

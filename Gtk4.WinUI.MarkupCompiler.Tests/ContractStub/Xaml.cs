@@ -249,3 +249,13 @@ namespace Microsoft.UI.Xaml.Shapes
 	public class Shape : FrameworkElement { protected Shape() { } public Brush Fill { get; set; } public Brush Stroke { get; set; } public double StrokeThickness { get; set; } }
 	public sealed class Rectangle : Shape { public Rectangle() { } public double RadiusX { get; set; } public double RadiusY { get; set; } }
 }
+
+namespace Microsoft.UI.Xaml.Resources
+{
+	public class CustomXamlResourceLoader
+	{
+		public CustomXamlResourceLoader() { }
+		public static CustomXamlResourceLoader Current { get; set; }
+		protected virtual object GetResource(string resourceId, string objectType, string propertyName, string propertyType) => null;
+	}
+}

@@ -172,6 +172,48 @@ Differences from Windows that apps can see:
 | `Microsoft.Xaml.Interactions` | the WinUI XAML Behaviors package binds the real Windows App SDK; its package is removed by the conversion |
 | `Microsoft.Graphics.Canvas` | Win2D binds Direct2D and the real Windows App SDK; its package is removed by the conversion |
 
+## Data, interop and framework helpers: documented gaps
+
+- `ICustomPropertyProvider` and `IBindableCustomPropertyImplementation`: a binding path step on such a source (and an
+  indexer, by `int` or `string` key) is resolved through the provider first; a name the provider answers with null falls
+  back to reflection. Nothing else in the layer (`x:Bind`, `Binding.Source` helpers) walks providers differently.
+- `ISelectionInfo` on an `ItemsSource`: the list re-reads `GetSelectedRanges()` whenever its items change and passes each
+  selection change to `SelectRange` and `DeselectRange` as maximal contiguous ranges. `IsSelected(int)` is never called by the
+  layer. The source must be the `ItemsSource` itself (not wrapped in a `CollectionViewSource`).
+- `IItemsRangeInfo` on an `ItemsSource`: `RangesChanged` is raised after scroll, resize, load and item changes with the items
+  whose realized containers intersect the viewport; the tracked range is that range plus the same count on each side (WinUI
+  sizes it by `ItemsStackPanel.CacheLength`). `Dispose` is called when the source is replaced; not when the list is unloaded.
+- `IBindableObservableVector`: `VectorChanged` carrying an `IVectorChangedEventArgs` is applied item by item; any other
+  argument re-reads the source.
+- `CustomXamlResourceLoader`: `{CustomResource key}` calls `GetResource(key, objectType, propertyName, propertyType)` of
+  `Current` at the time the markup is applied (compiled markup and `XamlReader.Load`). The type names are CLR full names.
+  Compiled markup calls the protected `GetResource` through reflection (the app assembly cannot call a protected member of
+  another assembly's class). The base `GetResource` throws a `XamlParseException`.
+- `XamlBinaryWriter.Write` always throws `PlatformNotSupportedException` after checking its arguments: XBF is the binary
+  format of the Windows XAML engine, and the layer compiles XAML to C#. `IXamlBindScopeDiagnostics`, `FullXamlMetadataProviderAttribute`,
+  the `MUX*` attributes and the two animatable attributes are build-time markers; nothing reads them. `XamlOptionalChanges`
+  stores the changes; the layer has no behaviour that depends on them.
+- `Application.ResourceManagerRequested`: raised once, at the first `x:Uid` lookup after a handler exists (as in WinUI, the
+  custom manager is the XAML framework's, so a `ResourceLoader` never sees it); the returned manager answers the `x:Uid`
+  keys it has (asked as `Resources/{uid}/{property}` in `MainResourceMap`), the `.resw` files answer the rest.
+  `Application.RequiresPointerMode` is not in the 2.7.0 projection (only the enum is), so it is not offered.
+- `ConnectedAnimation.SetAnimationComponent`: the layer draws no default connected animation; the custom animation of a
+  component (`OffsetX`, `OffsetY` on the visual `Offset`, `CrossFade` on `Opacity`, `Scale`) is started on the destination
+  element's visual by `TryStart`. A group is started as given.
+- `Frame.NavigateToType` with `FrameNavigationOptions`: the options override the stack recording and the transition for that
+  navigation only.
+- `SoftwareBitmapSource` takes `Bgra8` bitmaps with premultiplied or ignored alpha (a copy of the pixels at the call);
+  `SurfaceImageSource` and `VirtualSurfaceImageSource` are transparent bitmaps of their pixel size (the Direct2D/Direct3D
+  interop, `ISurfaceImageSourceNative`, is Windows-only COM and not part of the managed projection) and are not shown beyond
+  8192 pixels a side or 64 MiB; `VirtualSurfaceImageSource` has no partial drawing. `XamlRenderingBackgroundTask` is not
+  implemented (it needs `IBackgroundTaskInstance` and background task hosting).
+- `MediaTransportControls.ThumbnailRequested`: raised when the pointer enters the seek slider, once per entry (no position);
+  the image the handler passes (directly or after a deferral) is shown in a popup above the slider until the pointer leaves.
+- `SuspendingEventHandler`, `EnteredBackgroundEventHandler` and `LeavingBackgroundEventHandler` exist with their argument types
+  (`Windows.ApplicationModel`); the 2.7.0 `Application` has no such events and the layer raises none.
+  `MediaFailedRoutedEventArgs` is never raised by the layer's own media. `IconId` is only the struct: `AppWindow.SetIcon(IconId)`
+  and the `Win32Interop` HICON conversions are not offered.
+
 ## Automation gaps
 
 The engine's UI Automation tree is the in-process one of `Gtk4.PresentationFramework`; the WinUI layer answers it through

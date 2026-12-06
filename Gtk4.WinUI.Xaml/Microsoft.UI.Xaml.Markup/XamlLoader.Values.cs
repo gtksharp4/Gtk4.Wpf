@@ -108,6 +108,14 @@ sealed partial class XamlLoader
 				if (key == null)
 					throw Fail(ctx, "{" + name + "} needs a resource key.");
 				return Coerce(Resolve(key, _scopes, ctx), type, ctx);
+			case "CustomResource":
+				string? resourceKey = ext.Positional.Count > 0 ? ext.Positional[0]
+					: ext.Named.Where(n => n.Key == "ResourceKey").Select(n => n.Value).FirstOrDefault();
+				if (resourceKey == null)
+					throw Fail(ctx, "{CustomResource} needs a resource key.");
+				return Resources.CustomXamlResourceLoader.Resolve(
+					resourceKey, _extensionTarget?.Target.GetType().FullName ?? string.Empty,
+					_extensionTarget?.Member.Name ?? string.Empty, type);
 			case "x:Null":
 				return null;
 			case "RelativeSource":
