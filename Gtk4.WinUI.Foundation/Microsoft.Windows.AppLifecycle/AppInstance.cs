@@ -59,7 +59,7 @@ public sealed class AppInstance
 	{
 		lock (_gate)
 		{
-			return _current ??= new AppInstance(Guid.NewGuid().ToString("D"), (uint)System.Diagnostics.Process.GetCurrentProcess().Id, true);
+			return _current ??= new AppInstance(Guid.NewGuid().ToString("D"), (uint)global::System.Diagnostics.Process.GetCurrentProcess().Id, true);
 		}
 	}
 
@@ -111,12 +111,14 @@ public sealed class AppInstance
 		}
 	}
 
-	/// <summary>The launch activation of this process, carrying its command line without the program name.</summary>
-	public AppActivationArguments GetActivatedEventArgs()
-	{
-		var arguments = string.Join(" ", Environment.GetCommandLineArgs().Skip(1).Select(Quote));
-		return new AppActivationArguments(ExtendedActivationKind.Launch, new LaunchActivatedEventArgs(arguments));
-	}
+	/// <summary>
+	/// The activation of this process. A process started through a registration of
+	/// <see cref="ActivationRegistrationManager"/> sees its kind (<c>Protocol</c>, <c>File</c> or <c>StartupTask</c>) from
+	/// the marker in its command line; any other start is a <c>Launch</c> carrying the command line without the
+	/// program name.
+	/// </summary>
+	public AppActivationArguments GetActivatedEventArgs() =>
+		ActivationMarkers.Parse(Environment.GetCommandLineArgs().Skip(1).ToList(), Quote);
 
 	public IAsyncAction RedirectActivationToAsync(AppActivationArguments args)
 	{
@@ -288,11 +290,11 @@ public sealed class AppInstance
 	{
 		try
 		{
-			using var process = System.Diagnostics.Process.GetProcessById((int)pid);
+			using var process = global::System.Diagnostics.Process.GetProcessById((int)pid);
 			return !process.HasExited;
 		}
 		catch (Exception e) when (e is ArgumentException || e is InvalidOperationException
-			|| e is System.ComponentModel.Win32Exception)
+			|| e is global::System.ComponentModel.Win32Exception)
 		{
 			return false;
 		}

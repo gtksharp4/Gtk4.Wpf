@@ -69,15 +69,14 @@ static class UnsupportedWinRtScanner
 		("Windows.UI.ViewManagement", "UISettings and ApplicationView are not implemented (AccessibilitySettings is)"),
 		("Windows.UI.WebUI", "WebUI is not implemented"),
 		("Windows.UI.Xaml", "this is UWP XAML; WinUI 3 uses Microsoft.UI.Xaml"),
-		("Microsoft.Windows.AppLifecycle", "AppInstance and activation redirection are not implemented"),
+		("Microsoft.Windows.AppLifecycle", "only part of the activation behaviour is implemented: only launch and protocol activations can be redirected between instances, and Restart restarts nothing"),
 		("Microsoft.Windows.AppNotifications", "NotificationInvoked is never raised (no click activation); only title and body are shown on Linux and macOS"),
-		("Microsoft.Windows.PushNotifications", "push notifications are not implemented"),
+		("Microsoft.Windows.PushNotifications", "push notifications need the Windows Push Notification Service: PushNotificationManager.IsSupported() is false and CreateChannelAsync fails"),
 		("Microsoft.Windows.BadgeNotifications", "only part of the badge notification API is implemented"),
-		("Microsoft.Windows.Management.Deployment", "package deployment is not implemented"),
-		("Microsoft.Windows.Media.Capture", "media capture is not implemented"),
-		("Microsoft.Windows.Security.AccessControl", "access control is not implemented"),
-		("Microsoft.Windows.System.Power", "power state APIs are not implemented"),
-		("Microsoft.Windows.ApplicationModel.DynamicDependency", "dynamic dependencies are not implemented"),
+		("Microsoft.Windows.Management.Deployment", "package deployment needs the Windows package manager: every operation fails with ERROR_NOT_SUPPORTED"),
+		("Microsoft.Windows.Media.Capture", "there is no camera capture dialog: CameraCaptureUI.CaptureFileAsync completes with null, as when the user cancels"),
+		("Microsoft.Windows.ApplicationModel.DynamicDependency", "PackageDependency.Create, CreateForSystem, GetFromId, GetFromIdForSystem and Add need the Windows package manager and throw ERROR_NOT_SUPPORTED"),
+		("Microsoft.Windows.Security.AccessControl", "SecurityDescriptorHelpers builds app container security descriptors and is Windows only"),
 		("Microsoft.Windows.ApplicationModel.Background", "background tasks are not implemented"),
 		("Microsoft.Windows.ApplicationModel.Resources", "only part of the Windows App SDK resource manager is implemented"),
 		("CommunityToolkit.WinUI", "the Windows Community Toolkit for WinUI binds the real Windows App SDK; its package is removed by the conversion"),
@@ -99,6 +98,8 @@ static class UnsupportedWinRtScanner
 		"Windows.ApplicationModel.Core",
 		"Microsoft.Windows.ApplicationModel.Resources",
 		"Microsoft.Windows.AppLifecycle",
+		"Microsoft.Windows.ApplicationModel.DynamicDependency",
+		"Microsoft.Windows.Security.AccessControl",
 		"Windows.Foundation.Metadata",
 		"Windows.Graphics.Imaging",
 		"Windows.Graphics.Printing",
@@ -117,6 +118,16 @@ static class UnsupportedWinRtScanner
 		"Windows.Devices.Input",
 		"Windows.Storage.Provider",
 		"Windows.UI.ViewManagement",
+	};
+
+	/// <summary>
+	/// Types the layer declares so that code compiles, but whose members fail on every platform; they stay reported
+	/// although they are declared in a partly implemented namespace.
+	/// </summary>
+	internal static readonly string[] ReportedTypes =
+	{
+		"Microsoft.Windows.ApplicationModel.DynamicDependency.PackageDependency",
+		"Microsoft.Windows.Security.AccessControl.SecurityDescriptorHelpers",
 	};
 
 	/// <summary>Types (or namespaces) below a rule's prefix that the layer implements, so they are not reported.</summary>
@@ -171,6 +182,24 @@ static class UnsupportedWinRtScanner
 		"Microsoft.Windows.AppLifecycle.AppInstance",
 		"Microsoft.Windows.AppLifecycle.AppActivationArguments",
 		"Microsoft.Windows.AppLifecycle.ExtendedActivationKind",
+		"Microsoft.Windows.AppLifecycle.ActivationRegistrationManager",
+		"Microsoft.Windows.AppLifecycle.AppLifecycleContract",
+		"Microsoft.Windows.ApplicationModel.DynamicDependency.Bootstrap",
+		"Microsoft.Windows.ApplicationModel.DynamicDependency.DynamicDependencyContract",
+		"Microsoft.Windows.ApplicationModel.DynamicDependency.PackageDependencyLifetimeArtifactKind",
+		"Microsoft.Windows.ApplicationModel.DynamicDependency.PackageDependencyProcessorArchitectures",
+		"Microsoft.Windows.ApplicationModel.DynamicDependency.CreatePackageDependencyOptions",
+		"Microsoft.Windows.ApplicationModel.DynamicDependency.AddPackageDependencyOptions",
+		"Microsoft.Windows.ApplicationModel.DynamicDependency.PackageDependencyRank",
+		"Microsoft.Windows.ApplicationModel.DynamicDependency.PackageDependencyContext",
+		"Microsoft.Windows.ApplicationModel.DynamicDependency.PackageDependencyContextId",
+		"Microsoft.Windows.ApplicationModel.DynamicDependency.PackageVersion",
+		"Microsoft.Windows.Security.AccessControl.AccessControlContract",
+		"Microsoft.Windows.Security.AccessControl.AppContainerNameAndAccess",
+		"Microsoft.Windows.AppNotifications.AppNotificationsContract",
+		"Microsoft.Windows.AppNotifications.Builder.AppNotificationBuilderContract",
+		"Microsoft.Windows.BadgeNotifications.BadgeNotificationsContract",
+		"Microsoft.Windows.ApplicationModel.Resources.MrtCoreContract",
 		"Windows.Foundation.Metadata.ApiInformation",
 		"Windows.Graphics.Imaging.BitmapDecoder",
 		"Windows.Graphics.Imaging.BitmapEncoder",

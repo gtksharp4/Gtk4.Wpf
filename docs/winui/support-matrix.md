@@ -58,22 +58,31 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.UI.Xaml.XamlTypeInfo` | 1 | 0 | 2 |
 | `Microsoft.Web.WebView2.Core` | 16 | 0 | 0 |
 | `Microsoft.Windows.AI.MachineLearning` | 0 | 0 | 7 |
-| `Microsoft.Windows.AppLifecycle` | 3 | 0 | 0 |
-| `Microsoft.Windows.AppNotifications` | 7 | 0 | 0 |
-| `Microsoft.Windows.AppNotifications.Builder` | 11 | 0 | 0 |
-| `Microsoft.Windows.ApplicationModel.Resources` | 10 | 0 | 0 |
-| `Microsoft.Windows.ApplicationModel.WindowsAppRuntime` | 4 | 0 | 0 |
-| `Microsoft.Windows.BadgeNotifications` | 2 | 0 | 0 |
-| `Microsoft.Windows.Media.Capture` | 0 | 0 | 5 |
-| `Microsoft.Windows.Storage` | 4 | 0 | 0 |
-| `Microsoft.Windows.Storage.Pickers` | 7 | 0 | 0 |
+| `Microsoft.Windows.AppLifecycle` | 5 | 0 | 0 |
+| `Microsoft.Windows.AppNotifications` | 8 | 0 | 0 |
+| `Microsoft.Windows.AppNotifications.Builder` | 12 | 0 | 0 |
+| `Microsoft.Windows.ApplicationModel.Background` | 1 | 0 | 0 |
+| `Microsoft.Windows.ApplicationModel.DynamicDependency` | 11 | 0 | 0 |
+| `Microsoft.Windows.ApplicationModel.Resources` | 11 | 0 | 0 |
+| `Microsoft.Windows.ApplicationModel.WindowsAppRuntime` | 12 | 0 | 0 |
+| `Microsoft.Windows.BadgeNotifications` | 3 | 0 | 0 |
+| `Microsoft.Windows.Foundation` | 4 | 0 | 0 |
+| `Microsoft.Windows.Globalization` | 1 | 0 | 0 |
+| `Microsoft.Windows.Management.Deployment` | 29 | 0 | 0 |
+| `Microsoft.Windows.Media.Capture` | 9 | 0 | 0 |
+| `Microsoft.Windows.PushNotifications` | 7 | 0 | 0 |
+| `Microsoft.Windows.Security.AccessControl` | 3 | 0 | 0 |
+| `Microsoft.Windows.Storage` | 5 | 0 | 0 |
+| `Microsoft.Windows.Storage.Pickers` | 8 | 0 | 0 |
+| `Microsoft.Windows.System` | 2 | 0 | 0 |
+| `Microsoft.Windows.System.Power` | 10 | 0 | 0 |
 | `System` | 1 | 0 | 0 |
 | `System.IO` | 2 | 0 | 0 |
 | `System.Runtime.InteropServices.WindowsRuntime` | 1 | 0 | 0 |
 | `WinRT` | 1 | 0 | 1 |
 | `WinRT.Interop` | 2 | 0 | 0 |
 | `Windows.ApplicationModel` | 8 | 0 | 0 |
-| `Windows.ApplicationModel.Activation` | 10 | 0 | 0 |
+| `Windows.ApplicationModel.Activation` | 11 | 0 | 0 |
 | `Windows.ApplicationModel.Contacts` | 1 | 0 | 0 |
 | `Windows.ApplicationModel.Core` | 1 | 0 | 0 |
 | `Windows.ApplicationModel.DataTransfer` | 9 | 0 | 0 |
@@ -81,7 +90,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.ApplicationModel.Resources` | 1 | 0 | 0 |
 | `Windows.Devices.Geolocation` | 5 | 0 | 0 |
 | `Windows.Devices.Input` | 3 | 0 | 0 |
-| `Windows.Foundation` | 15 | 0 | 0 |
+| `Windows.Foundation` | 18 | 0 | 0 |
 | `Windows.Foundation.Collections` | 10 | 0 | 0 |
 | `Windows.Foundation.Metadata` | 1 | 0 | 0 |
 | `Windows.Globalization` | 6 | 0 | 0 |
@@ -112,7 +121,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.UI.StartScreen` | 4 | 0 | 0 |
 | `Windows.UI.Text` | 4 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 1 | 0 | 0 |
-| **Total** | 1787 | 3 | 111 |
+| **Total** | 1884 | 3 | 106 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -1909,8 +1918,10 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
+| `ActivationRegistrationManager` | class | implemented |  |
 | `AppActivationArguments` | class | implemented |  |
 | `AppInstance` | class | implemented |  |
+| `AppLifecycleContract` | enum | implemented |  |
 | `ExtendedActivationKind` | enum | implemented |  |
 
 ## Microsoft.Windows.AppNotifications
@@ -1924,6 +1935,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `AppNotificationProgressData` | class | implemented |  |
 | `AppNotificationProgressResult` | enum | implemented |  |
 | `AppNotificationSetting` | enum | implemented |  |
+| `AppNotificationsContract` | enum | implemented |  |
 
 ## Microsoft.Windows.AppNotifications.Builder
 
@@ -1931,6 +1943,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 |---|---|---|---|
 | `AppNotificationAudioLooping` | enum | implemented |  |
 | `AppNotificationBuilder` | class | implemented |  |
+| `AppNotificationBuilderContract` | enum | implemented |  |
 | `AppNotificationButton` | class | implemented |  |
 | `AppNotificationButtonStyle` | enum | implemented |  |
 | `AppNotificationComboBox` | class | implemented |  |
@@ -1941,6 +1954,28 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `AppNotificationSoundEvent` | enum | implemented |  |
 | `AppNotificationTextProperties` | class | implemented |  |
 
+## Microsoft.Windows.ApplicationModel.Background
+
+| Type | Kind | Status | Missing members or reason |
+|---|---|---|---|
+| `BackgroundTaskContract` | enum | implemented |  |
+
+## Microsoft.Windows.ApplicationModel.DynamicDependency
+
+| Type | Kind | Status | Missing members or reason |
+|---|---|---|---|
+| `AddPackageDependencyOptions` | class | implemented |  |
+| `Bootstrap` | class | implemented |  |
+| `CreatePackageDependencyOptions` | class | implemented |  |
+| `DynamicDependencyContract` | enum | implemented |  |
+| `PackageDependency` | class | implemented |  |
+| `PackageDependencyContext` | class | implemented |  |
+| `PackageDependencyContextId` | struct | implemented |  |
+| `PackageDependencyLifetimeArtifactKind` | enum | implemented |  |
+| `PackageDependencyProcessorArchitectures` | enum | implemented |  |
+| `PackageDependencyRank` | class | implemented |  |
+| `PackageVersion` | struct | implemented |  |
+
 ## Microsoft.Windows.ApplicationModel.Resources
 
 | Type | Kind | Status | Missing members or reason |
@@ -1948,6 +1983,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `IResourceContext` | interface | implemented |  |
 | `IResourceManager` | interface | implemented |  |
 | `KnownResourceQualifierName` | class | implemented |  |
+| `MrtCoreContract` | enum | implemented |  |
 | `ResourceCandidate` | class | implemented |  |
 | `ResourceCandidateKind` | enum | implemented |  |
 | `ResourceContext` | class | implemented |  |
@@ -1960,10 +1996,18 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
+| `DeploymentContract` | enum | implemented |  |
 | `DeploymentInitializeOptions` | class | implemented |  |
 | `DeploymentManager` | class | implemented |  |
 | `DeploymentResult` | class | implemented |  |
 | `DeploymentStatus` | enum | implemented |  |
+| `ReleaseInfo` | class | implemented |  |
+| `RuntimeCompatibilityChange` | enum | implemented |  |
+| `RuntimeCompatibilityContract` | enum | implemented |  |
+| `RuntimeCompatibilityOptions` | class | implemented |  |
+| `RuntimeInfo` | class | implemented |  |
+| `VersionInfoContract` | enum | implemented |  |
+| `WindowsAppRuntimeVersion` | struct | implemented |  |
 
 ## Microsoft.Windows.BadgeNotifications
 
@@ -1971,16 +2015,90 @@ plus every type the layer implements. A real type no corpus project uses is not 
 |---|---|---|---|
 | `BadgeNotificationGlyph` | enum | implemented |  |
 | `BadgeNotificationManager` | class | implemented |  |
+| `BadgeNotificationsContract` | enum | implemented |  |
+
+## Microsoft.Windows.Foundation
+
+| Type | Kind | Status | Missing members or reason |
+|---|---|---|---|
+| `DecimalContract` | enum | implemented |  |
+| `DecimalExtensions` | class | implemented |  |
+| `DecimalHelper` | class | implemented |  |
+| `DecimalValue` | struct | implemented |  |
+
+## Microsoft.Windows.Globalization
+
+| Type | Kind | Status | Missing members or reason |
+|---|---|---|---|
+| `ApplicationLanguages` | class | implemented |  |
+
+## Microsoft.Windows.Management.Deployment
+
+| Type | Kind | Status | Missing members or reason |
+|---|---|---|---|
+| `AddPackageOptions` | class | implemented |  |
+| `EnsureReadyOptions` | class | implemented |  |
+| `IPackageValidator` | interface | implemented |  |
+| `PackageCertificateEkuValidator` | class | implemented |  |
+| `PackageDeploymentContract` | enum | implemented |  |
+| `PackageDeploymentFeature` | enum | implemented |  |
+| `PackageDeploymentManager` | class | implemented |  |
+| `PackageDeploymentProgress` | struct | implemented |  |
+| `PackageDeploymentProgressStatus` | enum | implemented |  |
+| `PackageDeploymentResult` | class | implemented |  |
+| `PackageDeploymentStatus` | enum | implemented |  |
+| `PackageFamilyNameValidator` | class | implemented |  |
+| `PackageMinimumVersionValidator` | class | implemented |  |
+| `PackageReadyOrNewerAvailableStatus` | enum | implemented |  |
+| `PackageRuntimeManager` | class | implemented |  |
+| `PackageSet` | class | implemented |  |
+| `PackageSetItem` | class | implemented |  |
+| `PackageSetItemRuntimeDisposition` | class | implemented |  |
+| `PackageSetRuntimeDisposition` | class | implemented |  |
+| `PackageValidationEventArgs` | class | implemented |  |
+| `PackageValidationEventSource` | class | implemented |  |
+| `PackageValidationHandler` | class | implemented |  |
+| `PackageVolume` | class | implemented |  |
+| `PackageVolumeFeature` | enum | implemented |  |
+| `ProvisionPackageOptions` | class | implemented |  |
+| `RegisterPackageOptions` | class | implemented |  |
+| `RemovePackageOptions` | class | implemented |  |
+| `StagePackageOptions` | class | implemented |  |
+| `StubPackageOption` | enum | implemented |  |
 
 ## Microsoft.Windows.Media.Capture
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `CameraCaptureUI` | class | unsupported |  |
-| `CameraCaptureUIMaxVideoResolution` | enum | unsupported |  |
-| `CameraCaptureUIMode` | enum | unsupported |  |
-| `CameraCaptureUIPhotoFormat` | enum | unsupported |  |
-| `CameraCaptureUIVideoFormat` | enum | unsupported |  |
+| `CameraCaptureUI` | class | implemented |  |
+| `CameraCaptureUIContract` | enum | implemented |  |
+| `CameraCaptureUIMaxPhotoResolution` | enum | implemented |  |
+| `CameraCaptureUIMaxVideoResolution` | enum | implemented |  |
+| `CameraCaptureUIMode` | enum | implemented |  |
+| `CameraCaptureUIPhotoCaptureSettings` | class | implemented |  |
+| `CameraCaptureUIPhotoFormat` | enum | implemented |  |
+| `CameraCaptureUIVideoCaptureSettings` | class | implemented |  |
+| `CameraCaptureUIVideoFormat` | enum | implemented |  |
+
+## Microsoft.Windows.PushNotifications
+
+| Type | Kind | Status | Missing members or reason |
+|---|---|---|---|
+| `PushNotificationChannel` | class | implemented |  |
+| `PushNotificationChannelStatus` | enum | implemented |  |
+| `PushNotificationCreateChannelResult` | class | implemented |  |
+| `PushNotificationCreateChannelStatus` | struct | implemented |  |
+| `PushNotificationManager` | class | implemented |  |
+| `PushNotificationReceivedEventArgs` | class | implemented |  |
+| `PushNotificationsContract` | enum | implemented |  |
+
+## Microsoft.Windows.Security.AccessControl
+
+| Type | Kind | Status | Missing members or reason |
+|---|---|---|---|
+| `AccessControlContract` | enum | implemented |  |
+| `AppContainerNameAndAccess` | struct | implemented |  |
+| `SecurityDescriptorHelpers` | class | implemented |  |
 
 ## Microsoft.Windows.Storage
 
@@ -1988,6 +2106,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 |---|---|---|---|
 | `ApplicationData` | class | implemented |  |
 | `ApplicationDataContainer` | class | implemented |  |
+| `ApplicationDataContract` | enum | implemented |  |
 | `ApplicationDataCreateDisposition` | enum | implemented |  |
 | `ApplicationDataLocality` | enum | implemented |  |
 
@@ -2002,6 +2121,29 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `PickFolderResult` | class | implemented |  |
 | `PickerLocationId` | enum | implemented |  |
 | `PickerViewMode` | enum | implemented |  |
+| `StoragePickersContract` | enum | implemented |  |
+
+## Microsoft.Windows.System
+
+| Type | Kind | Status | Missing members or reason |
+|---|---|---|---|
+| `EnvironmentManager` | class | implemented |  |
+| `EnvironmentManagerContract` | enum | implemented |  |
+
+## Microsoft.Windows.System.Power
+
+| Type | Kind | Status | Missing members or reason |
+|---|---|---|---|
+| `BatteryStatus` | enum | implemented |  |
+| `DisplayStatus` | enum | implemented |  |
+| `EffectivePowerMode` | enum | implemented |  |
+| `EnergySaverStatus` | enum | implemented |  |
+| `PowerManager` | class | implemented |  |
+| `PowerNotificationsContract` | enum | implemented |  |
+| `PowerSourceKind` | enum | implemented |  |
+| `PowerSupplyStatus` | enum | implemented |  |
+| `SystemSuspendStatus` | enum | implemented |  |
+| `UserPresenceStatus` | enum | implemented |  |
 
 ## System
 
@@ -2063,6 +2205,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `IStartupTaskActivatedEventArgs` | interface | implemented |  |
 | `LaunchActivatedEventArgs` | class | implemented |  |
 | `ProtocolActivatedEventArgs` | class | implemented |  |
+| `StartupTaskActivatedEventArgs` | class | implemented |  |
 
 ## Windows.ApplicationModel.Contacts
 
@@ -2126,11 +2269,14 @@ plus every type the layer implements. A real type no corpus project uses is not 
 |---|---|---|---|
 | `AsyncActionCompletedHandler` | class | implemented |  |
 | `AsyncOperationCompletedHandler`1` | class | implemented |  |
+| `AsyncOperationProgressHandler`2` | class | implemented |  |
+| `AsyncOperationWithProgressCompletedHandler`2` | class | implemented |  |
 | `AsyncStatus` | enum | implemented |  |
 | `Deferral` | class | implemented |  |
 | `DeferralCompletedHandler` | class | implemented |  |
 | `IAsyncAction` | interface | implemented |  |
 | `IAsyncInfo` | interface | implemented |  |
+| `IAsyncOperationWithProgress`2` | interface | implemented |  |
 | `IAsyncOperation`1` | interface | implemented |  |
 | `IMemoryBuffer` | interface | implemented |  |
 | `IMemoryBufferReference` | interface | implemented |  |
