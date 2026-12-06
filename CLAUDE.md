@@ -32,7 +32,7 @@ unchanged).
 | Project | Assembly | TFM | Role |
 |---|---|---|---|
 | `Gtk4.WindowsBase` | `Gtk4.WindowsBase` (`namespace System.Windows`) | netstandard2.0 | The `DependencyObject`/`DependencyProperty` property system + routed events. No GTK dependency. |
-| `Gtk4.PresentationFramework` | `Gtk4.PresentationFramework` (`namespace System.Windows`) | netstandard2.0;net8.0;net10.0 (+ net8.0-windows, net10.0-windows when built on Windows) | `UIElement`→`Window`/controls, the binding engine, the control set, themes — rendered on GtkSharp 4. |
+| `Gtk4.PresentationFramework` | `Gtk4.PresentationFramework` (`namespace System.Windows`) | netstandard2.0;net8.0;net10.0 | `UIElement`→`Window`/controls, the binding engine, the control set, themes — rendered on GtkSharp 4. |
 | `Gtk4.MarkupCompiler` | `Gtk4.MarkupCompiler` | netstandard2.0 | Build-time MSBuild task: generates `InitializeComponent` from the untouched WPF XAML, System.Xaml-free. `[assembly: XmlnsDefinition]` makes the WPF xmlns resolve to our types. |
 | `Gtk4.Wpf.ProjectConverter` | `Gtk4.Wpf.ProjectConverter` | net10.0 (Exe) | Pure, idempotent, minimal-diff csproj rewrite: strip `UseWPF`/`UseWindowsForms`, collapse `net*-windows`→`net10.0` (OutputType left as-is). |
 | `Gtk4.Wpf` | package `Gtk4.Wpf` | netstandard2.0;net8.0;net10.0 | The one-package drop-in. References the four above; its `build/`+`buildTransitive/` props+targets run the converter; it packs the converter DLL into `tools/`. |
@@ -227,6 +227,9 @@ Suites: `Gtk4.WinUI.Foundation.Tests`, `Gtk4.WinUI.Tests` (real GTK widgets, sam
   WebKitGTK 6.0 over P/Invoke on Linux, WKWebView over the Objective-C runtime on macOS (not yet run on a Mac). Real-engine
   tests skip without the engine unless `GTK4_REQUIRE_WEBVIEW=1` (all three CI scripts set it; Linux CI also needs
   `WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1`, test harness only). Deviations: [`docs/winui/webview2.md`](docs/winui/webview2.md).
+- **WPF `WebBrowser`:** `System.Windows.Controls.WebBrowser` drives the same engines (Photino and CefSharp are gone), in the
+  GTK window; its WPF-semantics members and deviations are in [`docs/wpf-webbrowser.md`](docs/wpf-webbrowser.md). Its tests are
+  `Gtk4.PresentationFramework.Tests/Controls/WebBrowser*` (the real-engine ones need the engine like the WinUI ones).
 
 ## WPF conformance
 

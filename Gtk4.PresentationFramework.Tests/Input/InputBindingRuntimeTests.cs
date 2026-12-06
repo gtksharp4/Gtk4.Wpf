@@ -17,6 +17,10 @@ namespace Gtk4.PresentationFramework.Tests.Input;
 /// </summary>
 public class InputBindingRuntimeTests : WpfGtkTestBase
 {
+	// Keyboard.Modifiers is process-wide and the raise seam of other suites leaves Control or Shift set (a key down
+	// with no key up); a MouseGesture with no modifiers would then not match, so each test starts with none held.
+	public InputBindingRuntimeTests() => Keyboard.Modifiers = ModifierKeys.None;
+
 	sealed class Counter : ICommand
 	{
 		public int Runs;

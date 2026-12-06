@@ -784,7 +784,7 @@ Phase 0 = `WindowsBase` property system (subset) + the forked markup compiler (m
   Full-suite total now **1289 tests** (60 WindowsBase + 1041 PresentationFramework + 173 MarkupCompiler +
   15 ProjectConverter — the tree also compiles concurrent imaging/markup-NuGet work landed in `feb7c90b`),
   all pass timeboxed; `Gtk4.WpfSample` (unmodified WPF) still compiles.
-- **`WebBrowser` control — DONE (Photino.NET).** `System.Windows.Controls.WebBrowser : Control` with the full
+- **`WebBrowser` control — DONE (Photino.NET; superseded).** *Superseded: the control now drives the WebView2/WebKitGTK/WKWebView engines inside the GTK window, Photino and CefSharp are removed, see [`../wpf-webbrowser.md`](../wpf-webbrowser.md).* `System.Windows.Controls.WebBrowser : Control` with the full
   WPF surface: `Source` DP, read-only `CanGoBack`/`CanGoForward`, `Navigate`/`NavigateToString`/`GoBack`/
   `GoForward`/`Refresh`/`InvokeScript`, `Navigating`(cancelable, with `NavigationMode`)/`Navigated`/
   `LoadCompleted` (fires exactly once), and a back/forward journal. Backed by **Photino.NET 4.0.16**
@@ -3658,6 +3658,21 @@ only for a Shape that is the window content; lane H `RenderingPainter` reads `Vi
   - Flakes: the local test host crashed once (0xC0000409) in the root batch, and
     `TextScrollingTests.ScrollToEnd_right_after_AppendText...` failed once; it passed alone 3 of 3 and on the re-run.
   - Linux and macOS: through CI only.
+- **WebBrowser on the WebView2 engines (branch `wpf/webbrowser-engines`).** `WebBrowser` drives the engines of the
+  WinUI WebView2 port (Edge WebView2, WebKitGTK 6.0, WKWebView) inside its layout slot; Photino, CefSharp,
+  `IWebBrowserHost`, `HostFactory` and the `net*-windows` targets are removed. The WPF members listed as missing are
+  implemented (`Navigate(String...)`, `NavigateToStream`, `Refresh(Boolean)`, `InvokeScript(String)`,
+  `ObjectForScripting` as `window.external`, a late-bound `Document`) and `Navigating` has the real delegate type.
+  Details and deviations: [`../wpf-webbrowser.md`](../wpf-webbrowser.md).
+  - Gate fixes: a `window.external` call or load event that WebKitGTK delivers while `InvokeScript` or a `Document`
+    read waits is postponed until that call returned (it hit the re-entrancy guard); `InputBindingRuntimeTests` start
+    with no keyboard modifiers held (other suites' raise seam leaves Control or Shift set, which failed them in full
+    runs, also on main's CI).
+  - Gate, Windows: build 0 errors (3 GitInfo warnings from the WPF-Samples HelloWorld project, also on main's CI);
+    WindowsBase 326, MarkupCompiler 876 (+1 skipped), ProjectConverter 200, WinUI.Foundation 343, Wpf.Conformance 3,
+    WinUI.MarkupCompiler 177, PresentationFramework 7568 (+5 skipped; the `TextScrollingTests` flake failed),
+    Wpf.Testing 110 (+5 skipped), WinUI 2149 (+39 skipped), WinUI.Testing 36, WinUICensus 20, drop-in conversion 2.
+    Linux (Docker, WebKitGTK): WebBrowser 78, Wpf.Testing 108 (+7 skipped). macOS: through CI only.
 
 ## Phased roadmap (after Phase 0 proves the spine)
 

@@ -74,7 +74,7 @@ GTK_DLL="Gtk4.PresentationFramework.Tests/bin/Debug/net10.0/Gtk4.PresentationFra
 # starts, so the variable would never reach dotnet.
 run_gtk_tests() {
 	DYLD_FALLBACK_LIBRARY_PATH="$GTK_PREFIX/lib:/usr/local/lib:/usr/lib:/lib" \
-		XF_GTK_MAC_RUNNER=1 XF_GTK_REQUIRE_NATIVE=1 \
+		XF_GTK_MAC_RUNNER=1 XF_GTK_REQUIRE_NATIVE=1 GTK4_REQUIRE_WEBVIEW=1 \
 		dotnet exec "$GTK_DLL" -verbose
 }
 # Every GTK suite always runs (this job does not gate): a failure in one must not hide the others.

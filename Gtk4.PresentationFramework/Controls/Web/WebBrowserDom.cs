@@ -6,12 +6,11 @@ namespace System.Windows.Controls;
 
 /// <summary>
 /// DOM-access API for <see cref="WebBrowser"/>. Each operation runs JavaScript in the current page
-/// through the browser host's script evaluator (<see cref="IWebBrowserHost.ExecuteScript"/>).
+/// through the browser engine, synchronously (<see cref="WebBrowser.InvokeScript(string, object[])"/> rules).
 /// </summary>
 /// <remarks>
-/// Results are returned as strings — the host's eval result. The CefSharp backend (Windows) returns
-/// real values; the Photino backend has no synchronous JS eval and returns <c>null</c> for reads
-/// (writes still run). Every id/selector/name/value argument is JSON-encoded before being embedded
+/// Results are strings: a string result as it is, other values as their JSON text, <c>null</c> for null, for a failing
+/// script and when there is no document. Every id/selector/name/value argument is JSON-encoded before being embedded
 /// in the script, so quotes and special characters are escaped and there is no script injection.
 /// </remarks>
 public sealed class WebBrowserDom

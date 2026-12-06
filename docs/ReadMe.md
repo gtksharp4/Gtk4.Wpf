@@ -14,6 +14,7 @@ The repository front page is [`../ReadMe.md`](../ReadMe.md). This is the index o
 - [`plans/gtk-forms-wpf-on-gtk-1to1.md`](plans/gtk-forms-wpf-on-gtk-1to1.md): the plan for running unmodified WPF on the GTK engine.
 - [`wpf-conformance.md`](wpf-conformance.md): the generated comparison of the public API with the real WPF reference assemblies
   (the accepted differences are in [`wpf-known-differences.txt`](wpf-known-differences.txt)).
+- [`wpf-webbrowser.md`](wpf-webbrowser.md): the WPF `WebBrowser` on the WebView2, WebKitGTK and WKWebView engines, with its deviations from WPF.
 - [`samples-coverage.md`](samples-coverage.md): the measured coverage of the official WPF-Samples (per-project data in
   [`samples-coverage.json`](samples-coverage.json)).
 
