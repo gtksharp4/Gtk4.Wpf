@@ -4,7 +4,7 @@ using Windows.Foundation;
 namespace Microsoft.UI.Xaml;
 
 /// <summary>The host of a tree of elements: here, the content area of a <see cref="Window"/>.</summary>
-public sealed class XamlRoot
+public sealed partial class XamlRoot
 {
 	TypedEventHandler<XamlRoot, XamlRootChangedEventArgs>? _changed;
 
@@ -21,8 +21,8 @@ public sealed class XamlRoot
 
 	public bool IsHostVisible => Window.Visible;
 
-	/// <summary>Always 1: the layer does not scale for high-DPI displays yet.</summary>
-	public double RasterizationScale => 1.0;
+	/// <summary>The GTK scale factor of the window surface (1 on a standard display).</summary>
+	public double RasterizationScale => Window.DisplayScale;
 
 	public Size Size => new Size(Math.Max(0.0, Window.Peer.ActualWidth), Math.Max(0.0, Window.Peer.ActualHeight));
 
