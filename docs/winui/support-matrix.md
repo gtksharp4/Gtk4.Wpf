@@ -30,7 +30,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.UI.Windowing` | 16 | 0 | 0 |
 | `Microsoft.UI.Xaml` | 114 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation` | 6 | 0 | 0 |
-| `Microsoft.UI.Xaml.Automation.Peers` | 111 | 0 | 0 |
+| `Microsoft.UI.Xaml.Automation.Peers` | 107 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation.Provider` | 10 | 0 | 0 |
 | `Microsoft.UI.Xaml.Controls` | 407 | 0 | 30 |
 | `Microsoft.UI.Xaml.Controls.AnimatedVisuals` | 7 | 0 | 0 |
@@ -106,7 +106,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.UI.StartScreen` | 4 | 0 | 0 |
 | `Windows.UI.Text` | 4 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 1 | 0 | 0 |
-| **Total** | 1545 | 3 | 111 |
+| **Total** | 1541 | 3 | 111 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -530,14 +530,11 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `AutomationControlType` | enum | implemented |  |
 | `AutomationEvents` | enum | implemented |  |
 | `AutomationHeadingLevel` | enum | implemented |  |
-| `AutomationLandmarkType` | enum | implemented |  |
 | `AutomationLiveSetting` | enum | implemented |  |
-| `AutomationNavigationDirection` | enum | implemented |  |
 | `AutomationNotificationKind` | enum | implemented |  |
 | `AutomationNotificationProcessing` | enum | implemented |  |
 | `AutomationOrientation` | enum | implemented |  |
 | `AutomationPeer` | class | implemented |  |
-| `AutomationStructureChangeType` | enum | implemented |  |
 | `BreadcrumbBarItemAutomationPeer` | class | implemented |  |
 | `ButtonAutomationPeer` | class | implemented |  |
 | `ButtonBaseAutomationPeer` | class | implemented |  |
@@ -602,7 +599,6 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `RadioButtonsAutomationPeer` | class | implemented |  |
 | `RangeBaseAutomationPeer` | class | implemented |  |
 | `RatingControlAutomationPeer` | class | implemented |  |
-| `RawElementProviderRuntimeId` | struct | implemented |  |
 | `RepeatButtonAutomationPeer` | class | implemented |  |
 | `RepeaterAutomationPeer` | class | implemented |  |
 | `RichEditBoxAutomationPeer` | class | implemented |  |

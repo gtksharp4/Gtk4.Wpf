@@ -232,7 +232,7 @@ Implemented types whose behaviour has a documented gap (the type exists, so it i
 
 ## Automation peers: documented gaps
 
-The control peers of `Microsoft.UI.Xaml.Automation.Peers` exist for every control the layer has (the tree below the
+The control peers of `Microsoft.UI.Xaml.Automation.Peers` exist for every control the layer has that has a peer type in 2.7.0 (the tree below the
 driver and a UI Automation client sees them through the bridge). Gaps:
 
 - The item data peers (`ItemAutomationPeer`, `SelectorItemAutomationPeer`, `ListViewItemDataAutomationPeer` and its
@@ -252,9 +252,12 @@ driver and a UI Automation client sees them through the bridge). Gaps:
   `ColorSpectrumAutomationPeer`, `LoopingSelector*AutomationPeer`, `TreeViewListAutomationPeer`,
   `TreeViewItemDataAutomationPeer` (`ColorPickerSlider`, `ColorSpectrum`, `LoopingSelector*` and `TreeViewList` are not
   types of the layer) and `AutomationPeerAnnotation` (needs `AnnotationType` of `Microsoft.UI.Xaml.Automation`).
-  `MenuFlyoutSubItem` has no peer type in 2.7.0.
+  `MenuFlyoutSubItem` and `TitleBar` have no peer type in 2.7.0 (checked against the real metadata), so they get the
+  generic element peer.
 - The control types of `AnimatedVisualPlayer` (Image), `PersonPicture` (Image), `PipsPager` (List), `ItemContainer` and
-  `SelectorBarItem` (ListItem), `BreadcrumbBarItem` (Button), `MediaPlayerElement` and `MediaTransportControls` (Group)
+  `SelectorBarItem` (ListItem), `BreadcrumbBarItem` (Button), `MediaPlayerElement` and `MediaTransportControls` (Group),
+  and `ToggleMenuFlyoutItem` (CheckBox), `TeachingTip` (Window), `InfoBar` (StatusBar), `ScrollPresenter` (Pane), the
+  `ListView` and `GridView` header items (Header)
   are the layer's reading of the WinUI peers, not checked against a running Windows App SDK.
 
 ## Census items not implemented

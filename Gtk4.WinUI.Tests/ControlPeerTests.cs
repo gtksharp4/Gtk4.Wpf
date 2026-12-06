@@ -7,6 +7,7 @@ using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Automation.Provider;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
+using Microsoft.UI.Xaml.Markup;
 using Xunit;
 using ExpandCollapseState = Microsoft.UI.Xaml.Automation.ExpandCollapseState;
 
@@ -294,6 +295,7 @@ public class ControlPeerTests : GtkTestBase
 			var range = Pattern<IRangeValueProvider>(rating, PatternInterface.RangeValue);
 			Assert.Equal("Stars", PeerOf(rating).GetName());
 			Assert.Equal(0, range.Minimum);
+			Assert.Equal(0, range.Value);
 			Assert.Equal(5, range.Maximum);
 			range.SetValue(3);
 			Assert.Equal(3, rating.Value);
@@ -534,14 +536,47 @@ public class ControlPeerTests : GtkTestBase
 		Run(() =>
 		{
 			var hub = new Hub { Header = "Home" };
-			var section = new HubSection { Header = "News" };
-			hub.Sections.Add(section);
-			hub.Sections.Add(new HubSection { Header = "Sport" });
+			for (int i = 0; i < 5; i++)
+			{
+				hub.Sections.Add(new HubSection
+				{
+					Header = i == 0 ? "News" : "Section " + i,
+					Width = 300,
+					ContentTemplate = GtkTemplateRuntime.CreateDataTemplate(
+						owner => new Border { Width = 300, Height = 120 }),
+				});
+			}
+			var section = hub.Sections[0];
+			var target = hub.Sections[3];
 			Assert.Equal("Home", PeerOf(hub).GetName());
 			Assert.Equal("News", PeerOf(section).GetName());
 			Assert.NotNull(PeerOf(section).GetPattern(PatternInterface.ScrollItem));
-			Pattern<IScrollItemProvider>(section, PatternInterface.ScrollItem).ScrollIntoView();
+			using var h = new LayoutHarness(hub, 700, 300);
+			Assert.True(LayoutHarness.Pump(() => hub.Sections.All(s => s.ActualWidth > 0) && hub.SectionsInView.Count > 0));
+			Assert.DoesNotContain(target, hub.SectionsInView);
+			Assert.Equal(0, hub.Scroller.HorizontalOffset);
+			Pattern<IScrollItemProvider>(target, PatternInterface.ScrollItem).ScrollIntoView();
+			Assert.True(LayoutHarness.Pump(() => hub.SectionsInView.Contains(target) && hub.Scroller.HorizontalOffset > 0));
+			Assert.InRange(hub.Scroller.HorizontalOffset, 1, hub.Scroller.ScrollableWidth + 1);
 		});
+	}
+
+	[Fact]
+	public void A_list_without_a_peer_of_its_own_makes_data_peers_of_its_kind()
+	{
+		Run(() =>
+		{
+			var items = (ItemsControlAutomationPeer)PeerOf(new ItemsControl());
+			Assert.IsType<ItemAutomationPeer>(items.CreateItemAutomationPeer("a"));
+			var selector = (ItemsControlAutomationPeer)PeerOf(new SelectorStub());
+			Assert.IsType<SelectorItemAutomationPeer>(selector.CreateItemAutomationPeer("a"));
+			var presenter = (ItemsControlAutomationPeer)PeerOf(new MenuFlyoutPresenter());
+			Assert.NotNull(presenter.CreateItemAutomationPeer("a"));
+		});
+	}
+
+	sealed class SelectorStub : Selector
+	{
 	}
 
 	[Fact]
@@ -594,16 +629,5 @@ public class ControlPeerTests : GtkTestBase
 			Assert.IsType<ListPickerFlyoutPresenterAutomationPeer>(PeerOf(new ListPickerFlyoutPresenter()));
 			Assert.IsType<PickerFlyoutPresenterAutomationPeer>(PeerOf(new PickerFlyoutPresenter()));
 		});
-	}
-
-	[Fact]
-	public void The_automation_enums_and_runtime_id_have_the_WinUI_values()
-	{
-		Assert.Equal(5, (int)AutomationLandmarkType.Search);
-		Assert.Equal(4, (int)AutomationNavigationDirection.LastChild);
-		Assert.Equal(5, (int)AutomationStructureChangeType.ChildrenReordered);
-		var id = new RawElementProviderRuntimeId(42, 7);
-		Assert.Equal(new RawElementProviderRuntimeId(42, 7), id);
-		Assert.NotEqual(new RawElementProviderRuntimeId(42, 8), id);
 	}
 }

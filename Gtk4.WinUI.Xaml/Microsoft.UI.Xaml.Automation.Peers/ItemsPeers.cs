@@ -13,7 +13,7 @@ public partial class ItemsControlAutomationPeer : FrameworkElementAutomationPeer
 	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.List;
 }
 
-public class SelectorAutomationPeer : ItemsControlAutomationPeer, ISelectionProvider
+public partial class SelectorAutomationPeer : ItemsControlAutomationPeer, ISelectionProvider
 {
 	readonly NativeProviders.SelectorSelection _selection;
 

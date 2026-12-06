@@ -81,7 +81,7 @@ static partial class NativeProviders
 		}
 	}
 
-	/// <summary>RangeValue of a rating: 0 to the maximum rating; it is read only like the control.</summary>
+	/// <summary>RangeValue of a rating: 0 to the maximum rating (an unset rating, -1, reads as 0); it is read only like the control.</summary>
 	public sealed class RatingRange : IRangeValueProvider
 	{
 		readonly RatingControl _rating;
@@ -98,7 +98,7 @@ static partial class NativeProviders
 
 		public double SmallChange => 1;
 
-		public double Value => _rating.Value;
+		public double Value => Math.Max(Minimum, _rating.Value);
 
 		public void SetValue(double value)
 		{

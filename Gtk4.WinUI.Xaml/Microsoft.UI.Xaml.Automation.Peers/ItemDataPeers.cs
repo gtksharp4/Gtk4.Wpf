@@ -12,7 +12,13 @@ public partial class ItemsControlAutomationPeer
 	public ItemAutomationPeer CreateItemAutomationPeer(object item) => OnCreateItemAutomationPeer(item);
 
 	/// <summary>Makes the peer of an item of the list; the list types return the peer of their kind of item.</summary>
-	protected virtual ItemAutomationPeer OnCreateItemAutomationPeer(object item) => null!;
+	protected virtual ItemAutomationPeer OnCreateItemAutomationPeer(object item) => new ItemAutomationPeer(item, this);
+}
+
+public partial class SelectorAutomationPeer
+{
+	protected override ItemAutomationPeer OnCreateItemAutomationPeer(object item) =>
+		new SelectorItemAutomationPeer(item, this);
 }
 
 public partial class ListViewAutomationPeer
