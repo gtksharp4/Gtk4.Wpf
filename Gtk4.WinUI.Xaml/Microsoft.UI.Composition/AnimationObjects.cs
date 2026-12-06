@@ -88,7 +88,12 @@ public partial class CompositionObject
 		if (name == "Properties")
 			return Properties;
 		if (!TryResolve(name, out var resolved, out int component, out bool degrees))
+		{
+			// A generated animated visual reads the Progress and t0 of its root visual's property set as "_.Progress".
+			if (Properties.TryGetBoxed(name, out var inSet))
+				return inSet;
 			throw new InvalidOperationException("The object has no property '" + name + "'.");
+		}
 		return ReadChannel(resolved, component, degrees)
 			?? throw new InvalidOperationException("The property '" + name + "' has no value.");
 	}
@@ -194,6 +199,9 @@ static partial class CompositionClock
 	static long _expressionStamp = -1;
 
 	static bool HasTickers => Live().Count > 0;
+
+	/// <summary>The number of running animations the clock holds (for tests).</summary>
+	internal static int RunCount => _runs.Count;
 
 	/// <summary>The number of running tickers that are still alive (for tests).</summary>
 	internal static int TickerCount => Live().Count;
