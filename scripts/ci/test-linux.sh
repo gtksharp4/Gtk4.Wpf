@@ -100,22 +100,26 @@ echo "== WinUI tests (real GTK 4 widgets, headless under Xvfb) =="
 # The WebView2 tests run the real WebKitGTK engine; GTK4_REQUIRE_WEBVIEW makes a missing library a failure. Under
 # a CI VM (Ubuntu 24.04 restricts unprivileged user namespaces) WebKit cannot start its bubblewrap sandbox and
 # aborts, so the harness (not the product) turns the sandbox off.
-# --blame names the test that was running if the host crashes (exit 139, twice on CI, with no [FAIL] line); the
-# runtime then writes a core dump, whose native backtrace is printed below.
+# The host has crashed or hung mid-run on CI (exit 139 / 134, a different test each time, after a stall of 1-6 min).
+# --blame names the test that was running; --blame-hang dumps the process after 2 min in one test, and a crash makes
+# the runtime write a dump. The managed stacks of every thread in those dumps are printed below.
 run_winui_tests() {
   mkdir -p "$PWD/winui-dumps"
   DOTNET_DbgEnableMiniDump=1 DOTNET_DbgMiniDumpType=4 DOTNET_DbgMiniDumpName="$PWD/winui-dumps/core.%p" \
     GDK_BACKEND=x11 XF_GTK_REQUIRE_NATIVE=1 GTK4_REQUIRE_WEBVIEW=1 GSETTINGS_BACKEND=memory \
     WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1 \
     xvfb-run -a --server-args="-screen 0 1280x1024x24" \
-      dotnet test Gtk4.WinUI.Tests -c Debug --no-build --logger trx --blame
+      dotnet test Gtk4.WinUI.Tests -c Debug --no-build --logger trx --blame \
+        --blame-hang --blame-hang-timeout 2m --blame-hang-dump-type full
 }
 run_annotated "Linux WinUI.Tests" run_winui_tests || failed=1
-if compgen -G "winui-dumps/core.*" >/dev/null; then
-  echo "== native backtrace of the crashed WinUI test host =="
-  sudo apt-get install -y -qq --no-install-recommends gdb >/dev/null
-  for core in winui-dumps/core.*; do
-    gdb -q -batch -ex "bt 50" -ex "info threads" "$(command -v dotnet)" "$core" 2>&1 | grep -vE "^\[New LWP|^warning:" | head -120
+dumps=$(find winui-dumps Gtk4.WinUI.Tests/TestResults \( -name "core.*" -o -name "*.dmp" \) 2>/dev/null)
+if [ -n "$dumps" ]; then
+  echo "== managed stacks of the crashed or hung WinUI test host =="
+  dotnet tool install -g dotnet-dump >/dev/null && export PATH="$PATH:$HOME/.dotnet/tools"
+  for d in $dumps; do
+    echo "-- $d"
+    dotnet-dump analyze "$d" -c "clrthreads" -c "clrstack -all" -c "exit" 2>&1 | head -700
   done
 fi
 
