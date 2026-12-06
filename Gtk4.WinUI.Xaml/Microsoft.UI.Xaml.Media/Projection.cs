@@ -14,8 +14,24 @@ public partial class Projection : DependencyObject
 {
 	Action? _changed;
 
-	internal Projection()
+	protected Projection()
 	{
+	}
+
+	/// <summary>Subscribes the owner to the changes without keeping it alive; returns the unsubscribe.</summary>
+	internal Action WatchWeak(UIElement owner)
+	{
+		var weak = new WeakReference<UIElement>(owner);
+		Action? relay = null;
+		relay = () =>
+		{
+			if (weak.TryGetTarget(out var target))
+				target.RefreshProjection();
+			else
+				Changed -= relay!;
+		};
+		Changed += relay;
+		return () => Changed -= relay;
 	}
 
 	internal event Action Changed
@@ -55,6 +71,15 @@ public sealed class PlaneProjection : Projection
 
 	public PlaneProjection()
 	{
+		SetValue(ProjectionMatrixProperty, Compute());
+	}
+
+	internal override void OnPropertyChangedCore(DependencyProperty dp, object? oldValue, object? newValue)
+	{
+		if (dp == ProjectionMatrixProperty)
+			return;
+		SetValue(ProjectionMatrixProperty, Compute());
+		base.OnPropertyChangedCore(dp, oldValue, newValue);
 	}
 
 	static DependencyProperty Register(string name, double defaultValue) => DependencyProperty.Register(
@@ -147,7 +172,7 @@ public sealed class PlaneProjection : Projection
 	/// The matrix of the projection (offsets, rotations and the perspective), in coordinates relative to the center of
 	/// rotation: the same transform the element is drawn with.
 	/// </summary>
-	public Matrix3D ProjectionMatrix => Compute();
+	public Matrix3D ProjectionMatrix => (Matrix3D)GetValue(ProjectionMatrixProperty);
 
 	public double RotationX
 	{
@@ -285,7 +310,7 @@ public sealed class Matrix3DProjection : Projection
 /// <summary>The base of the hints that tell the engine how to cache the rendering of an element.</summary>
 public class CacheMode : DependencyObject
 {
-	internal CacheMode()
+	protected CacheMode()
 	{
 	}
 }

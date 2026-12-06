@@ -1,3 +1,4 @@
+using System;
 using Microsoft.UI.Xaml.Media;
 using Wpf = System.Windows;
 using WpfS = System.Windows.Shapes;
@@ -11,6 +12,7 @@ namespace Microsoft.UI.Xaml.Controls;
 public class PathIcon : IconElement
 {
 	Geometry? _watched;
+	Action? _unwatch;
 
 	public PathIcon()
 	{
@@ -40,11 +42,9 @@ public class PathIcon : IconElement
 			ApplyFill();
 		else if (dp == DataProperty)
 		{
-			if (_watched != null)
-				ChangeRelay.Unwatch(_watched, RefreshData);
+			_unwatch?.Invoke();
 			_watched = (Geometry?)value;
-			if (_watched != null)
-				ChangeRelay.Watch(_watched, RefreshData);
+			_unwatch = _watched != null ? ChangeRelay.WatchWeak(_watched, this, p => p.RefreshData()) : null;
 			RefreshData();
 		}
 	}

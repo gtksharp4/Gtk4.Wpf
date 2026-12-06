@@ -37,6 +37,25 @@ static class ChangeRelay
 	/// <summary><paramref name="handler"/> runs when <paramref name="source"/> or anything below it changed.</summary>
 	public static void Watch(object source, Action handler) => _hubs.GetOrCreateValue(source).Changed += handler;
 
+	/// <summary>
+	/// Like <see cref="Watch"/> for an owner that must stay collectable while the source lives on (a geometry in a
+	/// resource dictionary): the source holds the owner weakly. Returns the call that unsubscribes.
+	/// </summary>
+	public static Action WatchWeak<T>(object source, T owner, Action<T> handler) where T : class
+	{
+		var weak = new WeakReference<T>(owner);
+		Action? relay = null;
+		relay = () =>
+		{
+			if (weak.TryGetTarget(out var target))
+				handler(target);
+			else
+				Unwatch(source, relay!);
+		};
+		Watch(source, relay);
+		return () => Unwatch(source, relay);
+	}
+
 	public static void Unwatch(object source, Action handler)
 	{
 		if (_hubs.TryGetValue(source, out var hub))

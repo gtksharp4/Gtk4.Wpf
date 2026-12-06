@@ -10,7 +10,8 @@ static class AffineCss
 
 	/// <summary>
 	/// The CSS function list of the map (a, b, c, d, tx, ty): <c>translate()</c>, <c>rotate()</c> and <c>scale()</c>
-	/// where the map is made of those, else <c>matrix()</c>. The Cairo renderer cannot draw a <c>matrix()</c> (it fills
+	/// where the map is made of those, else the decomposition rotate, scale and rotate (a singular map gives a zero
+	/// scale), so <c>matrix()</c> is never written. The Cairo renderer cannot draw a <c>matrix()</c> (it fills
 	/// the node with a placeholder colour), while it draws the other functions. Identity gives <c>none</c>.
 	/// </summary>
 	internal static string Functions(double a, double b, double c, double d, double tx, double ty)
@@ -29,6 +30,15 @@ static class AffineCss
 		double scale = Math.Sqrt(a * a + b * b);
 		if (Math.Abs(scale - Math.Sqrt(c * c + d * d)) < 1e-6 && Math.Abs(a * c + b * d) < 1e-6 && a * d - b * c > 0)
 			return translate + $"rotate({N(Math.Atan2(b, a) * 180 / Math.PI)}deg) scale({N(scale)})";
-		return $"matrix({N(a)}, {N(b)}, {N(c)}, {N(d)}, {N(tx)}, {N(ty)})";
+		double det = a * d - b * c;
+		if (Math.Abs(det) < 1e-9)
+			return translate + "scale(0, 0)";
+		// M = rotate(phi) * scale(s1, s2) * rotate(theta), a singular value decomposition: GTK's Cairo renderer
+		// draws rotate and scale functions, but neither matrix nor skew.
+		double q = Math.Sqrt((a + d) * (a + d) + (b - c) * (b - c)) / 2;
+		double r = Math.Sqrt((a - d) * (a - d) + (b + c) * (b + c)) / 2;
+		double a1 = Math.Atan2((b + c) / 2, (a - d) / 2), a2 = Math.Atan2((b - c) / 2, (a + d) / 2);
+		double theta = (a2 - a1) / 2 * 180 / Math.PI, phi = (a2 + a1) / 2 * 180 / Math.PI;
+		return translate + $"rotate({N(phi)}deg) scale({N(q + r)}, {N(q - r)}) rotate({N(theta)}deg)";
 	}
 }

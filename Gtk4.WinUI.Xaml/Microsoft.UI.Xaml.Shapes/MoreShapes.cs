@@ -1,3 +1,4 @@
+using System;
 using Microsoft.UI.Xaml.Media;
 using Wpf = System.Windows;
 using WpfS = System.Windows.Shapes;
@@ -203,17 +204,16 @@ public class Path : Shape
 	internal override Wpf.FrameworkElement CreatePeer() => new WpfS.Path();
 
 	Geometry? _watched;
+	Action? _unwatch;
 
 	internal override void ApplyToPeer(DependencyProperty dp, object? value)
 	{
 		base.ApplyToPeer(dp, value);
 		if (dp != DataProperty)
 			return;
-		if (_watched != null)
-			ChangeRelay.Unwatch(_watched, RefreshData);
+		_unwatch?.Invoke();
 		_watched = (Geometry?)value;
-		if (_watched != null)
-			ChangeRelay.Watch(_watched, RefreshData);
+		_unwatch = _watched != null ? ChangeRelay.WatchWeak(_watched, this, p => p.RefreshData()) : null;
 		RefreshData();
 	}
 

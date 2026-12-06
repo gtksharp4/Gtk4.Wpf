@@ -1,3 +1,4 @@
+using System;
 using Microsoft.UI.Xaml.Media;
 
 namespace Microsoft.UI.Xaml;
@@ -5,6 +6,7 @@ namespace Microsoft.UI.Xaml;
 public partial class UIElement
 {
 	Projection? _projection;
+	Action? _unwatchProjection;
 
 	public static DependencyProperty ProjectionProperty { get; } = DependencyProperty.Register(
 		nameof(Projection), typeof(Projection), typeof(UIElement), new PropertyMetadata(null!));
@@ -30,15 +32,15 @@ public partial class UIElement
 	{
 		if (dp != ProjectionProperty)
 			return;
-		if (_projection != null)
-			_projection.Changed -= RefreshProjection;
+		_unwatchProjection?.Invoke();
+		_unwatchProjection = null;
 		_projection = (Projection?)value;
 		if (_projection != null)
-			_projection.Changed += RefreshProjection;
+			_unwatchProjection = _projection.WatchWeak(this);
 		RefreshProjection();
 	}
 
-	void RefreshProjection()
+	internal void RefreshProjection()
 	{
 		if (_projection == null)
 		{

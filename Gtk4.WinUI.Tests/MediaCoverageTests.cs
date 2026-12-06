@@ -675,18 +675,71 @@ public class MediaCoverageTests : GtkTestBase
 				return l >= 0 && r - l + 1 < 150;
 			}, "editing the projection did not redraw the element");
 
-			projection.RotationY = 0;
-			element.RenderTransform = new TranslateTransform { X = 30 };
-			scene.Until((s, p) =>
+			// Keep the projection and add a render transform: the narrowed element keeps its width and moves.
+			projection.RotationY = 60;
+			var (_, oy) = scene.Origin();
+			var before = scene.Until((s, p) =>
 			{
-				// The element's own origin follows the transform, so read the window pixels around its slot.
-				var (ox, oy) = s.Origin();
-				int row = oy + 50;
-				return ox >= 25 && Is(Red, p.At(ox + 190, row)) && !Is(Red, p.At(ox - 10, row));
-			}, "the render transform did not move the projected element");
+				var (l, r) = WindowExtent(p, Red, oy + 50);
+				return l >= 0 && r - l + 1 is > 90 and < 110;
+			}, "the projection did not settle at the narrowed width");
+			var (leftBefore, rightBefore) = WindowExtent(before, Red, oy + 50);
+			element.RenderTransform = new TranslateTransform { X = 30 };
+			var after = scene.Until((s, p) => WindowExtent(p, Red, oy + 50).Left >= leftBefore + 8,
+				"the render transform did not move the projected element");
+			var (leftAfter, rightAfter) = WindowExtent(after, Red, oy + 50);
+			Assert.InRange(rightAfter - leftAfter, rightBefore - leftBefore - 6, rightBefore - leftBefore + 6);
+			// The projection applies after the render transform, so its X scale (cos 60 = 0.5) shrinks the 30 px move.
+			Assert.InRange(leftAfter - leftBefore, 9, 21);
 		});
 	}
 
+	/// <summary>The first and last column of the row that are <paramref name="color"/>, in window coordinates.</summary>
+	static (int Left, int Right) WindowExtent(WidgetPixels pixels, Color color, int row)
+	{
+		int left = -1, right = -1;
+		for (int x = 0; x < pixels.Width; x++)
+		{
+			if (!Is(color, pixels.At(x, row)))
+				continue;
+			if (left < 0) left = x;
+			right = x;
+		}
+		return (left, right);
+	}
+
+	[Fact]
+	public void A_PlaneProjection_with_two_rotations_keeps_its_colour_and_is_narrowed()
+	{
+		Run(() =>
+		{
+			var element = new Border { Background = new SolidColorBrush(Red) };
+			using var scene = Show(element, 200, 100);
+			scene.Until((s, p) => Is(Red, s.At(p, 100, 50)), "the border was not drawn");
+			element.Projection = new PlaneProjection { RotationX = 30, RotationY = 30 };
+			var (_, oy) = scene.Origin();
+			var pixels = scene.Until((s, p) =>
+			{
+				var (l, r) = WindowExtent(p, Red, oy + 50);
+				return l >= 0 && r - l + 1 < 190;
+			}, "the two rotations did not narrow the element, or it is not red");
+			var (left, right) = WindowExtent(pixels, Red, oy + 50);
+			Assert.InRange(right - left + 1, 120, 190);
+			// A placeholder fill (the colour GTK draws for a matrix it cannot render) would leave no red here.
+			Assert.True(Is(Red, pixels.At((left + right) / 2, oy + 50)), "the element lost its colour");
+		});
+	}
+
+	[Fact]
+	public void The_ProjectionMatrix_property_follows_the_plane_edits()
+	{
+		var plane = new PlaneProjection();
+		Assert.Equal(plane.ProjectionMatrix, (Matrix3D)plane.GetValue(PlaneProjection.ProjectionMatrixProperty));
+		plane.RotationY = 60;
+		var matrix = (Matrix3D)plane.GetValue(PlaneProjection.ProjectionMatrixProperty);
+		Assert.Equal(0.5, matrix.M11, 6);
+		Assert.Equal(plane.ProjectionMatrix, matrix);
+	}
 	[Fact]
 	public void PlaneProjection_has_the_documented_defaults_and_computes_its_matrix()
 	{
@@ -764,6 +817,65 @@ public class MediaCoverageTests : GtkTestBase
 			var pixels = other.Until((s, p) => Is(Red, s.At(p, 40, 20)), "the render target was not drawn as an image");
 			AssertIs(Red, other.At(pixels, 5, 5), "corner of the copy");
 		});
+	}
+
+	[Fact]
+	public void RenderAsync_with_one_zero_dimension_keeps_the_aspect_ratio()
+	{
+		Run(() =>
+		{
+			var element = new Border { Background = new SolidColorBrush(Red) };
+			using var scene = Show(element, 80, 40);
+			scene.Until((s, p) => Is(Red, s.At(p, 40, 20)), "the border was not drawn");
+			var target = new RenderTargetBitmap();
+			target.RenderAsync(element, 40, 0).GetAwaiter().GetResult();
+			Assert.Equal(40, target.PixelWidth);
+			Assert.Equal(20, target.PixelHeight);
+			target.RenderAsync(element, 0, 10).GetAwaiter().GetResult();
+			Assert.Equal(20, target.PixelWidth);
+			Assert.Equal(10, target.PixelHeight);
+		});
+	}
+
+	[Fact]
+	public void BitmapImage_DownloadProgress_reaches_a_handler_added_after_the_source_was_set()
+	{
+		Run(() =>
+		{
+			var image = new BitmapImage();
+			image.SetSource(Png(Red, 4, 4));
+			var progress = new System.Collections.Generic.List<int>();
+			image.DownloadProgress += (s, e) => progress.Add(e.Progress);
+			Assert.True(Pump(() => progress.Count > 0), "DownloadProgress was not raised");
+			Assert.Equal(new[] { 100 }, progress);
+		});
+	}
+
+	[Fact]
+	public void A_long_lived_geometry_and_projection_do_not_keep_their_owners_alive()
+	{
+		Run(() =>
+		{
+			var geometry = GeometryOf(Triangle(10));
+			var projection = new PlaneProjection();
+			var weak = Build(geometry, projection);
+			for (int i = 0; i < 5 && weak[0].IsAlive | weak[1].IsAlive; i++)
+			{
+				GC.Collect();
+				GC.WaitForPendingFinalizers();
+			}
+			Assert.False(weak[0].IsAlive, "the Path stayed alive");
+			Assert.False(weak[1].IsAlive, "the projected element stayed alive");
+			GC.KeepAlive(geometry);
+			GC.KeepAlive(projection);
+		});
+
+		[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+		static WeakReference[] Build(Geometry geometry, Projection projection) => new[]
+		{
+			new WeakReference(new Path { Data = geometry }),
+			new WeakReference(new Border { Projection = projection }),
+		};
 	}
 
 	[Fact]

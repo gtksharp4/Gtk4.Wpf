@@ -23,7 +23,7 @@ public enum AlignmentY
 /// <summary>The base of the brushes that paint with a tile: <see cref="Stretch"/> and the alignment place it.</summary>
 public class TileBrush : Brush
 {
-	internal TileBrush()
+	protected TileBrush()
 	{
 	}
 

@@ -69,9 +69,10 @@ public sealed class RenderTargetBitmap : ImageSource
 		int width = widget.Width, height = widget.Height;
 		if (!widget.IsMapped || width <= 0 || height <= 0)
 			throw new ArgumentException("The element is not in a window that is shown.", nameof(element));
-		// A zero size asks for the natural one, like omitting it does.
-		int pixelWidth = scaledWidth is > 0 ? scaledWidth.Value : width;
-		int pixelHeight = scaledHeight is > 0 ? scaledHeight.Value : height;
+		// Both zero (or omitted) asks for the natural size; one zero keeps the aspect ratio of the element.
+		int sw = scaledWidth ?? 0, sh = scaledHeight ?? 0;
+		int pixelWidth = sw > 0 ? sw : sh > 0 ? Math.Max(1, (int)Math.Round((double)sh * width / height)) : width;
+		int pixelHeight = sh > 0 ? sh : sw > 0 ? Math.Max(1, (int)Math.Round((double)sw * height / width)) : height;
 		var pixels = WidgetCapture.Capture(widget, pixelWidth, pixelHeight)
 			?? throw new ArgumentException("The element is not in a window that is shown.", nameof(element));
 		_pixels = pixels;

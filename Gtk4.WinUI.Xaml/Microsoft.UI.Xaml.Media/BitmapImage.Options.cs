@@ -64,7 +64,11 @@ public sealed partial class BitmapImage
 	/// </summary>
 	public event DownloadProgressEventHandler DownloadProgress
 	{
-		add => _downloadProgress += value;
+		add
+		{
+			_downloadProgress += value;
+			DeliverIfNoQueue();
+		}
 		remove => _downloadProgress -= value;
 	}
 

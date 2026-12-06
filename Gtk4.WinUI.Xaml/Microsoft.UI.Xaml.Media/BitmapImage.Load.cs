@@ -18,6 +18,7 @@ public sealed partial class BitmapImage
 	ExceptionRoutedEventHandler? _failed;
 	WpfMedia.ImageSource? _peer;
 	bool _pending;
+	bool _progressPending;
 	string? _error;
 
 	public static DependencyProperty DecodePixelHeightProperty { get; } = DependencyProperty.Register(
@@ -64,7 +65,7 @@ public sealed partial class BitmapImage
 	void Complete(string? error)
 	{
 		if (error == null)
-			RaiseDownloadProgress();
+			_progressPending = true;
 		_pending = true;
 		_error = error;
 		var queue = DispatcherQueue;
@@ -75,12 +76,17 @@ public sealed partial class BitmapImage
 
 	void DeliverIfNoQueue()
 	{
-		if (_pending && DispatcherQueue == null)
+		if ((_pending || _progressPending) && DispatcherQueue == null)
 			Deliver();
 	}
 
 	void Deliver()
 	{
+		if (_progressPending && _downloadProgress != null)
+		{
+			_progressPending = false;
+			RaiseDownloadProgress();
+		}
 		if (!_pending)
 			return;
 		if (_error == null)
@@ -108,6 +114,7 @@ public sealed partial class BitmapImage
 	void Load()
 	{
 		var uri = UriSource;
+		_progressPending = false;
 		ResetAnimation();
 		_peer = null;
 		PixelWidth = PixelHeight = 0;
