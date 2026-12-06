@@ -32,6 +32,8 @@ public sealed class AppInstance
 	FileStream? _lock;
 	string _pidFile = string.Empty;
 	CancellationTokenSource? _server;
+	// Redirected activations are raised one after the other, in the order they arrived, off the pipe thread.
+	Task _raising = Task.CompletedTask;
 	string _key;
 	uint _processId;
 
@@ -171,7 +173,7 @@ public sealed class AppInstance
 				server.WriteByte(1);
 				server.Flush();
 				if (args != null)
-					_ = Task.Run(() => Raise(args));
+					_raising = _raising.ContinueWith(_ => Raise(args), TaskScheduler.Default);
 			}
 			catch (OperationCanceledException)
 			{
