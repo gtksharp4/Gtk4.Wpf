@@ -15,7 +15,7 @@ public partial class RichEditBox
 	void InitializeFormats()
 	{
 		_document.AttachFormatBase(BaseCharacterFormat, BaseParagraphFormat);
-		_tagger = new RichEditTagger((System.Windows.Controls.TextBox)_box.Peer, _document.Formats);
+		_tagger = new RichEditTagger((global::System.Windows.Controls.TextBox)_box.Peer, _document.Formats);
 		_box.TextChanged += (s, e) => _document.SyncFormats();
 	}
 

@@ -83,8 +83,8 @@ sealed class TextFormatStore
 		}
 		if (inserted > 0)
 		{
-			_chars.InsertRange(prefix, System.Linq.Enumerable.Repeat(c, inserted));
-			_paras.InsertRange(prefix, System.Linq.Enumerable.Repeat(p, inserted));
+			_chars.InsertRange(prefix, global::System.Linq.Enumerable.Repeat(c, inserted));
+			_paras.InsertRange(prefix, global::System.Linq.Enumerable.Repeat(p, inserted));
 		}
 		_text = text;
 		NormalizeParagraphs(prefix, inserted);
@@ -120,8 +120,8 @@ sealed class TextFormatStore
 		_text = text;
 		_chars.Clear();
 		_paras.Clear();
-		_chars.AddRange(System.Linq.Enumerable.Repeat(CharAttr.None, text.Length));
-		_paras.AddRange(System.Linq.Enumerable.Repeat(ParaAttr.None, text.Length));
+		_chars.AddRange(global::System.Linq.Enumerable.Repeat(CharAttr.None, text.Length));
+		_paras.AddRange(global::System.Linq.Enumerable.Repeat(ParaAttr.None, text.Length));
 		_emptyChar = CharAttr.None;
 		_emptyPara = ParaAttr.None;
 		Changed?.Invoke();

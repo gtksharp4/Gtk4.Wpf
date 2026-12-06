@@ -160,7 +160,7 @@ sealed record ParaAttr
 
 	public override int GetHashCode()
 	{
-		var h = new System.HashCode();
+		var h = new global::System.HashCode();
 		h.Add(Alignment);
 		h.Add(FirstLineIndent);
 		h.Add(LeftIndent);
@@ -182,7 +182,7 @@ sealed record ParaAttr
 		h.Add(NoLineNumber);
 		h.Add(RightToLeft);
 		h.Add(WidowControl);
-		foreach (var t in Tabs ?? System.Array.Empty<TabStop>())
+		foreach (var t in Tabs ?? global::System.Array.Empty<TabStop>())
 			h.Add(t);
 		return h.ToHashCode();
 	}
@@ -213,8 +213,8 @@ sealed record ParaAttr
 		Tabs = Tabs ?? below.Tabs,
 	};
 
-	public bool TabsEqual(ParaAttr other) => (Tabs ?? System.Array.Empty<TabStop>()).SequenceEqual(
-		other.Tabs ?? System.Array.Empty<TabStop>());
+	public bool TabsEqual(ParaAttr other) => (Tabs ?? global::System.Array.Empty<TabStop>()).SequenceEqual(
+		other.Tabs ?? global::System.Array.Empty<TabStop>());
 
 	public static readonly ParaAttr None = new ParaAttr();
 }
