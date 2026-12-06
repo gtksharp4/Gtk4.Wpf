@@ -250,6 +250,9 @@ public partial class ScrollView : Control
 	/// <summary>Always Idle: the layer moves the view at once.</summary>
 	public ScrollingInteractionState State => ScrollingInteractionState.Idle;
 
+	/// <summary>Raised after a change of ContentOrientation reached the peer (the ItemsView keys its repeater to it).</summary>
+	internal event Action? ContentOrientationApplied;
+
 	internal override Wpf.FrameworkElement CreatePeer() => new ScrollViewPeer();
 
 	internal override IEnumerable<DependencyObject> LogicalChildren =>
@@ -280,7 +283,11 @@ public partial class ScrollView : Control
 		else if (dp == ContentOrientationProperty || dp == HorizontalScrollBarVisibilityProperty
 			|| dp == VerticalScrollBarVisibilityProperty || dp == HorizontalScrollModeProperty
 			|| dp == VerticalScrollModeProperty)
+		{
 			ApplyScrolling();
+			if (dp == ContentOrientationProperty)
+				ContentOrientationApplied?.Invoke();
+		}
 	}
 
 	void ApplyScrolling()
