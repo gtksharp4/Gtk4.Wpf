@@ -10,7 +10,8 @@ namespace Microsoft.UI.Xaml.Hosting;
 /// Connects the Composition layer to XAML elements. <see cref="GetElementVisual"/> gives the visual of an element:
 /// its Opacity, Offset, Scale, RotationAngle, CenterPoint, TransformMatrix and Translation move and fade the
 /// element (the transform becomes the element's engine render transform, applied after the element's own
-/// <c>RenderTransform</c> if it has one). Fallback: <c>Offset</c> starts at zero and is a delta from the layout position (layout
+/// <c>RenderTransform</c> if it has one). <c>Offset</c> is the layout position of the element in its parent (kept up to
+/// date every frame, as GTK places the widgets; what is set on top of it moves the element from there). It is not
 /// does not write it, so implicit Offset animations do not follow layout changes); <c>Size</c> follows the element.
 /// <see cref="SetElementChildVisual"/> draws a visual tree over the element.
 /// </summary>
@@ -95,6 +96,45 @@ sealed class ElementVisual : ContainerVisual
 		_element = element;
 		Define("Translation", Vector3.Zero);
 		element.Peer.SizeChanged += (s, e) => SyncSize();
+		StartLayoutSync();
+	}
+
+	Vector3 _layout;
+	Matrix3x2 _applied = Matrix3x2.Identity;
+
+	/// <summary>
+	/// Keeps <c>Offset</c> at the element's layout position in its parent: the layout offset moves the stored value,
+	/// and what the user set on top of it (the difference to the layout position) stays. Checked every frame, as GTK
+	/// places the widgets (there is no managed arrange to hook).
+	/// </summary>
+	void StartLayoutSync()
+	{
+		_element.Peer.Widget.AddTickCallback((w, clock) =>
+		{
+			SyncLayout();
+			return true;
+		});
+		SyncLayout();
+	}
+
+	internal void SyncLayout()
+	{
+		// The element's own RenderTransform is composed into the peer transform: its layout position is not known.
+		if (_element.RenderTransform != null)
+			return;
+		var widget = _element.Peer.Widget;
+		var parent = ((_element as FrameworkElement)?.Parent as FrameworkElement)?.Peer.Widget ?? widget.Parent;
+		if (parent == null || !widget.IsMapped || !widget.ComputeBounds(parent, out var bounds))
+			return;
+		// The bounds hold the transform of the visual: the layout position is their centre less the transformed
+		// centre of the (untransformed) widget.
+		var centre = Vector2.Transform(new Vector2(widget.Width / 2f, widget.Height / 2f), _applied);
+		var layout = new Vector3(bounds.X + bounds.Width / 2f - centre.X, bounds.Y + bounds.Height / 2f - centre.Y, 0);
+		if (Math.Abs(layout.X - _layout.X) < 0.01f && Math.Abs(layout.Y - _layout.Y) < 0.01f)
+			return;
+		var delta = layout - _layout;
+		_layout = layout;
+		Assign("Offset", Get<Vector3>("Offset") + delta);
 	}
 
 	internal override bool AcceptsRotationAlias => true;
@@ -132,7 +172,7 @@ sealed class ElementVisual : ContainerVisual
 
 	internal void ApplyTransform()
 	{
-		var offset = Get<Vector3>("Offset") + Get<Vector3>("Translation");
+		var offset = Get<Vector3>("Offset") - _layout + Get<Vector3>("Translation");
 		var anchor = Get<Vector2>("AnchorPoint");
 		var size = Get<Vector2>("Size");
 		var center = Get<Vector3>("CenterPoint");
@@ -144,6 +184,7 @@ sealed class ElementVisual : ContainerVisual
 		matrix *= Matrix3x2.CreateRotation(Get<float>("RotationAngle"));
 		matrix *= Matrix3x2.CreateTranslation(center.X, center.Y);
 		matrix *= Matrix3x2.CreateTranslation(offset.X - anchor.X * size.X, offset.Y - anchor.Y * size.Y);
+		_applied = matrix;
 		_element.ApplyCompositionTransform(matrix.IsIdentity ? null
 			: new Wpf.Media.MatrixTransform(new Wpf.Media.Matrix(matrix.M11, matrix.M12, matrix.M21, matrix.M22, matrix.M31,
 				matrix.M32)));

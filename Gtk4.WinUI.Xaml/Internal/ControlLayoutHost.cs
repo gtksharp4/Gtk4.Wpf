@@ -35,7 +35,7 @@ sealed class ControlLayoutHost
 		if (peer.IsWidgetCreated)
 			host.Install(peer.Widget);
 		else
-			peer.WidgetCreatedHook = host.Install;
+			peer.WidgetCreatedHook += host.Install;
 		return true;
 	}
 
