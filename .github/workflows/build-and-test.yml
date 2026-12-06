@@ -64,7 +64,10 @@ jobs:
         if: always()
         with:
           name: test-results-linux
-          path: '**/*.trx'
+          # Sequence_*.xml: the tests --blame saw start, to find the one running when the host crashed.
+          path: |
+            **/*.trx
+            **/Sequence_*.xml
 
   macos:
     name: macos
