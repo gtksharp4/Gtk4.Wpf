@@ -24,7 +24,7 @@ static class XamlTypeCatalog
 	static readonly string[] _presentationNamespaces =
 	{
 		Ui, Ui + ".Controls", Ui + ".Controls.Primitives", Ui + ".Media", Ui + ".Media.Imaging",
-		Ui + ".Media.Animation", Ui + ".Shapes", Ui + ".Documents", Ui + ".Data", Ui + ".Input",
+		Ui + ".Media.Animation", Ui + ".Media.Media3D", Ui + ".Shapes", Ui + ".Documents", Ui + ".Data", Ui + ".Input",
 		Ui + ".Navigation", Ui + ".Automation", "Windows.UI",
 	};
 

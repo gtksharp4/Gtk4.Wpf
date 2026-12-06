@@ -17,76 +17,59 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Namespace | Implemented | Partial | Unsupported |
 |---|---|---|---|
-| `Microsoft.Graphics.DirectX` | 2 | 0 | 1 |
-| `Microsoft.UI` | 8 | 0 | 0 |
-| `Microsoft.UI.Composition` | 133 | 0 | 0 |
-| `Microsoft.UI.Composition.Core` | 1 | 0 | 0 |
-| `Microsoft.UI.Composition.Diagnostics` | 3 | 0 | 0 |
-| `Microsoft.UI.Composition.Effects` | 2 | 0 | 0 |
+| `Microsoft.Graphics.DirectX` | 3 | 0 | 0 |
+| `Microsoft.UI` | 7 | 0 | 0 |
+| `Microsoft.UI.Composition` | 106 | 1 | 5 |
 | `Microsoft.UI.Composition.Interactions` | 26 | 0 | 0 |
-| `Microsoft.UI.Composition.Scenes` | 0 | 0 | 9 |
+| `Microsoft.UI.Composition.Scenes` | 21 | 0 | 0 |
 | `Microsoft.UI.Composition.SystemBackdrops` | 9 | 0 | 0 |
-| `Microsoft.UI.Content` | 28 | 0 | 0 |
-| `Microsoft.UI.Dispatching` | 9 | 0 | 0 |
-| `Microsoft.UI.Input` | 62 | 0 | 0 |
-| `Microsoft.UI.Input.DragDrop` | 8 | 0 | 0 |
+| `Microsoft.UI.Content` | 11 | 0 | 0 |
+| `Microsoft.UI.Dispatching` | 5 | 0 | 0 |
+| `Microsoft.UI.Input` | 40 | 0 | 0 |
 | `Microsoft.UI.System` | 1 | 0 | 0 |
 | `Microsoft.UI.Text` | 27 | 1 | 1 |
-| `Microsoft.UI.Windowing` | 18 | 0 | 0 |
-| `Microsoft.UI.Xaml` | 138 | 0 | 0 |
+| `Microsoft.UI.Windowing` | 16 | 0 | 0 |
+| `Microsoft.UI.Xaml` | 128 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation` | 48 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation.Peers` | 116 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation.Provider` | 36 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation.Text` | 2 | 0 | 0 |
-| `Microsoft.UI.Xaml.Controls` | 442 | 0 | 30 |
+| `Microsoft.UI.Xaml.Controls` | 419 | 0 | 30 |
 | `Microsoft.UI.Xaml.Controls.AnimatedVisuals` | 7 | 0 | 0 |
 | `Microsoft.UI.Xaml.Controls.Charts` | 0 | 0 | 21 |
-| `Microsoft.UI.Xaml.Controls.Primitives` | 102 | 0 | 0 |
+| `Microsoft.UI.Xaml.Controls.Primitives` | 94 | 0 | 0 |
 | `Microsoft.UI.Xaml.Controls.Tabular` | 0 | 0 | 18 |
-| `Microsoft.UI.Xaml.CustomAttributes` | 8 | 0 | 0 |
-| `Microsoft.UI.Xaml.Data` | 26 | 0 | 0 |
+| `Microsoft.UI.Xaml.Data` | 20 | 0 | 0 |
 | `Microsoft.UI.Xaml.Documents` | 22 | 0 | 0 |
-| `Microsoft.UI.Xaml.Hosting` | 9 | 0 | 0 |
+| `Microsoft.UI.Xaml.Hosting` | 1 | 0 | 0 |
 | `Microsoft.UI.Xaml.Input` | 61 | 0 | 0 |
-| `Microsoft.UI.Xaml.Interop` | 4 | 0 | 0 |
-| `Microsoft.UI.Xaml.Markup` | 25 | 0 | 0 |
-| `Microsoft.UI.Xaml.Media` | 77 | 0 | 0 |
-| `Microsoft.UI.Xaml.Media.Animation` | 95 | 0 | 0 |
-| `Microsoft.UI.Xaml.Media.Imaging` | 15 | 0 | 0 |
-| `Microsoft.UI.Xaml.Media.Media3D` | 1 | 0 | 0 |
-| `Microsoft.UI.Xaml.Navigation` | 11 | 0 | 0 |
+| `Microsoft.UI.Xaml.Markup` | 21 | 0 | 0 |
+| `Microsoft.UI.Xaml.Media` | 75 | 0 | 0 |
+| `Microsoft.UI.Xaml.Media.Animation` | 92 | 0 | 0 |
+| `Microsoft.UI.Xaml.Media.Imaging` | 12 | 0 | 0 |
+| `Microsoft.UI.Xaml.Media.Media3D` | 4 | 0 | 0 |
+| `Microsoft.UI.Xaml.Navigation` | 10 | 0 | 0 |
 | `Microsoft.UI.Xaml.Printing` | 8 | 0 | 0 |
-| `Microsoft.UI.Xaml.Resources` | 1 | 0 | 0 |
-| `Microsoft.UI.Xaml.Settings` | 2 | 0 | 0 |
 | `Microsoft.UI.Xaml.Shapes` | 7 | 0 | 0 |
 | `Microsoft.UI.Xaml.XamlTypeInfo` | 1 | 0 | 2 |
 | `Microsoft.Web.WebView2.Core` | 16 | 0 | 0 |
 | `Microsoft.Windows.AI.MachineLearning` | 0 | 0 | 7 |
-| `Microsoft.Windows.AppLifecycle` | 5 | 0 | 0 |
-| `Microsoft.Windows.AppNotifications` | 8 | 0 | 0 |
-| `Microsoft.Windows.AppNotifications.Builder` | 12 | 0 | 0 |
-| `Microsoft.Windows.ApplicationModel.Background` | 1 | 0 | 0 |
-| `Microsoft.Windows.ApplicationModel.DynamicDependency` | 11 | 0 | 0 |
-| `Microsoft.Windows.ApplicationModel.Resources` | 11 | 0 | 0 |
-| `Microsoft.Windows.ApplicationModel.WindowsAppRuntime` | 12 | 0 | 0 |
-| `Microsoft.Windows.BadgeNotifications` | 3 | 0 | 0 |
-| `Microsoft.Windows.Foundation` | 4 | 0 | 0 |
-| `Microsoft.Windows.Globalization` | 1 | 0 | 0 |
-| `Microsoft.Windows.Management.Deployment` | 29 | 0 | 0 |
-| `Microsoft.Windows.Media.Capture` | 9 | 0 | 0 |
-| `Microsoft.Windows.PushNotifications` | 7 | 0 | 0 |
-| `Microsoft.Windows.Security.AccessControl` | 3 | 0 | 0 |
-| `Microsoft.Windows.Storage` | 5 | 0 | 0 |
-| `Microsoft.Windows.Storage.Pickers` | 8 | 0 | 0 |
-| `Microsoft.Windows.System` | 2 | 0 | 0 |
-| `Microsoft.Windows.System.Power` | 10 | 0 | 0 |
+| `Microsoft.Windows.AppLifecycle` | 3 | 0 | 0 |
+| `Microsoft.Windows.AppNotifications` | 7 | 0 | 0 |
+| `Microsoft.Windows.AppNotifications.Builder` | 11 | 0 | 0 |
+| `Microsoft.Windows.ApplicationModel.Resources` | 10 | 0 | 0 |
+| `Microsoft.Windows.ApplicationModel.WindowsAppRuntime` | 4 | 0 | 0 |
+| `Microsoft.Windows.BadgeNotifications` | 2 | 0 | 0 |
+| `Microsoft.Windows.Media.Capture` | 0 | 0 | 5 |
+| `Microsoft.Windows.Storage` | 4 | 0 | 0 |
+| `Microsoft.Windows.Storage.Pickers` | 7 | 0 | 0 |
 | `System` | 1 | 0 | 0 |
 | `System.IO` | 2 | 0 | 0 |
 | `System.Runtime.InteropServices.WindowsRuntime` | 1 | 0 | 0 |
 | `WinRT` | 1 | 0 | 1 |
 | `WinRT.Interop` | 2 | 0 | 0 |
-| `Windows.ApplicationModel` | 8 | 0 | 0 |
-| `Windows.ApplicationModel.Activation` | 11 | 0 | 0 |
+| `Windows.ApplicationModel` | 3 | 0 | 0 |
+| `Windows.ApplicationModel.Activation` | 10 | 0 | 0 |
 | `Windows.ApplicationModel.Contacts` | 1 | 0 | 0 |
 | `Windows.ApplicationModel.Core` | 1 | 0 | 0 |
 | `Windows.ApplicationModel.DataTransfer` | 9 | 0 | 0 |
@@ -94,13 +77,12 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.ApplicationModel.Resources` | 1 | 0 | 0 |
 | `Windows.Devices.Geolocation` | 5 | 0 | 0 |
 | `Windows.Devices.Input` | 3 | 0 | 0 |
-| `Windows.Foundation` | 18 | 0 | 0 |
+| `Windows.Foundation` | 15 | 0 | 0 |
 | `Windows.Foundation.Collections` | 10 | 0 | 0 |
 | `Windows.Foundation.Metadata` | 1 | 0 | 0 |
 | `Windows.Globalization` | 6 | 0 | 0 |
 | `Windows.Globalization.NumberFormatting` | 8 | 0 | 0 |
 | `Windows.Graphics` | 4 | 0 | 0 |
-| `Windows.Graphics.Effects` | 2 | 0 | 0 |
 | `Windows.Graphics.Imaging` | 15 | 0 | 0 |
 | `Windows.Graphics.Printing` | 33 | 0 | 0 |
 | `Windows.Graphics.Printing.OptionDetails` | 13 | 0 | 0 |
@@ -126,7 +108,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.UI.StartScreen` | 4 | 0 | 0 |
 | `Windows.UI.Text` | 4 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 1 | 0 | 0 |
-| **Total** | 2015 | 2 | 99 |
+| **Total** | 1766 | 3 | 99 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -134,7 +116,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 |---|---|---|---|
 | `DirectXAlphaMode` | enum | implemented |  |
 | `DirectXPixelFormat` | enum | implemented |  |
-| `DirectXPrimitiveTopology` | enum | unsupported |  |
+| `DirectXPrimitiveTopology` | enum | implemented |  |
 
 ## Microsoft.UI
 
@@ -145,7 +127,6 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Colors` | class | implemented |  |
 | `DisplayId` | struct | implemented |  |
 | `IClosableNotifier` | interface | implemented |  |
-| `IconId` | struct | implemented |  |
 | `Win32Interop` | class | implemented |  |
 | `WindowId` | struct | implemented |  |
 
@@ -153,7 +134,6 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `AmbientLight` | class | implemented |  |
 | `AnimationController` | class | implemented |  |
 | `AnimationControllerProgressBehavior` | enum | implemented |  |
 | `AnimationDelayBehavior` | enum | implemented |  |
@@ -172,8 +152,6 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ColorKeyFrameAnimation` | class | implemented |  |
 | `CompositionAnimation` | class | implemented |  |
 | `CompositionAnimationGroup` | class | implemented |  |
-| `CompositionApiInformation` | class | implemented |  |
-| `CompositionBackdropBrush` | class | implemented |  |
 | `CompositionBackfaceVisibility` | enum | implemented |  |
 | `CompositionBatchCompletedEventArgs` | class | implemented |  |
 | `CompositionBatchTypes` | enum | implemented |  |
@@ -189,38 +167,28 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `CompositionCommitBatch` | class | implemented |  |
 | `CompositionCompositeMode` | enum | implemented |  |
 | `CompositionContainerShape` | class | implemented |  |
-| `CompositionDrawingSurface` | class | implemented |  |
 | `CompositionDropShadowSourcePolicy` | enum | implemented |  |
 | `CompositionEasingFunction` | class | implemented |  |
 | `CompositionEasingFunctionMode` | enum | implemented |  |
-| `CompositionEffectBrush` | class | implemented |  |
-| `CompositionEffectFactory` | class | implemented |  |
-| `CompositionEffectFactoryLoadStatus` | enum | implemented |  |
-| `CompositionEffectSourceParameter` | class | implemented |  |
+| `CompositionEffectBrush` | class | unsupported | effects need an effect graph evaluated by the GPU compositor, which GTK does not offer |
+| `CompositionEffectFactory` | class | unsupported | effects need an effect graph evaluated by the GPU compositor, which GTK does not offer |
+| `CompositionEffectSourceParameter` | class | unsupported | effects need an effect graph evaluated by the GPU compositor, which GTK does not offer |
 | `CompositionEllipseGeometry` | class | implemented |  |
-| `CompositionEngine` | class | implemented |  |
-| `CompositionEngineType` | enum | implemented |  |
 | `CompositionGeometricClip` | class | implemented |  |
 | `CompositionGeometry` | class | implemented |  |
 | `CompositionGetValueStatus` | enum | implemented |  |
 | `CompositionGradientBrush` | class | implemented |  |
 | `CompositionGradientExtendMode` | enum | implemented |  |
-| `CompositionGraphicsDevice` | class | implemented |  |
-| `CompositionLight` | class | implemented |  |
+| `CompositionGraphicsDevice` | class | unsupported | the Win2D / Direct3D interop device has no GTK counterpart |
 | `CompositionLineGeometry` | class | implemented |  |
 | `CompositionLinearGradientBrush` | class | implemented |  |
 | `CompositionMappingMode` | enum | implemented |  |
 | `CompositionMaskBrush` | class | implemented |  |
-| `CompositionMipmapSurface` | class | implemented |  |
+| `CompositionMipmapSurface` | class | unsupported | surfaces come from the Win2D / Direct3D interop device, which has no GTK counterpart |
 | `CompositionNineGridBrush` | class | implemented |  |
 | `CompositionObject` | class | implemented |  |
 | `CompositionPath` | class | implemented |  |
 | `CompositionPathGeometry` | class | implemented |  |
-| `CompositionProjectedShadow` | class | implemented |  |
-| `CompositionProjectedShadowCaster` | class | implemented |  |
-| `CompositionProjectedShadowCasterCollection` | class | implemented |  |
-| `CompositionProjectedShadowReceiver` | class | implemented |  |
-| `CompositionProjectedShadowReceiverUnorderedCollection` | class | implemented |  |
 | `CompositionPropertySet` | class | implemented |  |
 | `CompositionRadialGradientBrush` | class | implemented |  |
 | `CompositionRectangleGeometry` | class | implemented |  |
@@ -237,12 +205,10 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `CompositionSurfaceBrush` | class | implemented |  |
 | `CompositionTransform` | class | implemented |  |
 | `CompositionViewBox` | class | implemented |  |
-| `CompositionVirtualDrawingSurface` | class | implemented |  |
 | `CompositionVisualSurface` | class | implemented |  |
-| `Compositor` | class | implemented |  |
+| `Compositor` | class | partial | `CreateEffectFactory (listed)` |
 | `ContainerVisual` | class | implemented |  |
 | `CubicBezierEasingFunction` | class | implemented |  |
-| `DistantLight` | class | implemented |  |
 | `DropShadow` | class | implemented |  |
 | `ElasticEasingFunction` | class | implemented |  |
 | `ExponentialEasingFunction` | class | implemented |  |
@@ -251,9 +217,6 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ICompositionAnimationBase` | interface | implemented |  |
 | `ICompositionSupportsSystemBackdrop` | interface | implemented |  |
 | `ICompositionSurface` | interface | implemented |  |
-| `ICompositionSurfaceFacade` | interface | implemented |  |
-| `IVisualElement` | interface | implemented |  |
-| `IVisualElement2` | interface | implemented |  |
 | `ImplicitAnimationCollection` | class | implemented |  |
 | `InitialValueExpressionCollection` | class | implemented |  |
 | `InsetClip` | class | implemented |  |
@@ -262,17 +225,14 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `LinearEasingFunction` | class | implemented |  |
 | `NaturalMotionAnimation` | class | implemented |  |
 | `PathKeyFrameAnimation` | class | implemented |  |
-| `PointLight` | class | implemented |  |
 | `PowerEasingFunction` | class | implemented |  |
 | `QuaternionKeyFrameAnimation` | class | implemented |  |
 | `RectangleClip` | class | implemented |  |
 | `RedirectVisual` | class | implemented |  |
-| `RenderingDeviceReplacedEventArgs` | class | implemented |  |
 | `ScalarKeyFrameAnimation` | class | implemented |  |
 | `ScalarNaturalMotionAnimation` | class | implemented |  |
 | `ShapeVisual` | class | implemented |  |
 | `SineEasingFunction` | class | implemented |  |
-| `SpotLight` | class | implemented |  |
 | `SpringScalarNaturalMotionAnimation` | class | implemented |  |
 | `SpringVector2NaturalMotionAnimation` | class | implemented |  |
 | `SpringVector3NaturalMotionAnimation` | class | implemented |  |
@@ -286,27 +246,6 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Visual` | class | implemented |  |
 | `VisualCollection` | class | implemented |  |
 | `VisualUnorderedCollection` | class | implemented |  |
-
-## Microsoft.UI.Composition.Core
-
-| Type | Kind | Status | Missing members or reason |
-|---|---|---|---|
-| `CompositorController` | class | implemented |  |
-
-## Microsoft.UI.Composition.Diagnostics
-
-| Type | Kind | Status | Missing members or reason |
-|---|---|---|---|
-| `CompositionDebugHeatMaps` | class | implemented |  |
-| `CompositionDebugOverdrawContentKinds` | enum | implemented |  |
-| `CompositionDebugSettings` | class | implemented |  |
-
-## Microsoft.UI.Composition.Effects
-
-| Type | Kind | Status | Missing members or reason |
-|---|---|---|---|
-| `SceneLightingEffect` | class | implemented |  |
-| `SceneLightingEffectReflectanceModel` | enum | implemented |  |
 
 ## Microsoft.UI.Composition.Interactions
 
@@ -343,15 +282,27 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `SceneAlphaMode` | enum | unsupported | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart |
-| `SceneAttributeSemantic` | enum | unsupported | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart |
-| `SceneMesh` | class | unsupported | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart |
-| `SceneMeshRendererComponent` | class | unsupported | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart |
-| `SceneMetallicRoughnessMaterial` | class | unsupported | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart |
-| `SceneNode` | class | unsupported | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart |
-| `SceneSurfaceMaterialInput` | class | unsupported | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart |
-| `SceneVisual` | class | unsupported | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart |
-| `SceneWrappingMode` | enum | unsupported | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart |
+| `SceneAlphaMode` | enum | implemented |  |
+| `SceneAttributeSemantic` | enum | implemented |  |
+| `SceneBoundingBox` | class | implemented |  |
+| `SceneComponent` | class | implemented |  |
+| `SceneComponentCollection` | class | implemented |  |
+| `SceneComponentType` | enum | implemented |  |
+| `SceneMaterial` | class | implemented |  |
+| `SceneMaterialInput` | class | implemented |  |
+| `SceneMesh` | class | implemented |  |
+| `SceneMeshMaterialAttributeMap` | class | implemented |  |
+| `SceneMeshRendererComponent` | class | implemented |  |
+| `SceneMetallicRoughnessMaterial` | class | implemented |  |
+| `SceneModelTransform` | class | implemented |  |
+| `SceneNode` | class | implemented |  |
+| `SceneNodeCollection` | class | implemented |  |
+| `SceneObject` | class | implemented |  |
+| `ScenePbrMaterial` | class | implemented |  |
+| `SceneRendererComponent` | class | implemented |  |
+| `SceneSurfaceMaterialInput` | class | implemented |  |
+| `SceneVisual` | class | implemented |  |
+| `SceneWrappingMode` | enum | implemented |  |
 
 ## Microsoft.UI.Composition.SystemBackdrops
 
@@ -372,47 +323,26 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
 | `ChildSiteLink` | class | implemented |  |
-| `ContentAutomationOptions` | enum | implemented |  |
 | `ContentCoordinateConverter` | class | implemented |  |
 | `ContentCoordinateRoundingMode` | enum | implemented |  |
 | `ContentDeferral` | class | implemented |  |
-| `ContentEnvironmentSettingChangedEventArgs` | class | implemented |  |
 | `ContentEnvironmentStateChangedEventArgs` | class | implemented |  |
 | `ContentIsland` | class | implemented |  |
-| `ContentIslandAutomationProviderRequestedEventArgs` | class | implemented |  |
 | `ContentIslandEnvironment` | class | implemented |  |
 | `ContentIslandStateChangedEventArgs` | class | implemented |  |
 | `ContentLayoutDirection` | enum | implemented |  |
-| `ContentSite` | class | implemented |  |
-| `ContentSiteAutomationProviderRequestedEventArgs` | class | implemented |  |
-| `ContentSiteEnvironment` | class | implemented |  |
 | `ContentSiteEnvironmentView` | class | implemented |  |
-| `ContentSiteRequestedStateChangedEventArgs` | class | implemented |  |
 | `ContentSiteView` | class | implemented |  |
-| `ContentSizePolicy` | enum | implemented |  |
-| `DesktopAttachedSiteBridge` | class | implemented |  |
-| `DesktopChildSiteBridge` | class | implemented |  |
-| `DesktopPopupSiteBridge` | class | implemented |  |
-| `DesktopSiteBridge` | class | implemented |  |
-| `IContentSiteAutomation` | interface | implemented |  |
-| `IContentSiteBridge` | interface | implemented |  |
-| `IContentSiteInput` | interface | implemented |  |
-| `IContentSiteLink` | interface | implemented |  |
-| `PopupAnchor` | enum | implemented |  |
 
 ## Microsoft.UI.Dispatching
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `DispatcherExitDeferral` | class | implemented |  |
 | `DispatcherQueue` | class | implemented |  |
-| `DispatcherQueueController` | class | implemented |  |
 | `DispatcherQueueHandler` | delegate | implemented |  |
 | `DispatcherQueuePriority` | enum | implemented |  |
-| `DispatcherQueueShutdownStartingEventArgs` | class | implemented |  |
 | `DispatcherQueueSynchronizationContext` | class | implemented |  |
 | `DispatcherQueueTimer` | class | implemented |  |
-| `DispatcherRunOptions` | enum | implemented |  |
 
 ## Microsoft.UI.Input
 
@@ -420,14 +350,8 @@ plus every type the layer implements. A real type no corpus project uses is not 
 |---|---|---|---|
 | `CharacterReceivedEventArgs` | class | implemented |  |
 | `ContextMenuKeyEventArgs` | class | implemented |  |
-| `CrossSlideThresholds` | struct | implemented |  |
-| `CrossSlidingEventArgs` | class | implemented |  |
-| `CrossSlidingState` | enum | implemented |  |
 | `DraggingEventArgs` | class | implemented |  |
 | `DraggingState` | enum | implemented |  |
-| `EnteredMoveSizeEventArgs` | class | implemented |  |
-| `EnteringMoveSizeEventArgs` | class | implemented |  |
-| `ExitedMoveSizeEventArgs` | class | implemented |  |
 | `FocusChangedEventArgs` | class | implemented |  |
 | `FocusNavigationReason` | enum | implemented |  |
 | `FocusNavigationRequest` | class | implemented |  |
@@ -438,18 +362,11 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `HoldingEventArgs` | class | implemented |  |
 | `HoldingState` | enum | implemented |  |
 | `IPointerPointTransform` | interface | implemented |  |
-| `InputActivationListener` | class | implemented |  |
-| `InputActivationListenerActivationChangedEventArgs` | class | implemented |  |
-| `InputActivationState` | enum | implemented |  |
 | `InputCursor` | class | implemented |  |
 | `InputDesktopNamedResourceCursor` | class | implemented |  |
 | `InputDesktopResourceCursor` | class | implemented |  |
 | `InputFocusController` | class | implemented |  |
-| `InputFocusNavigationHost` | class | implemented |  |
 | `InputKeyboardSource` | class | implemented |  |
-| `InputLightDismissAction` | class | implemented |  |
-| `InputLightDismissEventArgs` | class | implemented |  |
-| `InputNonClientPointerSource` | class | implemented |  |
 | `InputObject` | class | implemented |  |
 | `InputPointerSource` | class | implemented |  |
 | `InputPointerSourceDeviceKinds` | enum | implemented |  |
@@ -458,16 +375,9 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `KeyEventArgs` | class | implemented |  |
 | `ManipulationCompletedEventArgs` | class | implemented |  |
 | `ManipulationDelta` | struct | implemented |  |
-| `ManipulationInertiaStartingEventArgs` | class | implemented |  |
 | `ManipulationStartedEventArgs` | class | implemented |  |
 | `ManipulationUpdatedEventArgs` | class | implemented |  |
 | `ManipulationVelocities` | struct | implemented |  |
-| `MouseWheelParameters` | class | implemented |  |
-| `MoveSizeOperation` | enum | implemented |  |
-| `NonClientCaptionTappedEventArgs` | class | implemented |  |
-| `NonClientPointerEventArgs` | class | implemented |  |
-| `NonClientRegionKind` | enum | implemented |  |
-| `NonClientRegionsChangedEventArgs` | class | implemented |  |
 | `PhysicalKeyStatus` | struct | implemented |  |
 | `PointerDeviceType` | enum | implemented |  |
 | `PointerEventArgs` | class | implemented |  |
@@ -478,21 +388,6 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `RightTappedEventArgs` | class | implemented |  |
 | `TappedEventArgs` | class | implemented |  |
 | `VirtualKeyStates` | enum | implemented |  |
-| `WindowRectChangedEventArgs` | class | implemented |  |
-| `WindowRectChangingEventArgs` | class | implemented |  |
-
-## Microsoft.UI.Input.DragDrop
-
-| Type | Kind | Status | Missing members or reason |
-|---|---|---|---|
-| `DragDropManager` | class | implemented |  |
-| `DragDropModifiers` | enum | implemented |  |
-| `DragInfo` | class | implemented |  |
-| `DragOperation` | class | implemented |  |
-| `DragUIContentMode` | enum | implemented |  |
-| `DragUIOverride` | class | implemented |  |
-| `DropOperationTargetRequestedEventArgs` | class | implemented |  |
-| `IDropOperationTarget` | interface | implemented |  |
 
 ## Microsoft.UI.System
 
@@ -548,8 +443,6 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `CompactOverlaySize` | enum | implemented |  |
 | `DisplayArea` | class | implemented |  |
 | `DisplayAreaFallback` | enum | implemented |  |
-| `DisplayAreaWatcher` | class | implemented |  |
-| `DisplayAreaWatcherStatus` | enum | implemented |  |
 | `FullScreenPresenter` | class | implemented |  |
 | `IconShowOptions` | enum | implemented |  |
 | `OverlappedPresenter` | class | implemented |  |
@@ -566,9 +459,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ApplicationHighContrastAdjustment` | enum | implemented |  |
 | `ApplicationInitializationCallback` | class | implemented |  |
 | `ApplicationInitializationCallbackParams` | class | implemented |  |
-| `ApplicationRequiresPointerMode` | enum | implemented |  |
 | `ApplicationTheme` | enum | implemented |  |
-| `AutomationTextAttributesEnum` | enum | implemented |  |
 | `BindingFailedEventArgs` | class | implemented |  |
 | `BindingFailedEventHandler` | class | implemented |  |
 | `BringIntoViewOptions` | class | implemented |  |
@@ -608,7 +499,6 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ElementSoundPlayerState` | enum | implemented |  |
 | `ElementSpatialAudioMode` | enum | implemented |  |
 | `ElementTheme` | enum | implemented |  |
-| `EnteredBackgroundEventHandler` | class | implemented |  |
 | `EventTrigger` | class | implemented |  |
 | `ExceptionRoutedEventArgs` | class | implemented |  |
 | `ExceptionRoutedEventHandler` | class | implemented |  |
@@ -634,9 +524,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `LayoutCycleDebugBreakLevel` | enum | implemented |  |
 | `LayoutCycleException` | class | implemented |  |
 | `LayoutCycleTracingLevel` | enum | implemented |  |
-| `LeavingBackgroundEventHandler` | class | implemented |  |
 | `LineStackingStrategy` | enum | implemented |  |
-| `MediaFailedRoutedEventArgs` | class | implemented |  |
 | `OpticalMarginAlignment` | enum | implemented |  |
 | `PointHelper` | class | implemented |  |
 | `PropertyChangedCallback` | delegate | implemented |  |
@@ -644,7 +532,6 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `PropertyPath` | class | implemented |  |
 | `RectHelper` | class | implemented |  |
 | `ResourceDictionary` | class | implemented |  |
-| `ResourceManagerRequestedEventArgs` | class | implemented |  |
 | `RoutedEvent` | class | implemented |  |
 | `RoutedEventArgs` | class | implemented |  |
 | `RoutedEventHandler` | delegate | implemented |  |
@@ -659,7 +546,6 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `StateTriggerBase` | class | implemented |  |
 | `Style` | class | implemented |  |
 | `StyleTypedPropertyAttribute` | class | implemented |  |
-| `SuspendingEventHandler` | class | implemented |  |
 | `TargetPropertyPath` | class | implemented |  |
 | `TemplatePartAttribute` | class | implemented |  |
 | `TemplateVisualStateAttribute` | class | implemented |  |
@@ -687,15 +573,12 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `VisualStateGroup` | class | implemented |  |
 | `VisualStateManager` | class | implemented |  |
 | `VisualTransition` | class | implemented |  |
-| `WinUIContract` | enum | implemented |  |
 | `Window` | class | implemented |  |
 | `WindowActivatedEventArgs` | class | implemented |  |
 | `WindowActivationState` | enum | implemented |  |
 | `WindowEventArgs` | class | implemented |  |
 | `WindowSizeChangedEventArgs` | class | implemented |  |
 | `WindowVisibilityChangedEventArgs` | class | implemented |  |
-| `XamlContract` | enum | implemented |  |
-| `XamlIsland` | class | implemented |  |
 | `XamlResourceReferenceFailedEventArgs` | class | implemented |  |
 | `XamlRoot` | class | implemented |  |
 | `XamlRootChangedEventArgs` | class | implemented |  |
@@ -926,7 +809,6 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `AnchorRequestedEventArgs` | class | implemented |  |
 | `AnimatedIcon` | class | implemented |  |
 | `AnimatedIconSource` | class | implemented |  |
 | `AnimatedVisualPlayer` | class | implemented |  |
@@ -963,7 +845,6 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `CalendarViewDisplayMode` | enum | implemented |  |
 | `CalendarViewSelectedDatesChangedEventArgs` | class | implemented |  |
 | `CalendarViewSelectionMode` | enum | implemented |  |
-| `CandidateWindowAlignment` | enum | implemented |  |
 | `CandidateWindowBoundsChangedEventArgs` | class | implemented |  |
 | `Canvas` | class | implemented |  |
 | `CharacterCasing` | enum | implemented |  |
@@ -986,7 +867,6 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ComboBoxTextSubmittedEventArgs` | class | implemented |  |
 | `CommandBar` | class | implemented |  |
 | `CommandBarDefaultLabelPosition` | enum | implemented |  |
-| `CommandBarDynamicOverflowAction` | enum | implemented |  |
 | `CommandBarFlyout` | class | implemented |  |
 | `CommandBarLabelPosition` | enum | implemented |  |
 | `CommandBarOverflowButtonVisibility` | enum | implemented |  |
@@ -1004,8 +884,6 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ContentDialogPlacement` | enum | implemented |  |
 | `ContentDialogResult` | enum | implemented |  |
 | `ContentPresenter` | class | implemented |  |
-| `ContextMenuEventArgs` | class | implemented |  |
-| `ContextMenuOpeningEventHandler` | class | implemented |  |
 | `Control` | class | implemented |  |
 | `ControlTemplate` | class | implemented |  |
 | `CoreWebView2InitializedEventArgs` | class | implemented |  |
@@ -1017,12 +895,10 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `DatePickerFlyoutPresenter` | class | implemented |  |
 | `DatePickerSelectedValueChangedEventArgs` | class | implemented |  |
 | `DatePickerValueChangedEventArgs` | class | implemented |  |
-| `DisabledFormattingAccelerators` | enum | implemented |  |
 | `DragItemsCompletedEventArgs` | class | implemented |  |
 | `DragItemsStartingEventArgs` | class | implemented |  |
 | `DragItemsStartingEventHandler` | class | implemented |  |
 | `DropDownButton` | class | implemented |  |
-| `DynamicOverflowItemsChangingEventArgs` | class | implemented |  |
 | `ElementRealizationOptions` | enum | implemented |  |
 | `ExpandDirection` | enum | implemented |  |
 | `Expander` | class | implemented |  |
@@ -1035,8 +911,6 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `FlowLayoutLineAlignment` | enum | unsupported |  |
 | `Flyout` | class | implemented |  |
 | `FlyoutPresenter` | class | implemented |  |
-| `FocusDisengagedEventArgs` | class | implemented |  |
-| `FocusEngagedEventArgs` | class | implemented |  |
 | `FontIcon` | class | implemented |  |
 | `FontIconSource` | class | implemented |  |
 | `Frame` | class | implemented |  |
@@ -1060,7 +934,6 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ICommandBarElement` | interface | implemented |  |
 | `IInsertionPanel` | interface | implemented |  |
 | `IKeyIndexMapping` | interface | implemented |  |
-| `IScrollAnchorProvider` | interface | implemented |  |
 | `ISemanticZoomInformation` | interface | implemented |  |
 | `IconElement` | class | implemented |  |
 | `IconSource` | class | implemented |  |
@@ -1153,7 +1026,6 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `MapIcon` | class | unsupported |  |
 | `MapLayer` | class | unsupported |  |
 | `MediaPlayerElement` | class | implemented |  |
-| `MediaPlayerPresenter` | class | implemented |  |
 | `MediaTransportControls` | class | implemented |  |
 | `MediaTransportControlsHelper` | class | implemented |  |
 | `MenuBar` | class | implemented |  |
@@ -1239,18 +1111,14 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `RefreshVisualizerOrientation` | enum | implemented |  |
 | `RefreshVisualizerState` | enum | implemented |  |
 | `RelativePanel` | class | implemented |  |
-| `RequiresPointer` | enum | implemented |  |
-| `RevealListViewItemPresenter` | class | implemented |  |
 | `RichEditBox` | class | implemented |  |
 | `RichEditBoxSelectionChangingEventArgs` | class | implemented |  |
 | `RichEditBoxTextChangingEventArgs` | class | implemented |  |
-| `RichEditClipboardFormat` | enum | implemented |  |
 | `RichTextBlock` | class | implemented |  |
 | `RichTextBlockOverflow` | class | implemented |  |
 | `RowDefinition` | class | implemented |  |
 | `RowDefinitionCollection` | class | implemented |  |
 | `ScrollBarVisibility` | enum | implemented |  |
-| `ScrollContentPresenter` | class | implemented |  |
 | `ScrollIntoViewAlignment` | enum | implemented |  |
 | `ScrollMode` | enum | implemented |  |
 | `ScrollView` | class | implemented |  |
@@ -1289,7 +1157,6 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `SemanticZoomViewChangedEventArgs` | class | implemented |  |
 | `SemanticZoomViewChangedEventHandler` | class | implemented |  |
 | `Slider` | class | implemented |  |
-| `SnapPointsType` | enum | implemented |  |
 | `SplitButton` | class | implemented |  |
 | `SplitButtonClickEventArgs` | class | implemented |  |
 | `SplitMenuFlyoutItem` | class | implemented |  |
@@ -1301,8 +1168,6 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `StackPanel` | class | implemented |  |
 | `StretchDirection` | enum | implemented |  |
 | `StyleSelector` | class | implemented |  |
-| `SwapChainBackgroundPanel` | class | implemented |  |
-| `SwapChainPanel` | class | implemented |  |
 | `SwipeBehaviorOnInvoked` | enum | implemented |  |
 | `SwipeControl` | class | implemented |  |
 | `SwipeItem` | class | implemented |  |
@@ -1345,10 +1210,6 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `TextCompositionChangedEventArgs` | class | implemented |  |
 | `TextCompositionEndedEventArgs` | class | implemented |  |
 | `TextCompositionStartedEventArgs` | class | implemented |  |
-| `TextControlCopyingToClipboardEventArgs` | class | implemented |  |
-| `TextControlCuttingToClipboardEventArgs` | class | implemented |  |
-| `TextControlPasteEventArgs` | class | implemented |  |
-| `TextControlPasteEventHandler` | class | implemented |  |
 | `TimePickedEventArgs` | class | implemented |  |
 | `TimePicker` | class | implemented |  |
 | `TimePickerFlyout` | class | implemented |  |
@@ -1356,7 +1217,6 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `TimePickerSelectedValueChangedEventArgs` | class | implemented |  |
 | `TimePickerValueChangedEventArgs` | class | implemented |  |
 | `TitleBar` | class | implemented |  |
-| `TitleBarAutomationPeer` | class | implemented |  |
 | `TitleBarTemplateSettings` | class | implemented |  |
 | `ToggleMenuFlyoutItem` | class | implemented |  |
 | `ToggleSplitButton` | class | implemented |  |
@@ -1445,18 +1305,14 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `AppBarButtonTemplateSettings` | class | implemented |  |
 | `AppBarTemplateSettings` | class | implemented |  |
 | `AppBarToggleButtonTemplateSettings` | class | implemented |  |
-| `AutoSuggestBoxHelper` | class | implemented |  |
 | `ButtonBase` | class | implemented |  |
 | `CalendarPanel` | class | implemented |  |
 | `CalendarViewTemplateSettings` | class | implemented |  |
 | `CarouselPanel` | class | implemented |  |
 | `ColorPickerSlider` | class | implemented |  |
 | `ColorSpectrum` | class | implemented |  |
-| `ColumnMajorUniformToLargestGridLayout` | class | implemented |  |
-| `ComboBoxHelper` | class | implemented |  |
 | `ComboBoxTemplateSettings` | class | implemented |  |
 | `CommandBarFlyoutCommandBar` | class | implemented |  |
-| `CommandBarFlyoutCommandBarAutomationProperties` | class | implemented |  |
 | `CommandBarFlyoutCommandBarTemplateSettings` | class | implemented |  |
 | `CommandBarTemplateSettings` | class | implemented |  |
 | `ComponentResourceLocation` | enum | implemented |  |
@@ -1480,15 +1336,12 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `GeneratorPosition` | struct | implemented |  |
 | `GridViewItemPresenter` | class | implemented |  |
 | `GridViewItemTemplateSettings` | class | implemented |  |
-| `GroupHeaderPlacement` | enum | implemented |  |
 | `IScrollController` | interface | implemented |  |
 | `IScrollControllerPanningInfo` | interface | implemented |  |
 | `IScrollSnapPointsInfo` | interface | implemented |  |
 | `InfoBarPanel` | class | implemented |  |
 | `ItemsChangedEventArgs` | class | implemented |  |
 | `ItemsChangedEventHandler` | class | implemented |  |
-| `JumpListItemBackgroundConverter` | class | implemented |  |
-| `JumpListItemForegroundConverter` | class | implemented |  |
 | `LayoutInformation` | class | implemented |  |
 | `ListViewItemPresenter` | class | implemented |  |
 | `ListViewItemPresenterCheckMode` | enum | implemented |  |
@@ -1505,7 +1358,6 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `PickerFlyoutBase` | class | implemented |  |
 | `PivotHeaderItem` | class | implemented |  |
 | `PivotHeaderPanel` | class | implemented |  |
-| `PivotPanel` | class | implemented |  |
 | `PlacementMode` | enum | implemented |  |
 | `Popup` | class | implemented |  |
 | `PopupPlacementMode` | enum | implemented |  |
@@ -1567,25 +1419,11 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `TableViewTextColumn` | class | unsupported |  |
 | `TabularControlsResources` | class | unsupported |  |
 
-## Microsoft.UI.Xaml.CustomAttributes
-
-| Type | Kind | Status | Missing members or reason |
-|---|---|---|---|
-| `MUXHasCustomActivationFactoryAttribute` | class | implemented |  |
-| `MUXOverrideEnsurePropertiesAttribute` | class | implemented |  |
-| `MUXPropertyChangedCallbackAttribute` | class | implemented |  |
-| `MUXPropertyChangedCallbackMethodNameAttribute` | class | implemented |  |
-| `MUXPropertyDefaultValueAttribute` | class | implemented |  |
-| `MUXPropertyNeedsDependencyPropertyFieldAttribute` | class | implemented |  |
-| `MUXPropertyTypeAttribute` | class | implemented |  |
-| `MUXPropertyValidationCallbackAttribute` | class | implemented |  |
-
 ## Microsoft.UI.Xaml.Data
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
 | `BindableAttribute` | class | implemented |  |
-| `BindableCustomProperty` | class | implemented |  |
 | `Binding` | class | implemented |  |
 | `BindingBase` | class | implemented |  |
 | `BindingExpression` | class | implemented |  |
@@ -1595,14 +1433,9 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `CollectionViewSource` | class | implemented |  |
 | `CurrentChangingEventArgs` | class | implemented |  |
 | `CurrentChangingEventHandler` | class | implemented |  |
-| `IBindableCustomPropertyImplementation` | interface | implemented |  |
 | `ICollectionView` | interface | implemented |  |
 | `ICollectionViewFactory` | interface | implemented |  |
 | `ICollectionViewGroup` | interface | implemented |  |
-| `ICustomProperty` | interface | implemented |  |
-| `ICustomPropertyProvider` | interface | implemented |  |
-| `IItemsRangeInfo` | interface | implemented |  |
-| `ISelectionInfo` | interface | implemented |  |
 | `ISupportIncrementalLoading` | interface | implemented |  |
 | `IValueConverter` | interface | implemented |  |
 | `ItemIndexRange` | class | implemented |  |
@@ -1642,15 +1475,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `DesktopWindowXamlSource` | class | implemented |  |
-| `DesktopWindowXamlSourceGotFocusEventArgs` | class | implemented |  |
-| `DesktopWindowXamlSourceTakeFocusRequestedEventArgs` | class | implemented |  |
 | `ElementCompositionPreview` | class | implemented |  |
-| `WindowsXamlManager` | class | implemented |  |
-| `XamlShutdownCompletedOnThreadEventArgs` | class | implemented |  |
-| `XamlSourceFocusNavigationReason` | enum | implemented |  |
-| `XamlSourceFocusNavigationRequest` | class | implemented |  |
-| `XamlSourceFocusNavigationResult` | class | implemented |  |
 
 ## Microsoft.UI.Xaml.Input
 
@@ -1718,21 +1543,11 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `XYFocusNavigationStrategyOverride` | enum | implemented |  |
 | `XamlUICommand` | class | implemented |  |
 
-## Microsoft.UI.Xaml.Interop
-
-| Type | Kind | Status | Missing members or reason |
-|---|---|---|---|
-| `BindableVectorChangedEventHandler` | class | implemented |  |
-| `IBindableIterator` | interface | implemented |  |
-| `IBindableObservableVector` | interface | implemented |  |
-| `IBindableVectorView` | interface | implemented |  |
-
 ## Microsoft.UI.Xaml.Markup
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
 | `ContentPropertyAttribute` | class | implemented |  |
-| `FullXamlMetadataProviderAttribute` | class | implemented |  |
 | `GtkMarkupExtensionRuntime` | class | implemented |  |
 | `GtkTemplateRuntime` | class | implemented |  |
 | `IComponentConnector` | interface | implemented |  |
@@ -1740,7 +1555,6 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `IProvideValueTarget` | interface | implemented |  |
 | `IRootObjectProvider` | interface | implemented |  |
 | `IUriContext` | interface | implemented |  |
-| `IXamlBindScopeDiagnostics` | interface | implemented |  |
 | `IXamlCondition` | interface | implemented |  |
 | `IXamlMember` | interface | implemented |  |
 | `IXamlMetadataProvider` | interface | implemented |  |
@@ -1749,8 +1563,6 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `MarkupExtension` | class | implemented |  |
 | `MarkupExtensionReturnTypeAttribute` | class | implemented |  |
 | `ProvideValueTargetProperty` | class | implemented |  |
-| `XamlBinaryWriter` | class | implemented |  |
-| `XamlBinaryWriterErrorInformation` | struct | implemented |  |
 | `XamlBindingHelper` | class | implemented |  |
 | `XamlMarkupHelper` | class | implemented |  |
 | `XamlParseException` | class | implemented |  |
@@ -1800,7 +1612,6 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Matrix` | struct | implemented |  |
 | `Matrix3DProjection` | class | implemented |  |
 | `MatrixTransform` | class | implemented |  |
-| `MediaTransportControlsThumbnailRequestedEventArgs` | class | implemented |  |
 | `MicaBackdrop` | class | implemented |  |
 | `PathFigure` | class | implemented |  |
 | `PathFigureCollection` | class | implemented |  |
@@ -1837,7 +1648,6 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `TranslateTransform` | class | implemented |  |
 | `VisualTreeHelper` | class | implemented |  |
 | `XamlCompositionBrushBase` | class | implemented |  |
-| `XamlLight` | class | implemented |  |
 
 ## Microsoft.UI.Xaml.Media.Animation
 
@@ -1855,9 +1665,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ColorKeyFrame` | class | implemented |  |
 | `ColorKeyFrameCollection` | class | implemented |  |
 | `CommonNavigationTransitionInfo` | class | implemented |  |
-| `ConditionallyIndependentlyAnimatableAttribute` | class | implemented |  |
 | `ConnectedAnimation` | class | implemented |  |
-| `ConnectedAnimationComponent` | enum | implemented |  |
 | `ConnectedAnimationConfiguration` | class | implemented |  |
 | `ConnectedAnimationService` | class | implemented |  |
 | `ContentThemeTransition` | class | implemented |  |
@@ -1892,7 +1700,6 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `FadeOutThemeAnimation` | class | implemented |  |
 | `FillBehavior` | enum | implemented |  |
 | `GravityConnectedAnimationConfiguration` | class | implemented |  |
-| `IndependentlyAnimatableAttribute` | class | implemented |  |
 | `KeySpline` | class | implemented |  |
 | `KeyTime` | struct | implemented |  |
 | `LinearColorKeyFrame` | class | implemented |  |
@@ -1950,26 +1757,25 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `DownloadProgressEventArgs` | class | implemented |  |
 | `DownloadProgressEventHandler` | class | implemented |  |
 | `RenderTargetBitmap` | class | implemented |  |
-| `SoftwareBitmapSource` | class | implemented |  |
-| `SurfaceImageSource` | class | implemented |  |
 | `SvgImageSource` | class | implemented |  |
 | `SvgImageSourceFailedEventArgs` | class | implemented |  |
 | `SvgImageSourceLoadStatus` | enum | implemented |  |
 | `SvgImageSourceOpenedEventArgs` | class | implemented |  |
-| `VirtualSurfaceImageSource` | class | implemented |  |
 | `WriteableBitmap` | class | implemented |  |
 
 ## Microsoft.UI.Xaml.Media.Media3D
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
+| `CompositeTransform3D` | class | implemented |  |
 | `Matrix3D` | struct | implemented |  |
+| `PerspectiveTransform3D` | class | implemented |  |
+| `Transform3D` | class | implemented |  |
 
 ## Microsoft.UI.Xaml.Navigation
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `FrameNavigationOptions` | class | implemented |  |
 | `NavigatedEventHandler` | class | implemented |  |
 | `NavigatingCancelEventArgs` | class | implemented |  |
 | `NavigatingCancelEventHandler` | class | implemented |  |
@@ -1993,19 +1799,6 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `PaginateEventHandler` | class | implemented |  |
 | `PreviewPageCountType` | enum | implemented |  |
 | `PrintDocument` | class | implemented |  |
-
-## Microsoft.UI.Xaml.Resources
-
-| Type | Kind | Status | Missing members or reason |
-|---|---|---|---|
-| `CustomXamlResourceLoader` | class | implemented |  |
-
-## Microsoft.UI.Xaml.Settings
-
-| Type | Kind | Status | Missing members or reason |
-|---|---|---|---|
-| `XamlChangeId` | enum | implemented |  |
-| `XamlOptionalChanges` | class | implemented |  |
 
 ## Microsoft.UI.Xaml.Shapes
 
@@ -2064,10 +1857,8 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `ActivationRegistrationManager` | class | implemented |  |
 | `AppActivationArguments` | class | implemented |  |
 | `AppInstance` | class | implemented |  |
-| `AppLifecycleContract` | enum | implemented |  |
 | `ExtendedActivationKind` | enum | implemented |  |
 
 ## Microsoft.Windows.AppNotifications
@@ -2081,7 +1872,6 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `AppNotificationProgressData` | class | implemented |  |
 | `AppNotificationProgressResult` | enum | implemented |  |
 | `AppNotificationSetting` | enum | implemented |  |
-| `AppNotificationsContract` | enum | implemented |  |
 
 ## Microsoft.Windows.AppNotifications.Builder
 
@@ -2089,7 +1879,6 @@ plus every type the layer implements. A real type no corpus project uses is not 
 |---|---|---|---|
 | `AppNotificationAudioLooping` | enum | implemented |  |
 | `AppNotificationBuilder` | class | implemented |  |
-| `AppNotificationBuilderContract` | enum | implemented |  |
 | `AppNotificationButton` | class | implemented |  |
 | `AppNotificationButtonStyle` | enum | implemented |  |
 | `AppNotificationComboBox` | class | implemented |  |
@@ -2100,28 +1889,6 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `AppNotificationSoundEvent` | enum | implemented |  |
 | `AppNotificationTextProperties` | class | implemented |  |
 
-## Microsoft.Windows.ApplicationModel.Background
-
-| Type | Kind | Status | Missing members or reason |
-|---|---|---|---|
-| `BackgroundTaskContract` | enum | implemented |  |
-
-## Microsoft.Windows.ApplicationModel.DynamicDependency
-
-| Type | Kind | Status | Missing members or reason |
-|---|---|---|---|
-| `AddPackageDependencyOptions` | class | implemented |  |
-| `Bootstrap` | class | implemented |  |
-| `CreatePackageDependencyOptions` | class | implemented |  |
-| `DynamicDependencyContract` | enum | implemented |  |
-| `PackageDependency` | class | implemented |  |
-| `PackageDependencyContext` | class | implemented |  |
-| `PackageDependencyContextId` | struct | implemented |  |
-| `PackageDependencyLifetimeArtifactKind` | enum | implemented |  |
-| `PackageDependencyProcessorArchitectures` | enum | implemented |  |
-| `PackageDependencyRank` | class | implemented |  |
-| `PackageVersion` | struct | implemented |  |
-
 ## Microsoft.Windows.ApplicationModel.Resources
 
 | Type | Kind | Status | Missing members or reason |
@@ -2129,7 +1896,6 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `IResourceContext` | interface | implemented |  |
 | `IResourceManager` | interface | implemented |  |
 | `KnownResourceQualifierName` | class | implemented |  |
-| `MrtCoreContract` | enum | implemented |  |
 | `ResourceCandidate` | class | implemented |  |
 | `ResourceCandidateKind` | enum | implemented |  |
 | `ResourceContext` | class | implemented |  |
@@ -2142,18 +1908,10 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `DeploymentContract` | enum | implemented |  |
 | `DeploymentInitializeOptions` | class | implemented |  |
 | `DeploymentManager` | class | implemented |  |
 | `DeploymentResult` | class | implemented |  |
 | `DeploymentStatus` | enum | implemented |  |
-| `ReleaseInfo` | class | implemented |  |
-| `RuntimeCompatibilityChange` | enum | implemented |  |
-| `RuntimeCompatibilityContract` | enum | implemented |  |
-| `RuntimeCompatibilityOptions` | class | implemented |  |
-| `RuntimeInfo` | class | implemented |  |
-| `VersionInfoContract` | enum | implemented |  |
-| `WindowsAppRuntimeVersion` | struct | implemented |  |
 
 ## Microsoft.Windows.BadgeNotifications
 
@@ -2161,90 +1919,16 @@ plus every type the layer implements. A real type no corpus project uses is not 
 |---|---|---|---|
 | `BadgeNotificationGlyph` | enum | implemented |  |
 | `BadgeNotificationManager` | class | implemented |  |
-| `BadgeNotificationsContract` | enum | implemented |  |
-
-## Microsoft.Windows.Foundation
-
-| Type | Kind | Status | Missing members or reason |
-|---|---|---|---|
-| `DecimalContract` | enum | implemented |  |
-| `DecimalExtensions` | class | implemented |  |
-| `DecimalHelper` | class | implemented |  |
-| `DecimalValue` | struct | implemented |  |
-
-## Microsoft.Windows.Globalization
-
-| Type | Kind | Status | Missing members or reason |
-|---|---|---|---|
-| `ApplicationLanguages` | class | implemented |  |
-
-## Microsoft.Windows.Management.Deployment
-
-| Type | Kind | Status | Missing members or reason |
-|---|---|---|---|
-| `AddPackageOptions` | class | implemented |  |
-| `EnsureReadyOptions` | class | implemented |  |
-| `IPackageValidator` | interface | implemented |  |
-| `PackageCertificateEkuValidator` | class | implemented |  |
-| `PackageDeploymentContract` | enum | implemented |  |
-| `PackageDeploymentFeature` | enum | implemented |  |
-| `PackageDeploymentManager` | class | implemented |  |
-| `PackageDeploymentProgress` | struct | implemented |  |
-| `PackageDeploymentProgressStatus` | enum | implemented |  |
-| `PackageDeploymentResult` | class | implemented |  |
-| `PackageDeploymentStatus` | enum | implemented |  |
-| `PackageFamilyNameValidator` | class | implemented |  |
-| `PackageMinimumVersionValidator` | class | implemented |  |
-| `PackageReadyOrNewerAvailableStatus` | enum | implemented |  |
-| `PackageRuntimeManager` | class | implemented |  |
-| `PackageSet` | class | implemented |  |
-| `PackageSetItem` | class | implemented |  |
-| `PackageSetItemRuntimeDisposition` | class | implemented |  |
-| `PackageSetRuntimeDisposition` | class | implemented |  |
-| `PackageValidationEventArgs` | class | implemented |  |
-| `PackageValidationEventSource` | class | implemented |  |
-| `PackageValidationHandler` | class | implemented |  |
-| `PackageVolume` | class | implemented |  |
-| `PackageVolumeFeature` | enum | implemented |  |
-| `ProvisionPackageOptions` | class | implemented |  |
-| `RegisterPackageOptions` | class | implemented |  |
-| `RemovePackageOptions` | class | implemented |  |
-| `StagePackageOptions` | class | implemented |  |
-| `StubPackageOption` | enum | implemented |  |
 
 ## Microsoft.Windows.Media.Capture
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `CameraCaptureUI` | class | implemented |  |
-| `CameraCaptureUIContract` | enum | implemented |  |
-| `CameraCaptureUIMaxPhotoResolution` | enum | implemented |  |
-| `CameraCaptureUIMaxVideoResolution` | enum | implemented |  |
-| `CameraCaptureUIMode` | enum | implemented |  |
-| `CameraCaptureUIPhotoCaptureSettings` | class | implemented |  |
-| `CameraCaptureUIPhotoFormat` | enum | implemented |  |
-| `CameraCaptureUIVideoCaptureSettings` | class | implemented |  |
-| `CameraCaptureUIVideoFormat` | enum | implemented |  |
-
-## Microsoft.Windows.PushNotifications
-
-| Type | Kind | Status | Missing members or reason |
-|---|---|---|---|
-| `PushNotificationChannel` | class | implemented |  |
-| `PushNotificationChannelStatus` | enum | implemented |  |
-| `PushNotificationCreateChannelResult` | class | implemented |  |
-| `PushNotificationCreateChannelStatus` | struct | implemented |  |
-| `PushNotificationManager` | class | implemented |  |
-| `PushNotificationReceivedEventArgs` | class | implemented |  |
-| `PushNotificationsContract` | enum | implemented |  |
-
-## Microsoft.Windows.Security.AccessControl
-
-| Type | Kind | Status | Missing members or reason |
-|---|---|---|---|
-| `AccessControlContract` | enum | implemented |  |
-| `AppContainerNameAndAccess` | struct | implemented |  |
-| `SecurityDescriptorHelpers` | class | implemented |  |
+| `CameraCaptureUI` | class | unsupported |  |
+| `CameraCaptureUIMaxVideoResolution` | enum | unsupported |  |
+| `CameraCaptureUIMode` | enum | unsupported |  |
+| `CameraCaptureUIPhotoFormat` | enum | unsupported |  |
+| `CameraCaptureUIVideoFormat` | enum | unsupported |  |
 
 ## Microsoft.Windows.Storage
 
@@ -2252,7 +1936,6 @@ plus every type the layer implements. A real type no corpus project uses is not 
 |---|---|---|---|
 | `ApplicationData` | class | implemented |  |
 | `ApplicationDataContainer` | class | implemented |  |
-| `ApplicationDataContract` | enum | implemented |  |
 | `ApplicationDataCreateDisposition` | enum | implemented |  |
 | `ApplicationDataLocality` | enum | implemented |  |
 
@@ -2267,29 +1950,6 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `PickFolderResult` | class | implemented |  |
 | `PickerLocationId` | enum | implemented |  |
 | `PickerViewMode` | enum | implemented |  |
-| `StoragePickersContract` | enum | implemented |  |
-
-## Microsoft.Windows.System
-
-| Type | Kind | Status | Missing members or reason |
-|---|---|---|---|
-| `EnvironmentManager` | class | implemented |  |
-| `EnvironmentManagerContract` | enum | implemented |  |
-
-## Microsoft.Windows.System.Power
-
-| Type | Kind | Status | Missing members or reason |
-|---|---|---|---|
-| `BatteryStatus` | enum | implemented |  |
-| `DisplayStatus` | enum | implemented |  |
-| `EffectivePowerMode` | enum | implemented |  |
-| `EnergySaverStatus` | enum | implemented |  |
-| `PowerManager` | class | implemented |  |
-| `PowerNotificationsContract` | enum | implemented |  |
-| `PowerSourceKind` | enum | implemented |  |
-| `PowerSupplyStatus` | enum | implemented |  |
-| `SystemSuspendStatus` | enum | implemented |  |
-| `UserPresenceStatus` | enum | implemented |  |
 
 ## System
 
@@ -2328,14 +1988,9 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `EnteredBackgroundEventArgs` | class | implemented |  |
-| `LeavingBackgroundEventArgs` | class | implemented |  |
 | `Package` | class | implemented |  |
 | `PackageId` | class | implemented |  |
 | `PackageVersion` | struct | implemented |  |
-| `SuspendingDeferral` | class | implemented |  |
-| `SuspendingEventArgs` | class | implemented |  |
-| `SuspendingOperation` | class | implemented |  |
 
 ## Windows.ApplicationModel.Activation
 
@@ -2351,7 +2006,6 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `IStartupTaskActivatedEventArgs` | interface | implemented |  |
 | `LaunchActivatedEventArgs` | class | implemented |  |
 | `ProtocolActivatedEventArgs` | class | implemented |  |
-| `StartupTaskActivatedEventArgs` | class | implemented |  |
 
 ## Windows.ApplicationModel.Contacts
 
@@ -2415,14 +2069,11 @@ plus every type the layer implements. A real type no corpus project uses is not 
 |---|---|---|---|
 | `AsyncActionCompletedHandler` | class | implemented |  |
 | `AsyncOperationCompletedHandler`1` | class | implemented |  |
-| `AsyncOperationProgressHandler`2` | class | implemented |  |
-| `AsyncOperationWithProgressCompletedHandler`2` | class | implemented |  |
 | `AsyncStatus` | enum | implemented |  |
 | `Deferral` | class | implemented |  |
 | `DeferralCompletedHandler` | class | implemented |  |
 | `IAsyncAction` | interface | implemented |  |
 | `IAsyncInfo` | interface | implemented |  |
-| `IAsyncOperationWithProgress`2` | interface | implemented |  |
 | `IAsyncOperation`1` | interface | implemented |  |
 | `IMemoryBuffer` | interface | implemented |  |
 | `IMemoryBufferReference` | interface | implemented |  |
@@ -2485,13 +2136,6 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `PointInt32` | struct | implemented |  |
 | `RectInt32` | struct | implemented |  |
 | `SizeInt32` | struct | implemented |  |
-
-## Windows.Graphics.Effects
-
-| Type | Kind | Status | Missing members or reason |
-|---|---|---|---|
-| `IGraphicsEffect` | interface | implemented |  |
-| `IGraphicsEffectSource` | interface | implemented |  |
 
 ## Windows.Graphics.Imaging
 

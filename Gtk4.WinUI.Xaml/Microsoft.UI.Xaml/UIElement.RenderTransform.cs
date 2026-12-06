@@ -31,6 +31,7 @@ public partial class UIElement
 			OnRenderTransformApplied();
 		}
 		ApplyProjectionToPeer(dp, value);
+		ApplyTransform3DToPeer(dp, value);
 	}
 
 	/// <summary>

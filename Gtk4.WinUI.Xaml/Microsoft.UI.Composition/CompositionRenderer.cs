@@ -1,5 +1,6 @@
 using System;
 using System.Numerics;
+using Microsoft.UI.Composition.Scenes;
 using Color = global::Windows.UI.Color;
 
 namespace Microsoft.UI.Composition;
@@ -50,6 +51,10 @@ static partial class CompositionRenderer
 			else
 				cr.NewPath();
 			spritePattern?.Dispose();
+		}
+		else if (visual is SceneVisual sceneVisual)
+		{
+			PaintScene(cr, sceneVisual, size);
 		}
 		else if (visual is ShapeVisual shapeVisual)
 		{
