@@ -17,7 +17,7 @@ public partial class TextBox : Control
 		HorizontalContentAlignment = HorizontalAlignment.Left;
 		var peer = (WpfC.TextBox)Peer;
 		peer.TextChanged += (s, e) => OnPeerTextChanged();
-		peer.SelectionChanged += (s, e) => _selectionChanged?.Invoke(this, new RoutedEventArgs { OriginalSource = this });
+		peer.SelectionChanged += (s, e) => OnPeerSelectionChanged();
 		ApplyFluentLook(ThemeResources.LookupTheme);
 	}
 

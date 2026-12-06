@@ -11,7 +11,7 @@ namespace Microsoft.UI.Xaml.Controls;
 /// <see cref="ToolTipService"/> from a plain value; <see cref="IsOpen"/> shows one by hand. Template settings and
 /// the placement rectangle are not implemented.
 /// </summary>
-public class ToolTip : ContentControl
+public partial class ToolTip : ContentControl
 {
 	RoutedEventHandler? _opened;
 	RoutedEventHandler? _closed;
