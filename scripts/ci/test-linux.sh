@@ -112,7 +112,24 @@ run_winui_tests() {
       dotnet test Gtk4.WinUI.Tests -c Debug --no-build --logger trx --blame \
         --blame-hang --blame-hang-timeout 2m --blame-hang-dump-type full
 }
-run_annotated "Linux WinUI.Tests" run_winui_tests || failed=1
+# The test process has also died without a runtime dump, its output cut mid-line (run 47651137536), which points at a
+# kill from outside, such as the OOM killer. Sample its memory every 10 s so a failure shows whether it was growing.
+( while sleep 10; do
+    ps -eo rss=,args= --sort=-rss 2>/dev/null | head -n 2 |
+      awk -v t="$(date +%T)" '{ printf "%s rss=%d MB %s\n", t, $1/1024, substr($0, index($0, $2), 90) }'
+  done ) > winui-memory.log 2>&1 &
+sampler=$!
+winui_failed=0
+run_annotated "Linux WinUI.Tests" run_winui_tests || winui_failed=1
+kill "$sampler" 2>/dev/null || true
+if [ "$winui_failed" = 1 ]; then
+  failed=1
+  echo "== WinUI test process memory (last samples) =="
+  tail -n 30 winui-memory.log
+  free -m
+  echo "== kernel OOM kills =="
+  sudo dmesg 2>/dev/null | grep -iE "out of memory|killed process|oom" | tail -n 20 || true
+fi
 dumps=$(find winui-dumps Gtk4.WinUI.Tests/TestResults \( -name "core.*" -o -name "*.dmp" \) 2>/dev/null)
 if [ -n "$dumps" ]; then
   echo "== managed stacks of the crashed or hung WinUI test host =="
