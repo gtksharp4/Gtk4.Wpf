@@ -23,6 +23,8 @@ public sealed partial class RichEditTextDocument
 			_owner = owner;
 		}
 
+		public TextFormatStore Formats => _owner.Formats;
+
 		public string Text
 		{
 			get => (_owner._get() ?? string.Empty).Replace("\r\n", "\n").Replace('\r', '\n');

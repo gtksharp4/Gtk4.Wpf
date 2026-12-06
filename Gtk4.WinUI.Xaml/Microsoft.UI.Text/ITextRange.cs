@@ -1,18 +1,22 @@
 namespace Microsoft.UI.Text;
 
 /// <summary>
-/// A span of the text of a <see cref="Microsoft.UI.Xaml.Controls.RichEditBox"/>. The box holds plain text, so the
-/// members of the real interface that read or write formatting (CharacterFormat, ParagraphFormat, FormattedText, Link,
-/// Gravity), clipboard, points, rectangles and images are not part of it. Positions are character indexes in the
-/// text; a paragraph break counts as one character. Ranges do not follow edits made through other ranges.
+/// A span of the text of a <see cref="Microsoft.UI.Xaml.Controls.RichEditBox"/>. CharacterFormat and ParagraphFormat
+/// read and write the character and paragraph formats (see <see cref="ITextCharacterFormat"/>). The members of the real
+/// interface for FormattedText, Link, Gravity, clipboard, points, rectangles and images are not part of it. Positions
+/// are character indexes in the text; a paragraph break counts as one character. Ranges do not follow edits made through other ranges.
 /// </summary>
 public interface ITextRange
 {
 	char Character { get; set; }
 
+	ITextCharacterFormat CharacterFormat { get; set; }
+
 	int EndPosition { get; set; }
 
 	int Length { get; }
+
+	ITextParagraphFormat ParagraphFormat { get; set; }
 
 	int StartPosition { get; set; }
 
