@@ -90,12 +90,12 @@ public sealed partial class AppWindowTitleBar
 
 	public int RightInset => ExtendsContentIntoTitleBar && _owner != null ? _owner.CaptionButtonsInset : 0;
 
-	internal RectInt32[] DragRectangles { get; private set; } = System.Array.Empty<RectInt32>();
+	internal RectInt32[] DragRectangles { get; private set; } = global::System.Array.Empty<RectInt32>();
 
 	public static bool IsCustomizationSupported() => true;
 
 	/// <summary>Stored only: the drag area is the strip of the title bar height.</summary>
-	public void SetDragRectangles(RectInt32[] value) => DragRectangles = value ?? System.Array.Empty<RectInt32>();
+	public void SetDragRectangles(RectInt32[] value) => DragRectangles = value ?? global::System.Array.Empty<RectInt32>();
 
 	public void ResetToDefault()
 	{

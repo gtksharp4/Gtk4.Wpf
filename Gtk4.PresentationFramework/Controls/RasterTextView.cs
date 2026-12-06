@@ -33,6 +33,9 @@ sealed class RasterTextView : Gtk.TextView
 
 	internal bool IsRastering => _active;
 
+	/// <summary>Re-evaluates the raster after text tags were applied or removed (the raster draws no tags).</summary>
+	internal void RefreshRaster() => Sync();
+
 	readonly struct Paragraph
 	{
 		internal readonly Pango.Layout Layout;
@@ -51,7 +54,8 @@ sealed class RasterTextView : Gtk.TextView
 	{
 		if (WpfTextRaster.StockOnly || ScaleFactor != 1 || Width <= 0 || Height <= 0 || Buffer.HasSelection ||
 			Justification != Gtk.Justification.Left || Indent != 0 || PixelsAboveLines != 0 || PixelsBelowLines != 0 ||
-			PixelsInsideWrap != 0 || Direction != Gtk.TextDirection.Ltr || Buffer.CharCount > MaxLength)
+			PixelsInsideWrap != 0 || Direction != Gtk.TextDirection.Ltr || Buffer.CharCount > MaxLength ||
+			Buffer.TagTable.Size > 0)
 			return null;
 		var wrap = WrapMode switch
 		{

@@ -80,14 +80,14 @@ public sealed class DebugSettings
 	internal void RaiseBindingFailed(string message)
 	{
 		if (IsBindingTracingEnabled)
-			System.Diagnostics.Debug.WriteLine(message);
+			global::System.Diagnostics.Debug.WriteLine(message);
 		BindingFailed?.Invoke(this, new BindingFailedEventArgs(message));
 	}
 
 	internal void RaiseResourceReferenceFailed(string message)
 	{
 		if (IsXamlResourceReferenceTracingEnabled)
-			System.Diagnostics.Debug.WriteLine(message);
+			global::System.Diagnostics.Debug.WriteLine(message);
 		XamlResourceReferenceFailed?.Invoke(this, new XamlResourceReferenceFailedEventArgs(message));
 	}
 }

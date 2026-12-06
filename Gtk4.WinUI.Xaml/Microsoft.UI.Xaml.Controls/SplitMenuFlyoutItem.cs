@@ -55,7 +55,7 @@ public class SplitMenuFlyoutItem : MenuFlyoutItem
 			Content = "\u203A",
 			Padding = new Wpf.Thickness(8, 0, 4, 0),
 			BorderThickness = new Wpf.Thickness(0),
-			Background = System.Windows.Media.Brushes.Transparent,
+			Background = global::System.Windows.Media.Brushes.Transparent,
 			VerticalAlignment = Wpf.VerticalAlignment.Stretch,
 			IsEnabled = IsEnabled,
 		};

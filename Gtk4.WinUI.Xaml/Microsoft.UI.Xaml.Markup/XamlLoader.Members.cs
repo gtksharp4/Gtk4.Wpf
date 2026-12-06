@@ -295,7 +295,7 @@ sealed partial class XamlLoader
 	void ProcessChildren(object obj, Type type, XElement e)
 	{
 		var items = new List<Node>();
-		var text = new System.Text.StringBuilder();
+		var text = new global::System.Text.StringBuilder();
 		void Flush()
 		{
 			string t = _whitespace.Replace(text.ToString(), " ");

@@ -103,6 +103,11 @@ public sealed class StepEasingFunction : CompositionEasingFunction
 			return 1f;
 		if (progress <= 0f)
 			return 0f;
-		return (float)Math.Floor(progress * steps) / steps;
+		int step = (int)Math.Floor(progress * steps);
+		// A single-frame initial step is left at the first moment; a single-frame final step is only reached at
+		// progress 1 (which already returns above).
+		if (IsInitialStepSingleFrame)
+			step = Math.Max(step, InitialStep + 1);
+		return Math.Min(1f, (float)step / steps);
 	}
 }

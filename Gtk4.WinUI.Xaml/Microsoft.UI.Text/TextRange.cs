@@ -6,6 +6,8 @@ namespace Microsoft.UI.Text;
 /// <summary>The text a <see cref="TextRange"/> reads and replaces: the whole story, paragraphs separated by LF.</summary>
 interface ITextStory
 {
+	TextFormatStore Formats { get; }
+
 	string Text { get; set; }
 }
 
@@ -14,7 +16,7 @@ interface ITextStory
 /// paragraph break, with the spaces after it), Sentence, Paragraph, Line and HardParagraph (all the paragraph), Story.
 /// Other units are not supported: Move, Expand and the like answer 0 and change nothing.
 /// </summary>
-class TextRange : ITextRange
+partial class TextRange : ITextRange
 {
 	readonly ITextStory _story;
 	int _start;

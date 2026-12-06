@@ -142,7 +142,7 @@ public partial class Control
 		if (_templateRoot == null)
 			return;
 		DetachTriggers();
-		foreach (var group in VisualStateManager.GroupsOf(_templateRoot) ?? new System.Collections.Generic.List<VisualStateGroup>())
+		foreach (var group in VisualStateManager.GroupsOf(_templateRoot) ?? new global::System.Collections.Generic.List<VisualStateGroup>())
 		{
 			group.StopTransitions();
 			group.CurrentState?.Deactivate();

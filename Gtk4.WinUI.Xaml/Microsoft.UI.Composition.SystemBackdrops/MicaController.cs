@@ -1,0 +1,104 @@
+using System;
+using global::Windows.Foundation;
+using global::Windows.UI;
+
+namespace Microsoft.UI.Composition.SystemBackdrops;
+
+/// <summary>
+/// A controller of the Mica material.
+/// <see cref="IsSupported"/> is false: GTK cannot draw the Windows compositor's material behind a window, as on a
+/// Windows system without the feature. <see cref="AddSystemBackdropTarget"/> and
+/// <see cref="RemoveSystemBackdropTarget"/> return false and keep no target.
+/// <see cref="SetSystemBackdropConfiguration"/> stores the configuration, and <see cref="State"/> follows its
+/// <see cref="SystemBackdropConfiguration.IsHighContrast"/> (<see cref="SystemBackdropState.HighContrast"/>, else
+/// <see cref="SystemBackdropState.Fallback"/>). The colour and opacity properties keep their values.
+/// <c>SetTarget</c> of the Windows App SDK is not declared: its parameter types are not part of the layer.
+/// </summary>
+public sealed class MicaController : ISystemBackdropControllerWithTargets, IClosableNotifier
+{
+	readonly BackdropControllerCore _core;
+
+	public MicaController()
+	{
+		_core = new BackdropControllerCore(this);
+	}
+
+	public Color FallbackColor
+	{
+		get => _core.FallbackColor;
+		set => _core.FallbackColor = value;
+	}
+
+	public bool IsClosed => _core.IsClosed;
+
+	public MicaKind Kind { get; set; }
+
+	public float LuminosityOpacity
+	{
+		get => _core.LuminosityOpacity;
+		set => _core.LuminosityOpacity = value;
+	}
+
+	public SystemBackdropState State => _core.State;
+
+	public Color TintColor
+	{
+		get => _core.TintColor;
+		set => _core.TintColor = value;
+	}
+
+	public float TintOpacity
+	{
+		get => _core.TintOpacity;
+		set => _core.TintOpacity = value;
+	}
+
+	public event TypedEventHandler<ISystemBackdropControllerWithTargets, object> StateChanged
+	{
+		add => _core.StateChanged += value;
+		remove => _core.StateChanged -= value;
+	}
+
+	public event ClosableNotifierHandler Closed
+	{
+		add => _core.Closed += value;
+		remove => _core.Closed -= value;
+	}
+
+	/// <summary>Never raised: the layer has no framework shutdown notification.</summary>
+	public event ClosableNotifierHandler FrameworkClosed
+	{
+		add => _core.FrameworkClosed += value;
+		remove => _core.FrameworkClosed -= value;
+	}
+
+	/// <summary>False: GTK cannot draw this material.</summary>
+	public static bool IsSupported() => false;
+
+	/// <summary>Restores the tint, fallback and opacity values to those of the application theme.</summary>
+	public void ResetProperties()
+	{
+		_core.ResetProperties();
+	}
+
+	/// <summary>Always false: GTK cannot draw this material behind a target.</summary>
+	public bool AddSystemBackdropTarget(ICompositionSupportsSystemBackdrop systemBackdropTarget) => false;
+
+	public void RemoveAllSystemBackdropTargets()
+	{
+	}
+
+	/// <summary>Always false: no target is ever added.</summary>
+	public bool RemoveSystemBackdropTarget(ICompositionSupportsSystemBackdrop systemBackdropTarget) => false;
+
+	public void SetSystemBackdropConfiguration(SystemBackdropConfiguration configuration)
+	{
+		_core.SetConfiguration(configuration);
+	}
+
+	/// <summary>Closes the controller: <see cref="IsClosed"/> becomes true and <see cref="Closed"/> is raised once.</summary>
+	public void Dispose()
+	{
+		_core.Close();
+	}
+}

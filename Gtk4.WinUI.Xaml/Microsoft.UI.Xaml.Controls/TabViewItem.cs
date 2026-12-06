@@ -72,7 +72,7 @@ public partial class TabViewItem : ListViewItem
 	{
 	}
 
-	internal override IEnumerable<DependencyObject> LogicalChildren => System.Array.Empty<DependencyObject>();
+	internal override IEnumerable<DependencyObject> LogicalChildren => global::System.Array.Empty<DependencyObject>();
 
 	internal override void ApplyToPeer(DependencyProperty dp, object? value)
 	{

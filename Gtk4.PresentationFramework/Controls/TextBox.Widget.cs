@@ -78,6 +78,7 @@ public partial class TextBox
 		ApplyChrome(_scrolled);
 		ApplyScrollPolicy();
 		_scrolled.Child = _textView;
+		RaiseFormatViewSynced();
 		return _scrolled;
 	}
 
@@ -129,6 +130,8 @@ public partial class TextBox
 				_entry.Text = text;
 			else if (_textView != null && _textView.Buffer.Text != text)
 				_textView.Buffer.Text = text;
+			if (_textView != null)
+				RaiseFormatViewSynced();
 		}
 		finally { _updating = false; }
 	}

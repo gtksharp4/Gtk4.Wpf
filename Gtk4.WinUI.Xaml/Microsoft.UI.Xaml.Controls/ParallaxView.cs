@@ -167,7 +167,7 @@ public class ParallaxView : FrameworkElement
 
 	internal override Wpf.FrameworkElement CreatePeer() => new HostedPanel();
 
-	internal override System.Collections.Generic.IEnumerable<DependencyObject> LogicalChildren
+	internal override global::System.Collections.Generic.IEnumerable<DependencyObject> LogicalChildren
 	{
 		get
 		{

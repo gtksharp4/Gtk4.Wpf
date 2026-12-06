@@ -156,7 +156,7 @@ public sealed class VisualState : DependencyObject
 			}
 			catch (Exception e) when (e is ArgumentException or InvalidCastException or FormatException)
 			{
-				System.Diagnostics.Debug.WriteLine("VisualState " + Name + ": cannot set " + slot.Property + ": " + e.Message);
+				global::System.Diagnostics.Debug.WriteLine("VisualState " + Name + ": cannot set " + slot.Property + ": " + e.Message);
 			}
 		}
 		if (startStoryboard)
@@ -179,7 +179,7 @@ public sealed class VisualState : DependencyObject
 			}
 			catch (Exception e) when (e is ArgumentException or InvalidCastException or FormatException)
 			{
-				System.Diagnostics.Debug.WriteLine(
+				global::System.Diagnostics.Debug.WriteLine(
 					"VisualState " + Name + ": cannot set " + slot.Property + ": " + e.Message);
 			}
 		}

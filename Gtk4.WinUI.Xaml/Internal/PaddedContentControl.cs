@@ -9,7 +9,7 @@ namespace Microsoft.UI.Xaml;
 sealed class PaddedContentControl : WpfC.ContentControl
 {
 	ElementCssStyle? _style;
-	System.Windows.CornerRadius _radius;
+	global::System.Windows.CornerRadius _radius;
 
 	protected override Gtk.Widget CreateWidget()
 	{
@@ -25,7 +25,7 @@ sealed class PaddedContentControl : WpfC.ContentControl
 		InvalidateMeasure();
 	}
 
-	public void ApplyCornerRadius(System.Windows.CornerRadius radius)
+	public void ApplyCornerRadius(global::System.Windows.CornerRadius radius)
 	{
 		_radius = radius;
 		ApplyPadding();

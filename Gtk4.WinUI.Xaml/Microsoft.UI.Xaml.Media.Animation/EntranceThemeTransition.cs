@@ -86,5 +86,5 @@ public sealed class ContinuumNavigationTransitionInfo : NavigationTransitionInfo
 		Check(element).SetValue(IsExitElementProperty, value);
 
 	static UIElement Check(UIElement element) =>
-		element ?? throw new System.ArgumentNullException(nameof(element));
+		element ?? throw new global::System.ArgumentNullException(nameof(element));
 }

@@ -118,7 +118,7 @@ public partial class MediaPlayerElement : Control
 		if (dp == SourceProperty)
 			MediaPlayer.Source = (IMediaPlaybackSource?)value;
 		else if (dp == StretchProperty && _player != null)
-			_player.Engine.Stretch = (System.Windows.Media.Stretch)(int)(Stretch)value!;
+			_player.Engine.Stretch = (global::System.Windows.Media.Stretch)(int)(Stretch)value!;
 		else if (dp == AreTransportControlsEnabledProperty || dp == TransportControlsProperty)
 			UpdateTransport(dp, value);
 		else if (dp == AutoPlayProperty && _ownsPlayer)
@@ -129,7 +129,7 @@ public partial class MediaPlayerElement : Control
 	{
 		_player = player;
 		_ownsPlayer = owned;
-		player.Engine.Stretch = (System.Windows.Media.Stretch)(int)Stretch;
+		player.Engine.Stretch = (global::System.Windows.Media.Stretch)(int)Stretch;
 		Rebuild();
 		SetValue(MediaPlayerProperty, player);
 	}

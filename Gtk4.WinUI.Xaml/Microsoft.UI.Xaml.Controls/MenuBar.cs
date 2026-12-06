@@ -26,7 +26,7 @@ public class MenuBarItem : Control
 	public MenuBarItem()
 	{
 		_frame.Child = _title;
-		ContentHost.Set(this, (System.Windows.Controls.ContentControl)Peer, _frame);
+		ContentHost.Set(this, (global::System.Windows.Controls.ContentControl)Peer, _frame);
 		_frame.PointerEntered += (s, e) => { _hover = true; UpdateVisual(); };
 		_frame.PointerExited += (s, e) => { _hover = false; UpdateVisual(); };
 		_frame.Tapped += (s, e) =>
@@ -119,7 +119,7 @@ public class MenuBar : Control
 	public MenuBar()
 	{
 		_items = new NotifyingList<MenuBarItem>(SyncItems);
-		ContentHost.Set(this, (System.Windows.Controls.ContentControl)Peer, _row);
+		ContentHost.Set(this, (global::System.Windows.Controls.ContentControl)Peer, _row);
 		HorizontalAlignment = HorizontalAlignment.Stretch;
 		Loaded += (s, e) => Hook();
 		Unloaded += (s, e) => Unhook();

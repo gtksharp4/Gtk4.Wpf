@@ -194,6 +194,7 @@ Implemented types whose behaviour has a documented gap (the type exists, so it i
   `ChildrenTransitions`, `ContentTransitions` and `ItemContainerTransitions`. `ContinuumNavigationTransitionInfo` is stored only.
 - `RadialGradientBrush.InterpolationSpace`: Hsl and linear spaces are drawn as 16 sRGB sub-stops per segment.
 - `CompositionTarget`: `Rendering` and `Rendered` come from the WPF layer's 16 ms frame callback; `SurfaceContentsLost` never fires.
+- `Microsoft.UI.Content`: `XamlRoot.ContentIsland` follows the window (size, GTK scale factor, visibility, window and display ids; the layout direction is the window surface's, not the content's `FlowDirection`). `ContentIsland.GetByVisual` does not resolve the visual of an element in the window (element visuals are not parented to the island root); `ContentIsland.Create` and `ChildSiteLink` place a child island's root visual in the placement visual (size, transform, pointer hit testing, visibility from the link). `ContentIsland.RequestSize` is only recorded (`ContentSiteView.RequestedSize`); the window origin of `ContentCoordinateConverter` is `AppWindow.Position`. Not implemented: `CreateForSystemVisual` and the other system-composition members, `SystemBackdrop`, `Popups`, `IsHitTestVisibleWhenTransparent`, automation providers, `ContentSite`, `ContentSiteEnvironment`, the site bridges and `ContentEnvironmentSettingChangedEventArgs`.
 - `UIElement.Rotation`, `Scale`, `CenterPoint`, `TransformMatrix`: the element's visual transform, composed after its
   `RenderTransform` (about `RenderTransformOrigin`); `RotationAxis` and the z parts are stored, the engine draws in 2D.
 
@@ -214,12 +215,6 @@ Microsoft.UI.Composition.CompositionEffectFactory | effects need an effect graph
 Microsoft.UI.Composition.CompositionEffectSourceParameter | effects need an effect graph evaluated by the GPU compositor, which GTK does not offer
 Microsoft.UI.Composition.CompositionGraphicsDevice | the Win2D / Direct3D interop device has no GTK counterpart
 Microsoft.UI.Composition.CompositionMipmapSurface | surfaces come from the Win2D / Direct3D interop device, which has no GTK counterpart
-Microsoft.UI.Composition.ICompositionSupportsSystemBackdrop | system backdrops (Mica, acrylic) are drawn by the Windows compositor behind the window; GTK has no equivalent
-Microsoft.UI.Composition.SystemBackdrops.DesktopAcrylicController | system backdrops are drawn by the Windows compositor behind the window; GTK has no equivalent
-Microsoft.UI.Composition.SystemBackdrops.DesktopAcrylicKind | system backdrops are drawn by the Windows compositor behind the window; GTK has no equivalent
-Microsoft.UI.Composition.SystemBackdrops.MicaController | system backdrops are drawn by the Windows compositor behind the window; GTK has no equivalent
-Microsoft.UI.Composition.SystemBackdrops.SystemBackdropConfiguration | system backdrops are drawn by the Windows compositor behind the window; GTK has no equivalent
-Microsoft.UI.Composition.SystemBackdrops.SystemBackdropTheme | system backdrops are drawn by the Windows compositor behind the window; GTK has no equivalent
 Microsoft.UI.Composition.Scenes.SceneAlphaMode | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart
 Microsoft.UI.Composition.Scenes.SceneAttributeSemantic | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart
 Microsoft.UI.Composition.Scenes.SceneMesh | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart
@@ -245,11 +240,8 @@ Microsoft.UI.Xaml.Controls.InkToolbarPencilButton | part of the ink toolbar, whi
 Microsoft.UI.Xaml.Controls.InkToolbarToolButton | part of the ink toolbar, which needs an InkCanvas
 Microsoft.UI.Xaml.Controls.MapControl | needs a map service (Bing Maps tiles and a service token); there is no portable equivalent
 Microsoft.UI.Text.TextConstants | the undefined and auto values are sentinels of the Windows rich edit engine that the metadata does not state
-Microsoft.UI.Text.ITextRange.CharacterFormat | the RichEditBox holds plain text: there are no character formats
-Microsoft.UI.Text.ITextRange.ParagraphFormat | the RichEditBox holds plain text: there are no paragraph formats
 Microsoft.UI.Text.RichEditTextDocument.GetMathML | the RichEditBox does not render or edit math
 Microsoft.UI.Text.RichEditTextDocument.SetMathML | the RichEditBox does not render or edit math
-Microsoft.UI.System.ThemeSettings | the namespace Microsoft.UI.System, once declared, makes every bare System.* reference in the layer's own Microsoft.UI.* code resolve into it; the type waits for a sweep of those references to global::System. The high-contrast reading it would give is available as Windows.UI.ViewManagement.AccessibilitySettings.
 WinRT.ComWrappersSupport | its members marshal COM objects and interface pointers (InitializeComWrappers, TryUnwrapObject, CreateCCWForObject); the layer has no COM objects to wrap
 ```
 

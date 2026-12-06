@@ -38,7 +38,7 @@ public partial class ProgressBar
 		_determinateIndicator.Visibility = indeterminate ? Visibility.Collapsed : Visibility.Visible;
 		_indeterminateIndicator.Visibility = indeterminate ? Visibility.Visible : Visibility.Collapsed;
 		double range = Maximum - Minimum;
-		double fraction = range <= 0 ? 0 : System.Math.Max(0, System.Math.Min(1, (Value - Minimum) / range));
+		double fraction = range <= 0 ? 0 : global::System.Math.Max(0, global::System.Math.Min(1, (Value - Minimum) / range));
 		_determinateIndicator.Width = width * fraction;
 		_indeterminateIndicator.Width = width * SegmentShare;
 		if (indeterminate && width > 0)
@@ -51,7 +51,7 @@ public partial class ProgressBar
 	{
 		if (_sweep == null)
 		{
-			_sweep = new WpfThreading.DispatcherTimer { Interval = System.TimeSpan.FromMilliseconds(16) };
+			_sweep = new WpfThreading.DispatcherTimer { Interval = global::System.TimeSpan.FromMilliseconds(16) };
 			_sweep.Tick += (s, e) => Sweep();
 			Unloaded += (s, e) => StopSweep();
 		}

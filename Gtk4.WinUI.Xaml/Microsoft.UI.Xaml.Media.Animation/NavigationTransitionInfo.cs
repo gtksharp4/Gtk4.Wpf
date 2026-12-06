@@ -38,7 +38,7 @@ public sealed class EntranceNavigationTransitionInfo : NavigationTransitionInfo
 		Check(element).SetValue(IsTargetElementProperty, value);
 
 	static UIElement Check(UIElement element) =>
-		element ?? throw new System.ArgumentNullException(nameof(element));
+		element ?? throw new global::System.ArgumentNullException(nameof(element));
 }
 
 public sealed class CommonNavigationTransitionInfo : NavigationTransitionInfo
@@ -66,7 +66,7 @@ public sealed class CommonNavigationTransitionInfo : NavigationTransitionInfo
 		Check(element).SetValue(IsStaggerElementProperty, value);
 
 	static UIElement Check(UIElement element) =>
-		element ?? throw new System.ArgumentNullException(nameof(element));
+		element ?? throw new global::System.ArgumentNullException(nameof(element));
 }
 
 public enum SlideNavigationTransitionEffect

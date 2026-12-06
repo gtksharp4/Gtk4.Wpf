@@ -30,8 +30,10 @@ public enum TextSetOptions
 }
 
 /// <summary>
-/// The text of a <see cref="Microsoft.UI.Xaml.Controls.RichEditBox"/>. The box holds plain text, so there is no
-/// formatting or undo; GetRange and Selection give plain-text ranges. Paragraphs are separated by CR as in the
+/// The text of a <see cref="Microsoft.UI.Xaml.Controls.RichEditBox"/>. The box has no
+/// undo; GetRange and Selection give ranges whose character and paragraph formats are kept per character (see
+/// ITextCharacterFormat; the RTF read and written is still plain, its formatting is not). SetText gives the new text the
+/// document defaults. Paragraphs are separated by CR as in the
 /// real control (UseLf and UseCrlf choose the other separators); the final paragraph mark is omitted unless
 /// AllowFinalEop is set. FormatRtf reads and writes a minimal RTF (plain paragraphs only; control words, groups and
 /// formatting are dropped when reading; \'hh escapes are decoded as Latin-1, whatever the code page).
@@ -69,14 +71,15 @@ public sealed partial class RichEditTextDocument
 		if ((options & TextSetOptions.FormatRtf) != 0)
 			value = FromRtf(value);
 		_set(value.Replace("\r\n", "\n").Replace('\r', '\n'));
+		ResetFormats();
 	}
 
 	/// <summary>Reads the text (plain UTF-8, or RTF with FormatRtf) from the current position of the stream to its end.</summary>
 	public void LoadFromStream(TextSetOptions options, global::Windows.Storage.Streams.IRandomAccessStream value)
 	{
 		if (value == null) throw new ArgumentNullException(nameof(value));
-		using var reader = new System.IO.StreamReader(
-			System.IO.WindowsRuntimeStreamExtensions.AsStream(value), new UTF8Encoding(false), true, 1024, true);
+		using var reader = new global::System.IO.StreamReader(
+			global::System.IO.WindowsRuntimeStreamExtensions.AsStream(value), new UTF8Encoding(false), true, 1024, true);
 		SetText(options, reader.ReadToEnd());
 	}
 
@@ -86,7 +89,7 @@ public sealed partial class RichEditTextDocument
 		if (value == null) throw new ArgumentNullException(nameof(value));
 		GetText(options, out string text);
 		var bytes = new UTF8Encoding(false).GetBytes(text);
-		var stream = System.IO.WindowsRuntimeStreamExtensions.AsStream(value);
+		var stream = global::System.IO.WindowsRuntimeStreamExtensions.AsStream(value);
 		stream.Write(bytes, 0, bytes.Length);
 		stream.Flush();
 	}
@@ -120,8 +123,8 @@ public sealed partial class RichEditTextDocument
 		value = '\0';
 		if (index + 1 >= rtf.Length)
 			return false;
-		if (!int.TryParse(rtf.Substring(index, 2), System.Globalization.NumberStyles.AllowHexSpecifier,
-			System.Globalization.CultureInfo.InvariantCulture, out int b))
+		if (!int.TryParse(rtf.Substring(index, 2), global::System.Globalization.NumberStyles.AllowHexSpecifier,
+			global::System.Globalization.CultureInfo.InvariantCulture, out int b))
 			return false;
 		value = (char)b;
 		return true;

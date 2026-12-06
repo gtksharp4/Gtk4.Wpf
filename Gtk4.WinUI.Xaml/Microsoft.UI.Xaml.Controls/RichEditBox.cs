@@ -16,13 +16,15 @@ public sealed class RichEditBoxTextChangingEventArgs
 }
 
 /// <summary>
-/// A multi-line text box with a <see cref="Document"/>. It is a plain-text box: the text is edited in an inner
-/// <see cref="TextBox"/> and exposed through <see cref="RichEditTextDocument.GetText"/> and SetText; there are no
-/// character or paragraph formats and no clipboard format choices; ranges and the selection are plain-text (see ITextRange). AcceptsReturn and
+/// A multi-line text box with a <see cref="Document"/>. The text is edited in an inner
+/// <see cref="TextBox"/> and exposed through <see cref="RichEditTextDocument.GetText"/> and SetText. Character and
+/// paragraph formats are held per character by the document and drawn as GTK text tags (see ITextCharacterFormat); there
+/// are no clipboard format choices, no RTF formatting and no list markers. The formats are drawn when the editor is a
+/// multiline text view, which it is unless AcceptsReturn is false and TextWrapping is NoWrap. AcceptsReturn and
 /// TextWrapping default to true and Wrap as in the real control. IsSpellCheckEnabled and IsTextPredictionEnabled
 /// are stored only.
 /// </summary>
-public class RichEditBox : Control
+public partial class RichEditBox : Control
 {
 	readonly StackPanel _root = new StackPanel();
 	readonly ContentPresenter _header = new ContentPresenter { Visibility = Visibility.Collapsed };
@@ -39,11 +41,12 @@ public class RichEditBox : Control
 		_header.Margin = new Thickness(0, 0, 0, 4);
 		_root.Children.Add(_header);
 		_root.Children.Add(_box);
+		InitializeFormats();
 		_box.TextChanged += (s, e) => _textChanged?.Invoke(this, new RoutedEventArgs { OriginalSource = this });
 		_box.TextChanging += (s, e) =>
 			_textChanging?.Invoke(this, new RichEditBoxTextChangingEventArgs(e.IsContentChanging));
 		_box.SelectionChanged += (s, e) => _selectionChanged?.Invoke(this, new RoutedEventArgs { OriginalSource = this });
-		ContentHost.Set(this, (System.Windows.Controls.ContentControl)Peer, _root);
+		ContentHost.Set(this, (global::System.Windows.Controls.ContentControl)Peer, _root);
 		HorizontalAlignment = HorizontalAlignment.Stretch;
 	}
 

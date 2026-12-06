@@ -137,7 +137,7 @@ public class AppBarSeparator : Control, ICommandBarElement
 
 	internal override Wpf.FrameworkElement CreatePeer() => new WpfC.Border
 	{
-		Background = System.Windows.Media.Brushes.Gray,
+		Background = global::System.Windows.Media.Brushes.Gray,
 		Opacity = 0.5,
 	};
 

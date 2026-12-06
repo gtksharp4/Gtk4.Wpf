@@ -261,7 +261,7 @@ public sealed partial class Popup : FrameworkElement
 			at = OverlayPlacement.Compute(mode, rect, size, bounds, 0, false);
 			UpdateActualPlacement(mode);
 		}
-		else if (System.Windows.Media.VisualTreeHelper.GetParent(Peer) != null)
+		else if (global::System.Windows.Media.VisualTreeHelper.GetParent(Peer) != null)
 			at = window.RectInOverlay(Peer, null).TopLeft;
 		else
 			at = new Wpf.Point(0, 0);

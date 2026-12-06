@@ -278,7 +278,7 @@ public class MenuFlyoutSeparator : MenuFlyoutItemBase
 	{
 		Height = 1,
 		Margin = new Wpf.Thickness(0, 4, 0, 4),
-		Background = System.Windows.Media.Brushes.Gray,
+		Background = global::System.Windows.Media.Brushes.Gray,
 		Opacity = 0.5,
 	};
 }
@@ -498,7 +498,7 @@ static class MenuRow
 		button.HorizontalContentAlignment = Wpf.HorizontalAlignment.Stretch;
 		button.Padding = new Wpf.Thickness(8, 7, 8, 7);
 		button.BorderThickness = new Wpf.Thickness(0);
-		button.Background = System.Windows.Media.Brushes.Transparent;
+		button.Background = global::System.Windows.Media.Brushes.Transparent;
 	}
 }
 

@@ -130,7 +130,7 @@ public sealed partial class AutomationProperties
 
 	static DependencyProperty String(string name) => RegisterAttached(name, typeof(string), string.Empty, null);
 
-	static DependencyProperty RegisterAttached(string name, System.Type type, object defaultValue,
+	static DependencyProperty RegisterAttached(string name, global::System.Type type, object defaultValue,
 		PropertyChangedCallback? changed) => DependencyProperty.RegisterAttached(name, type,
 			typeof(AutomationProperties), new PropertyMetadata(defaultValue, changed));
 }

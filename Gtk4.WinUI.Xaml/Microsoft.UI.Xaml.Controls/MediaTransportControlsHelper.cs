@@ -16,14 +16,14 @@ public sealed class MediaTransportControlsHelper
 	public static int? GetDropoutOrder(UIElement element)
 	{
 		if (element == null)
-			throw new System.ArgumentNullException(nameof(element));
+			throw new global::System.ArgumentNullException(nameof(element));
 		return (int?)element.GetValue(DropoutOrderProperty);
 	}
 
 	public static void SetDropoutOrder(UIElement element, int? value)
 	{
 		if (element == null)
-			throw new System.ArgumentNullException(nameof(element));
+			throw new global::System.ArgumentNullException(nameof(element));
 		element.SetValue(DropoutOrderProperty, value!);
 	}
 }

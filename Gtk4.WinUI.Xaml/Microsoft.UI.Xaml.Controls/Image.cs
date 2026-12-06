@@ -61,7 +61,7 @@ public sealed class Image : FrameworkElement
 		base.ApplyToPeer(dp, value);
 		var peer = (WpfC.Image)Peer;
 		if (dp == StretchProperty)
-			peer.Stretch = (System.Windows.Media.Stretch)(int)(Stretch)value!;
+			peer.Stretch = (global::System.Windows.Media.Stretch)(int)(Stretch)value!;
 		else if (dp == SourceProperty)
 		{
 			if (_hooked != null) _hooked.PeerSourceChanged -= OnSourceChanged;

@@ -183,7 +183,7 @@ public partial class Window
 	void RaiseActivated(WindowActivationState state) =>
 		_activatedHandlers?.Invoke(this, new WindowActivatedEventArgs(state));
 
-	void OnPeerClosing(object? sender, System.ComponentModel.CancelEventArgs e)
+	void OnPeerClosing(object? sender, global::System.ComponentModel.CancelEventArgs e)
 	{
 		if (_closeMode == CloseMode.User)
 		{

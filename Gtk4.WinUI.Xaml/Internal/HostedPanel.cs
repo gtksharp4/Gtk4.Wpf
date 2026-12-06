@@ -33,6 +33,9 @@ sealed class HostedPanel : WpfC.Panel
 	/// <summary>True to report the natural size as the minimum too, as a scrolled child must (GTK scrolls by the minimum).</summary>
 	public bool MinimumIsNatural { get; set; }
 
+	/// <summary>Like <see cref="MinimumIsNatural"/> for the horizontal axis only.</summary>
+	public bool MinimumIsNaturalHorizontal { get; set; }
+
 	/// <summary>Like <see cref="MinimumIsNatural"/> for the vertical axis only (measured for the allocated width).</summary>
 	public bool MinimumIsNaturalVertical { get; set; }
 
@@ -108,7 +111,7 @@ sealed class HostedPanel : WpfC.Panel
 		double hi = horizontal ? MaxWidth : MaxHeight;
 		double wanted = Math.Max(lo, Math.Min(double.IsNaN(explicitSize) ? content : explicitSize, hi));
 		natural = ToRequest(wanted);
-		minimum = MinimumIsNatural || (!horizontal && MinimumIsNaturalVertical) ? natural : 0;
+		minimum = MinimumIsNatural || (horizontal ? MinimumIsNaturalHorizontal : MinimumIsNaturalVertical) ? natural : 0;
 	}
 
 	/// <summary>GTK allocate: lay the children out for the allocated size and place their widgets.</summary>
@@ -205,7 +208,7 @@ static class LayoutScope
 	}
 }
 
-sealed class LayoutHostBox : Gtk.Box, System.Windows.Media.IBackdrop
+sealed class LayoutHostBox : Gtk.Box, global::System.Windows.Media.IBackdrop
 {
 	readonly HostedPanel _owner;
 
@@ -219,7 +222,7 @@ sealed class LayoutHostBox : Gtk.Box, System.Windows.Media.IBackdrop
 	}
 
 	protected override void OnSnapshot(Gtk.Snapshot snapshot) =>
-		System.Windows.Media.BrushPaint.Snapshot(this, snapshot, base.OnSnapshot);
+		global::System.Windows.Media.BrushPaint.Snapshot(this, snapshot, base.OnSnapshot);
 
 	internal void Request(Gtk.Orientation orientation, int forSize, out int minimum, out int natural) =>
 		_owner.GtkRequest(orientation, forSize, out minimum, out natural);
@@ -283,11 +286,15 @@ static class HostLayoutCallbacks
 		minimumBaseline = naturalBaseline = -1;
 		if (widget is LayoutHostBox host)
 			host.Request(orientation, forSize, out minimum, out natural);
+		else
+			ControlLayoutHost.Of(widget)?.Request(orientation, forSize, out minimum, out natural);
 	}
 
 	static void Allocate(Gtk.Widget widget, int width, int height, int baseline)
 	{
 		if (widget is LayoutHostBox host)
 			host.Place(width, height);
+		else
+			ControlLayoutHost.Of(widget)?.Place(width, height);
 	}
 }

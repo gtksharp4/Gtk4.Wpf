@@ -22,9 +22,9 @@ public partial class DataTemplate
 	/// stores and returns it and does not call it itself (its compiled bindings are refreshed on their own).
 	/// </summary>
 	public static IDataTemplateExtension GetExtensionInstance(FrameworkElement element) =>
-		(IDataTemplateExtension)(element ?? throw new System.ArgumentNullException(nameof(element)))
+		(IDataTemplateExtension)(element ?? throw new global::System.ArgumentNullException(nameof(element)))
 			.GetValue(ExtensionInstanceProperty);
 
 	public static void SetExtensionInstance(FrameworkElement element, IDataTemplateExtension value) =>
-		(element ?? throw new System.ArgumentNullException(nameof(element))).SetValue(ExtensionInstanceProperty, value);
+		(element ?? throw new global::System.ArgumentNullException(nameof(element))).SetValue(ExtensionInstanceProperty, value);
 }

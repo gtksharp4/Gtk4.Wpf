@@ -162,10 +162,10 @@ public partial class ContentDialog
 			MinWidth = 320,
 			MaxWidth = FullSizeDesired ? 1000 : 548,
 			MaxHeight = 756,
-			MinHeight = FullSizeDesired ? System.Math.Min(756, System.Math.Max(0, (_window?.OverlaySize.Height ?? 756) - 48)) : 0,
+			MinHeight = FullSizeDesired ? global::System.Math.Min(756, global::System.Math.Max(0, (_window?.OverlaySize.Height ?? 756) - 48)) : 0,
 			Child = layout,
 		};
-		_card.SetValue(System.Windows.Documents.TextElement.ForegroundProperty, ThemeResources.TextBrush(theme));
+		_card.SetValue(global::System.Windows.Documents.TextElement.ForegroundProperty, ThemeResources.TextBrush(theme));
 	}
 
 	DialogButton NewButton(ContentDialogButton which)
@@ -283,7 +283,7 @@ public partial class ContentDialog
 	/// <summary>A focused button of the dialog presses itself on Enter; the default-button route must not press twice.</summary>
 	bool IsButtonInCard(object? source)
 	{
-		if (source is not System.Windows.Controls.Primitives.ButtonBase button)
+		if (source is not global::System.Windows.Controls.Primitives.ButtonBase button)
 			return false;
 		for (Wpf.DependencyObject? node = button; node != null; node = WpfMedia.VisualTreeHelper.GetParent(node))
 			if (ReferenceEquals(node, _card))
@@ -431,7 +431,7 @@ public partial class ContentDialog
 
 
 /// <summary>A dialog button that can be pressed from code the way a click presses it.</summary>
-sealed class DialogButton : System.Windows.Controls.Button
+sealed class DialogButton : global::System.Windows.Controls.Button
 {
 	public void PerformClick() => OnClick();
 }

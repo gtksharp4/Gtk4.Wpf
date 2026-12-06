@@ -356,8 +356,8 @@ public sealed class LinearGradientBrush : GradientBrush
 	internal override void UpdatePeerBrush(WpfMedia.Brush peer)
 	{
 		var brush = (WpfMedia.LinearGradientBrush)peer;
-		brush.StartPoint = new System.Windows.Point(StartPoint.X, StartPoint.Y);
-		brush.EndPoint = new System.Windows.Point(EndPoint.X, EndPoint.Y);
+		brush.StartPoint = new global::System.Windows.Point(StartPoint.X, StartPoint.Y);
+		brush.EndPoint = new global::System.Windows.Point(EndPoint.X, EndPoint.Y);
 		UpdateGradient(brush);
 	}
 }
@@ -473,8 +473,8 @@ public partial class RadialGradientBrush : XamlCompositionBrushBase
 	internal override void UpdatePeerBrush(WpfMedia.Brush peer)
 	{
 		var brush = (WpfMedia.RadialGradientBrush)peer;
-		brush.Center = new System.Windows.Point(Center.X, Center.Y);
-		brush.GradientOrigin = new System.Windows.Point(GradientOrigin.X, GradientOrigin.Y);
+		brush.Center = new global::System.Windows.Point(Center.X, Center.Y);
+		brush.GradientOrigin = new global::System.Windows.Point(GradientOrigin.X, GradientOrigin.Y);
 		brush.RadiusX = RadiusX;
 		brush.RadiusY = RadiusY;
 		brush.MappingMode = (WpfMedia.BrushMappingMode)(MappingMode == BrushMappingMode.Absolute ? 0 : 1);

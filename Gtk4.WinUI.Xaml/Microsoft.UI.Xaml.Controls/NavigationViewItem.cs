@@ -128,7 +128,7 @@ public partial class NavigationViewItem : NavigationViewItemBase
 		Grid.SetRow(_childPanel, 1);
 		_root.Children.Add(_row);
 		_root.Children.Add(_childPanel);
-		ContentHost.Set(this, (System.Windows.Controls.ContentControl)Peer, _root);
+		ContentHost.Set(this, (global::System.Windows.Controls.ContentControl)Peer, _root);
 		_row.PointerEntered += (s, e) => { _hover = true; UpdateVisual(); };
 		_row.PointerExited += (s, e) => { _hover = false; UpdateVisual(); };
 		_row.Tapped += (s, e) =>
@@ -313,7 +313,7 @@ public class NavigationViewItemHeader : NavigationViewItemBase
 	public NavigationViewItemHeader()
 	{
 		_root.Child = _presenter;
-		ContentHost.Set(this, (System.Windows.Controls.ContentControl)Peer, _root);
+		ContentHost.Set(this, (global::System.Windows.Controls.ContentControl)Peer, _root);
 		HorizontalAlignment = HorizontalAlignment.Stretch;
 	}
 
@@ -337,7 +337,7 @@ public class NavigationViewItemSeparator : NavigationViewItemBase
 	public NavigationViewItemSeparator()
 	{
 		_line.Background = FluentBrush.Get(this, "DividerStrokeColorDefaultBrush");
-		ContentHost.Set(this, (System.Windows.Controls.ContentControl)Peer, _line);
+		ContentHost.Set(this, (global::System.Windows.Controls.ContentControl)Peer, _line);
 		HorizontalAlignment = HorizontalAlignment.Stretch;
 	}
 

@@ -24,7 +24,7 @@ static class IconSourceElements
 			if (source!.Foreground != null)
 				element.Foreground = source.Foreground;
 			if (element is FontIcon fontIcon)
-				fontIcon.FontSize = System.Math.Min(fontIcon.FontSize, 16);
+				fontIcon.FontSize = global::System.Math.Min(fontIcon.FontSize, 16);
 			else if (element is SymbolIcon symbolIcon)
 				symbolIcon.TextPeer.FontSize = 16;
 		}

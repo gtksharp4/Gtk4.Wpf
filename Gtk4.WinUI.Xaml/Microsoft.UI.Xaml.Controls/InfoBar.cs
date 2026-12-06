@@ -116,7 +116,7 @@ public partial class InfoBar : Control
 			try { IsOpen = false; }
 			finally { _reason = InfoBarCloseReason.Programmatic; }
 		};
-		ContentHost.Set(this, (System.Windows.Controls.ContentControl)Peer, _frame);
+		ContentHost.Set(this, (global::System.Windows.Controls.ContentControl)Peer, _frame);
 		HorizontalAlignment = HorizontalAlignment.Stretch;
 		Update();
 	}

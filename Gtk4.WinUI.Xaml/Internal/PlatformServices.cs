@@ -75,8 +75,8 @@ static class UiThread
 /// <summary>Launches through <c>Gtk.UriLauncher</c> and <c>Gtk.FileLauncher</c>. Needs a display; no test runs it.</summary>
 sealed class GtkLaunchBackend : ILaunchBackend
 {
-	static readonly System.Collections.Generic.HashSet<object> _pending =
-		new System.Collections.Generic.HashSet<object>();
+	static readonly global::System.Collections.Generic.HashSet<object> _pending =
+		new global::System.Collections.Generic.HashSet<object>();
 
 	public Task<bool> LaunchUriAsync(Uri uri) => UiThread.RunAsync(() =>
 	{

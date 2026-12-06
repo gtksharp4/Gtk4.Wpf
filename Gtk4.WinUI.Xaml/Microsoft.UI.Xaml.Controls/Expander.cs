@@ -60,7 +60,7 @@ public partial class Expander : ContentControl
 		_grid.Children.Add(_headerRow);
 		_grid.Children.Add(_contentHost);
 		_frame.Child = _grid;
-		ContentHost.Set(this, (System.Windows.Controls.ContentControl)Peer, _frame);
+		ContentHost.Set(this, (global::System.Windows.Controls.ContentControl)Peer, _frame);
 		_headerRow.Tapped += (s, e) =>
 		{
 			if (IsEnabled)

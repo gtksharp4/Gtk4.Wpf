@@ -100,7 +100,7 @@ static class GenericStyles
 				}
 				catch (TargetInvocationException e) when (e.InnerException != null)
 				{
-					System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(e.InnerException).Throw();
+					global::System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(e.InnerException).Throw();
 				}
 			}
 	}

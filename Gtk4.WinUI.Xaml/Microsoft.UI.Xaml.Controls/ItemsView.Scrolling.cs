@@ -12,7 +12,7 @@ public partial class ItemsView
 	public static DependencyProperty VerticalScrollControllerProperty { get; } = DependencyProperty.Register(
 		nameof(VerticalScrollController), typeof(IScrollController), typeof(ItemsView), new PropertyMetadata(null!));
 
-	/// <summary>The scroll view the items are in (its content orientation is Both).</summary>
+	/// <summary>The scroll view the items are in (its content orientation is Vertical, as in WinUI).</summary>
 	public ScrollView ScrollView => _scrollView;
 
 	/// <summary>The controller that scrolls the items vertically (set on the presenter of <see cref="ScrollView"/>).</summary>

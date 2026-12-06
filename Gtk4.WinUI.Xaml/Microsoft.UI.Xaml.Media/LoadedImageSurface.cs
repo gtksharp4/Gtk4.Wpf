@@ -110,7 +110,7 @@ public sealed class LoadedImageSurface : IDisposable, ICompositionSurface
 		{
 			stream.Seek(0);
 			using var memory = new MemoryStream();
-			System.IO.WindowsRuntimeStreamExtensions.AsStream(stream).CopyTo(memory);
+			global::System.IO.WindowsRuntimeStreamExtensions.AsStream(stream).CopyTo(memory);
 			data = memory.ToArray();
 			status = LoadedImageSourceLoadStatus.Success;
 		}
@@ -176,7 +176,7 @@ public sealed class LoadedImageSurface : IDisposable, ICompositionSurface
 		var full = new Cairo.ImageSurface(Cairo.Format.Argb32, w, h);
 		full.Flush();
 		for (int y = 0; y < h; y++)
-			System.Runtime.InteropServices.Marshal.Copy(pixels, y * w * 4, full.DataPtr + y * full.Stride, w * 4);
+			global::System.Runtime.InteropServices.Marshal.Copy(pixels, y * w * 4, full.DataPtr + y * full.Stride, w * 4);
 		full.MarkDirty();
 		if (dw == w && dh == h)
 			return full;

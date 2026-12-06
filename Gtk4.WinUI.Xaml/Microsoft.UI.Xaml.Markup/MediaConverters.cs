@@ -7,7 +7,7 @@ namespace Microsoft.UI.Xaml.Markup;
 static class MediaConverters
 {
 	/// <summary>A <see cref="Matrix"/> is "m11,m12,m21,m22,offsetX,offsetY" or "Identity".</summary>
-	public static bool TryParse(System.Type type, string text, out object? value)
+	public static bool TryParse(global::System.Type type, string text, out object? value)
 	{
 		value = null;
 		if (type != typeof(Matrix))
@@ -17,7 +17,7 @@ static class MediaConverters
 			value = Matrix.Identity;
 			return true;
 		}
-		var parts = text.Split(new[] { ',', ' ' }, System.StringSplitOptions.RemoveEmptyEntries);
+		var parts = text.Split(new[] { ',', ' ' }, global::System.StringSplitOptions.RemoveEmptyEntries);
 		if (parts.Length != 6)
 			throw new XamlParseException($"Cannot convert '{text}' to Matrix: six numbers are needed.");
 		var n = new double[6];

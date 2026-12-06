@@ -20,7 +20,7 @@ public partial class ComboBox
 		base.OnKeyDown(e);
 		if (e.Handled)
 			return;
-		bool alt = (System.Windows.Input.Keyboard.Modifiers & System.Windows.Input.ModifierKeys.Alt) != 0;
+		bool alt = (global::System.Windows.Input.Keyboard.Modifiers & global::System.Windows.Input.ModifierKeys.Alt) != 0;
 		e.Handled = HandleKey(e.Key, alt);
 	}
 

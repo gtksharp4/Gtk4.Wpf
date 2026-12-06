@@ -56,7 +56,7 @@ public class SplitButton : ContentControl
 		Grid.SetColumn(_secondary, 1);
 		_grid.Children.Add(_primary);
 		_grid.Children.Add(_secondary);
-		ContentHost.Set(this, (System.Windows.Controls.ContentControl)Peer, _grid);
+		ContentHost.Set(this, (global::System.Windows.Controls.ContentControl)Peer, _grid);
 		_primary.Click += (s, e) => OnPrimaryInvoked();
 		_secondary.Click += (s, e) => OpenFlyout();
 		HorizontalAlignment = HorizontalAlignment.Left;
@@ -154,7 +154,7 @@ public class SplitButton : ContentControl
 		base.OnKeyDown(e);
 		if (e.Handled || !IsEnabled)
 			return;
-		bool alt = (System.Windows.Input.Keyboard.Modifiers & System.Windows.Input.ModifierKeys.Alt) != 0;
+		bool alt = (global::System.Windows.Input.Keyboard.Modifiers & global::System.Windows.Input.ModifierKeys.Alt) != 0;
 		if ((e.Key == global::Windows.System.VirtualKey.Down && alt) || e.Key == global::Windows.System.VirtualKey.F4)
 		{
 			OpenFlyout();
@@ -253,7 +253,7 @@ public class DropDownButton : Button
 		_content.ContentTemplate = ContentTemplate;
 		_content.ContentTemplateSelector = ContentTemplateSelector;
 		_content.Content = value!;
-		ContentHost.Set(this, (System.Windows.Controls.ContentControl)Peer, _row);
+		ContentHost.Set(this, (global::System.Windows.Controls.ContentControl)Peer, _row);
 	}
 
 	internal override IEnumerable<DependencyObject> LogicalChildren => new DependencyObject[] { _row };

@@ -71,7 +71,7 @@ public class DatePicker : Control
 		_root.Children.Add(_host);
 		foreach (var field in new[] { _monthField, _dayField, _yearField })
 			field.Click += (s, e) => OpenFlyout();
-		ContentHost.Set(this, (System.Windows.Controls.ContentControl)Peer, _root);
+		ContentHost.Set(this, (global::System.Windows.Controls.ContentControl)Peer, _root);
 		HorizontalAlignment = HorizontalAlignment.Left;
 		Layout();
 		UpdateText();

@@ -88,7 +88,12 @@ public partial class CompositionObject
 		if (name == "Properties")
 			return Properties;
 		if (!TryResolve(name, out var resolved, out int component, out bool degrees))
+		{
+			// A generated animated visual reads the Progress and t0 of its root visual's property set as "_.Progress".
+			if (Properties.TryGetBoxed(name, out var inSet))
+				return inSet;
 			throw new InvalidOperationException("The object has no property '" + name + "'.");
+		}
 		return ReadChannel(resolved, component, degrees)
 			?? throw new InvalidOperationException("The property '" + name + "' has no value.");
 	}
@@ -124,8 +129,8 @@ public partial class CompositionObject
 
 	bool StartNaturalMotionImplicit(string name, object? old, object? value, NaturalMotionAnimation animation)
 	{
-		if (animation is not Vector3NaturalMotionAnimation spring || old is not System.Numerics.Vector3
-			|| value is not System.Numerics.Vector3)
+		if (animation is not Vector3NaturalMotionAnimation spring || old is not global::System.Numerics.Vector3
+			|| value is not global::System.Numerics.Vector3)
 			return false;
 		string target = string.IsNullOrEmpty(animation.Target) ? name : animation.Target;
 		if (target != name)
@@ -195,8 +200,14 @@ static partial class CompositionClock
 
 	static bool HasTickers => Live().Count > 0;
 
+	/// <summary>The running animations the clock holds, copied (for tests).</summary>
+	internal static object[] Runs => _runs.ToArray();
+
 	/// <summary>The number of running tickers that are still alive (for tests).</summary>
 	internal static int TickerCount => Live().Count;
+
+	/// <summary>The running tickers that are still alive, copied (for tests).</summary>
+	internal static object[] Tickers => Live().ToArray();
 
 	static List<ICompositionTicker> Live()
 	{

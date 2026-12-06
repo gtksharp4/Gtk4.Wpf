@@ -60,14 +60,14 @@ public partial class UIElement
 		static readonly DependencyProperty ValueProperty = DependencyProperty.Register(
 			"Value", typeof(double), typeof(OpacityTween), new PropertyMetadata(0.0));
 
-		readonly System.Windows.FrameworkElement _peer;
+		readonly global::System.Windows.FrameworkElement _peer;
 		readonly Storyboard _board = new Storyboard();
 		readonly double _target;
 		readonly Action _done;
 		bool _active;
 
 		public OpacityTween(
-			System.Windows.FrameworkElement peer, double from, double target, TimeSpan duration, Action done)
+			global::System.Windows.FrameworkElement peer, double from, double target, TimeSpan duration, Action done)
 		{
 			_peer = peer;
 			_target = target;

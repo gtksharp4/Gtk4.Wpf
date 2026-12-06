@@ -18,7 +18,7 @@ static class PanelBorder
 		string color = Color(brush);
 		if (thickness == default(Thickness) || color.Length == 0)
 			return css;
-		var sides = new System.Collections.Generic.List<string>();
+		var sides = new global::System.Collections.Generic.List<string>();
 		if (thickness.Left > 0) sides.Add($"inset {Px(thickness.Left)}px 0 0 0 {color}");
 		if (thickness.Right > 0) sides.Add($"inset -{Px(thickness.Right)}px 0 0 0 {color}");
 		if (thickness.Top > 0) sides.Add($"inset 0 {Px(thickness.Top)}px 0 0 {color}");
@@ -34,9 +34,9 @@ static class PanelBorder
 	{
 		string declaration = Wpf.Media.BrushCss.Foreground(brush.ToWpf());
 		const string prefix = "color: ";
-		return declaration.StartsWith(prefix, System.StringComparison.Ordinal)
+		return declaration.StartsWith(prefix, global::System.StringComparison.Ordinal)
 			? declaration.Substring(prefix.Length).TrimEnd(';') : string.Empty;
 	}
 
-	static int Px(double value) => (int)System.Math.Round(value);
+	static int Px(double value) => (int)global::System.Math.Round(value);
 }

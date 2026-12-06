@@ -145,7 +145,7 @@ public partial class AutomationPeer : DependencyObject
 
 	protected virtual global::Windows.Foundation.Rect GetBoundingRectangleCore()
 	{
-		var r = Engine?.GetBoundingRectangle() ?? System.Windows.Rect.Empty;
+		var r = Engine?.GetBoundingRectangle() ?? global::System.Windows.Rect.Empty;
 		return r.IsEmpty ? default : new global::Windows.Foundation.Rect(r.X, r.Y, r.Width, r.Height);
 	}
 
@@ -156,7 +156,7 @@ public partial class AutomationPeer : DependencyObject
 
 	protected virtual global::Windows.Foundation.Point GetClickablePointCore()
 	{
-		var p = Engine?.GetClickablePoint() ?? new System.Windows.Point(double.NaN, double.NaN);
+		var p = Engine?.GetClickablePoint() ?? new global::System.Windows.Point(double.NaN, double.NaN);
 		return new global::Windows.Foundation.Point(p.X, p.Y);
 	}
 
@@ -194,7 +194,7 @@ public partial class AutomationPeer : DependencyObject
 	protected virtual void SetFocusCore() => Engine?.SetFocus();
 
 	protected virtual AutomationPeer GetPeerFromPointCore(global::Windows.Foundation.Point point) =>
-		FromEngine(Engine?.GetPeerFromPoint(new System.Windows.Point(point.X, point.Y)))!;
+		FromEngine(Engine?.GetPeerFromPoint(new global::System.Windows.Point(point.X, point.Y)))!;
 
 	protected virtual AutomationLiveSetting GetLiveSettingCore() =>
 		Engine == null ? AutomationLiveSetting.Off : (AutomationLiveSetting)(int)Engine.GetLiveSetting();

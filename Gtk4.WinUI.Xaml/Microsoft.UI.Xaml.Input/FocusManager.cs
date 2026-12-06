@@ -28,13 +28,13 @@ public static partial class FocusManager
 
 	public static DependencyObject FindFirstFocusableElement(DependencyObject searchScope)
 	{
-		if (searchScope == null) throw new System.ArgumentNullException(nameof(searchScope));
+		if (searchScope == null) throw new global::System.ArgumentNullException(nameof(searchScope));
 		return UIElement.FocusCandidates(searchScope).FirstOrDefault()!;
 	}
 
 	public static DependencyObject FindLastFocusableElement(DependencyObject searchScope)
 	{
-		if (searchScope == null) throw new System.ArgumentNullException(nameof(searchScope));
+		if (searchScope == null) throw new global::System.ArgumentNullException(nameof(searchScope));
 		return UIElement.FocusCandidates(searchScope).LastOrDefault()!;
 	}
 

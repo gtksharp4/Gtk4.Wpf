@@ -41,6 +41,6 @@ public partial class ButtonBase
 	void ApplyStateToPeer(DependencyProperty dp, object? value)
 	{
 		if (dp == ClickModeProperty)
-			((WpfP.ButtonBase)Peer).ClickMode = (System.Windows.Controls.ClickMode)(int)(ClickMode)value!;
+			((WpfP.ButtonBase)Peer).ClickMode = (global::System.Windows.Controls.ClickMode)(int)(ClickMode)value!;
 	}
 }

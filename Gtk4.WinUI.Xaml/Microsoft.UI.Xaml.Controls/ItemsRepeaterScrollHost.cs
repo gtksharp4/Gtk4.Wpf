@@ -61,7 +61,7 @@ public sealed class ItemsRepeaterScrollHost : FrameworkElement
 	/// <summary>The element at the anchor point now, or null while there is none (not laid out, or no items).</summary>
 	public UIElement CurrentAnchor => FindAnchor(out _)!;
 
-	internal override System.Collections.Generic.IEnumerable<DependencyObject> LogicalChildren
+	internal override global::System.Collections.Generic.IEnumerable<DependencyObject> LogicalChildren
 	{
 		get
 		{
@@ -195,7 +195,7 @@ public sealed class ItemsRepeaterScrollHost : FrameworkElement
 		return best;
 	}
 
-	static IEnumerable<ItemsRepeater> Repeaters(DependencyObject node)
+	internal static IEnumerable<ItemsRepeater> Repeaters(DependencyObject node)
 	{
 		if (node is ItemsRepeater repeater)
 			yield return repeater;
