@@ -291,6 +291,38 @@ driver and a UI Automation client sees them through the bridge). Gaps:
   `ListView` and `GridView` header items (Header)
   are the layer's reading of the WinUI peers, not checked against a running Windows App SDK.
 
+## Input: documented gaps and fallbacks
+
+- `AccessKeyManager` and `UIElement.AccessKey`: Alt pressed and released alone (or `EnterDisplayMode`), and Alt with an
+  access key, drive display mode, narrowing, scopes (`IsAccessKeyScope`, `AccessKeyScopeOwner`), `AccessKeyDisplayRequested`,
+  `AccessKeyDisplayDismissed` and `AccessKeyInvoked`, and the default action (a button clicks, a toggle toggles, anything else
+  takes focus). **No key tips are drawn**: GTK has no key tip popup, so an app draws them from the display events; the
+  `KeyTip*` properties and `KeyboardAcceleratorPlacementMode` and `KeyboardAcceleratorPlacementTarget` are stored, nothing
+  reads them. Only the window content is walked: elements in popups, flyouts and menus are not found. `AreKeyTipsEnabled`
+  false turns access keys off altogether (display mode and Alt with a key), which is this layer's reading of the property.
+- `FocusManager.TryMoveFocusAsync` and `TryFocusAsync` do the work on the calling thread and return a completed operation.
+  Directional moves rank the candidates by GTK widget bounds relative to the window content; `XYFocusNavigationStrategy.Auto`
+  prefers a candidate in the projection of the start and falls back to the nearest in the direction (WinUI picks by input
+  device). `FocusManager.GettingFocus`, `LosingFocus`, `GotFocus` and `LostFocus` see the focus changes of elements inside
+  windows only.
+- `UIElement.ProcessKeyboardAccelerators` and `OnKeyboardAcceleratorInvoked`: raised from the element a key press came from
+  up through its ancestors; the `Invoked` handlers of the accelerator run first, then `OnKeyboardAcceleratorInvoked`, then
+  the default action.
+- `ManipulationStarting` is raised on the press of an element whose `ManipulationMode` has a translate mode (not None or
+  System) and that has a handler; `Mode` decides what the manipulation does. `Container` and `Pivot` are kept for the handler but positions stay relative to the element and there is no
+  rotation. `ManipulationInertiaStarting` is never raised (the layer has no inertia).
+- `InputDesktopResourceCursor` and `InputDesktopNamedResourceCursor` map the standard `IDC_*` cursors to GTK cursors; any other
+  resource shows the arrow. `InputCustomCursor` and `InputCursor.CreateFromCoreCursor` are not implemented.
+- `InputPointerSource`, `InputKeyboardSource` and `InputFocusController` (`GetForIsland`) work from the window that hosts the
+  island. The pointer is the mouse (`DeviceKinds` is Mouse); `PointerRoutedTo`, `PointerRoutedAway` and
+  `PointerRoutedReleased` are never raised. `PointerPredictor.GetPredictedPoints` returns no points. Key states report Down
+  or None, never Locked. `InputFocusController.DepartFocus` asks the parent island, which raises `NavigateFocusRequested` and
+  then moves focus into its content; a window island has no parent and answers NotMoved.
+- `InputNonClientPointerSource`, `NonClientRegionKind` and the move-size types are not implemented: the title bar of
+  `AppWindow` does not use drag rectangles or regions. `InputActivationListener`, `InputLightDismissAction`,
+  `InputPreTranslateKeyboardSource`, `InputFocusNavigationHost`, `MouseWheelParameters` and the cross-slide types are not
+  implemented.
+
 ## Census items not implemented
 
 [census.md](census.md) ranks the real API by corpus use. The block below is read by

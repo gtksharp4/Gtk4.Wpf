@@ -24,7 +24,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.UI.Composition.SystemBackdrops` | 9 | 0 | 0 |
 | `Microsoft.UI.Content` | 11 | 0 | 0 |
 | `Microsoft.UI.Dispatching` | 5 | 0 | 0 |
-| `Microsoft.UI.Input` | 22 | 0 | 0 |
+| `Microsoft.UI.Input` | 40 | 0 | 0 |
 | `Microsoft.UI.System` | 1 | 0 | 0 |
 | `Microsoft.UI.Text` | 27 | 1 | 1 |
 | `Microsoft.UI.Windowing` | 16 | 0 | 0 |
@@ -41,7 +41,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.UI.Xaml.Data` | 20 | 0 | 0 |
 | `Microsoft.UI.Xaml.Documents` | 17 | 0 | 0 |
 | `Microsoft.UI.Xaml.Hosting` | 1 | 0 | 0 |
-| `Microsoft.UI.Xaml.Input` | 46 | 0 | 0 |
+| `Microsoft.UI.Xaml.Input` | 61 | 0 | 0 |
 | `Microsoft.UI.Xaml.Markup` | 21 | 0 | 0 |
 | `Microsoft.UI.Xaml.Media` | 73 | 0 | 0 |
 | `Microsoft.UI.Xaml.Media.Animation` | 92 | 0 | 0 |
@@ -107,7 +107,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.UI.StartScreen` | 4 | 0 | 0 |
 | `Windows.UI.Text` | 4 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 1 | 0 | 0 |
-| **Total** | 1616 | 3 | 111 |
+| **Total** | 1649 | 3 | 111 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -304,28 +304,46 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
+| `CharacterReceivedEventArgs` | class | implemented |  |
+| `ContextMenuKeyEventArgs` | class | implemented |  |
 | `DraggingEventArgs` | class | implemented |  |
 | `DraggingState` | enum | implemented |  |
+| `FocusChangedEventArgs` | class | implemented |  |
+| `FocusNavigationReason` | enum | implemented |  |
+| `FocusNavigationRequest` | class | implemented |  |
+| `FocusNavigationRequestEventArgs` | class | implemented |  |
+| `FocusNavigationResult` | enum | implemented |  |
 | `GestureRecognizer` | class | implemented |  |
 | `GestureSettings` | enum | implemented |  |
 | `HoldingEventArgs` | class | implemented |  |
 | `HoldingState` | enum | implemented |  |
+| `IPointerPointTransform` | interface | implemented |  |
 | `InputCursor` | class | implemented |  |
+| `InputDesktopNamedResourceCursor` | class | implemented |  |
+| `InputDesktopResourceCursor` | class | implemented |  |
+| `InputFocusController` | class | implemented |  |
 | `InputKeyboardSource` | class | implemented |  |
 | `InputObject` | class | implemented |  |
+| `InputPointerSource` | class | implemented |  |
+| `InputPointerSourceDeviceKinds` | enum | implemented |  |
 | `InputSystemCursor` | class | implemented |  |
 | `InputSystemCursorShape` | enum | implemented |  |
+| `KeyEventArgs` | class | implemented |  |
 | `ManipulationCompletedEventArgs` | class | implemented |  |
 | `ManipulationDelta` | struct | implemented |  |
 | `ManipulationStartedEventArgs` | class | implemented |  |
 | `ManipulationUpdatedEventArgs` | class | implemented |  |
 | `ManipulationVelocities` | struct | implemented |  |
+| `PhysicalKeyStatus` | struct | implemented |  |
 | `PointerDeviceType` | enum | implemented |  |
+| `PointerEventArgs` | class | implemented |  |
 | `PointerPoint` | class | implemented |  |
 | `PointerPointProperties` | class | implemented |  |
+| `PointerPredictor` | class | implemented |  |
 | `PointerUpdateKind` | enum | implemented |  |
 | `RightTappedEventArgs` | class | implemented |  |
 | `TappedEventArgs` | class | implemented |  |
+| `VirtualKeyStates` | enum | implemented |  |
 
 ## Microsoft.UI.System
 
@@ -1357,14 +1375,22 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
+| `AccessKeyDisplayDismissedEventArgs` | class | implemented |  |
+| `AccessKeyDisplayRequestedEventArgs` | class | implemented |  |
+| `AccessKeyInvokedEventArgs` | class | implemented |  |
+| `AccessKeyManager` | class | implemented |  |
 | `CanExecuteRequestedEventArgs` | class | implemented |  |
 | `CharacterReceivedRoutedEventArgs` | class | implemented |  |
 | `ContextRequestedEventArgs` | class | implemented |  |
 | `DoubleTappedEventHandler` | class | implemented |  |
 | `DoubleTappedRoutedEventArgs` | class | implemented |  |
 | `ExecuteRequestedEventArgs` | class | implemented |  |
+| `FindNextElementOptions` | class | implemented |  |
 | `FocusInputDeviceKind` | enum | implemented |  |
 | `FocusManager` | class | implemented |  |
+| `FocusManagerGotFocusEventArgs` | class | implemented |  |
+| `FocusManagerLostFocusEventArgs` | class | implemented |  |
+| `FocusMovementResult` | class | implemented |  |
 | `FocusNavigationDirection` | enum | implemented |  |
 | `GettingFocusEventArgs` | class | implemented |  |
 | `HoldingEventHandler` | class | implemented |  |
@@ -1377,8 +1403,10 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `InputScopeNameValue` | enum | implemented |  |
 | `KeyEventHandler` | class | implemented |  |
 | `KeyRoutedEventArgs` | class | implemented |  |
+| `KeyTipPlacementMode` | enum | implemented |  |
 | `KeyboardAccelerator` | class | implemented |  |
 | `KeyboardAcceleratorInvokedEventArgs` | class | implemented |  |
+| `KeyboardAcceleratorPlacementMode` | enum | implemented |  |
 | `KeyboardNavigationMode` | enum | implemented |  |
 | `LosingFocusEventArgs` | class | implemented |  |
 | `ManipulationCompletedEventHandler` | delegate | implemented |  |
@@ -1388,12 +1416,16 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ManipulationInertiaStartingEventHandler` | delegate | implemented |  |
 | `ManipulationInertiaStartingRoutedEventArgs` | class | implemented |  |
 | `ManipulationModes` | enum | implemented |  |
+| `ManipulationPivot` | class | implemented |  |
 | `ManipulationStartedEventHandler` | delegate | implemented |  |
 | `ManipulationStartedRoutedEventArgs` | class | implemented |  |
+| `ManipulationStartingEventHandler` | class | implemented |  |
+| `ManipulationStartingRoutedEventArgs` | class | implemented |  |
 | `NoFocusCandidateFoundEventArgs` | class | implemented |  |
 | `Pointer` | class | implemented |  |
 | `PointerEventHandler` | delegate | implemented |  |
 | `PointerRoutedEventArgs` | class | implemented |  |
+| `ProcessKeyboardAcceleratorEventArgs` | class | implemented |  |
 | `RightTappedEventHandler` | class | implemented |  |
 | `RightTappedRoutedEventArgs` | class | implemented |  |
 | `StandardUICommand` | class | implemented |  |
@@ -1402,6 +1434,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `TappedRoutedEventArgs` | class | implemented |  |
 | `XYFocusKeyboardNavigationMode` | enum | implemented |  |
 | `XYFocusNavigationStrategy` | enum | implemented |  |
+| `XYFocusNavigationStrategyOverride` | enum | implemented |  |
 | `XamlUICommand` | class | implemented |  |
 
 ## Microsoft.UI.Xaml.Markup
