@@ -90,6 +90,8 @@ sealed partial class XamlLoader
 		if (colon < 0)
 			return ext.Name;
 		var ns = ctx.GetNamespaceOfPrefix(ext.Name.Substring(0, colon));
+		if (IsCustomExtensionName(ext.Name, ctx))
+			return ext.Name;
 		if (ns == null || ns.NamespaceName != XamlTypeCatalog.XamlNs)
 			throw Fail(ctx, "The markup extension '" + ext.Name + "' is not supported.");
 		return "x:" + ext.Name.Substring(colon + 1);
@@ -121,6 +123,8 @@ sealed partial class XamlLoader
 			case "x:Bind":
 				throw Fail(ctx, "{x:Bind} is not supported by XamlReader.Load.");
 		}
+		if (IsCustomExtensionName(ext.Name, ctx))
+			return EvaluateCustomExtension(ext, type, ctx);
 		throw Fail(ctx, "The markup extension '" + ext.Name + "' is not supported.");
 	}
 

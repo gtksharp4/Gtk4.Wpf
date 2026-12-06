@@ -216,7 +216,10 @@ public sealed partial class Popup : FrameworkElement
 		var child = Child;
 		wrapper.Children.Clear();
 		if (child != null)
+		{
+			Microsoft.UI.Xaml.Media.Animation.ThemeTransitionPlayer.FlushGhost(child);
 			wrapper.Children.Add(child.Peer);
+		}
 		_hostedChild = child as FrameworkElement;
 		_hostedChild?.SetParentCore(this);
 	}

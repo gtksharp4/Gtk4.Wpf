@@ -106,12 +106,12 @@ public partial class CompositionObject
 			case ExpressionAnimation expression:
 				run = new ExpressionRun(this, propertyName, name, component, degrees, expression);
 				break;
-			case Vector3NaturalMotionAnimation spring:
-				run = new SpringRun(this, propertyName, name, component, degrees, spring);
+			case NaturalMotionAnimation motion:
+				run = new NaturalMotionRun(this, propertyName, name, component, degrees, motion);
 				break;
 			default:
 				throw new NotSupportedException(animation.GetType().Name + " is not supported: only key frame, expression "
-					+ "and spring animations run.");
+					+ "and natural motion animations run.");
 		}
 		BeginOther(propertyName, run);
 	}
@@ -129,13 +129,16 @@ public partial class CompositionObject
 
 	bool StartNaturalMotionImplicit(string name, object? old, object? value, NaturalMotionAnimation animation)
 	{
-		if (animation is not Vector3NaturalMotionAnimation spring || old is not global::System.Numerics.Vector3
-			|| value is not global::System.Numerics.Vector3)
+		if (!NaturalMotionRun.CanDrive(animation, false, old) || value == null || value.GetType() != old!.GetType())
 			return false;
 		string target = string.IsNullOrEmpty(animation.Target) ? name : animation.Target;
 		if (target != name)
 			return false;
-		BeginOther(name, new SpringRun(this, name, name, -1, false, spring) { ImplicitStart = old, ImplicitFinal = value });
+		BeginOther(name, new NaturalMotionRun(this, name, name, -1, false, animation)
+		{
+			ImplicitStart = old,
+			ImplicitFinal = value,
+		});
 		return true;
 	}
 

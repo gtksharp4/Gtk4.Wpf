@@ -32,7 +32,7 @@ public sealed class SplitViewPaneClosingEventArgs
 /// overlay and the template settings are not implemented.
 /// </summary>
 [Markup.ContentProperty(Name = "Content")]
-public class SplitView : Control
+public partial class SplitView : Control
 {
 	readonly Grid _grid = new Grid();
 	readonly ColumnDefinition _left = new ColumnDefinition();
@@ -200,6 +200,7 @@ public class SplitView : Control
 
 	void Update()
 	{
+		_templateSettings.Set(OpenPaneLength, CompactPaneLength);
 		bool open = IsPaneOpen;
 		bool compact = DisplayMode == SplitViewDisplayMode.CompactInline || DisplayMode == SplitViewDisplayMode.CompactOverlay;
 		bool overlay = DisplayMode == SplitViewDisplayMode.Overlay || DisplayMode == SplitViewDisplayMode.CompactOverlay;

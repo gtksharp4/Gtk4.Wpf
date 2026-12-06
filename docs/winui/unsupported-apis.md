@@ -187,11 +187,43 @@ Implemented types whose behaviour has a documented gap (the type exists, so it i
   `LoadedImageSurface` and `CompositionVisualSurface` only (no Direct3D surfaces); `SnapToPixels` is stored, and every
   interpolation mode but NearestNeighbor draws bilinear. A zero `SourceSize` of a visual surface takes the visual size and
   the source visual's own offset is left out.
+- `DropShadow`, `LayerVisual`: the shadow is the alpha of its source blurred with a Gaussian of sigma `BlurRadius / 2` (three
+  box passes) by the Cairo renderer, within the visual size plus the blur extent; the Z of `Offset` is stored. A `LayerVisual`
+  casts the shadow of its children (`SourcePolicy` does not change that) and has no `Effect` (needs `CompositionEffectBrush`).
+  Only `DropShadow` is drawn by `SpriteVisual.Shadow`.
+- `RectangleClip`, `CompositionGeometricClip`: drawn; the transform properties of `CompositionClip` are stored for every
+  clip. A geometric clip fills the non-zero rule and ignores the trim properties; a path geometry over an unreadable source
+  clips everything.
+- `RedirectVisual`: draws the source tree at its own origin (the source offset and anchor left out, as in a visual surface).
+- `CompositionRadialGradientBrush`: the transform properties are stored; a zero radius paints the last stop.
+  `CompositionNineGridBrush`: parts are sampled bilinearly, so a pixel next to a part boundary blends with its neighbour.
+- Natural motion: `BounceScalar/Vector2/Vector3NaturalMotionAnimation` use a constant `Acceleration` and `Restitution` (limited
+  to 0.999) with this layer's defaults 9.8 and 0.8; the real defaults are not in the metadata. Spring and bounce run on
+  `Vector3`, `Vector2` and `float` properties, not on a component of a vector for the Vector2 and Vector3 kinds.
+- `PathKeyFrameAnimation`: paths blend only when both are made of the same figures and line, Bezier, quadratic Bezier or arc
+  segments; otherwise the earlier path holds until the next key frame.
+- `InitialValueExpressions`: applied only to key frame animations, when they start; an expression that fails to parse or
+  evaluate, or that yields another type than the property, leaves the current value.
+- `CompositionCommitBatch`: ends at the next tick of the animation clock. `CompositionCapabilities`: `AreEffectsSupported` and
+  `AreEffectsFast` are false and `Changed` never fires. `CompositionApiInformation` is not implemented (the version number
+  is not documented in the metadata).
 - `XamlCompositionBrushBase.CompositionBrush`: painted by shapes and elements that draw their brush with Cairo (`Shape.Fill`,
   `Stroke`); `OnDisconnected` is never called and a change is shown at the next repaint.
 - `ThemeShadow`: a drop shadow of the element's pixels sized by `Translation.Z`, not cast onto `Receivers`.
-- `EntranceThemeTransition`: played for `UIElement.Transitions` when the element loads; stored only in
-  `ChildrenTransitions`, `ContentTransitions` and `ItemContainerTransitions`. `ContinuumNavigationTransitionInfo` is stored only.
+- Theme animations and transitions (`Microsoft.UI.Xaml.Media.Animation`): the 16 theme animations (`FadeIn`, `FadeOut`, `PopIn`,
+  `PopOut`, `PointerDown`, `PointerUp`, `Reposition`, `DrillIn`, `DrillOut`, `SplitOpen`, `SplitClose`, `SwipeBack`, `SwipeHint`,
+  `DragItem`, `DragOver`, `DropTargetItem`) move, scale and fade their targets with `UIElement.Translation`, `Scale` and an
+  overlay on `Opacity`, with Fluent curves and round durations, not Microsoft's measured motion. `SplitOpen` and `SplitClose` cross-fade
+  the two panes and slide the content (there is no element clip), and store `ClosedLength`, `OpenedLength` and `OffsetFromCenter`.
+  The theme transitions run for: `Panel.ChildrenTransitions` and `ItemsControl.ItemContainerTransitions` (a child added to a loaded
+  panel enters, a removed child leaves while it stays in the panel for the exit, a child moved by layout slides from its old place;
+  `EntranceThemeTransition` also plays when the panel loads), `UIElement.Transitions` (enter transitions when the element loads,
+  `RepositionThemeTransition` and `ReorderThemeTransition` when layout moves it, not for an element with its own `RenderTransform`),
+  `ContentControl.ContentTransitions` and `ContentPresenter.ContentTransitions` (the new content element enters, not content a data
+  template realises, and not in a templated `ContentControl` unless its presenter binds `ContentTransitions`), and
+  `NavigationThemeTransition` on a `Frame` that has it in `ContentTransitions` (only the entering page is animated; a `Frame` without
+  it swaps pages at once). `IsStaggeringEnabled` is stored only. `ContentThemeTransition` and `PopupThemeTransition` default to
+  offset 0, so they fade. `ContinuumNavigationTransitionInfo` plays the entrance.
 - `RadialGradientBrush.InterpolationSpace`: Hsl and linear spaces are drawn as 16 sRGB sub-stops per segment.
 - `CompositionTarget`: `Rendering` and `Rendered` come from the WPF layer's 16 ms frame callback; `SurfaceContentsLost` never fires.
 - `Microsoft.UI.Content`: `XamlRoot.ContentIsland` follows the window (size, GTK scale factor, visibility, window and display ids; the layout direction is the window surface's, not the content's `FlowDirection`). `ContentIsland.GetByVisual` does not resolve the visual of an element in the window (element visuals are not parented to the island root); `ContentIsland.Create` and `ChildSiteLink` place a child island's root visual in the placement visual (size, transform, pointer hit testing, visibility from the link). `ContentIsland.RequestSize` is only recorded (`ContentSiteView.RequestedSize`); the window origin of `ContentCoordinateConverter` is `AppWindow.Position`. Not implemented: `CreateForSystemVisual` and the other system-composition members, `SystemBackdrop`, `Popups`, `IsHitTestVisibleWhenTransparent`, automation providers, `ContentSite`, `ContentSiteEnvironment`, the site bridges and `ContentEnvironmentSettingChangedEventArgs`.

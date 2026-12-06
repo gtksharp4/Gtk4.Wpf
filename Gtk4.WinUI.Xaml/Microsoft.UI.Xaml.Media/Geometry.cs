@@ -10,58 +10,18 @@ namespace Microsoft.UI.Xaml.Media;
 /// A shape of a path. The geometry is a snapshot when a <see cref="Shapes.Path"/> takes it: later property changes
 /// of the geometry reach the path only through <see cref="Shapes.Path.Data"/> being set again.
 /// </summary>
-public class Geometry : DependencyObject
+public partial class Geometry : DependencyObject
 {
 	internal Geometry()
 	{
 	}
 
-	public Rect Bounds
-	{
-		get
-		{
-			var b = CreatePeerGeometry().Bounds;
-			return b.IsEmpty ? new Rect(0, 0, 0, 0) : new Rect(b.X, b.Y, b.Width, b.Height);
-		}
-	}
+	public Rect Bounds => TightBounds(CreatePeerGeometry());
 
-	internal virtual WpfMedia.Geometry CreatePeerGeometry() => WpfMedia.Geometry.Empty;
+	internal virtual WpfMedia.Geometry CreateCore() => WpfMedia.Geometry.Empty;
 
 	/// <summary>Parses the path mini-language ("M 0,0 L 10,10 Z", with an optional leading F0 or F1).</summary>
 	internal static Geometry Parse(string text) => new PathGeometry { Data = text };
-}
-
-public sealed class PathGeometry : Geometry
-{
-	public PathGeometry()
-	{
-	}
-
-	public static DependencyProperty FillRuleProperty { get; } = DependencyProperty.Register(
-		nameof(FillRule), typeof(FillRule), typeof(PathGeometry), new PropertyMetadata(FillRule.EvenOdd));
-
-	public FillRule FillRule
-	{
-		get => (FillRule)GetValue(FillRuleProperty);
-		set => SetValue(FillRuleProperty, value);
-	}
-
-	/// <summary>The mini-language text this geometry was parsed from.</summary>
-	internal string? Data { get; set; }
-
-	internal override WpfMedia.Geometry CreatePeerGeometry()
-	{
-		var geometry = WpfMedia.Geometry.Parse(Data ?? string.Empty);
-		if (Data != null && !HasFillRuleCommand(Data) && geometry is WpfMedia.PathGeometry path)
-			path.FillRule = FillRule == FillRule.Nonzero ? global::System.Windows.Shapes.FillRule.Nonzero : global::System.Windows.Shapes.FillRule.EvenOdd;
-		return geometry;
-	}
-
-	static bool HasFillRuleCommand(string data)
-	{
-		var t = data.TrimStart();
-		return t.Length > 1 && (t[0] == 'F' || t[0] == 'f') && (t[1] == '0' || t[1] == '1');
-	}
 }
 
 public sealed class EllipseGeometry : Geometry
@@ -97,7 +57,7 @@ public sealed class EllipseGeometry : Geometry
 		set => SetValue(RadiusYProperty, value);
 	}
 
-	internal override WpfMedia.Geometry CreatePeerGeometry() =>
+	internal override WpfMedia.Geometry CreateCore() =>
 		new WpfMedia.EllipseGeometry(new global::System.Windows.Point(Center.X, Center.Y), RadiusX, RadiusY);
 }
 
@@ -116,7 +76,7 @@ public sealed class RectangleGeometry : Geometry
 		set => SetValue(RectProperty, value);
 	}
 
-	internal override WpfMedia.Geometry CreatePeerGeometry() =>
+	internal override WpfMedia.Geometry CreateCore() =>
 		new WpfMedia.RectangleGeometry(new global::System.Windows.Rect(Rect.X, Rect.Y, Rect.Width, Rect.Height));
 }
 
@@ -144,7 +104,7 @@ public sealed class LineGeometry : Geometry
 		set => SetValue(StartPointProperty, value);
 	}
 
-	internal override WpfMedia.Geometry CreatePeerGeometry() => new WpfMedia.LineGeometry(
+	internal override WpfMedia.Geometry CreateCore() => new WpfMedia.LineGeometry(
 		new global::System.Windows.Point(StartPoint.X, StartPoint.Y), new global::System.Windows.Point(EndPoint.X, EndPoint.Y));
 }
 

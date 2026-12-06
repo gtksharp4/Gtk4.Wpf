@@ -3,7 +3,7 @@ using System.Numerics;
 
 namespace Microsoft.UI.Composition;
 
-/// <summary>Base of the natural motion animations (springs): a start delay and what stopping does.</summary>
+/// <summary>Base of the natural motion animations (springs, bounces): a start delay and what stopping does.</summary>
 public class NaturalMotionAnimation : CompositionAnimation
 {
 	internal NaturalMotionAnimation(Compositor compositor) : base(compositor)
@@ -15,6 +15,9 @@ public class NaturalMotionAnimation : CompositionAnimation
 	public TimeSpan DelayTime { get; set; }
 
 	public AnimationStopBehavior StopBehavior { get; set; }
+
+	/// <summary>The motion of one axis; null for an animation that is not a spring or a bounce.</summary>
+	internal virtual IMotionModel? CreateModel() => null;
 }
 
 /// <summary>A natural motion animation of a Vector3 property (Offset, Scale, Translation, ...).</summary>
@@ -34,6 +37,34 @@ public class Vector3NaturalMotionAnimation : NaturalMotionAnimation
 	public Vector3 InitialVelocity { get; set; }
 }
 
+/// <summary>A natural motion animation of a Vector2 property (Size, Anchor, ...); see the Vector3 one.</summary>
+public class Vector2NaturalMotionAnimation : NaturalMotionAnimation
+{
+	internal Vector2NaturalMotionAnimation(Compositor compositor) : base(compositor)
+	{
+	}
+
+	public Vector2? FinalValue { get; set; }
+
+	public Vector2? InitialValue { get; set; }
+
+	public Vector2 InitialVelocity { get; set; }
+}
+
+/// <summary>A natural motion animation of a float property (Opacity, RotationAngle, "Offset.X", ...).</summary>
+public class ScalarNaturalMotionAnimation : NaturalMotionAnimation
+{
+	internal ScalarNaturalMotionAnimation(Compositor compositor) : base(compositor)
+	{
+	}
+
+	public float? FinalValue { get; set; }
+
+	public float? InitialValue { get; set; }
+
+	public float InitialVelocity { get; set; }
+}
+
 /// <summary>
 /// A damped spring that pulls a Vector3 property to <see cref="Vector3NaturalMotionAnimation.FinalValue"/>. The
 /// motion is the exact solution of the damped harmonic oscillator whose undamped period is <see cref="Period"/> and
@@ -51,169 +82,102 @@ public sealed class SpringVector3NaturalMotionAnimation : Vector3NaturalMotionAn
 	public float DampingRatio { get; set; } = 0.5f;
 
 	public TimeSpan Period { get; set; } = TimeSpan.FromMilliseconds(50);
+
+	internal override IMotionModel? CreateModel() => new SpringModel(DampingRatio, Period);
 }
 
-sealed class SpringRun : ICompositionRun, ICompositionTicker
+/// <summary>The damped spring of <see cref="SpringVector3NaturalMotionAnimation"/> on a Vector2 property.</summary>
+public sealed class SpringVector2NaturalMotionAnimation : Vector2NaturalMotionAnimation
 {
-	const double PositionEpsilon = 0.001;
-	const double VelocityEpsilon = 0.01;
-
-	readonly CompositionObject _target;
-	readonly string _key;
-	readonly string _name;
-	readonly int _component;
-	readonly bool _degrees;
-	readonly Vector3NaturalMotionAnimation _animation;
-	Vector3 _initial;
-	Vector3 _final;
-	Vector3 _velocity;
-	double _omega;
-	double _damping;
-	TimeSpan _delay;
-	AnimationDelayBehavior _delayBehavior;
-	AnimationStopBehavior _stopBehavior;
-	TimeSpan _elapsed;
-	bool _delayApplied;
-	bool _done;
-
-	public SpringRun(CompositionObject target, string key, string name, int component, bool degrees,
-		Vector3NaturalMotionAnimation animation)
+	internal SpringVector2NaturalMotionAnimation(Compositor compositor) : base(compositor)
 	{
-		_target = target;
-		_key = key;
-		_name = name;
-		_component = component;
-		_degrees = degrees;
-		_animation = animation;
 	}
 
-	public object? ImplicitStart { get; set; }
+	public float DampingRatio { get; set; } = 0.5f;
 
-	public object? ImplicitFinal { get; set; }
+	public TimeSpan Period { get; set; } = TimeSpan.FromMilliseconds(50);
 
-	public bool IsExpression => false;
+	internal override IMotionModel? CreateModel() => new SpringModel(DampingRatio, Period);
+}
 
-	public void Validate()
+/// <summary>The damped spring of <see cref="SpringVector3NaturalMotionAnimation"/> on a float property.</summary>
+public sealed class SpringScalarNaturalMotionAnimation : ScalarNaturalMotionAnimation
+{
+	internal SpringScalarNaturalMotionAnimation(Compositor compositor) : base(compositor)
 	{
-		if (_component >= 0 || _degrees || _target.ReadChannel(_name, -1, false) is not Vector3 current)
-			throw new ArgumentException("The property '" + _key + "' takes "
-				+ (_component >= 0 || _degrees ? "Single" : _target.ReadChannel(_name, -1, false)?.GetType().Name)
-				+ " values, not the Vector3 values of " + _animation.GetType().Name + ".");
-		var spring = _animation as SpringVector3NaturalMotionAnimation;
-		_initial = _animation.InitialValue ?? (ImplicitStart is Vector3 start ? start : current);
-		_final = _animation.FinalValue ?? (ImplicitFinal is Vector3 end ? end : _initial);
-		_velocity = _animation.InitialVelocity;
-		double period = Math.Max(0.001, (spring?.Period ?? TimeSpan.FromMilliseconds(50)).TotalSeconds);
-		_omega = 2 * Math.PI / period;
-		_damping = Math.Max(0, spring?.DampingRatio ?? 0.5f);
-		_delay = _animation.DelayTime;
-		_delayBehavior = _animation.DelayBehavior;
-		_stopBehavior = _animation.StopBehavior;
 	}
 
-	public void Start()
+	public float DampingRatio { get; set; } = 0.5f;
+
+	public TimeSpan Period { get; set; } = TimeSpan.FromMilliseconds(50);
+
+	internal override IMotionModel? CreateModel() => new SpringModel(DampingRatio, Period);
+}
+
+/// <summary>
+/// A value that falls toward <see cref="Vector3NaturalMotionAnimation.FinalValue"/> under a constant
+/// <see cref="Acceleration"/> (units per second squared) and rebounds off it, each rebound keeping
+/// <see cref="Restitution"/> of the speed of the impact, until the rebounds are negligible. Each axis moves on its own
+/// line from its initial value to its final value (an axis already at its final value with no velocity stays); a
+/// restitution of 1 or more is limited to 0.999 so the motion ends, and an acceleration of 0 or less to a tiny
+/// positive value. The defaults (acceleration 9.8, restitution 0.8) are this layer's choice: the real values are not
+/// in the type metadata.
+/// </summary>
+public sealed class BounceVector3NaturalMotionAnimation : Vector3NaturalMotionAnimation
+{
+	internal BounceVector3NaturalMotionAnimation(Compositor compositor) : base(compositor)
 	{
-		CompositionClock.AddTicker(this);
-		Apply();
 	}
 
-	public void Tick(TimeSpan delta)
+	public float Acceleration { get; set; } = 9.8f;
+
+	public float Restitution { get; set; } = 0.8f;
+
+	internal override IMotionModel? CreateModel() => new BounceModel(Acceleration, Restitution);
+}
+
+/// <summary>The bounce of <see cref="BounceVector3NaturalMotionAnimation"/> on a Vector2 property.</summary>
+public sealed class BounceVector2NaturalMotionAnimation : Vector2NaturalMotionAnimation
+{
+	internal BounceVector2NaturalMotionAnimation(Compositor compositor) : base(compositor)
 	{
-		if (_done)
-			return;
-		delta = TimeSpan.FromTicks((long)(delta.Ticks * _target.Compositor.GlobalPlaybackRate));
-		_elapsed += delta;
-		if (_elapsed < TimeSpan.Zero)
-			_elapsed = TimeSpan.Zero;
-		Apply();
 	}
 
-	void Apply()
+	public float Acceleration { get; set; } = 9.8f;
+
+	public float Restitution { get; set; } = 0.8f;
+
+	internal override IMotionModel? CreateModel() => new BounceModel(Acceleration, Restitution);
+}
+
+/// <summary>The bounce of <see cref="BounceVector3NaturalMotionAnimation"/> on a float property.</summary>
+public sealed class BounceScalarNaturalMotionAnimation : ScalarNaturalMotionAnimation
+{
+	internal BounceScalarNaturalMotionAnimation(Compositor compositor) : base(compositor)
 	{
-		var local = _elapsed - _delay;
-		if (local < TimeSpan.Zero)
-		{
-			if (_delayBehavior == AnimationDelayBehavior.SetInitialValueBeforeDelay && !_delayApplied)
-			{
-				_delayApplied = true;
-				Write(_initial);
-			}
-			return;
-		}
-		double t = local.TotalSeconds;
-		var offset = new Vector3(
-			Solve(_initial.X - _final.X, _velocity.X, t, out float vx),
-			Solve(_initial.Y - _final.Y, _velocity.Y, t, out float vy),
-			Solve(_initial.Z - _final.Z, _velocity.Z, t, out float vz));
-		bool settled = Math.Abs(offset.X) < PositionEpsilon && Math.Abs(offset.Y) < PositionEpsilon
-			&& Math.Abs(offset.Z) < PositionEpsilon && Math.Abs(vx) < VelocityEpsilon && Math.Abs(vy) < VelocityEpsilon
-			&& Math.Abs(vz) < VelocityEpsilon;
-		if (settled)
-		{
-			Write(_final);
-			End();
-		}
-		else
-		{
-			Write(_final + offset);
-		}
 	}
 
-	// The displacement from the final value and its velocity after t seconds, from x0 and v0.
-	float Solve(float x0, float v0, double t, out float velocity)
-	{
-		double w = _omega, z = _damping;
-		double position, speed;
-		if (z < 1 - 1e-9)
-		{
-			double wd = w * Math.Sqrt(1 - z * z);
-			double decay = Math.Exp(-z * w * t);
-			double cos = Math.Cos(wd * t), sin = Math.Sin(wd * t);
-			double b = (v0 + z * w * x0) / wd;
-			position = decay * (x0 * cos + b * sin);
-			speed = decay * (-z * w * (x0 * cos + b * sin) + wd * (-x0 * sin + b * cos));
-		}
-		else if (z <= 1 + 1e-9)
-		{
-			double decay = Math.Exp(-w * t);
-			double c = v0 + w * x0;
-			position = decay * (x0 + c * t);
-			speed = decay * (c - w * (x0 + c * t));
-		}
-		else
-		{
-			double s = w * Math.Sqrt(z * z - 1);
-			double r1 = -z * w + s, r2 = -z * w - s;
-			double c2 = (v0 - r1 * x0) / (r2 - r1);
-			double c1 = x0 - c2;
-			position = c1 * Math.Exp(r1 * t) + c2 * Math.Exp(r2 * t);
-			speed = c1 * r1 * Math.Exp(r1 * t) + c2 * r2 * Math.Exp(r2 * t);
-		}
-		velocity = (float)speed;
-		return (float)position;
-	}
+	public float Acceleration { get; set; } = 9.8f;
 
-	void Write(Vector3 value) => _target.WriteChannel(_name, _component, _degrees, value);
+	public float Restitution { get; set; } = 0.8f;
 
-	public void Stop()
-	{
-		if (_done)
-			return;
-		if (_stopBehavior == AnimationStopBehavior.SetToInitialValue)
-			Write(_initial);
-		else if (_stopBehavior == AnimationStopBehavior.SetToFinalValue)
-			Write(_final);
-		End();
-	}
+	internal override IMotionModel? CreateModel() => new BounceModel(Acceleration, Restitution);
+}
 
-	public void Cancel() => End();
+public sealed partial class Compositor
+{
+	public SpringScalarNaturalMotionAnimation CreateSpringScalarAnimation() =>
+		new SpringScalarNaturalMotionAnimation(this);
 
-	void End()
-	{
-		if (_done)
-			return;
-		_done = true;
-		CompositionClock.RemoveTicker(this);
-		_target.OtherRunFinished(_key, this);
-	}
+	public SpringVector2NaturalMotionAnimation CreateSpringVector2Animation() =>
+		new SpringVector2NaturalMotionAnimation(this);
+
+	public BounceScalarNaturalMotionAnimation CreateBounceScalarAnimation() =>
+		new BounceScalarNaturalMotionAnimation(this);
+
+	public BounceVector2NaturalMotionAnimation CreateBounceVector2Animation() =>
+		new BounceVector2NaturalMotionAnimation(this);
+
+	public BounceVector3NaturalMotionAnimation CreateBounceVector3Animation() =>
+		new BounceVector3NaturalMotionAnimation(this);
 }

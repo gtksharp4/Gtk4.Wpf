@@ -149,7 +149,8 @@ public abstract partial class UIElement
 			widget.Name = $"rt-{System.Threading.Interlocked.Increment(ref _rtNameCounter):x8}";
 
 		string selector = $"#{widget.Name}";
-		string css = RenderTransformCss.BuildCssSnippet(selector, transform, origin);
+		string css = BuildProjectionCss(widget, selector, transform)
+			?? RenderTransformCss.BuildCssSnippet(selector, transform, origin);
 
 		if (_transformCssProvider == null)
 		{

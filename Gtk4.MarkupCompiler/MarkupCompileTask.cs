@@ -161,6 +161,10 @@ namespace Gtk4.MarkupCompiler
 				generator.CodeBehindSources = CodeBehindScan.ReadSources(
 					System.Linq.Enumerable.Select(CompileFiles, i => i.ItemSpec), OutputDirectory);
 
+			if (CompileFiles != null && winui)
+				winuiGenerator.ProjectSources = CodeBehindScan.ReadSources(
+					System.Linq.Enumerable.Select(CompileFiles, i => i.ItemSpec), OutputDirectory);
+
 			if (!winui) generator.ProjectStaticResourceKeys = ReadStaticResourceKeys();
 
 			// Thread reference paths into the DP symbol resolver and xmlns-definition source.

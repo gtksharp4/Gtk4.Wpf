@@ -45,6 +45,7 @@ public sealed class Viewbox : FrameworkElement
 			if (ReferenceEquals(_host.Child, value))
 				return;
 			ChildHost.Detach(_host.Child);
+			Media.Animation.ThemeTransitionPlayer.FlushGhost(value);
 			_host.Child = value;
 			ChildHost.Attach(this, value);
 		}

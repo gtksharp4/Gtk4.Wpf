@@ -13,7 +13,7 @@ namespace Microsoft.UI.Xaml.Controls;
 /// template settings are not implemented.
 /// </summary>
 [Markup.ContentProperty(Name = "PrimaryCommands")]
-public class CommandBar : AppBar
+public partial class CommandBar : AppBar
 {
 	readonly CommandVector _primary;
 	readonly CommandVector _secondary;
@@ -164,6 +164,7 @@ public class CommandBar : AppBar
 			_ => _secondary.Count > 0,
 		};
 		_overflowButton.Visibility = visible ? Wpf.Visibility.Visible : Wpf.Visibility.Collapsed;
+		_commandBarTemplateSettings.EffectiveOverflowButtonVisibility = visible ? Visibility.Visible : Visibility.Collapsed;
 	}
 
 	void ApplyBarState(ICommandBarElement element)
@@ -245,33 +246,34 @@ public class CommandBar : AppBar
 	sealed class OverflowFlyout : FlyoutBase
 	{
 		readonly CommandBar _owner;
-		WpfC.StackPanel? _panel;
 
 		public OverflowFlyout(CommandBar owner)
 		{
 			_owner = owner;
 		}
 
-		internal override Wpf.FrameworkElement BuildPresenter(FrameworkElement target)
+		protected override Control CreatePresenter()
 		{
-			var chrome = NewChrome(OverlaySurface.ThemeOf(target), new Wpf.Thickness(0, 4, 0, 4));
-			chrome.MinWidth = 160;
-			_panel = new WpfC.StackPanel();
+			var presenter = new CommandBarOverflowPresenter();
+			if (_owner.CommandBarOverflowPresenterStyle != null)
+				presenter.Style = _owner.CommandBarOverflowPresenterStyle;
 			foreach (var element in _owner._secondary)
 				if (element is UIElement ui)
 				{
 					if (AppBarCommandRef.Of(element) is { } button)
 						button.Rebuild();
-					_panel.Children.Add(ui.Peer);
+					presenter.Items.Add(ui);
 				}
-			chrome.Child = _panel;
-			return chrome;
+			return presenter;
 		}
 
 		internal override void OnPresenterClosed()
 		{
-			_panel?.Children.Clear();
-			_panel = null;
+			if (Presenter is CommandBarOverflowPresenter presenter)
+				presenter.Items.Clear();
+			// The panel gave up its children: they belong to the bar again.
+			foreach (var element in _owner._secondary)
+				(element as FrameworkElement)?.SetParentCore(_owner);
 		}
 	}
 

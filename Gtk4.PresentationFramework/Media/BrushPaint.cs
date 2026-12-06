@@ -74,6 +74,22 @@ static class BrushPaint
 			snapshot.Pop();
 	}
 
+	/// <summary>Draws the element's background and children, masked if asked.</summary>
+	internal static void Snapshot(Gtk.Widget widget, Gtk.Snapshot snapshot) =>
+		Snapshot(widget, snapshot, s => SnapshotChildrenOnly(widget, s));
+
+	/// <summary>
+	/// What GTK's own snapshot of a Box, Fixed, Frame or Grid draws: the children in order (the CSS background and border
+	/// are drawn outside the vfunc). Used in place of <c>base.OnSnapshot</c>, whose GtkSharp compat override appends an
+	/// empty Cairo node over the whole widget for the GTK 3 <c>OnDrawn</c> hook: a cost on every frame, and for a panel
+	/// sized to a long list's extent (tens of thousands of pixels) a surface the GL renderer cannot create, so it aborts.
+	/// </summary>
+	internal static void SnapshotChildrenOnly(Gtk.Widget parent, Gtk.Snapshot snapshot)
+	{
+		for (var c = parent.FirstChild; c != null; c = c.NextSibling)
+			parent.SnapshotChild(c, snapshot);
+	}
+
 	static bool HasMaskedChild(Gtk.Widget parent)
 	{
 		for (var c = parent.FirstChild; c != null; c = c.NextSibling)

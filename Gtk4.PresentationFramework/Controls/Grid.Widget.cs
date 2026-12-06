@@ -223,7 +223,7 @@ sealed class GridWidget : Gtk.Box, IBackdrop
 	protected override void OnSnapshot(Gtk.Snapshot snapshot) =>
 		BrushPaint.Snapshot(this, snapshot, s => _owner.SnapshotCells(this, s, StockSnapshot));
 
-	void StockSnapshot(Gtk.Snapshot snapshot) => base.OnSnapshot(snapshot);
+	void StockSnapshot(Gtk.Snapshot snapshot) => BrushPaint.SnapshotChildrenOnly(this, snapshot);
 
 	internal void Request(Gtk.Orientation orientation, int forSize, out int minimum, out int natural) =>
 		_owner.GtkMeasure(orientation, forSize, out minimum, out natural);

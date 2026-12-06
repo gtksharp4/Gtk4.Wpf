@@ -58,8 +58,12 @@ public partial class UIElement
 			return;
 		var args = new ContextRequestedEventArgs { OriginalSource = OriginalOf(e.OriginalSource) };
 		_contextRequested?.Invoke(this, args);
+		InvokeHandledToo(ContextRequestedEvent, args);
 		if (args.Handled)
+		{
 			e.Handled = true;
+			InvokeHandledTooAbove(this, ContextRequestedEvent, args);
+		}
 	}
 
 	/// <summary>Raises ContextRequested for a right tap (once per tap); true when a handler handled it.</summary>
@@ -69,6 +73,9 @@ public partial class UIElement
 			return _lastContextTapHandled;
 		var args = new ContextRequestedEventArgs { Position = tap.GetPosition(this), Origin = this, OriginalSource = tap.OriginalSource };
 		_contextRequested?.Invoke(this, args);
+		InvokeHandledToo(ContextRequestedEvent, args);
+		if (args.Handled)
+			InvokeHandledTooAbove(this, ContextRequestedEvent, args);
 		_lastContextTap = tap;
 		_lastContextTapHandled = args.Handled;
 		return args.Handled;

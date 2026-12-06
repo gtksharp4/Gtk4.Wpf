@@ -57,7 +57,7 @@ public class Visual : CompositionObject
 
 	public Vector3 CenterPoint { get => Get<Vector3>("CenterPoint"); set => Set("CenterPoint", value); }
 
-	/// <summary>The clip of the visual and its children; only <see cref="InsetClip"/> is applied.</summary>
+	/// <summary>The clip of the visual and its children; the clip's own transform properties are not applied.</summary>
 	public CompositionClip Clip { get => Get<CompositionClip>("Clip"); set => Set("Clip", value); }
 
 	public CompositionCompositeMode CompositeMode
@@ -151,9 +151,13 @@ public sealed class SpriteVisual : ContainerVisual
 	internal SpriteVisual(Compositor compositor) : base(compositor)
 	{
 		Define("Brush", null);
+		Define("Shadow", null);
 	}
 
 	public CompositionBrush Brush { get => Get<CompositionBrush>("Brush"); set => Set("Brush", value); }
+
+	/// <summary>The shadow the visual casts under its brush; only <see cref="DropShadow"/> is drawn.</summary>
+	public CompositionShadow Shadow { get => Get<CompositionShadow>("Shadow"); set => Set("Shadow", value); }
 }
 
 /// <summary>A visual that paints vector shapes.</summary>

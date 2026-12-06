@@ -86,6 +86,13 @@ public class Timeline : DependencyObject
 	/// <summary>Whether this timeline writes a property value (a leaf animation).</summary>
 	internal virtual bool IsLeaf => false;
 
+	/// <summary>Whether this timeline is a theme animation: it moves and fades its targets through <see cref="ThemeEffect"/>s.</summary>
+	internal virtual bool IsThemeAnimation => false;
+
+	/// <summary>The effects of a theme animation on its targets (<paramref name="find"/> resolves a scope name).</summary>
+	internal virtual IEnumerable<ThemeEffect> CreateEffects(Func<string, DependencyObject?> find) =>
+		Enumerable.Empty<ThemeEffect>();
+
 	/// <summary>The animated value at <paramref name="local"/> within one iteration; <paramref name="baseValue"/> is the value without animation.</summary>
 	internal virtual object? Evaluate(TimeSpan local, TimeSpan duration, object? baseValue) => null;
 

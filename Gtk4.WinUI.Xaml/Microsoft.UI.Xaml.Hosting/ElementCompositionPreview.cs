@@ -101,6 +101,27 @@ sealed class ElementVisual : ContainerVisual
 	}
 
 	Vector3 _layout;
+	bool _layoutKnown;
+
+	/// <summary>Raised with the change of the layout position when GTK moved the element after its first placement.</summary>
+	internal event Action<Vector3>? LayoutMoved;
+	Vector3 _pendingMove;
+	int _steadyCalls;
+
+	/// <summary>
+	/// A move is reported once the position held for two syncs: GTK applies a changed transform a frame after it is
+	/// set, so the sync sees the element jump and jump back, and those two cancel.
+	/// </summary>
+	void NoteSteady()
+	{
+		if (_pendingMove == Vector3.Zero || ++_steadyCalls < 2)
+			return;
+		var move = _pendingMove;
+		_pendingMove = Vector3.Zero;
+		_steadyCalls = 0;
+		if (move.LengthSquared() >= 0.25f)
+			LayoutMoved?.Invoke(move);
+	}
 	Matrix3x2 _applied = Matrix3x2.Identity;
 	bool _ticking;
 	int _stableFrames;
@@ -153,11 +174,21 @@ sealed class ElementVisual : ContainerVisual
 		// centre of the (untransformed) widget.
 		var centre = Vector2.Transform(new Vector2(widget.Width / 2f, widget.Height / 2f), _applied);
 		var layout = new Vector3(bounds.X + bounds.Width / 2f - centre.X, bounds.Y + bounds.Height / 2f - centre.Y, 0);
+		bool known = _layoutKnown;
+		_layoutKnown = true;
 		if (Math.Abs(layout.X - _layout.X) < 0.01f && Math.Abs(layout.Y - _layout.Y) < 0.01f)
+		{
+			NoteSteady();
 			return false;
+		}
 		var delta = layout - _layout;
 		_layout = layout;
 		Assign("Offset", Get<Vector3>("Offset") + delta);
+		if (known)
+		{
+			_pendingMove += delta;
+			_steadyCalls = 0;
+		}
 		return true;
 	}
 
@@ -167,6 +198,32 @@ sealed class ElementVisual : ContainerVisual
 	{
 		get => Get<Vector3>("Translation");
 		set => Set("Translation", value);
+	}
+
+	Vector2 _themeTranslate;
+	Vector2 _themeScale = Vector2.One;
+
+	/// <summary>
+	/// The motion of the theme animations and transitions: a translation and a scale about the centre of the element,
+	/// composed with the visual but kept apart from its Translation, Scale and CenterPoint, which stay the app's.
+	/// </summary>
+	internal Vector2 ThemeTranslate => _themeTranslate;
+
+	internal Vector2 ThemeScale => _themeScale;
+
+	/// <summary>The layout position last read from GTK.</summary>
+	internal Vector3 LayoutPosition => _layout;
+
+	/// <summary>The layout position is known and held for several frames (the layout sync stopped ticking).</summary>
+	internal bool IsLayoutSteady => _layoutKnown && !_ticking;
+
+	internal void SetThemeMotion(Vector2 translate, Vector2 scale)
+	{
+		if (translate == _themeTranslate && scale == _themeScale)
+			return;
+		_themeTranslate = translate;
+		_themeScale = scale;
+		ApplyTransform();
 	}
 
 	internal void SyncSize()
@@ -202,7 +259,11 @@ sealed class ElementVisual : ContainerVisual
 		var center = Get<Vector3>("CenterPoint");
 		var scale = Get<Vector3>("Scale");
 		var m = Get<Matrix4x4>("TransformMatrix");
-		var matrix = Matrix3x2.CreateTranslation(-center.X, -center.Y);
+		var half = new Vector2((float)_element.Peer.ActualWidth / 2, (float)_element.Peer.ActualHeight / 2);
+		var matrix = Matrix3x2.CreateTranslation(-half.X, -half.Y);
+		matrix *= Matrix3x2.CreateScale(_themeScale.X, _themeScale.Y);
+		matrix *= Matrix3x2.CreateTranslation(half.X + _themeTranslate.X, half.Y + _themeTranslate.Y);
+		matrix *= Matrix3x2.CreateTranslation(-center.X, -center.Y);
 		matrix *= new Matrix3x2(m.M11, m.M12, m.M21, m.M22, m.M41, m.M42);
 		matrix *= Matrix3x2.CreateScale(scale.X, scale.Y);
 		matrix *= Matrix3x2.CreateRotation(Get<float>("RotationAngle"));

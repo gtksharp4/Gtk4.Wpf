@@ -222,7 +222,7 @@ sealed class LayoutHostBox : Gtk.Box, global::System.Windows.Media.IBackdrop
 	}
 
 	protected override void OnSnapshot(Gtk.Snapshot snapshot) =>
-		global::System.Windows.Media.BrushPaint.Snapshot(this, snapshot, base.OnSnapshot);
+		global::System.Windows.Media.BrushPaint.Snapshot(this, snapshot);
 
 	internal void Request(Gtk.Orientation orientation, int forSize, out int minimum, out int natural) =>
 		_owner.GtkRequest(orientation, forSize, out minimum, out natural);

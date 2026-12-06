@@ -4227,7 +4227,6 @@ M- System.Windows.Media.GradientStopCollection.GetCurrentValueAsFrozenCore(Syste
 M- System.Windows.Media.GradientStopCollection.Parse(System.String)
 M- System.Windows.Media.GradientStopCollection.ToString(System.IFormatProvider)
 M- System.Windows.Media.ImageBrush.GetContentBounds(System.Windows.Rect&)
-M- System.Windows.Media.ImageBrush.ImageSourceProperty
 M- System.Windows.Media.ImageSource.PixelsToDIPs(System.Double, System.Int32)
 M- System.Windows.Media.ImageSource.ToString(System.IFormatProvider)
 M- System.Windows.Media.Imaging.BitmapDecoder.Create(System.Uri, System.Windows.Media.Imaging.BitmapCreateOptions, System.Windows.Media.Imaging.BitmapCacheOption, System.Net.Cache.RequestCachePolicy)

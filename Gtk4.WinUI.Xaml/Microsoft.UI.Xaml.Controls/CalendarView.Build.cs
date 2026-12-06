@@ -63,6 +63,7 @@ public partial class CalendarView
 				_next.IsEnabled = start + 10 <= Max.Year;
 				break;
 		}
+		UpdateTemplateSettings(_title.Content as string ?? string.Empty, _previous.IsEnabled, _next.IsEnabled);
 	}
 
 	void Navigate(int direction)

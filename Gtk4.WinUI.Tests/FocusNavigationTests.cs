@@ -308,4 +308,37 @@ public class FocusNavigationTests : GtkTestBase
 			Release(right);
 		});
 	}
+
+	[Fact]
+	public void A_handledEventsToo_handler_still_gets_GettingFocus_after_an_ancestor_handled_and_cancelled_it()
+	{
+		Run(() =>
+		{
+			var panel = new StackPanel();
+			var a = Named("a");
+			var b = Named("b");
+			panel.Children.Add(a);
+			panel.Children.Add(b);
+			a.Focus(FocusState.Programmatic);
+			int plain = 0, handledToo = 0;
+			bool sawHandled = false;
+			panel.GettingFocus += (s, e) =>
+			{
+				e.Handled = true;
+				Assert.True(e.TryCancel());
+			};
+			b.GettingFocus += (s, e) => plain++;
+			b.AddHandler(UIElement.GettingFocusEvent,
+				new global::Windows.Foundation.TypedEventHandler<UIElement, GettingFocusEventArgs>((s, e) =>
+				{
+					handledToo++;
+					sawHandled = e.Handled;
+				}), true);
+			Assert.False(b.Focus(FocusState.Programmatic));
+			Assert.Equal(0, plain);
+			Assert.Equal(1, handledToo);
+			Assert.True(sawHandled);
+			Release(a);
+		});
+	}
 }

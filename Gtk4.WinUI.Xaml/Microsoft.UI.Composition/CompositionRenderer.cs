@@ -31,16 +31,13 @@ static partial class CompositionRenderer
 		if (!m.IsIdentity)
 			cr.Transform(new Cairo.Matrix(m.M11, m.M12, m.M21, m.M22, m.M41, m.M42));
 		cr.Translate(-center.X, -center.Y);
-		if (visual.Clip is InsetClip inset)
-		{
-			cr.Rectangle(inset.LeftInset, inset.TopInset, Math.Max(0, size.X - inset.LeftInset - inset.RightInset),
-				Math.Max(0, size.Y - inset.TopInset - inset.BottomInset));
-			cr.Clip();
-		}
+		ApplyClip(cr, visual.Clip, size);
 		bool grouped = opacity < 1f;
 		if (grouped)
 			cr.PushGroup();
 
+		if (visual is SpriteVisual { Shadow: DropShadow dropShadow } shadowed)
+			PaintSpriteShadow(cr, shadowed, dropShadow, size);
 		if (visual is SpriteVisual sprite && sprite.Brush != null)
 		{
 			cr.Rectangle(0, 0, size.X, size.Y);
@@ -55,9 +52,18 @@ static partial class CompositionRenderer
 		{
 			PaintShapes(cr, shapeVisual, size);
 		}
-		if (visual is ContainerVisual container)
-			foreach (var child in container.Children.Items)
-				PaintVisual(cr, child, size);
+		if (visual is LayerVisual layer)
+		{
+			PaintLayer(cr, layer, size);
+		}
+		else
+		{
+			if (visual is RedirectVisual redirect)
+				PaintRedirect(cr, redirect, size);
+			if (visual is ContainerVisual container)
+				foreach (var child in container.Children.Items)
+					PaintVisual(cr, child, size);
+		}
 
 		if (grouped)
 		{

@@ -13,8 +13,8 @@ public class Transition : DependencyObject
 }
 
 /// <summary>
-/// Animates an element that moves because layout changed. The layer accepts and keeps the transition (and
-/// <see cref="IsStaggeringEnabled"/>) so code and XAML that configure it run unchanged, but the element moves at once.
+/// Animates an element that moves because layout changed: it slides from its old place to the new one over 400 ms, for an
+/// element with this transition in <c>UIElement.Transitions</c> or a child of a panel that holds it. Staggering is stored only.
 /// </summary>
 public sealed class RepositionThemeTransition : Transition
 {
@@ -25,7 +25,7 @@ public sealed class RepositionThemeTransition : Transition
 	public static DependencyProperty IsStaggeringEnabledProperty { get; } = DependencyProperty.Register(
 		nameof(IsStaggeringEnabled), typeof(bool), typeof(RepositionThemeTransition), new PropertyMetadata(true));
 
-	/// <summary>Whether the transition staggers the elements it moves; stored only..</summary>
+	/// <summary>Whether the transition staggers the elements it moves; stored only.</summary>
 	public bool IsStaggeringEnabled
 	{
 		get => (bool)GetValue(IsStaggeringEnabledProperty);

@@ -17,6 +17,10 @@ static partial class CompositionRenderer
 				return SetImageBrush(cr, surface, x, y, width, height, out pattern);
 			case CompositionMaskBrush mask:
 				return SetMaskBrush(cr, mask, x, y, width, height, out pattern);
+			case CompositionRadialGradientBrush radial:
+				return SetRadialBrush(cr, radial, x, y, width, height, out pattern);
+			case CompositionNineGridBrush nineGrid:
+				return SetNineGridBrush(cr, nineGrid, x, y, width, height, out pattern);
 			default:
 				return false;
 		}
@@ -41,7 +45,7 @@ static partial class CompositionRenderer
 		surfacePattern.Filter = brush.BitmapInterpolationMode == CompositionBitmapInterpolationMode.NearestNeighbor
 			? Cairo.Filter.Nearest : Cairo.Filter.Bilinear;
 		// Padded edges keep bilinear sampling from fading at the border; a clip to the image makes the sharp edge.
-		var saved = cr.CopyPath();
+		using var saved = cr.CopyPath();
 		cr.NewPath();
 		cr.PushGroup();
 		cr.Save();

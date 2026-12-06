@@ -1,3 +1,4 @@
+using System;
 using Microsoft.UI.Xaml.Media;
 using Wpf = System.Windows;
 using WpfS = System.Windows.Shapes;
@@ -202,10 +203,20 @@ public class Path : Shape
 
 	internal override Wpf.FrameworkElement CreatePeer() => new WpfS.Path();
 
+	Geometry? _watched;
+	Action? _unwatch;
+
 	internal override void ApplyToPeer(DependencyProperty dp, object? value)
 	{
 		base.ApplyToPeer(dp, value);
-		if (dp == DataProperty)
-			((WpfS.Path)Peer).Data = ((Geometry?)value)?.CreatePeerGeometry()!;
+		if (dp != DataProperty)
+			return;
+		_unwatch?.Invoke();
+		_watched = (Geometry?)value;
+		_unwatch = _watched != null ? ChangeRelay.WatchWeak(_watched, this, p => p.RefreshData()) : null;
+		RefreshData();
 	}
+
+	/// <summary>The geometry (or a figure, segment or transform of it) changed: the peer draws the new shape.</summary>
+	void RefreshData() => ((WpfS.Path)Peer).Data = _watched?.CreatePeerGeometry()!;
 }

@@ -161,9 +161,15 @@ public partial class UIElement
 		for (DependencyObject? node = this; node != null; node = (node as FrameworkElement)?.ParentCore)
 		{
 			if (node is UIElement element)
+			{
 				element._noFocusCandidate?.Invoke(element, args);
+				element.InvokeHandledToo(NoFocusCandidateFoundEvent, args);
+			}
 			if (args.Handled)
+			{
+				InvokeHandledTooAbove(node, NoFocusCandidateFoundEvent, args);
 				break;
+			}
 		}
 		return args.Handled;
 	}
@@ -214,9 +220,9 @@ public partial class UIElement
 			return;
 		_focusPreviewHooked = true;
 		Peer.AddHandler(WpfInput.Keyboard.PreviewGotKeyboardFocusEvent,
-			new WpfInput.KeyboardFocusChangedEventHandler(OnPreviewGotKeyboardFocus));
+			new WpfInput.KeyboardFocusChangedEventHandler(OnPreviewGotKeyboardFocus), true);
 		Peer.AddHandler(WpfInput.Keyboard.PreviewLostKeyboardFocusEvent,
-			new WpfInput.KeyboardFocusChangedEventHandler(OnPreviewLostKeyboardFocus));
+			new WpfInput.KeyboardFocusChangedEventHandler(OnPreviewLostKeyboardFocus), true);
 	}
 
 	static FocusState StateOf(UIElement element) =>
@@ -224,14 +230,28 @@ public partial class UIElement
 
 	void OnPreviewGotKeyboardFocus(object sender, WpfInput.KeyboardFocusChangedEventArgs e)
 	{
-		if (_gettingFocus == null || e.Handled || OwnerOf(e.NewFocus as Wpf.DependencyObject) is not { } target)
+		bool handledToo = HasHandledTooFor(GettingFocusEvent);
+		if ((_gettingFocus == null && !handledToo) || OwnerOf(e.NewFocus as Wpf.DependencyObject) is not { } target)
 			return;
-		var args = _gettingArgs.GetValue(e, key => new GettingFocusEventArgs(
-			OwnerOf(key.OldFocus as Wpf.DependencyObject), target, StateOf(target), PendingDirection,
-			FocusInputDeviceKind.Keyboard) { Original = target });
-		if (args.Handled)
+		GettingFocusEventArgs? args;
+		if (e.Handled)
+		{
+			// Already cancelled or redirected: only handledEventsToo handlers still see it, with the arguments in use.
+			if (!handledToo || !_gettingArgs.TryGetValue(e, out args))
+				return;
+		}
+		else
+		{
+			args = _gettingArgs.GetValue(e, key => new GettingFocusEventArgs(
+				OwnerOf(key.OldFocus as Wpf.DependencyObject), target, StateOf(target), PendingDirection,
+				FocusInputDeviceKind.Keyboard) { Original = target });
+		}
+		bool open = !e.Handled && !args.Handled;
+		if (open)
+			_gettingFocus?.Invoke(this, args);
+		InvokeHandledToo(GettingFocusEvent, args);
+		if (!open)
 			return;
-		_gettingFocus.Invoke(this, args);
 		if (args.Cancel)
 		{
 			e.Handled = true;
@@ -246,15 +266,28 @@ public partial class UIElement
 
 	void OnPreviewLostKeyboardFocus(object sender, WpfInput.KeyboardFocusChangedEventArgs e)
 	{
-		if (_losingFocus == null || e.Handled || OwnerOf(e.OldFocus as Wpf.DependencyObject) is not { } loser)
+		bool handledToo = HasHandledTooFor(LosingFocusEvent);
+		if ((_losingFocus == null && !handledToo) || OwnerOf(e.OldFocus as Wpf.DependencyObject) is not { } loser)
 			return;
 		var next = OwnerOf(e.NewFocus as Wpf.DependencyObject);
-		var args = _losingArgs.GetValue(e, key => new LosingFocusEventArgs(
-			loser, next, next == null ? FocusState.Unfocused : StateOf(next), PendingDirection,
-			FocusInputDeviceKind.Keyboard) { Original = next });
-		if (args.Handled)
+		LosingFocusEventArgs? args;
+		if (e.Handled)
+		{
+			if (!handledToo || !_losingArgs.TryGetValue(e, out args))
+				return;
+		}
+		else
+		{
+			args = _losingArgs.GetValue(e, key => new LosingFocusEventArgs(
+				loser, next, next == null ? FocusState.Unfocused : StateOf(next), PendingDirection,
+				FocusInputDeviceKind.Keyboard) { Original = next });
+		}
+		bool open = !e.Handled && !args.Handled;
+		if (open)
+			_losingFocus?.Invoke(this, args);
+		InvokeHandledToo(LosingFocusEvent, args);
+		if (!open)
 			return;
-		_losingFocus.Invoke(this, args);
 		if (args.Cancel)
 		{
 			e.Handled = true;

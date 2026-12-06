@@ -367,4 +367,34 @@ public class DragAndContextTests : GtkTestBase
 		(PointerPoint)System.Activator.CreateInstance(typeof(PointerPoint),
 			System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public,
 			null, new object?[] { p, null, true, 0u }, null)!;
+
+	[Fact]
+	public void A_handledEventsToo_handler_of_an_ancestor_still_gets_ContextRequested_that_a_descendant_handled()
+	{
+		Run(() =>
+		{
+			using var h = new OverlayHarness();
+			int requests = 0, ancestorPlain = 0, ancestorHandledToo = 0;
+			bool sawHandled = false;
+			h.Target.ContextRequested += (s, e) =>
+			{
+				requests++;
+				e.Handled = true;
+			};
+			h.Root.ContextRequested += (s, e) => ancestorPlain++;
+			h.Root.AddHandler(UIElement.ContextRequestedEvent,
+				new TypedEventHandler<UIElement, ContextRequestedEventArgs>((s, e) =>
+				{
+					ancestorHandledToo++;
+					sawHandled = e.Handled;
+				}), true);
+			var point = new Wpf.Point(7, 9);
+			h.Target.Peer.RaiseMouseButton(WpfInput.MouseButton.Right, point, 1, true);
+			h.Target.Peer.RaiseMouseButton(WpfInput.MouseButton.Right, point, 1, false);
+			Assert.Equal(1, requests);
+			Assert.Equal(0, ancestorPlain);
+			Assert.Equal(1, ancestorHandledToo);
+			Assert.True(sawHandled);
+		});
+	}
 }

@@ -14,19 +14,19 @@ sealed class BackdropBox : Gtk.Box, IBackdrop
 		Name = "GtkBackdropBox";
 	}
 
-	protected override void OnSnapshot(Gtk.Snapshot snapshot) => BrushPaint.Snapshot(this, snapshot, base.OnSnapshot);
+	protected override void OnSnapshot(Gtk.Snapshot snapshot) => BrushPaint.Snapshot(this, snapshot);
 }
 
 sealed class BackdropFixed : Gtk.Fixed, IBackdrop
 {
 	internal BackdropFixed() { Name = "GtkBackdropFixed"; }
 
-	protected override void OnSnapshot(Gtk.Snapshot snapshot) => BrushPaint.Snapshot(this, snapshot, base.OnSnapshot);
+	protected override void OnSnapshot(Gtk.Snapshot snapshot) => BrushPaint.Snapshot(this, snapshot);
 }
 
 sealed class BackdropFrame : Gtk.Frame, IBackdrop
 {
 	internal BackdropFrame() { Name = "GtkBackdropFrame"; }
 
-	protected override void OnSnapshot(Gtk.Snapshot snapshot) => BrushPaint.Snapshot(this, snapshot, base.OnSnapshot);
+	protected override void OnSnapshot(Gtk.Snapshot snapshot) => BrushPaint.Snapshot(this, snapshot);
 }
