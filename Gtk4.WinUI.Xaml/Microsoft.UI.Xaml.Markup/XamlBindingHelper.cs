@@ -89,6 +89,7 @@ public sealed partial class XamlBindingHelper
 					typeof(Microsoft.UI.Xaml.Input.InputScopeNameValue), text.Trim(), true)));
 			return scope;
 		}
+		if (RoutedEventConverters.TryParse(type, text, out var routed)) return routed!;
 		if (MediaConverters.TryParse(type, text, out var media)) return media!;
 		if (VisualConverters.TryParse(type, text, out var visual)) return visual!;
 		if (StylingConverters.TryParse(type, text, out var styling)) return styling!;
