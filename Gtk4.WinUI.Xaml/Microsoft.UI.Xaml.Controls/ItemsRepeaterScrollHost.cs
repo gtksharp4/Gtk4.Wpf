@@ -195,7 +195,7 @@ public sealed class ItemsRepeaterScrollHost : FrameworkElement
 		return best;
 	}
 
-	static IEnumerable<ItemsRepeater> Repeaters(DependencyObject node)
+	internal static IEnumerable<ItemsRepeater> Repeaters(DependencyObject node)
 	{
 		if (node is ItemsRepeater repeater)
 			yield return repeater;

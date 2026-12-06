@@ -36,7 +36,7 @@ public class ItemsViewScrollTests : GtkTestBase
 			Assert.True(scroll.ScrollableHeight > 400);
 			scroll.ScrollTo(0, 90);
 			Assert.Equal(90, scroll.VerticalOffset);
-			Assert.Equal(ScrollingContentOrientation.Both, scroll.ContentOrientation);
+			Assert.Equal(ScrollingContentOrientation.Vertical, scroll.ContentOrientation);
 		});
 	}
 

@@ -51,10 +51,10 @@ public partial class ItemsView : Control
 
 	public ItemsView()
 	{
-		_scrollView.ContentOrientation = ScrollingContentOrientation.Both;
 		_scrollView.Content = _repeater;
 		SetValue(ScrollViewProperty, _scrollView);
-		((HostedPanel)_repeater.Peer).MinimumIsNatural = true;
+		_scrollView.ContentOrientationApplied += SyncRepeaterScrolling;
+		SyncRepeaterScrolling();
 		_repeater.ElementPrepared += (s, e) => e.Element.Tapped += OnElementTapped;
 		_repeater.ElementClearing += OnElementClearing;
 		ContentHost.Set(this, (WpfC.ContentControl)Peer, _scrollView);
