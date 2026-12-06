@@ -24,7 +24,6 @@ public class ColorSpectrum : Control
 	const int BitmapSize = 256;
 
 	readonly Grid _root = new Grid { MinWidth = 80, MinHeight = 80 };
-	readonly Image _image = new Image { Stretch = Stretch.Fill, IsHitTestVisible = false };
 	readonly Canvas _markerLayer = new Canvas { IsHitTestVisible = false };
 	readonly Border _marker = new Border
 	{
@@ -40,11 +39,8 @@ public class ColorSpectrum : Control
 
 	public ColorSpectrum()
 	{
-		_image.Source = _bitmap;
 		_markerLayer.Children.Add(_marker);
-		_root.Children.Add(_image);
 		_root.Children.Add(_markerLayer);
-		_root.Background = new SolidColorBrush(UiColor.FromArgb(0, 0, 0, 0));
 		_root.PointerPressed += (s, e) =>
 		{
 			_dragging = true;
@@ -59,7 +55,10 @@ public class ColorSpectrum : Control
 		_root.PointerReleased += (s, e) => _dragging = false;
 		_root.PointerCaptureLost += (s, e) => _dragging = false;
 		_root.SizeChanged += (s, e) => PlaceMarker();
-		ContentHost.Set(this, (global::System.Windows.Controls.ContentControl)Peer, _root);
+		var peer = (global::System.Windows.Controls.ContentControl)Peer;
+		peer.HorizontalContentAlignment = global::System.Windows.HorizontalAlignment.Stretch;
+		peer.VerticalContentAlignment = global::System.Windows.VerticalAlignment.Stretch;
+		ContentHost.Set(this, peer, _root);
 		RefreshPicture();
 	}
 
@@ -356,8 +355,9 @@ public class ColorSpectrum : Control
 		if (w <= 0 || h <= 0)
 			return;
 		var c = MarkerCenter(w, h);
-		Canvas.SetLeft(_marker, c.X - _marker.Width / 2);
-		Canvas.SetTop(_marker, c.Y - _marker.Height / 2);
+		// The marker stays inside the surface: a child past the edge would make the layer, and so the control, larger.
+		Canvas.SetLeft(_marker, Math.Max(0, Math.Min(w - _marker.Width, c.X - _marker.Width / 2)));
+		Canvas.SetTop(_marker, Math.Max(0, Math.Min(h - _marker.Height, c.Y - _marker.Height / 2)));
 		_marker.Background = new SolidColorBrush(ColorMath.FromHsv(_h, _s, _v, 255));
 	}
 
@@ -407,5 +407,7 @@ public class ColorSpectrum : Control
 		}
 		pixels.CopyTo(_bitmap.PixelBuffer);
 		_bitmap.Invalidate();
+		// The picture is the background of the surface: an element of its own would keep the control at the bitmap size.
+		_root.Background = new ImageBrush { ImageSource = _bitmap, Stretch = Stretch.Fill };
 	}
 }

@@ -28,7 +28,10 @@ public sealed class LoopingSelector : Control
 		SetValue(ItemsProperty, new List<object>());
 		_root.Children.Add(_panel);
 		_root.SizeChanged += (s, e) => Rebuild();
-		ContentHost.Set(this, (global::System.Windows.Controls.ContentControl)Peer, _root);
+		var peer = (global::System.Windows.Controls.ContentControl)Peer;
+		peer.HorizontalContentAlignment = global::System.Windows.HorizontalAlignment.Stretch;
+		peer.VerticalContentAlignment = global::System.Windows.VerticalAlignment.Stretch;
+		ContentHost.Set(this, peer, _root);
 		Rebuild();
 	}
 
