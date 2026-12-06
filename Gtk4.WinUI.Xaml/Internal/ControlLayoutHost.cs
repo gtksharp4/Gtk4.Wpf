@@ -77,7 +77,7 @@ sealed class ControlLayoutHost
 			_control.InvokeArrangeOverride(size);
 		}
 		var host = _control.Peer.Widget;
-		var root = _control.TemplateRoot?.Peer;
+		var root = _control.LayoutRoot?.Peer;
 		for (var child = host.FirstChild; child != null; child = child.NextSibling)
 		{
 			if (!child.Visible)

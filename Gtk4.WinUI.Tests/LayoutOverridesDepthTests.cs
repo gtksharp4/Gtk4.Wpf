@@ -178,5 +178,53 @@ public class LayoutOverridesDepthTests : GtkTestBase
 			Assert.Equal(45, control.ActualHeight, 1);
 		});
 	}
-}
 
+	sealed class ArrangeOnlyUserControl : UserControl
+	{
+		protected override Size ArrangeOverride(Size finalSize) => base.ArrangeOverride(finalSize);
+	}
+
+	sealed class BaseMeasureUserControl : UserControl
+	{
+		protected override Size MeasureOverride(Size availableSize) => base.MeasureOverride(availableSize);
+	}
+
+	[Fact]
+	public void An_untemplated_UserControl_that_overrides_only_Arrange_keeps_the_size_of_its_content()
+	{
+		Run(() =>
+		{
+			var control = new ArrangeOnlyUserControl
+			{
+				Content = new Border { Width = 60, Height = 40 },
+				HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top,
+			};
+			var holder = new StackPanel();
+			holder.Children.Add(control);
+			using var harness = new LayoutHarness(holder, 400, 200);
+			Assert.Equal(60, control.ActualWidth, 1);
+			Assert.Equal(40, control.ActualHeight, 1);
+			var content = harness.Allocation(control.Content);
+			Assert.Equal(60, content.Width, 1);
+			Assert.Equal(40, content.Height, 1);
+		});
+	}
+
+	[Fact]
+	public void An_untemplated_UserControl_that_calls_base_Measure_keeps_the_size_of_its_content()
+	{
+		Run(() =>
+		{
+			var control = new BaseMeasureUserControl
+			{
+				Content = new Border { Width = 60, Height = 40 },
+				HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top,
+			};
+			var holder = new StackPanel();
+			holder.Children.Add(control);
+			using var harness = new LayoutHarness(holder, 400, 200);
+			Assert.Equal(60, control.ActualWidth, 1);
+			Assert.Equal(40, control.ActualHeight, 1);
+		});
+	}
+}

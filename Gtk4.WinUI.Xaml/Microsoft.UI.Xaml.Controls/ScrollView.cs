@@ -231,7 +231,7 @@ public partial class ScrollView : Control
 		(ScrollingScrollMode)GetValue(ComputedVerticalScrollModeProperty);
 
 	/// <summary>The element the view anchors to now; null while there is none (no candidates, or not laid out).</summary>
-	public UIElement CurrentAnchor => FindAnchor(out _)!;
+	public UIElement CurrentAnchor => _anchor!;
 
 	public double HorizontalOffset => AllowsHorizontal ? Scroller.HorizontalOffset : 0;
 

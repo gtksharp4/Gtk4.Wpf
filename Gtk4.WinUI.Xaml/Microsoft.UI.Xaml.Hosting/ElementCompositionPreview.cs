@@ -11,8 +11,9 @@ namespace Microsoft.UI.Xaml.Hosting;
 /// its Opacity, Offset, Scale, RotationAngle, CenterPoint, TransformMatrix and Translation move and fade the
 /// element (the transform becomes the element's engine render transform, applied after the element's own
 /// <c>RenderTransform</c> if it has one). <c>Offset</c> is the layout position of the element in its parent (kept up to
-/// date every frame, as GTK places the widgets; what is set on top of it moves the element from there). It is not
-/// does not write it, so implicit Offset animations do not follow layout changes); <c>Size</c> follows the element.
+/// date as GTK places the widgets; what is set on top of it moves the element from there). Layout updates Offset
+/// directly, so implicit Offset animations do not run for layout moves, and Offset is not tracked while the element
+/// has its own RenderTransform. <c>Size</c> follows the element.
 /// <see cref="SetElementChildVisual"/> draws a visual tree over the element.
 /// </summary>
 public static partial class ElementCompositionPreview
@@ -101,40 +102,63 @@ sealed class ElementVisual : ContainerVisual
 
 	Vector3 _layout;
 	Matrix3x2 _applied = Matrix3x2.Identity;
+	bool _ticking;
+	int _stableFrames;
+
+	// GTK keeps the frame clock running while a tick callback exists: stop after the position was the same this many
+	// frames, and arm again on the next layout pass or size change.
+	const int StableFramesToStop = 3;
 
 	/// <summary>
 	/// Keeps <c>Offset</c> at the element's layout position in its parent: the layout offset moves the stored value,
-	/// and what the user set on top of it (the difference to the layout position) stays. Checked every frame, as GTK
-	/// places the widgets (there is no managed arrange to hook).
+	/// and what the user set on top of it (the difference to the layout position) stays. GTK places the widgets (there
+	/// is no managed arrange to hook), so a layout pass or size change starts a tick callback that follows the
+	/// position until it has been steady for a few frames.
 	/// </summary>
 	void StartLayoutSync()
 	{
-		_element.Peer.Widget.AddTickCallback((w, clock) =>
-		{
-			SyncLayout();
-			return true;
-		});
-		SyncLayout();
+		_element.Peer.LayoutUpdated += (s, e) => ArmLayoutSync();
+		_element.Peer.SizeChanged += (s, e) => ArmLayoutSync();
+		ArmLayoutSync();
 	}
 
-	internal void SyncLayout()
+	internal void ArmLayoutSync()
+	{
+		SyncLayout();
+		_stableFrames = 0;
+		if (_ticking)
+			return;
+		_ticking = true;
+		_element.Peer.Widget.AddTickCallback((w, clock) =>
+		{
+			_stableFrames = SyncLayout() ? 0 : _stableFrames + 1;
+			if (_stableFrames < StableFramesToStop)
+				return true;
+			_ticking = false;
+			return false;
+		});
+	}
+
+	/// <summary>Moves the stored Offset with the layout position; true when the position changed.</summary>
+	internal bool SyncLayout()
 	{
 		// The element's own RenderTransform is composed into the peer transform: its layout position is not known.
 		if (_element.RenderTransform != null)
-			return;
+			return false;
 		var widget = _element.Peer.Widget;
 		var parent = ((_element as FrameworkElement)?.Parent as FrameworkElement)?.Peer.Widget ?? widget.Parent;
 		if (parent == null || !widget.IsMapped || !widget.ComputeBounds(parent, out var bounds))
-			return;
+			return false;
 		// The bounds hold the transform of the visual: the layout position is their centre less the transformed
 		// centre of the (untransformed) widget.
 		var centre = Vector2.Transform(new Vector2(widget.Width / 2f, widget.Height / 2f), _applied);
 		var layout = new Vector3(bounds.X + bounds.Width / 2f - centre.X, bounds.Y + bounds.Height / 2f - centre.Y, 0);
 		if (Math.Abs(layout.X - _layout.X) < 0.01f && Math.Abs(layout.Y - _layout.Y) < 0.01f)
-			return;
+			return false;
 		var delta = layout - _layout;
 		_layout = layout;
 		Assign("Offset", Get<Vector3>("Offset") + delta);
+		return true;
 	}
 
 	internal override bool AcceptsRotationAlias => true;

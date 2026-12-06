@@ -129,4 +129,44 @@ public class ScrollViewAnchorTests : GtkTestBase
 			Assert.Equal(100, view.VerticalOffset, 1);
 		});
 	}
+
+	[Fact]
+	public void Inserting_at_the_top_while_the_view_is_at_the_start_keeps_the_offset_at_zero()
+	{
+		Run(() =>
+		{
+			var (view, stack, rows) = Make();
+			using var harness = new LayoutHarness(view, 200, 100);
+			Assert.True(LayoutHarness.Pump(() => view.ScrollableHeight >= 190), "no extent");
+			LayoutHarness.Pump(() => false, 600);
+			var row = new Border { Height = 30, Background = new SolidColorBrush(Color.FromArgb(255, 200, 0, 0)) };
+			view.RegisterAnchorCandidate(row);
+			stack.Children.Insert(0, row);
+			Assert.True(LayoutHarness.Pump(() => view.ExtentHeight >= 330), "the content did not grow");
+			LayoutHarness.Pump(() => false, 500);
+			Assert.Equal(0, view.VerticalOffset, 1);
+		});
+	}
+
+	[Fact]
+	public void A_ratio_of_one_keeps_the_view_at_the_end_while_the_content_grows_there()
+	{
+		Run(() =>
+		{
+			var (view, stack, _) = Make();
+			view.VerticalAnchorRatio = 1;
+			using var harness = new LayoutHarness(view, 200, 100);
+			Assert.True(LayoutHarness.Pump(() => view.ScrollableHeight >= 190), "no extent");
+			LayoutHarness.Pump(() => false, 600);
+			view.ScrollTo(0, view.ScrollableHeight);
+			LayoutHarness.Pump(() => false, 300);
+			Assert.Equal(200, view.VerticalOffset, 1);
+			var row = new Border { Height = 30, Background = new SolidColorBrush(Color.FromArgb(255, 200, 0, 0)) };
+			view.RegisterAnchorCandidate(row);
+			stack.Children.Add(row);
+			Assert.True(LayoutHarness.Pump(() => view.ExtentHeight >= 330), "the content did not grow");
+			Assert.True(LayoutHarness.Pump(() => view.VerticalOffset > 220), "the view did not stay at the end");
+			Assert.Equal(view.ScrollableHeight, view.VerticalOffset, 1);
+		});
+	}
 }
