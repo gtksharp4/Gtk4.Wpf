@@ -106,7 +106,10 @@ public sealed partial class ScrollViewer : IScrollAnchorProvider
 		});
 	}
 
-	bool AnchoringOn => !double.IsNaN(HorizontalAnchorRatio) || !double.IsNaN(VerticalAnchorRatio);
+	/// <summary>Set while an <see cref="ItemsRepeaterScrollHost"/> keeps the anchor for this viewer.</summary>
+	internal bool AnchoredByHost { get; set; }
+
+	bool AnchoringOn => !AnchoredByHost && (!double.IsNaN(HorizontalAnchorRatio) || !double.IsNaN(VerticalAnchorRatio));
 
 	void OnAnchorExtentChanged()
 	{
