@@ -368,6 +368,11 @@ public class ColorSpectrum : Control
 		var map = Mapping();
 		var (xMin, xMax) = RangeOf(map.X);
 		var (yMin, yMax) = RangeOf(map.Y);
+		// The picture depends only on these: a pick along the two plotted components moves the marker alone.
+		var key = (map.X, map.Y, Shape, xMin, xMax, yMin, yMax, Get(map.Third));
+		if (_pictureKey.HasValue && _pictureKey.Value.Equals(key))
+			return;
+		_pictureKey = key;
 		var pixels = new byte[BitmapSize * BitmapSize * 4];
 		bool ring = Shape == ColorSpectrumShape.Ring;
 		double half = BitmapSize / 2.0;
@@ -409,6 +414,8 @@ public class ColorSpectrum : Control
 		pixels.CopyTo(_bitmap.PixelBuffer);
 		_bitmap.Invalidate();
 		// The picture is the background of the surface: an element of its own would keep the control at the bitmap size.
-		_root.Background = new ImageBrush { ImageSource = _bitmap, Stretch = Stretch.Fill };
+		_root.Background ??= new ImageBrush { ImageSource = _bitmap, Stretch = Stretch.Fill };
 	}
+
+	(int, int, ColorSpectrumShape, double, double, double, double, double)? _pictureKey;
 }

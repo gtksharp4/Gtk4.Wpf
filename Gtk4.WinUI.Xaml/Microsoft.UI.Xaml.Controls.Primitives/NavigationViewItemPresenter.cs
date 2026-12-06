@@ -17,6 +17,31 @@ public class NavigationViewItemPresenter : ContentControl
 	{
 		UpdateCompactPaneLength(DefaultCompactPaneLength);
 		SetValue(TemplateSettingsProperty, _templateSettings);
+		Loaded += (s, e) => FollowNavigationView();
+		Unloaded += (s, e) => StopFollowing();
+	}
+
+	NavigationView? _view;
+	long _viewToken;
+
+	void FollowNavigationView()
+	{
+		StopFollowing();
+		for (DependencyObject? p = ParentCore; p != null; p = (p as FrameworkElement)?.ParentCore)
+			if (p is NavigationView view)
+			{
+				_view = view;
+				_viewToken = view.RegisterPropertyChangedCallback(NavigationView.CompactPaneLengthProperty,
+					(o, dp) => UpdateCompactPaneLength(view.CompactPaneLength));
+				UpdateCompactPaneLength(view.CompactPaneLength);
+				return;
+			}
+	}
+
+	void StopFollowing()
+	{
+		_view?.UnregisterPropertyChangedCallback(NavigationView.CompactPaneLengthProperty, _viewToken);
+		_view = null;
 	}
 
 	public static DependencyProperty IconProperty { get; } = DependencyProperty.Register(
@@ -48,6 +73,6 @@ public class NavigationViewItemPresenter : ContentControl
 	internal void UpdateCompactPaneLength(double compactPaneLength)
 	{
 		_templateSettings.IconWidth = compactPaneLength;
-		_templateSettings.SmallerIconWidth = compactPaneLength - 8;
+		_templateSettings.SmallerIconWidth = global::System.Math.Max(0, compactPaneLength - 8);
 	}
 }

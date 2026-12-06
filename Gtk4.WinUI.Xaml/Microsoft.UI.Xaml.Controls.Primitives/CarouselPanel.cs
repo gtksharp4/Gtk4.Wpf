@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using Windows.Foundation;
 
 namespace Microsoft.UI.Xaml.Controls.Primitives;
@@ -18,6 +19,7 @@ public class CarouselPanel : VirtualizingPanel, IScrollSnapPointsInfo
 
 	readonly List<double> _tops = new List<double>();
 	readonly List<double> _heights = new List<double>();
+	bool _snapPointsMoved;
 	EventHandler<object>? _horizontalChanged;
 	EventHandler<object>? _verticalChanged;
 	double _extent, _viewport, _offset, _width;
@@ -179,6 +181,8 @@ public class CarouselPanel : VirtualizingPanel, IScrollSnapPointsInfo
 
 	protected override Size MeasureOverride(Size availableSize)
 	{
+		var oldTops = _tops.ToArray();
+		var oldHeights = _heights.ToArray();
 		_tops.Clear();
 		_heights.Clear();
 		double top = 0, maxWidth = 0;
@@ -192,6 +196,7 @@ public class CarouselPanel : VirtualizingPanel, IScrollSnapPointsInfo
 			top += child.DesiredSize.Height;
 			maxWidth = Math.Max(maxWidth, child.DesiredSize.Width);
 		}
+		_snapPointsMoved |= !_tops.SequenceEqual(oldTops) || !_heights.SequenceEqual(oldHeights);
 		_extent = top;
 		_width = maxWidth;
 		double height = double.IsPositiveInfinity(availableSize.Height) ? _extent : Math.Min(_extent, availableSize.Height);
@@ -200,7 +205,8 @@ public class CarouselPanel : VirtualizingPanel, IScrollSnapPointsInfo
 
 	protected override Size ArrangeOverride(Size finalSize)
 	{
-		bool changed = _viewport != finalSize.Height;
+		bool changed = _snapPointsMoved;
+		_snapPointsMoved = false;
 		_viewport = finalSize.Height;
 		_width = finalSize.Width;
 		if (!Loops)

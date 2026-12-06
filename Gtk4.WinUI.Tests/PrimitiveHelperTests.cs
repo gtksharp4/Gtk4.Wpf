@@ -191,6 +191,23 @@ public class PrimitiveHelperTests : GtkTestBase
 	}
 
 	[Fact]
+	public void A_NavigationViewItemPresenter_under_a_NavigationView_follows_its_CompactPaneLength()
+	{
+		Run(() =>
+		{
+			var presenter = new NavigationViewItemPresenter();
+			var nav = new NavigationView { CompactPaneLength = 40, Content = presenter };
+			using var h = new LayoutHarness(nav, 400, 300);
+			Assert.True(LayoutHarness.Pump(() => presenter.TemplateSettings.IconWidth == 40));
+			Assert.Equal(32, presenter.TemplateSettings.SmallerIconWidth);
+			nav.CompactPaneLength = 60;
+			Assert.Equal(60, presenter.TemplateSettings.IconWidth);
+			presenter.UpdateCompactPaneLength(4);
+			Assert.Equal(0, presenter.TemplateSettings.SmallerIconWidth);
+		});
+	}
+
+	[Fact]
 	public void A_NavigationViewItemPresenter_fills_its_icon_widths_and_a_template_reads_its_icon()
 	{
 		Run(() =>
@@ -275,6 +292,8 @@ public class PrimitiveHelperTests : GtkTestBase
 			tabs.TabDragStarting += (s, e) => raised++;
 			tabs.TabDragCompleted += (s, e) => raised++;
 			tabs.TabDroppedOutside += (s, e) => raised++;
+			tabs.TabStripDragOver += (s, e) => raised++;
+			tabs.TabStripDrop += (s, e) => raised++;
 			tree.DragItemsStarting += (s, e) => raised++;
 			tree.DragItemsCompleted += (s, e) => raised++;
 			Assert.Equal(0, raised);

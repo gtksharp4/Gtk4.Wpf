@@ -264,7 +264,7 @@ public class PrimitivePanelTests : GtkTestBase
 	}
 
 	[Fact]
-	public void A_TickBar_in_a_slider_template_draws_a_tick_at_every_TickFrequency()
+	public void A_TickBar_bound_to_a_slider_draws_a_tick_at_every_TickFrequency()
 	{
 		Run(() =>
 		{
@@ -280,6 +280,25 @@ public class PrimitivePanelTests : GtkTestBase
 			Assert.Equal(barBounds.X + 199, tick.X, 1.5);
 			Assert.Equal(1, tick.Width, 0.5);
 			Assert.Equal(barBounds.Height, tick.Height, 1.5);
+		});
+	}
+
+	[Fact]
+	public void A_bound_TickBar_keeps_its_slider_over_an_Unloaded_and_Loaded_round_trip()
+	{
+		Run(() =>
+		{
+			var slider = TickSlider(out var bar);
+			var host = new Grid();
+			host.Children.Add(bar);
+			using var h = new LayoutHarness(host, 200, 40);
+			Assert.True(LayoutHarness.Pump(() => bar.ActualWidth >= 199 && bar.TickPositions.Count == 5));
+			host.Children.Remove(bar);
+			Assert.True(LayoutHarness.Pump(() => !bar.IsLoaded));
+			host.Children.Add(bar);
+			Assert.True(LayoutHarness.Pump(() => bar.ActualWidth >= 199 && bar.TickPositions.Count == 5));
+			slider.TickFrequency = 50;
+			Assert.True(LayoutHarness.Pump(() => bar.TickPositions.Count == 3));
 		});
 	}
 
@@ -413,6 +432,23 @@ public class PrimitivePanelTests : GtkTestBase
 			panel.SetHorizontalOffset(40);
 			panel.LineLeft();
 			Assert.Equal(0, panel.HorizontalOffset);
+		});
+	}
+
+	[Fact]
+	public void A_CarouselPanel_raises_VerticalSnapPointsChanged_when_a_child_is_added()
+	{
+		Run(() =>
+		{
+			var panel = Carousel(3, 90, out var cells);
+			int raised = 0;
+			panel.VerticalSnapPointsChanged += (s, e) => raised++;
+			using var h = new LayoutHarness(panel, 50, 120);
+			Assert.True(LayoutHarness.Pump(() => cells[2].Peer.ActualWidth > 0 && raised >= 1));
+			int afterFirst = raised;
+			panel.Children.Add(Box(50, 40));
+			Assert.True(LayoutHarness.Pump(() => raised > afterFirst));
+			Assert.Equal(4, panel.GetIrregularSnapPoints(Orientation.Vertical, SnapPointsAlignment.Near).Count);
 		});
 	}
 

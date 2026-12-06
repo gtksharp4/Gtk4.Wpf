@@ -110,6 +110,20 @@ public partial class TabView
 		add { }
 		remove { }
 	}
+
+	/// <summary>Never raised: there is no drag and drop onto the tab strip in the layer.</summary>
+	public event DragEventHandler TabStripDragOver
+	{
+		add { }
+		remove { }
+	}
+
+	/// <summary>Never raised: there is no drag and drop onto the tab strip in the layer.</summary>
+	public event DragEventHandler TabStripDrop
+	{
+		add { }
+		remove { }
+	}
 }
 
 public partial class TreeView

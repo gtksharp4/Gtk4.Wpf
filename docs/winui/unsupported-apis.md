@@ -234,15 +234,15 @@ Implemented types whose behaviour has a documented gap (the type exists, so it i
   `LoopingSelectorItem`, `LoopingSelectorPanel`, `TickBar`, `CalendarPanel`, `CarouselPanel`, `PivotHeaderPanel`,
   `PivotHeaderItem`, `InfoBarPanel`, `ColorSpectrum`, `ColorPickerSlider` have real layout and input but are approximations of
   the Microsoft templates' behaviour: `LoopingSelector` shows an odd number of rows and moves by tap, wheel and keys (no
-  inertial scrolling); `TickBar` finds its `Slider` only where a template holds both or through the internal `Bind` (the layer's
-  `Slider` is a native widget with no template); `CalendarPanel` is a 7-column uniform grid; `CarouselPanel` is a vertical
+  inertial scrolling); `TickBar` draws nothing in the layer (the layer's `Slider` is a native widget that hosts no template) unless
+  the internal `Bind` connects it to a slider; `CalendarPanel` is a 7-column uniform grid; `CarouselPanel` is a vertical
   looping stack; `PivotHeaderPanel` places its items at their `Canvas.Left` and `Canvas.Top`. `ColorSpectrum` draws a
   256 px picture stretched to the control and keeps its marker inside the picture. The picture is drawn by `ColorPicker` and by a
   `ColorSpectrum` in a `ColorPicker` template, whose parts `ColorSpectrum`, `ThirdDimensionSlider` and `AlphaSlider` are synced.
 - Text events: `TextBox.SelectionChanging` and `RichEditBox.SelectionChanging` are raised and can be cancelled. The
   `TextCompositionStarted/Changed/Ended` and `CandidateWindowBoundsChanged` events of `TextBox` and `RichEditBox` exist but are
   never raised (the layer has no IME integration). `TabView.TabDragStarting`, `TabDragCompleted`, `TabDroppedOutside`, `TabStripDragOver`,
-  TabStripDrop` and the `TreeView.DragItems` events exist but are never raised (no drag and drop between elements).
+  `TabStripDrop` and the `TreeView.DragItems` events exist but are never raised (no drag and drop between elements).
 - Template settings: `AppBarButton`, `AppBarToggleButton`, `AppBar`, `MenuFlyoutPresenter`, `ToggleSwitch`, `ToolTip`,
   `NavigationViewItemPresenter` and `CommandBarFlyoutCommandBar` settings hold computed values where the layer can compute them
   (the compact-pane icon widths, the minimal AppBar height, the ToggleSwitch knob travel, the flyout width and height); the other
