@@ -30,6 +30,7 @@ public partial class UIElement
 			Peer.RenderTransform = (value as Transform)?.Peer;
 			OnRenderTransformApplied();
 		}
+		ApplyProjectionToPeer(dp, value);
 	}
 
 	/// <summary>

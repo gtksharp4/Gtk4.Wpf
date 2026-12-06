@@ -202,10 +202,21 @@ public class Path : Shape
 
 	internal override Wpf.FrameworkElement CreatePeer() => new WpfS.Path();
 
+	Geometry? _watched;
+
 	internal override void ApplyToPeer(DependencyProperty dp, object? value)
 	{
 		base.ApplyToPeer(dp, value);
-		if (dp == DataProperty)
-			((WpfS.Path)Peer).Data = ((Geometry?)value)?.CreatePeerGeometry()!;
+		if (dp != DataProperty)
+			return;
+		if (_watched != null)
+			ChangeRelay.Unwatch(_watched, RefreshData);
+		_watched = (Geometry?)value;
+		if (_watched != null)
+			ChangeRelay.Watch(_watched, RefreshData);
+		RefreshData();
 	}
+
+	/// <summary>The geometry (or a figure, segment or transform of it) changed: the peer draws the new shape.</summary>
+	void RefreshData() => ((WpfS.Path)Peer).Data = _watched?.CreatePeerGeometry()!;
 }

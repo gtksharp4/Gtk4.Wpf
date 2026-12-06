@@ -32,7 +32,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.UI.Xaml.Automation` | 6 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation.Peers` | 43 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation.Provider` | 10 | 0 | 0 |
-| `Microsoft.UI.Xaml.Controls` | 350 | 0 | 30 |
+| `Microsoft.UI.Xaml.Controls` | 352 | 0 | 30 |
 | `Microsoft.UI.Xaml.Controls.AnimatedVisuals` | 7 | 0 | 0 |
 | `Microsoft.UI.Xaml.Controls.Charts` | 0 | 0 | 21 |
 | `Microsoft.UI.Xaml.Controls.Primitives` | 48 | 0 | 0 |
@@ -42,9 +42,10 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.UI.Xaml.Hosting` | 1 | 0 | 0 |
 | `Microsoft.UI.Xaml.Input` | 46 | 0 | 0 |
 | `Microsoft.UI.Xaml.Markup` | 13 | 0 | 0 |
-| `Microsoft.UI.Xaml.Media` | 49 | 0 | 0 |
+| `Microsoft.UI.Xaml.Media` | 73 | 0 | 0 |
 | `Microsoft.UI.Xaml.Media.Animation` | 59 | 0 | 0 |
-| `Microsoft.UI.Xaml.Media.Imaging` | 3 | 0 | 0 |
+| `Microsoft.UI.Xaml.Media.Imaging` | 12 | 0 | 0 |
+| `Microsoft.UI.Xaml.Media.Media3D` | 1 | 0 | 0 |
 | `Microsoft.UI.Xaml.Navigation` | 10 | 0 | 0 |
 | `Microsoft.UI.Xaml.Printing` | 8 | 0 | 0 |
 | `Microsoft.UI.Xaml.Shapes` | 7 | 0 | 0 |
@@ -105,7 +106,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.UI.StartScreen` | 4 | 0 | 0 |
 | `Windows.UI.Text` | 4 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 1 | 0 | 0 |
-| **Total** | 1277 | 3 | 111 |
+| **Total** | 1313 | 3 | 111 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -763,6 +764,8 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `PasswordBox` | class | implemented |  |
 | `PasswordBoxPasswordChangingEventArgs` | class | implemented |  |
 | `PasswordRevealMode` | enum | implemented |  |
+| `PathIcon` | class | implemented |  |
+| `PathIconSource` | class | implemented |  |
 | `PersonPicture` | class | implemented |  |
 | `PersonPictureTemplateSettings` | class | implemented |  |
 | `PipsPager` | class | implemented |  |
@@ -1156,8 +1159,15 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
 | `AcrylicBrush` | class | implemented |  |
+| `AlignmentX` | enum | implemented |  |
+| `AlignmentY` | enum | implemented |  |
+| `ArcSegment` | class | implemented |  |
+| `BezierSegment` | class | implemented |  |
+| `BitmapCache` | class | implemented |  |
 | `Brush` | class | implemented |  |
+| `BrushCollection` | class | implemented |  |
 | `BrushMappingMode` | enum | implemented |  |
+| `CacheMode` | class | implemented |  |
 | `ColorInterpolationMode` | enum | implemented |  |
 | `CompositeTransform` | class | implemented |  |
 | `CompositionTarget` | class | implemented |  |
@@ -1169,23 +1179,38 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `FontFamily` | class | implemented |  |
 | `GeneralTransform` | class | implemented |  |
 | `Geometry` | class | implemented |  |
+| `GeometryCollection` | class | implemented |  |
+| `GeometryGroup` | class | implemented |  |
 | `GradientBrush` | class | implemented |  |
 | `GradientSpreadMethod` | enum | implemented |  |
 | `GradientStop` | class | implemented |  |
 | `GradientStopCollection` | class | implemented |  |
+| `ImageBrush` | class | implemented |  |
 | `ImageSource` | class | implemented |  |
 | `LineGeometry` | class | implemented |  |
+| `LineSegment` | class | implemented |  |
 | `LinearGradientBrush` | class | implemented |  |
 | `LoadedImageSourceLoadCompletedEventArgs` | class | implemented |  |
 | `LoadedImageSourceLoadStatus` | enum | implemented |  |
 | `LoadedImageSurface` | class | implemented |  |
 | `Matrix` | struct | implemented |  |
+| `Matrix3DProjection` | class | implemented |  |
 | `MatrixTransform` | class | implemented |  |
 | `MicaBackdrop` | class | implemented |  |
+| `PathFigure` | class | implemented |  |
+| `PathFigureCollection` | class | implemented |  |
 | `PathGeometry` | class | implemented |  |
+| `PathSegment` | class | implemented |  |
+| `PathSegmentCollection` | class | implemented |  |
 | `PenLineCap` | enum | implemented |  |
 | `PenLineJoin` | enum | implemented |  |
+| `PlaneProjection` | class | implemented |  |
 | `PointCollection` | class | implemented |  |
+| `PolyBezierSegment` | class | implemented |  |
+| `PolyLineSegment` | class | implemented |  |
+| `PolyQuadraticBezierSegment` | class | implemented |  |
+| `Projection` | class | implemented |  |
+| `QuadraticBezierSegment` | class | implemented |  |
 | `RadialGradientBrush` | class | implemented |  |
 | `RectangleGeometry` | class | implemented |  |
 | `RenderedEventArgs` | class | implemented |  |
@@ -1196,8 +1221,10 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `SkewTransform` | class | implemented |  |
 | `SolidColorBrush` | class | implemented |  |
 | `Stretch` | enum | implemented |  |
+| `SweepDirection` | enum | implemented |  |
 | `SystemBackdrop` | class | implemented |  |
 | `ThemeShadow` | class | implemented |  |
+| `TileBrush` | class | implemented |  |
 | `Transform` | class | implemented |  |
 | `TransformCollection` | class | implemented |  |
 | `TransformGroup` | class | implemented |  |
@@ -1273,9 +1300,24 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
+| `BitmapCreateOptions` | enum | implemented |  |
 | `BitmapImage` | class | implemented |  |
 | `BitmapSource` | class | implemented |  |
+| `DecodePixelType` | enum | implemented |  |
+| `DownloadProgressEventArgs` | class | implemented |  |
+| `DownloadProgressEventHandler` | class | implemented |  |
+| `RenderTargetBitmap` | class | implemented |  |
+| `SvgImageSource` | class | implemented |  |
+| `SvgImageSourceFailedEventArgs` | class | implemented |  |
+| `SvgImageSourceLoadStatus` | enum | implemented |  |
+| `SvgImageSourceOpenedEventArgs` | class | implemented |  |
 | `WriteableBitmap` | class | implemented |  |
+
+## Microsoft.UI.Xaml.Media.Media3D
+
+| Type | Kind | Status | Missing members or reason |
+|---|---|---|---|
+| `Matrix3D` | struct | implemented |  |
 
 ## Microsoft.UI.Xaml.Navigation
 

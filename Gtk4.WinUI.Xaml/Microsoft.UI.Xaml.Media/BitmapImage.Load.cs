@@ -63,6 +63,8 @@ public sealed partial class BitmapImage
 	// handler for it exists.
 	void Complete(string? error)
 	{
+		if (error == null)
+			RaiseDownloadProgress();
 		_pending = true;
 		_error = error;
 		var queue = DispatcherQueue;

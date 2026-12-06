@@ -31,8 +31,16 @@ public partial class ImageBrush : TileBrush
 	/// <summary>Creates an image brush with the given source.</summary>
 	public ImageBrush(ImageSource imageSource) => ImageSource = imageSource;
 
+	/// <summary>Identifies <see cref="ImageSource"/>; a new source repaints what the brush fills.</summary>
+	public static readonly DependencyProperty ImageSourceProperty = DependencyProperty.Register(
+		nameof(ImageSource), typeof(ImageSource), typeof(ImageBrush), new PropertyMetadata(null));
+
 	/// <summary>The image to paint with.</summary>
-	public ImageSource? ImageSource { get; set; }
+	public ImageSource? ImageSource
+	{
+		get => (ImageSource?)GetValue(ImageSourceProperty);
+		set => SetValue(ImageSourceProperty, value);
+	}
 
 	/// <inheritdoc/>
 	internal override void ApplyToCairo(Cairo.Context cr, double width, double height)
@@ -47,6 +55,9 @@ public partial class ImageBrush : TileBrush
 			if (sw <= 0 || sh <= 0) return;
 
 			var (dx, dy, dw, dh) = StretchMath.ComputeDestRect(sw, sh, width, height, Stretch);
+			// The tile sits in the free space (or, when it overflows, shows the part) its alignment names.
+			dx = AlignmentX == AlignmentX.Left ? 0 : AlignmentX == AlignmentX.Right ? width - dw : (width - dw) / 2;
+			dy = AlignmentY == AlignmentY.Top ? 0 : AlignmentY == AlignmentY.Bottom ? height - dh : (height - dh) / 2;
 
 			using var pat = new Cairo.SurfacePattern(surface);
 
@@ -55,10 +66,12 @@ public partial class ImageBrush : TileBrush
 			double scaleY = dh / sh;
 			var m = new Cairo.Matrix();
 			m.Scale(1.0 / scaleX, 1.0 / scaleY);
-			m.Translate(-dx / scaleX, -dy / scaleY);
+			m.Translate(-dx, -dy);
 			pat.Matrix = m;
 
-			pat.Extend = TileMode == TileMode.None ? Cairo.Extend.Pad : Cairo.Extend.Repeat;
+			// Outside the tile nothing is painted, but a tile that covers the area is padded to hide the edge blend.
+			bool covers = dx <= 0.5 && dy <= 0.5 && dx + dw >= width - 0.5 && dy + dh >= height - 0.5;
+			pat.Extend = TileMode != TileMode.None ? Cairo.Extend.Repeat : covers ? Cairo.Extend.Pad : Cairo.Extend.None;
 			pat.Filter = Cairo.Filter.Bilinear;
 
 			cr.SetSource(pat);
