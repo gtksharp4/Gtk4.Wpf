@@ -29,13 +29,14 @@ public partial class ContentIsland
 		global::System.Windows.DpiChangedEventHandler dpi = (s, e) => Refresh();
 		global::System.EventHandler layout = (s, e) => Refresh(false);
 		global::Windows.Foundation.TypedEventHandler<AppWindow, AppWindowChangedEventArgs> changed = (s, e) => Refresh();
-		global::Windows.Foundation.TypedEventHandler<object, WindowEventArgs> closed = (s, e) => Dispose();
+		// Peer.Closed fires once the window is gone; Window.Closed can be cancelled with Handled.
+		global::System.EventHandler closed = (s, e) => Dispose();
 		peer.SizeChanged += size;
 		peer.IsVisibleChanged += visible;
 		peer.DpiChanged += dpi;
 		peer.LayoutUpdated += layout;
 		window.AppWindow.Changed += changed;
-		window.Closed += closed;
+		peer.Closed += closed;
 		_unhook = () =>
 		{
 			peer.SizeChanged -= size;
@@ -43,7 +44,7 @@ public partial class ContentIsland
 			peer.DpiChanged -= dpi;
 			peer.LayoutUpdated -= layout;
 			window.AppWindow.Changed -= changed;
-			window.Closed -= closed;
+			peer.Closed -= closed;
 		};
 	}
 
@@ -58,7 +59,8 @@ public partial class ContentIsland
 		var window = _window!;
 		var peer = window.Peer;
 		var size = new Vector2((float)global::System.Math.Max(0.0, peer.ActualWidth), (float)global::System.Math.Max(0.0, peer.ActualHeight));
-		var direction = window.Content is FrameworkElement { FlowDirection: FlowDirection.RightToLeft }
+		// The direction is the site's (the window surface), never the content's.
+		var direction = peer.FlowDirection == global::System.Windows.FlowDirection.RightToLeft
 			? ContentLayoutDirection.RightToLeft : ContentLayoutDirection.LeftToRight;
 		return new IslandState(
 			size, direction, window.DisplayScale, true, window.Visible, Matrix4x4.Identity, Matrix4x4.Identity);

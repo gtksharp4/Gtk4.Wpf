@@ -96,7 +96,7 @@ public class ContentIslandTests : GtkTestBase
 	}
 
 	[Fact]
-	public void The_layout_direction_follows_the_flow_direction_of_the_content()
+	public void The_layout_direction_is_the_site_s_and_not_the_flow_direction_of_the_content()
 	{
 		Run(() =>
 		{
@@ -105,12 +105,72 @@ public class ContentIslandTests : GtkTestBase
 			var seen = new List<ContentIslandStateChangedEventArgs>();
 			island.StateChanged += (s, e) => seen.Add(e);
 			h.Root.FlowDirection = FlowDirection.RightToLeft;
+			OverlayHarness.Pump(() => false);
+			Assert.Equal(ContentLayoutDirection.LeftToRight, island.LayoutDirection);
+			Assert.DoesNotContain(seen, e => e.DidLayoutDirectionChange);
+			h.Window.Peer.FlowDirection = global::System.Windows.FlowDirection.RightToLeft;
 			Assert.True(OverlayHarness.Pump(() => island.LayoutDirection == ContentLayoutDirection.RightToLeft));
 			Assert.Contains(seen, e => e.DidLayoutDirectionChange);
-			h.Root.FlowDirection = FlowDirection.LeftToRight;
+			h.Window.Peer.FlowDirection = global::System.Windows.FlowDirection.LeftToRight;
 			Assert.True(OverlayHarness.Pump(() => island.LayoutDirection == ContentLayoutDirection.LeftToRight));
 		});
 	}
+
+	[Fact]
+	public void A_cancelled_window_close_leaves_the_island_open()
+	{
+		Run(() =>
+		{
+			using var h = new OverlayHarness();
+			var island = h.XamlRoot.ContentIsland;
+			h.Window.Closed += (s, e) => e.Handled = true;
+			h.Window.Close();
+			Assert.False(island.IsClosed);
+			Assert.True(island.IsConnected);
+			float before = island.ActualSize.X;
+			h.Window.AppWindow.Resize(new SizeInt32((int)before + 80, 380));
+			Assert.True(OverlayHarness.Pump(() => island.ActualSize.X > before + 40));
+		});
+	}
+
+	[Fact]
+	public void A_child_island_follows_the_environment_of_its_parent()
+	{
+		Run(() =>
+		{
+			using var h = new OverlayHarness();
+			var parent = h.XamlRoot.ContentIsland;
+			var compositor = h.Window.Compositor;
+			var link = ChildSiteLink.Create(parent, compositor.CreateContainerVisual());
+			var child = ContentIsland.Create(compositor.CreateContainerVisual());
+			link.Connect(child);
+			Assert.Equal(parent.Environment.DisplayScale, child.Environment.DisplayScale);
+			int raised = 0;
+			child.Environment.StateChanged += (s, e) => raised++;
+			child.Environment.Update(default, default, 5f);
+			raised = 0;
+			parent.Refresh();
+			Assert.Equal(parent.Environment.DisplayScale, child.Environment.DisplayScale);
+			Assert.Equal(parent.Environment.AppWindowId.Value, child.Environment.AppWindowId.Value);
+			Assert.True(raised > 0);
+		});
+	}
+
+	[Fact]
+	public void XamlRoot_Changed_is_raised_when_the_scale_of_the_window_changes()
+	{
+		Run(() =>
+		{
+			using var h = new OverlayHarness();
+			int raised = 0;
+			h.XamlRoot.Changed += (s, e) => raised++;
+			var one = new global::System.Windows.DpiScale(1, 1);
+			var two = new global::System.Windows.DpiScale(2, 2);
+			h.Window.Peer.NotifyDpiChanged(one, two);
+			Assert.True(raised > 0);
+		});
+	}
+
 
 	[Fact]
 	public void Closing_the_window_closes_its_island_framework_first()

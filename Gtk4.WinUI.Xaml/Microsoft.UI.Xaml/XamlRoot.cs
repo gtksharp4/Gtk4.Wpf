@@ -12,6 +12,7 @@ public sealed partial class XamlRoot
 	{
 		Window = window;
 		window.Peer.SizeChanged += (s, e) => _changed?.Invoke(this, new XamlRootChangedEventArgs());
+		window.Peer.DpiChanged += (s, e) => _changed?.Invoke(this, new XamlRootChangedEventArgs());
 		window.Peer.IsVisibleChanged += (s, e) => _changed?.Invoke(this, new XamlRootChangedEventArgs());
 	}
 

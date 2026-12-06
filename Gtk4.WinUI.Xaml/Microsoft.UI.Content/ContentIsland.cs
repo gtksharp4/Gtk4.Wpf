@@ -272,7 +272,7 @@ public partial class ContentIsland : IDisposable, IClosableNotifier
 		ApplyToVisual();
 		Raise();
 		foreach (var link in _children.ToArray())
-			link.ConnectedIsland?.Refresh(false);
+			link.ConnectedIsland?.Refresh(environment);
 	}
 
 	IslandState Compute()
