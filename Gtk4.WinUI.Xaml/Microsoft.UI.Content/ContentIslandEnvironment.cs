@@ -6,7 +6,7 @@ namespace Microsoft.UI.Content;
 /// The window and display an island is shown on. For the island of a window these follow the window and the GTK
 /// surface; an island that is not connected has an empty window id and display id and a scale of 1.
 /// </summary>
-public class ContentIslandEnvironment
+public partial class ContentIslandEnvironment
 {
 	WindowId _appWindowId;
 	DisplayId _displayId;

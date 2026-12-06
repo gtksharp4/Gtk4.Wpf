@@ -23,13 +23,14 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.UI.Composition.Interactions` | 26 | 0 | 0 |
 | `Microsoft.UI.Composition.Scenes` | 0 | 0 | 9 |
 | `Microsoft.UI.Composition.SystemBackdrops` | 9 | 0 | 0 |
-| `Microsoft.UI.Content` | 11 | 0 | 0 |
-| `Microsoft.UI.Dispatching` | 5 | 0 | 0 |
-| `Microsoft.UI.Input` | 40 | 0 | 0 |
+| `Microsoft.UI.Content` | 28 | 0 | 0 |
+| `Microsoft.UI.Dispatching` | 9 | 0 | 0 |
+| `Microsoft.UI.Input` | 62 | 0 | 0 |
+| `Microsoft.UI.Input.DragDrop` | 8 | 0 | 0 |
 | `Microsoft.UI.System` | 1 | 0 | 0 |
 | `Microsoft.UI.Text` | 27 | 1 | 1 |
-| `Microsoft.UI.Windowing` | 16 | 0 | 0 |
-| `Microsoft.UI.Xaml` | 137 | 0 | 0 |
+| `Microsoft.UI.Windowing` | 18 | 0 | 0 |
+| `Microsoft.UI.Xaml` | 138 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation` | 48 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation.Peers` | 116 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation.Provider` | 36 | 0 | 0 |
@@ -42,7 +43,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.UI.Xaml.CustomAttributes` | 8 | 0 | 0 |
 | `Microsoft.UI.Xaml.Data` | 26 | 0 | 0 |
 | `Microsoft.UI.Xaml.Documents` | 22 | 0 | 0 |
-| `Microsoft.UI.Xaml.Hosting` | 1 | 0 | 0 |
+| `Microsoft.UI.Xaml.Hosting` | 9 | 0 | 0 |
 | `Microsoft.UI.Xaml.Input` | 61 | 0 | 0 |
 | `Microsoft.UI.Xaml.Interop` | 4 | 0 | 0 |
 | `Microsoft.UI.Xaml.Markup` | 25 | 0 | 0 |
@@ -121,7 +122,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.UI.StartScreen` | 4 | 0 | 0 |
 | `Windows.UI.Text` | 4 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 1 | 0 | 0 |
-| **Total** | 1884 | 3 | 106 |
+| **Total** | 1946 | 3 | 106 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -325,26 +326,47 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
 | `ChildSiteLink` | class | implemented |  |
+| `ContentAutomationOptions` | enum | implemented |  |
 | `ContentCoordinateConverter` | class | implemented |  |
 | `ContentCoordinateRoundingMode` | enum | implemented |  |
 | `ContentDeferral` | class | implemented |  |
+| `ContentEnvironmentSettingChangedEventArgs` | class | implemented |  |
 | `ContentEnvironmentStateChangedEventArgs` | class | implemented |  |
 | `ContentIsland` | class | implemented |  |
+| `ContentIslandAutomationProviderRequestedEventArgs` | class | implemented |  |
 | `ContentIslandEnvironment` | class | implemented |  |
 | `ContentIslandStateChangedEventArgs` | class | implemented |  |
 | `ContentLayoutDirection` | enum | implemented |  |
+| `ContentSite` | class | implemented |  |
+| `ContentSiteAutomationProviderRequestedEventArgs` | class | implemented |  |
+| `ContentSiteEnvironment` | class | implemented |  |
 | `ContentSiteEnvironmentView` | class | implemented |  |
+| `ContentSiteRequestedStateChangedEventArgs` | class | implemented |  |
 | `ContentSiteView` | class | implemented |  |
+| `ContentSizePolicy` | enum | implemented |  |
+| `DesktopAttachedSiteBridge` | class | implemented |  |
+| `DesktopChildSiteBridge` | class | implemented |  |
+| `DesktopPopupSiteBridge` | class | implemented |  |
+| `DesktopSiteBridge` | class | implemented |  |
+| `IContentSiteAutomation` | interface | implemented |  |
+| `IContentSiteBridge` | interface | implemented |  |
+| `IContentSiteInput` | interface | implemented |  |
+| `IContentSiteLink` | interface | implemented |  |
+| `PopupAnchor` | enum | implemented |  |
 
 ## Microsoft.UI.Dispatching
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
+| `DispatcherExitDeferral` | class | implemented |  |
 | `DispatcherQueue` | class | implemented |  |
+| `DispatcherQueueController` | class | implemented |  |
 | `DispatcherQueueHandler` | delegate | implemented |  |
 | `DispatcherQueuePriority` | enum | implemented |  |
+| `DispatcherQueueShutdownStartingEventArgs` | class | implemented |  |
 | `DispatcherQueueSynchronizationContext` | class | implemented |  |
 | `DispatcherQueueTimer` | class | implemented |  |
+| `DispatcherRunOptions` | enum | implemented |  |
 
 ## Microsoft.UI.Input
 
@@ -352,8 +374,14 @@ plus every type the layer implements. A real type no corpus project uses is not 
 |---|---|---|---|
 | `CharacterReceivedEventArgs` | class | implemented |  |
 | `ContextMenuKeyEventArgs` | class | implemented |  |
+| `CrossSlideThresholds` | struct | implemented |  |
+| `CrossSlidingEventArgs` | class | implemented |  |
+| `CrossSlidingState` | enum | implemented |  |
 | `DraggingEventArgs` | class | implemented |  |
 | `DraggingState` | enum | implemented |  |
+| `EnteredMoveSizeEventArgs` | class | implemented |  |
+| `EnteringMoveSizeEventArgs` | class | implemented |  |
+| `ExitedMoveSizeEventArgs` | class | implemented |  |
 | `FocusChangedEventArgs` | class | implemented |  |
 | `FocusNavigationReason` | enum | implemented |  |
 | `FocusNavigationRequest` | class | implemented |  |
@@ -364,11 +392,18 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `HoldingEventArgs` | class | implemented |  |
 | `HoldingState` | enum | implemented |  |
 | `IPointerPointTransform` | interface | implemented |  |
+| `InputActivationListener` | class | implemented |  |
+| `InputActivationListenerActivationChangedEventArgs` | class | implemented |  |
+| `InputActivationState` | enum | implemented |  |
 | `InputCursor` | class | implemented |  |
 | `InputDesktopNamedResourceCursor` | class | implemented |  |
 | `InputDesktopResourceCursor` | class | implemented |  |
 | `InputFocusController` | class | implemented |  |
+| `InputFocusNavigationHost` | class | implemented |  |
 | `InputKeyboardSource` | class | implemented |  |
+| `InputLightDismissAction` | class | implemented |  |
+| `InputLightDismissEventArgs` | class | implemented |  |
+| `InputNonClientPointerSource` | class | implemented |  |
 | `InputObject` | class | implemented |  |
 | `InputPointerSource` | class | implemented |  |
 | `InputPointerSourceDeviceKinds` | enum | implemented |  |
@@ -377,9 +412,16 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `KeyEventArgs` | class | implemented |  |
 | `ManipulationCompletedEventArgs` | class | implemented |  |
 | `ManipulationDelta` | struct | implemented |  |
+| `ManipulationInertiaStartingEventArgs` | class | implemented |  |
 | `ManipulationStartedEventArgs` | class | implemented |  |
 | `ManipulationUpdatedEventArgs` | class | implemented |  |
 | `ManipulationVelocities` | struct | implemented |  |
+| `MouseWheelParameters` | class | implemented |  |
+| `MoveSizeOperation` | enum | implemented |  |
+| `NonClientCaptionTappedEventArgs` | class | implemented |  |
+| `NonClientPointerEventArgs` | class | implemented |  |
+| `NonClientRegionKind` | enum | implemented |  |
+| `NonClientRegionsChangedEventArgs` | class | implemented |  |
 | `PhysicalKeyStatus` | struct | implemented |  |
 | `PointerDeviceType` | enum | implemented |  |
 | `PointerEventArgs` | class | implemented |  |
@@ -390,6 +432,21 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `RightTappedEventArgs` | class | implemented |  |
 | `TappedEventArgs` | class | implemented |  |
 | `VirtualKeyStates` | enum | implemented |  |
+| `WindowRectChangedEventArgs` | class | implemented |  |
+| `WindowRectChangingEventArgs` | class | implemented |  |
+
+## Microsoft.UI.Input.DragDrop
+
+| Type | Kind | Status | Missing members or reason |
+|---|---|---|---|
+| `DragDropManager` | class | implemented |  |
+| `DragDropModifiers` | enum | implemented |  |
+| `DragInfo` | class | implemented |  |
+| `DragOperation` | class | implemented |  |
+| `DragUIContentMode` | enum | implemented |  |
+| `DragUIOverride` | class | implemented |  |
+| `DropOperationTargetRequestedEventArgs` | class | implemented |  |
+| `IDropOperationTarget` | interface | implemented |  |
 
 ## Microsoft.UI.System
 
@@ -445,6 +502,8 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `CompactOverlaySize` | enum | implemented |  |
 | `DisplayArea` | class | implemented |  |
 | `DisplayAreaFallback` | enum | implemented |  |
+| `DisplayAreaWatcher` | class | implemented |  |
+| `DisplayAreaWatcherStatus` | enum | implemented |  |
 | `FullScreenPresenter` | class | implemented |  |
 | `IconShowOptions` | enum | implemented |  |
 | `OverlappedPresenter` | class | implemented |  |
@@ -590,6 +649,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `WindowSizeChangedEventArgs` | class | implemented |  |
 | `WindowVisibilityChangedEventArgs` | class | implemented |  |
 | `XamlContract` | enum | implemented |  |
+| `XamlIsland` | class | implemented |  |
 | `XamlResourceReferenceFailedEventArgs` | class | implemented |  |
 | `XamlRoot` | class | implemented |  |
 | `XamlRootChangedEventArgs` | class | implemented |  |
@@ -1505,7 +1565,15 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
+| `DesktopWindowXamlSource` | class | implemented |  |
+| `DesktopWindowXamlSourceGotFocusEventArgs` | class | implemented |  |
+| `DesktopWindowXamlSourceTakeFocusRequestedEventArgs` | class | implemented |  |
 | `ElementCompositionPreview` | class | implemented |  |
+| `WindowsXamlManager` | class | implemented |  |
+| `XamlShutdownCompletedOnThreadEventArgs` | class | implemented |  |
+| `XamlSourceFocusNavigationReason` | enum | implemented |  |
+| `XamlSourceFocusNavigationRequest` | class | implemented |  |
+| `XamlSourceFocusNavigationResult` | class | implemented |  |
 
 ## Microsoft.UI.Xaml.Input
 

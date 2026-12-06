@@ -10,7 +10,7 @@ namespace Microsoft.UI.Input;
 /// rotation, scale, cross-slide and inertia are accepted as settings and never produce events: a mouse has no
 /// second finger and the layer has no inertia solver.
 /// </summary>
-public sealed class GestureRecognizer
+public sealed partial class GestureRecognizer
 {
 	readonly GestureEngine _engine = new GestureEngine();
 	TypedEventHandler<GestureRecognizer, TappedEventArgs>? _tapped;
