@@ -46,7 +46,11 @@ public class EffectiveViewportTests : GtkTestBase
 		Run(() =>
 		{
 			using var rig = new Rig(300);
-			Assert.True(Pump(() => rig.Seen.Count > 0), "no EffectiveViewportChanged");
+			Assert.True(
+				Pump(() => rig.Seen.Count > 0 && Near(rig.Seen[^1].EffectiveViewport.Y, -300)
+					&& Near(rig.Seen[^1].EffectiveViewport.Height, rig.Viewer.ViewportHeight)
+					&& Near(rig.Seen[^1].EffectiveViewport.Width, rig.Viewer.ViewportWidth)),
+				"no settled EffectiveViewportChanged");
 			var e = rig.Seen[^1];
 			// The target is 300 below the top of the content: the viewport starts 300 above the target.
 			Assert.True(Near(e.EffectiveViewport.Y, -300), "Y " + e.EffectiveViewport.Y);
@@ -96,13 +100,16 @@ public class EffectiveViewportTests : GtkTestBase
 			Assert.True(Pump(() => rig.Seen.Count > 0));
 			// Let any layout pass that is still pending settle, then count a quiet period.
 			int settled = -1;
-			Assert.True(Pump(() =>
+			var quietSince = System.Diagnostics.Stopwatch.StartNew();
+			Pump(() =>
 			{
-				if (rig.Seen.Count == settled)
-					return true;
-				settled = rig.Seen.Count;
-				return false;
-			}, 3000) || true);
+				if (rig.Seen.Count != settled)
+				{
+					settled = rig.Seen.Count;
+					quietSince.Restart();
+				}
+				return quietSince.ElapsedMilliseconds > 300;
+			}, 5000);
 			int count = rig.Seen.Count;
 			rig.Target.Invalidate();
 			Assert.Equal(count + 1, rig.Seen.Count);
@@ -146,6 +153,30 @@ public class EffectiveViewportTests : GtkTestBase
 			Assert.True(Near(e.EffectiveViewport.Height, 200), "H " + e.EffectiveViewport.Height);
 			Assert.Equal(e.EffectiveViewport, e.MaxViewport);
 			Assert.Equal(0, e.BringIntoViewDistanceX);
+		});
+	}
+
+	[Fact]
+	public void A_removed_element_stops_listening_to_the_scroll_viewer_and_tracks_it_again_when_added_back()
+	{
+		Run(() =>
+		{
+			var viewer = new ScrollViewer();
+			var stack = new StackPanel();
+			var probe = new Probe { Height = 50 };
+			int seen = 0;
+			probe.EffectiveViewportChanged += (s, e) => seen++;
+			stack.Children.Add(new Border { Height = 300 });
+			stack.Children.Add(probe);
+			stack.Children.Add(new Border { Height = 1500 });
+			viewer.Content = stack;
+			using var harness = new LayoutHarness(viewer, 200, 100);
+			Assert.True(Pump(() => seen > 0 && probe.TrackedViewerCount == 1), "not tracking the viewer");
+			stack.Children.Remove(probe);
+			Assert.True(Pump(() => probe.TrackedViewerCount == 0), "the removed element still tracks the viewer");
+			int before = seen;
+			stack.Children.Insert(1, probe);
+			Assert.True(Pump(() => seen > before && probe.TrackedViewerCount == 1), "not tracking again");
 		});
 	}
 }

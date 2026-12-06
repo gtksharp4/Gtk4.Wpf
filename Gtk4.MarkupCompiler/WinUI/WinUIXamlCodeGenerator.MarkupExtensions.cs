@@ -39,10 +39,21 @@ namespace Gtk4.MarkupCompiler.WinUI
 
 			static bool IsCustomNamespace(string ns) => ns != XamlNs && ns != PresentationNs && MapNamespace(ns) != null;
 
-			// Whether the project declares a class of this name, and whether its base list names MarkupExtension.
+			// Whether the project declares a class of this name, and whether it derives from MarkupExtension, through
+			// base classes the project declares or the references contain. A chain that cannot be followed (an alias, a
+			// type from nowhere) is Unknown; ProjectDeclares counts it as not derived, an attribute usage as derived.
+			enum Derivation { No, Yes, Unknown }
+
 			bool ProjectDeclares(string name, out bool derives)
 			{
-				derives = false;
+				bool declared = ProjectDerivation(name, 0, out Derivation d);
+				derives = d == Derivation.Yes;
+				return declared;
+			}
+
+			bool ProjectDerivation(string name, int depth, out Derivation derivation)
+			{
+				derivation = Derivation.No;
 				var sources = _g.ProjectSources;
 				if (sources == null) return false;
 				var header = new Regex(@"\bclass\s+" + Regex.Escape(name) + @"\b(?<rest>[^{;]*)\{");
@@ -50,10 +61,45 @@ namespace Gtk4.MarkupCompiler.WinUI
 				{
 					Match m = header.Match(source);
 					if (!m.Success) continue;
-					derives = Regex.IsMatch(m.Groups["rest"].Value, @":[^{]*\bMarkupExtension\b");
+					string rest = m.Groups["rest"].Value;
+					int colon = rest.IndexOf(':');
+					if (colon < 0) return true;
+					int where = rest.IndexOf(" where ", StringComparison.Ordinal);
+					string baseList = rest.Substring(colon + 1, (where < 0 ? rest.Length : where) - colon - 1);
+					Match first = Regex.Match(baseList, @"^\s*(?<name>[\w.:]+)");
+					if (!first.Success) return true;
+					string baseName = first.Groups["name"].Value;
+					if (baseName.StartsWith("global::", StringComparison.Ordinal)) baseName = baseName.Substring(8);
+					if (baseName == "MarkupExtension" || baseName == MarkupExtensionBase)
+					{
+						derivation = Derivation.Yes;
+						return true;
+					}
+					string simple = baseName.Substring(baseName.LastIndexOf('.') + 1);
+					if (depth < 16 && ProjectDerivation(simple, depth + 1, out Derivation viaProject))
+					{
+						derivation = viaProject;
+						return true;
+					}
+					derivation = ReferencedDerivation(baseName, source);
 					return true;
 				}
 				return false;
+			}
+
+			// A base class the project does not declare: looked up as written, then under the namespaces of the
+			// source's using directives and its own namespace.
+			Derivation ReferencedDerivation(string baseName, string source)
+			{
+				var candidates = new List<string> { baseName };
+				foreach (Match u in Regex.Matches(source, @"\busing\s+(?<ns>[\w.]+)\s*;"))
+					candidates.Add(u.Groups["ns"].Value + "." + baseName);
+				foreach (Match n in Regex.Matches(source, @"\bnamespace\s+(?<ns>[\w.]+)"))
+					candidates.Add(n.Groups["ns"].Value + "." + baseName);
+				foreach (string fq in candidates)
+					if (_r.TypeExists(fq))
+						return _r.DerivesFrom(fq, MarkupExtensionBase) ? Derivation.Yes : Derivation.No;
+				return Derivation.Unknown;
 			}
 
 			// The type an element names when it is a markup extension, else null.
@@ -94,9 +140,9 @@ namespace Gtk4.MarkupCompiler.WinUI
 				if (nss.Any(IsFrameworkNamespace))
 					throw Err(ctx, "The markup extension '" + me.Name + "' was not found.");
 				foreach (string candidate in new[] { local, local + "Extension" })
-					if (ProjectDeclares(candidate, out bool derives))
+					if (ProjectDerivation(candidate, 0, out Derivation derivation))
 					{
-						if (!derives)
+						if (derivation == Derivation.No)
 							throw Err(ctx, "The type '" + candidate + "' is not a markup extension: it does not derive "
 								+ "from Microsoft.UI.Xaml.Markup.MarkupExtension.");
 						return nss[0] + "." + candidate;

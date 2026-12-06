@@ -2,7 +2,7 @@ namespace Microsoft.UI.Xaml.Media.Animation;
 
 /// <summary>
 /// The action that starts <see cref="Storyboard"/> from an <see cref="EventTrigger"/>. The names the storyboard targets
-/// are looked up from the top of the element's tree, so a trigger on a panel can animate any named element of the page.
+/// are looked up from the element holding the trigger, then each ancestor in turn, so the nearest scope wins.
 /// </summary>
 [Markup.ContentProperty(Name = "Storyboard")]
 public sealed class BeginStoryboard : TriggerAction
@@ -25,13 +25,7 @@ public sealed class BeginStoryboard : TriggerAction
 		var storyboard = Storyboard;
 		if (storyboard == null)
 			return;
-		if (storyboard.NameScopeRoot == null)
-		{
-			var root = element;
-			while (root.ParentCore is FrameworkElement parent)
-				root = parent;
-			storyboard.NameScopeRoot = root;
-		}
+		storyboard.NameScopeStart = element;
 		storyboard.Begin();
 	}
 }

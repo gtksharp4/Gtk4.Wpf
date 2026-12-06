@@ -157,11 +157,17 @@ sealed partial class XamlLoader
 			string extName = ExtensionName(ext, ctx);
 			_extensionTarget = (obj, member);
 			object? value = null;
-			if (extName == "ThemeResource" && obj is FrameworkElement themed)
-				ThemeResources.WithTheme(themed.ActualTheme, () => value = Evaluate(ext, extName, member.Type, ctx));
-			else
-				value = Evaluate(ext, extName, member.Type, ctx);
-			_extensionTarget = null;
+			try
+			{
+				if (extName == "ThemeResource" && obj is FrameworkElement themed)
+					ThemeResources.WithTheme(themed.ActualTheme, () => value = Evaluate(ext, extName, member.Type, ctx));
+				else
+					value = Evaluate(ext, extName, member.Type, ctx);
+			}
+			finally
+			{
+				_extensionTarget = null;
+			}
 			if (value is Data.BindingBase binding && obj is not Setter && member.Dp != null)
 			{
 				Data.BindingOperations.SetBinding((DependencyObject)obj, member.Dp, binding);

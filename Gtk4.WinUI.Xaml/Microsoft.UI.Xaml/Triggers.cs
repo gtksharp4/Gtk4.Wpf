@@ -184,7 +184,8 @@ public sealed class EventTrigger : TriggerBase
 
 	internal override void Attach(FrameworkElement element)
 	{
-		Detach(element);
+		if (_attachedTo != null)
+			Detach(_attachedTo);
 		_attachedTo = element;
 		_handler = (s, e) => Fire((FrameworkElement)s);
 		element.Loaded += _handler;
@@ -192,8 +193,9 @@ public sealed class EventTrigger : TriggerBase
 
 	internal override void Detach(FrameworkElement element)
 	{
-		if (_handler != null && ReferenceEquals(_attachedTo, element))
-			element.Loaded -= _handler;
+		if (_handler == null || !ReferenceEquals(_attachedTo, element))
+			return;
+		element.Loaded -= _handler;
 		_handler = null;
 		_attachedTo = null;
 	}

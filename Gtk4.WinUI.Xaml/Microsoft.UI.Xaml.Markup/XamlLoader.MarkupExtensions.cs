@@ -10,6 +10,9 @@ sealed partial class XamlLoader
 	// The object and property being assigned while an extension is evaluated, for ProvideValueTarget.
 	(object Target, Member Member)? _extensionTarget;
 
+	static Type? DeclaringTypeOf(Member? member) =>
+		member == null ? null : member.Property?.DeclaringType ?? member.Setter?.DeclaringType ?? member.Dp?.OwnerType;
+
 	static bool IsCustomExtensionName(string name, XElement ctx)
 	{
 		int colon = name.IndexOf(':');
@@ -67,7 +70,7 @@ sealed partial class XamlLoader
 		try
 		{
 			return GtkMarkupExtensionRuntime.ProvideValue(
-				instance, target?.Target, target?.Target.GetType(), target?.Member.Name, type, null);
+				instance, target?.Target, DeclaringTypeOf(target?.Member), target?.Member.Name, type, null);
 		}
 		catch (XamlParseException e)
 		{

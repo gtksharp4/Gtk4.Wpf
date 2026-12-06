@@ -179,4 +179,53 @@ namespace TestApp
 		Assert.Contains(", null, null, null, typeof(", code);
 		AssertCompiles(code, CodeBehind, Extensions);
 	}
+
+	const string DerivedExtensions = @"
+using Microsoft.UI.Xaml.Markup;
+namespace TestApp
+{
+	public abstract class LocBase : MarkupExtension
+	{
+		public string Key { get; set; } = """";
+		protected override object ProvideValue() => Key;
+	}
+	public class LocExtension : LocBase
+	{
+	}
+	public class PickDerived : LocBase
+	{
+	}
+	public class NotAnExtensionBase : Microsoft.UI.Xaml.DependencyObject
+	{
+	}
+	public class NotAnExtension : NotAnExtensionBase
+	{
+	}
+}";
+
+	[Fact]
+	public void A_project_extension_that_derives_through_its_own_base_class_is_an_extension()
+	{
+		string code = GenWith(Page("<TextBlock Text=\"{local:Loc Key=x}\"/>"), DerivedExtensions);
+		Assert.Contains("new global::TestApp.LocExtension()", code);
+		Assert.Contains("GtkMarkupExtensionRuntime.ProvideValue(", code);
+		AssertCompiles(code, CodeBehind, DerivedExtensions);
+	}
+
+	[Fact]
+	public void An_element_of_a_project_extension_with_an_intermediate_base_is_provided()
+	{
+		string code = GenWith(Page("<TextBlock><TextBlock.Text><local:PickDerived Key=\"x\"/></TextBlock.Text></TextBlock>"),
+			DerivedExtensions);
+		Assert.Contains("GtkMarkupExtensionRuntime.ProvideValue(", code);
+		AssertCompiles(code, CodeBehind, DerivedExtensions);
+	}
+
+	[Fact]
+	public void A_project_class_whose_base_chain_ends_elsewhere_is_not_an_extension()
+	{
+		var e = Assert.Throws<XamlCodeGeneratorException>(
+			() => GenWith(Page("<TextBlock Text=\"{local:NotAnExtension}\"/>"), DerivedExtensions));
+		Assert.Contains("is not a markup extension", e.Message);
+	}
 }

@@ -34,6 +34,9 @@ public sealed partial class Storyboard : Timeline
 	/// <summary>The element whose name scope resolves <c>TargetName</c> (the template root of a visual state).</summary>
 	internal FrameworkElement? NameScopeRoot { get; set; }
 
+	/// <summary>The element a trigger started from: names are looked up in it, then in each ancestor.</summary>
+	internal FrameworkElement? NameScopeStart { get; set; }
+
 	public static string GetTargetName(Timeline element) => (string)Check(element).GetValue(TargetNameProperty);
 
 	public static void SetTargetName(Timeline element, string name) => Check(element).SetValue(TargetNameProperty, name);

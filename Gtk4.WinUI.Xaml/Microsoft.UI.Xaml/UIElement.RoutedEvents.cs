@@ -152,23 +152,27 @@ public partial class UIElement
 		(e, d) => e.NoFocusCandidateFound -= (TypedEventHandler<UIElement, NoFocusCandidateFoundEventArgs>)d,
 		e => { });
 
-	// The events below reach an element once, with no chain above it that a handled event could stop at (focus and
-	// context requests are raised on the element itself, manipulations on the element being manipulated). A handler
-	// added with handledEventsToo is therefore an ordinary handler: nothing below the element can have handled it.
+	// GettingFocus, LosingFocus and ContextRequested are raised on each element of the chain with one shared argument
+	// object, and a handler that sets Handled stops the normal handlers above it; their hooks give handledEventsToo
+	// handlers the events anyway. The manipulation events below reach an element once, so for them the flag changes
+	// nothing.
 	public static RoutedEvent GettingFocusEvent { get; } = new RoutedEvent(
 		"GettingFocus", typeof(TypedEventHandler<UIElement, GettingFocusEventArgs>),
 		(e, d) => e.GettingFocus += (TypedEventHandler<UIElement, GettingFocusEventArgs>)d,
-		(e, d) => e.GettingFocus -= (TypedEventHandler<UIElement, GettingFocusEventArgs>)d);
+		(e, d) => e.GettingFocus -= (TypedEventHandler<UIElement, GettingFocusEventArgs>)d,
+		e => e.HookFocusPreview());
 
 	public static RoutedEvent LosingFocusEvent { get; } = new RoutedEvent(
 		"LosingFocus", typeof(TypedEventHandler<UIElement, LosingFocusEventArgs>),
 		(e, d) => e.LosingFocus += (TypedEventHandler<UIElement, LosingFocusEventArgs>)d,
-		(e, d) => e.LosingFocus -= (TypedEventHandler<UIElement, LosingFocusEventArgs>)d);
+		(e, d) => e.LosingFocus -= (TypedEventHandler<UIElement, LosingFocusEventArgs>)d,
+		e => e.HookFocusPreview());
 
 	public static RoutedEvent ContextRequestedEvent { get; } = new RoutedEvent(
 		"ContextRequested", typeof(TypedEventHandler<UIElement, ContextRequestedEventArgs>),
 		(e, d) => e.ContextRequested += (TypedEventHandler<UIElement, ContextRequestedEventArgs>)d,
-		(e, d) => e.ContextRequested -= (TypedEventHandler<UIElement, ContextRequestedEventArgs>)d);
+		(e, d) => e.ContextRequested -= (TypedEventHandler<UIElement, ContextRequestedEventArgs>)d,
+		e => e.HookContext());
 
 	public static RoutedEvent ManipulationStartedEvent { get; } = new RoutedEvent(
 		"ManipulationStarted", typeof(ManipulationStartedEventHandler),
@@ -194,7 +198,7 @@ public partial class UIElement
 	/// Adds <paramref name="handler"/> for <paramref name="routedEvent"/>. The handler must be the delegate type of
 	/// the event (for PointerPressedEvent a <see cref="PointerEventHandler"/>). With <paramref name="handledEventsToo"/>
 	/// the handler is also called for events an element below marked handled; the argument's Handled then tells
-	/// whether one did. For the events that reach an element once (focus, context requests, manipulations, and the
+	/// whether one did. For the events that reach an element once (manipulations, and the
 	/// two that are never raised) the flag changes nothing, because nothing below the element can have handled them.
 	/// </summary>
 	public void AddHandler(RoutedEvent routedEvent, object handler, bool handledEventsToo)
@@ -241,6 +245,9 @@ public partial class UIElement
 	}
 
 	internal bool HasHandledToo => _handledTooHandlers != null;
+
+	internal bool HasHandledTooFor(RoutedEvent routedEvent) =>
+		_handledTooHandlers != null && _handledTooHandlers.ContainsKey(routedEvent);
 
 	/// <summary>Calls the handlers added with handledEventsToo for <paramref name="routedEvent"/>, if any.</summary>
 	internal void InvokeHandledToo(RoutedEvent routedEvent, object args)

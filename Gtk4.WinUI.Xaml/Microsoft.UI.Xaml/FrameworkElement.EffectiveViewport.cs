@@ -35,6 +35,9 @@ public partial class FrameworkElement
 	bool _viewportHooked;
 	bool _viewportRaising;
 
+	/// <summary>The scroll viewers whose ViewChanged this element listens to (for tests).</summary>
+	internal int TrackedViewerCount => _viewportViewers.Count;
+
 	/// <summary>
 	/// Raised, after layout and when a scrolling ancestor scrolls, when the part of the element the window and its
 	/// scroll viewers leave visible changed. The rectangles are in the element's own coordinates (the viewport may
@@ -73,6 +76,7 @@ public partial class FrameworkElement
 		_viewportHooked = true;
 		LayoutUpdated += OnViewportLayoutUpdated;
 		Loaded += OnViewportLoaded;
+		Unloaded += OnViewportUnloaded;
 		// An element already laid out gets its first event from a layout pass of its own.
 		if (Peer.IsLoaded)
 			Peer.InvalidateMeasure();
@@ -85,6 +89,7 @@ public partial class FrameworkElement
 		_viewportHooked = false;
 		LayoutUpdated -= OnViewportLayoutUpdated;
 		Loaded -= OnViewportLoaded;
+		Unloaded -= OnViewportUnloaded;
 		ReleaseViewers();
 		_lastViewport = null;
 	}
@@ -92,6 +97,13 @@ public partial class FrameworkElement
 	void OnViewportLayoutUpdated(object? sender, object e) => UpdateViewport();
 
 	void OnViewportLoaded(object sender, RoutedEventArgs e) => UpdateViewport();
+
+	// A detached element must not stay reachable from the scroll viewers it tracked; Loaded tracks them again.
+	void OnViewportUnloaded(object sender, RoutedEventArgs e)
+	{
+		ReleaseViewers();
+		_lastViewport = null;
+	}
 
 	void ReleaseViewers()
 	{

@@ -191,3 +191,35 @@ namespace GenApp
 		Run(() => Assert.Null(((TextBlock)page.FindName("T")).Tag));
 	}
 }
+
+/// <summary>Records the declaring type XamlReader.Load reports for the property it is assigned to.</summary>
+public class RuntimeDeclaring : MarkupExtension
+{
+	public static string? LastDeclaringType { get; set; }
+
+	protected override object ProvideValue(IXamlServiceProvider serviceProvider)
+	{
+		var target = (IProvideValueTarget)serviceProvider.GetService(typeof(IProvideValueTarget));
+		var property = (ProvideValueTargetProperty)target.TargetProperty;
+		LastDeclaringType = property.DeclaringType.Name;
+		return 12d;
+	}
+}
+
+public class RuntimeDeclaringTests : GtkTestBase
+{
+	const string Ns = "xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" xmlns:local=\"using:Gtk4.WinUI.Tests\"";
+
+	[Fact]
+	public void XamlReader_Load_reports_the_type_that_declares_the_property_not_the_type_of_the_object()
+	{
+		Run(() =>
+		{
+			var border = (Border)XamlReader.Load("<Border " + Ns + " Width=\"{local:RuntimeDeclaring}\"/>");
+			Assert.Equal(12, border.Width);
+			Assert.Equal("FrameworkElement", RuntimeDeclaring.LastDeclaringType);
+			var grid = (Grid)XamlReader.Load("<Grid " + Ns + "><Button Grid.Row=\"{local:RuntimeDeclaring}\"/></Grid>");
+			Assert.Equal("Grid", RuntimeDeclaring.LastDeclaringType);
+		});
+	}
+}

@@ -217,4 +217,60 @@ namespace GenApp
 			finally { window.Close(); }
 		});
 	}
+
+	[Fact]
+	public void Names_resolve_in_the_scope_that_holds_the_trigger_not_the_first_match_in_the_window()
+	{
+		Run(() =>
+		{
+			var window = new Window();
+			try
+			{
+				var targets = new Border[2];
+				var root = new StackPanel();
+				for (int i = 0; i < 2; i++)
+				{
+					var grid = new Grid();
+					targets[i] = new Border { Name = "Target", Width = 20, Height = 20 };
+					grid.Children.Add(targets[i]);
+					var trigger = new EventTrigger { RoutedEvent = Loaded };
+					trigger.Actions.Add(new BeginStoryboard { Storyboard = OpacityBoard("Target", 0.25) });
+					grid.Triggers.Add(trigger);
+					root.Children.Add(grid);
+				}
+				Show(window, root);
+				Assert.True(
+					Pump(() => Math.Abs(targets[0].Opacity - 0.25) < 0.001 && Math.Abs(targets[1].Opacity - 0.25) < 0.001),
+					"Opacities are " + targets[0].Opacity + " and " + targets[1].Opacity);
+			}
+			finally { window.Close(); }
+		});
+	}
+
+	[Fact]
+	public void A_trigger_added_to_a_second_element_leaves_the_first_one()
+	{
+		Run(() =>
+		{
+			var window = new Window();
+			try
+			{
+				var first = new Border { Name = "Target", Width = 20, Height = 20 };
+				var second = new Border { Name = "Target", Width = 20, Height = 20 };
+				var firstHost = new Grid();
+				firstHost.Children.Add(first);
+				var secondHost = new Grid();
+				secondHost.Children.Add(second);
+				var trigger = new EventTrigger { RoutedEvent = Loaded };
+				trigger.Actions.Add(new BeginStoryboard { Storyboard = OpacityBoard("Target", 0.25) });
+				firstHost.Triggers.Add(trigger);
+				secondHost.Triggers.Add(trigger);
+				Show(window, new StackPanel { Children = { firstHost, secondHost } });
+				Assert.True(Pump(() => Math.Abs(second.Opacity - 0.25) < 0.001), "Second is " + second.Opacity);
+				// The first host's Loaded did not run the trigger: only the host that owns it does.
+				Assert.Equal(1.0, first.Opacity);
+			}
+			finally { window.Close(); }
+		});
+	}
 }
