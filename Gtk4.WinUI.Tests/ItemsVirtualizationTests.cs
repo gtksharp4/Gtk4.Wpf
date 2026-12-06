@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Controls.Primitives;
@@ -130,6 +131,60 @@ public class ItemsVirtualizationTests : GtkTestBase
 			Assert.True(((ListViewItem)list.ContainerFromIndex(2)).IsSelected);
 			Assert.False(((ListViewItem)list.ContainerFromIndex(3)).IsSelected);
 		});
+	}
+
+	[Fact]
+	public void A_recycled_container_does_not_select_the_item_it_is_reused_for()
+	{
+		Run(() =>
+		{
+			var list = VirtualList(1000);
+			using var harness = new LayoutHarness(list, 300, 300);
+			Assert.True(LayoutHarness.Pump(() => Realized(list).Count > 3 && Scroller(list).ExtentHeight > 10000));
+			int last = Realized(list).Last();
+			list.SelectedIndex = last;
+			int changes = 0;
+			list.SelectionChanged += (s, e) => changes++;
+			var scroll = Scroller(list);
+			scroll.ScrollToVerticalOffset(scroll.ExtentHeight / 2);
+			Assert.True(LayoutHarness.Pump(() => list.ContainerFromIndex(last) == null && Realized(list).Count > 3));
+			Assert.True(LayoutHarness.Pump(() => Realized(list).All(i => i > last + 50)));
+			Assert.Equal(last, list.SelectedIndex);
+			Assert.Equal(0, changes);
+			Assert.All(Realized(list).Select(i => (ListViewItem)list.ContainerFromIndex(i)), c => Assert.False(c.IsSelected));
+		});
+	}
+
+	[Fact]
+	public void ListViewPersistenceHelper_saves_and_restores_a_position_in_a_virtualized_list()
+	{
+		Run(() =>
+		{
+			var list = VirtualList(1000);
+			using var harness = new LayoutHarness(list, 300, 300);
+			Assert.True(LayoutHarness.Pump(() => Realized(list).Count > 3 && Scroller(list).ExtentHeight > 10000));
+			var scroll = Scroller(list);
+			scroll.ScrollToVerticalOffset(scroll.ExtentHeight / 2);
+			Assert.True(LayoutHarness.Pump(() => list.ContainerFromIndex(0) == null && Realized(list).Count > 3));
+			string position = null!;
+			Assert.True(LayoutHarness.Pump(() =>
+				(position = ListViewPersistenceHelper.GetRelativeScrollPosition(list, item => (string)item)) != null));
+			string key = position.Substring(position.LastIndexOf(';') + 1);
+			scroll.ScrollToVerticalOffset(0);
+			Assert.True(LayoutHarness.Pump(() => list.ContainerFromItem(key) == null && list.ContainerFromIndex(0) != null));
+			var action = ListViewPersistenceHelper.SetRelativeScrollPositionAsync(
+				list, position, k => Task.FromResult<object>(k).AsAsyncOperation());
+			var task = action.AsTask();
+			Assert.True(LayoutHarness.Pump(() => task.IsCompleted));
+			Assert.True(LayoutHarness.Pump(() => list.ContainerFromItem(key) != null));
+			Assert.True(scroll.VerticalOffset > 1000, $"offset {scroll.VerticalOffset} extent {scroll.ExtentHeight} key {key} pos {position}");
+		});
+	}
+
+	[Fact]
+	public void ItemsUpdatingScrollMode_defaults_to_KeepItemsInView()
+	{
+		Assert.Equal(ItemsUpdatingScrollMode.KeepItemsInView, new ItemsStackPanel().ItemsUpdatingScrollMode);
 	}
 
 	[Fact]
@@ -265,8 +320,9 @@ public class ItemsVirtualizationTests : GtkTestBase
 			Assert.True(firstIsNew && secondIsNew);
 			Assert.False(thirdIsNew);
 			Assert.Same(list.ContainerFromIndex(2), third);
-			generator.PrepareItemContainer(first);
 			generator.PrepareItemContainer(second);
+			Assert.Equal(count - 1, panel.Children.Count);
+			generator.PrepareItemContainer(first);
 			Assert.Equal("item 0", ((ListViewItem)first).Content);
 			Assert.Equal("item 1", ((ListViewItem)second).Content);
 			Assert.Equal(count, panel.Children.Count);

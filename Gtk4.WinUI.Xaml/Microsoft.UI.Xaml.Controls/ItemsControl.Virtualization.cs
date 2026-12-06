@@ -48,12 +48,25 @@ public partial class ItemsControl
 		return list;
 	}
 
+	bool InPanel(DependencyObject? container) =>
+		container is UIElement element && _panelRoot != null && _panelRoot.Children.Contains(element);
+
+	/// <summary>The item indexes whose container is in the panel (not merely generated), ascending.</summary>
+	internal List<int> PanelIndexes()
+	{
+		var list = new List<int>();
+		for (int i = 0; i < _containers.Count; i++)
+			if (InPanel(_containers[i]))
+				list.Add(i);
+		return list;
+	}
+
 	/// <summary>Where in the panel's children the container of <paramref name="index"/> goes.</summary>
 	int PanelOrdinal(int index)
 	{
 		int ordinal = 0;
 		for (int i = 0; i < index; i++)
-			if (_containers[i] != null)
+			if (InPanel(_containers[i]))
 				ordinal++;
 		return ordinal;
 	}
@@ -112,6 +125,12 @@ public partial class ItemsControl
 		_panelRoot!.Children.Remove((UIElement)container);
 		_unprepared.Remove(container);
 		ClearContainerForItemOverride(container, item);
+		if (container is SelectorItem selectorItem)
+		{
+			// The state belongs to the item, not to the container: a reused one must not select its next item.
+			selectorItem.SetSelectedFromOwner(false);
+			selectorItem.KeyFocused = false;
+		}
 		_containers[index] = null!;
 		if (recycle && !ReferenceEquals(container, item))
 			_recycled.Push(container);

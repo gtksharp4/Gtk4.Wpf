@@ -125,7 +125,7 @@ public sealed class WrapGrid : OrientedVirtualizingPanel
 	internal override void ArrangeCore(Size finalSize)
 	{
 		bool rows = MainIsVertical;
-		var realized = Owner?.RealizedIndexes();
+		var realized = Owner?.PanelIndexes();
 		double cell = rows ? _cellWidth : _cellHeight;
 		double slack = Math.Max(0, (rows ? finalSize.Width : finalSize.Height) - _perLine * cell);
 		double shift = rows

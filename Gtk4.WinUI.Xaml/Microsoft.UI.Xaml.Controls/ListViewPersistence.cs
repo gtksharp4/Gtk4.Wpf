@@ -1,6 +1,7 @@
 using System;
 using System.Globalization;
 using System.Threading.Tasks;
+using Microsoft.UI.Xaml.Controls.Primitives;
 using Windows.Foundation;
 using Wpf = System.Windows;
 using WpfC = System.Windows.Controls;
@@ -33,6 +34,8 @@ public sealed class ListViewPersistenceHelper
 		var scroll = (WpfC.ScrollViewer)listViewBase.Peer;
 		for (int i = 0; i < listViewBase.Containers.Count; i++)
 		{
+			if (listViewBase.Containers[i] == null)
+				continue;
 			if (!listViewBase.TryGetContainerBounds(i, out var bounds))
 				return null!;
 			if (bounds.Y + bounds.Height <= scroll.VerticalOffset || bounds.X + bounds.Width <= scroll.HorizontalOffset)
@@ -74,7 +77,7 @@ public sealed class ListViewPersistenceHelper
 			try
 			{
 				object? item = operation.GetResults();
-				if (item == null || listViewBase.IndexFromContainer(listViewBase.ContainerFromItem(item)) < 0)
+				if (item == null || listViewBase.Items.IndexOf(item) < 0)
 					done.TrySetResult(true);
 				else
 					listViewBase.ScrollToItemOffset(item, dv, dh, () => done.TrySetResult(true));
@@ -113,7 +116,7 @@ public partial class ListViewBase
 	internal void ScrollToItemOffset(object item, double verticalInto, double horizontalInto, Action done)
 	{
 		var scroll = (WpfC.ScrollViewer)Peer;
-		int index = IndexFromContainer(ContainerFromItem(item));
+		int index = Items.IndexOf(item);
 		bool Apply()
 		{
 			if (!TryGetContainerBounds(index, out var bounds))
@@ -122,8 +125,35 @@ public partial class ListViewBase
 			scroll.ScrollToHorizontalOffset(bounds.X + horizontalInto);
 			return true;
 		}
-		if (Apply() || Peer.IsLoaded)
+		if (Apply())
 		{
+			done();
+			return;
+		}
+		if (Peer.IsLoaded)
+		{
+			if (!IsRealized(index) && ItemsPanelRoot is OrientedVirtualizingPanel { Owner: not null } virtualPanel)
+			{
+				// A virtualized item has no container yet: scroll it into the window, then wait for its realization.
+				virtualPanel.ScrollItemIntoView(index, true);
+				var retry = new Wpf.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
+				var giveUp = DateTime.UtcNow.AddSeconds(2);
+				retry.Tick += (s, e) =>
+				{
+					// The container is arranged where the new window puts it only once it overlaps the view.
+					bool inView = TryGetContainerBounds(index, out var at)
+						&& at.Y < scroll.VerticalOffset + scroll.ViewportHeight
+						&& at.Y + at.Height > scroll.VerticalOffset
+						&& at.X < scroll.HorizontalOffset + scroll.ViewportWidth
+						&& at.X + at.Width > scroll.HorizontalOffset;
+					if (!(inView && Apply()) && DateTime.UtcNow < giveUp)
+						return;
+					retry.Stop();
+					done();
+				};
+				retry.Start();
+				return;
+			}
 			done();
 			return;
 		}

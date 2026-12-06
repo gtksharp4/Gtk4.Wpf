@@ -114,7 +114,7 @@ public sealed class VirtualizingStackPanel : OrientedVirtualizingPanel
 	{
 		bool vertical = MainIsVertical;
 		var owner = Owner;
-		var realized = owner?.RealizedIndexes();
+		var realized = owner?.PanelIndexes();
 		double offset = 0;
 		int previous = 0;
 		for (int k = 0; k < Children.Count; k++)

@@ -115,6 +115,8 @@ public partial class ListViewBase : Selector
 	internal override void OnContainerAdded(DependencyObject container, object item, int index)
 	{
 		base.OnContainerAdded(container, item, index);
+		if (container is SelectorItem focusable && index == _focusIndex)
+			focusable.KeyFocused = true;
 		((UIElement)container).Tapped += OnContainerTapped;
 		RaiseContainerContentChanging(container, item, index, false);
 	}

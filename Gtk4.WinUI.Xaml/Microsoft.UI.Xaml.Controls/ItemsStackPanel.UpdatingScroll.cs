@@ -11,7 +11,7 @@ namespace Microsoft.UI.Xaml.Controls;
 /// </summary>
 public sealed partial class ItemsStackPanel
 {
-	public ItemsUpdatingScrollMode ItemsUpdatingScrollMode { get; set; } = ItemsUpdatingScrollMode.KeepScrollOffset;
+	public ItemsUpdatingScrollMode ItemsUpdatingScrollMode { get; set; }
 
 	bool _following;
 

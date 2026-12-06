@@ -148,10 +148,32 @@ public partial class ListViewBase
 		double viewport = scroll.ViewportHeight > 0 ? scroll.ViewportHeight : scroll.ActualHeight;
 		if (!Peer.IsLoaded || viewport <= 0)
 			return;
+		if (_awaitingLayout && scroll.ExtentHeight == _extentBeforeLoad)
+			return;
+		_awaitingLayout = false;
 		double remaining = scroll.ExtentHeight - scroll.VerticalOffset - viewport;
 		if (remaining > IncrementalLoadingThreshold * viewport + 1)
 			return;
 		_ = LoadMore();
+	}
+
+	// The extent read right after a load is from before the new items are laid out: wait for it to change (the scroll
+	// viewer reports it), and give up after a second so that a load that does not change the extent cannot stall.
+	bool _awaitingLayout;
+	double _extentBeforeLoad;
+
+	void AwaitLayoutAfterLoad(double extent)
+	{
+		_awaitingLayout = true;
+		_extentBeforeLoad = extent;
+		var timer = new Wpf.Threading.DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
+		timer.Tick += (s, e) =>
+		{
+			timer.Stop();
+			_awaitingLayout = false;
+			CheckIncrementalLoading();
+		};
+		timer.Start();
 	}
 
 	async Task<LoadMoreItemsResult> LoadMore()
@@ -164,6 +186,7 @@ public partial class ListViewBase
 		double view = scroll.ViewportHeight > 0 ? scroll.ViewportHeight : scroll.ActualHeight;
 		double perPage = view > 0 ? view / Math.Max(1, perItem) : 10;
 		uint count = (uint)Math.Max(1, Math.Ceiling(DataFetchSize * perPage));
+		int countBefore = Items.Count;
 		_loadingMore = true;
 		try
 		{
@@ -175,6 +198,8 @@ public partial class ListViewBase
 		finally
 		{
 			_loadingMore = false;
+			if (Items.Count > countBefore)
+				AwaitLayoutAfterLoad(scroll.ExtentHeight);
 			_ = Peer.Dispatcher.BeginInvoke(new Action(CheckIncrementalLoading), Wpf.Threading.DispatcherPriority.ApplicationIdle);
 		}
 	}
