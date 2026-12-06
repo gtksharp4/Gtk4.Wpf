@@ -40,7 +40,7 @@ public partial class ScrollView
 	/// <summary>Raised before a bring-into-view request scrolls the view; Cancel keeps the view where it is.</summary>
 	public event TypedEventHandler<ScrollView, ScrollingBringingIntoViewEventArgs>? BringingIntoView;
 
-	/// <summary>Stored; never raised, as no anchor is chosen.</summary>
+	/// <summary>Raised when the view chooses its anchor; a handler may set AnchorElement to one of the candidates.</summary>
 	public event TypedEventHandler<ScrollView, ScrollingAnchorRequestedEventArgs> AnchorRequested
 	{
 		add => _anchorRequested += value;

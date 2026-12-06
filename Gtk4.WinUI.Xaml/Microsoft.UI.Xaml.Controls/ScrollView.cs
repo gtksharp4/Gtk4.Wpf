@@ -11,7 +11,8 @@ namespace Microsoft.UI.Xaml.Controls;
 /// <see cref="ScrollTo(double, double)"/> and <see cref="ZoomTo(float, System.Numerics.Vector2?)"/> move the view at
 /// once (animation modes are accepted and not animated, so <see cref="State"/> stays Idle and StateChanged is never
 /// raised). Zoom scales the content through a GTK transform: the extent grows with the zoom factor and the content
-/// keeps its layout size. Not implemented: snap points, anchoring (candidates are kept, no anchor is chosen),
+/// keeps its layout size. Anchoring keeps a candidate in place while the content grows (ScrollView.Anchoring.cs).
+/// Not implemented:
 /// rails, chaining and <see cref="IgnoredInputKinds"/> (stored) and composition animation hooks (the animation
 /// starting events are raised for Enabled animation modes, see <see cref="ScrollAnimationStarting"/>).
 /// </summary>
@@ -30,6 +31,7 @@ public partial class ScrollView : Control
 		_zoomHost.Panel.MinimumIsNatural = true;
 		ApplyScrolling();
 		HookPeer();
+		HookAnchoring();
 	}
 
 	public static DependencyProperty ContentProperty { get; } = DependencyProperty.Register(
@@ -228,8 +230,8 @@ public partial class ScrollView : Control
 	public ScrollingScrollMode ComputedVerticalScrollMode =>
 		(ScrollingScrollMode)GetValue(ComputedVerticalScrollModeProperty);
 
-	/// <summary>Always null: no anchor is chosen.</summary>
-	public UIElement CurrentAnchor => null!;
+	/// <summary>The element the view anchors to now; null while there is none (no candidates, or not laid out).</summary>
+	public UIElement CurrentAnchor => FindAnchor(out _)!;
 
 	public double HorizontalOffset => AllowsHorizontal ? Scroller.HorizontalOffset : 0;
 
