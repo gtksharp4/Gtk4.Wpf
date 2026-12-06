@@ -81,11 +81,15 @@ sealed class PresenterFrame
 {
 	public readonly Border Border = new Border();
 
-	public PresenterFrame(ItemsControl owner)
+	public PresenterFrame(ItemsControl owner) : this(owner, owner.Presenter)
+	{
+	}
+
+	public PresenterFrame(Control owner, UIElement child)
 	{
 		var peer = (WpfC.ContentControl)owner.Peer;
 		ContentHost.Set(owner, peer, null);
-		Border.Child = owner.Presenter;
+		Border.Child = child;
 		ContentHost.Set(owner, peer, Border);
 	}
 
