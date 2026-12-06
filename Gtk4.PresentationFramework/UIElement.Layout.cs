@@ -46,6 +46,10 @@ public abstract partial class UIElement
 	/// </summary>
 	protected internal virtual void OnRenderSizeChanged(SizeChangedInfo info) { }
 
+	/// <summary>The constraint of the last Measure call, or an empty size while the element was never measured.</summary>
+	internal Size LastMeasureConstraint =>
+		double.IsNegativeInfinity(_lastMeasureConstraint.Width) ? new Size(0, 0) : _lastMeasureConstraint;
+
 	/// <summary>The final rect this element was arranged into.</summary>
 	internal Rect ArrangeRect { get; private set; }
 

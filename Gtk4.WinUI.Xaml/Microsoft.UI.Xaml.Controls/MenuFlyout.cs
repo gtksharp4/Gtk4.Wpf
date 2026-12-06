@@ -36,6 +36,7 @@ public partial class MenuFlyout : FlyoutBase
 	protected override Control CreatePresenter()
 	{
 		var presenter = new MenuFlyoutPresenter();
+		presenter.SetAnchorWidth(Target?.ActualWidth ?? 0);
 		if (MenuFlyoutPresenterStyle != null)
 			presenter.Style = MenuFlyoutPresenterStyle;
 		foreach (var item in _items)
