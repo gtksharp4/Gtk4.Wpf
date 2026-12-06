@@ -235,6 +235,14 @@ public static class AccessKeyManager
 			EnterDisplayMode(window.XamlRoot);
 	}
 
+	/// <summary>The window closed or lost activation: leaves display mode when it is the one in display mode.</summary>
+	internal static void OnWindowGone(Window window)
+	{
+		_altAlone = false;
+		if (_displayMode && ReferenceEquals(_window, window))
+			ExitDisplayMode();
+	}
+
 	internal static void OnPointerDown(Window window)
 	{
 		_altAlone = false;

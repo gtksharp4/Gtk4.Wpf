@@ -247,8 +247,8 @@ Implemented types whose behaviour has a documented gap (the type exists, so it i
 - `UIElement.ProcessKeyboardAccelerators` and `OnKeyboardAcceleratorInvoked`: raised from the element a key press came from
   up through its ancestors; the `Invoked` handlers of the accelerator run first, then `OnKeyboardAcceleratorInvoked`, then
   the default action.
-- `ManipulationStarting` is raised on the press of an element that has a handler; `Mode` decides what the manipulation
-  does. `Container` and `Pivot` are kept for the handler but positions stay relative to the element and there is no
+- `ManipulationStarting` is raised on the press of an element whose `ManipulationMode` has a translate mode (not None or
+  System) and that has a handler; `Mode` decides what the manipulation does. `Container` and `Pivot` are kept for the handler but positions stay relative to the element and there is no
   rotation. `ManipulationInertiaStarting` is never raised (the layer has no inertia).
 - `InputDesktopResourceCursor` and `InputDesktopNamedResourceCursor` map the standard `IDC_*` cursors to GTK cursors; any other
   resource shows the arrow. `InputCustomCursor` and `InputCursor.CreateFromCoreCursor` are not implemented.

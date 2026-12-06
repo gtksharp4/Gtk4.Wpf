@@ -5,6 +5,8 @@ using Microsoft.UI.Content;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Input;
 using global::Windows.Foundation;
+using Wpf = System.Windows;
+using WpfInput = System.Windows.Input;
 
 namespace Microsoft.UI.Input;
 
@@ -22,6 +24,7 @@ public sealed class InputFocusController : InputObject
 		new ConditionalWeakTable<ContentIsland, InputFocusController>();
 
 	readonly ContentIsland _island;
+	WeakReference<UIElement>? _lastFocused;
 	TypedEventHandler<InputFocusController, FocusChangedEventArgs>? _gotFocus;
 	TypedEventHandler<InputFocusController, FocusChangedEventArgs>? _lostFocus;
 	TypedEventHandler<InputFocusController, FocusNavigationRequestEventArgs>? _navigate;
@@ -30,6 +33,11 @@ public sealed class InputFocusController : InputObject
 	{
 		_island = island;
 		if (island.RootWindow is { } window)
+		{
+			window.Peer.AddHandler(WpfInput.Keyboard.GotKeyboardFocusEvent,
+				new WpfInput.KeyboardFocusChangedEventHandler((s, e) =>
+					_lastFocused = UIElement.OwnerOf(e.NewFocus as Wpf.DependencyObject) is { } owner
+						? new WeakReference<UIElement>(owner) : null), true);
 			window.Peer.IsKeyboardFocusWithinChanged += (s, e) =>
 			{
 				var args = new FocusChangedEventArgs();
@@ -38,6 +46,7 @@ public sealed class InputFocusController : InputObject
 				else
 					_lostFocus?.Invoke(this, args);
 			};
+		}
 	}
 
 	public static InputFocusController GetForIsland(ContentIsland island)
@@ -71,9 +80,29 @@ public sealed class InputFocusController : InputObject
 		remove => _navigate -= value;
 	}
 
-	/// <summary>Gives focus to the first focusable element of the island's window.</summary>
-	public bool TrySetFocus() => Navigate(FocusNavigationRequest.Create(FocusNavigationReason.Programmatic))
-		== FocusNavigationResult.Moved || HasFocus;
+	/// <summary>
+	/// True at once when the island has focus. Otherwise focus returns to the element that last had it in the window,
+	/// when it is still a focus candidate, and else goes to the first focusable element.
+	/// </summary>
+	public bool TrySetFocus()
+	{
+		if (HasFocus)
+			return true;
+		if (_lastFocused != null && _lastFocused.TryGetTarget(out var last) && last.IsFocusCandidate
+			&& _island.RootWindow?.Content is { } content && IsWithin(last, content)
+			&& last.Focus(FocusState.Programmatic))
+			return true;
+		return Navigate(FocusNavigationRequest.Create(FocusNavigationReason.Programmatic))
+			== FocusNavigationResult.Moved || HasFocus;
+	}
+
+	static bool IsWithin(UIElement element, DependencyObject root)
+	{
+		for (DependencyObject? node = element; node != null; node = (node as FrameworkElement)?.ParentCore)
+			if (ReferenceEquals(node, root))
+				return true;
+		return false;
+	}
 
 	public FocusNavigationResult DepartFocus(FocusNavigationRequest request)
 	{

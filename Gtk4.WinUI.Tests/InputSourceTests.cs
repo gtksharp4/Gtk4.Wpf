@@ -224,10 +224,19 @@ public class InputSourceTests : GtkTestBase
 			Assert.True(controller.TrySetFocus());
 			Assert.True(controller.HasFocus);
 			Assert.Same(first, FocusManager.GetFocusedElement());
-			Assert.True(controller.ShouldShowKeyboardCues || first.FocusState != FocusState.Keyboard);
-			first.Peer.SetFocusedInternal(false);
+			Assert.False(controller.ShouldShowKeyboardCues);
+			Assert.True(first.Focus(FocusState.Keyboard));
+			Assert.True(controller.ShouldShowKeyboardCues);
+			second.Focus(FocusState.Programmatic);
+			Assert.True(controller.TrySetFocus());
+			Assert.Same(second, FocusManager.GetFocusedElement());
+			second.Peer.SetFocusedInternal(false);
 			Assert.False(controller.HasFocus);
-			Assert.Equal(new[] { "got", "lost" }, log);
+			Assert.True(controller.TrySetFocus());
+			Assert.Same(second, FocusManager.GetFocusedElement());
+			second.Peer.SetFocusedInternal(false);
+			Assert.False(controller.HasFocus);
+			Assert.Equal(new[] { "got", "lost", "got", "lost" }, log);
 		});
 	}
 

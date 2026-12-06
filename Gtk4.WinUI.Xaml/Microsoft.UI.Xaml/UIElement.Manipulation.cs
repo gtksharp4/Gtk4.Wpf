@@ -12,7 +12,8 @@ namespace Microsoft.UI.Xaml;
 /// Manipulation events, raised from a mouse drag. Scope: the translate modes (<see cref="ManipulationModes.TranslateX"/>,
 /// <see cref="ManipulationModes.TranslateY"/>, <see cref="ManipulationModes.All"/>; the rails modes move freely),
 /// started after a drag of about four pixels with the left button. Rotate, scale and inertia need a second finger or a
-/// solver and are never raised; <see cref="ManipulationModes.System"/> alone raises nothing. A drag starts at the
+/// solver and are never raised; <see cref="ManipulationModes.System"/> and None raise nothing, ManipulationStarting
+/// included. A drag starts at the
 /// innermost element that has a translate mode and a listener, and its ancestors do not see it.
 /// </summary>
 public partial class UIElement
@@ -104,6 +105,8 @@ public partial class UIElement
 		if (_claimedPresses.TryGetValue(e, out _))
 			return;
 		var mode = ManipulationMode;
+		if (SettingsOf(mode) == GestureSettings.None)
+			return;
 		if (_manipulationStarting != null)
 		{
 			var starting = new ManipulationStartingRoutedEventArgs { Container = this, Mode = mode, OriginalSource = this };

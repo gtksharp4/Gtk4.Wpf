@@ -128,6 +128,32 @@ public class AccessKeyTests : GtkTestBase
 	}
 
 	[Fact]
+	public void Closing_the_window_in_display_mode_leaves_it_and_the_next_Alt_in_another_window_enters_it()
+	{
+		Run(() =>
+		{
+			try
+			{
+				var first = new Rig();
+				first.Add(new Button(), "F", "f");
+				TapAlt(first);
+				Assert.True(AccessKeyManager.IsDisplayModeEnabled);
+				first.Window.Close();
+				Assert.False(AccessKeyManager.IsDisplayModeEnabled);
+				var second = new Rig();
+				second.Add(new Button(), "G", "g");
+				TapAlt(second);
+				Assert.True(AccessKeyManager.IsDisplayModeEnabled);
+				Assert.Contains("g:show:", second.Log);
+			}
+			finally
+			{
+				Reset();
+			}
+		});
+	}
+
+	[Fact]
 	public void Typing_the_access_key_invokes_the_button_and_leaves_display_mode()
 	{
 		Run(() =>

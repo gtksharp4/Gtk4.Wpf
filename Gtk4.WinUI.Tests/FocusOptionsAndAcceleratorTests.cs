@@ -66,6 +66,10 @@ public class FocusOptionsAndAcceleratorTests : GtkTestBase
 			var scope = new StackPanel();
 			var only = new FindNextElementOptions { SearchRoot = scope };
 			Assert.Null(FocusManager.FindNextElement(FocusNavigationDirection.Right, only));
+			cells["a"].XYFocusRight = cells["f"];
+			Assert.Same(cells["f"], FocusManager.FindNextElement(FocusNavigationDirection.Right));
+			Assert.Null(FocusManager.FindNextElement(FocusNavigationDirection.Right, only));
+			cells["a"].XYFocusRight = null!;
 			Assert.False(FocusManager.TryMoveFocus(FocusNavigationDirection.Right, only));
 			Assert.Same(cells["a"], FocusManager.GetFocusedElement());
 			Release(cells["a"]);
@@ -356,7 +360,7 @@ public class FocusOptionsAndAcceleratorTests : GtkTestBase
 	{
 		Run(() =>
 		{
-			var rect = new Rectangle();
+			var rect = new Rectangle { ManipulationMode = ManipulationModes.TranslateX };
 			var log = new List<string>();
 			rect.ManipulationStarting += (s, e) =>
 			{
@@ -369,12 +373,12 @@ public class FocusOptionsAndAcceleratorTests : GtkTestBase
 			rect.Peer.RaiseMouseButton(WpfInput.MouseButton.Left, new Wpf.Point(5, 5), 1, true);
 			rect.Peer.RaiseMouseMove(new Wpf.Point(30, 5));
 			rect.Peer.RaiseMouseButton(WpfInput.MouseButton.Left, new Wpf.Point(30, 5), 1, false);
-			Assert.Equal(new[] { "starting System", "started", "completed" }, log);
+			Assert.Equal(new[] { "starting TranslateX", "started", "completed" }, log);
 		});
 	}
 
 	[Fact]
-	public void ManipulationStarting_with_the_mode_left_alone_starts_nothing_on_a_System_element()
+	public void A_System_element_raises_no_ManipulationStarting_and_starts_nothing()
 	{
 		Run(() =>
 		{
@@ -385,7 +389,7 @@ public class FocusOptionsAndAcceleratorTests : GtkTestBase
 			rect.Peer.RaiseMouseButton(WpfInput.MouseButton.Left, new Wpf.Point(5, 5), 1, true);
 			rect.Peer.RaiseMouseMove(new Wpf.Point(30, 5));
 			rect.Peer.RaiseMouseButton(WpfInput.MouseButton.Left, new Wpf.Point(30, 5), 1, false);
-			Assert.Equal(new[] { "starting" }, log);
+			Assert.Empty(log);
 			var pivot = new ManipulationPivot(new Point(1, 2), 3);
 			Assert.Equal(new Point(1, 2), pivot.Center);
 			Assert.Equal(3, pivot.Radius);

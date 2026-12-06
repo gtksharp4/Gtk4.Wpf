@@ -14,6 +14,8 @@ public partial class Window
 	void HookAccessKeys()
 	{
 		FocusManager.Attach(_peer);
+		_peer.Closed += (s, e) => AccessKeyManager.OnWindowGone(this);
+		_peer.Deactivated += (s, e) => AccessKeyManager.OnWindowGone(this);
 		_peer.PreviewKeyDown += (s, e) =>
 		{
 			if (InputKeyboardSource.Raise(this, e, false))

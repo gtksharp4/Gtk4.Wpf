@@ -23,7 +23,8 @@ public static partial class FocusManager
 		UIElement? current, FocusNavigationDirection direction, FindNextElementOptions? options)
 	{
 		var hint = HintOf(options);
-		if (hint == null && current != null && ExplicitTarget(current, direction) is { } named)
+		if (hint == null && current != null && ExplicitTarget(current, direction) is { } named
+			&& InSearchRoot(named, options?.SearchRoot))
 			return named;
 		var scope = options?.SearchRoot ?? (current == null ? null : RootOf(current));
 		if (scope == null)
