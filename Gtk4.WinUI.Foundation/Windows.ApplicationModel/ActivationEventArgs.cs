@@ -71,3 +71,18 @@ public sealed class FileActivatedEventArgs : IFileActivatedEventArgs
 
 	public ApplicationExecutionState PreviousExecutionState => ApplicationExecutionState.NotRunning;
 }
+
+/// <summary>The arguments of an activation by a startup task registered through the activation registration.</summary>
+public sealed class StartupTaskActivatedEventArgs : IStartupTaskActivatedEventArgs
+{
+	internal StartupTaskActivatedEventArgs(string taskId)
+	{
+		TaskId = taskId ?? throw new ArgumentNullException(nameof(taskId));
+	}
+
+	public string TaskId { get; }
+
+	public ActivationKind Kind => ActivationKind.StartupTask;
+
+	public ApplicationExecutionState PreviousExecutionState => ApplicationExecutionState.NotRunning;
+}

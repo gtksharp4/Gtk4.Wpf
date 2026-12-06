@@ -41,6 +41,8 @@ public class AccessKeyTests : GtkTestBase
 		finally
 		{
 			WpfInput.Keyboard.Modifiers = WpfInput.ModifierKeys.None;
+			// The pressed-key set is process-wide: a key left down shows in later GetKeyStateForCurrentThread tests.
+			WpfInput.Keyboard.SetKeyUp(key);
 		}
 	}
 

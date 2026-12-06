@@ -39,8 +39,8 @@ a rule is missing from the table below.
 | `Windows.System` | `Launcher` (URI, file, folder over `Gtk.UriLauncher`/`Gtk.FileLauncher`), `LauncherOptions` (accepted, ignored) |
 | `Microsoft.UI.Xaml.Automation` | `AutomationProperties` (all of the projection: the descriptive, relation and landmark attributes too), the pattern identifier classes, `AutomationAnnotation`, the enums and exceptions; `Automation.Peers` (`AutomationPeer`, `FrameworkElementAutomationPeer` and the stock control peers) and the `Automation.Provider` interfaces, served to the UI Automation tree (see "Automation gaps") |
 | `Windows.ApplicationModel.Resources`, `Microsoft.Windows.ApplicationModel.Resources` | `ResourceLoader` over the application's `.resw` files |
-| `Windows.ApplicationModel.Activation` | `ActivationKind`, `ApplicationExecutionState`, `IActivatedEventArgs`, `ILaunchActivatedEventArgs`, `IProtocolActivatedEventArgs`, `IFileActivatedEventArgs`, `IStartupTaskActivatedEventArgs`, `LaunchActivatedEventArgs`, `ProtocolActivatedEventArgs`, `FileActivatedEventArgs` |
-| `Microsoft.Windows.AppLifecycle` | `AppInstance` (single-instance key through a per-user lock file, `Launch` and `Protocol` activation redirection over a named pipe, `Activated`; `Restart` restarts nothing and answers `Other`), `AppActivationArguments`, `ExtendedActivationKind` |
+| `Windows.ApplicationModel.Activation` | `StartupTaskActivatedEventArgs`, `ActivationKind`, `ApplicationExecutionState`, `IActivatedEventArgs`, `ILaunchActivatedEventArgs`, `IProtocolActivatedEventArgs`, `IFileActivatedEventArgs`, `IStartupTaskActivatedEventArgs`, `LaunchActivatedEventArgs`, `ProtocolActivatedEventArgs`, `FileActivatedEventArgs` |
+| `Microsoft.Windows.AppLifecycle` | `AppInstance`, `AppActivationArguments`, `ActivationRegistrationManager`; see "Platform services: documented gaps" for what differs |
 | `Microsoft.Windows.ApplicationModel.WindowsAppRuntime` | `DeploymentManager`, `DeploymentResult`, `DeploymentStatus`, `DeploymentInitializeOptions`: `GetStatus` and `Initialize` answer `DeploymentStatus.Ok`, because the layer needs no Windows App Runtime install |
 | `Windows.Foundation.Metadata` | `ApiInformation` (reflection over the layer; contracts answered up to `UniversalApiContract` 7.0 and `FoundationContract` 3.0) |
 | `Windows.Graphics.Imaging` | `BitmapDecoder` (PNG, JPEG, GIF, BMP, TIFF: frames, `GetPixelDataAsync`, `GetSoftwareBitmapAsync`, `BitmapTransform` of scale, flip, rotation and crop), `BitmapEncoder` (the same formats, several frames for GIF and TIFF, transcoding), `SoftwareBitmap` (Bgra8, Rgba8, Gray8; `CopyToBuffer`, `CopyFromBuffer`), `PixelDataProvider`, `BitmapFrame`, `BitmapCodecInformation`, the pixel, alpha, flip, rotation, interpolation, colour and EXIF enums. EXIF orientation and colour management are not applied |
@@ -59,7 +59,7 @@ a rule is missing from the table below.
 | `Windows.Storage.Streams` (DataReader) | `DataReader` (`FromBuffer`, `LoadAsync`, all `Read*` members, byte order, UTF-8 and UTF-16 strings, `DetachBuffer`, `DetachStream`) over the streams the layer creates; no `DataWriter` |
 | `Windows.Storage` (thumbnails and image properties) | `StorageFile.GetThumbnailAsync` (a PNG `StorageItemThumbnail`: the image scaled down for PNG, JPEG, GIF, BMP and TIFF files, a generic drawn file icon of type `Icon` for any other file), `StorageItemContentProperties.GetImagePropertiesAsync` (`ImageProperties`: width and height from the file header; title, rating, keywords and date taken kept in the process; no EXIF), `CachedFileManager` and `FileUpdateStatus` (local files complete at once) |
 | `Windows.Storage.Pickers` (`SuggestedSaveFile`) | `FileSavePicker.SuggestedSaveFile` gives the dialog its name and folder |
-| `Microsoft.UI.Windowing` (displays) | `DisplayArea` (`Primary`, `FindAll`, `GetFromPoint`, `GetFromRect`, `GetFromWindowId`, `GetFromDisplayId`, `OuterBounds`; `WorkArea` equals `OuterBounds` and the first monitor is primary, as GTK 4 reports neither; logical pixels; no watcher), `CompactOverlayPresenter` (sizes the window to Small, Medium or Large and restores it; GTK cannot keep it on top) |
+| `Microsoft.UI.Windowing` (displays) | `DisplayArea` (`Primary`, `FindAll`, `GetFromPoint`, `GetFromRect`, `GetFromWindowId`, `GetFromDisplayId`, `OuterBounds`; `WorkArea` equals `OuterBounds` and the first monitor is primary, as GTK 4 reports neither; logical pixels; `CreateWatcher` follows the monitor list), `CompactOverlayPresenter` (sizes the window to Small, Medium or Large and restores it; GTK cannot keep it on top) |
 | `Windows.UI.Popups` | `MessageDialog` over `Gtk.AlertDialog` (up to three `UICommand`s, default and cancel index, `InitializeWithWindow`), `UICommand`, `IUICommand` |
 | `Windows.System.Threading` | `ThreadPool.RunAsync` with a real priority queue (High before Normal before Low), `WorkItemHandler`, cancellation before the start and through the status; `TimeSliced` is accepted and has no effect |
 | `Windows.Globalization.NumberFormatting` (rounders) | `IncrementNumberRounder`, `SignificantDigitsNumberRounder`, `RoundingAlgorithm` (all eleven algorithms, rounded as decimals), `DecimalFormatter.NumberRounder` |
@@ -73,6 +73,15 @@ a rule is missing from the table below.
 | `Windows.Foundation` (memory) | `MemoryBuffer` (no COM byte access) |
 | `Microsoft.UI.Input` | `InputKeyboardSource.GetKeyStateForCurrentThread` |
 | `Microsoft.Windows.ApplicationModel.Resources` | `ResourceManager`, `ResourceMap`, `ResourceContext`, `ResourceCandidate` over the same `.resw` files |
+| `Microsoft.Windows.Foundation` | `DecimalValue` (the OLE DECIMAL layout), `DecimalHelper` (conversions with the round-to-even and overflow rules of the Windows App SDK helper, locale parsing and formatting, arithmetic, `Round`, `Clamp`), `DecimalExtensions` |
+| `Microsoft.Windows.Globalization` | `ApplicationLanguages` over the same state as `Windows.Globalization.ApplicationLanguages` |
+| `Microsoft.Windows.System` | `EnvironmentManager` (process scope everywhere; user and machine scope through the Windows registry) |
+| `Microsoft.Windows.System.Power` | `PowerManager` read from the OS (Windows `GetSystemPowerStatus` and the power overlay, Linux `/sys/class/power_supply` and the ACPI platform profile, macOS IOKit), with the changed events raised from a 2 s poll |
+| `Microsoft.Windows.ApplicationModel.WindowsAppRuntime` (version) | `RuntimeInfo`, `ReleaseInfo` (2.7.0), `WindowsAppRuntimeVersion`, `RuntimeCompatibilityOptions` and `RuntimeCompatibilityChange` (`Apply` records the options and changes nothing) |
+| `Microsoft.Windows.ApplicationModel.DynamicDependency` | `Bootstrap` (`Initialize`, `TryInitialize` and `Shutdown` succeed and load nothing), `PackageVersion`, the options and enums; `PackageDependency.Create` fails (no package manager) |
+| `Microsoft.Windows.AppLifecycle` (registration) | `ActivationRegistrationManager`: protocol, file type and startup activation, written per user (registry keys on Windows, XDG desktop entries on Linux, a launch agent on macOS) |
+| `Microsoft.Windows.Security.AccessControl` | `SecurityDescriptorHelpers` and `AppContainerNameAndAccess` (Windows only) |
+| `Microsoft.Windows.Management.Deployment`, `Microsoft.Windows.PushNotifications`, `Microsoft.Windows.Media.Capture` | the shapes, with the documented failures listed under "Platform services: documented gaps" |
 | `Microsoft.UI.Xaml.Controls.WebView2`, `Microsoft.Web.WebView2.Core` | `WebView2` with the `CoreWebView2` subset: navigation, scripts, web messages, history, settings, virtual host mapping and their events; `CoreWebView2Environment` and its options. Rendered inside the GTK window by Edge WebView2 on Windows, WebKitGTK 6.0 on Linux and WKWebView on macOS ([`webview2.md`](webview2.md)); where the engine is missing `EnsureCoreWebView2Async` fails with a `COMException` of HRESULT 0x80070002 and the element stays an empty placeholder. Not offered: cookies, downloads, printing, frames, host objects, web resource interception, permissions, profiles, dev tools window |
 
 Some namespaces are implemented in part: `Windows.Graphics.Imaging`, `Windows.Globalization`, `Windows.UI.Core`, `Windows.ApplicationModel.Resources`,
@@ -156,21 +165,62 @@ Differences from Windows that apps can see:
 | `Windows.UI.ViewManagement` | `UISettings` and `ApplicationView` are not implemented; `AccessibilitySettings` is |
 | `Windows.UI.WebUI` | WebUI is not implemented |
 | `Windows.UI.Xaml` | this is UWP XAML; WinUI 3 uses Microsoft.UI.Xaml |
-| `Microsoft.Windows.AppLifecycle` | ActivationRegistrationManager is not implemented; AppInstance is |
+| `Microsoft.Windows.AppLifecycle` | only part of the activation behaviour: only launch and protocol activations can be redirected between instances and `Restart` restarts nothing; see "Platform services: documented gaps" |
+| `Microsoft.Windows.ApplicationModel.DynamicDependency` | `PackageDependency.Create`, `CreateForSystem`, `GetFromId`, `GetFromIdForSystem` and `Add` need the Windows package manager and throw ERROR_NOT_SUPPORTED (`Bootstrap` and the version and option types work) |
+| `Microsoft.Windows.Security.AccessControl` | `SecurityDescriptorHelpers` builds app container security descriptors and is Windows only |
 | `Microsoft.Windows.AppNotifications` | only part of the API is implemented (`NotificationInvoked` is never raised (no click activation on any OS); on Linux and macOS only title and body are shown, not buttons, inputs, images or progress updates; no standard toast background tasks) |
-| `Microsoft.Windows.PushNotifications` | push notifications are not implemented |
+| `Microsoft.Windows.PushNotifications` | push notifications need the Windows Push Notification Service: `PushNotificationManager.IsSupported()` is false and `CreateChannelAsync` fails; see "Platform services: documented gaps" |
 | `Microsoft.Windows.BadgeNotifications` | only part of the API is implemented: `BadgeNotificationManager` records the badge and has no visible effect |
-| `Microsoft.Windows.Management.Deployment` | package deployment is not implemented |
-| `Microsoft.Windows.Media.Capture` | media capture is not implemented |
-| `Microsoft.Windows.Security.AccessControl` | access control is not implemented |
-| `Microsoft.Windows.System.Power` | power state APIs are not implemented |
-| `Microsoft.Windows.ApplicationModel.DynamicDependency` | dynamic dependencies are not implemented |
+| `Microsoft.Windows.Management.Deployment` | package deployment needs the Windows package manager: every operation fails with ERROR_NOT_SUPPORTED; see "Platform services: documented gaps" |
+| `Microsoft.Windows.Media.Capture` | there is no camera capture dialog: `CameraCaptureUI.CaptureFileAsync` completes with null, as when the user cancels; see "Platform services: documented gaps" |
 | `Microsoft.Windows.ApplicationModel.Background` | background tasks are not implemented |
 | `Microsoft.Windows.ApplicationModel.Resources` | `ResourceLoader` and `ResourceManager` with `ResourceMap` of string resources are implemented; qualifiers, files and embedded data are not |
 | `CommunityToolkit.WinUI` | the Windows Community Toolkit for WinUI binds the real Windows App SDK; its package is removed by the conversion |
 | `Microsoft.Xaml.Interactivity` | the WinUI XAML Behaviors package binds the real Windows App SDK; its package is removed by the conversion |
 | `Microsoft.Xaml.Interactions` | the WinUI XAML Behaviors package binds the real Windows App SDK; its package is removed by the conversion |
 | `Microsoft.Graphics.Canvas` | Win2D binds Direct2D and the real Windows App SDK; its package is removed by the conversion |
+
+## Data, interop and framework helpers: documented gaps
+
+- `ICustomPropertyProvider` and `IBindableCustomPropertyImplementation`: a binding path step on such a source (and an
+  indexer, by `int` or `string` key) is resolved through the provider first; a name the provider answers with null falls
+  back to reflection. Nothing else in the layer (`x:Bind`, `Binding.Source` helpers) walks providers differently.
+- `ISelectionInfo` on an `ItemsSource`: the list re-reads `GetSelectedRanges()` whenever its items change and passes each
+  selection change to `SelectRange` and `DeselectRange` as maximal contiguous ranges. `IsSelected(int)` is never called by the
+  layer. The source must be the `ItemsSource` itself (not wrapped in a `CollectionViewSource`).
+- `IItemsRangeInfo` on an `ItemsSource`: `RangesChanged` is raised after scroll, resize, load and item changes with the items
+  whose realized containers intersect the viewport; the tracked range is that range plus the same count on each side (WinUI
+  sizes it by `ItemsStackPanel.CacheLength`). `Dispose` is called when the source is replaced; not when the list is unloaded.
+- `IBindableObservableVector`: `VectorChanged` carrying an `IVectorChangedEventArgs` is applied item by item; any other
+  argument re-reads the source.
+- `CustomXamlResourceLoader`: `{CustomResource key}` calls `GetResource(key, objectType, propertyName, propertyType)` of
+  `Current` at the time the markup is applied (compiled markup and `XamlReader.Load`). The type names are CLR full names.
+  Compiled markup calls the protected `GetResource` through reflection (the app assembly cannot call a protected member of
+  another assembly's class). The base `GetResource` throws a `XamlParseException`.
+- `XamlBinaryWriter.Write` always throws `PlatformNotSupportedException` after checking its arguments: XBF is the binary
+  format of the Windows XAML engine, and the layer compiles XAML to C#. `IXamlBindScopeDiagnostics`, `FullXamlMetadataProviderAttribute`,
+  the `MUX*` attributes and the two animatable attributes are build-time markers; nothing reads them. `XamlOptionalChanges`
+  stores the changes; the layer has no behaviour that depends on them.
+- `Application.ResourceManagerRequested`: raised once, at the first `x:Uid` lookup after a handler exists (as in WinUI, the
+  custom manager is the XAML framework's, so a `ResourceLoader` never sees it); the returned manager answers the `x:Uid`
+  keys it has (asked as `Resources/{uid}/{property}` in `MainResourceMap`), the `.resw` files answer the rest.
+  `Application.RequiresPointerMode` is not in the 2.7.0 projection (only the enum is), so it is not offered.
+- `ConnectedAnimation.SetAnimationComponent`: the layer draws no default connected animation; the custom animation of a
+  component (`OffsetX`, `OffsetY` on the visual `Offset`, `CrossFade` on `Opacity`, `Scale`) is started on the destination
+  element's visual by `TryStart`. A group is started as given.
+- `Frame.NavigateToType` with `FrameNavigationOptions`: the options override the stack recording and the transition for that
+  navigation only.
+- `SoftwareBitmapSource` takes `Bgra8` bitmaps with premultiplied or ignored alpha (a copy of the pixels at the call);
+  `SurfaceImageSource` and `VirtualSurfaceImageSource` are transparent bitmaps of their pixel size (the Direct2D/Direct3D
+  interop, `ISurfaceImageSourceNative`, is Windows-only COM and not part of the managed projection) and are not shown beyond
+  8192 pixels a side or 64 MiB; `VirtualSurfaceImageSource` has no partial drawing. `XamlRenderingBackgroundTask` is not
+  implemented (it needs `IBackgroundTaskInstance` and background task hosting).
+- `MediaTransportControls.ThumbnailRequested`: raised when the pointer enters the seek slider, once per entry (no position);
+  the image the handler passes (directly or after a deferral) is shown in a popup above the slider until the pointer leaves.
+- `SuspendingEventHandler`, `EnteredBackgroundEventHandler` and `LeavingBackgroundEventHandler` exist with their argument types
+  (`Windows.ApplicationModel`); the 2.7.0 `Application` has no such events and the layer raises none.
+  `MediaFailedRoutedEventArgs` is never raised by the layer's own media. `IconId` is only the struct: `AppWindow.SetIcon(IconId)`
+  and the `Win32Interop` HICON conversions are not offered.
 
 ## Automation gaps
 
@@ -242,12 +292,12 @@ Implemented types whose behaviour has a documented gap (the type exists, so it i
   write `Offset`, so an implicit `Offset` animation with `this.FinalValue` does not run when layout moves the element.
   `UIElement.Rotation` is the animation target `Rotation` (degrees) of the element's visual.
 - `CompositionSurfaceBrush` / `CompositionMaskBrush` / `CompositionVisualSurface`: drawn by the Cairo renderer. Surfaces are
-  `LoadedImageSurface` and `CompositionVisualSurface` only (no Direct3D surfaces); `SnapToPixels` is stored, and every
+  `LoadedImageSurface`, `CompositionVisualSurface` and the drawing surfaces below; `SnapToPixels` is stored, and every
   interpolation mode but NearestNeighbor draws bilinear. A zero `SourceSize` of a visual surface takes the visual size and
   the source visual's own offset is left out.
 - `DropShadow`, `LayerVisual`: the shadow is the alpha of its source blurred with a Gaussian of sigma `BlurRadius / 2` (three
   box passes) by the Cairo renderer, within the visual size plus the blur extent; the Z of `Offset` is stored. A `LayerVisual`
-  casts the shadow of its children (`SourcePolicy` does not change that) and has no `Effect` (needs `CompositionEffectBrush`).
+  casts the shadow of its children (`SourcePolicy` does not change that); its `Effect` is drawn (see "Composition effects, lights and surfaces").
   Only `DropShadow` is drawn by `SpriteVisual.Shadow`.
 - `RectangleClip`, `CompositionGeometricClip`: drawn; the transform properties of `CompositionClip` are stored for every
   clip. A geometric clip fills the non-zero rule and ignores the trim properties; a path geometry over an unreadable source
@@ -262,9 +312,9 @@ Implemented types whose behaviour has a documented gap (the type exists, so it i
   segments; otherwise the earlier path holds until the next key frame.
 - `InitialValueExpressions`: applied only to key frame animations, when they start; an expression that fails to parse or
   evaluate, or that yields another type than the property, leaves the current value.
-- `CompositionCommitBatch`: ends at the next tick of the animation clock. `CompositionCapabilities`: `AreEffectsSupported` and
-  `AreEffectsFast` are false and `Changed` never fires. `CompositionApiInformation` is not implemented (the version number
-  is not documented in the metadata).
+- `CompositionCommitBatch`: ends at the next tick of the animation clock. `CompositionCapabilities`: `AreEffectsSupported` is true,
+  `AreEffectsFast` false (the effects run on the CPU) and `Changed` never fires. `CompositionApiInformation.ApiVersion` is 1 (the
+  version number of the Windows compositor is not documented in the metadata).
 - `XamlCompositionBrushBase.CompositionBrush`: painted by shapes and elements that draw their brush with Cairo (`Shape.Fill`,
   `Stroke`); `OnDisconnected` is never called and a change is shown at the next repaint.
 - `ThemeShadow`: a drop shadow of the element's pixels sized by `Translation.Z`, not cast onto `Receivers`.
@@ -284,7 +334,9 @@ Implemented types whose behaviour has a documented gap (the type exists, so it i
   offset 0, so they fade. `ContinuumNavigationTransitionInfo` plays the entrance.
 - `RadialGradientBrush.InterpolationSpace`: Hsl and linear spaces are drawn as 16 sRGB sub-stops per segment.
 - `CompositionTarget`: `Rendering` and `Rendered` come from the WPF layer's 16 ms frame callback; `SurfaceContentsLost` never fires.
-- `Microsoft.UI.Content`: `XamlRoot.ContentIsland` follows the window (size, GTK scale factor, visibility, window and display ids; the layout direction is the window surface's, not the content's `FlowDirection`). `ContentIsland.GetByVisual` does not resolve the visual of an element in the window (element visuals are not parented to the island root); `ContentIsland.Create` and `ChildSiteLink` place a child island's root visual in the placement visual (size, transform, pointer hit testing, visibility from the link). `ContentIsland.RequestSize` is only recorded (`ContentSiteView.RequestedSize`); the window origin of `ContentCoordinateConverter` is `AppWindow.Position`. Not implemented: `CreateForSystemVisual` and the other system-composition members, `SystemBackdrop`, `Popups`, `IsHitTestVisibleWhenTransparent`, automation providers, `ContentSite`, `ContentSiteEnvironment`, the site bridges and `ContentEnvironmentSettingChangedEventArgs`.
+- `Microsoft.UI.Content`: `XamlRoot.ContentIsland` follows the window (size, GTK scale factor, visibility, window and display ids; the layout direction is the window surface's, not the content's `FlowDirection`). `ContentIsland.GetByVisual` does not resolve the visual of an element in the window (element visuals are not parented to the island root); `ContentIsland.Create` and `ChildSiteLink` place a child island's root visual in the placement visual (size, transform, pointer hit testing, visibility from the link). `ContentIsland.RequestSize` is only recorded (`ContentSiteView.RequestedSize`); the window origin of `ContentCoordinateConverter` is `AppWindow.Position`. Site bridges (`DesktopChildSiteBridge`, `DesktopAttachedSiteBridge`, `DesktopPopupSiteBridge`) are `ChildSiteLink`s under the window island; their `WindowId`s never resolve through `AppWindow.GetFromWindowId`. `SystemBackdrop` on a `DesktopWindowXamlSource` is only stored, popups are clipped to their window, and `ContentSiteEnvironment` changes reach the island but nothing reads the OS settings. Content of a `DesktopWindowXamlSource` or `XamlIsland` is placed in the overlay of the parent window, so its elements get the parent window's `XamlRoot` (its `ContentIsland`, `Size` and `Changed`), not one of the hosting island. Not implemented: `CreateForSystemVisual` and the other system-composition members, `IsHitTestVisibleWhenTransparent`, the host automation provider, `FrameworkView`, `FrameworkViewSource`.
+- `UIElement.Transform3D` (`CompositeTransform3D`, `PerspectiveTransform3D`): drawn as a CSS `matrix3d()` about the element's top-left corner (the centers are in pixels), after `RenderTransform`; a `Projection` on the same element is applied outside it. The order is scale, rotation X, Y, Z, translation about the center (WinUI does not document it). A `PerspectiveTransform3D` gives depth to the `CompositeTransform3D` of its descendants (nearest ancestor only, vanishing point at its center moved by `OffsetX/Y`; the element carrying it is drawn flat); a `Depth` of 0 or less, or no perspective ancestor, draws a parallel projection. A window on the Cairo renderer skips 3D nodes, so there the element is drawn with the flat map of the matrix (rotation and scale in the screen plane, no depth cue); hit testing follows the untransformed element. The vanishing point is computed from the managed layout (slots, margins, alignment), so it ignores a `RenderTransform` of the ancestors between the element and the perspective. Nested `CompositeTransform3D` elements are flattened per element: only the outermost one takes the perspective (GTK composes the matrices); the `RenderTransform` keeps its own `RenderTransformOrigin`.
+- `Microsoft.UI.Composition.Scenes`: the whole model exists and `SceneVisual` is drawn by a software rasterizer (see `SceneRasterizer`). The camera, the light and the shading are this layer's, because Composition does not document them: y up, +z toward the viewer, a viewer 3 units from the plane z = 0, one unit is half the smaller side of the visual; one fixed directional light plus ambient (a Lambert term). Metallic, roughness, normal and occlusion inputs and factors are stored and not evaluated; there are no specular highlights, shadows or antialiasing; a triangle with a vertex at or behind the viewer is dropped; only triangle lists and strips are drawn (points, lines and an undefined topology are stored and not drawn; the topology defaults to undefined). Attributes are read in R32G32B32(A32)Float (Vertex, Normal), R32G32Float (TexCoord0/1), R32G32B32A32Float, R32G32B32Float or R8G8B8A8UIntNormalized (Color) and R16UInt or R32UInt (Index); another format is stored and ignored. `SceneSurfaceMaterialInput` reads `LoadedImageSurface` and `CompositionVisualSurface` pixels for the base color and the emissive input (the key of `UVMappings` is the input's name, `BaseColorInput` or `EmissiveInput`, and an input without an entry reads TexCoord0). A scene larger than 2048 px is rasterized at a reduced size and scaled.
 - `UIElement.Rotation`, `Scale`, `CenterPoint`, `TransformMatrix`: the element's visual transform, composed after its
   `RenderTransform` (about `RenderTransformOrigin`); `RotationAxis` and the z parts are stored, the engine draws in 2D.
 - `Microsoft.UI.Composition.Interactions`: `InteractionTracker` is a real state machine (idle, interacting, inertia, custom
@@ -305,8 +357,8 @@ Implemented types whose behaviour has a documented gap (the type exists, so it i
   `IsPositionRoundingSuggested` is true while inertia is slower than 100 px/s and after it. `StartAnimation("Position")` on a
   tracker is not blocked (the real one rejects it): use `TryUpdatePositionWithAnimation`. `VisualInteractionSource.CreateFromIVisualElement` is not
   implemented (`IVisualElement` is not in the layer).
-- Primitives (`Microsoft.UI.Xaml.Controls.Primitives`): `ScrollContentPresenter` is not implemented (the WPF peer's presenter is a GTK gap
-  and layout overrides are unsupported on `ContentPresenter`). `PivotPanel` is not in the 2.7.0 projection. `LoopingSelector`,
+- Primitives (`Microsoft.UI.Xaml.Controls.Primitives`): `ScrollContentPresenter` wraps its content in an inner `ScrollViewer` (bars off; line 16, wheel 48, page = viewport; `ScrollOwner` and `SizesContentToTemplatedParent` are stored) and is not used by the layer's own templates (GTK scrolls natively). `PivotPanel` reports left-edge snap points. `SwapChainPanel` has no DirectX swap chain (a `Grid` with `CompositionScale*`); `SwapChainBackgroundPanel` is a plain `Grid`; `RevealListViewItemPresenter` draws as `ListViewItemPresenter` (no reveal). `AutoSuggestBoxHelper`/`ComboBoxHelper` `KeepInteriorCornersSquare` and `CommandBarFlyoutCommandBarAutomationProperties.ControlType` are stored only. `MapControl` and the `Map*` types stay unsupported (need a map service). `TreeViewList` is not implemented (the layer's `TreeView` is not list-based).
+   `LoopingSelector`,
   `LoopingSelectorItem`, `LoopingSelectorPanel`, `TickBar`, `CalendarPanel`, `CarouselPanel`, `PivotHeaderPanel`,
   `PivotHeaderItem`, `InfoBarPanel`, `ColorSpectrum`, `ColorPickerSlider` have real layout and input but are approximations of
   the Microsoft templates' behaviour: `LoopingSelector` shows an odd number of rows and moves by tap, wheel and keys (no
@@ -325,6 +377,80 @@ Implemented types whose behaviour has a documented gap (the type exists, so it i
   members stay 0 (they describe animation distances and clip geometry of Microsoft templates).
 - `LayoutInformation`: `GetLayoutSlot` and `GetAvailableSize` read the GTK allocation (widened by the margin) and the last measure
   constraint; `GetLayoutExceptionElement` returns null.
+
+## Composition effects, lights and surfaces
+
+All of it is drawn on the CPU by the Cairo renderer, over the area a brush or layer paints; none of it needs the GPU.
+
+- **Effect graphs** (`Compositor.CreateEffectFactory`, `CompositionEffectFactory`, `CompositionEffectBrush`,
+  `CompositionEffectSourceParameter`, `LayerVisual.Effect`). `Windows.Graphics.Effects.IGraphicsEffect` is the real
+  interface; the effect classes come from Win2D (`Microsoft.Graphics.Canvas.Effects`), which the layer does not ship
+  and whose package the project conversion removes (see `Microsoft.Graphics.Canvas` below and the `GTK4WINUI001` scan). The
+  factory reads the graph by **type name and public properties**, so only classes an application defines itself with
+  Win2D's names, namespace and shapes (the way the tests do) are recognised, besides `SceneLightingEffect` on its own; an
+  unmodified app that uses Win2D's effect classes does not compile after the conversion. The recognised kinds are: `GaussianBlurEffect` (`BlurAmount` is the standard deviation; the edge of the area fades as against a
+  transparent border), `ColorMatrixEffect` (`Matrix5x4` fields `M11`..`M54`, row vector, on the straight colour),
+  `SaturationEffect` (0 is the luminance grey, 1 the source, values above 1 as 1), `OpacityEffect`, `TintEffect`,
+  `BlendEffect` (modes Multiply, Screen, Darken, Lighten, ColorBurn, LinearBurn, ColorDodge, LinearDodge, Overlay, SoftLight,
+  HardLight, LinearLight, Difference, Exclusion, Subtract, Division), `CompositeEffect` (the Porter-Duff modes, Add, Copy;
+  not MaskInvert), `ArithmeticCompositeEffect`, `ColorSourceEffect`, `GrayscaleEffect`, `SepiaEffect`,
+  `LuminanceToAlphaEffect`, and `Microsoft.UI.Composition.Effects.SceneLightingEffect`. Any other effect, a blend mode
+  outside that list or a graph that is cyclic or has a null input makes the factory report `EffectTooComplex` with
+  `ExtendedError` set, and `CreateBrush` throws. Other properties of those effects (`BorderMode`, `Optimization`,
+  `AlphaMode`, `ClampOutput`, `BufferPrecision`, `CacheOutput`) are ignored; the graph is a snapshot taken when the factory
+  is made. The effect is evaluated over an area up to 4096 by 4096 pixels (6 million in all); a bigger area paints nothing.
+  Animatable properties are the ones named ("EffectName.Property") when the factory is made, animated on the brush or on its
+  `Properties`; a value inserted into `Properties` wins over the brush's own. A source parameter without a brush is empty,
+  except on `LayerVisual.Effect`, where the rendered children are the image of every such parameter.
+- `CompositionBackdropBrush`: shows the pixels already drawn in the same visual tree (and the same opacity group) under the
+  painted area. The window content and the host element under the tree are not behind it.
+- **Lights** (`AmbientLight`, `DistantLight`, `PointLight`, `SpotLight`, `CompositionLight.Targets`,
+  `ExclusionsFromTargets`, `IsEnabled`, `SceneLightingEffect`). A visual lit by at least one light shows its brush times the default light (ambient plus diffuse with `DiffuseAmount` 1, no
+  specular; what no light reaches is black), as in Composition; this applies to the brush of a `SpriteVisual` up to the effect
+  size cap above (a bigger sprite is drawn unlit), not to a backdrop brush, not to a layer visual's content and not to shapes.
+  A brush whose effect graph contains a `SceneLightingEffect` shades itself instead: the effect yields, per pixel, the light that reaches a
+  surface facing the viewer (or following the effect's `NormalMapSource`): ambient times `AmbientAmount`, plus diffuse (normal
+  against the direction of the light) times `DiffuseAmount`, plus Blinn-Phong specular times `SpecularAmount` with exponent
+  `SpecularShine`; both `ReflectanceModel`s shade as Blinn-Phong. A light applies to the targets and their descendants, the
+  nearest listed visual up the tree deciding between target and exclusion. The metadata gives no defaults for some
+  properties; the layer uses: distant and spot `Direction` (0, 0, -1), spot cone angles both pi (the angle from the direction,
+  in radians), `MaxAttenuationCutoff` 0 meaning unlimited. A spot light steps between the inner colour, the outer colour and
+  nothing, with no interpolation. `CoordinateSpace` is honoured by the sum of the offsets up the tree; rotation and scale of
+  the visuals are not followed, and the `Direction` is not rotated.
+- `XamlLight`: the light connects when its owner (the element whose `Lights` holds it) is loaded, or at once if it already is,
+  and `OnConnected` / `OnDisconnected` run on load and unload of the owner and on removal from `UIElement.Lights`.
+  `AddTargetElement` adds the element's visual to the `CompositionLight.Targets` of every connected light of that id whose
+  owner is the element or one of its ancestors, so two panels that each hold a light of one id light only their own targets (a
+  target added before a light connects applies on connection). The registries of targets hold elements and brushes weakly,
+  and a light that disconnects drops its targets. Deviation from WinUI: the element is lit through its composition visual, so
+  the light reaches visual trees hosted on it (`ElementCompositionPreview.SetElementChildVisual`) and not the elements drawn
+  with GTK widgets, whereas WinUI lights the targeted element and its children. `AddTargetBrush` records the brush and
+  lights nothing.
+- **Drawing surfaces** (`CompositionDrawingSurface`, `CompositionVirtualDrawingSurface`, `CompositionMipmapSurface`,
+  `CompositionGraphicsDevice`, `ICompositionSurfaceFacade`, `RenderingDeviceReplacedEventArgs`): Cairo images that a
+  `CompositionSurfaceBrush` draws, 32 bits per pixel whatever `PixelFormat` and `AlphaMode` say. On Windows an application gets
+  the device from `ICompositorInterop` or Win2D's `CanvasComposition` and draws with `BeginDraw`; none of that exists on GTK,
+  so **no public API creates a device or puts pixels into a surface** (the layer's own code and tests do, internally) and a
+  surface from the public API is empty. `Resize` keeps the overlapping content; a scroll leaves the pixels it exposes with
+  their old value (the real ones are undefined); `Trim` of a virtual surface clears the content outside the rectangles; a mipmap
+  surface halves down to 1 by 1 and a brush draws level 0. `CaptureAsync` draws the visual from its own top left corner
+  without scaling and completes at once; `RenderingDeviceReplaced` never fires (there is no GPU device to lose). One Cairo image
+  backs a surface, a virtual one included (Windows uses sparse tiles), so a size beyond 8192 pixels on a side or 16 million
+  pixels in all throws `ArgumentOutOfRangeException` (also from `Resize`, `CreateMipmapSurface` and `CaptureAsync`); a brush
+  reads the surface's image without a copy.
+- **Projected shadows** (`CompositionProjectedShadow` and its caster and receiver types): the silhouette of each caster (its
+  `Brush` alpha, else the rendered alpha of its visual) is projected onto the plane of each receiving `SpriteVisual` along the
+  light (a shift for a distant light, a scale about the point under a point or spot light), blurred by the height times
+  `BlurRadiusMultiplier` within `MinBlurRadius` and `MaxBlurRadius`, and drawn as black at half the light's intensity, clipped
+  to the receiver. The height is the difference of the Z offsets up the tree; ambient lights, a light below the caster and a
+  caster not above the receiver cast nothing. The real object has no property that attaches it to a visual, so any receiver
+  listed in a live shadow shows it. Only the top three casters (`MaxRespectedCasters`, which the metadata does not give) are
+  drawn; the multiplier and minimum default to 0 and the maximum to unlimited.
+- `CompositorController`: changes apply when made, so `Commit` has nothing to submit and `EnsurePreviousCommitCompletedAsync`
+  is complete; `CommitNeeded` fires once for the first change after the controller was made or after `Commit`.
+  `Compositor.RequestCommitAsync` completes at once. `CompositionEngine`: the one engine is in process (`TrySetProcessEngine`
+  accepts only `InProcess`; `GetForSystemEngine` throws `NotSupportedException`).
+- `CompositionDebugSettings` / `CompositionDebugHeatMaps`: the heat maps are not drawn; the calls are accepted and ignored.
 
 ## Automation peers: documented gaps
 
@@ -350,8 +476,8 @@ driver and a UI Automation client sees them through the bridge). Gaps:
   primitives; the real `IItemContainerProvider` of the column is left out. Not implemented, because the control or the
   interface behind them is not in the layer: `LoopingSelectorItemDataAutomationPeer` (`IVirtualizedItemProvider`),
   `TreeViewListAutomationPeer` and `TreeViewItemDataAutomationPeer` (`TreeViewList` is not a type of the layer).
-  `MenuFlyoutSubItem` and `TitleBar` have no peer type in 2.7.0 (checked against the real metadata), so they get the
-  generic element peer.
+  `MenuFlyoutSubItem` has no peer type in 2.7.0 (checked against the real metadata), so it gets the
+  generic element peer; `TitleBar` has `TitleBarAutomationPeer` (type TitleBar).
 - The control types of `AnimatedVisualPlayer` (Image), `PersonPicture` (Image), `PipsPager` (List), `ItemContainer` and
   `SelectorBarItem` (ListItem), `BreadcrumbBarItem` (Button), `MediaPlayerElement` and `MediaTransportControls` (Group),
   and `ToggleMenuFlyoutItem` (CheckBox), `TeachingTip` (Window), `InfoBar` (StatusBar), `ScrollPresenter` (Pane), the
@@ -385,10 +511,50 @@ driver and a UI Automation client sees them through the bridge). Gaps:
   `PointerRoutedReleased` are never raised. `PointerPredictor.GetPredictedPoints` returns no points. Key states report Down
   or None, never Locked. `InputFocusController.DepartFocus` asks the parent island, which raises `NavigateFocusRequested` and
   then moves focus into its content; a window island has no parent and answers NotMoved.
-- `InputNonClientPointerSource`, `NonClientRegionKind` and the move-size types are not implemented: the title bar of
-  `AppWindow` does not use drag rectangles or regions. `InputActivationListener`, `InputLightDismissAction`,
-  `InputPreTranslateKeyboardSource`, `InputFocusNavigationHost`, `MouseWheelParameters` and the cross-slide types are not
-  implemented.
+- `InputNonClientPointerSource`: Caption rectangles are the `AppWindowTitleBar` drag rectangles, the drawn caption buttons raise the pointer events of their region, and `WindowRectChanged` follows every `AppWindow` position or size change, programmatic ones included, with a `MoveSizeOperation` that is a guess (`Move`, or `SizeBottomRight` for a size-only change); the move-size events and `WindowRectChanging` are never raised (the window manager owns the move). `InputActivationListener` and `InputLightDismissAction` follow the window activation. `InputFocusNavigationHost` works for XAML content shown by the layer. `CrossSliding` and `ManipulationInertiaStarting` are never raised; `InputPreTranslateKeyboardSource` is not implemented.
+- `Microsoft.UI.Input.DragDrop` drives drags over the islands of one window with the mouse; there is no operating system drag, so nothing crosses programs. `DragUIOverride` is stored, not drawn; the drag image passed to `SetDragUIContentFromSoftwareBitmap` is accepted and ignored.
+
+## Platform services: documented gaps
+
+The Windows App SDK platform namespaces (`Microsoft.Windows.*`) that have no counterpart on GTK, and what the layer
+answers instead of faking success:
+
+- **`Microsoft.Windows.System.Power.PowerManager`**: `DisplayStatus` stays `On`, `UserPresenceStatus` `Present` and
+  `SystemSuspendStatus` `Uninitialized`, and their events and `SystemIdleStatusChanged` are never raised: they need the
+  session and suspend notifications of the platform. A machine without a battery reports `BatteryStatus.NotPresent`, 100 %
+  and `TimeSpan.MaxValue`. `EnergySaverStatus` is `Disabled` where the system has no energy saver. The macOS source
+  (IOKit) has not been run on a Mac.
+- **`Microsoft.Windows.System.EnvironmentManager`**: `IsSupported` is true on Windows only; the user and machine scopes
+  throw `PlatformNotSupportedException` elsewhere. `AreChangesTracked` is false (change tracking belongs to packaged apps).
+- **`DynamicDependency`**: `Bootstrap` does nothing because the Windows App SDK ships inside the app;
+  `PackageDependency.Create`, `CreateForSystem`, `GetFromId`, `GetFromIdForSystem` and `Add` throw a `COMException` with
+  ERROR_NOT_SUPPORTED. `RuntimeCompatibilityOptions.Apply` records the options and changes no behaviour.
+- **`Management.Deployment`**: every `PackageDeploymentFeature` and `PackageVolumeFeature` is unsupported, no package is
+  ready, provisioned or pending, and every operation completes with `PackageDeploymentStatus.CompletedFailure` and a
+  `COMException` with ERROR_NOT_SUPPORTED, except an operation on an empty `PackageSet`, which has nothing to do. The
+  three validators cannot read an AppX package object and reject every package.
+- **`PushNotifications`**: `PushNotificationManager.IsSupported()` is false, `Register` throws, `CreateChannelAsync`
+  completes with `PushNotificationChannelStatus.CompletedFailure`, `PushReceived` is never raised. `PushNotificationReceivedEventArgs`
+  has `Payload` only (`GetDeferral` and `Canceled` need the background task types).
+- **`Media.Capture.CameraCaptureUI`**: no capture dialog; `CaptureFileAsync` completes with null (a cancelled capture).
+- **`ActivationRegistrationManager`**: on Linux a file type is resolved to a MIME type through the shared MIME database (an
+  unknown extension is an `ArgumentException`) and the supported verbs are ignored; on macOS only startup activation (a launch
+  agent) can be registered, and schemes and file types throw `PlatformNotSupportedException` because the app bundle declares them.
+- **`AppInstance`**: the key is owned through a per-user lock file in the temp directory, which the operating system
+  releases when the process ends; a later process gets an instance with `IsCurrent` false. Only launch and protocol
+  activations can be redirected, over a per-user named pipe (other kinds throw `NotSupportedException`).
+  `Restart` restarts nothing and answers `AppRestartFailureReason.Other`.
+- **Activation kind of a registered start**: `ActivationRegistrationManager` writes a kind marker into the registered
+  command line, as the Windows App Runtime does: `"exe" ----ms-protocol:<uri>` for a scheme, `"exe" ----ms-file <paths>`
+  for a file type and `"exe" ----ms-startup:<taskId>` for startup (registry commands, XDG `Exec` lines and the
+  launch agent's `ProgramArguments`). `AppInstance.GetActivatedEventArgs` turns a leading marker into a `Protocol`,
+  `File` or `StartupTask` activation; any other command line is a `Launch`. Only `----ms-protocol` is the real
+  runtime's form; the file and startup markers are this layer's, and XDG passes the files of a multi-file open as separate arguments.
+  A process started by hand with such an argument sees the same activation.
+- **`Security.AccessControl.SecurityDescriptorHelpers`**: Windows only (app container SIDs); `PlatformNotSupportedException` elsewhere.
+- **`ApplicationModel.Background.BackgroundTaskBuilder`** is not implemented: it registers tasks with the Windows background
+  task infrastructure and returns `Windows.ApplicationModel.Background` registration types the layer does not have. Only
+  `BackgroundTaskContract` exists.
 
 ## Census items not implemented
 
@@ -401,21 +567,6 @@ Format: `name | reason`, one per line.
 
 ```census-unsupported
 Windows.Media.Core.MediaSource.CreateFromMediaFrameSource | media capture is not implemented
-Microsoft.UI.Composition.Compositor.CreateEffectFactory | effects need an effect graph evaluated by the GPU compositor (Win2D IGraphicsEffect), which GTK does not offer
-Microsoft.UI.Composition.CompositionEffectBrush | effects need an effect graph evaluated by the GPU compositor, which GTK does not offer
-Microsoft.UI.Composition.CompositionEffectFactory | effects need an effect graph evaluated by the GPU compositor, which GTK does not offer
-Microsoft.UI.Composition.CompositionEffectSourceParameter | effects need an effect graph evaluated by the GPU compositor, which GTK does not offer
-Microsoft.UI.Composition.CompositionGraphicsDevice | the Win2D / Direct3D interop device has no GTK counterpart
-Microsoft.UI.Composition.CompositionMipmapSurface | surfaces come from the Win2D / Direct3D interop device, which has no GTK counterpart
-Microsoft.UI.Composition.Scenes.SceneAlphaMode | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart
-Microsoft.UI.Composition.Scenes.SceneAttributeSemantic | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart
-Microsoft.UI.Composition.Scenes.SceneMesh | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart
-Microsoft.UI.Composition.Scenes.SceneMeshRendererComponent | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart
-Microsoft.UI.Composition.Scenes.SceneMetallicRoughnessMaterial | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart
-Microsoft.UI.Composition.Scenes.SceneNode | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart
-Microsoft.UI.Composition.Scenes.SceneSurfaceMaterialInput | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart
-Microsoft.UI.Composition.Scenes.SceneVisual | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart
-Microsoft.UI.Composition.Scenes.SceneWrappingMode | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart
 Microsoft.UI.Xaml.FrameworkElement.SetThemeResourceBinding | theme-resource bindings in code are not implemented
 Microsoft.UI.Xaml.Window.Width | not a member of the real Window: the census resolved the Gallery's own extension; use AppWindow.Resize
 Microsoft.UI.Xaml.Window.Height | not a member of the real Window: the census resolved the Gallery's own extension; use AppWindow.Resize

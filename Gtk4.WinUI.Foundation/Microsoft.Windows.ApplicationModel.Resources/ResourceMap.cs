@@ -81,7 +81,9 @@ public sealed class ResourceMap
 	string Key(string path)
 	{
 		path = path.Trim('/');
-		if (_prefix.Length == 0 && path.StartsWith(_map + "/", StringComparison.OrdinalIgnoreCase))
+		if (_prefix.Length == 0 && path.StartsWith("Resources/", StringComparison.OrdinalIgnoreCase))
+			path = path.Substring("Resources/".Length);
+		else if (_prefix.Length == 0 && path.StartsWith(_map + "/", StringComparison.OrdinalIgnoreCase))
 			path = path.Substring(_map.Length + 1);
 		return _prefix + path.Replace('/', '.');
 	}

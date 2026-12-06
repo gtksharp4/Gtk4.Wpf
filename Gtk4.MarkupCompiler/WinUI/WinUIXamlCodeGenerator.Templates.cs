@@ -127,6 +127,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 				var sb = new StringBuilder();
 				AppendXBindMembers(sb, "");
 				if (_usesStaticResource) AppendResourceHelper(sb, "");
+				if (_usesCustomResource) AppendCustomResourceHelper(sb, "");
 				AppendTemplateMembers(sb, "");
 				foreach (string l in sb.ToString().Replace("\r\n", "\n").TrimEnd('\n').Split('\n'))
 					if (l.Length > 0) lines.Add(l);

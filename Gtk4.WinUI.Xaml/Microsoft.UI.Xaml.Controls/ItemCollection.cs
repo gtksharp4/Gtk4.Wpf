@@ -12,7 +12,7 @@ namespace Microsoft.UI.Xaml.Controls;
 /// view) is followed change by change, any other enumerable is read once. While a source is set the collection is
 /// read-only.
 /// </summary>
-public sealed class ItemCollection : IObservableVector<object>
+public sealed partial class ItemCollection : IObservableVector<object>
 {
 	readonly List<object> _items = new List<object>();
 	VectorChangedEventHandler<object>? _changed;
@@ -144,6 +144,8 @@ public sealed class ItemCollection : IObservableVector<object>
 			_vectorHandler = OnVectorChanged;
 			vector.VectorChanged += _vectorHandler;
 		}
+		else if (source is global::Microsoft.UI.Xaml.Interop.IBindableObservableVector)
+			AttachBindable(source);
 	}
 
 	void Detach()
@@ -157,6 +159,8 @@ public sealed class ItemCollection : IObservableVector<object>
 			notify.CollectionChanged -= _sourceHandler;
 		else if (_source is IObservableVector<object> vector && _vectorHandler != null)
 			vector.VectorChanged -= _vectorHandler;
+		else
+			DetachBindable();
 		_sourceHandler = null;
 		_vectorHandler = null;
 	}

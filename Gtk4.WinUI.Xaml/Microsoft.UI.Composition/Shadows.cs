@@ -61,14 +61,20 @@ public sealed class DropShadow : CompositionShadow
 
 /// <summary>
 /// A visual that renders its children into one layer, so a <see cref="Shadow"/> follows the combined shape of the
-/// children. Fallback: <c>Effect</c> is left out (effects need the GPU compositor, see CompositionEffectBrush).
+/// children. <see cref="Effect"/> runs the children through an effect brush (see <see cref="CompositionEffectBrush"/>).
 /// </summary>
 public sealed class LayerVisual : ContainerVisual
 {
 	internal LayerVisual(Compositor compositor) : base(compositor)
 	{
+		Define("Effect", null);
 		Define("Shadow", null);
 	}
+
+	/// <summary>
+	/// The effect the children go through: each source parameter without a brush shows the rendered children.
+	/// </summary>
+	public CompositionEffectBrush Effect { get => Get<CompositionEffectBrush>("Effect"); set => Set("Effect", value); }
 
 	public CompositionShadow Shadow { get => Get<CompositionShadow>("Shadow"); set => Set("Shadow", value); }
 }

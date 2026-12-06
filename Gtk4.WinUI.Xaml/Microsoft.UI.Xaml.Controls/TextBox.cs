@@ -18,6 +18,7 @@ public partial class TextBox : Control
 		var peer = (WpfC.TextBox)Peer;
 		peer.TextChanged += (s, e) => OnPeerTextChanged();
 		peer.SelectionChanged += (s, e) => OnPeerSelectionChanged();
+		HookClipboard();
 		ApplyFluentLook(ThemeResources.LookupTheme);
 	}
 

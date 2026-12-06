@@ -193,12 +193,12 @@ public sealed class AppNotificationManager
 			argument, NotificationArguments.Decode(argument), userInput));
 
 	// GApplication is not thread-safe: the work runs on the calling thread and the result is already complete.
-	static IAsyncOperation<T> Sync<T>(Func<T> work) => Async.FromTask(System.Threading.Tasks.Task.FromResult(work()));
+	static IAsyncOperation<T> Sync<T>(Func<T> work) => Async.FromTask(global::System.Threading.Tasks.Task.FromResult(work()));
 
 	static IAsyncAction Sync(Action work)
 	{
 		work();
-		return Async.FromTask(System.Threading.Tasks.Task.CompletedTask);
+		return Async.FromTask(global::System.Threading.Tasks.Task.CompletedTask);
 	}
 
 	IAsyncAction Remove(Func<AppNotification, bool> match)

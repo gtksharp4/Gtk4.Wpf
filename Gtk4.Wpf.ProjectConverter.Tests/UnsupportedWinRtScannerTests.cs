@@ -195,8 +195,11 @@ public class UnsupportedWinRtScannerTests : IDisposable
 	[InlineData("var c = new Windows.Globalization.Calendar();", "Windows.Globalization")]
 	[InlineData("var r = new Windows.Globalization.NumberFormatting.CurrencyFormatter(\"USD\");", "Windows.Globalization")]
 	[InlineData("Windows.ApplicationModel.Resources.Core.ResourceManager m;", "Windows.ApplicationModel.Resources")]
-	[InlineData("Microsoft.Windows.AppLifecycle.ActivationRegistrationManager.RegisterForFileTypeActivation();",
-		"Microsoft.Windows.AppLifecycle")]
+	[InlineData("var m = new Windows.UI.Popups.PopupMenu();", "Windows.UI.Popups")]
+	[InlineData("Microsoft.Windows.ApplicationModel.DynamicDependency.PackageDependency.Create(\"x\", default, default);",
+		"Microsoft.Windows.ApplicationModel.DynamicDependency")]
+	[InlineData("Microsoft.Windows.Security.AccessControl.SecurityDescriptorHelpers.GetSddlForAppContainerNames();",
+		"Microsoft.Windows.Security.AccessControl")]
 	[InlineData("Windows.Foundation.Metadata.ApiContractAttribute a;", "Windows.Foundation.Metadata")]
 	[InlineData("Windows.Graphics.Imaging.BitmapProperties p;", "Windows.Graphics.Imaging")]
 	public void The_other_types_of_a_partly_implemented_namespace_are_still_reported(string source, string rule)
@@ -228,10 +231,21 @@ public class UnsupportedWinRtScannerTests : IDisposable
 			}
 		}
 
-		var missing = declared.Where(t => !UnsupportedWinRtScanner.ImplementedTypes.Contains(t)).OrderBy(t => t).ToList();
+		var missing = declared.Where(t => !UnsupportedWinRtScanner.ImplementedTypes.Contains(t)
+			&& !UnsupportedWinRtScanner.ReportedTypes.Contains(t)).OrderBy(t => t).ToList();
 
 		Assert.NotEmpty(declared);
 		Assert.True(missing.Count == 0, "Not in ImplementedTypes: " + string.Join(", ", missing));
+	}
+
+	[Theory]
+	[InlineData("Microsoft.Windows.ApplicationModel.DynamicDependency.Bootstrap.Initialize(0);")]
+	[InlineData("var v = new Microsoft.Windows.ApplicationModel.DynamicDependency.PackageVersion();")]
+	[InlineData("using Microsoft.Windows.ApplicationModel.DynamicDependency;")]
+	[InlineData("using Microsoft.Windows.Security.AccessControl;")]
+	public void The_working_platform_types_are_not_reported(string source)
+	{
+		Assert.Empty(Scan(source + "\n"));
 	}
 
 	[Fact]

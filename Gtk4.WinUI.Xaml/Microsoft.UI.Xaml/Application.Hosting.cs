@@ -63,6 +63,7 @@ public partial class Application
 		}
 		finally
 		{
+			ResetResourceManagerRequest();
 			_current = null;
 			_started = false;
 			DispatcherQueue.ResetCurrentThread();

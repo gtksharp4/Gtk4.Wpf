@@ -47,6 +47,7 @@ public partial class RichEditBox : Control
 			_textChanging?.Invoke(this, new RichEditBoxTextChangingEventArgs(e.IsContentChanging));
 		_box.SelectionChanged += (s, e) => _selectionChanged?.Invoke(this, new RoutedEventArgs { OriginalSource = this });
 		HookSelectionChanging();
+		HookClipboard();
 		ContentHost.Set(this, (global::System.Windows.Controls.ContentControl)Peer, _root);
 		HorizontalAlignment = HorizontalAlignment.Stretch;
 	}

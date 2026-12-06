@@ -10,7 +10,13 @@ namespace Gtk4.WinUI.Tests;
 
 public class ResourceLoaderTests : GtkTestBase
 {
-	static ResourceLoaderTests()
+	static ResourceLoaderTests() => EnsureFiles();
+
+	/// <summary>
+	/// Writes the shared .resw files. The store caches a missing map for the process, so a test that reads the default
+	/// map before this class runs (any x:Uid lookup) must call this first.
+	/// </summary>
+	internal static void EnsureFiles()
 	{
 		string directory = Path.Combine(AppContext.BaseDirectory, "Strings", "en-US");
 		Directory.CreateDirectory(directory);

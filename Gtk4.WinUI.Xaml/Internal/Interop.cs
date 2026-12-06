@@ -6,7 +6,7 @@ using WpfMedia = System.Windows.Media;
 namespace Microsoft.UI.Xaml;
 
 /// <summary>Conversions between the WinUI surface types and the WPF peer types.</summary>
-static class Interop
+static class PeerInterop
 {
 	public static Wpf.Thickness ToWpf(this Thickness t) => new Wpf.Thickness(t.Left, t.Top, t.Right, t.Bottom);
 

@@ -20,6 +20,18 @@ public static class GtkTemplateRuntime
 		return new ControlTemplate { TargetType = targetType, TreeFactory = factory };
 	}
 
+	/// <summary>
+	/// The string of an x:Uid key: the manager supplied through Application.ResourceManagerRequested first, then the
+	/// .resw files of <paramref name="loader"/>.
+	/// </summary>
+	public static string GetUidString(global::Windows.ApplicationModel.Resources.ResourceLoader loader, string key)
+	{
+		if (loader == null) throw new ArgumentNullException(nameof(loader));
+		return global::Windows.ApplicationModel.Resources.ResourceStore.TryCustom(key, out string custom)
+			? custom
+			: loader.GetString(key);
+	}
+
 	/// <summary>Sets the x:Name of an object that has no writable Name (visual states and groups).</summary>
 	public static void SetName(DependencyObject target, string name)
 	{

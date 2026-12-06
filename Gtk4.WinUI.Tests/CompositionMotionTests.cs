@@ -631,10 +631,10 @@ public sealed class CompositionMotionTests : IDisposable
 	}
 
 	[Fact]
-	public void Composition_capabilities_report_that_effects_are_not_available()
+	public void Composition_capabilities_report_that_effects_are_available_but_not_fast()
 	{
 		var capabilities = new CompositionCapabilities();
-		Assert.False(capabilities.AreEffectsSupported());
+		Assert.True(capabilities.AreEffectsSupported());
 		Assert.False(capabilities.AreEffectsFast());
 		capabilities.Changed += (s, e) => { };
 	}

@@ -9,7 +9,8 @@ namespace Microsoft.UI.Xaml.Controls;
 
 /// <summary>
 /// A bar of commands. The primary commands are shown in the bar, the secondary commands in an overflow menu opened
-/// by the "more" button (or by <see cref="AppBar.IsOpen"/>). Dynamic overflow, the overflow presenter style and
+/// by the "more" button (or by <see cref="AppBar.IsOpen"/>). Primary commands that do not fit the width move to the
+/// overflow menu (dynamic overflow, in CommandBar.DynamicOverflow.cs). The overflow presenter style and
 /// template settings are not implemented.
 /// </summary>
 [Markup.ContentProperty(Name = "PrimaryCommands")]
@@ -60,6 +61,7 @@ public partial class CommandBar : AppBar
 			OnClosed(this);
 		};
 		RefreshOverflowButton();
+		HookDynamicOverflow();
 	}
 
 	public static DependencyProperty PrimaryCommandsProperty { get; } = DependencyProperty.Register(
@@ -97,7 +99,7 @@ public partial class CommandBar : AppBar
 		set => SetValue(OverflowButtonVisibilityProperty, value);
 	}
 
-	/// <summary>Accepted; commands are never moved to the overflow by width.</summary>
+	/// <summary>Whether primary commands that do not fit move to the overflow menu; see <see cref="DynamicOverflowItemsChanging"/>.</summary>
 	public bool IsDynamicOverflowEnabled
 	{
 		get => (bool)GetValue(IsDynamicOverflowEnabledProperty);
@@ -120,6 +122,8 @@ public partial class CommandBar : AppBar
 			foreach (var element in _primary)
 				ApplyBarState(element);
 		}
+		else if (dp == IsDynamicOverflowEnabledProperty || dp == WidthProperty || dp == MaxWidthProperty)
+			UpdateDynamicOverflow();
 		else if (dp == OverflowButtonVisibilityProperty)
 			RefreshOverflowButton();
 	}
@@ -161,7 +165,7 @@ public partial class CommandBar : AppBar
 		{
 			CommandBarOverflowButtonVisibility.Visible => true,
 			CommandBarOverflowButtonVisibility.Collapsed => false,
-			_ => _secondary.Count > 0,
+			_ => _secondary.Count > 0 || _dynamic.Count > 0,
 		};
 		_overflowButton.Visibility = visible ? Wpf.Visibility.Visible : Wpf.Visibility.Collapsed;
 		_commandBarTemplateSettings.EffectiveOverflowButtonVisibility = visible ? Visibility.Visible : Visibility.Collapsed;
@@ -185,13 +189,19 @@ public partial class CommandBar : AppBar
 			b.SetInOverflow(false);
 		else if (element is AppBarSeparator s)
 			s.SetInOverflow(false);
-		_primaryPanel.Children.Insert(index, ui.Peer);
+		_primaryPanel.Children.Insert(PanelIndexOf(element), ui.Peer);
 		if (ui is FrameworkElement fe)
 			fe.SetParentCore(this);
 	}
 
 	void OnPrimaryRemoved(int index, ICommandBarElement element)
 	{
+		if (_dynamic.Remove(element))
+		{
+			_dynamicWidths.Remove(element);
+			SetInOverflowState(element, false);
+			RefreshOverflowButton();
+		}
 		if (element is UIElement ui)
 		{
 			_primaryPanel.Children.Remove(ui.Peer);
@@ -257,7 +267,7 @@ public partial class CommandBar : AppBar
 			var presenter = new CommandBarOverflowPresenter();
 			if (_owner.CommandBarOverflowPresenterStyle != null)
 				presenter.Style = _owner.CommandBarOverflowPresenterStyle;
-			foreach (var element in _owner._secondary)
+			foreach (var element in _owner.OverflowElements())
 				if (element is UIElement ui)
 				{
 					if (AppBarCommandRef.Of(element) is { } button)
@@ -272,7 +282,7 @@ public partial class CommandBar : AppBar
 			if (Presenter is CommandBarOverflowPresenter presenter)
 				presenter.Items.Clear();
 			// The panel gave up its children: they belong to the bar again.
-			foreach (var element in _owner._secondary)
+			foreach (var element in _owner.OverflowElements())
 				(element as FrameworkElement)?.SetParentCore(_owner);
 		}
 	}

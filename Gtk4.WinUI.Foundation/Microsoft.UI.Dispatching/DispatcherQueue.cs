@@ -24,6 +24,7 @@ public sealed partial class DispatcherQueue
 	DispatcherQueue(Dispatcher dispatcher)
 	{
 		_dispatcher = dispatcher;
+		HookShutdown();
 	}
 
 	/// <summary>The queue of the calling thread, or null when the thread has none.</summary>
@@ -45,6 +46,8 @@ public sealed partial class DispatcherQueue
 	public bool TryEnqueue(DispatcherQueuePriority priority, DispatcherQueueHandler callback)
 	{
 		if (callback == null) throw new ArgumentNullException(nameof(callback));
+		if (IsShutdownCompleted)
+			return false;
 		var level = priority switch
 		{
 			DispatcherQueuePriority.High => DispatcherPriority.Send,

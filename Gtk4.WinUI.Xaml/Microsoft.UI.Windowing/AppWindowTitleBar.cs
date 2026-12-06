@@ -95,7 +95,14 @@ public sealed partial class AppWindowTitleBar
 	public static bool IsCustomizationSupported() => true;
 
 	/// <summary>Stored only: the drag area is the strip of the title bar height.</summary>
-	public void SetDragRectangles(RectInt32[] value) => DragRectangles = value ?? global::System.Array.Empty<RectInt32>();
+	public void SetDragRectangles(RectInt32[] value)
+	{
+		DragRectangles = value ?? global::System.Array.Empty<RectInt32>();
+		DragRectanglesChanged?.Invoke();
+	}
+
+	/// <summary>Raised when the drag rectangles were set; the non-client pointer source reports them as the caption.</summary>
+	internal event global::System.Action? DragRectanglesChanged;
 
 	public void ResetToDefault()
 	{

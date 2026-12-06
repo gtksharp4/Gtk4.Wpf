@@ -40,6 +40,8 @@ public sealed partial class ScrollViewer : ContentControl
 	public ScrollViewer()
 	{
 		ApplyVisibility();
+		HookAnchoring();
+		HookSnapPoints();
 	}
 
 	public static DependencyProperty HorizontalScrollBarVisibilityProperty { get; } =
@@ -153,7 +155,7 @@ public sealed partial class ScrollViewer : ContentControl
 	public bool ChangeView(double? horizontalOffset, double? verticalOffset, float? zoomFactor,
 		bool disableAnimation) => ChangeViewCore(horizontalOffset, verticalOffset, zoomFactor);
 
-	internal override Wpf.FrameworkElement CreatePeer() => new WpfC.ScrollViewer();
+	internal override Wpf.FrameworkElement CreatePeer() => new ScrollViewPeer();
 
 	WpfC.ScrollViewer Scroller => (WpfC.ScrollViewer)Peer;
 

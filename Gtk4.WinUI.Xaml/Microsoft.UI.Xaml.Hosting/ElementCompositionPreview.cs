@@ -58,7 +58,7 @@ public static partial class ElementCompositionPreview
 		{
 			if (visual == null)
 				return;
-			state.Host = new CompositionHost(element.Peer);
+			state.Host = new CompositionHost(element.Peer) { OwnerVisual = ElementVisualOf(element) };
 		}
 		state.Host.SetRoot(visual);
 	}

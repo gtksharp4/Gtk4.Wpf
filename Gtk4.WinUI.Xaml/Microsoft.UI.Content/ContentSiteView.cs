@@ -7,9 +7,9 @@ namespace Microsoft.UI.Content;
 
 /// <summary>
 /// What the content sees of its site: the state a <see cref="ChildSiteLink"/> gives the child it hosts. The scale of
-/// the parent applies as it is; a link has no override.
+/// the parent applies unless a bridge sets an override scale.
 /// </summary>
-public class ContentSiteView
+public partial class ContentSiteView
 {
 	readonly ChildSiteLink _link;
 	ContentSiteEnvironmentView? _environment;
@@ -38,18 +38,18 @@ public class ContentSiteView
 
 	public bool IsConnected => !_link.IsClosed && _link.ConnectedIsland != null;
 
-	public bool IsSiteEnabled => Parent.IsIslandEnabled && Parent.IsSiteEnabled;
+	public bool IsSiteEnabled => Parent.IsIslandEnabled && Parent.IsSiteEnabled && !_link.Disabled;
 
-	public bool IsSiteVisible => Parent.IsIslandVisible && Parent.IsSiteVisible;
+	public bool IsSiteVisible => Parent.IsIslandVisible && Parent.IsSiteVisible && !_link.Hidden;
 
-	public ContentLayoutDirection LayoutDirection => Parent.LayoutDirection;
+	public ContentLayoutDirection LayoutDirection => _link.EffectiveDirection;
 
 	public Matrix4x4 LocalToClientTransformMatrix => LocalToParentTransformMatrix * Parent.LocalToClientTransformMatrix;
 
 	public Matrix4x4 LocalToParentTransformMatrix => _link.LocalToParentTransformMatrix;
 
-	/// <summary>Always 0: a link has no scale override.</summary>
-	public float OverrideScale => 0f;
+	/// <summary>The scale a bridge overrides the parent scale with, or 0 for none.</summary>
+	public float OverrideScale => _link.ScaleOverride;
 
 	public float ParentScale => Parent.RasterizationScale;
 
@@ -57,7 +57,7 @@ public class ContentSiteView
 
 	public bool ProcessesPointerInput => _link.ProcessesPointerInput;
 
-	public float RasterizationScale => ParentScale;
+	public float RasterizationScale => OverrideScale > 0f ? OverrideScale : ParentScale;
 
 	/// <summary>The size the child asked for with <c>ContentIsland.RequestSize</c>.</summary>
 	public Vector2 RequestedSize => _link.ConnectedIsland?.RequestedSize ?? Vector2.Zero;

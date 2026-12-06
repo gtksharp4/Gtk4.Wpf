@@ -6,7 +6,7 @@ namespace System.Windows.Media;
 /// <summary>Writes a 2D affine map as CSS transform functions.</summary>
 static class AffineCss
 {
-	static string N(double v) => v.ToString("G9", CultureInfo.InvariantCulture);
+	internal static string N(double v) => v.ToString("G9", CultureInfo.InvariantCulture);
 
 	/// <summary>
 	/// The CSS function list of the map (a, b, c, d, tx, ty): <c>translate()</c>, <c>rotate()</c> and <c>scale()</c>
