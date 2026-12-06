@@ -200,6 +200,29 @@ public class WebBrowserRealEngineTests : WpfGtkTestBase
 			"title is " + page.Browser.Dom.Title);
 	});
 
+	public class CallbackHost
+	{
+		public WebBrowser? Browser;
+
+		public string Back() => "back:" + Browser!.InvokeScript("pageValue");
+	}
+
+	[Fact]
+	public void A_window_external_method_may_call_InvokeScript() => Run(() =>
+	{
+		using var page = new Page();
+		page.Browser.ObjectForScripting = new CallbackHost { Browser = page.Browser };
+		const string html = "<html><title>none</title><script>" +
+			"function pageValue(){ return 'v1'; }" +
+			"function run(){ setTimeout(function(){ window.external.Back().then(function(s){ document.title = s; }," +
+			" function(e){ document.title = 'ERR ' + e.message; }); }, 100); }" +
+			"</script></html>";
+		page.Load(() => page.Browser.NavigateToString(html));
+		page.Browser.InvokeScript("run");
+		Assert.True(GtkPump.Until(() => (string?)page.Browser.Dom.Title == "back:v1", 10000),
+			"title is " + page.Browser.Dom.Title);
+	});
+
 	[Fact]
 	public void Calls_made_before_the_engine_started_run_once_it_did() => Run(() =>
 	{

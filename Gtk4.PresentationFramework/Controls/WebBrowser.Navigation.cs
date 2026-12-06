@@ -50,7 +50,11 @@ public partial class WebBrowser
 				throw new ArgumentException("The URI must be absolute.", nameof(source));
 			target = source.AbsoluteUri;
 		}
-		WhenReady(engine => engine.Navigate(target));
+		WhenReady(engine =>
+		{
+			_pendingBlank = source == null;
+			engine.Navigate(target);
+		});
 	}
 
 	/// <summary>See <see cref="Navigate(Uri, string, byte[], string)"/>; <paramref name="source"/> is parsed as an absolute URI.</summary>
@@ -64,7 +68,11 @@ public partial class WebBrowser
 		if (string.IsNullOrEmpty(text))
 			throw new ArgumentNullException(nameof(text));
 		ThrowIfDisposed();
-		WhenReady(engine => engine.NavigateToString(text));
+		WhenReady(engine =>
+		{
+			_pendingBlank = true;
+			engine.NavigateToString(text);
+		});
 	}
 
 	/// <summary>
@@ -143,11 +151,29 @@ public partial class WebBrowser
 	void OnNavigationStarting(object? sender, WebViewNavigationStartingArgs e)
 	{
 		Uri.TryCreate(e.Uri, UriKind.Absolute, out Uri? uri);
-		var args = new NavigatingCancelEventArgs(null, uri, _nextMode);
+		_reportBlank = _pendingBlank;
+		_pendingBlank = false;
+		var args = new NavigatingCancelEventArgs(null, _reportBlank ? null : uri, _nextMode);
 		_nextMode = NavigationMode.New;
-		Navigating?.Invoke(this, args);
+		InNavigating = true;
+		try
+		{
+			Navigating?.Invoke(this, args);
+		}
+		catch (Exception)
+		{
+			// As WPF's BeforeNavigate2: a throwing handler cancels the navigation.
+			args.Cancel = true;
+		}
+		finally
+		{
+			InNavigating = false;
+		}
 		if (args.Cancel)
+		{
 			e.Cancel = true;
+			_reportBlank = false;
+		}
 		else
 			_navigatedRaised = false;
 	}
@@ -166,7 +192,7 @@ public partial class WebBrowser
 		}
 		RaiseNavigated();
 		_navigatedRaised = false;
-		var completed = new NavigationEventArgs(CurrentUri(), null, null, this, true);
+		var completed = new NavigationEventArgs(EventUri(), null, null, this, true);
 		Defer(() => LoadCompleted?.Invoke(this, completed));
 	}
 
@@ -179,9 +205,12 @@ public partial class WebBrowser
 		_navigatedRaised = true;
 		_hasDocument = true;
 		SyncSource();
-		var navigated = new NavigationEventArgs(CurrentUri(), null, null, this, true);
+		var navigated = new NavigationEventArgs(EventUri(), null, null, this, true);
 		Defer(() => Navigated?.Invoke(this, navigated));
 	}
+
+	// WPF reports a null Uri for about:blank navigations started by Navigate(null) and the string/stream overloads.
+	Uri? EventUri() => _reportBlank ? null : CurrentUri();
 
 	Uri? CurrentUri() =>
 		Uri.TryCreate(_engine?.Source, UriKind.Absolute, out Uri? uri) ? uri : null;

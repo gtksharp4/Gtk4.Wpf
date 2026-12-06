@@ -21,6 +21,21 @@ public class WebBrowserScriptTests : IDisposable
 		}
 
 		public string Boom() => throw new InvalidOperationException("boom");
+
+		public string Prop { get; set; } = "p";
+
+		public T Generic<T>(T value) => value;
+
+		[System.Runtime.InteropServices.ComVisible(false)]
+		public string Secret() => "secret";
+
+		public string Reenter(WebBrowser browser) => (string)browser.InvokeScript("f")!;
+	}
+
+	[System.Runtime.InteropServices.ComVisible(true)]
+	public class WindowHost : System.Windows.Window
+	{
+		public string Own() => "own";
 	}
 
 	[System.Runtime.InteropServices.ComVisible(false)]
@@ -29,15 +44,18 @@ public class WebBrowserScriptTests : IDisposable
 	}
 
 	readonly WebBrowserFakeScope _scope = new WebBrowserFakeScope();
+	readonly Action<Action> _scheduler = WebBrowser.Scheduler;
 	readonly WebBrowser _wb = new WebBrowser();
 
 	public WebBrowserScriptTests()
 	{
+		WebBrowser.Scheduler = action => action();
 		_wb.Navigate(new Uri("https://example.org/"));
 	}
 
 	public void Dispose()
 	{
+		WebBrowser.Scheduler = _scheduler;
 		_wb.Dispose();
 		_scope.Dispose();
 	}
@@ -252,6 +270,97 @@ public class WebBrowserScriptTests : IDisposable
 			Assert.False(boom.RootElement.GetProperty("ok").GetBoolean());
 			Assert.Equal("boom", boom.RootElement.GetProperty("error").GetString());
 		}
+	}
+
+	[Fact]
+	public void A_window_external_call_cannot_reach_inherited_framework_accessor_or_hidden_methods()
+	{
+		_wb.ObjectForScripting = new Host();
+		foreach (var (method, args) in new[]
+		{
+			("get_Prop", "[]"), ("set_Prop", "[\"x\"]"), ("Secret", "[]"), ("Generic", "[1]"), ("GetType", "[]"),
+		})
+		{
+			using var reply = JsonDocument.Parse(Call(method, args));
+			Assert.False(reply.RootElement.GetProperty("ok").GetBoolean());
+		}
+	}
+
+	[Fact]
+	public void A_window_external_call_on_a_Window_subclass_reaches_only_its_own_methods()
+	{
+		var window = new WindowHost();
+		_wb.ObjectForScripting = window;
+		using (var own = JsonDocument.Parse(Call("Own", "[]")))
+			Assert.True(own.RootElement.GetProperty("ok").GetBoolean());
+		foreach (var method in new[] { "Close", "Hide", "Show", "Activate", "ClearValue" })
+		{
+			using var reply = JsonDocument.Parse(Call(method, "[]"));
+			Assert.False(reply.RootElement.GetProperty("ok").GetBoolean());
+		}
+	}
+
+	[Fact]
+	public void A_window_external_method_runs_after_the_engine_callback_and_may_call_InvokeScript()
+	{
+		var queue = new System.Collections.Generic.Queue<Action>();
+		WebBrowser.Scheduler = queue.Enqueue;
+		_wb.ObjectForScripting = new Host();
+		Engine.ScriptResult = _ => Ok("\"from-page\"");
+		Engine.Posted.Clear();
+		Engine.RaiseMessage("x", "{\"__gtk4ext\":1,\"id\":9,\"method\":\"Echo\",\"args\":[\"a\"]}", null);
+		Assert.Empty(Engine.Posted);
+		Assert.Single(queue);
+		queue.Dequeue()();
+		Assert.Single(Engine.Posted);
+	}
+
+	[Fact]
+	public void InvokeScript_from_a_Navigating_handler_throws_at_once()
+	{
+		Exception? caught = null;
+		_wb.Navigating += (s, e) =>
+		{
+			try
+			{
+				_wb.InvokeScript("f");
+			}
+			catch (Exception ex)
+			{
+				caught = ex;
+			}
+		};
+		_wb.Navigate(new Uri("https://example.org/again"));
+		Assert.IsType<InvalidOperationException>(caught);
+	}
+
+	[Fact]
+	public void Members_verify_the_calling_thread()
+	{
+		var original = System.Windows.Threading.Dispatcher.IsOnDispatcherThread;
+		System.Windows.Threading.Dispatcher.IsOnDispatcherThread = () => false;
+		try
+		{
+			Assert.Throws<InvalidOperationException>(() => _wb.InvokeScript("f"));
+			Assert.Throws<InvalidOperationException>(() => _wb.Document);
+			Assert.Throws<InvalidOperationException>(() => _wb.Navigate(new Uri("https://example.org/")));
+			Assert.Throws<InvalidOperationException>(() => _wb.GoBack());
+			Assert.Throws<InvalidOperationException>(() => _wb.Source);
+			Assert.Throws<InvalidOperationException>(() => _wb.ObjectForScripting);
+		}
+		finally
+		{
+			System.Windows.Threading.Dispatcher.IsOnDispatcherThread = original;
+		}
+	}
+
+[Fact]
+	public void A_document_element_cannot_be_passed_as_a_script_argument()
+	{
+		Engine.ScriptResult = _ => "{\"o\":1}";
+		dynamic document = _wb.Document!;
+		object element = document.createElement("div");
+		Assert.Throws<ArgumentException>(() => _wb.InvokeScript("f", element));
 	}
 
 	[Fact]

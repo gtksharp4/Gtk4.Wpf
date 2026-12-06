@@ -99,7 +99,7 @@ public class WebBrowserTests : IDisposable
 		_wb.Navigate((Uri?)null);
 		Assert.Contains("Navigate about:blank", Engine.Calls);
 		Assert.Null(_wb.Source);
-		Assert.Contains(_events, e => e.StartsWith("LoadCompleted about:blank"));
+		Assert.Contains("LoadCompleted ", _events);
 	}
 
 	[Fact]
@@ -110,6 +110,56 @@ public class WebBrowserTests : IDisposable
 		_wb.Source = null;
 		Assert.Contains("Navigate about:blank", Engine.Calls);
 		Assert.Null(_wb.Source);
+	}
+
+	[Fact]
+	public void Setting_Source_to_null_after_NavigateToString_and_to_the_current_value_navigates_again()
+	{
+		_wb.NavigateToString("<p/>");
+		Engine.Calls.Clear();
+		_wb.Source = null;
+		Assert.Equal(new[] { "Navigate about:blank" }, Engine.Calls);
+		_wb.Source = new Uri("https://example.org/x");
+		Engine.Calls.Clear();
+		_wb.Source = _wb.Source;
+		Assert.Equal(new[] { "Navigate https://example.org/x" }, Engine.Calls);
+	}
+
+	[Fact]
+	public void Blank_navigations_report_a_null_Uri_but_an_explicit_about_blank_keeps_it()
+	{
+		_wb.Navigate((Uri?)null);
+		Assert.Equal(new[] { "Navigating  New", "Navigated ", "LoadCompleted " }, _events);
+		_events.Clear();
+		_wb.NavigateToString("<p/>");
+		Assert.Equal(new[] { "Navigating  New", "Navigated ", "LoadCompleted " }, _events);
+		_events.Clear();
+		_wb.Navigate(new Uri("about:blank"));
+		Assert.Equal("Navigating about:blank New", _events[0]);
+		_events.Clear();
+		_wb.Navigate(new Uri("https://example.org/n"));
+		Assert.Equal("Navigating https://example.org/n New", _events[0]);
+	}
+
+	[Fact]
+	public void A_throwing_Navigating_handler_cancels_the_navigation()
+	{
+		_wb.Navigate(new Uri("https://example.org/first"));
+		_events.Clear();
+		_wb.Navigating += (s, e) => throw new InvalidOperationException("handler");
+		_wb.Navigate(new Uri("https://example.org/second"));
+		Assert.Equal(new[] { "Navigating https://example.org/second New" }, _events);
+		Assert.Equal(new Uri("https://example.org/first"), _wb.Source);
+	}
+
+	[Fact]
+	public void Closing_the_owner_window_disposes_the_engine()
+	{
+		_wb.Navigate(new Uri("https://example.org/w"));
+		var window = new System.Windows.Window();
+		_wb.AttachOwner(window);
+		window.Close();
+		Assert.True(Engine.Disposed);
 	}
 
 	[Fact]
@@ -248,6 +298,7 @@ public class WebBrowserTests : IDisposable
 		wb.Navigate(new Uri("https://example.org/a"));
 		wb.NavigateToString("<p/>");
 		wb.Refresh();
+		wb.Source = new Uri("https://example.org/b");
 		Assert.Null(wb.Source);
 		Assert.Null(wb.Document);
 		Assert.Null(wb.Dom.Title);

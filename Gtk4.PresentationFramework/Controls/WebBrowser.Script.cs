@@ -32,7 +32,14 @@ public partial class WebBrowser
 	/// <c>documentElement</c>, <c>getElementById(id)</c> and any other DOM property or method work, with primitive
 	/// values converted to CLR values and element-like values returned as the same kind of object.
 	/// </summary>
-	public object? Document => _disposed || !HasDocument ? null : new WebBrowserScriptObject(TryEvaluate, "document");
+	public object? Document
+	{
+		get
+		{
+			VerifyAccess();
+			return _disposed || !HasDocument ? null : new WebBrowserScriptObject(TryEvaluate, "document");
+		}
+	}
 
 	bool HasDocument => _hasDocument && _ready && _engine != null;
 
@@ -53,7 +60,9 @@ public partial class WebBrowser
 	/// calling (GTK) thread, pumping the main loop, until the page answers (<see cref="ScriptTimeout"/>).
 	/// </summary>
 	/// <exception cref="ArgumentNullException"><paramref name="scriptName"/> is null or empty.</exception>
-	/// <exception cref="InvalidOperationException">No document is loaded, or a script call is already running.</exception>
+	/// <exception cref="InvalidOperationException">No document is loaded, a script call is already running, the call
+	/// comes from another thread, or it comes from a <see cref="Navigating"/> handler (which runs inside the engine's
+	/// callback and cannot pump the main loop; defer the call with the dispatcher).</exception>
 	/// <exception cref="COMException">The function does not exist (0x80020006) or threw (0x80020009).</exception>
 	public object? InvokeScript(string scriptName, params object[] args)
 	{
@@ -107,6 +116,8 @@ public partial class WebBrowser
 			throw new InvalidOperationException("No browser engine is available.");
 		if (_evaluating)
 			throw new InvalidOperationException("A script call is already running; it cannot be re-entered.");
+		if (InNavigating)
+			throw new InvalidOperationException("Scripts cannot be invoked from a Navigating handler.");
 		_evaluating = true;
 		try
 		{
@@ -132,6 +143,7 @@ public partial class WebBrowser
 	// For the DOM helpers: no engine, no document, a re-entrant call or a failing page give null.
 	string? TryEvaluate(string javaScript)
 	{
+		VerifyAccess();
 		if (_disposed || !HasDocument || _evaluating)
 			return null;
 		try
@@ -156,7 +168,11 @@ public partial class WebBrowser
 	/// <exception cref="ArgumentException">The type is not visible to COM (public, no <c>ComVisible(false)</c> on it, its declaring types or its assembly).</exception>
 	public object? ObjectForScripting
 	{
-		get => _objectForScripting;
+		get
+		{
+			VerifyAccess();
+			return _objectForScripting;
+		}
 		set
 		{
 			ThrowIfDisposed();
@@ -175,7 +191,10 @@ public partial class WebBrowser
 	// whose own, declaring-type or assembly ComVisible attribute does not say false.
 	internal static bool IsComVisible(Type type)
 	{
-		if (!type.IsVisible)
+		// The layer's own types are not COM-visible, as the real WPF assemblies (ComVisible(false)): a page must not
+		// reach Close(), Hide() and the like through an ObjectForScripting that derives from a framework type.
+		if (!type.IsVisible || type.Assembly == typeof(WebBrowser).Assembly
+			|| type.Assembly == typeof(DependencyObject).Assembly)
 			return false;
 		for (Type? t = type; t != null; t = t.DeclaringType)
 		{
@@ -262,25 +281,33 @@ public partial class WebBrowser
 			if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty(ExternalMarker, out _)
 				|| !root.TryGetProperty("id", out var id) || !root.TryGetProperty("method", out var method))
 				return;
-			string response;
-			try
-			{
-				var arguments = root.TryGetProperty("args", out var a) && a.ValueKind == JsonValueKind.Array
-					? a
-					: default;
-				object? result = InvokeExternal(target, method.GetString() ?? string.Empty, arguments);
-				response = "{\"" + ExternalMarker + "\":1,\"id\":" + id.GetRawText() + ",\"ok\":true,\"value\":"
-					+ SerializeResult(result) + "}";
-			}
-			catch (Exception ex)
-			{
-				if (ex is TargetInvocationException { InnerException: { } inner })
-					ex = inner;
-				response = "{\"" + ExternalMarker + "\":1,\"id\":" + id.GetRawText() + ",\"ok\":false,\"error\":"
-					+ JsonSerializer.Serialize(ex.Message) + "}";
-			}
-			_engine?.PostWebMessageAsJson(response);
+			string idText = id.GetRawText();
+			string methodName = method.GetString() ?? string.Empty;
+			var arguments = root.TryGetProperty("args", out var a) && a.ValueKind == JsonValueKind.Array
+				? a.Clone()
+				: default;
+			// Run after the engine callback returned: the method may call InvokeScript, which pumps the main loop.
+			Defer(() => RunExternal(target, idText, methodName, arguments));
 		}
+	}
+
+	void RunExternal(object target, string idText, string methodName, JsonElement arguments)
+	{
+		string response;
+		try
+		{
+			object? result = InvokeExternal(target, methodName, arguments);
+			response = "{\"" + ExternalMarker + "\":1,\"id\":" + idText + ",\"ok\":true,\"value\":"
+				+ SerializeResult(result) + "}";
+		}
+		catch (Exception ex)
+		{
+			if (ex is TargetInvocationException { InnerException: { } inner })
+				ex = inner;
+			response = "{\"" + ExternalMarker + "\":1,\"id\":" + idText + ",\"ok\":false,\"error\":"
+				+ JsonSerializer.Serialize(ex.Message) + "}";
+		}
+		_engine?.PostWebMessageAsJson(response);
 	}
 
 	static string SerializeResult(object? result)
@@ -305,8 +332,11 @@ public partial class WebBrowser
 		{
 			foreach (var method in target.GetType().GetMethods(BindingFlags.Public | BindingFlags.Instance))
 			{
-				if (method.DeclaringType == typeof(object) || !string.Equals(method.Name, name, comparison)
-					|| method.GetParameters().Length != count)
+				if (method.DeclaringType == typeof(object) || method.IsSpecialName || method.IsGenericMethodDefinition
+					|| !string.Equals(method.Name, name, comparison) || method.GetParameters().Length != count
+					|| !IsComVisible(method.DeclaringType!)
+					|| Attribute.GetCustomAttribute(method, typeof(ComVisibleAttribute), true) is ComVisibleAttribute
+						{ Value: false })
 					continue;
 				chosen = method;
 				break;

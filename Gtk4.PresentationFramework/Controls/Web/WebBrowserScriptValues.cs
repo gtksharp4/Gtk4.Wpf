@@ -13,6 +13,8 @@ internal static class WebBrowserScriptValues
 	{
 		switch (arg)
 		{
+			case WebBrowserScriptObject:
+				throw new ArgumentException("A document element cannot be passed as a script argument.", nameof(arg));
 			case null:
 			case DBNull:
 				return "null";

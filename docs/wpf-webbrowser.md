@@ -15,7 +15,8 @@ The earlier Photino backend (a separate top-level window) and the Windows-only C
 `Gtk4.PresentationFramework` that existed for CefSharp with them. `IWebBrowserHost` and `WebBrowser.HostFactory` are removed.
 
 The control exists on the `net8.0` and `net10.0` targets, as the engines do; the `netstandard2.0` build has no
-`WebBrowser`.
+`WebBrowser`. This is a decision, not an omission: the engines and the JSON conversions need APIs that target does not
+have, and the package's consumers run on `net8.0` or later.
 
 ## Behaviour
 
@@ -26,6 +27,8 @@ The control exists on the `net8.0` and `net10.0` targets, as the engines do; the
   (airspace).
 - Where no engine exists (no runtime, no WebKitGTK) the control stays an empty slot: navigation does nothing,
   `Source` stays `null`, `Document` is `null`, `InvokeScript` throws `InvalidOperationException`.
+- The engine is also released when the owning window closes (the control hooks `Window.Closed` once it is loaded), so
+  an app that never calls `Dispose` does not leak the browser process or the native child window.
 - `Dispose` releases the engine; navigation and scripting members throw `ObjectDisposedException` afterwards.
 
 ## Members, with the WPF semantics
@@ -34,7 +37,7 @@ The control exists on the `net8.0` and `net10.0` targets, as the engines do; the
 | --- | --- |
 | `Navigate(Uri)`, `Navigate(string)` | `null` `Uri` goes to `about:blank`; a relative `Uri` throws `ArgumentException` (`source`); the string is parsed with `new Uri(string)` (`ArgumentNullException`, `UriFormatException`). |
 | `Navigate(source, targetFrameName, postData, additionalHeaders)` | The three extra arguments are **accepted and ignored**: the engines navigate the top-level document by URI only. |
-| `Source` | Setting it navigates (`null` goes to `about:blank`). The getter is the document URI, `null` for `about:blank` and for `NavigateToString` / `NavigateToStream` documents. |
+| `Source` | Setting it always navigates, also to the current value, and `null` goes to `about:blank` (as the real setter, which calls `Navigate`). With no engine it stays `null`. The getter is the document URI, `null` for `about:blank` and for `NavigateToString` / `NavigateToStream` documents. |
 | `NavigateToString(string)` | `ArgumentNullException` (`text`) for `null` or empty; `Source` becomes `null`. |
 | `NavigateToStream(Stream)` | Reads the stream to its end and decodes it: byte order mark (UTF-8, UTF-16, UTF-32), else a `<meta charset>` in the first KB, else UTF-8; then `NavigateToString`. An empty stream goes to `about:blank`. |
 | `GoBack()`, `GoForward()` | A `COMException` (E_FAIL) when there is no entry, as WPF; `CanGoBack`/`CanGoForward` follow the engine history. |
@@ -43,7 +46,16 @@ The control exists on the `net8.0` and `net10.0` targets, as the engines do; the
 | `Navigated`, `LoadCompleted` | `NavigatedEventHandler`, `LoadCompletedEventHandler`. Order: `Navigating`, `Navigated`, `LoadCompleted`. A cancelled navigation raises only `Navigating`. |
 
 `Navigated` and `LoadCompleted` are raised from an idle callback right after the engine's own callback returns (not
-inside it), so a handler can call `InvokeScript`. `Navigating` is synchronous.
+inside it), so a handler can call `InvokeScript`. `Navigating` is synchronous: it runs inside the engine's callback, so
+`InvokeScript` and the `Document` members cannot be used from it (`InvalidOperationException` at once instead of a
+timeout; defer the call with the dispatcher). A `Navigating` handler that throws cancels the navigation, as in WPF.
+Every public member verifies the calling thread (`InvalidOperationException` from another thread).
+
+Deliberate deviations in the event arguments: `NavigationMode` is more specific than WPF's (`Back`, `Forward`,
+`Refresh` for `GoBack`, `GoForward`, `Refresh`; WPF always reports `New`), and `Navigated` is also raised for
+`NavigateToString`/`NavigateToStream` documents (WPF raises only `Navigating` and `LoadCompleted` there). As in WPF,
+`Uri` is `null` in the three events for `Navigate(null)`, `NavigateToString` and `NavigateToStream`; an explicit
+`Navigate("about:blank")` keeps its `Uri`.
 
 ## Scripting
 
@@ -64,8 +76,9 @@ runs the script through the engine and **blocks the GTK thread**, pumping the ma
 The page reaches it as `window.external`: `window.external.Foo(a, b)` calls the public method `Foo` of the object on
 the UI thread, arguments converted from JSON to the parameter types (overload chosen by argument count; case-sensitive
 first, then case-insensitive). **Deviation:** the call returns a `Promise` resolved with the JSON-converted result (a
-thrown exception rejects it with its message); IE returns the value synchronously. Properties and fields of the object
-are not exposed. The shim is installed as a document-created script, so it is there in documents loaded after the
+thrown exception rejects it with its message); IE returns the value synchronously. Properties, fields, generic methods and methods marked `ComVisible(false)` are not exposed, and neither are methods
+declared by the layer's own types (an `ObjectForScripting = this` on a `Window` subclass reaches the subclass's methods,
+not `Close()` or `Hide()`). The method runs after the engine's callback returned, so it may call `InvokeScript`. The shim is installed as a document-created script, so it is there in documents loaded after the
 property was set, and it is also run in the current document. It needs `window.chrome.webview` (native in Edge, the
 engines' shim elsewhere).
 
@@ -75,6 +88,10 @@ access is evaluated in the page with synchronous script calls: any DOM property 
 object values returned as another such object; assignments set the property; method calls (`getElementById(id)`,
 `click()`, `querySelector(...)`) run in the page. A missing element reads as `null`, assignments to it do nothing.
 Casting to `mshtml.IHTMLDocument2` is not possible.
+
+Limits: a child object obtained from a method call (`var d = document.createElement("div")`) keeps its call expression,
+so every member access evaluates the call again; and a document object cannot be passed as a script argument
+(`ArgumentException`). Use `getElementById` or `querySelector` to reach existing elements.
 
 `Dom` (a layer extra, `WebBrowserDom`) evaluates the same way: string results as they are, other values as JSON text,
 `null` for no document or a failing script.

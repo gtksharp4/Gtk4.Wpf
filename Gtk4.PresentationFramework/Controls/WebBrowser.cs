@@ -27,6 +27,10 @@ public sealed partial class WebBrowser : Control, IDisposable
 	bool _hasDocument;
 	bool _syncingSource;
 	bool _navigatedRaised;
+	bool _pendingBlank;
+	bool _reportBlank;
+	internal bool InNavigating;
+	Window? _owner;
 	NavigationMode _nextMode = NavigationMode.New;
 
 	/// <summary>Creates a browser; its engine is created on first use.</summary>
@@ -34,7 +38,21 @@ public sealed partial class WebBrowser : Control, IDisposable
 	{
 		_slot = new WebViewHostSlot(() => IsVisible);
 		IsVisibleChanged += (s, e) => _slot.NotifyLayout();
+		Loaded += (s, e) => AttachOwner(Window.GetWindow(this));
 	}
+
+	// The engine is released when the owning window closes (HwndHost does the same when its HWND goes away).
+	internal void AttachOwner(Window? window)
+	{
+		if (window == null || window == _owner)
+			return;
+		if (_owner != null)
+			_owner.Closed -= OnOwnerClosed;
+		_owner = window;
+		window.Closed += OnOwnerClosed;
+	}
+
+	void OnOwnerClosed(object? sender, EventArgs e) => Dispose();
 
 	// ── Source ────────────────────────────────────────────────────────────────
 
@@ -53,13 +71,18 @@ public sealed partial class WebBrowser : Control, IDisposable
 	}
 
 	/// <summary>
-	/// The document's URI; setting it navigates (<c>null</c> navigates to <c>about:blank</c>). It is <c>null</c> for
-	/// <c>about:blank</c> and for a document loaded with <see cref="NavigateToString"/> or <see cref="NavigateToStream"/>.
+	/// The document's URI; setting it always navigates, also to the current value (<c>null</c> navigates to
+	/// <c>about:blank</c>). It is <c>null</c> for <c>about:blank</c> and for a document loaded with
+	/// <see cref="NavigateToString"/> or <see cref="NavigateToStream"/>, and stays <c>null</c> when no engine exists.
 	/// </summary>
 	public Uri? Source
 	{
-		get => (Uri?)GetValue(SourceProperty);
-		set => SetValue(SourceProperty, value);
+		get
+		{
+			VerifyAccess();
+			return (Uri?)GetValue(SourceProperty);
+		}
+		set => Navigate(value);
 	}
 
 	// ── CanGoBack / CanGoForward ──────────────────────────────────────────────
@@ -72,7 +95,14 @@ public sealed partial class WebBrowser : Control, IDisposable
 	public static readonly DependencyProperty CanGoBackProperty = CanGoBackPropertyKey.DependencyProperty;
 
 	/// <summary>True when <see cref="GoBack"/> is possible.</summary>
-	public bool CanGoBack => (bool)(GetValue(CanGoBackProperty) ?? false);
+	public bool CanGoBack
+	{
+		get
+		{
+			VerifyAccess();
+			return (bool)(GetValue(CanGoBackProperty) ?? false);
+		}
+	}
 
 	internal static readonly DependencyPropertyKey CanGoForwardPropertyKey =
 		DependencyProperty.RegisterReadOnly(nameof(CanGoForward), typeof(bool), typeof(WebBrowser),
@@ -82,7 +112,14 @@ public sealed partial class WebBrowser : Control, IDisposable
 	public static readonly DependencyProperty CanGoForwardProperty = CanGoForwardPropertyKey.DependencyProperty;
 
 	/// <summary>True when <see cref="GoForward"/> is possible.</summary>
-	public bool CanGoForward => (bool)(GetValue(CanGoForwardProperty) ?? false);
+	public bool CanGoForward
+	{
+		get
+		{
+			VerifyAccess();
+			return (bool)(GetValue(CanGoForwardProperty) ?? false);
+		}
+	}
 
 	// ── Layout ────────────────────────────────────────────────────────────────
 
@@ -194,6 +231,7 @@ public sealed partial class WebBrowser : Control, IDisposable
 
 	void ThrowIfDisposed()
 	{
+		VerifyAccess();
 		if (_disposed)
 			throw new ObjectDisposedException(nameof(WebBrowser));
 	}
@@ -204,6 +242,9 @@ public sealed partial class WebBrowser : Control, IDisposable
 		if (_disposed)
 			return;
 		_disposed = true;
+		if (_owner != null)
+			_owner.Closed -= OnOwnerClosed;
+		_owner = null;
 		_pending.Clear();
 		var engine = _engine;
 		_engine = null;
