@@ -114,11 +114,21 @@ public sealed class PivotAutomationPeer : ItemsControlAutomationPeer, ISelection
 	internal override string ContentName() => PeerText.Of(((Pivot)Owner).Title);
 }
 
+/// <summary>
+/// The peer of a pivot page. Beyond WinUI, whose page peer has no patterns, it supports SelectionItem so that a
+/// client that finds the page in the tree can select it (WinUI offers that through the data peer of the page).
+/// </summary>
 public sealed class PivotItemAutomationPeer : FrameworkElementAutomationPeer
 {
+	readonly NativeProviders.PivotPageSelection _selection;
+
 	public PivotItemAutomationPeer(PivotItem owner) : base(owner)
 	{
+		_selection = new NativeProviders.PivotPageSelection(owner);
 	}
+
+	protected override object? GetPatternCore(PatternInterface patternInterface) =>
+		patternInterface == PatternInterface.SelectionItem ? _selection : base.GetPatternCore(patternInterface);
 
 	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.TabItem;
 

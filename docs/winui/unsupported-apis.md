@@ -230,6 +230,33 @@ Implemented types whose behaviour has a documented gap (the type exists, so it i
 - `UIElement.Rotation`, `Scale`, `CenterPoint`, `TransformMatrix`: the element's visual transform, composed after its
   `RenderTransform` (about `RenderTransformOrigin`); `RotationAxis` and the z parts are stored, the engine draws in 2D.
 
+## Automation peers: documented gaps
+
+The control peers of `Microsoft.UI.Xaml.Automation.Peers` exist for every control the layer has (the tree below the
+driver and a UI Automation client sees them through the bridge). Gaps:
+
+- The item data peers (`ItemAutomationPeer`, `SelectorItemAutomationPeer`, `ListViewItemDataAutomationPeer` and its
+  siblings, `PivotItemDataAutomationPeer`) do not implement `IVirtualizedItemProvider`, `IItemContainerProvider` or
+  `IDropTargetProvider` (not in the layer's `Automation.Provider`), so `Realize` is a public method only, and
+  `ItemsControlAutomationPeer.FindItemByProperty` is left out. `GetChildren` of a list still returns the realized
+  containers' peers, not data peers.
+- `AppBarAutomationPeer` supports ExpandCollapse and Toggle (open is expanded and on) and `Close`; the Window pattern
+  members (`SetVisualState`, `WaitForInputIdle`, `IsModal` and the others) are left out, there being no window of a bar.
+- `ComboBoxItemDataAutomationPeer.ScrollIntoView` does nothing (the drop-down has no scroll position to move).
+  `FlipViewItemDataAutomationPeer.ScrollIntoView` flips to the item, as the view shows one item at a time.
+- `PivotItemAutomationPeer` supports SelectionItem (WinUI gives its page peer no patterns and selects through the data
+  peer), so a client that finds a page in the tree can select it.
+- `RatingControlAutomationPeer` exposes RangeValue from `GetPattern` (0 to `MaxRating`), though the projection lists no
+  provider interface on the type; `ScrollBarAutomationPeer` answers RangeValue from the bar, the engine element having none.
+- Not implemented, because the control or the interface behind them is not in the layer: `ColorPickerSliderAutomationPeer`,
+  `ColorSpectrumAutomationPeer`, `LoopingSelector*AutomationPeer`, `TreeViewListAutomationPeer`,
+  `TreeViewItemDataAutomationPeer` (`ColorPickerSlider`, `ColorSpectrum`, `LoopingSelector*` and `TreeViewList` are not
+  types of the layer) and `AutomationPeerAnnotation` (needs `AnnotationType` of `Microsoft.UI.Xaml.Automation`).
+  `MenuFlyoutSubItem` has no peer type in 2.7.0.
+- The control types of `AnimatedVisualPlayer` (Image), `PersonPicture` (Image), `PipsPager` (List), `ItemContainer` and
+  `SelectorBarItem` (ListItem), `BreadcrumbBarItem` (Button), `MediaPlayerElement` and `MediaTransportControls` (Group)
+  are the layer's reading of the WinUI peers, not checked against a running Windows App SDK.
+
 ## Census items not implemented
 
 [census.md](census.md) ranks the real API by corpus use. The block below is read by

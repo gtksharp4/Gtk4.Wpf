@@ -177,6 +177,32 @@ static partial class NativeProviders
 		}
 	}
 
+	/// <summary>SelectionItem of a pivot page: the page is the pivot's selected one.</summary>
+	public sealed class PivotPageSelection : ISelectionItemProvider
+	{
+		readonly PivotItem _page;
+
+		public PivotPageSelection(PivotItem page) => _page = page;
+
+		int Index => _page.Owner?.Items.IndexOf(_page) ?? -1;
+
+		public bool IsSelected => Index >= 0 && _page.Owner!.SelectedIndex == Index;
+
+		public IRawElementProviderSimple SelectionContainer => ProviderOf(_page.Owner)!;
+
+		public void Select()
+		{
+			RequireEnabled(_page);
+			if (Index >= 0)
+				_page.Owner!.SelectedIndex = Index;
+		}
+
+		public void AddToSelection() => Select();
+
+		public void RemoveFromSelection() =>
+			throw new InvalidOperationException("A pivot always has a selected page.");
+	}
+
 	/// <summary>Selection of a pivot: its selected page.</summary>
 	public sealed class PivotSelection : ISelectionProvider
 	{

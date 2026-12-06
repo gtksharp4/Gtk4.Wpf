@@ -511,6 +511,24 @@ public class ControlPeerTests : GtkTestBase
 	}
 
 	[Fact]
+	public void A_pivot_page_peer_selects_its_page()
+	{
+		Run(() =>
+		{
+			var pivot = new Pivot();
+			pivot.Items.Add(new PivotItem { Header = "One" });
+			pivot.Items.Add(new PivotItem { Header = "Two" });
+			var second = (UIElement)pivot.ContainerFromIndex(1);
+			var item = Pattern<ISelectionItemProvider>(second, PatternInterface.SelectionItem);
+			Assert.False(item.IsSelected);
+			item.Select();
+			Assert.Equal(1, pivot.SelectedIndex);
+			Assert.True(item.IsSelected);
+			Assert.Same(pivot, ((FrameworkElementAutomationPeer)item.SelectionContainer.Peer).Owner);
+		});
+	}
+
+	[Fact]
 	public void A_HubSection_scrolls_into_view_and_the_hub_and_section_are_named_by_header()
 	{
 		Run(() =>
