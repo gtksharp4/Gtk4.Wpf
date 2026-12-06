@@ -200,6 +200,32 @@ sealed class ElementVisual : ContainerVisual
 		set => Set("Translation", value);
 	}
 
+	Vector2 _themeTranslate;
+	Vector2 _themeScale = Vector2.One;
+
+	/// <summary>
+	/// The motion of the theme animations and transitions: a translation and a scale about the centre of the element,
+	/// composed with the visual but kept apart from its Translation, Scale and CenterPoint, which stay the app's.
+	/// </summary>
+	internal Vector2 ThemeTranslate => _themeTranslate;
+
+	internal Vector2 ThemeScale => _themeScale;
+
+	/// <summary>The layout position last read from GTK.</summary>
+	internal Vector3 LayoutPosition => _layout;
+
+	/// <summary>The layout position is known and held for several frames (the layout sync stopped ticking).</summary>
+	internal bool IsLayoutSteady => _layoutKnown && !_ticking;
+
+	internal void SetThemeMotion(Vector2 translate, Vector2 scale)
+	{
+		if (translate == _themeTranslate && scale == _themeScale)
+			return;
+		_themeTranslate = translate;
+		_themeScale = scale;
+		ApplyTransform();
+	}
+
 	internal void SyncSize()
 	{
 		var size = new Vector2((float)_element.Peer.ActualWidth, (float)_element.Peer.ActualHeight);
@@ -233,7 +259,11 @@ sealed class ElementVisual : ContainerVisual
 		var center = Get<Vector3>("CenterPoint");
 		var scale = Get<Vector3>("Scale");
 		var m = Get<Matrix4x4>("TransformMatrix");
-		var matrix = Matrix3x2.CreateTranslation(-center.X, -center.Y);
+		var half = new Vector2((float)_element.Peer.ActualWidth / 2, (float)_element.Peer.ActualHeight / 2);
+		var matrix = Matrix3x2.CreateTranslation(-half.X, -half.Y);
+		matrix *= Matrix3x2.CreateScale(_themeScale.X, _themeScale.Y);
+		matrix *= Matrix3x2.CreateTranslation(half.X + _themeTranslate.X, half.Y + _themeTranslate.Y);
+		matrix *= Matrix3x2.CreateTranslation(-center.X, -center.Y);
 		matrix *= new Matrix3x2(m.M11, m.M12, m.M21, m.M22, m.M41, m.M42);
 		matrix *= Matrix3x2.CreateScale(scale.X, scale.Y);
 		matrix *= Matrix3x2.CreateRotation(Get<float>("RotationAngle"));

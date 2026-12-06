@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Numerics;
 using System.Runtime.CompilerServices;
+using Microsoft.UI.Xaml.Hosting;
 
 namespace Microsoft.UI.Xaml.Media.Animation;
 
@@ -76,8 +77,8 @@ sealed class ThemeEffect
 }
 
 /// <summary>
-/// Mixes the theme effects running on one element. Translation and Scale of the element (its composition visual) are
-/// restored to what they were when the first effect started, once the last one is cleared; opacity is written as an
+/// Mixes the theme effects running on one element. Translation and scale are composed into the transform of the element's
+/// visual apart from its Translation, Scale and CenterPoint (the app's values are never touched); opacity is written as an
 /// overlay on <see cref="UIElement.OpacityProperty"/>, so the element's own value is untouched. Effects add their
 /// translations and multiply their scales and opacities. A scale is applied about the centre of the element.
 /// </summary>
@@ -87,10 +88,7 @@ sealed class ThemeMotion
 
 	readonly UIElement _target;
 	readonly Dictionary<ThemeEffect, ThemeValues> _active = new Dictionary<ThemeEffect, ThemeValues>();
-	Vector3 _restTranslation;
-	Vector3 _restScale;
-	Vector3 _restCenter;
-	bool _scaled;
+	ElementVisual? _visual;
 
 	ThemeMotion(UIElement target)
 	{
@@ -111,13 +109,6 @@ sealed class ThemeMotion
 
 	void Add(ThemeEffect effect, ThemeValues values)
 	{
-		if (_active.Count == 0)
-		{
-			_restTranslation = _target.Translation;
-			_restScale = _target.Scale;
-			_restCenter = _target.CenterPoint;
-			_scaled = false;
-		}
 		_active[effect] = values;
 		Apply();
 	}
@@ -143,18 +134,8 @@ sealed class ThemeMotion
 			scale *= v.Scale;
 			opacity *= v.Opacity;
 		}
-		_target.Translation = _restTranslation + new Vector3(translate, 0);
-		if (scale != Vector2.One || _scaled)
-		{
-			if (scale != Vector2.One && !_scaled)
-			{
-				_scaled = true;
-				double w = (_target as FrameworkElement)?.ActualWidth ?? 0;
-				double h = (_target as FrameworkElement)?.ActualHeight ?? 0;
-				_target.CenterPoint = new Vector3((float)(w / 2), (float)(h / 2), 0);
-			}
-			_target.Scale = new Vector3(_restScale.X * scale.X, _restScale.Y * scale.Y, _restScale.Z);
-		}
+		_visual ??= ElementCompositionPreview.ElementVisualOf(_target);
+		_visual.SetThemeMotion(translate, scale);
 		if (opacity < 1 - 1e-9)
 			_target.SetOverlayValue(UIElement.OpacityProperty, this, (double)_target.GetBaseValue(UIElement.OpacityProperty)! * opacity);
 		else
@@ -163,13 +144,7 @@ sealed class ThemeMotion
 
 	void Restore()
 	{
-		_target.Translation = _restTranslation;
-		if (_scaled)
-		{
-			_target.Scale = _restScale;
-			_target.CenterPoint = _restCenter;
-			_scaled = false;
-		}
+		_visual?.SetThemeMotion(Vector2.Zero, Vector2.One);
 		_target.ClearOverlayValue(UIElement.OpacityProperty, this);
 	}
 }

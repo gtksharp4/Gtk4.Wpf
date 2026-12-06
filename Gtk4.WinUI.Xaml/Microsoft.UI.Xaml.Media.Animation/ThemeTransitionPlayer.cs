@@ -279,15 +279,17 @@ static class ThemeTransitionPlayer
 		_ghostOf.Remove(child);
 		if (_ghosts.TryGetValue(ghost.Panel, out var list))
 			list.Remove(child);
-		((WpfC.Panel)ghost.Panel.Peer).Children.Remove(child.Peer);
+		var peers = ((WpfC.Panel)ghost.Panel.Peer).Children;
+		if (peers.Contains(child.Peer))
+			peers.Remove(child.Peer);
 		child.Peer.IsHitTestVisible = ghost.HitTest;
 		ghost.Board.Stop();
 	}
 
 	/// <summary>A child that is added while it is still leaving a panel is taken out of that panel first.</summary>
-	public static void FlushGhost(UIElement child)
+	public static void FlushGhost(UIElement? child)
 	{
-		if (_ghostOf.TryGetValue(child, out _))
+		if (child != null && _ghostOf.TryGetValue(child, out _))
 			FinishGhost(child);
 	}
 

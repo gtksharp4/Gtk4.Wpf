@@ -195,6 +195,7 @@ static class ContentHost
 		}
 		if (value is FrameworkElement child)
 		{
+			Media.Animation.ThemeTransitionPlayer.FlushGhost(child);
 			peer.Content = child.Peer;
 			child.SetParentCore(owner);
 		}

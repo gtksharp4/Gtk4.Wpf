@@ -98,14 +98,14 @@ public class ThemeAnimationTests : GtkTestBase
 			using var clock = new ManualClock();
 			var box = new Border();
 			var board = Begin(new PopInThemeAnimation { FromHorizontalOffset = 30, FromVerticalOffset = -50 }, box);
-			Assert.Equal(new Vector3(30, -50, 0), box.Translation);
+			Assert.Equal(new Vector3(30, -50, 0), ThemeProbe.Translation(box));
 			Assert.Equal(0.0, box.Opacity, 3);
 			Advance(120);
-			Assert.InRange(box.Translation.X, 0.5, 29.5);
-			Assert.InRange(box.Translation.Y, -49.5, -0.5);
+			Assert.InRange(ThemeProbe.Translation(box).X, 0.5, 29.5);
+			Assert.InRange(ThemeProbe.Translation(box).Y, -49.5, -0.5);
 			Assert.InRange(box.Opacity, 0.05, 0.95);
 			Advance(1000);
-			Assert.Equal(Vector3.Zero, box.Translation);
+			Assert.Equal(Vector3.Zero, ThemeProbe.Translation(box));
 			Assert.Equal(1.0, box.Opacity, 3);
 			board.Stop();
 		});
@@ -135,25 +135,25 @@ public class ThemeAnimationTests : GtkTestBase
 			var box = new Border { Width = 100, Height = 60 };
 			var down = Begin(new PointerDownThemeAnimation(), box);
 			Advance(30);
-			Assert.InRange(box.Scale.X, 0.98, 0.9999);
+			Assert.InRange(ThemeProbe.Scale(box).X, 0.98, 0.9999);
 			Advance(500);
-			Assert.Equal(0.98f, box.Scale.X, 3);
-			Assert.Equal(0.98f, box.Scale.Y, 3);
+			Assert.Equal(0.98f, ThemeProbe.Scale(box).X, 3);
+			Assert.Equal(0.98f, ThemeProbe.Scale(box).Y, 3);
 			down.Stop();
-			Assert.Equal(Vector3.One, box.Scale);
+			Assert.Equal(Vector3.One, ThemeProbe.Scale(box));
 
 			var up = Begin(new PointerUpThemeAnimation(), box);
-			Assert.Equal(0.98f, box.Scale.X, 3);
+			Assert.Equal(0.98f, ThemeProbe.Scale(box).X, 3);
 			Advance(60);
-			Assert.InRange(box.Scale.X, 0.9801, 0.9999);
+			Assert.InRange(ThemeProbe.Scale(box).X, 0.9801, 0.9999);
 			Advance(1000);
-			Assert.Equal(1.0f, box.Scale.X, 3);
+			Assert.Equal(1.0f, ThemeProbe.Scale(box).X, 3);
 			up.Stop();
 		});
 	}
 
 	[Fact]
-	public void A_scale_is_about_the_centre_of_the_element_and_the_centre_point_comes_back()
+	public void A_scale_is_about_the_centre_of_the_element_and_leaves_the_centre_point_alone()
 	{
 		Run(() =>
 		{
@@ -165,10 +165,11 @@ public class ThemeAnimationTests : GtkTestBase
 			Assert.True(Pump(() => box.ActualWidth > 0));
 			var board = Begin(new PointerDownThemeAnimation(), box);
 			Advance(500);
-			Assert.Equal(new Vector3(50, 30, 0), box.CenterPoint);
+			Assert.Equal(0.98f, ThemeProbe.Scale(box).X, 3);
+			Assert.Equal(new Vector3(1, 2, 0), box.CenterPoint);
 			board.Stop();
 			Assert.Equal(new Vector3(1, 2, 0), box.CenterPoint);
-			Assert.Equal(Vector3.One, box.Scale);
+			Assert.Equal(Vector3.One, ThemeProbe.Scale(box));
 			window.Close();
 		});
 	}
@@ -186,12 +187,12 @@ public class ThemeAnimationTests : GtkTestBase
 			type.GetProperty("FromHorizontalOffset")!.SetValue(animation, -40.0);
 			type.GetProperty("FromVerticalOffset")!.SetValue(animation, 20.0);
 			var board = Begin(animation, box);
-			Assert.Equal(new Vector3(-40, 20, 0), box.Translation);
+			Assert.Equal(new Vector3(-40, 20, 0), ThemeProbe.Translation(box));
 			Advance(100);
-			Assert.InRange(box.Translation.X, -39.5, -0.5);
-			Assert.InRange(box.Translation.Y, 0.5, 19.5);
+			Assert.InRange(ThemeProbe.Translation(box).X, -39.5, -0.5);
+			Assert.InRange(ThemeProbe.Translation(box).Y, 0.5, 19.5);
 			Advance(1000);
-			Assert.Equal(Vector3.Zero, box.Translation);
+			Assert.Equal(Vector3.Zero, ThemeProbe.Translation(box));
 			board.Stop();
 		});
 	}
@@ -204,13 +205,13 @@ public class ThemeAnimationTests : GtkTestBase
 			using var clock = new ManualClock();
 			var box = new Border();
 			var board = Begin(new SwipeHintThemeAnimation { ToHorizontalOffset = 24, ToVerticalOffset = 6 }, box);
-			Assert.Equal(Vector3.Zero, box.Translation);
+			Assert.Equal(Vector3.Zero, ThemeProbe.Translation(box));
 			Advance(100);
-			Assert.InRange(box.Translation.X, 0.5, 23.5);
+			Assert.InRange(ThemeProbe.Translation(box).X, 0.5, 23.5);
 			Advance(1000);
-			Assert.Equal(new Vector3(24, 6, 0), box.Translation);
+			Assert.Equal(new Vector3(24, 6, 0), ThemeProbe.Translation(box));
 			board.Stop();
-			Assert.Equal(Vector3.Zero, box.Translation);
+			Assert.Equal(Vector3.Zero, ThemeProbe.Translation(box));
 		});
 	}
 
@@ -242,9 +243,9 @@ public class ThemeAnimationTests : GtkTestBase
 			var box = new Border();
 			var board = Begin(new DragOverThemeAnimation { Direction = direction, ToOffset = 12 }, box);
 			Advance(1000);
-			Assert.Equal(new Vector3(x, y, 0), box.Translation);
+			Assert.Equal(new Vector3(x, y, 0), ThemeProbe.Translation(box));
 			board.Stop();
-			Assert.Equal(Vector3.Zero, box.Translation);
+			Assert.Equal(Vector3.Zero, ThemeProbe.Translation(box));
 		});
 	}
 
@@ -257,9 +258,9 @@ public class ThemeAnimationTests : GtkTestBase
 			var box = new Border();
 			var board = Begin(new DropTargetItemThemeAnimation(), box);
 			Advance(1000);
-			Assert.Equal(0.95f, box.Scale.X, 3);
+			Assert.Equal(0.95f, ThemeProbe.Scale(box).X, 3);
 			board.Stop();
-			Assert.Equal(Vector3.One, box.Scale);
+			Assert.Equal(Vector3.One, ThemeProbe.Scale(box));
 		});
 	}
 
@@ -273,20 +274,20 @@ public class ThemeAnimationTests : GtkTestBase
 			var leaving = new Border();
 			var animation = new DrillInThemeAnimation { EntranceTarget = entering, ExitTarget = leaving };
 			var board = Begin(animation);
-			Assert.Equal(0.84f, entering.Scale.X, 3);
+			Assert.Equal(0.84f, ThemeProbe.Scale(entering).X, 3);
 			Assert.Equal(0.0, entering.Opacity, 3);
-			Assert.Equal(1.0f, leaving.Scale.X, 3);
+			Assert.Equal(1.0f, ThemeProbe.Scale(leaving).X, 3);
 			Advance(150);
-			Assert.InRange(entering.Scale.X, 0.85, 0.999);
-			Assert.InRange(leaving.Scale.X, 1.001, 1.059);
+			Assert.InRange(ThemeProbe.Scale(entering).X, 0.85, 0.999);
+			Assert.InRange(ThemeProbe.Scale(leaving).X, 1.001, 1.059);
 			Advance(1000);
-			Assert.Equal(1.0f, entering.Scale.X, 3);
+			Assert.Equal(1.0f, ThemeProbe.Scale(entering).X, 3);
 			Assert.Equal(1.0, entering.Opacity, 3);
-			Assert.Equal(1.06f, leaving.Scale.X, 3);
+			Assert.Equal(1.06f, ThemeProbe.Scale(leaving).X, 3);
 			Assert.Equal(0.0, leaving.Opacity, 3);
 			board.Stop();
 			Assert.Equal(1.0, leaving.Opacity, 3);
-			Assert.Equal(1.0f, leaving.Scale.X, 3);
+			Assert.Equal(1.0f, ThemeProbe.Scale(leaving).X, 3);
 		});
 	}
 
@@ -299,10 +300,10 @@ public class ThemeAnimationTests : GtkTestBase
 			var entering = new Border();
 			var leaving = new Border();
 			var board = Begin(new DrillOutThemeAnimation { EntranceTarget = entering, ExitTarget = leaving });
-			Assert.Equal(1.06f, entering.Scale.X, 3);
+			Assert.Equal(1.06f, ThemeProbe.Scale(entering).X, 3);
 			Advance(1000);
-			Assert.Equal(1.0f, entering.Scale.X, 3);
-			Assert.Equal(0.84f, leaving.Scale.X, 3);
+			Assert.Equal(1.0f, ThemeProbe.Scale(entering).X, 3);
+			Assert.Equal(0.84f, ThemeProbe.Scale(leaving).X, 3);
 			Assert.Equal(0.0, leaving.Opacity, 3);
 			board.Stop();
 		});
@@ -325,11 +326,11 @@ public class ThemeAnimationTests : GtkTestBase
 			var board = Begin(open);
 			Assert.Equal(1.0, closed.Opacity, 3);
 			Assert.Equal(0.0, opened.Opacity, 3);
-			Assert.Equal(new Vector3(-40, 0, 0), content.Translation);
+			Assert.Equal(new Vector3(-40, 0, 0), ThemeProbe.Translation(content));
 			Advance(1000);
 			Assert.Equal(0.0, closed.Opacity, 3);
 			Assert.Equal(1.0, opened.Opacity, 3);
-			Assert.Equal(Vector3.Zero, content.Translation);
+			Assert.Equal(Vector3.Zero, ThemeProbe.Translation(content));
 			board.Stop();
 
 			var close = new SplitCloseThemeAnimation
@@ -343,9 +344,9 @@ public class ThemeAnimationTests : GtkTestBase
 			Advance(1000);
 			Assert.Equal(1.0, closed.Opacity, 3);
 			Assert.Equal(0.0, opened.Opacity, 3);
-			Assert.Equal(new Vector3(0, -30, 0), content.Translation);
+			Assert.Equal(new Vector3(0, -30, 0), ThemeProbe.Translation(content));
 			board.Stop();
-			Assert.Equal(Vector3.Zero, content.Translation);
+			Assert.Equal(Vector3.Zero, ThemeProbe.Translation(content));
 		});
 	}
 
@@ -400,10 +401,11 @@ public class ThemeAnimationTests : GtkTestBase
 			var first = Begin(new SwipeHintThemeAnimation { ToHorizontalOffset = 10 }, box);
 			var second = Begin(new SwipeHintThemeAnimation { ToVerticalOffset = 7 }, box);
 			Advance(1000);
-			Assert.Equal(new Vector3(15, 7, 0), box.Translation);
+			Assert.Equal(new Vector3(10, 7, 0), ThemeProbe.Translation(box));
 			first.Stop();
-			Assert.Equal(new Vector3(5, 7, 0), box.Translation);
+			Assert.Equal(new Vector3(0, 7, 0), ThemeProbe.Translation(box));
 			second.Stop();
+			Assert.Equal(Vector3.Zero, ThemeProbe.Translation(box));
 			Assert.Equal(new Vector3(5, 0, 0), box.Translation);
 		});
 	}
@@ -436,11 +438,11 @@ public class ThemeAnimationTests : GtkTestBase
 			};
 			var board = Begin(animation, box);
 			Advance(200);
-			Assert.InRange(box.Translation.X, 19.9, 20.1);
+			Assert.InRange(ThemeProbe.Translation(box).X, 19.9, 20.1);
 			Advance(100);
-			Assert.InRange(box.Translation.X, 0.5, 19.5);
+			Assert.InRange(ThemeProbe.Translation(box).X, 0.5, 19.5);
 			Advance(300);
-			Assert.Equal(0f, box.Translation.X, 3);
+			Assert.Equal(0f, ThemeProbe.Translation(box).X, 3);
 			board.Stop();
 		});
 	}
@@ -476,13 +478,13 @@ public class ThemeAnimationXamlRuntimeTests : GtkTestBase
 				board.NameScopeRoot = page;
 				board.Begin();
 				AnimationClock.Advance(TimeSpan.Zero);
-				Assert.Equal(new Vector3(0, 40, 0), box.Translation);
+				Assert.Equal(new Vector3(0, 40, 0), ThemeProbe.Translation(box));
 				Assert.Equal(0.0, box.Opacity, 3);
 				AnimationClock.Advance(TimeSpan.FromMilliseconds(500));
 				Assert.InRange(box.RenderTransformOrigin.X, 0.4, 0.6);
 				Assert.InRange(((Microsoft.UI.Xaml.Media.SolidColorBrush)box.Background).Color.R, 90, 110);
 				AnimationClock.Advance(TimeSpan.FromSeconds(2));
-				Assert.Equal(Vector3.Zero, box.Translation);
+				Assert.Equal(Vector3.Zero, ThemeProbe.Translation(box));
 				Assert.Equal(1.0, box.Opacity, 3);
 				Assert.Equal(new Windows.Foundation.Point(1, 0.5), box.RenderTransformOrigin);
 				Assert.Equal(200, ((Microsoft.UI.Xaml.Media.SolidColorBrush)box.Background).Color.R);

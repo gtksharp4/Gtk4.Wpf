@@ -85,6 +85,7 @@ public sealed class Border : FrameworkElement
 			if (ReferenceEquals(_child, value))
 				return;
 			ChildHost.Detach(_child);
+			Media.Animation.ThemeTransitionPlayer.FlushGhost(value);
 			_child = value;
 			((WpfC.Border)Peer).Child = value?.Peer;
 			ChildHost.Attach(this, value);

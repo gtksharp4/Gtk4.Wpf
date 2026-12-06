@@ -194,6 +194,7 @@ public class ParallaxView : FrameworkElement
 		}
 		if (e.NewValue is UIElement child)
 		{
+			Microsoft.UI.Xaml.Media.Animation.ThemeTransitionPlayer.FlushGhost(child);
 			panel.Children.Add(child.Peer);
 			(child as FrameworkElement)?.SetParentCore(view);
 		}

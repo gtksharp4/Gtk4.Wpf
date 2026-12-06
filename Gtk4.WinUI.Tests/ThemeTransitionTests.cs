@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Numerics;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -38,6 +39,20 @@ public class ThemeTransitionTests : GtkTestBase
 	static void Advance(int milliseconds) => AnimationClock.Advance(TimeSpan.FromMilliseconds(milliseconds));
 
 	static bool Moving(UIElement element) => Microsoft.UI.Xaml.Media.Animation.ThemeMotion.IsActive(element);
+
+	/// <summary>Waits until the layout position of the element is known and has held for several frames.</summary>
+	static void Settle(params UIElement[] elements)
+	{
+		Assert.True(Pump(() => elements.All(e => ThemeProbe.Visual(e).IsLayoutSteady)), "the layout did not settle");
+	}
+
+	/// <summary>Waits until the element moved by at least dy from y and its new position has held for several frames.</summary>
+	static void SettleAfterMove(UIElement element, float from, float dy)
+	{
+		var visual = ThemeProbe.Visual(element);
+		Assert.True(Pump(() => Math.Abs(visual.LayoutPosition.Y - from) >= dy - 0.5f && visual.IsLayoutSteady),
+			"the layout did not move and settle");
+	}
 
 	static Border Box(double height = 40) => new Border { Height = height, Width = 100 };
 
@@ -119,12 +134,12 @@ public class ThemeTransitionTests : GtkTestBase
 			panel.Children.Add(child);
 			using var host = new Host(panel);
 			Assert.True(Pump(() => Moving(child)), "the child did not start its entrance");
-			Assert.Equal(new Vector3(-20, 60, 0), child.Translation);
+			Assert.Equal(new Vector3(-20, 60, 0), ThemeProbe.Translation(child));
 			Assert.Equal(0.0, child.Opacity, 3);
 			Advance(100);
-			Assert.InRange(child.Translation.Y, 0.5, 59.5);
+			Assert.InRange(ThemeProbe.Translation(child).Y, 0.5, 59.5);
 			Advance(1000);
-			Assert.Equal(Vector3.Zero, child.Translation);
+			Assert.Equal(Vector3.Zero, ThemeProbe.Translation(child));
 			Assert.Equal(1.0, child.Opacity, 3);
 		});
 	}
@@ -144,9 +159,9 @@ public class ThemeTransitionTests : GtkTestBase
 			var later = Box();
 			panel.Children.Add(later);
 			Assert.True(Pump(() => Moving(later)));
-			Assert.Equal(new Vector3(0, 30, 0), later.Translation);
+			Assert.Equal(new Vector3(0, 30, 0), ThemeProbe.Translation(later));
 			Advance(1000);
-			Assert.Equal(Vector3.Zero, later.Translation);
+			Assert.Equal(Vector3.Zero, ThemeProbe.Translation(later));
 		});
 	}
 
@@ -164,10 +179,10 @@ public class ThemeTransitionTests : GtkTestBase
 			};
 			using var host = new Host(new Grid { Children = { pane } });
 			Assert.True(Pump(() => Moving(pane)), "the pane did not start its transition");
-			Assert.Equal(-120f, pane.Translation.X, 1);
-			Assert.Equal(0f, pane.Translation.Y, 1);
+			Assert.Equal(-120f, ThemeProbe.Translation(pane).X, 1);
+			Assert.Equal(0f, ThemeProbe.Translation(pane).Y, 1);
 			Advance(1000);
-			Assert.Equal(Vector3.Zero, pane.Translation);
+			Assert.Equal(Vector3.Zero, ThemeProbe.Translation(pane));
 		});
 	}
 
@@ -194,12 +209,12 @@ public class ThemeTransitionTests : GtkTestBase
 			};
 			using var host = new Host(new Grid { Children = { pane, popup } });
 			Assert.True(Pump(() => Moving(pane) && Moving(popup)));
-			Assert.Equal(50f, pane.Translation.Y, 1);
-			Assert.Equal(new Vector3(8, -12, 0), popup.Translation);
+			Assert.Equal(50f, ThemeProbe.Translation(pane).Y, 1);
+			Assert.Equal(new Vector3(8, -12, 0), ThemeProbe.Translation(popup));
 			Assert.Equal(0.0, popup.Opacity, 3);
 			Advance(1000);
-			Assert.Equal(Vector3.Zero, pane.Translation);
-			Assert.Equal(Vector3.Zero, popup.Translation);
+			Assert.Equal(Vector3.Zero, ThemeProbe.Translation(pane));
+			Assert.Equal(Vector3.Zero, ThemeProbe.Translation(popup));
 			Assert.Equal(1.0, popup.Opacity, 3);
 		});
 	}
@@ -287,6 +302,65 @@ public class ThemeTransitionTests : GtkTestBase
 		});
 	}
 
+	[Theory]
+	[InlineData(false)]
+	[InlineData(true)]
+	public void A_child_that_leaves_a_panel_can_be_moved_into_a_single_child_host_while_it_exits(bool contentControl)
+	{
+		Run(() =>
+		{
+			using var clock = new ManualClock();
+			var panel = Panel(new AddDeleteThemeTransition());
+			var moved = Box();
+			panel.Children.Add(moved);
+			var border = new Border { Width = 120, Height = 60 };
+			var content = new ContentControl { Width = 120, Height = 60 };
+			var root = new StackPanel();
+			root.Children.Add(panel);
+			root.Children.Add(border);
+			root.Children.Add(content);
+			using var host = new Host(root);
+			Assert.True(Pump(() => moved.IsLoaded));
+			panel.Children.Remove(moved);
+			if (contentControl)
+				content.Content = moved;
+			else
+				border.Child = moved;
+			var peers = ((System.Windows.Controls.Panel)panel.Peer).Children;
+			Assert.Equal(0, peers.Count);
+			var owner = contentControl ? (FrameworkElement)content : border;
+			Assert.Same(owner, moved.Parent);
+			Advance(2000);
+			Assert.Same(owner, moved.Parent);
+			Assert.True(moved.Peer.IsHitTestVisible);
+			Assert.True(Pump(() => moved.IsLoaded && moved.ActualWidth > 0), "the moved child was not shown");
+		});
+	}
+
+	[Fact]
+	public void Theme_motion_leaves_the_Translation_the_app_set_alone()
+	{
+		Run(() =>
+		{
+			using var clock = new ManualClock();
+			var panel = Panel(new AddDeleteThemeTransition());
+			var a = Box();
+			panel.Children.Add(a);
+			using var host = new Host(panel);
+			Assert.True(Pump(() => a.IsLoaded));
+			var b = Box();
+			panel.Children.Add(b);
+			Assert.True(Pump(() => Moving(b)));
+			b.Translation = new Vector3(0, 0, 32);
+			Advance(30);
+			Assert.Equal(new Vector3(0, 0, 32), b.Translation);
+			Advance(2000);
+			Assert.False(Moving(b));
+			Assert.Equal(new Vector3(0, 0, 32), b.Translation);
+			Assert.Equal(Vector3.One, b.Scale);
+		});
+	}
+
 	[Fact]
 	public void Removing_without_an_exit_transition_removes_at_once()
 	{
@@ -319,18 +393,18 @@ public class ThemeTransitionTests : GtkTestBase
 			panel.Children.Add(b);
 			using var host = new Host(panel);
 			Assert.True(Pump(() => a.IsLoaded && b.IsLoaded));
-			Pump(() => false, 300);
+			Settle(a, b);
 			AnimationClock.Advance(TimeSpan.FromSeconds(2));
 			panel.Children.Insert(0, Box(30));
 			Assert.True(Pump(() => Moving(b)), "the moved child did not start sliding");
-			Assert.InRange(b.Translation.Y, -30.5, -29.5);
+			Assert.InRange(ThemeProbe.Translation(b).Y, -30.5, -29.5);
 			Advance(100);
-			Assert.InRange(b.Translation.Y, -29.9, -0.1);
+			Assert.InRange(ThemeProbe.Translation(b).Y, -29.9, -0.1);
 			Advance(2000);
-			Assert.Equal(0f, b.Translation.Y, 2);
-			Pump(() => false, 400);
+			Assert.Equal(0f, ThemeProbe.Translation(b).Y, 2);
+			Settle(b);
 			Assert.False(Moving(b), "the move retriggered itself");
-			Assert.Equal(0f, b.Translation.Y, 2);
+			Assert.Equal(0f, ThemeProbe.Translation(b).Y, 2);
 		});
 	}
 
@@ -346,13 +420,13 @@ public class ThemeTransitionTests : GtkTestBase
 			panel.Children.Add(moving);
 			using var host = new Host(panel);
 			Assert.True(Pump(() => moving.IsLoaded));
-			Pump(() => false, 300);
+			Settle(moving);
 			AnimationClock.Advance(TimeSpan.FromSeconds(2));
 			panel.Children.Insert(0, Box(25));
 			Assert.True(Pump(() => Moving(moving)));
-			Assert.InRange(moving.Translation.Y, -25.5, -24.5);
+			Assert.InRange(ThemeProbe.Translation(moving).Y, -25.5, -24.5);
 			Advance(2000);
-			Assert.Equal(0f, moving.Translation.Y, 2);
+			Assert.Equal(0f, ThemeProbe.Translation(moving).Y, 2);
 		});
 	}
 
@@ -367,12 +441,13 @@ public class ThemeTransitionTests : GtkTestBase
 			panel.Children.Add(b);
 			using var host = new Host(panel);
 			Assert.True(Pump(() => b.IsLoaded));
-			Pump(() => false, 300);
+			Settle(b);
 			AnimationClock.Advance(TimeSpan.FromSeconds(2));
+			float before = ThemeProbe.Visual(b).LayoutPosition.Y;
 			panel.Children.Insert(0, Box(30));
-			Pump(() => false, 400);
+			SettleAfterMove(b, before, 30);
 			Assert.False(Moving(b));
-			Assert.Equal(Vector3.Zero, b.Translation);
+			Assert.Equal(Vector3.Zero, ThemeProbe.Translation(b));
 		});
 	}
 
@@ -416,10 +491,10 @@ public class ThemeTransitionTests : GtkTestBase
 			var replacement = Box();
 			control.Content = replacement;
 			Assert.True(Pump(() => Moving(replacement)), "the new content did not start its transition");
-			Assert.Equal(new Vector3(24, 0, 0), replacement.Translation);
+			Assert.Equal(new Vector3(24, 0, 0), ThemeProbe.Translation(replacement));
 			Assert.Equal(0.0, replacement.Opacity, 3);
 			Advance(1000);
-			Assert.Equal(Vector3.Zero, replacement.Translation);
+			Assert.Equal(Vector3.Zero, ThemeProbe.Translation(replacement));
 			Assert.Equal(1.0, replacement.Opacity, 3);
 		});
 	}
@@ -480,9 +555,9 @@ public class ThemeTransitionTests : GtkTestBase
 			frame.Navigate(typeof(PageOne), null!, new DrillInNavigationTransitionInfo());
 			var one = (Page)frame.Content;
 			Assert.True(Pump(() => Moving(one)), "the page did not start its drill in");
-			Assert.Equal(0.84f, one.Scale.X, 3);
+			Assert.Equal(0.84f, ThemeProbe.Scale(one).X, 3);
 			Advance(1000);
-			Assert.Equal(1.0f, one.Scale.X, 3);
+			Assert.Equal(1.0f, ThemeProbe.Scale(one).X, 3);
 
 			frame.Navigate(typeof(PageTwo), null!, new SlideNavigationTransitionInfo
 			{
@@ -490,16 +565,16 @@ public class ThemeTransitionTests : GtkTestBase
 			});
 			var two = (Page)frame.Content;
 			Assert.True(Pump(() => Moving(two)));
-			Assert.True(two.Translation.X < 0);
+			Assert.True(ThemeProbe.Translation(two).X < 0);
 			Advance(1000);
-			Assert.Equal(Vector3.Zero, two.Translation);
+			Assert.Equal(Vector3.Zero, ThemeProbe.Translation(two));
 
 			frame.GoBack(new DrillInNavigationTransitionInfo());
 			var back = (Page)frame.Content;
 			Assert.True(Pump(() => Moving(back)));
-			Assert.Equal(1.06f, back.Scale.X, 3);
+			Assert.Equal(1.06f, ThemeProbe.Scale(back).X, 3);
 			Advance(1000);
-			Assert.Equal(1.0f, back.Scale.X, 3);
+			Assert.Equal(1.0f, ThemeProbe.Scale(back).X, 3);
 		});
 	}
 
@@ -542,9 +617,9 @@ public class ThemeTransitionTests : GtkTestBase
 			var next = Box();
 			control.Content = next;
 			Assert.True(Pump(() => Moving(next)));
-			Assert.Equal(0.84f, next.Scale.X, 3);
+			Assert.Equal(0.84f, ThemeProbe.Scale(next).X, 3);
 			Advance(1000);
-			Assert.Equal(1.0f, next.Scale.X, 3);
+			Assert.Equal(1.0f, ThemeProbe.Scale(next).X, 3);
 		});
 	}
 }
