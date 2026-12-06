@@ -88,7 +88,7 @@ public sealed partial class InteractionTracker
 		if (_mode != Mode.CustomAnimation || _scaleAnimation == 0)
 			return;
 		float scale = Scale;
-		var position = Position + _scaleCenter * (scale - _lastScale);
+		var position = ClampPosition(Position + _scaleCenter * (scale - _lastScale));
 		_lastScale = scale;
 		_quiet = true;
 		try

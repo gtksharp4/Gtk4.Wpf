@@ -18,7 +18,7 @@ namespace Gtk4.WinUI.Tests;
 /// </summary>
 public sealed class InteractionSourceTests : GtkTestBase, IDisposable
 {
-	static readonly double Lam = -60 * Math.Log(0.95);
+	static readonly double Lam = -Math.Log(1 - 0.95);
 
 	TimeSpan _now = TimeSpan.FromSeconds(10);
 	readonly Func<TimeSpan> _oldTime = VisualInteractionSource.TimeSource;
@@ -93,10 +93,13 @@ public sealed class InteractionSourceTests : GtkTestBase, IDisposable
 		{
 			var s = NewSetup();
 			Press(s);
-			Assert.Equal("Interacting", s.Tracker.StateName);
-			Assert.Equal("Interacting", s.Owner.Last);
+			Assert.Equal("Idle", s.Tracker.StateName);
+			Move(s, new Wpf.Point(50, 48));
+			Assert.Equal("Idle", s.Tracker.StateName);
 			for (int i = 1; i <= 5; i++)
 				Move(s, new Wpf.Point(50, 50 - 10 * i));
+			Assert.Equal("Interacting", s.Tracker.StateName);
+			Assert.Equal("Interacting", s.Owner.Last);
 			// Dragging up by 50 px scrolls the content down: the position grows.
 			Assert.Equal(new Vector3(500, 550, 0), s.Tracker.Position);
 			Assert.Equal(new Vector3(0, 50, 0), s.Source.Position);
@@ -116,7 +119,7 @@ public sealed class InteractionSourceTests : GtkTestBase, IDisposable
 	}
 
 	[Fact]
-	public void A_drag_that_stalls_before_the_release_ends_without_inertia()
+	public void A_drag_that_stalls_before_the_release_passes_through_inertia_and_rests_at_once()
 	{
 		Run(() =>
 		{
@@ -126,9 +129,55 @@ public sealed class InteractionSourceTests : GtkTestBase, IDisposable
 			Move(s, new Wpf.Point(50, 10));
 			_now += TimeSpan.FromMilliseconds(400);
 			Release(s, new Wpf.Point(50, 10));
-			Assert.Equal("Idle", s.Tracker.StateName);
-			Assert.DoesNotContain("Inertia", s.Owner.States);
+			Assert.Equal("Inertia", s.Tracker.StateName);
+			Assert.Equal(Vector3.Zero, s.Owner.Inertia!.PositionVelocityInPixelsPerSecond);
+			RunToIdle(s.Tracker);
+			Assert.Equal(new[] { "Interacting", "Inertia", "Idle" }, s.Owner.States.ToArray());
 			Assert.Equal(540f, s.Tracker.Position.Y);
+		});
+	}
+
+	[Fact]
+	public void A_press_without_movement_leaves_the_trackers_alone_and_a_source_with_no_enabled_axis_ignores_it()
+	{
+		Run(() =>
+		{
+			var s = NewSetup();
+			Press(s);
+			Move(s, new Wpf.Point(52, 51));
+			Release(s, new Wpf.Point(52, 51));
+			Assert.Equal("Idle", s.Tracker.StateName);
+			Assert.Empty(s.Owner.States);
+			Assert.False(WpfInput.Mouse.Captured == s.Element.Peer);
+
+			var off = NewSetup(source =>
+			{
+				source.PositionXSourceMode = InteractionSourceMode.Disabled;
+				source.PositionYSourceMode = InteractionSourceMode.Disabled;
+			});
+			Press(off);
+			Move(off, new Wpf.Point(50, 0));
+			Assert.Equal("Idle", off.Tracker.StateName);
+			Assert.Equal(500f, off.Tracker.Position.Y);
+			Release(off, new Wpf.Point(50, 0));
+		});
+	}
+
+	[Fact]
+	public void Removing_the_source_during_a_drag_ends_the_interaction_of_the_tracker()
+	{
+		Run(() =>
+		{
+			var s = NewSetup();
+			Press(s);
+			Move(s, new Wpf.Point(50, 30));
+			Move(s, new Wpf.Point(50, 10));
+			Assert.Equal("Interacting", s.Tracker.StateName);
+			s.Tracker.InteractionSources.Remove(s.Source);
+			Assert.NotEqual("Interacting", s.Tracker.StateName);
+			RunToIdle(s.Tracker);
+			s.Tracker.TryUpdatePosition(new Vector3(7, 8, 0));
+			Assert.Equal(new Vector3(7, 8, 0), s.Tracker.Position);
 		});
 	}
 
@@ -146,6 +195,8 @@ public sealed class InteractionSourceTests : GtkTestBase, IDisposable
 			for (int i = 1; i <= 4; i++)
 				Move(s, new Wpf.Point(50 - 10 * i, 50 - 10 * i));
 			Release(s, new Wpf.Point(10, 10));
+			Assert.Equal("Inertia", s.Tracker.StateName);
+			Step();
 			Assert.Equal("Idle", s.Tracker.StateName);
 			Assert.Equal(new Vector3(500, 540, 0), s.Tracker.Position);
 		});
@@ -257,6 +308,8 @@ public sealed class InteractionSourceTests : GtkTestBase, IDisposable
 			});
 			_modifiers = WpfInput.ModifierKeys.Shift;
 			s.Element.Peer.RaiseMouseWheel(-120);
+			Assert.Equal("Inertia", s.Tracker.StateName);
+			Step();
 			Assert.Equal("Idle", s.Tracker.StateName);
 			Assert.Equal(new Vector3(548, 500, 0), s.Tracker.Position);
 			Assert.Contains("Interacting", s.Owner.States);
@@ -293,6 +346,8 @@ public sealed class InteractionSourceTests : GtkTestBase, IDisposable
 			s.Element.Peer.RaiseMouseWheel(120);
 			Assert.Equal(1.1f, s.Tracker.Scale, 3);
 			Assert.Equal(1.1f, s.Source.Scale, 3);
+			Assert.Equal("Inertia", s.Tracker.StateName);
+			Step();
 			Assert.Equal("Idle", s.Tracker.StateName);
 			s.Element.Peer.RaiseMouseWheel(-480);
 			Assert.Equal(1f, s.Tracker.Scale, 3);

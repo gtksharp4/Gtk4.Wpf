@@ -107,7 +107,7 @@ public sealed partial class InteractionTracker : CompositionObject
 
 	public Vector3 Position => Get<Vector3>("Position");
 
-	/// <summary>The part of the speed inertia of the position keeps per 1/60 second (0.95 when null).</summary>
+	/// <summary>The part of its velocity inertia of the position loses per second (0.95 when null); nearer 1 stops sooner.</summary>
 	public Vector3? PositionInertiaDecayRate
 	{
 		get => Get<Vector3?>("PositionInertiaDecayRate");
@@ -175,6 +175,33 @@ public sealed partial class InteractionTracker : CompositionObject
 		MirrorValues();
 	}
 
+	/// <summary>A custom animation writes values: they stay within the ranges, as in WinUI.</summary>
+	void ClampAnimated(bool scale)
+	{
+		if (_mode != Mode.CustomAnimation)
+			return;
+		_quiet = true;
+		try
+		{
+			if (scale)
+			{
+				float clamped = ClampScale(Scale);
+				if (clamped != Scale)
+					Assign("Scale", clamped);
+			}
+			else
+			{
+				var clamped = ClampPosition(Position);
+				if (clamped != Position)
+					Assign("Position", clamped);
+			}
+		}
+		finally
+		{
+			_quiet = false;
+		}
+	}
+
 	internal override void OnChanged(string name)
 	{
 		if (_quiet)
@@ -182,9 +209,11 @@ public sealed partial class InteractionTracker : CompositionObject
 		switch (name)
 		{
 			case "Position":
+				ClampAnimated(false);
 				RaiseValuesChanged(_currentRequest);
 				break;
 			case "Scale":
+				ClampAnimated(true);
 				AdjustForScaleChange();
 				RaiseValuesChanged(_currentRequest);
 				break;
@@ -254,7 +283,7 @@ public sealed partial class InteractionTracker : CompositionObject
 	/// <summary>
 	/// Starts an animation of the position (a key frame, expression or natural motion animation of a Vector3). The
 	/// tracker is in the custom animation state until a key frame or natural motion animation ends (then it is idle),
-	/// or for as long as an expression animation runs. The animation's values are not clamped.
+	/// or for as long as an expression animation runs. The values are clamped to the ranges as the animation writes them.
 	/// </summary>
 	public int TryUpdatePositionWithAnimation(CompositionAnimation animation)
 	{

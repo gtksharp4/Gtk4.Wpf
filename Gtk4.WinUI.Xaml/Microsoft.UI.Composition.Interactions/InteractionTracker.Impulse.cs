@@ -11,11 +11,15 @@ public sealed partial class InteractionTracker
 		if (_mode == Mode.Interacting)
 			return;
 		var decay = PositionInertiaDecayRate;
-		float x = distanceX * DecayConstant(decay?.X ?? DefaultDecayRate);
-		float y = distanceY * DecayConstant(decay?.Y ?? DefaultDecayRate);
+		float x = distanceX * (float)DecayConstant(decay?.X ?? DefaultDecayRate);
+		float y = distanceY * (float)DecayConstant(decay?.Y ?? DefaultDecayRate);
 		StartInertia(0, new Vector3(x, y, 0), 0f, true, null);
 	}
 
-	/// <summary>The velocity per pixel the inertia carries: the speed that carries the position one pixel.</summary>
-	static float DecayConstant(float decayRate) => (float)(-60.0 * Math.Log(Math.Min(0.999, Math.Max(0.001, decayRate))));
+	/// <summary>
+	/// The exponential rate of the inertia per second, and the velocity per pixel the inertia carries. The decay rate is
+	/// the part of the velocity lost per second (as WinUI documents it: the nearer to 1, the sooner it stops).
+	/// </summary>
+	static double DecayConstant(double decayRate) =>
+		-Math.Log(1.0 - Math.Min(0.999, Math.Max(0.001, decayRate)));
 }

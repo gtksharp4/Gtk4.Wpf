@@ -32,6 +32,9 @@ public class VisualInteractionSource : CompositionObject, ICompositionInteractio
 
 	const float ScalePerNotch = 0.1f;
 
+	/// <summary>How far (in pixels, per axis) a redirected mouse press must move before the drag starts.</summary>
+	const double DragThreshold = 4;
+
 	/// <summary>The input the velocity at the end of a drag is taken from.</summary>
 	static readonly TimeSpan VelocityWindow = TimeSpan.FromMilliseconds(100);
 
@@ -49,6 +52,8 @@ public class VisualInteractionSource : CompositionObject, ICompositionInteractio
 	Xaml.UIElement? _element;
 	bool _hooked;
 	bool _redirected;
+	bool _armed;
+	Wpf.Point _press;
 	Wpf.Point _last;
 	Vector2 _travel;
 	List<CompositionConditionalValue> _deltaX = new List<CompositionConditionalValue>();
@@ -145,22 +150,36 @@ public class VisualInteractionSource : CompositionObject, ICompositionInteractio
 
 	/// <summary>
 	/// Starts moving the trackers with the pointer: call it from a PointerPressed handler of the source's element.
-	/// The drag lasts until the button is released; it does nothing when no tracker uses the source.
+	/// Real WinUI redirects touch only; the engine has no touch, so the left mouse button is redirected here. The
+	/// trackers start interacting (and the element captures the mouse) once the pointer has moved 4 px, so a plain click
+	/// is left to the children; it does nothing when every source mode is disabled or no tracker uses the source. The
+	/// drag lasts until the button is released.
 	/// </summary>
 	public void TryRedirectForManipulation(PointerPoint pointerPoint)
 	{
 		if (pointerPoint == null)
 			throw new ArgumentNullException(nameof(pointerPoint));
-		if (_trackers.Count == 0 || _element == null || _redirected)
+		if (_trackers.Count == 0 || _element == null || _redirected || _armed)
 			return;
-		_redirected = true;
+		if (PositionXSourceMode == InteractionSourceMode.Disabled && PositionYSourceMode == InteractionSourceMode.Disabled
+			&& ScaleSourceMode == InteractionSourceMode.Disabled)
+			return;
+		_armed = true;
 		_last = new Wpf.Point(pointerPoint.Position.X, pointerPoint.Position.Y);
+		_press = _last;
+	}
+
+	/// <summary>The drag moved past the threshold: the trackers start interacting and the element takes the mouse.</summary>
+	void Engage()
+	{
+		_armed = false;
+		_redirected = true;
 		_travel = Vector2.Zero;
 		_samples.Clear();
 		Assign("Position", Vector3.Zero);
 		foreach (var tracker in _trackers.ToArray())
 			tracker.BeginInteraction();
-		_element.Peer.CaptureMouse();
+		_element!.Peer.CaptureMouse();
 	}
 
 	// ---- the trackers ----------------------------------------------------------------------------------------
@@ -174,9 +193,16 @@ public class VisualInteractionSource : CompositionObject, ICompositionInteractio
 
 	internal void Detach(InteractionTracker tracker)
 	{
-		_trackers.Remove(tracker);
-		if (_trackers.Count == 0 && _redirected)
-			EndDrag();
+		if (!_trackers.Remove(tracker))
+			return;
+		if (_redirected)
+			tracker.EndInteraction(Vector3.Zero, 0, Vector3.Zero);
+		if (_trackers.Count == 0)
+		{
+			_armed = false;
+			if (_redirected)
+				EndDrag();
+		}
 	}
 
 	void Hook()
@@ -195,14 +221,22 @@ public class VisualInteractionSource : CompositionObject, ICompositionInteractio
 
 	void OnMove(object sender, WpfInput.MouseEventArgs e)
 	{
-		if (!_redirected)
+		if (!_redirected && !_armed)
 			return;
 		if (e.LeftButton != WpfInput.MouseButtonState.Pressed)
 		{
-			EndDrag();
+			if (_redirected)
+				EndDrag();
+			_armed = false;
 			return;
 		}
 		var point = e.GetPosition(_element!.Peer);
+		if (_armed)
+		{
+			if (Math.Abs(point.X - _press.X) < DragThreshold && Math.Abs(point.Y - _press.Y) < DragThreshold)
+				return;
+			Engage();
+		}
 		var raw = new Vector2((float)(_last.X - point.X), (float)(_last.Y - point.Y));
 		_last = point;
 		if (raw == Vector2.Zero)
@@ -231,12 +265,14 @@ public class VisualInteractionSource : CompositionObject, ICompositionInteractio
 
 	void OnUp(object sender, WpfInput.MouseButtonEventArgs e)
 	{
+		_armed = false;
 		if (_redirected)
 			EndDrag();
 	}
 
 	void OnCaptureLost(object sender, WpfInput.MouseEventArgs e)
 	{
+		_armed = false;
 		if (_redirected)
 			EndDrag();
 	}

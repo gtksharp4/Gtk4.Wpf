@@ -36,8 +36,8 @@ public sealed partial class InteractionTracker
 
 	/// <summary>
 	/// Starts (or adds to) inertia with the velocities (pixels per second, and percent per second for the scale). The
-	/// speed decays by the decay rate each 1/60 second, so an axis moves on by velocity / (60 * -ln(rate)) before it
-	/// rests; the modifiers then change where it goes.
+	/// speed decays at lam = -ln(1 - rate) per second (the decay rate is the part of the velocity lost per second, so a
+	/// value nearer 1 stops sooner), so an axis moves on by velocity / lam before it rests; the modifiers then change where it goes.
 	/// </summary>
 	void StartInertia(int id, Vector3 velocity, float scalePercentVelocity, bool impulse, Vector3? center)
 	{
@@ -75,7 +75,8 @@ public sealed partial class InteractionTracker
 
 		IsInertiaFromImpulse = impulse;
 		IsPositionRoundingSuggested = false;
-		if (x.Done && y.Done && scale.Done)
+		// Input that ends always passes through inertia (as WinUI does), even when nothing moves on.
+		if (x.Done && y.Done && scale.Done && previous != Mode.Interacting)
 		{
 			if (previous != Mode.Idle)
 				EnterIdle(id);
@@ -108,8 +109,7 @@ public sealed partial class InteractionTracker
 
 	static Axis MakeAxis(double start, double velocity, double decayRate, double min, double max, double restSpeed)
 	{
-		double rate = Math.Min(0.999, Math.Max(0.001, decayRate));
-		double lam = -60.0 * Math.Log(rate);
+		double lam = DecayConstant(decayRate);
 		return new Axis
 		{
 			Start = start,

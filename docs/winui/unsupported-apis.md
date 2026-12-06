@@ -232,11 +232,11 @@ Implemented types whose behaviour has a documented gap (the type exists, so it i
 - `Microsoft.UI.Composition.Interactions`: `InteractionTracker` is a real state machine (idle, interacting, inertia, custom
   animation) on the animation clock, and its owner callbacks and `ValuesChanged` are raised synchronously (the real ones are
   asynchronous). Not in the metadata, so chosen here: `MinPosition`/`MaxPosition` start at zero and `MinScale`/`MaxScale` at 1;
-  the decay rate is the part of the speed kept per 1/60 s (0.95 when null); inertia ends below 2 px/s (2 %/s for the scale);
+  the decay rate is the part of the velocity lost per second (0.95 when null; nearer 1 stops sooner, as documented); input that ends always passes through inertia (even with no velocity); inertia ends below 2 px/s (2 %/s for the scale); custom animations are clamped to the ranges;
   `ManipulationRedirectionMode` starts at `CapableTouchpadOnly`, the source modes at `Disabled`, the rails off and every axis of
   `PointerWheelConfig` enabled; the `centerPoint` of `TryUpdateScale*` is a point of the content at scale 1 that stays under the
   viewport; a request that arrives in inertia or in a custom animation stops it (idle) unless it starts a motion; a second
-  custom animation request does not raise `CustomAnimationStateEntered` again. Input of a `VisualInteractionSource` comes
+  custom animation request does not raise `CustomAnimationStateEntered` again. Real WinUI redirects touch only; the layer redirects the left mouse button of `TryRedirectForManipulation` (engine has no touch), and the trackers start interacting and the element captures the mouse only after a 4 px move, and not at all when every source mode is disabled. Input of a `VisualInteractionSource` comes
   only from the engine's mouse events on the element of the visual (`ElementCompositionPreview.GetElementVisual`): a drag
   after `TryRedirectForManipulation`, the wheel (a notch carries 48 px by inertia, Shift scrolls X, Ctrl scales by 0.1 per
   notch about the pointer). The engine delivers no pinch or touch manipulation, and a touchpad is not told apart from a wheel,

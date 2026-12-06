@@ -61,8 +61,8 @@ sealed class RecordingOwner : IInteractionTrackerOwner
 /// <summary>The InteractionTracker state machine, its inertia and its modifiers on the manual animation clock.</summary>
 public sealed class InteractionTrackerTests : IDisposable
 {
-	/// <summary>The decay constant of the default rate 0.95 per 1/60 second.</summary>
-	static readonly double Lam = -60 * Math.Log(0.95);
+	/// <summary>The decay constant of the default rate 0.95 (the part of the velocity lost per second).</summary>
+	static readonly double Lam = -Math.Log(1 - 0.95);
 
 	readonly Compositor _c = new Compositor();
 	readonly RecordingOwner _owner = new RecordingOwner();
@@ -205,6 +205,8 @@ public sealed class InteractionTrackerTests : IDisposable
 		Assert.Equal("Interacting", b.StateName);
 		Assert.True(ownerB.Interacting!.IsFromBinding);
 		a.EndInteraction(Vector3.Zero, 0, Vector3.Zero);
+		Assert.Equal("Inertia", b.StateName);
+		Step();
 		Assert.Equal("Idle", b.StateName);
 		Assert.True(ownerB.Idle!.IsFromBinding);
 	}
@@ -262,7 +264,7 @@ public sealed class InteractionTrackerTests : IDisposable
 	{
 		var slow = NewTracker();
 		var fast = NewTracker();
-		fast.PositionInertiaDecayRate = new Vector3(0.5f, 0.5f, 0.5f);
+		fast.PositionInertiaDecayRate = new Vector3(0.99f, 0.99f, 0.99f);
 		slow.TryUpdatePositionWithAdditionalVelocity(new Vector3(300, 0, 0));
 		fast.TryUpdatePositionWithAdditionalVelocity(new Vector3(300, 0, 0));
 		int slowFrames = 0, fastFrames = 0;
@@ -273,7 +275,7 @@ public sealed class InteractionTrackerTests : IDisposable
 		while (fast.IsActive() && fastFrames++ < 3000)
 			Step();
 		Assert.True(fast.Position.X < slow.Position.X);
-		Assert.Equal(300 / (-60 * Math.Log(0.5)), fast.Position.X, 0);
+		Assert.Equal(300 / -Math.Log(1 - 0.99), fast.Position.X, 0);
 		Assert.True(fastFrames < slowFrames);
 	}
 
@@ -463,6 +465,8 @@ public sealed class InteractionTrackerTests : IDisposable
 		Assert.Equal(new[] { a, b, c, d }, _owner.Ignored);
 		Assert.Equal(Vector3.Zero, tracker.Position);
 		tracker.EndInteraction(Vector3.Zero, 0, Vector3.Zero);
+		Assert.Equal("Inertia", _owner.Last);
+		Step();
 		Assert.Equal("Idle", _owner.Last);
 		tracker.TryUpdatePosition(new Vector3(5, 5, 0));
 		Assert.Equal(new Vector3(5, 5, 0), tracker.Position);
@@ -487,6 +491,44 @@ public sealed class InteractionTrackerTests : IDisposable
 		Assert.Equal("Idle", _owner.Last);
 		Assert.Equal(id, _owner.Idle!.RequestId);
 		Assert.Equal(new Vector3(400, 200, 0), tracker.Position);
+	}
+
+	[Fact]
+	public void A_custom_animation_stays_within_the_position_and_scale_ranges()
+	{
+		var tracker = NewTracker(maxX: 100, maxY: 100);
+		var animation = _c.CreateVector3KeyFrameAnimation();
+		animation.Duration = TimeSpan.FromMilliseconds(400);
+		animation.InsertKeyFrame(1f, new Vector3(900, -50, 0));
+		tracker.TryUpdatePositionWithAnimation(animation);
+		for (int i = 0; i < 40 && tracker.StateName == "CustomAnimation"; i++)
+		{
+			Step();
+			Assert.InRange(tracker.Position.X, 0, 100);
+			Assert.InRange(tracker.Position.Y, 0, 100);
+		}
+		Assert.Equal(new Vector3(100, 0, 0), tracker.Position);
+		Assert.All(_owner.Values, v => Assert.InRange(v.Position.X, 0, 100));
+	}
+
+	[Fact]
+	public void A_decay_rate_nearer_one_loses_the_velocity_sooner()
+	{
+		var gentle = NewTracker();
+		gentle.PositionInertiaDecayRate = new Vector3(0.5f, 0.5f, 0.5f);
+		var sharp = NewTracker();
+		sharp.PositionInertiaDecayRate = new Vector3(0.99f, 0.99f, 0.99f);
+		gentle.TryUpdatePositionWithAdditionalVelocity(new Vector3(300, 0, 0));
+		sharp.TryUpdatePositionWithAdditionalVelocity(new Vector3(300, 0, 0));
+		Assert.Equal(300 / -Math.Log(1 - 0.5), gentle.NaturalRestingPosition.X, 1);
+		Assert.Equal(300 / -Math.Log(1 - 0.99), sharp.NaturalRestingPosition.X, 1);
+		Assert.True(sharp.NaturalRestingPosition.X < gentle.NaturalRestingPosition.X);
+		int gentleFrames = 0, sharpFrames = 0;
+		while (gentle.IsActive() && gentleFrames++ < 3000)
+			Step();
+		while (sharp.IsActive() && sharpFrames++ < 3000)
+			Step();
+		Assert.True(sharpFrames < gentleFrames);
 	}
 
 	[Fact]
