@@ -164,7 +164,7 @@ public class CommandBarDepthTests : GtkTestBase
 			var add = new AppBarButton { Label = "Add" };
 			add.Click += (s, e) => clicks++;
 			var peer = FrameworkElementAutomationPeer.CreatePeerForElement(add);
-			Assert.IsType<ButtonAutomationPeer>(peer);
+			Assert.IsType<AppBarButtonAutomationPeer>(peer);
 			((IInvokeProvider)peer.GetPattern(PatternInterface.Invoke)!).Invoke();
 			Assert.True(LayoutHarness.Pump(() => clicks == 1), "the click was not raised");
 		});
