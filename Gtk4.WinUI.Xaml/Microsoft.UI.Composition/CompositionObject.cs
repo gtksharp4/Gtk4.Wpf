@@ -80,6 +80,7 @@ public partial class CompositionObject : IDisposable, IAnimationObject
 			previous.RemoveRenderParent(this);
 		_values[name] = value;
 		CompositionChanges.Stamp++;
+		Compositor.OnObjectChanged();
 		if (value is CompositionObject next)
 			next.AddRenderParent(this);
 		OnChanged(name);
@@ -129,6 +130,9 @@ public partial class CompositionObject : IDisposable, IAnimationObject
 		name = propertyName;
 		component = -1;
 		degrees = false;
+		// A name defined as a whole wins over the "Property.Component" reading ("Blur.BlurAmount" of an effect brush).
+		if (IsDefined(propertyName))
+			return true;
 		int dot = propertyName.IndexOf('.');
 		if (dot >= 0)
 		{

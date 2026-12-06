@@ -123,6 +123,11 @@ static partial class CompositionRenderer
 						PaintVisual(ctx, child, size);
 			});
 		}
+		if (layer.Effect != null)
+		{
+			PaintLayerEffect(cr, layer, layer.Effect, size);
+			return;
+		}
 		foreach (var child in layer.Children.Items)
 			PaintVisual(cr, child, size);
 	}

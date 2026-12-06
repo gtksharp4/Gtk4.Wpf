@@ -27,6 +27,9 @@ sealed class CompositionHost : Adorner
 
 	public Visual? Root { get; private set; }
 
+	/// <summary>The visual of the element the host draws over; lights that target it reach the tree.</summary>
+	internal Visual? OwnerVisual { get; set; }
+
 	internal override bool IsWidgetCreated => _area != null;
 
 	public void SetRoot(Visual? visual)

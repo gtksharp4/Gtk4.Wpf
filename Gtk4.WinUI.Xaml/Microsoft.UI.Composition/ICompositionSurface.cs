@@ -3,9 +3,9 @@ using System;
 namespace Microsoft.UI.Composition;
 
 /// <summary>
-/// An image a <see cref="CompositionSurfaceBrush"/> can draw: a <c>LoadedImageSurface</c> or a
-/// <see cref="CompositionVisualSurface"/>. The layer has no Direct3D drawing surfaces, so no other object
-/// implements it.
+/// An image a <see cref="CompositionSurfaceBrush"/> can draw: a <c>LoadedImageSurface</c>, a
+/// <see cref="CompositionVisualSurface"/>, a <see cref="CompositionDrawingSurface"/> or mipmap surface, or what an
+/// <see cref="ICompositionSurfaceFacade"/> stands for.
 /// </summary>
 public interface ICompositionSurface
 {
@@ -19,6 +19,8 @@ static class SurfacePixels
 	{
 		CompositionVisualSurface visual => visual.AcquireImage(),
 		global::Microsoft.UI.Xaml.Media.LoadedImageSurface loaded => loaded.AcquireImage(),
+		ISurfaceImageSource drawn => drawn.AcquireImage(),
+		ICompositionSurfaceFacade facade => Acquire(facade.GetRealSurface()),
 		_ => null,
 	};
 
@@ -30,6 +32,13 @@ static class SurfacePixels
 			loaded.PixelsChanged += changed;
 			return () => loaded.PixelsChanged -= changed;
 		}
+		if (surface is ISurfaceImageSource drawn)
+		{
+			drawn.PixelsChanged += changed;
+			return () => drawn.PixelsChanged -= changed;
+		}
+		if (surface is ICompositionSurfaceFacade facade)
+			return Subscribe(facade.GetRealSurface(), changed);
 		return null;
 	}
 }
