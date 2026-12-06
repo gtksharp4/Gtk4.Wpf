@@ -125,7 +125,8 @@ public class DesktopSiteBridgeTests : GtkTestBase
 			Assert.Throws<ArgumentException>(() => DesktopChildSiteBridge.Create(compositor, new Microsoft.UI.WindowId(0x99)));
 			Assert.Throws<ArgumentNullException>(() => DesktopChildSiteBridge.Create(null!, h.Window.AppWindow.Id));
 			Assert.Throws<ArgumentException>(() => DesktopAttachedSiteBridge.CreateFromWindowId(
-				h.Window.DispatcherQueue ?? Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread()!, new Microsoft.UI.WindowId(0x99)));
+				h.Window.DispatcherQueue ?? Microsoft.UI.Dispatching.DispatcherQueue.CreateForCurrentThread(),
+				new Microsoft.UI.WindowId(0x99)));
 
 			var bridge = DesktopChildSiteBridge.Create(compositor, h.Window.AppWindow.Id);
 			int closed = 0;
