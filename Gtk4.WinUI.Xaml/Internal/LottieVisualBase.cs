@@ -109,20 +109,20 @@ abstract class LottieVisualBase
 		SysMedia.PathFigure? _figure;
 
 		public void SetFillMode(bool evenOdd) =>
-			_geometry.FillRule = evenOdd ? System.Windows.Shapes.FillRule.EvenOdd
-				: System.Windows.Shapes.FillRule.Nonzero;
+			_geometry.FillRule = evenOdd ? global::System.Windows.Shapes.FillRule.EvenOdd
+				: global::System.Windows.Shapes.FillRule.Nonzero;
 
 		public void BeginFigure(float x, float y)
 		{
-			_figure = new SysMedia.PathFigure { StartPoint = new System.Windows.Point(x, y), IsFilled = true };
+			_figure = new SysMedia.PathFigure { StartPoint = new global::System.Windows.Point(x, y), IsFilled = true };
 		}
 
 		public void AddLine(float x, float y) =>
-			_figure!.Segments.Add(new SysMedia.LineSegment(new System.Windows.Point(x, y), true));
+			_figure!.Segments.Add(new SysMedia.LineSegment(new global::System.Windows.Point(x, y), true));
 
 		public void AddBezier(float x1, float y1, float x2, float y2, float x3, float y3) =>
-			_figure!.Segments.Add(new SysMedia.BezierSegment(new System.Windows.Point(x1, y1),
-				new System.Windows.Point(x2, y2), new System.Windows.Point(x3, y3), true));
+			_figure!.Segments.Add(new SysMedia.BezierSegment(new global::System.Windows.Point(x1, y1),
+				new global::System.Windows.Point(x2, y2), new global::System.Windows.Point(x3, y3), true));
 
 		public void EndFigure(bool closed)
 		{
