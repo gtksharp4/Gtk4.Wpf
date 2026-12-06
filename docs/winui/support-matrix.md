@@ -18,14 +18,14 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | Namespace | Implemented | Partial | Unsupported |
 |---|---|---|---|
 | `Microsoft.Graphics.DirectX` | 0 | 0 | 3 |
-| `Microsoft.UI` | 5 | 0 | 0 |
-| `Microsoft.UI.Composition` | 73 | 1 | 6 |
+| `Microsoft.UI` | 7 | 0 | 0 |
+| `Microsoft.UI.Composition` | 74 | 1 | 5 |
 | `Microsoft.UI.Composition.Scenes` | 0 | 0 | 9 |
-| `Microsoft.UI.Composition.SystemBackdrops` | 1 | 0 | 5 |
+| `Microsoft.UI.Composition.SystemBackdrops` | 9 | 0 | 0 |
 | `Microsoft.UI.Content` | 0 | 0 | 2 |
 | `Microsoft.UI.Dispatching` | 5 | 0 | 0 |
 | `Microsoft.UI.Input` | 22 | 0 | 0 |
-| `Microsoft.UI.System` | 0 | 0 | 1 |
+| `Microsoft.UI.System` | 1 | 0 | 0 |
 | `Microsoft.UI.Text` | 15 | 2 | 1 |
 | `Microsoft.UI.Windowing` | 16 | 0 | 0 |
 | `Microsoft.UI.Xaml` | 97 | 1 | 0 |
@@ -97,13 +97,14 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.System` | 5 | 0 | 0 |
 | `Windows.System.Threading` | 4 | 0 | 0 |
 | `Windows.UI` | 1 | 0 | 0 |
+| `Windows.UI.Composition` | 2 | 0 | 0 |
 | `Windows.UI.Core` | 3 | 0 | 0 |
 | `Windows.UI.Input.Inking` | 0 | 0 | 1 |
 | `Windows.UI.Popups` | 5 | 0 | 0 |
 | `Windows.UI.StartScreen` | 4 | 0 | 0 |
 | `Windows.UI.Text` | 3 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 1 | 0 | 0 |
-| **Total** | 1212 | 5 | 128 |
+| **Total** | 1226 | 5 | 121 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -117,9 +118,11 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
+| `ClosableNotifierHandler` | class | implemented |  |
 | `ColorHelper` | class | implemented |  |
 | `Colors` | class | implemented |  |
 | `DisplayId` | struct | implemented |  |
+| `IClosableNotifier` | interface | implemented |  |
 | `Win32Interop` | class | implemented |  |
 | `WindowId` | struct | implemented |  |
 
@@ -190,7 +193,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ExpressionAnimation` | class | implemented |  |
 | `IAnimationObject` | interface | implemented |  |
 | `ICompositionAnimationBase` | interface | implemented |  |
-| `ICompositionSupportsSystemBackdrop` | interface | unsupported | system backdrops (Mica, acrylic) are drawn by the Windows compositor behind the window; GTK has no equivalent |
+| `ICompositionSupportsSystemBackdrop` | interface | implemented |  |
 | `ICompositionSurface` | interface | implemented |  |
 | `ImplicitAnimationCollection` | class | implemented |  |
 | `InsetClip` | class | implemented |  |
@@ -226,12 +229,15 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `DesktopAcrylicController` | class | unsupported | system backdrops are drawn by the Windows compositor behind the window; GTK has no equivalent |
-| `DesktopAcrylicKind` | enum | unsupported | system backdrops are drawn by the Windows compositor behind the window; GTK has no equivalent |
-| `MicaController` | class | unsupported | system backdrops are drawn by the Windows compositor behind the window; GTK has no equivalent |
+| `DesktopAcrylicController` | class | implemented |  |
+| `DesktopAcrylicKind` | enum | implemented |  |
+| `ISystemBackdropController` | interface | implemented |  |
+| `ISystemBackdropControllerWithTargets` | interface | implemented |  |
+| `MicaController` | class | implemented |  |
 | `MicaKind` | enum | implemented |  |
-| `SystemBackdropConfiguration` | class | unsupported | system backdrops are drawn by the Windows compositor behind the window; GTK has no equivalent |
-| `SystemBackdropTheme` | enum | unsupported | system backdrops are drawn by the Windows compositor behind the window; GTK has no equivalent |
+| `SystemBackdropConfiguration` | class | implemented |  |
+| `SystemBackdropState` | enum | implemented |  |
+| `SystemBackdropTheme` | enum | implemented |  |
 
 ## Microsoft.UI.Content
 
@@ -281,7 +287,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `ThemeSettings` | class | unsupported | the namespace Microsoft.UI.System, once declared, makes every bare System.* reference in the layer's own Microsoft.UI.* code resolve into it; the type waits for a sweep of those references to global::System. The high-contrast reading it would give is available as Windows.UI.ViewManagement.AccessibilitySettings. |
+| `ThemeSettings` | class | implemented |  |
 
 ## Microsoft.UI.Text
 
@@ -1832,6 +1838,13 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
 | `Color` | struct | implemented |  |
+
+## Windows.UI.Composition
+
+| Type | Kind | Status | Missing members or reason |
+|---|---|---|---|
+| `CompositionBrush` | class | implemented |  |
+| `CompositionObject` | class | implemented |  |
 
 ## Windows.UI.Core
 
