@@ -26,7 +26,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.UI.Dispatching` | 5 | 0 | 0 |
 | `Microsoft.UI.Input` | 22 | 0 | 0 |
 | `Microsoft.UI.System` | 0 | 0 | 1 |
-| `Microsoft.UI.Text` | 15 | 2 | 1 |
+| `Microsoft.UI.Text` | 27 | 1 | 1 |
 | `Microsoft.UI.Windowing` | 16 | 0 | 0 |
 | `Microsoft.UI.Xaml` | 97 | 1 | 0 |
 | `Microsoft.UI.Xaml.Automation` | 6 | 0 | 0 |
@@ -101,9 +101,9 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.UI.Input.Inking` | 0 | 0 | 1 |
 | `Windows.UI.Popups` | 5 | 0 | 0 |
 | `Windows.UI.StartScreen` | 4 | 0 | 0 |
-| `Windows.UI.Text` | 3 | 0 | 0 |
+| `Windows.UI.Text` | 4 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 1 | 0 | 0 |
-| **Total** | 1212 | 5 | 128 |
+| **Total** | 1225 | 4 | 128 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -291,20 +291,31 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `FindOptions` | enum | implemented |  |
 | `FontWeights` | class | implemented |  |
 | `FormatEffect` | enum | implemented |  |
-| `ITextRange` | interface | partial | `CharacterFormat (listed)`, `ParagraphFormat (listed)` |
+| `ITextCharacterFormat` | interface | implemented |  |
+| `ITextParagraphFormat` | interface | implemented |  |
+| `ITextRange` | interface | implemented |  |
 | `ITextSelection` | interface | implemented |  |
 | `LetterCase` | enum | implemented |  |
+| `LineSpacingRule` | enum | implemented |  |
+| `LinkType` | enum | implemented |  |
+| `MarkerAlignment` | enum | implemented |  |
+| `MarkerStyle` | enum | implemented |  |
 | `MarkerType` | enum | implemented |  |
 | `ParagraphAlignment` | enum | implemented |  |
+| `ParagraphStyle` | enum | implemented |  |
 | `RangeGravity` | enum | implemented |  |
 | `RichEditMathMode` | enum | implemented |  |
 | `RichEditTextDocument` | class | partial | `GetMathML (listed)`, `SetMathML (listed)` |
 | `SelectionOptions` | enum | implemented |  |
 | `SelectionType` | enum | implemented |  |
+| `TabAlignment` | enum | implemented |  |
+| `TabLeader` | enum | implemented |  |
 | `TextConstants` | class | unsupported | the undefined and auto values are sentinels of the Windows rich edit engine that the metadata does not state |
 | `TextGetOptions` | enum | implemented |  |
 | `TextRangeUnit` | enum | implemented |  |
+| `TextScript` | enum | implemented |  |
 | `TextSetOptions` | enum | implemented |  |
+| `UnderlineType` | enum | implemented |  |
 
 ## Microsoft.UI.Windowing
 
@@ -1870,6 +1881,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
+| `FontStretch` | enum | implemented |  |
 | `FontStyle` | enum | implemented |  |
 | `FontWeight` | struct | implemented |  |
 | `TextDecorations` | enum | implemented |  |

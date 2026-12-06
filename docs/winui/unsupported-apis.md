@@ -244,8 +244,6 @@ Microsoft.UI.Xaml.Controls.InkToolbarPencilButton | part of the ink toolbar, whi
 Microsoft.UI.Xaml.Controls.InkToolbarToolButton | part of the ink toolbar, which needs an InkCanvas
 Microsoft.UI.Xaml.Controls.MapControl | needs a map service (Bing Maps tiles and a service token); there is no portable equivalent
 Microsoft.UI.Text.TextConstants | the undefined and auto values are sentinels of the Windows rich edit engine that the metadata does not state
-Microsoft.UI.Text.ITextRange.CharacterFormat | the RichEditBox holds plain text: there are no character formats
-Microsoft.UI.Text.ITextRange.ParagraphFormat | the RichEditBox holds plain text: there are no paragraph formats
 Microsoft.UI.Text.RichEditTextDocument.GetMathML | the RichEditBox does not render or edit math
 Microsoft.UI.Text.RichEditTextDocument.SetMathML | the RichEditBox does not render or edit math
 Microsoft.UI.System.ThemeSettings | the namespace Microsoft.UI.System, once declared, makes every bare System.* reference in the layer's own Microsoft.UI.* code resolve into it; the type waits for a sweep of those references to global::System. The high-contrast reading it would give is available as Windows.UI.ViewManagement.AccessibilitySettings.
