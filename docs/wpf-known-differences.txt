@@ -1052,7 +1052,6 @@ M+ System.Windows.Controls.WebBrowser.CanGoBackProperty
 M+ System.Windows.Controls.WebBrowser.CanGoForwardProperty
 M+ System.Windows.Controls.WebBrowser.CreateWidget()
 M+ System.Windows.Controls.WebBrowser.Dom
-M+ System.Windows.Controls.WebBrowser.HostFactory
 M+ System.Windows.Controls.WebBrowser.SourceProperty
 M+ System.Windows.Controls.WrapPanel.AddChildWidget(System.Windows.UIElement)
 M+ System.Windows.Controls.WrapPanel.CreateWidget()
@@ -2907,13 +2906,6 @@ M- System.Windows.Controls.ViewBase.GetAutomationPeer(System.Windows.Controls.Li
 M- System.Windows.Controls.ViewBase.ItemContainerDefaultStyleKey
 M- System.Windows.Controls.ViewBase.PrepareItem(System.Windows.Controls.ListViewItem)
 M- System.Windows.Controls.Viewport3D.ChildrenProperty
-M- System.Windows.Controls.WebBrowser.Document
-M- System.Windows.Controls.WebBrowser.InvokeScript(System.String)
-M- System.Windows.Controls.WebBrowser.Navigate(System.String)
-M- System.Windows.Controls.WebBrowser.Navigate(System.String, System.String, System.Byte[], System.String)
-M- System.Windows.Controls.WebBrowser.NavigateToStream(System.IO.Stream)
-M- System.Windows.Controls.WebBrowser.ObjectForScripting
-M- System.Windows.Controls.WebBrowser.Refresh(System.Boolean)
 M- System.Windows.Controls.WebBrowser.TabIntoCore(System.Windows.Input.TraversalRequest)
 M- System.Windows.Controls.WebBrowser.TranslateAcceleratorCore(System.Windows.Interop.MSG&, System.Windows.Input.ModifierKeys)
 M- System.Windows.Data.Binding.AsyncState
@@ -5216,7 +5208,6 @@ M~ System.Windows.Controls.ValidationError.ErrorContent: ours property System.Ob
 M~ System.Windows.Controls.ValidationError.Exception: ours property System.Exception get, real property System.Exception getset
 M~ System.Windows.Controls.ValidationError.RuleInError: ours property System.Windows.Controls.ValidationRule get, real property System.Windows.Controls.ValidationRule getset
 M~ System.Windows.Controls.ValidationResult.ValidResult: ours field System.Windows.Controls.ValidationResult readonly, real property System.Windows.Controls.ValidationResult get static
-M~ System.Windows.Controls.WebBrowser.Navigating: ours event System.EventHandler`1[System.Windows.Navigation.NavigatingCancelEventArgs], real event System.Windows.Navigation.NavigatingCancelEventHandler
 M~ System.Windows.Data.BindingGroup.BindingExpressions: ours property System.Collections.Generic.IList`1[System.Windows.Data.BindingExpression] get, real property System.Collections.ObjectModel.Collection`1[System.Windows.Data.BindingExpressionBase] get
 M~ System.Windows.Data.BindingGroup.CanRestoreValues: ours property System.Boolean getset, real property System.Boolean get
 M~ System.Windows.Data.BindingGroup.Items: ours property System.Collections.Generic.IList`1[System.Object] get, real property System.Collections.IList get
@@ -5682,7 +5673,6 @@ T+ System.Windows.Automation.WindowVisualState
 T+ System.Windows.BeginStoryboard
 T+ System.Windows.Controls.DataGridColumnHeader
 T+ System.Windows.Controls.DataTemplate
-T+ System.Windows.Controls.IWebBrowserHost
 T+ System.Windows.Controls.PlacementMode
 T+ System.Windows.Controls.WebBrowserDom
 T+ System.Windows.Documents.FontCapitals

@@ -40,11 +40,13 @@ sealed class WebBrowserFakeScope : IDisposable
 public class WebBrowserTests : IDisposable
 {
 	readonly WebBrowserFakeScope _scope = new WebBrowserFakeScope();
+	readonly Action<Action> _scheduler = WebBrowser.Scheduler;
 	readonly WebBrowser _wb = new WebBrowser();
 	readonly List<string> _events = new List<string>();
 
 	public WebBrowserTests()
 	{
+		WebBrowser.Scheduler = action => action();
 		_wb.Navigating += (s, e) => _events.Add("Navigating " + e.Uri + " " + e.NavigationMode);
 		_wb.Navigated += (s, e) => _events.Add("Navigated " + e.Uri);
 		_wb.LoadCompleted += (s, e) => _events.Add("LoadCompleted " + e.Uri);
@@ -52,6 +54,7 @@ public class WebBrowserTests : IDisposable
 
 	public void Dispose()
 	{
+		WebBrowser.Scheduler = _scheduler;
 		_wb.Dispose();
 		_scope.Dispose();
 	}

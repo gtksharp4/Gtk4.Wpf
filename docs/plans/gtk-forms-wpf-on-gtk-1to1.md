@@ -784,7 +784,7 @@ Phase 0 = `WindowsBase` property system (subset) + the forked markup compiler (m
   Full-suite total now **1289 tests** (60 WindowsBase + 1041 PresentationFramework + 173 MarkupCompiler +
   15 ProjectConverter — the tree also compiles concurrent imaging/markup-NuGet work landed in `feb7c90b`),
   all pass timeboxed; `Gtk4.WpfSample` (unmodified WPF) still compiles.
-- **`WebBrowser` control — DONE (Photino.NET).** `System.Windows.Controls.WebBrowser : Control` with the full
+- **`WebBrowser` control — DONE (Photino.NET; superseded).** *Superseded: the control now drives the WebView2/WebKitGTK/WKWebView engines inside the GTK window, Photino and CefSharp are removed, see [`../wpf-webbrowser.md`](../wpf-webbrowser.md).* `System.Windows.Controls.WebBrowser : Control` with the full
   WPF surface: `Source` DP, read-only `CanGoBack`/`CanGoForward`, `Navigate`/`NavigateToString`/`GoBack`/
   `GoForward`/`Refresh`/`InvokeScript`, `Navigating`(cancelable, with `NavigationMode`)/`Navigated`/
   `LoadCompleted` (fires exactly once), and a back/forward journal. Backed by **Photino.NET 4.0.16**

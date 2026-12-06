@@ -14,15 +14,15 @@ that does not compile here.
 
 | Code | Meaning | Count |
 |---|---|---|
-| `T+` | public type that the real assemblies do not have (layer extension) | 188 |
+| `T+` | public type that the real assemblies do not have (layer extension) | 187 |
 | `T-` | real public type the layer does not implement (reported, not gated) | 987 |
 | `K` | different kind (class, struct, enum, interface, delegate) | 0 |
 | `B` | different base type | 79 |
 | `I` | interface implemented only here, or missing here | 790 |
 | `S` | static, abstract or sealed differs | 17 |
-| `M-` | member of an implemented type that the real type has and we lack | 3790 |
-| `M+` | member of an implemented type that only we have | 480 |
-| `M~` | member present with a different type, accessors or static-ness | 396 |
+| `M-` | member of an implemented type that the real type has and we lack | 3783 |
+| `M+` | member of an implemented type that only we have | 479 |
+| `M~` | member present with a different type, accessors or static-ness | 395 |
 
 ## Per namespace
 
@@ -43,7 +43,7 @@ that does not compile here.
 | `System.Windows.Automation.Provider` | 19 | 0 | 0 | 0 | 0 | 0 |
 | `System.Windows.Automation.Text` | 2 | 0 | 0 | 0 | 0 | 0 |
 | `System.Windows.Baml2006` | 0 | 1 | 0 | 0 | 0 | 0 |
-| `System.Windows.Controls` | 5 | 83 | 253 | 998 | 158 | 60 |
+| `System.Windows.Controls` | 4 | 83 | 253 | 991 | 157 | 59 |
 | `System.Windows.Controls.Primitives` | 0 | 31 | 52 | 160 | 23 | 11 |
 | `System.Windows.Converters` | 0 | 5 | 0 | 0 | 0 | 0 |
 | `System.Windows.Data` | 0 | 9 | 33 | 185 | 4 | 20 |

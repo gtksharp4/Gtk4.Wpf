@@ -125,6 +125,21 @@ public partial class WebBrowser
 
 	// ── Engine events ─────────────────────────────────────────────────────────
 
+	// Navigated and LoadCompleted are raised after the engine callback returned: a handler that calls InvokeScript
+	// pumps the main loop, which the engines do not allow inside their own callbacks. Navigating stays synchronous
+	// (it has to cancel).
+	internal static Action<Action> Scheduler { get; set; } = action => GLib.Idle.Add(() =>
+	{
+		action();
+		return false;
+	});
+
+	void Defer(Action action) => Scheduler(() =>
+	{
+		if (!_disposed)
+			action();
+	});
+
 	void OnNavigationStarting(object? sender, WebViewNavigationStartingArgs e)
 	{
 		Uri.TryCreate(e.Uri, UriKind.Absolute, out Uri? uri);
@@ -151,7 +166,8 @@ public partial class WebBrowser
 		}
 		RaiseNavigated();
 		_navigatedRaised = false;
-		LoadCompleted?.Invoke(this, new NavigationEventArgs(CurrentUri(), null, null, this, true));
+		var completed = new NavigationEventArgs(CurrentUri(), null, null, this, true);
+		Defer(() => LoadCompleted?.Invoke(this, completed));
 	}
 
 	void OnHistoryChanged(object? sender, EventArgs e) => SyncHistory();
@@ -163,7 +179,8 @@ public partial class WebBrowser
 		_navigatedRaised = true;
 		_hasDocument = true;
 		SyncSource();
-		Navigated?.Invoke(this, new NavigationEventArgs(CurrentUri(), null, null, this, true));
+		var navigated = new NavigationEventArgs(CurrentUri(), null, null, this, true);
+		Defer(() => Navigated?.Invoke(this, navigated));
 	}
 
 	Uri? CurrentUri() =>
