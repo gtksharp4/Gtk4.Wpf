@@ -289,7 +289,7 @@ public sealed class MenuFlyoutSubItem : MenuFlyoutItemBase
 {
 	readonly SubItemList _items;
 	OverlaySurface? _submenu;
-	WpfC.StackPanel? _panel;
+	MenuFlyoutPresenter? _presenter;
 
 	public MenuFlyoutSubItem()
 	{
@@ -372,15 +372,19 @@ public sealed class MenuFlyoutSubItem : MenuFlyoutItemBase
 		if (surface == null)
 			return;
 		var window = surface.Window;
-		var chrome = FlyoutBase.NewChrome(OverlaySurface.ThemeOf(this), new Wpf.Thickness(0, 4, 0, 4));
-		chrome.MinWidth = 128;
-		_panel = new WpfC.StackPanel();
+		_presenter = new MenuFlyoutPresenter();
+		if (RootFlyout?.MenuFlyoutPresenterStyle is { } presenterStyle)
+			_presenter.Style = presenterStyle;
+		_presenter.SetParentCore(this);
 		foreach (var item in _items)
 		{
 			item.PrepareForShow();
-			_panel.Children.Add(item.Peer);
+			_presenter.Items.Add(item);
 		}
-		chrome.Child = _panel;
+		var chrome = _presenter.Peer;
+		chrome.SetValue(
+			global::System.Windows.Documents.TextElement.ForegroundProperty,
+			ThemeResources.TextBrush(OverlaySurface.ThemeOf(this)));
 		chrome.Measure(new Wpf.Size(double.PositiveInfinity, double.PositiveInfinity));
 		var rect = window.RectInOverlay(anchor, null);
 		var bounds = window.OverlaySize;
@@ -400,8 +404,9 @@ public sealed class MenuFlyoutSubItem : MenuFlyoutItemBase
 		foreach (var item in _items)
 			item.CloseSubmenu();
 		submenu.Close();
-		_panel?.Children.Clear();
-		_panel = null;
+		_presenter?.Items.Clear();
+		_presenter?.SetParentCore(null);
+		_presenter = null;
 	}
 
 	sealed class SubItemList : Collection<MenuFlyoutItemBase>
@@ -419,7 +424,7 @@ public sealed class MenuFlyoutSubItem : MenuFlyoutItemBase
 			base.InsertItem(index, item);
 			item.ParentItem = _owner;
 			item.Container = this;
-			_owner._panel?.Children.Insert(index, item.Peer);
+			_owner._presenter?.Items.Insert(index, item);
 		}
 
 		protected override void RemoveItem(int index)
@@ -428,7 +433,7 @@ public sealed class MenuFlyoutSubItem : MenuFlyoutItemBase
 			base.RemoveItem(index);
 			item.ParentItem = null;
 			item.Container = null;
-			_owner._panel?.Children.Remove(item.Peer);
+			_owner._presenter?.Items.Remove(item);
 		}
 
 		protected override void ClearItems()
@@ -439,7 +444,7 @@ public sealed class MenuFlyoutSubItem : MenuFlyoutItemBase
 				item.Container = null;
 			}
 			base.ClearItems();
-			_owner._panel?.Children.Clear();
+			_owner._presenter?.Items.Clear();
 		}
 
 		protected override void SetItem(int index, MenuFlyoutItemBase item)

@@ -187,8 +187,7 @@ public class FlyoutDepthTests : GtkTestBase
 			var flyout = NewFlyout();
 			h.Root.RequestedTheme = ElementTheme.Light;
 			flyout.ShowAt(h.Target);
-			string Fill() => (((System.Windows.Controls.Border)flyout.Surface!.Card!).Background
-				as System.Windows.Media.SolidColorBrush)?.Color.ToString() ?? "none";
+			string Fill() => (flyout.Presenter!.Background as Microsoft.UI.Xaml.Media.SolidColorBrush)?.Color.ToString() ?? "none";
 			var light = Fill();
 			flyout.Hide();
 			h.Root.RequestedTheme = ElementTheme.Dark;
