@@ -112,7 +112,7 @@ public class CarouselPanel : VirtualizingPanel, IScrollSnapPointsInfo
 		if (now == _offset)
 			return;
 		_offset = now;
-		InvalidateArrange();
+		InvalidateMeasure();
 	}
 
 	/// <summary>

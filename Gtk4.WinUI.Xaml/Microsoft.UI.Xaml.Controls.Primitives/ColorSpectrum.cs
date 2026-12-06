@@ -17,7 +17,8 @@ namespace Microsoft.UI.Xaml.Controls.Primitives;
 /// the right, the second the distance from the centre). The picture is drawn with the third component at its current
 /// value. <see cref="HsvColor"/> holds hue 0-360 and saturation, value and alpha 0-1; <see cref="Color"/> and
 /// <see cref="HsvColor"/> follow each other. Pointer capture and the arrow keys (Shift moves ten steps) change the
-/// colour; the alpha of the colour is never changed by picking.
+/// colour; the alpha of the colour is never changed by picking. The marker is kept inside the picture, so at an edge it
+/// is drawn half a marker in.
 /// </summary>
 public class ColorSpectrum : Control
 {

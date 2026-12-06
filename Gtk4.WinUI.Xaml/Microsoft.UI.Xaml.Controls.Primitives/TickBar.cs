@@ -10,8 +10,10 @@ namespace Microsoft.UI.Xaml.Controls.Primitives;
 /// <summary>
 /// The tick marks of a slider template: one 1 px line, drawn with <see cref="Fill"/>, at every
 /// <see cref="Slider.TickFrequency"/> from the slider's Minimum to its Maximum, across the bar for a horizontal
-/// slider and along it for a vertical one (whose minimum is at the bottom). The slider is the control whose template holds the bar (or the nearest
-/// slider above it); without one, or with a TickFrequency of 0 or less, nothing is drawn. A slider that is reversed
+/// slider and along it for a vertical one (whose minimum is at the bottom). The slider is the control whose
+/// template holds the bar (or the nearest slider above it). The layer's Slider is a native widget that does not host a
+/// template, so a bar finds one only once it is loaded under it or through <c>Bind</c>; without a slider, or with a
+/// TickFrequency of 0 or less, nothing is drawn. A slider that is reversed
 /// has its ticks mirrored.
 /// </summary>
 public sealed class TickBar : FrameworkElement
@@ -51,10 +53,18 @@ public sealed class TickBar : FrameworkElement
 
 	void Attach()
 	{
+		var slider = TemplatedParentCore as Slider ?? _slider;
+		for (DependencyObject? p = this; slider == null && p is FrameworkElement fe; p = fe.ParentCore)
+			slider = fe.ParentCore as Slider;
+		if (slider != null)
+			Bind(slider);
+	}
+
+	/// <summary>Follows <paramref name="slider"/> (null to follow none).</summary>
+	internal void Bind(Slider? slider)
+	{
 		Detach();
-		_slider = TemplatedParentCore as Slider;
-		for (DependencyObject? p = this; _slider == null && p is FrameworkElement fe; p = fe.ParentCore)
-			_slider = fe.ParentCore as Slider;
+		_slider = slider;
 		if (_slider != null)
 			foreach (var dp in new[]
 			{
