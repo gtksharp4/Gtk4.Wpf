@@ -22,6 +22,8 @@ static partial class CompositionRenderer
 		if (opacity <= 0f)
 			return;
 
+		var previousVisual = _currentVisual;
+		_currentVisual = visual;
 		cr.Save();
 		cr.Translate(offset.X - anchor.X * size.X, offset.Y - anchor.Y * size.Y);
 		cr.Translate(center.X, center.Y);
@@ -41,7 +43,8 @@ static partial class CompositionRenderer
 		if (visual is SpriteVisual sprite && sprite.Brush != null)
 		{
 			cr.Rectangle(0, 0, size.X, size.Y);
-			bool painted = SetBrush(cr, sprite.Brush, 0, 0, size.X, size.Y, out var spritePattern);
+			bool painted = SetLitBrush(cr, visual, sprite.Brush, size, out var spritePattern)
+				|| SetBrush(cr, sprite.Brush, 0, 0, size.X, size.Y, out spritePattern);
 			if (painted)
 				cr.Fill();
 			else
@@ -52,6 +55,8 @@ static partial class CompositionRenderer
 		{
 			PaintShapes(cr, shapeVisual, size);
 		}
+		if (visual is SpriteVisual receiver)
+			PaintProjectedShadows(cr, receiver, size);
 		if (visual is LayerVisual layer)
 		{
 			PaintLayer(cr, layer, size);
@@ -71,6 +76,7 @@ static partial class CompositionRenderer
 			cr.PaintWithAlpha(opacity);
 		}
 		cr.Restore();
+		_currentVisual = previousVisual;
 	}
 
 	static void PaintShapes(Cairo.Context cr, ShapeVisual visual, Vector2 size)

@@ -71,9 +71,9 @@ static partial class CompositionClock
 }
 
 /// <summary>
-/// What the composition layer can do on GTK: nothing that needs the GPU compositor. <see cref="AreEffectsSupported"/>
-/// and <see cref="AreEffectsFast"/> are false because effect graphs (CompositionEffectBrush, backdrop and blur
-/// brushes) are not implemented; the capabilities never change, so <see cref="Changed"/> is never raised.
+/// What the composition layer can do on GTK: effect graphs (CompositionEffectBrush, the backdrop brush, lights) are
+/// drawn on the CPU with Cairo, so <see cref="AreEffectsSupported"/> is true and <see cref="AreEffectsFast"/> is false;
+/// the capabilities never change, so <see cref="Changed"/> is never raised.
 /// </summary>
 public sealed class CompositionCapabilities
 {
@@ -89,7 +89,7 @@ public sealed class CompositionCapabilities
 
 	public bool AreEffectsFast() => false;
 
-	public bool AreEffectsSupported() => false;
+	public bool AreEffectsSupported() => true;
 }
 
 /// <summary>

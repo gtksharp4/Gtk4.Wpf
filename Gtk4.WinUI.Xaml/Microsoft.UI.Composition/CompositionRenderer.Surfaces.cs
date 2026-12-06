@@ -19,6 +19,10 @@ static partial class CompositionRenderer
 				return SetMaskBrush(cr, mask, x, y, width, height, out pattern);
 			case CompositionRadialGradientBrush radial:
 				return SetRadialBrush(cr, radial, x, y, width, height, out pattern);
+			case CompositionEffectBrush effect:
+				return SetEffectBrush(cr, effect, x, y, width, height, out pattern);
+			case CompositionBackdropBrush:
+				return SetBackdropBrush(cr, x, y, width, height, out pattern);
 			case CompositionNineGridBrush nineGrid:
 				return SetNineGridBrush(cr, nineGrid, x, y, width, height, out pattern);
 			default:
