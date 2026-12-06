@@ -52,7 +52,8 @@ public sealed class InputActivationListener : InputObject
 		{
 			if (_window == null || _window.IsClosedWindow || !_window.Visible)
 				return InputActivationState.None;
-			return _window.Peer.IsActive ? InputActivationState.Activated : InputActivationState.Deactivated;
+			return _window.Peer.GetValue(global::System.Windows.Window.IsActiveProperty) is true
+				? InputActivationState.Activated : InputActivationState.Deactivated;
 		}
 	}
 

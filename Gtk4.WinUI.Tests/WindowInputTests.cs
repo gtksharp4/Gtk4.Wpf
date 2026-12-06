@@ -1,430 +1,227 @@
 using System;
 using System.Collections.Generic;
-using System.Runtime.InteropServices;
+using System.Linq;
 using Microsoft.UI;
-using Microsoft.UI.Composition.SystemBackdrops;
-using Microsoft.UI.Windowing;
+using Microsoft.UI.Input;
 using Microsoft.UI.Xaml;
-using Microsoft.UI.Xaml.Controls;
-using Microsoft.UI.Xaml.Media;
-using Microsoft.UI.Xaml.Shapes;
+using Windows.Foundation;
 using Windows.Graphics;
-using WinRT.Interop;
 using Xunit;
 using Wpf = System.Windows;
 using WpfC = System.Windows.Controls;
-using WpfMedia = System.Windows.Media;
 
 namespace Gtk4.WinUI.Tests;
 
-/// <summary>Window events, the custom title bar, AppWindow, presenters, handles and the backdrop fallback.</summary>
+/// <summary>The activation listener, light dismiss, non-client pointer source and the cross-slide members.</summary>
 public class WindowInputTests : GtkTestBase
 {
-	static Window NewWindow(UIElement? content = null) => new Window { NoActivate = true, Content = content! };
+	static IEnumerable<Wpf.DependencyObject> Descendants(Wpf.DependencyObject root)
+	{
+		foreach (var child in Wpf.LogicalTreeHelper.GetChildren(root).OfType<Wpf.DependencyObject>())
+		{
+			yield return child;
+			foreach (var nested in Descendants(child))
+				yield return nested;
+		}
+	}
 
 	[Fact]
-	public void Title_is_shared_between_Window_and_AppWindow()
+	public void The_activation_listener_follows_the_active_state_of_the_window()
 	{
 		Run(() =>
 		{
-			var window = NewWindow();
-			window.Title = "One";
-			Assert.Equal("One", window.AppWindow.Title);
-			window.AppWindow.Title = "Two";
-			Assert.Equal("Two", window.Title);
+			using var h = new OverlayHarness();
+			var id = h.Window.AppWindow.Id;
+			var listener = InputActivationListener.GetForWindowId(id);
+			Assert.Same(listener, InputActivationListener.GetForWindowId(id));
+			Assert.Same(listener, InputActivationListener.GetForIsland(h.XamlRoot.ContentIsland));
+			var changes = new List<InputActivationState>();
+			listener.InputActivationChanged += (s, e) => changes.Add(s.State);
+
+			h.Window.Peer.NotifyActivation(false);
+			Assert.Equal(InputActivationState.Deactivated, listener.State);
+			changes.Clear();
+			h.Window.Peer.NotifyActivation(true);
+			Assert.Equal(InputActivationState.Activated, listener.State);
+			h.Window.Peer.NotifyActivation(false);
+			Assert.Equal(new[] { InputActivationState.Activated, InputActivationState.Deactivated }, changes);
+
+			Assert.Throws<ArgumentException>(() => InputActivationListener.GetForWindowId(new WindowId(0x55)));
+			Assert.Throws<ArgumentNullException>(() => InputActivationListener.GetForIsland(null!));
 		});
 	}
 
 	[Fact]
-	public void VisibilityChanged_is_raised_when_the_window_shows_and_hides()
+	public void The_state_is_None_for_a_hidden_window_and_for_an_island_without_a_window()
 	{
 		Run(() =>
 		{
-			var window = NewWindow(new StackPanel());
-			var seen = new List<bool>();
-			var changes = new List<bool>();
-			window.VisibilityChanged += (s, e) => seen.Add(e.Visible);
-			window.AppWindow.Changed += (s, e) => changes.Add(e.DidVisibilityChange);
-			try
-			{
-				window.Activate();
-				Assert.True(Pump(() => window.Visible));
-				window.AppWindow.Hide();
-				Assert.True(Pump(() => !window.Visible));
-				Assert.Contains(true, seen);
-				Assert.Contains(false, seen);
-				Assert.Contains(true, changes);
-			}
-			finally { window.Close(); }
-		});
-	}
-
-	[Fact]
-	public void SizeChanged_is_raised_when_the_window_is_resized()
-	{
-		Run(() =>
-		{
-			var window = NewWindow(new StackPanel());
-			Windows.Foundation.Size? last = null;
-			window.SizeChanged += (s, e) => last = e.Size;
-			try
-			{
-				window.AppWindow.Resize(new SizeInt32(420, 310));
-				window.Activate();
-				Assert.True(Pump(() => last is { Width: > 0 }));
-			}
-			finally { window.Close(); }
-		});
-	}
-
-	[Fact]
-	public void AppWindow_Closing_can_cancel_the_close_and_Closed_follows_an_accepted_one()
-	{
-		Run(() =>
-		{
-			var window = NewWindow(new StackPanel());
-			var log = new List<string>();
-			bool cancel = true;
-			window.AppWindow.Closing += (s, e) => { log.Add("closing"); e.Cancel = cancel; };
-			window.Closed += (s, e) => log.Add("closed");
-			window.AppWindow.Destroying += (s, e) => log.Add("destroying");
-			window.ExtendsContentIntoTitleBar = true;
-			window.Activate();
-			var host = Assert.IsType<WpfC.Grid>(window.Peer.Content);
-			var buttons = Assert.IsType<WpfC.StackPanel>(host.Children[1]!);
-			var close = (WpfC.Button)buttons.Children[2]!;
-			// The caption close button stands in for the system button: a close by the user.
-			close.ClickFromAccelerator();
-			Assert.Equal(new[] { "closing" }, log);
-			cancel = false;
-			close.ClickFromAccelerator();
-			Assert.Equal(new[] { "closing", "closing", "closed", "destroying" }, log);
-		});
-	}
-
-	[Fact]
-	public void Window_Close_does_not_raise_Closing_so_a_confirm_then_Close_pattern_closes()
-	{
-		Run(() =>
-		{
-			var window = NewWindow(new StackPanel());
-			int closing = 0, closed = 0;
-			window.AppWindow.Closing += (s, e) => { closing++; e.Cancel = true; };
-			window.Closed += (s, e) => closed++;
-			window.Activate();
+			var window = new Window { NoActivate = true };
+			var listener = InputActivationListener.GetForWindowId(window.AppWindow.Id);
+			Assert.Equal(InputActivationState.None, listener.State);
+			var island = Microsoft.UI.Content.ContentIsland.Create(new Microsoft.UI.Composition.Compositor().CreateContainerVisual());
+			Assert.Equal(InputActivationState.None, InputActivationListener.GetForIsland(island).State);
 			window.Close();
-			Assert.Equal(0, closing);
-			Assert.Equal(1, closed);
 		});
 	}
 
 	[Fact]
-	public void AppWindow_Destroy_bypasses_Closing_and_Closed_Handled_and_keeps_subscribers()
+	public void Light_dismiss_is_raised_when_the_window_loses_activation()
 	{
 		Run(() =>
 		{
-			var window = NewWindow(new StackPanel());
-			int closing = 0, closed = 0;
-			window.AppWindow.Closing += (s, e) => { closing++; e.Cancel = true; };
-			window.Closed += (s, e) => { closed++; e.Handled = true; };
-			window.Activate();
-			window.AppWindow.Destroy();
-			Assert.Equal(0, closing);
-			Assert.Equal(1, closed);
-			Assert.False(window.Visible);
+			using var h = new OverlayHarness();
+			var action = InputLightDismissAction.GetForWindowId(h.Window.AppWindow.Id);
+			Assert.Same(action, InputLightDismissAction.GetForWindowId(h.Window.AppWindow.Id));
+			int dismissed = 0;
+			action.Dismissed += (s, e) => dismissed++;
+			h.Window.Peer.NotifyActivation(true);
+			Assert.Equal(0, dismissed);
+			h.Window.Peer.NotifyActivation(false);
+			Assert.Equal(1, dismissed);
+			Assert.Throws<ArgumentException>(() => InputLightDismissAction.GetForWindowId(new WindowId(0x56)));
 		});
 	}
 
 	[Fact]
-	public void Maximize_raises_AppWindow_Changed_once()
+	public void Caption_rectangles_are_the_drag_rectangles_of_the_title_bar_and_other_regions_are_kept()
 	{
 		Run(() =>
 		{
-			var window = NewWindow(new StackPanel());
-			try
+			using var h = new OverlayHarness();
+			var source = InputNonClientPointerSource.GetForWindowId(h.Window.AppWindow.Id);
+			Assert.Same(source, InputNonClientPointerSource.GetForWindowId(h.Window.AppWindow.Id));
+			var changes = new List<NonClientRegionKind[]>();
+			source.RegionsChanged += (s, e) => changes.Add(e.ChangedRegions);
+			var rects = new[] { new RectInt32(0, 0, 100, 30), new RectInt32(120, 0, 50, 30) };
+
+			source.SetRegionRects(NonClientRegionKind.Caption, rects);
+			Assert.Equal(rects, source.GetRegionRects(NonClientRegionKind.Caption));
+			Assert.Equal(rects, h.Window.AppWindow.TitleBar.DragRectangles);
+			h.Window.AppWindow.TitleBar.SetDragRectangles(new[] { new RectInt32(1, 2, 3, 4) });
+			Assert.Equal(new[] { new RectInt32(1, 2, 3, 4) }, source.GetRegionRects(NonClientRegionKind.Caption));
+
+			source.SetRegionRects(NonClientRegionKind.Passthrough, rects);
+			Assert.Equal(rects, source.GetRegionRects(NonClientRegionKind.Passthrough));
+			Assert.Empty(source.GetRegionRects(NonClientRegionKind.Icon));
+			source.ClearRegionRects(NonClientRegionKind.Passthrough);
+			Assert.Empty(source.GetRegionRects(NonClientRegionKind.Passthrough));
+			source.ClearRegionRects(NonClientRegionKind.Passthrough);
+
+			Assert.Equal(new[]
 			{
-				window.Activate();
-				int changed = 0;
-				window.AppWindow.Changed += (s, e) => { if (e.DidPresenterChange) changed++; };
-				((OverlappedPresenter)window.AppWindow.Presenter).Maximize();
-				Assert.Equal(1, changed);
-			}
-			finally { window.Close(); }
+				new[] { NonClientRegionKind.Caption },
+				new[] { NonClientRegionKind.Caption },
+				new[] { NonClientRegionKind.Passthrough },
+				new[] { NonClientRegionKind.Passthrough },
+			}, changes);
+
+			source.SetRegionRects(NonClientRegionKind.Close, rects);
+			changes.Clear();
+			source.ClearAllRegionRects();
+			Assert.Empty(source.GetRegionRects(NonClientRegionKind.Close));
+			Assert.Empty(source.GetRegionRects(NonClientRegionKind.Caption));
+			Assert.Equal(2, changes.Count);
+			Assert.Throws<ArgumentNullException>(() => source.SetRegionRects(NonClientRegionKind.Caption, null!));
+			Assert.Throws<ArgumentOutOfRangeException>(() => source.GetRegionRects((NonClientRegionKind)99));
+			Assert.Throws<ArgumentException>(() => InputNonClientPointerSource.GetForWindowId(new WindowId(0x57)));
+			Assert.Same(h.Window.DispatcherQueue, source.DispatcherQueue);
 		});
 	}
 
 	[Fact]
-	public void Closed_Handled_cancels_the_close()
+	public void WindowRectChanged_reports_a_resize_with_the_old_and_new_rectangles()
 	{
 		Run(() =>
 		{
-			var window = NewWindow(new StackPanel());
-			bool handle = true;
-			int closed = 0;
-			window.Closed += (s, e) => { closed++; e.Handled = handle; };
-			window.Activate();
-			window.Close();
-			Assert.True(window.Visible);
-			handle = false;
-			window.Close();
-			Assert.Equal(2, closed);
+			using var h = new OverlayHarness(500, 400);
+			var source = InputNonClientPointerSource.GetForWindowId(h.Window.AppWindow.Id);
+			var seen = new List<WindowRectChangedEventArgs>();
+			source.WindowRectChanged += (s, e) => seen.Add(e);
+			var before = h.Window.AppWindow.Size;
+			h.Window.AppWindow.Resize(new SizeInt32(before.Width + 80, before.Height + 40));
+			Assert.True(OverlayHarness.Pump(() => seen.Any(e => e.NewWindowRect.Width == before.Width + 80)));
+			var last = seen.Last(e => e.NewWindowRect.Width == before.Width + 80);
+			Assert.NotEqual(last.OldWindowRect.Width, last.NewWindowRect.Width);
+			Assert.Equal(MoveSizeOperation.SizeBottomRight, last.MoveSizeOperation);
 		});
 	}
 
 	[Fact]
-	public void ExtendsContentIntoTitleBar_removes_the_native_decoration_and_adds_caption_buttons()
+	public void The_drawn_caption_buttons_report_their_pointer_events_with_their_region()
 	{
 		Run(() =>
 		{
-			var content = new StackPanel();
-			var window = NewWindow(content);
-			try
-			{
-				window.Activate();
-				var native = (Gtk.Window)window.Peer.Widget;
-				Assert.True(native.Decorated);
-
-				window.ExtendsContentIntoTitleBar = true;
-				Assert.True(window.AppWindow.TitleBar.ExtendsContentIntoTitleBar);
-				Assert.False(native.Decorated);
-				var host = Assert.IsType<WpfC.Grid>(window.Peer.Content);
-				Assert.Same(content.Peer, host.Children[0]);
-				var buttons = Assert.IsType<WpfC.StackPanel>(host.Children[1]!);
-				Assert.Equal(3, buttons.Children.Count);
-				Assert.Equal(138, window.AppWindow.TitleBar.RightInset);
-
-				window.ExtendsContentIntoTitleBar = false;
-				Assert.True(native.Decorated);
-				Assert.Same(content.Peer, window.Peer.Content);
-				Assert.Equal(0, window.AppWindow.TitleBar.RightInset);
-			}
-			finally { window.Close(); }
+			using var h = new OverlayHarness(500, 400);
+			var source = InputNonClientPointerSource.GetForWindowId(h.Window.AppWindow.Id);
+			var entered = new List<NonClientRegionKind>();
+			source.PointerEntered += (s, e) => entered.Add(e.RegionKind);
+			h.Window.ExtendsContentIntoTitleBar = true;
+			Assert.True(OverlayHarness.Pump(() => Descendants(h.Window.Peer).OfType<WpfC.Button>().Count(b => !b.Focusable) == 3));
+			var buttons = Descendants(h.Window.Peer).OfType<WpfC.Button>().Where(b => !b.Focusable).ToList();
+			foreach (var button in buttons)
+				button.SimulateMouseEnterForTest();
+			Assert.Equal(new[] { NonClientRegionKind.Minimize, NonClientRegionKind.Maximize, NonClientRegionKind.Close }, entered);
 		});
 	}
 
 	[Fact]
-	public void The_caption_buttons_maximise_restore_and_close_the_window()
+	public void CrossSlideThresholds_compare_by_value_and_the_gesture_recognizer_keeps_them()
 	{
-		Run(() =>
-		{
-			var window = NewWindow(new StackPanel());
-			bool closed = false;
-			window.Closed += (s, e) => closed = true;
-			window.ExtendsContentIntoTitleBar = true;
-			var buttons = (WpfC.StackPanel)((WpfC.Grid)window.Peer.Content!).Children[1]!;
-			var minimize = (WpfC.Button)buttons.Children[0]!;
-			var maximize = (WpfC.Button)buttons.Children[1]!;
-			var close = (WpfC.Button)buttons.Children[2]!;
-
-			maximize.ClickFromAccelerator();
-			Assert.Equal(Wpf.WindowState.Maximized, window.Peer.WindowState);
-			Assert.Equal(OverlappedPresenterState.Maximized, ((OverlappedPresenter)window.AppWindow.Presenter).State);
-			maximize.ClickFromAccelerator();
-			Assert.Equal(Wpf.WindowState.Normal, window.Peer.WindowState);
-			minimize.ClickFromAccelerator();
-			Assert.Equal(Wpf.WindowState.Minimized, window.Peer.WindowState);
-			window.Peer.WindowState = Wpf.WindowState.Normal;
-
-			window.Activate();
-			close.ClickFromAccelerator();
-			Assert.True(closed);
-		});
+		var a = new CrossSlideThresholds(1, 2, 3, 4);
+		Assert.Equal(a, new CrossSlideThresholds(1, 2, 3, 4));
+		Assert.True(a != new CrossSlideThresholds(1, 2, 3, 5));
+		Assert.Equal(a.GetHashCode(), new CrossSlideThresholds(1, 2, 3, 4).GetHashCode());
+		var recognizer = new GestureRecognizer { CrossSlideThresholds = a };
+		Assert.Equal(a, recognizer.CrossSlideThresholds);
+		recognizer.MouseWheelParameters.DeltaScale = 2f;
+		Assert.Same(recognizer.MouseWheelParameters, recognizer.MouseWheelParameters);
+		Assert.Equal(2f, recognizer.MouseWheelParameters.DeltaScale);
+		recognizer.CrossSliding += (s, e) => { };
+		recognizer.ManipulationInertiaStarting += (s, e) => { };
 	}
 
 	[Fact]
-	public void SetTitleBar_sizes_the_drag_strip_from_the_element_and_the_height_option_overrides_it()
+	public void The_focus_navigation_host_moves_focus_into_hosted_content_and_reports_departure()
 	{
 		Run(() =>
 		{
-			var bar = new Grid { Height = 40 };
-			var content = new StackPanel();
-			content.Children.Add(bar);
-			var window = NewWindow(content);
-			window.ExtendsContentIntoTitleBar = true;
-			window.SetTitleBar(bar);
-			try
-			{
-				window.Activate();
-				Assert.True(Pump(() => bar.Peer.ActualHeight > 0));
-				Assert.Equal(40, window.AppWindow.TitleBar.Height);
-				Assert.Equal(40, (int)System.Windows.Shell.WindowChrome.GetWindowChrome(window.Peer)!.CaptionHeight);
+			using var h = new OverlayHarness(500, 400);
+			using var source = new Microsoft.UI.Xaml.Hosting.DesktopWindowXamlSource();
+			var first = new Microsoft.UI.Xaml.Controls.Button { Width = 80, Height = 30 };
+			var last = new Microsoft.UI.Xaml.Controls.Button { Width = 80, Height = 30 };
+			var panel = new Microsoft.UI.Xaml.Controls.StackPanel();
+			panel.Children.Add(first);
+			panel.Children.Add(last);
+			source.Content = panel;
+			source.Initialize(h.Window.AppWindow.Id);
+			source.SiteBridge.MoveAndResize(new RectInt32(0, 0, 300, 200));
+			source.SiteBridge.Show();
+			Assert.True(OverlayHarness.Pump(() => last.Peer.IsLoaded && last.Peer.ActualWidth > 0));
 
-				window.AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Tall;
-				Assert.Equal(48, window.AppWindow.TitleBar.Height);
-				window.AppWindow.TitleBar.PreferredHeightOption = TitleBarHeightOption.Collapsed;
-				Assert.Equal(0, window.AppWindow.TitleBar.Height);
-			}
-			finally { window.Close(); }
-		});
-	}
+			var host = InputFocusNavigationHost.GetForSiteBridge(source.SiteBridge);
+			Assert.Same(host, InputFocusNavigationHost.GetForSiteBridge(source.SiteBridge));
+			Assert.False(host.ContainsFocus);
+			Assert.Equal(FocusNavigationResult.Moved, host.NavigateFocus(FocusNavigationRequest.Create(FocusNavigationReason.Last)));
+			Assert.Same(last, Microsoft.UI.Xaml.Input.FocusManager.GetFocusedElement());
+			Assert.True(host.ContainsFocus);
 
-	[Fact]
-	public void Caption_button_colours_come_from_AppWindowTitleBar()
-	{
-		Run(() =>
-		{
-			var window = NewWindow(new StackPanel());
-			window.ExtendsContentIntoTitleBar = true;
-			window.AppWindow.TitleBar.ButtonBackgroundColor = Colors.Red;
-			window.AppWindow.TitleBar.ButtonForegroundColor = Colors.Blue;
-			var buttons = (WpfC.StackPanel)((WpfC.Grid)window.Peer.Content!).Children[1];
-			var first = (WpfC.Button)buttons.Children[0]!;
-			Assert.Equal(WpfMedia.Color.FromRgb(255, 0, 0), ((WpfMedia.SolidColorBrush)first.Background!).Color);
-			Assert.Equal(WpfMedia.Color.FromRgb(0, 0, 255), ((WpfMedia.SolidColorBrush)first.Foreground!).Color);
-		});
-	}
+			var departed = new List<FocusNavigationReason>();
+			host.DepartFocusRequested += (s, e) => departed.Add(e.Request.Reason);
+			last.Peer.RaiseKeyDownForTest(System.Windows.Input.Key.Tab);
+			Assert.Equal(new[] { FocusNavigationReason.First }, departed);
+			last.Peer.SetFocusedInternal(false);
+			Assert.False(host.ContainsFocus);
 
-	[Fact]
-	public void The_TitleBar_control_keeps_its_buttons_clickable_in_the_drag_strip()
-	{
-		Run(() =>
-		{
-			var titleBar = new TitleBar { IsBackButtonVisible = true };
-			var content = new StackPanel();
-			content.Children.Add(titleBar);
-			var window = NewWindow(content);
-			window.ExtendsContentIntoTitleBar = true;
-			window.SetTitleBar(titleBar);
-			var grid = (WpfC.Grid)titleBar.Peer;
-			bool found = false;
-			foreach (var child in grid.Children)
-				if (child is WpfC.Button button)
-				{
-					found = true;
-					Assert.True(System.Windows.Shell.WindowChrome.GetIsHitTestVisibleInChrome(button));
-				}
-			Assert.True(found);
-		});
-	}
-
-	[Fact]
-	public void Move_is_remembered_before_the_window_is_shown_and_applied_after()
-	{
-		Run(() =>
-		{
-			var window = NewWindow(new StackPanel());
-			try
-			{
-				window.AppWindow.Move(new PointInt32(120, 90));
-				Assert.Equal(new PointInt32(120, 90), window.AppWindow.Position);
-				window.Activate();
-				Assert.True(Pump(() => window.Visible));
-				if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
-				{
-					// The native window reports where the layer put it.
-					Assert.True(Pump(() => window.AppWindow.Position.Equals(new PointInt32(120, 90))));
-					window.AppWindow.Move(new PointInt32(200, 150));
-					Assert.Equal(new PointInt32(200, 150), window.AppWindow.Position);
-				}
-			}
-			finally { window.Close(); }
-		});
-	}
-
-	[Fact]
-	public void The_overlapped_presenter_follows_and_drives_the_window_state()
-	{
-		Run(() =>
-		{
-			var window = NewWindow(new StackPanel());
-			var presenter = Assert.IsType<OverlappedPresenter>(window.AppWindow.Presenter);
-			Assert.Equal(AppWindowPresenterKind.Overlapped, presenter.Kind);
-			Assert.Equal(OverlappedPresenterState.Restored, presenter.State);
-			presenter.Maximize();
-			Assert.Equal(OverlappedPresenterState.Maximized, presenter.State);
-			Assert.Equal(Wpf.WindowState.Maximized, window.Peer.WindowState);
-			presenter.Minimize();
-			Assert.Equal(OverlappedPresenterState.Minimized, presenter.State);
-			presenter.Restore();
-			Assert.Equal(OverlappedPresenterState.Restored, presenter.State);
-
-			presenter.IsResizable = false;
-			Assert.Equal(Wpf.ResizeMode.NoResize, window.Peer.ResizeMode);
-			presenter.PreferredMinimumWidth = 300;
-			presenter.PreferredMaximumHeight = 700;
-			Assert.Equal(300, window.Peer.MinWidth);
-			Assert.Equal(700, window.Peer.MaxHeight);
-			presenter.SetBorderAndTitleBar(false, false);
-			Assert.Equal(Wpf.WindowStyle.None, window.Peer.WindowStyle);
-			Assert.False(presenter.HasTitleBar);
-		});
-	}
-
-	[Fact]
-	public void SetPresenter_switches_presenters_raises_Changed_and_rejects_compact_overlay()
-	{
-		Run(() =>
-		{
-			var window = NewWindow(new StackPanel());
-			bool presenterChanged = false;
-			window.AppWindow.Changed += (s, e) => presenterChanged |= e.DidPresenterChange;
-			var dialog = OverlappedPresenter.CreateForDialog();
-			window.AppWindow.SetPresenter(dialog);
-			Assert.Same(dialog, window.AppWindow.Presenter);
-			Assert.Equal(Wpf.ResizeMode.NoResize, window.Peer.ResizeMode);
-			Assert.True(presenterChanged);
-
-			window.AppWindow.SetPresenter(AppWindowPresenterKind.Overlapped);
-			Assert.Equal(AppWindowPresenterKind.Overlapped, window.AppWindow.Presenter.Kind);
-			Assert.Equal(Wpf.ResizeMode.CanResize, window.Peer.ResizeMode);
-			window.AppWindow.SetPresenter(AppWindowPresenterKind.CompactOverlay);
-			Assert.Equal(AppWindowPresenterKind.CompactOverlay, window.AppWindow.Presenter.Kind);
-			Assert.Throws<ArgumentNullException>(() => window.AppWindow.SetPresenter((AppWindowPresenter)null!));
-		});
-	}
-
-	[Fact]
-	public void The_full_screen_presenter_makes_the_native_window_full_screen()
-	{
-		Run(() =>
-		{
-			var window = NewWindow(new StackPanel());
-			var native = (Gtk.Window)window.Peer.Widget;
-			window.AppWindow.SetPresenter(AppWindowPresenterKind.FullScreen);
-			Assert.Equal(AppWindowPresenterKind.FullScreen, window.AppWindow.Presenter.Kind);
-			Assert.True(native.Fullscreened);
-			window.AppWindow.SetPresenter(AppWindowPresenterKind.Default);
-			Assert.False(native.Fullscreened);
-		});
-	}
-
-	[Fact]
-	public void WindowNative_hands_out_a_stable_distinct_handle_that_maps_back_to_the_window()
-	{
-		Run(() =>
-		{
-			var one = NewWindow();
-			var two = NewWindow();
-			IntPtr h1 = WindowNative.GetWindowHandle(one);
-			Assert.NotEqual(IntPtr.Zero, h1);
-			Assert.Equal(h1, WindowNative.GetWindowHandle(one));
-			Assert.NotEqual(h1, WindowNative.GetWindowHandle(two));
-
-			var id = Win32Interop.GetWindowIdFromWindow(h1);
-			Assert.Equal(id, one.AppWindow.Id);
-			Assert.Equal(h1, Win32Interop.GetWindowFromWindowId(id));
-			Assert.Same(one.AppWindow, AppWindow.GetFromWindowId(id));
-			Assert.Equal(IntPtr.Zero, Win32Interop.GetWindowFromWindowId(new WindowId(7)));
-			Assert.Throws<ArgumentNullException>(() => WindowNative.GetWindowHandle(null!));
-			Assert.Throws<ArgumentException>(() => WindowNative.GetWindowHandle(new object()));
-		});
-	}
-
-	[Fact]
-	public void SystemBackdrop_paints_a_flat_fallback_for_the_theme_and_null_restores_the_theme_surface()
-	{
-		Run(() =>
-		{
-			var window = NewWindow();
-			var surface = ((WpfMedia.SolidColorBrush)window.Peer.Background!).Color;
-			window.SystemBackdrop = new MicaBackdrop();
-			Assert.Equal(WpfMedia.Color.FromRgb(0xF3, 0xF3, 0xF3), ((WpfMedia.SolidColorBrush)window.Peer.Background!).Color);
-			window.SystemBackdrop = new MicaBackdrop { Kind = MicaKind.BaseAlt };
-			Assert.Equal(WpfMedia.Color.FromRgb(0xE9, 0xE9, 0xE9), ((WpfMedia.SolidColorBrush)window.Peer.Background!).Color);
-			window.SystemBackdrop = new DesktopAcrylicBackdrop();
-			Assert.NotNull(window.Peer.Background);
-			window.SystemBackdrop = null!;
-			Assert.Equal(surface, ((WpfMedia.SolidColorBrush)window.Peer.Background!).Color);
+			var empty = Microsoft.UI.Content.ContentIsland.Create(new Microsoft.UI.Composition.Compositor().CreateContainerVisual());
+			using var bridge = Microsoft.UI.Content.DesktopChildSiteBridge.Create(h.Window.Compositor, h.Window.AppWindow.Id);
+			bridge.Connect(empty);
+			var emptyHost = InputFocusNavigationHost.GetForSiteBridge(bridge);
+			Assert.Equal(FocusNavigationResult.NoFocusableElements,
+				emptyHost.NavigateFocus(FocusNavigationRequest.Create(FocusNavigationReason.First)));
+			Assert.False(emptyHost.ContainsFocus);
+			Assert.Throws<ArgumentNullException>(() => InputFocusNavigationHost.GetForSiteBridge(null!));
+			Assert.Throws<ArgumentNullException>(() => host.NavigateFocus(null!));
 		});
 	}
 }
