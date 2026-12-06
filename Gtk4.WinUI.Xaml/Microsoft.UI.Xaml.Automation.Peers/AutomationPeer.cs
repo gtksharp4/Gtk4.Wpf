@@ -61,7 +61,7 @@ public partial class AutomationPeer : DependencyObject
 
 	public string GetAccessKey() => GetAccessKeyCore();
 
-	public AutomationControlType GetAutomationControlType() => GetAutomationControlTypeCore();
+	public AutomationControlType GetAutomationControlType() => AttachedControlType ?? GetAutomationControlTypeCore();
 
 	public string GetAutomationId() => GetAutomationIdCore();
 
@@ -105,7 +105,7 @@ public partial class AutomationPeer : DependencyObject
 
 	public void SetFocus() => SetFocusCore();
 
-	public AutomationPeer GetParent() => FromEngine(Engine?.GetParent())!;
+	public AutomationPeer GetParent() => ExplicitParent ?? FromEngine(Engine?.GetParent())!;
 
 	public void InvalidatePeer() => Engine?.InvalidatePeer();
 

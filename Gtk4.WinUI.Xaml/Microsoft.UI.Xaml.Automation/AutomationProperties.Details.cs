@@ -1,3 +1,5 @@
+using System;
+using Microsoft.UI.Xaml.Automation.Peers;
 using WpfAutomation = System.Windows.Automation;
 
 namespace Microsoft.UI.Xaml.Automation;
@@ -10,13 +12,17 @@ namespace Microsoft.UI.Xaml.Automation;
 /// </summary>
 public sealed partial class AutomationProperties
 {
-	public static DependencyProperty FullDescriptionProperty { get; } = String("FullDescription");
+	public static DependencyProperty FullDescriptionProperty { get; } =
+		String("FullDescription", () => AutomationElementIdentifiers.FullDescriptionProperty);
 
-	public static DependencyProperty AccessKeyProperty { get; } = String("AccessKey");
+	public static DependencyProperty AccessKeyProperty { get; } =
+		String("AccessKey", () => AutomationElementIdentifiers.AccessKeyProperty);
 
-	public static DependencyProperty ItemTypeProperty { get; } = String("ItemType");
+	public static DependencyProperty ItemTypeProperty { get; } =
+		String("ItemType", () => AutomationElementIdentifiers.ItemTypeProperty);
 
-	public static DependencyProperty LocalizedControlTypeProperty { get; } = String("LocalizedControlType");
+	public static DependencyProperty LocalizedControlTypeProperty { get; } =
+		String("LocalizedControlType", () => AutomationElementIdentifiers.LocalizedControlTypeProperty);
 
 	public static DependencyProperty AcceleratorKeyProperty { get; } = RegisterAttached("AcceleratorKey",
 		typeof(string), string.Empty, (d, e) => Apply(d, peer =>
@@ -31,22 +37,29 @@ public sealed partial class AutomationProperties
 			WpfAutomation.AutomationProperties.SetIsRequiredForForm(peer, (bool)e.NewValue)));
 
 	public static DependencyProperty IsDialogProperty { get; } = RegisterAttached("IsDialog",
-		typeof(bool), false, null);
+		typeof(bool), false,
+		Notify(() => AutomationElementIdentifiers.IsDialogProperty));
 
 	public static DependencyProperty IsPeripheralProperty { get; } = RegisterAttached("IsPeripheral",
-		typeof(bool), false, null);
+		typeof(bool), false,
+		Notify(() => AutomationElementIdentifiers.IsPeripheralProperty));
 
 	public static DependencyProperty IsDataValidForFormProperty { get; } = RegisterAttached("IsDataValidForForm",
-		typeof(bool), false, null);
+		typeof(bool), false,
+		Notify(() => AutomationElementIdentifiers.IsDataValidForFormProperty));
 
-	public static DependencyProperty LevelProperty { get; } = RegisterAttached("Level", typeof(int), 0, null);
+	public static DependencyProperty LevelProperty { get; } = RegisterAttached("Level", typeof(int), 0,
+		Notify(() => AutomationElementIdentifiers.LevelProperty));
 
 	public static DependencyProperty PositionInSetProperty { get; } = RegisterAttached("PositionInSet",
-		typeof(int), 0, null);
+		typeof(int), 0,
+		Notify(() => AutomationElementIdentifiers.PositionInSetProperty));
 
-	public static DependencyProperty SizeOfSetProperty { get; } = RegisterAttached("SizeOfSet", typeof(int), 0, null);
+	public static DependencyProperty SizeOfSetProperty { get; } = RegisterAttached("SizeOfSet", typeof(int), 0,
+		Notify(() => AutomationElementIdentifiers.SizeOfSetProperty));
 
-	public static DependencyProperty CultureProperty { get; } = RegisterAttached("Culture", typeof(int), 0, null);
+	public static DependencyProperty CultureProperty { get; } = RegisterAttached("Culture", typeof(int), 0,
+		Notify(() => AutomationElementIdentifiers.CultureProperty));
 
 	public static string GetFullDescription(DependencyObject element) =>
 		(string)Require(element).GetValue(FullDescriptionProperty);
@@ -128,7 +141,16 @@ public sealed partial class AutomationProperties
 	public static void SetCulture(DependencyObject element, int value) =>
 		Require(element).SetValue(CultureProperty, value);
 
-	static DependencyProperty String(string name) => RegisterAttached(name, typeof(string), string.Empty, null);
+	static DependencyProperty String(string name, Func<AutomationProperty>? identifier = null) =>
+		RegisterAttached(name, typeof(string), string.Empty, identifier == null ? null : Notify(identifier));
+
+	// A property the engine tree has no attribute of reaches clients that listen for it as a property-changed event.
+	static PropertyChangedCallback Notify(Func<AutomationProperty> identifier) => (d, e) =>
+	{
+		if (d is UIElement { ExistingWinUIPeer: { } peer }
+			&& AutomationPeer.ListenerExists(AutomationEvents.PropertyChanged))
+			peer.RaisePropertyChangedEvent(identifier(), e.OldValue, e.NewValue);
+	};
 
 	static DependencyProperty RegisterAttached(string name, global::System.Type type, object defaultValue,
 		PropertyChangedCallback? changed) => DependencyProperty.RegisterAttached(name, type,
