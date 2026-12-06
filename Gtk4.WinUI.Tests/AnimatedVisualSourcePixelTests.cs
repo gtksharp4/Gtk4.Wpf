@@ -34,11 +34,25 @@ public class AnimatedVisualSourcePixelTests : GtkTestBase
 		try
 		{
 			window.Activate();
-			Assert.True(Pump(() => host.Peer.Widget.IsMapped && host.Peer.Widget.Width > 0), "not laid out");
+			// The composition visual is drawn at window level, so the window is captured. Wait until the window covers
+			// the host: a capture taken before the window reached its final size was smaller than the host's bounds
+			// in it (IndexOutOfRange on a loaded CI runner).
+			int x0 = 0, y0 = 0;
+			bool Covered()
+			{
+				var w = window.Peer.Widget;
+				if (!host.Peer.Widget.IsMapped || !host.Peer.Widget.ComputeBounds(w, out var b))
+					return false;
+				x0 = (int)Math.Round(b.X);
+				y0 = (int)Math.Round(b.Y);
+				return host.Peer.Widget.Width >= Size && w.Width >= x0 + Size && w.Height >= y0 + Size;
+			}
+			Assert.True(Pump(Covered), "not laid out");
 			Pump(() => false, 500);
+			Assert.True(Covered(), "the window no longer covers the host");
 			var pixels = WidgetPixels.Capture(window.Peer.Widget);
-			Assert.True(host.Peer.Widget.ComputeBounds(window.Peer.Widget, out var bounds), "no bounds");
-			int x0 = (int)Math.Round(bounds.X), y0 = (int)Math.Round(bounds.Y);
+			Assert.True(pixels.Width >= x0 + Size && pixels.Height >= y0 + Size,
+				$"the capture is {pixels.Width}x{pixels.Height}, smaller than the host at {x0},{y0} plus {Size} px");
 			var ink = new bool[Size, Size];
 			for (int y = 0; y < Size; y++)
 				for (int x = 0; x < Size; x++)
