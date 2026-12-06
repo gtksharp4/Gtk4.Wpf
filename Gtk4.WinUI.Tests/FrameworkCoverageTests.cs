@@ -451,6 +451,8 @@ namespace GenApp
 	[Fact]
 	public void ResourceManagerRequested_supplies_the_manager_x_Uid_lookups_use_and_not_plain_loaders()
 	{
+		// The x:Uid fallback and the plain loader read the default map, which the store then caches for the process.
+		ResourceLoaderTests.EnsureFiles();
 		string directory = Path.Combine(AppContext.BaseDirectory, "Strings", "en-US");
 		Directory.CreateDirectory(directory);
 		File.WriteAllText(Path.Combine(directory, "Cov7Custom.resw"),
