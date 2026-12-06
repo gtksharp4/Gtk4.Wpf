@@ -211,21 +211,21 @@ sealed class SiteBridgeCore
 
 	void FollowWindow()
 	{
-		var peer = Window.Peer;
-		global::System.Windows.SizeChangedEventHandler size = (s, e) =>
+		var parent = Parent;
+		global::Windows.Foundation.TypedEventHandler<ContentIsland, ContentIslandStateChangedEventArgs> changed = (s, e) =>
 		{
-			if (_policy == ContentSizePolicy.ResizeContentToParentWindow)
+			if (_policy == ContentSizePolicy.ResizeContentToParentWindow && e.DidActualSizeChange)
 				FitToParent();
 		};
-		peer.SizeChanged += size;
-		_unhookWindow = () => peer.SizeChanged -= size;
+		parent.StateChanged += changed;
+		_unhookWindow = () => parent.StateChanged -= changed;
 	}
 
 	void FitToParent()
 	{
 		float scale = Window.DisplayScale;
-		var size = Window.OverlaySize;
-		MoveAndResize(new RectInt32(0, 0, (int)Math.Round(size.Width * scale), (int)Math.Round(size.Height * scale)));
+		var size = Parent.ActualSize;
+		MoveAndResize(new RectInt32(0, 0, (int)Math.Round(size.X * scale), (int)Math.Round(size.Y * scale)));
 	}
 
 	/// <summary>The content asked for a size: with <see cref="ContentSizePolicy.ResizeParentWindowToContent"/> the window follows.</summary>
@@ -236,9 +236,8 @@ sealed class SiteBridgeCore
 		var requested = Link.ConnectedIsland?.RequestedSize ?? Vector2.Zero;
 		if (requested.X <= 0 || requested.Y <= 0)
 			return;
-		float scale = Window.DisplayScale;
-		Window.AppWindow.ResizeClient(new SizeInt32(
-			(int)Math.Round(requested.X * scale), (int)Math.Round(requested.Y * scale)));
+		// AppWindow sizes are the logical pixels of GTK, which are the island's device-independent pixels.
+		Window.AppWindow.ResizeClient(new SizeInt32((int)Math.Round(requested.X), (int)Math.Round(requested.Y)));
 	}
 
 	void Check()

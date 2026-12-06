@@ -56,6 +56,8 @@ public class ContentSite : IDisposable, IClosableNotifier
 			if (_environment == null)
 			{
 				_environment = new ContentSiteEnvironment(_link.Parent.Environment);
+				_environment.Changed = () => _link.SetEnvironmentOverride(_environment.Island);
+				_environment.SettingNotifier = s => _link.ConnectedIsland?.Environment.RaiseSettingChanged(s);
 				_link.SetEnvironmentOverride(_environment.Island);
 			}
 			return _environment;

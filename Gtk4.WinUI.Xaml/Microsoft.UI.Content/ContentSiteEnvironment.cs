@@ -24,6 +24,12 @@ public class ContentSiteEnvironment
 	/// <summary>What the content sees.</summary>
 	internal ContentIslandEnvironment Island => _island;
 
+	/// <summary>Set by the site: runs after a value changed.</summary>
+	internal global::System.Action? Changed { get; set; }
+
+	/// <summary>Set by the site: delivers a changed setting to the content.</summary>
+	internal global::System.Action<string>? SettingNotifier { get; set; }
+
 	public WindowId AppWindowId
 	{
 		get => _windowId;
@@ -31,6 +37,7 @@ public class ContentSiteEnvironment
 		{
 			_windowId = value;
 			_island.Update(_windowId, _displayId, _displayScale);
+			Changed?.Invoke();
 		}
 	}
 
@@ -41,6 +48,7 @@ public class ContentSiteEnvironment
 		{
 			_displayId = value;
 			_island.Update(_windowId, _displayId, _displayScale);
+			Changed?.Invoke();
 		}
 	}
 
@@ -51,10 +59,11 @@ public class ContentSiteEnvironment
 		{
 			_displayScale = value;
 			_island.Update(_windowId, _displayId, _displayScale);
+			Changed?.Invoke();
 		}
 	}
 
 	public ContentSiteEnvironmentView View => _view ??= new ContentSiteEnvironmentView(_island);
 
-	public void NotifySettingChanged(string setting) => _island.RaiseSettingChanged(setting);
+	public void NotifySettingChanged(string setting) => SettingNotifier?.Invoke(setting);
 }
