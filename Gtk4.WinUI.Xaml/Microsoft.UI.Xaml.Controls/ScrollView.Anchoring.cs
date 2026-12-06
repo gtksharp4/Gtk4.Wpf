@@ -16,7 +16,9 @@ namespace Microsoft.UI.Xaml.Controls;
 public partial class ScrollView
 {
 	UIElement? _anchor;
-	Wpf.Point _anchorPosition;
+	// A tuple, not Wpf.Point: a WindowsBase struct in a field would break loading the type where WindowsBase is absent
+	// (the markup compiler reads the assembly).
+	(double X, double Y) _anchorPosition;
 	bool _anchorCorrecting;
 	bool _anchorCorrectionPending;
 	bool _anchorRecordPending;
@@ -95,7 +97,8 @@ public partial class ScrollView
 		}
 		_anchorModeH = ModeOf(HorizontalAnchorRatio, Scroller.HorizontalOffset, Scroller.ViewportWidth, _knownExtentH);
 		_anchorModeV = ModeOf(VerticalAnchorRatio, Scroller.VerticalOffset, Scroller.ViewportHeight, _knownExtentV);
-		_anchor = FindAnchor(out _anchorPosition);
+		_anchor = FindAnchor(out var position);
+		_anchorPosition = (position.X, position.Y);
 	}
 
 	// As in WinUI, ratio 0 at the start does not anchor (content added before the view's start is shown), and ratio 1
