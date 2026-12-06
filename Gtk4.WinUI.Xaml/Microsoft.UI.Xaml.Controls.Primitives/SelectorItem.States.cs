@@ -31,8 +31,12 @@ public partial class SelectorItem
 		return name == "Normal" ? "Selected" : "Selected" + name;
 	}
 
+	/// <summary>Raised whenever the item recomputes its visual state, for the presenters of its template.</summary>
+	internal event global::System.Action? StateChanged;
+
 	internal override void UpdateVisualState(bool useTransitions)
 	{
+		StateChanged?.Invoke();
 		if (VisualStateRoot == null)
 			return;
 		VisualStateManager.GoToState(this, CommonStateName(), useTransitions);

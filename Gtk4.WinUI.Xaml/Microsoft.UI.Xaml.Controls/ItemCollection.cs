@@ -99,6 +99,12 @@ public sealed class ItemCollection : IObservableVector<object>
 	void Raise(CollectionChange change, int index) =>
 		_changed?.Invoke(this, new Args(change, (uint)index));
 
+	/// <summary>The collection the items mirror (the view of a CollectionViewSource), or null.</summary>
+	internal object? SourceObject => _source;
+
+	/// <summary>The grouped collection view the items mirror, or null.</summary>
+	internal Data.ICollectionView? GroupedView => _source is Data.ICollectionView { CollectionGroups: not null } view ? view : null;
+
 	/// <summary>Whether the app added items itself (so an ItemsSource must not be set).</summary>
 	internal bool HasLocalItems => _source == null && _items.Count > 0;
 

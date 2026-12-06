@@ -164,6 +164,7 @@ public partial class CommandBar : AppBar
 			_ => _secondary.Count > 0,
 		};
 		_overflowButton.Visibility = visible ? Wpf.Visibility.Visible : Wpf.Visibility.Collapsed;
+		_commandBarTemplateSettings.EffectiveOverflowButtonVisibility = visible ? Visibility.Visible : Visibility.Collapsed;
 	}
 
 	void ApplyBarState(ICommandBarElement element)

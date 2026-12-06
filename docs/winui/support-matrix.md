@@ -32,10 +32,10 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.UI.Xaml.Automation` | 6 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation.Peers` | 43 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation.Provider` | 10 | 0 | 0 |
-| `Microsoft.UI.Xaml.Controls` | 386 | 0 | 30 |
+| `Microsoft.UI.Xaml.Controls` | 407 | 0 | 30 |
 | `Microsoft.UI.Xaml.Controls.AnimatedVisuals` | 7 | 0 | 0 |
 | `Microsoft.UI.Xaml.Controls.Charts` | 0 | 0 | 21 |
-| `Microsoft.UI.Xaml.Controls.Primitives` | 50 | 0 | 0 |
+| `Microsoft.UI.Xaml.Controls.Primitives` | 67 | 0 | 0 |
 | `Microsoft.UI.Xaml.Controls.Tabular` | 0 | 0 | 18 |
 | `Microsoft.UI.Xaml.Data` | 20 | 0 | 0 |
 | `Microsoft.UI.Xaml.Documents` | 17 | 0 | 0 |
@@ -106,7 +106,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.UI.StartScreen` | 4 | 0 | 0 |
 | `Windows.UI.Text` | 4 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 1 | 0 | 0 |
-| **Total** | 1408 | 3 | 111 |
+| **Total** | 1446 | 3 | 111 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -592,6 +592,10 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Canvas` | class | implemented |  |
 | `CharacterCasing` | enum | implemented |  |
 | `CheckBox` | class | implemented |  |
+| `ChoosingGroupHeaderContainerEventArgs` | class | implemented |  |
+| `ChoosingItemContainerEventArgs` | class | implemented |  |
+| `CleanUpVirtualizedItemEventArgs` | class | implemented |  |
+| `CleanUpVirtualizedItemEventHandler` | class | implemented |  |
 | `ClickMode` | enum | implemented |  |
 | `ColorChangedEventArgs` | class | implemented |  |
 | `ColorPicker` | class | implemented |  |
@@ -633,6 +637,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `DatePickerFlyoutPresenter` | class | implemented |  |
 | `DatePickerSelectedValueChangedEventArgs` | class | implemented |  |
 | `DatePickerValueChangedEventArgs` | class | implemented |  |
+| `DragItemsCompletedEventArgs` | class | implemented |  |
 | `DragItemsStartingEventArgs` | class | implemented |  |
 | `DragItemsStartingEventHandler` | class | implemented |  |
 | `DropDownButton` | class | implemented |  |
@@ -653,7 +658,11 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Frame` | class | implemented |  |
 | `Grid` | class | implemented |  |
 | `GridView` | class | implemented |  |
+| `GridViewHeaderItem` | class | implemented |  |
 | `GridViewItem` | class | implemented |  |
+| `GroupItem` | class | implemented |  |
+| `GroupStyle` | class | implemented |  |
+| `GroupStyleSelector` | class | implemented |  |
 | `Hub` | class | implemented |  |
 | `HubSection` | class | implemented |  |
 | `HubSectionCollection` | class | implemented |  |
@@ -665,6 +674,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `IAnimatedVisualSource` | interface | implemented |  |
 | `IAnimatedVisualSource2` | interface | implemented |  |
 | `ICommandBarElement` | interface | implemented |  |
+| `IInsertionPanel` | interface | implemented |  |
 | `IKeyIndexMapping` | interface | implemented |  |
 | `ISemanticZoomInformation` | interface | implemented |  |
 | `IconElement` | class | implemented |  |
@@ -673,6 +683,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Image` | class | implemented |  |
 | `ImageIcon` | class | implemented |  |
 | `ImageIconSource` | class | implemented |  |
+| `IncrementalLoadingTrigger` | enum | implemented |  |
 | `IndexBasedLayoutOrientation` | enum | implemented |  |
 | `InfoBadge` | class | implemented |  |
 | `InfoBadgeTemplateSettings` | class | implemented |  |
@@ -706,6 +717,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ItemCollectionTransitionProvider` | class | implemented |  |
 | `ItemCollectionTransitionTriggers` | enum | implemented |  |
 | `ItemContainer` | class | implemented |  |
+| `ItemContainerGenerator` | class | implemented |  |
 | `ItemContainerMultiSelectMode` | enum | unsupported |  |
 | `ItemContainerUserInvokeMode` | enum | unsupported |  |
 | `ItemContainerUserSelectMode` | enum | unsupported |  |
@@ -720,6 +732,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ItemsRepeaterScrollHost` | class | implemented |  |
 | `ItemsSourceView` | class | implemented |  |
 | `ItemsStackPanel` | class | implemented |  |
+| `ItemsUpdatingScrollMode` | enum | implemented |  |
 | `ItemsView` | class | implemented |  |
 | `ItemsViewItemInvokedEventArgs` | class | implemented |  |
 | `ItemsViewSelectionChangedEventArgs` | class | implemented |  |
@@ -741,10 +754,13 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ListPickerFlyoutSelectionMode` | enum | implemented |  |
 | `ListView` | class | implemented |  |
 | `ListViewBase` | class | implemented |  |
+| `ListViewBaseHeaderItem` | class | implemented |  |
+| `ListViewHeaderItem` | class | implemented |  |
 | `ListViewItem` | class | implemented |  |
 | `ListViewItemToKeyHandler` | class | implemented |  |
 | `ListViewKeyToItemHandler` | class | implemented |  |
 | `ListViewPersistenceHelper` | class | implemented |  |
+| `ListViewReorderMode` | enum | implemented |  |
 | `ListViewSelectionMode` | enum | implemented |  |
 | `MapControl` | class | unsupported | needs a map service (Bing Maps tiles and a service token); there is no portable equivalent |
 | `MapElement` | class | unsupported |  |
@@ -795,6 +811,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `PagerControlDisplayMode` | enum | unsupported |  |
 | `PagerControlTemplateSettings` | class | unsupported |  |
 | `Panel` | class | implemented |  |
+| `PanelScrollingDirection` | enum | implemented |  |
 | `ParallaxSourceOffsetKind` | enum | implemented |  |
 | `ParallaxView` | class | implemented |  |
 | `PasswordBox` | class | implemented |  |
@@ -962,9 +979,13 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `UserControl` | class | implemented |  |
 | `VariableSizedWrapGrid` | class | implemented |  |
 | `Viewbox` | class | implemented |  |
+| `VirtualizationMode` | enum | implemented |  |
 | `VirtualizingLayout` | class | implemented |  |
 | `VirtualizingLayoutContext` | class | implemented |  |
+| `VirtualizingPanel` | class | implemented |  |
+| `VirtualizingStackPanel` | class | implemented |  |
 | `WebView2` | class | implemented |  |
+| `WrapGrid` | class | implemented |  |
 | `WrapPanel` | class | unsupported |  |
 | `WrapPanelItemsStretch` | enum | unsupported |  |
 | `XamlControlsResources` | class | implemented |  |
@@ -1014,7 +1035,9 @@ plus every type the layer implements. A real type no corpus project uses is not 
 |---|---|---|---|
 | `AnimationDirection` | enum | implemented |  |
 | `ButtonBase` | class | implemented |  |
+| `CalendarViewTemplateSettings` | class | implemented |  |
 | `ComboBoxTemplateSettings` | class | implemented |  |
+| `CommandBarTemplateSettings` | class | implemented |  |
 | `ComponentResourceLocation` | enum | implemented |  |
 | `DragCompletedEventArgs` | class | implemented |  |
 | `DragCompletedEventHandler` | class | implemented |  |
@@ -1028,8 +1051,21 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `FlyoutPlacementMode` | enum | implemented |  |
 | `FlyoutShowMode` | enum | implemented |  |
 | `FlyoutShowOptions` | class | implemented |  |
+| `GeneratorDirection` | enum | implemented |  |
+| `GeneratorPosition` | struct | implemented |  |
+| `GridViewItemPresenter` | class | implemented |  |
+| `GridViewItemTemplateSettings` | class | implemented |  |
 | `IScrollController` | interface | implemented |  |
 | `IScrollControllerPanningInfo` | interface | implemented |  |
+| `IScrollSnapPointsInfo` | interface | implemented |  |
+| `ItemsChangedEventArgs` | class | implemented |  |
+| `ItemsChangedEventHandler` | class | implemented |  |
+| `ListViewItemPresenter` | class | implemented |  |
+| `ListViewItemPresenterCheckMode` | enum | implemented |  |
+| `ListViewItemPresenterSelectionIndicatorMode` | enum | implemented |  |
+| `ListViewItemTemplateSettings` | class | implemented |  |
+| `MenuFlyoutItemTemplateSettings` | class | implemented |  |
+| `OrientedVirtualizingPanel` | class | implemented |  |
 | `PickerFlyoutBase` | class | implemented |  |
 | `PlacementMode` | enum | implemented |  |
 | `Popup` | class | implemented |  |
@@ -1057,6 +1093,8 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `SelectorItem` | class | implemented |  |
 | `SliderSnapsTo` | enum | implemented |  |
 | `SnapPointBase` | class | implemented |  |
+| `SnapPointsAlignment` | enum | implemented |  |
+| `SplitViewTemplateSettings` | class | implemented |  |
 | `Thumb` | class | implemented |  |
 | `TickPlacement` | enum | implemented |  |
 | `ToggleButton` | class | implemented |  |
