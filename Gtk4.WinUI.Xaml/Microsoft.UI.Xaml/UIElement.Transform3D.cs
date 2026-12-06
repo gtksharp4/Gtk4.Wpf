@@ -2,6 +2,7 @@ using System;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Media.Media3D;
 using Windows.Foundation;
+using Wpf = System.Windows;
 
 namespace Microsoft.UI.Xaml;
 
@@ -84,8 +85,13 @@ public partial class UIElement
 	(PerspectiveTransform3D Perspective, UIElement Owner)? FindPerspective()
 	{
 		for (var node = VisualTreeHelper.GetParent(this); node != null; node = VisualTreeHelper.GetParent(node))
-			if (node is UIElement { _transform3D: PerspectiveTransform3D perspective } owner)
-				return (perspective, owner);
+		{
+			if (node is not UIElement { _transform3D: { } carried } owner)
+				continue;
+			// A 3D transform nearer than the perspective already carries it: GTK composes the nested matrices, so the
+			// viewer is applied once, by the outermost one.
+			return carried is PerspectiveTransform3D perspective ? (perspective, owner) : null;
+		}
 		return null;
 	}
 
@@ -101,14 +107,8 @@ public partial class UIElement
 			// The vanishing point in the element's own coordinates.
 			var size = found.Owner.RenderSize;
 			var point = new Point(size.Width / 2 + perspective.OffsetX, size.Height / 2 + perspective.OffsetY);
-			try
-			{
-				point = found.Owner.TransformToVisual(this).TransformPoint(point);
-			}
-			catch (ArgumentException)
-			{
-				// Not in the same tree yet: the vanishing point stays in the owner's coordinates.
-			}
+			if (LayoutOriginIn(found.Owner) is { } layoutOrigin)
+				point = new Point(point.X - layoutOrigin.X, point.Y - layoutOrigin.Y);
 			var p = Transform3DMath.Multiply(Transform3DMath.Translate(point.X, point.Y, 0),
 				Transform3DMath.Multiply(Transform3DMath.Perspective(perspective.Depth),
 					Transform3DMath.Translate(-point.X, -point.Y, 0)));
@@ -139,6 +139,45 @@ public partial class UIElement
 		}
 		return (transform3D, transform2D, origin);
 	}
+
+	// The matrices work about the top-left corner, the render transform about its own origin: the shift is the offset
+	// of one from the other.
+	Wpf.Point RenderShiftOf3D()
+	{
+		var size = Peer.RenderSize;
+		return new Wpf.Point(Peer.RenderTransformOrigin.X * size.Width, Peer.RenderTransformOrigin.Y * size.Height);
+	}
+
+	/// <summary>
+	/// The position of the top-left corner of this element in <paramref name="owner"/>, from the managed layout (the
+	/// slot each element was arranged into, its margin and alignment): GTK's own offsets already hold the 3D matrix
+	/// this element applies, which would move the vanishing point by the transform it produces. Null when the owner is
+	/// no ancestor.
+	/// </summary>
+	Point? LayoutOriginIn(UIElement owner)
+	{
+		double x = 0, y = 0;
+		Wpf.Media.Visual? node = Peer;
+		while (node != null && !ReferenceEquals(node, owner.Peer))
+		{
+			if (node is Wpf.FrameworkElement element)
+			{
+				var slot = element.ArrangeRect;
+				var margin = element.Margin;
+				double extraX = slot.Width - margin.Left - margin.Right - element.RenderSize.Width;
+				double extraY = slot.Height - margin.Top - margin.Bottom - element.RenderSize.Height;
+				x += slot.X + margin.Left + AlignedShift(element.HorizontalAlignment == Wpf.HorizontalAlignment.Center,
+					element.HorizontalAlignment == Wpf.HorizontalAlignment.Right, extraX);
+				y += slot.Y + margin.Top + AlignedShift(element.VerticalAlignment == Wpf.VerticalAlignment.Center,
+					element.VerticalAlignment == Wpf.VerticalAlignment.Bottom, extraY);
+			}
+			node = Wpf.Media.VisualTreeHelper.GetParent(node) as Wpf.Media.Visual;
+		}
+		return node == null ? null : new Point(x, y);
+	}
+
+	static double AlignedShift(bool center, bool far, double extra) =>
+		extra <= 0 ? 0 : center ? extra / 2 : far ? extra : 0;
 
 	(double X, double Y) OriginPixels(string origin)
 	{

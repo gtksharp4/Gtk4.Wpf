@@ -46,7 +46,7 @@ public partial class UIElement
 		if (_transform3D is CompositeTransform3D)
 		{
 			var (combined3D, combined2D, combinedOrigin) = BuildTransform3D();
-			Peer.SetProjection(combined3D, combined2D, combinedOrigin);
+			Peer.SetProjection(combined3D, combined2D, combinedOrigin, RenderShiftOf3D());
 			return;
 		}
 		if (_projection == null)

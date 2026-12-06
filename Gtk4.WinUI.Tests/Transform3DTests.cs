@@ -298,4 +298,91 @@ public class Transform3DTests : GtkTestBase
 			scene.Until(p => Settled(RedBox(p), 100, 150), "the turned element is not drawn");
 		});
 	}
+
+	[Fact]
+	public void A_translated_child_keeps_the_vanishing_point_of_the_perspective_element()
+	{
+		Run(() =>
+		{
+			var child = Panel(0, translateZ: 100);
+			((CompositeTransform3D)child.Transform3D).TranslateX = 60;
+			var root = new Grid { Children = { child }, Transform3D = new PerspectiveTransform3D { Depth = 400 } };
+			using var scene = Show(root, 400, 200);
+			Assert.True(Pump(() => child.Transform3DMatrix != null && Math.Abs(child.Transform3DMatrix[3, 3] - 1) < 1), "no matrix");
+			const double Scale = 400.0 / 300;
+			// The vanishing point stays at (100, 50) of the child, whatever the child's own transform moves.
+			var (x, y) = Project(child, 0, 0);
+			Assert.Equal(100 + (60 - 100) * Scale, x, 2);
+			Assert.Equal(50 + (0 - 50) * Scale, y, 2);
+			// Layout passes after the transform was drawn must not drift it.
+			root.Width = 400;
+			root.UpdateLayout();
+			Assert.True(Pump(() => scene.Window.Peer.Widget.IsMapped));
+			(x, y) = Project(child, 0, 0);
+			Assert.Equal(100 + (60 - 100) * Scale, x, 2);
+			Assert.Equal(50 + (0 - 50) * Scale, y, 2);
+		});
+	}
+
+	[Fact]
+	public void Nested_3D_transforms_share_the_perspective_of_the_outermost_one()
+	{
+		Run(() =>
+		{
+			var inner = new Border
+			{
+				Width = 100, Height = 50, Background = new SolidColorBrush(Red),
+				Transform3D = new CompositeTransform3D { RotationY = 30 },
+			};
+			var middle = new Border
+			{
+				Width = 200, Height = 100, Margin = new Thickness(100, 50, 0, 0), Child = inner,
+				HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top,
+				Transform3D = new CompositeTransform3D { RotationY = 30 },
+			};
+			var root = new Grid { Children = { middle }, Transform3D = new PerspectiveTransform3D { Depth = 400 } };
+			using var scene = Show(root, 400, 200);
+			Assert.True(Pump(() => middle.Transform3DMatrix != null && inner.Transform3DMatrix != null), "no matrix");
+			Assert.True(Math.Abs(middle.Transform3DMatrix![3, 0]) > 1e-4, "the outer element has no perspective");
+			Assert.True(Math.Abs(inner.Transform3DMatrix![3, 0]) < 1e-5, "the inner element applied the perspective again");
+			// Taking the outer 3D transform away gives the perspective to the inner one.
+			middle.Transform3D = null!;
+			Assert.True(Pump(() => Math.Abs(inner.Transform3DMatrix![3, 0]) > 1e-4), "the inner element got no perspective");
+		});
+	}
+
+	[Fact]
+	public void The_RenderTransform_keeps_its_RenderTransformOrigin_under_a_Transform3D()
+	{
+		Run(() =>
+		{
+			var element = new Border
+			{
+				Width = 200, Height = 100, Background = new SolidColorBrush(Red),
+				HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top,
+				RenderTransform = new ScaleTransform { ScaleX = 0.5, ScaleY = 0.5 },
+				RenderTransformOrigin = new global::Windows.Foundation.Point(0.5, 0.5),
+			};
+			using var scene = Show(new Grid { Children = { element } }, 400, 200);
+			var window = scene.Window.Peer.Widget;
+			Gtk.Widget widget = element.Peer.Widget;
+			float bx = 0, by = 0, bw = 0, bh = 0;
+			bool Scaled(double width)
+			{
+				if (!widget.IsMapped || !widget.ComputeBounds(window, out var b))
+					return false;
+				(bx, by, bw, bh) = (b.X, b.Y, b.Width, b.Height);
+				return Math.Abs(bw - width) < 2;
+			}
+			// Scaled about the center: 100 x 50, centered on the 200 x 100 element.
+			Assert.True(Pump(() => Scaled(100)), $"the render transform was not applied (width {bw})");
+			float centerX = bx + bw / 2, centerY = by + bh / 2;
+
+			element.Transform3D = new CompositeTransform3D { TranslateX = 10 };
+			Assert.True(Pump(() => Scaled(100) && Math.Abs(bx + bw / 2 - centerX - 10) < 2),
+				$"the render transform lost its origin (bounds {bx}, {by}, {bw} x {bh})");
+			Assert.InRange(by + bh / 2 - centerY, -2, 2);
+			Assert.InRange(bh, 48, 52);
+		});
+	}
 }

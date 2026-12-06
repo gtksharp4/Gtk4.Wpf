@@ -17,7 +17,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Namespace | Implemented | Partial | Unsupported |
 |---|---|---|---|
-| `Microsoft.Graphics.DirectX` | 2 | 0 | 1 |
+| `Microsoft.Graphics.DirectX` | 3 | 0 | 0 |
 | `Microsoft.UI` | 7 | 0 | 0 |
 | `Microsoft.UI.Composition` | 106 | 1 | 5 |
 | `Microsoft.UI.Composition.Interactions` | 26 | 0 | 0 |
@@ -108,13 +108,13 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.UI.StartScreen` | 4 | 0 | 0 |
 | `Windows.UI.Text` | 4 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 1 | 0 | 0 |
-| **Total** | 1765 | 3 | 100 |
+| **Total** | 1766 | 3 | 99 |
 
 ## Microsoft.Graphics.DirectX
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `DirectXAlphaMode` | enum | unsupported |  |
+| `DirectXAlphaMode` | enum | implemented |  |
 | `DirectXPixelFormat` | enum | implemented |  |
 | `DirectXPrimitiveTopology` | enum | implemented |  |
 
