@@ -32,7 +32,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.UI.Xaml.Automation` | 6 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation.Peers` | 43 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation.Provider` | 10 | 0 | 0 |
-| `Microsoft.UI.Xaml.Controls` | 348 | 0 | 31 |
+| `Microsoft.UI.Xaml.Controls` | 350 | 0 | 30 |
 | `Microsoft.UI.Xaml.Controls.AnimatedVisuals` | 0 | 0 | 7 |
 | `Microsoft.UI.Xaml.Controls.Charts` | 0 | 0 | 21 |
 | `Microsoft.UI.Xaml.Controls.Primitives` | 48 | 0 | 0 |
@@ -49,6 +49,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.UI.Xaml.Printing` | 8 | 0 | 0 |
 | `Microsoft.UI.Xaml.Shapes` | 7 | 0 | 0 |
 | `Microsoft.UI.Xaml.XamlTypeInfo` | 1 | 0 | 2 |
+| `Microsoft.Web.WebView2.Core` | 16 | 0 | 0 |
 | `Microsoft.Windows.AI.MachineLearning` | 0 | 0 | 7 |
 | `Microsoft.Windows.AppLifecycle` | 3 | 0 | 0 |
 | `Microsoft.Windows.AppNotifications` | 7 | 0 | 0 |
@@ -103,7 +104,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.UI.StartScreen` | 4 | 0 | 0 |
 | `Windows.UI.Text` | 3 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 1 | 0 | 0 |
-| **Total** | 1212 | 5 | 128 |
+| **Total** | 1230 | 5 | 127 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -576,6 +577,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ContentPresenter` | class | implemented |  |
 | `Control` | class | implemented |  |
 | `ControlTemplate` | class | implemented |  |
+| `CoreWebView2InitializedEventArgs` | class | implemented |  |
 | `DataTemplateSelector` | class | implemented |  |
 | `DatePicker` | class | implemented |  |
 | `DatePickerSelectedValueChangedEventArgs` | class | implemented |  |
@@ -882,7 +884,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Viewbox` | class | implemented |  |
 | `VirtualizingLayout` | class | implemented |  |
 | `VirtualizingLayoutContext` | class | implemented |  |
-| `WebView2` | class | unsupported |  |
+| `WebView2` | class | implemented |  |
 | `WrapPanel` | class | unsupported |  |
 | `WrapPanelItemsStretch` | enum | unsupported |  |
 | `XamlControlsResources` | class | implemented |  |
@@ -1295,6 +1297,27 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `XamlControlsChartsXamlMetaDataProvider` | class | unsupported |  |
 | `XamlControlsTabularXamlMetaDataProvider` | class | unsupported |  |
 | `XamlControlsXamlMetaDataProvider` | class | implemented |  |
+
+## Microsoft.Web.WebView2.Core
+
+| Type | Kind | Status | Missing members or reason |
+|---|---|---|---|
+| `CoreWebView2` | class | implemented |  |
+| `CoreWebView2ContentLoadingEventArgs` | class | implemented |  |
+| `CoreWebView2ControllerOptions` | class | implemented |  |
+| `CoreWebView2DOMContentLoadedEventArgs` | class | implemented |  |
+| `CoreWebView2Environment` | class | implemented |  |
+| `CoreWebView2EnvironmentOptions` | class | implemented |  |
+| `CoreWebView2HostResourceAccessKind` | enum | implemented |  |
+| `CoreWebView2NavigationCompletedEventArgs` | class | implemented |  |
+| `CoreWebView2NavigationStartingEventArgs` | class | implemented |  |
+| `CoreWebView2ProcessFailedEventArgs` | class | implemented |  |
+| `CoreWebView2ProcessFailedKind` | enum | implemented |  |
+| `CoreWebView2ProcessFailedReason` | enum | implemented |  |
+| `CoreWebView2Settings` | class | implemented |  |
+| `CoreWebView2SourceChangedEventArgs` | class | implemented |  |
+| `CoreWebView2WebErrorStatus` | enum | implemented |  |
+| `CoreWebView2WebMessageReceivedEventArgs` | class | implemented |  |
 
 ## Microsoft.Windows.AI.MachineLearning
 

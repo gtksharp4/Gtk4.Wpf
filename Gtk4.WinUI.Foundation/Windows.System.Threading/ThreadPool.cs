@@ -36,6 +36,9 @@ public static class ThreadPool
 	static readonly Queue<WorkItem>[] _queues = { new Queue<WorkItem>(), new Queue<WorkItem>(), new Queue<WorkItem>() };
 	static int _workers;
 	static int _idle;
+	// Pulses sent to idle workers that have not woken yet: each pulse claims one idle worker, so a second item queued
+	// before the first wakes is not left waiting for a pulse that went nowhere.
+	static int _wakes;
 	const int HardLimit = 256;
 
 	/// <summary>The most work items that run at the same time.</summary>
@@ -60,8 +63,11 @@ public static class ThreadPool
 		lock (_gate)
 		{
 			_queues[(int)WorkItemPriority.High - (int)priority].Enqueue(item);
-			if (_idle > 0)
+			if (_idle > _wakes)
+			{
+				_wakes++;
 				Monitor.Pulse(_gate);
+			}
 			else if (_workers < MaxWorkers)
 			{
 				_workers++;
@@ -123,6 +129,8 @@ public static class ThreadPool
 					_idle++;
 					bool signalled = Monitor.Wait(_gate, TimeSpan.FromSeconds(10));
 					_idle--;
+					if (_wakes > 0)
+						_wakes--;
 					if (!signalled && AllEmpty())
 					{
 						_workers--;

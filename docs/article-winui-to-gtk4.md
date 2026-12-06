@@ -181,6 +181,7 @@ runs on every push to `main`.
 | WinUI suites (Foundation, MarkupCompiler, GTK controls, UI driver) | run | run | run |
 | Drop-in: convert, build and run the unmodified `dotnet new winui` template | `WinUIConversionBuildAndRunTests` | `scripts/winui/hello-gate-linux.sh` in Docker | not run |
 | Pixel comparison against real WinUI ([`winui/fidelity.md`](winui/fidelity.md)) | run | skipped (needs Segoe UI Variable) | skipped |
+| `WebView2` engine ([`winui/webview2.md`](winui/webview2.md)) | Edge WebView2 (Evergreen runtime), `WebView2EdgeTests` run | WebKitGTK 6.0 (`libwebkitgtk-6.0-4`), `WebView2WebKitGtkTests` run | WKWebView (system WebKit), `WKWebViewEngineTests` run (not yet verified on a Mac) |
 
 Behaviour that differs by OS:
 
@@ -196,6 +197,10 @@ Behaviour that differs by OS:
   must match the case on disk there; Windows and macOS are case-insensitive.
 - **Fonts and look:** WinUI's Segoe UI Variable exists only on Windows; elsewhere GTK substitutes a font, so text
   metrics and layout widths differ a little. The Fluent look is otherwise the same on every OS.
+- **WebView2:** the page renders inside the GTK window with the browser of the OS. On Windows and macOS the browser
+  is a native window above the GTK content (GTK popups cannot draw over it); on Linux it is an ordinary GTK widget.
+  Without the engine (no WebView2 runtime, no WebKitGTK) `EnsureCoreWebView2Async` fails as with a missing runtime
+  on Windows. Per-OS deviations: [`winui/webview2.md`](winui/webview2.md).
 - **macOS open item:** in CI one WinUI test,
   `ContentDialogTests.An_element_title_is_shown_in_the_dialog`, fails on Quartz (an element dialog title never
   settles); see the plan's Progress log.

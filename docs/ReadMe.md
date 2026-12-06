@@ -28,6 +28,7 @@ The repository front page is [`../ReadMe.md`](../ReadMe.md). This is the index o
 - [`winui/unsupported-apis.md`](winui/unsupported-apis.md): the WinRT APIs the layer does not implement, with reasons.
 - [`winui/fidelity.md`](winui/fidelity.md): the layer measured against real WinUI 3 (pixel ratchet).
 - [`winui/samples-coverage.md`](winui/samples-coverage.md): the WinUI corpus converted, built and run.
+- [`winui/webview2.md`](winui/webview2.md): `WebView2` on GTK, its engine per OS (Edge WebView2, WebKitGTK, WKWebView) and their deviations.
 - [`winui/reference/README.md`](winui/reference/README.md): the reference screenshots of real WinUI apps.
 - [`../tools/WinUICensus/README.md`](../tools/WinUICensus/README.md): the census tool.
 - [`../tools/WinUIReferenceCapture/README.md`](../tools/WinUIReferenceCapture/README.md): the reference capture tool.

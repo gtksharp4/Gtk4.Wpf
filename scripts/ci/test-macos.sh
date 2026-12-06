@@ -97,7 +97,7 @@ echo "== WinUI tests (real GTK 4 widgets, thread-0 runner over Quartz) =="
 WINUI_DLL="Gtk4.WinUI.Tests/bin/Debug/net10.0/Gtk4.WinUI.Tests.dll"
 run_winui_tests() {
 	DYLD_FALLBACK_LIBRARY_PATH="$GTK_PREFIX/lib:/usr/local/lib:/usr/lib:/lib" \
-		XF_GTK_MAC_RUNNER=1 XF_GTK_REQUIRE_NATIVE=1 \
+		XF_GTK_MAC_RUNNER=1 XF_GTK_REQUIRE_NATIVE=1 GTK4_REQUIRE_WEBVIEW=1 \
 		dotnet exec "$WINUI_DLL" -verbose
 }
 winui_rc=0

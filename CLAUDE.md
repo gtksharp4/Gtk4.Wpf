@@ -220,6 +220,13 @@ Suites: `Gtk4.WinUI.Foundation.Tests`, `Gtk4.WinUI.Tests` (real GTK widgets, sam
   recursive checkout leaves them out); check them out with `git submodule update --init --checkout samples/...`.
   `Gtk4.WinUI.Tests/Samples` compiles some of their pages in process and skips without them;
   `scripts/winui/measure-corpus.{ps1,sh}` measure the whole corpus into [`docs/winui/samples-coverage.md`](docs/winui/samples-coverage.md).
+- **WebView2:** `WebView2` and the `Microsoft.Web.WebView2.Core` subset (in `Gtk4.WinUI.Xaml`, checked against the real
+  `Microsoft.Web.WebView2` 1.0.3719.77 projection) render through the internal `IWebViewEngine`
+  (`Gtk4.PresentationFramework/Controls/Web/Engines/`, net8.0/net10.0 only): Edge WebView2 over hand-written COM on
+  Windows (only the package's native `WebView2Loader.dll` flows to apps, never its managed `Microsoft.Web.WebView2.Core.dll`),
+  WebKitGTK 6.0 over P/Invoke on Linux, WKWebView over the Objective-C runtime on macOS (not yet run on a Mac). Real-engine
+  tests skip without the engine unless `GTK4_REQUIRE_WEBVIEW=1` (all three CI scripts set it; Linux CI also needs
+  `WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1`, test harness only). Deviations: [`docs/winui/webview2.md`](docs/winui/webview2.md).
 
 ## WPF conformance
 
