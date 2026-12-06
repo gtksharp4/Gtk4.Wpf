@@ -25,6 +25,8 @@ public sealed partial class ScrollViewer : IScrollAnchorProvider
 	int _anchorAttempts;
 	double _knownExtentH, _knownExtentV;
 	AnchorMode _anchorModeH, _anchorModeV;
+	// Whether the content holds an ItemsRepeater; refreshed when the extent changes, so a scroll does not walk the tree.
+	bool? _hasRepeaters;
 
 	enum AnchorMode
 	{
@@ -113,7 +115,10 @@ public sealed partial class ScrollViewer : IScrollAnchorProvider
 
 	void OnAnchorExtentChanged()
 	{
+		_hasRepeaters = null;
 		if (_anchorCorrecting || _anchorCorrectionPending || !AnchoringOn)
+			return;
+		if (!HasAnchorSource())
 			return;
 		if (_anchor == null)
 			RecordAnchor(useKnownExtent: true);
@@ -124,7 +129,7 @@ public sealed partial class ScrollViewer : IScrollAnchorProvider
 
 	void RecordAnchor(bool useKnownExtent = false)
 	{
-		if (!AnchoringOn)
+		if (!AnchoringOn || !HasAnchorSource())
 		{
 			_anchor = null;
 			return;
@@ -138,6 +143,15 @@ public sealed partial class ScrollViewer : IScrollAnchorProvider
 		_anchorModeV = ModeOf(VerticalAnchorRatio, Scroller.VerticalOffset, Scroller.ViewportHeight, _knownExtentV);
 		_anchor = FindAnchor(out var position);
 		_anchorPosition = (position.X, position.Y);
+	}
+
+	// A plain viewer has nothing to anchor to: no candidate, no handler and no ItemsRepeater in the content.
+	bool HasAnchorSource()
+	{
+		if (_anchorCandidates.Count > 0 || _anchorRequested != null)
+			return true;
+		_hasRepeaters ??= Content is UIElement content && ItemsRepeaterScrollHost.Repeaters(content).Any();
+		return _hasRepeaters.Value;
 	}
 
 	static AnchorMode ModeOf(double ratio, double offset, double viewport, double extent)

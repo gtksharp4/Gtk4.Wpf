@@ -55,6 +55,27 @@ public class CommandBarDynamicOverflowTests : GtkTestBase
 	}
 
 	[Fact]
+	public void Commands_added_while_others_are_overflowed_do_not_throw_and_keep_their_place()
+	{
+		Run(() =>
+		{
+			using var h = new OverlayHarness(900, 400);
+			var (bar, buttons) = NewBar(h, 900);
+			Assert.True(OverlayHarness.Pump(() => Laid(bar) && buttons[3].Peer.ActualWidth > 0));
+			bar.Width = 3 * buttons[0].Peer.ActualWidth;
+			Assert.True(OverlayHarness.Pump(() => bar.DynamicallyOverflowed.Count > 0), "no command moved");
+			var last = new AppBarButton { Label = "Last" };
+			var second = new AppBarButton { Label = "Second" };
+			bar.PrimaryCommands.Add(last);
+			bar.PrimaryCommands.Insert(1, second);
+			Assert.Same(second, bar.PrimaryCommands[1]);
+			Assert.Same(last, bar.PrimaryCommands[^1]);
+			Assert.True(OverlayHarness.Pump(() => Laid(bar)));
+			Assert.Equal(6, bar.PrimaryCommands.Count);
+		});
+	}
+
+	[Fact]
 	public void DynamicOverflowItemsChanging_is_raised_before_the_move_in_each_direction()
 	{
 		Run(() =>

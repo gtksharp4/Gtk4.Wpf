@@ -203,6 +203,10 @@ public class ScrollViewerAnchorAndSnapTests : GtkTestBase
 			rows[0].Height = 60;
 			Assert.True(LayoutHarness.Pump(() => viewer.ExtentHeight >= 330), "the content did not grow");
 			Assert.True(LayoutHarness.Pump(() => viewer.ScrollableHeight >= 230 && viewer.Peer.IsLoaded));
+			bool idle = false;
+			viewer.Peer.Dispatcher.BeginInvoke(new global::System.Action(() => idle = true),
+				global::System.Windows.Threading.DispatcherPriority.ApplicationIdle);
+			Assert.True(LayoutHarness.Pump(() => idle), "the idle queue did not drain");
 			Assert.Equal(100, viewer.VerticalOffset, 1);
 		});
 	}

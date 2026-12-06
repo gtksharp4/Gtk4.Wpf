@@ -189,7 +189,7 @@ public partial class CommandBar : AppBar
 			b.SetInOverflow(false);
 		else if (element is AppBarSeparator s)
 			s.SetInOverflow(false);
-		_primaryPanel.Children.Insert(index, ui.Peer);
+		_primaryPanel.Children.Insert(PanelIndexOf(element), ui.Peer);
 		if (ui is FrameworkElement fe)
 			fe.SetParentCore(this);
 	}

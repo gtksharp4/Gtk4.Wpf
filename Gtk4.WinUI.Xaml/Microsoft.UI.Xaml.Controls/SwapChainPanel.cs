@@ -12,6 +12,7 @@ namespace Microsoft.UI.Xaml.Controls;
 public class SwapChainPanel : Grid
 {
 	TypedEventHandler<SwapChainPanel, object>? _scaleChanged;
+	XamlRoot? _subscribedRoot;
 
 	public SwapChainPanel()
 	{
@@ -47,8 +48,10 @@ public class SwapChainPanel : Grid
 
 	void OnAttached()
 	{
+		OnDetached();
 		if (XamlRoot is { } root)
 		{
+			_subscribedRoot = root;
 			root.Changed += OnRootChanged;
 			UpdateScale(root);
 		}
@@ -56,8 +59,9 @@ public class SwapChainPanel : Grid
 
 	void OnDetached()
 	{
-		if (XamlRoot is { } root)
-			root.Changed -= OnRootChanged;
+		if (_subscribedRoot != null)
+			_subscribedRoot.Changed -= OnRootChanged;
+		_subscribedRoot = null;
 	}
 
 	void OnRootChanged(XamlRoot sender, XamlRootChangedEventArgs args) => UpdateScale(sender);

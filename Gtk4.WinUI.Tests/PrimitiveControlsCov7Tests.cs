@@ -141,6 +141,32 @@ public class PrimitiveControlsCov7Tests : GtkTestBase
 	}
 
 	[Fact]
+	public void SwapChainPanel_follows_the_window_scale_and_MediaPlayerPresenter_shows_the_engine()
+	{
+		Run(() =>
+		{
+			var panel = new SwapChainPanel();
+			var holder = new Grid();
+			holder.Children.Add(panel);
+			using var host = new LayoutHarness(holder, 100, 100);
+			Assert.True(LayoutHarness.Pump(() => panel.Peer.IsLoaded), "not loaded");
+			Assert.Equal((float)panel.XamlRoot.RasterizationScale, panel.CompositionScaleX);
+			holder.Children.Remove(panel);
+			Assert.True(LayoutHarness.Pump(() => !panel.Peer.IsLoaded), "still loaded");
+			holder.Children.Add(panel);
+			Assert.True(LayoutHarness.Pump(() => panel.Peer.IsLoaded), "not loaded again");
+
+			var presenter = new MediaPlayerPresenter { Stretch = Stretch.Fill };
+			var player = new global::Windows.Media.Playback.MediaPlayer();
+			presenter.MediaPlayer = player;
+			Assert.Same(player.Engine, ((global::System.Windows.Controls.ContentControl)presenter.Peer).Content);
+			Assert.Equal(global::System.Windows.Media.Stretch.Fill, player.Engine.Stretch);
+			presenter.Stretch = Stretch.Uniform;
+			Assert.Equal(global::System.Windows.Media.Stretch.Uniform, player.Engine.Stretch);
+		});
+	}
+
+	[Fact]
 	public void TitleBar_gets_a_TitleBar_peer()
 	{
 		Run(() =>
