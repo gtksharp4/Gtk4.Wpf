@@ -12,7 +12,8 @@ namespace Microsoft.UI.Content;
 /// visual) and the scale, direction, enabled and visible state of the parent.
 /// Not supported: <c>CreateForSystemVisual</c> and the UI Automation members.
 /// </summary>
-public sealed class ChildSiteLink : IDisposable, IClosableNotifier
+public sealed partial class ChildSiteLink : IDisposable, IClosableNotifier, IContentSiteAutomation, IContentSiteInput,
+	IContentSiteLink
 {
 	readonly ContentIsland _parent;
 	readonly ContainerVisual _placement;

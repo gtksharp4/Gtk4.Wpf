@@ -223,7 +223,11 @@ public partial class ContentIsland : IDisposable, IClosableNotifier
 	/// Tells the site the size the content would like. A link keeps it as <c>ContentSiteView.RequestedSize</c>; the
 	/// site decides the size. The window of a <c>XamlRoot</c> does not resize for it: a GTK window is sized by the app.
 	/// </summary>
-	public void RequestSize(Vector2 size) => _requestedSize = size;
+	public void RequestSize(Vector2 size)
+	{
+		_requestedSize = size;
+		_link?.NotifyRequestedSize();
+	}
 
 	internal Vector2 RequestedSize => _requestedSize;
 
@@ -284,8 +288,9 @@ public partial class ContentIsland : IDisposable, IClosableNotifier
 			var parent = link.Parent;
 			var toParent = link.LocalToParentTransformMatrix;
 			return new IslandState(
-				link.ActualSize, parent.LayoutDirection, link.SiteView.RasterizationScale,
-				parent.IsIslandEnabled && parent.IsSiteEnabled, parent.IsIslandVisible && parent.IsSiteVisible,
+				link.ActualSize, link.EffectiveDirection, link.SiteView.RasterizationScale,
+				parent.IsIslandEnabled && parent.IsSiteEnabled && !link.Disabled,
+				parent.IsIslandVisible && parent.IsSiteVisible && !link.Hidden,
 				toParent * parent.LocalToClientTransformMatrix, toParent);
 		}
 		return IslandState.Default;
@@ -310,7 +315,7 @@ public partial class ContentIsland : IDisposable, IClosableNotifier
 			UpdateWindowEnvironment();
 		else if (_link is { } link)
 			_environment.Update(
-				link.Parent.Environment.AppWindowId, link.Parent.Environment.DisplayId, link.Parent.Environment.DisplayScale);
+				link.EnvironmentSource.AppWindowId, link.EnvironmentSource.DisplayId, link.EnvironmentSource.DisplayScale);
 		else
 			_environment.Update(default, default, 1f);
 	}
