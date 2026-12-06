@@ -42,7 +42,7 @@ public sealed class ContentEnvironmentStateChangedEventArgs
 	public bool DidDisplayScaleChange { get; }
 }
 
-[System.Flags]
+[global::System.Flags]
 enum IslandChanges
 {
 	None = 0,
