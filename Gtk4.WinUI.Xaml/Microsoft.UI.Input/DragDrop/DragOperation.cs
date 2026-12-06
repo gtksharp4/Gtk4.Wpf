@@ -20,7 +20,7 @@ namespace Microsoft.UI.Input.DragDrop;
 /// every move, LeaveAsync when the pointer leaves it and DropAsync on the release of the left button that an
 /// accepting target answered (Escape cancels). The operation completes with what the drop answered, limited to
 /// <see cref="AllowedOperations"/>. A target's asynchronous calls are awaited one at a time. The drag image set with
-/// <c>SetDragUIContentFromSoftwareBitmap</c> is kept, not drawn.
+/// <c>SetDragUIContentFromSoftwareBitmap</c> is accepted and ignored.
 /// </summary>
 public sealed class DragOperation : IDisposable
 {
@@ -137,11 +137,14 @@ public sealed class DragOperation : IDisposable
 		peer.PreviewMouseMove += move;
 		peer.PreviewMouseLeftButtonUp += up;
 		peer.PreviewKeyDown += key;
+		global::System.EventHandler closed = (s, e) => Cancel();
+		peer.Closed += closed;
 		_unhook = () =>
 		{
 			peer.PreviewMouseMove -= move;
 			peer.PreviewMouseLeftButtonUp -= up;
 			peer.PreviewKeyDown -= key;
+			peer.Closed -= closed;
 		};
 	}
 

@@ -10,7 +10,8 @@ namespace Microsoft.UI.Content;
 /// at the top of the placement visual's children, so the child shows wherever that visual is drawn; the link gives the
 /// child its <see cref="ActualSize"/> and <see cref="LocalToParentTransformMatrix"/> (applied to the child's root
 /// visual) and the scale, direction, enabled and visible state of the parent.
-/// Not supported: <c>CreateForSystemVisual</c> and the UI Automation members.
+/// Not supported: <c>CreateForSystemVisual</c>. The automation provider requests are answered by handlers; no native
+/// UI Automation client reads them.
 /// </summary>
 public sealed partial class ChildSiteLink : IDisposable, IClosableNotifier, IContentSiteAutomation, IContentSiteInput,
 	IContentSiteLink

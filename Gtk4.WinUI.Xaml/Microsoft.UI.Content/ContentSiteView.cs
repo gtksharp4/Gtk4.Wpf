@@ -7,7 +7,7 @@ namespace Microsoft.UI.Content;
 
 /// <summary>
 /// What the content sees of its site: the state a <see cref="ChildSiteLink"/> gives the child it hosts. The scale of
-/// the parent applies as it is; a link has no override.
+/// the parent applies unless a bridge sets an override scale.
 /// </summary>
 public partial class ContentSiteView
 {

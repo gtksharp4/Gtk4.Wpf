@@ -19,6 +19,7 @@ public sealed class WindowsXamlManager : IDisposable
 	sealed class ThreadState
 	{
 		public DispatcherQueue Queue = null!;
+		public TypedEventHandler<DispatcherQueue, DispatcherQueueShutdownStartingEventArgs>? Handler;
 		public readonly List<WindowsXamlManager> Managers = new List<WindowsXamlManager>();
 	}
 
@@ -46,11 +47,12 @@ public sealed class WindowsXamlManager : IDisposable
 				Queue = DispatcherQueue.GetForCurrentThread() ?? DispatcherQueue.CreateForCurrentThread(),
 			};
 			var captured = state;
-			state.Queue.FrameworkShutdownStarting += (queue, args) =>
+			state.Handler = (queue, args) =>
 			{
 				foreach (var manager in captured.Managers.ToArray())
 					manager.RaiseShutdownCompleted(() => args.GetDeferral());
 			};
+			state.Queue.FrameworkShutdownStarting += state.Handler;
 			_state = state;
 		}
 		var result = new WindowsXamlManager(state);
@@ -77,6 +79,7 @@ public sealed class WindowsXamlManager : IDisposable
 			return;
 		var all = state.Managers.ToArray();
 		state.Managers.Clear();
+		state.Queue.FrameworkShutdownStarting -= state.Handler;
 		if (ReferenceEquals(_state, state))
 			_state = null;
 		// Raised from the queue, after Dispose returned, when the queue can still run it.

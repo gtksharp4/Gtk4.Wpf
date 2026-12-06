@@ -15,7 +15,9 @@ namespace Microsoft.UI.Input;
 /// are those of <c>AppWindowTitleBar.SetDragRectangles</c> (one list, set from either side); the other regions keep the
 /// rectangles an app set. A press, release or tap on the drawn minimize, maximize and close buttons raises the pointer
 /// events with the button's region; a tap on the caption strip raises <see cref="CaptionTapped"/>.
-/// <see cref="WindowRectChanged"/> follows the window's position and size. GTK shows no frame of its own and has no
+/// <see cref="WindowRectChanged"/> follows every position or size change of the AppWindow, programmatic ones included,
+/// and its <c>MoveSizeOperation</c> is a guess (Move, or SizeBottomRight for a size-only change). GTK shows no frame
+/// of its own and has no
 /// modal move or size loop an app can see, so <see cref="EnteringMoveSize"/>, <see cref="EnteredMoveSize"/>,
 /// <see cref="ExitedMoveSize"/> and <see cref="WindowRectChanging"/> are never raised, and the rectangles are not used
 /// to hit-test the frame: the strip and buttons of the title bar are what the layer drags and clicks.

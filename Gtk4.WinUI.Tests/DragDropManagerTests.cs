@@ -214,6 +214,20 @@ public class DragDropManagerTests : GtkTestBase
 	}
 
 	[Fact]
+	public void Closing_the_window_cancels_a_running_drag()
+	{
+		Run(() =>
+		{
+			using var rig = new Rig();
+			var op = rig.NewOperation();
+			var result = op.StartAsync(rig.ManagerA, new Point(10, 10));
+			rig.Harness.Window.Close();
+			Wait(result);
+			Assert.Equal(DataPackageOperation.None, result.GetResults());
+		});
+	}
+
+	[Fact]
 	public void The_calls_of_a_target_run_one_after_the_other_even_when_Enter_is_still_pending()
 	{
 		Run(() =>
