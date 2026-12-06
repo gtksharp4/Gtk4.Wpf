@@ -33,3 +33,7 @@ The repository front page is [`../ReadMe.md`](../ReadMe.md). This is the index o
 - [`winui/reference/README.md`](winui/reference/README.md): the reference screenshots of real WinUI apps.
 - [`../tools/WinUICensus/README.md`](../tools/WinUICensus/README.md): the census tool.
 - [`../tools/WinUIReferenceCapture/README.md`](../tools/WinUIReferenceCapture/README.md): the reference capture tool.
+
+## UWP layer (planned)
+
+- [`plans/uwp-on-gtk4.md`](plans/uwp-on-gtk4.md): the plan for running unmodified UWP (`Windows.UI.Xaml`) apps, sharing the WinUI sources.
