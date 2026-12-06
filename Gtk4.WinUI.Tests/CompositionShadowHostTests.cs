@@ -34,6 +34,7 @@ public class CompositionShadowHostTests : GtkTestBase
 				shadowed.Size = new Vector2(60, 60);
 				shadowed.Brush = compositor.CreateColorBrush(Color.FromArgb(255, 255, 0, 0));
 				var shadow = compositor.CreateDropShadow();
+				shadow.BlurRadius = 0;
 				shadow.Color = Color.FromArgb(255, 0, 0, 255);
 				shadow.Offset = new Vector3(70, 40, 0);
 				shadowed.Shadow = shadow;

@@ -73,7 +73,7 @@ public class CompositionEffectsTests : GtkTestBase
 	public void A_drop_shadow_has_the_documented_defaults_and_is_made_by_the_compositor()
 	{
 		var shadow = _c.CreateDropShadow();
-		Assert.Equal(0f, shadow.BlurRadius);
+		Assert.Equal(9f, shadow.BlurRadius);
 		Assert.Equal(Black, shadow.Color);
 		Assert.Equal(Vector3.Zero, shadow.Offset);
 		Assert.Equal(1f, shadow.Opacity);
@@ -93,6 +93,7 @@ public class CompositionEffectsTests : GtkTestBase
 			sprite.Shadow = new Func<DropShadow>(() =>
 			{
 				var s = _c.CreateDropShadow();
+				s.BlurRadius = 0;
 				s.Color = Blue;
 				s.Offset = new Vector3(15, 10, 0);
 				return s;
@@ -113,6 +114,7 @@ public class CompositionEffectsTests : GtkTestBase
 		{
 			var sprite = Sprite(10, 10, 40, 40);
 			var shadow = _c.CreateDropShadow();
+			shadow.BlurRadius = 0;
 			shadow.Color = Color.FromArgb(255, 255, 0, 0);
 			shadow.Opacity = 0.5f;
 			sprite.Shadow = shadow;
@@ -171,6 +173,7 @@ public class CompositionEffectsTests : GtkTestBase
 		{
 			var sprite = Sprite(10, 10, 40, 40);
 			var shadow = _c.CreateDropShadow();
+			shadow.BlurRadius = 0;
 			shadow.Mask = _c.CreateColorBrush(Color.FromArgb(128, 0, 0, 0));
 			sprite.Shadow = shadow;
 			Near(new Bitmap(Root(sprite), 60, 60).At(30, 30), 128, 0, 0, 0, 2, "the mask alpha");
@@ -185,6 +188,7 @@ public class CompositionEffectsTests : GtkTestBase
 			var half = Color.FromArgb(128, 0, 0, 255);
 			var withBrush = Sprite(10, 10, 40, 40, half);
 			var shadow = _c.CreateDropShadow();
+			shadow.BlurRadius = 0;
 			shadow.Offset = new Vector3(60, 0, 0);
 			withBrush.Shadow = shadow;
 			Near(new Bitmap(Root(withBrush), 120, 60).At(90, 30), 255, 0, 0, 0, 2, "the rectangle by default");
@@ -205,6 +209,7 @@ public class CompositionEffectsTests : GtkTestBase
 			layer.Children.InsertAtTop(Sprite(0, 0, 20, 20, Red));
 			layer.Children.InsertAtTop(Sprite(60, 30, 20, 20, Green));
 			var shadow = _c.CreateDropShadow();
+			shadow.BlurRadius = 0;
 			shadow.Color = Blue;
 			shadow.Offset = new Vector3(30, 0, 0);
 			layer.Shadow = shadow;

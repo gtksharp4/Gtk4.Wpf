@@ -45,7 +45,7 @@ static partial class CompositionRenderer
 		surfacePattern.Filter = brush.BitmapInterpolationMode == CompositionBitmapInterpolationMode.NearestNeighbor
 			? Cairo.Filter.Nearest : Cairo.Filter.Bilinear;
 		// Padded edges keep bilinear sampling from fading at the border; a clip to the image makes the sharp edge.
-		var saved = cr.CopyPath();
+		using var saved = cr.CopyPath();
 		cr.NewPath();
 		cr.PushGroup();
 		cr.Save();

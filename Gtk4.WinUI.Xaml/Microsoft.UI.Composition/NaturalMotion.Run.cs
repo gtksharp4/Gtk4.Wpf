@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Numerics;
 
 namespace Microsoft.UI.Composition;
@@ -137,6 +138,7 @@ sealed class NaturalMotionRun : ICompositionRun, ICompositionTicker
 	TimeSpan _elapsed;
 	bool _delayApplied;
 	bool _done;
+	readonly List<CompositionScopedBatch> _batches = new List<CompositionScopedBatch>();
 
 	public NaturalMotionRun(CompositionObject target, string key, string name, int component, bool degrees,
 		NaturalMotionAnimation animation)
@@ -205,6 +207,11 @@ sealed class NaturalMotionRun : ICompositionRun, ICompositionTicker
 
 	public void Start()
 	{
+		foreach (var batch in _target.Compositor.OpenBatchesFor(false))
+		{
+			batch.Track(this);
+			_batches.Add(batch);
+		}
 		CompositionClock.AddTicker(this);
 		Apply();
 	}
@@ -279,5 +286,8 @@ sealed class NaturalMotionRun : ICompositionRun, ICompositionTicker
 		_done = true;
 		CompositionClock.RemoveTicker(this);
 		_target.OtherRunFinished(_key, this);
+		foreach (var batch in _batches)
+			batch.Release(this);
+		_batches.Clear();
 	}
 }

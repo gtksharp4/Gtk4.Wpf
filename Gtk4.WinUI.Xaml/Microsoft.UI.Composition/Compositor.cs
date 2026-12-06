@@ -37,6 +37,13 @@ public sealed partial class Compositor : IDisposable
 				yield return batch;
 	}
 
+	internal IEnumerable<CompositionScopedBatch> OpenBatchesFor(bool forever)
+	{
+		foreach (var batch in _openBatches.ToArray())
+			if (batch.Accepts(forever))
+				yield return batch;
+	}
+
 	internal void CloseBatch(CompositionScopedBatch batch) => _openBatches.Remove(batch);
 
 	public CompositionScopedBatch CreateScopedBatch(CompositionBatchTypes batchType)

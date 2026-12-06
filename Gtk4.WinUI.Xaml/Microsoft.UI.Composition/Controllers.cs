@@ -88,7 +88,7 @@ public sealed class CompositionBatchCompletedEventArgs : CompositionObject
 /// </summary>
 public sealed class CompositionScopedBatch : CompositionObject
 {
-	readonly HashSet<CompositionAnimationRun> _pending = new HashSet<CompositionAnimationRun>();
+	readonly HashSet<object> _pending = new HashSet<object>();
 	bool _raised;
 
 	internal CompositionScopedBatch(Compositor compositor, CompositionBatchTypes types) : base(compositor)
@@ -106,12 +106,14 @@ public sealed class CompositionScopedBatch : CompositionObject
 
 	public event TypedEventHandler<object, CompositionBatchCompletedEventArgs>? Completed;
 
-	internal bool Accepts(CompositionAnimationRun run) =>
-		IsActive && (Types & (run.Forever ? CompositionBatchTypes.InfiniteAnimation : CompositionBatchTypes.Animation)) != 0;
+	internal bool Accepts(CompositionAnimationRun run) => Accepts(run.Forever);
 
-	internal void Track(CompositionAnimationRun run) => _pending.Add(run);
+	internal bool Accepts(bool forever) =>
+		IsActive && (Types & (forever ? CompositionBatchTypes.InfiniteAnimation : CompositionBatchTypes.Animation)) != 0;
 
-	internal void Release(CompositionAnimationRun run)
+	internal void Track(object run) => _pending.Add(run);
+
+	internal void Release(object run)
 	{
 		_pending.Remove(run);
 		Check();

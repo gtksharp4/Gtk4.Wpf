@@ -597,6 +597,28 @@ public sealed class CompositionMotionTests : IDisposable
 	}
 
 	[Fact]
+	public void A_commit_batch_around_a_spring_completes_only_when_the_spring_has_settled()
+	{
+		var visual = _c.CreateSpriteVisual();
+		var batch = _c.GetCommitBatch(CompositionBatchTypes.Animation);
+		int completed = 0;
+		batch.Completed += (s, e) => completed++;
+		var spring = _c.CreateSpringScalarAnimation();
+		spring.DampingRatio = 0.3f;
+		spring.Period = TimeSpan.FromMilliseconds(400);
+		spring.FinalValue = 100f;
+		visual.StartAnimation("Offset.X", spring);
+		Step(16);
+		Assert.True(batch.IsEnded);
+		Step(100);
+		Assert.Equal(0, completed);
+		for (int i = 0; i < 400 && completed == 0; i++)
+			Step(16);
+		Assert.Equal(1, completed);
+		Assert.Equal(100f, visual.Offset.X);
+	}
+
+	[Fact]
 	public void A_commit_batch_without_animations_completes_after_the_commit_and_one_of_other_types_is_new()
 	{
 		var batch = _c.GetCommitBatch(CompositionBatchTypes.Animation);

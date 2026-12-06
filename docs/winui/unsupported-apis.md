@@ -202,6 +202,8 @@ Implemented types whose behaviour has a documented gap (the type exists, so it i
   `Vector3`, `Vector2` and `float` properties, not on a component of a vector for the Vector2 and Vector3 kinds.
 - `PathKeyFrameAnimation`: paths blend only when both are made of the same figures and line, Bezier, quadratic Bezier or arc
   segments; otherwise the earlier path holds until the next key frame.
+- `InitialValueExpressions`: applied only to key frame animations, when they start; an expression that fails to parse or
+  evaluate, or that yields another type than the property, leaves the current value.
 - `CompositionCommitBatch`: ends at the next tick of the animation clock. `CompositionCapabilities`: `AreEffectsSupported` and
   `AreEffectsFast` are false and `Changed` never fires. `CompositionApiInformation` is not implemented (the version number
   is not documented in the metadata).

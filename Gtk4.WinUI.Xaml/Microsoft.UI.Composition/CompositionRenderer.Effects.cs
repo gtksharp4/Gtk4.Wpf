@@ -294,7 +294,7 @@ static partial class CompositionRenderer
 		var (sourceRows, destinationRows) = Split(sourceHeight, height, brush.TopInset, brush.BottomInset,
 			brush.TopInsetScale, brush.BottomInsetScale);
 
-		var saved = cr.CopyPath();
+		using var saved = cr.CopyPath();
 		cr.NewPath();
 		cr.PushGroup();
 		for (int row = 0; row < 3; row++)

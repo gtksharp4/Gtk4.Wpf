@@ -27,14 +27,14 @@ public class CompositionShadow : CompositionObject
 /// visual's size (<see cref="CompositionDropShadowSourcePolicy.Default"/>) or the alpha of its brush
 /// (<see cref="CompositionDropShadowSourcePolicy.InheritFromVisualContent"/>). On a <see cref="LayerVisual"/> it is the
 /// alpha of the rendered children, or of <see cref="Mask"/> when set; <see cref="SourcePolicy"/> does not change that.
-/// Fallbacks: the shadow is clipped to the visual's size grown by the blur extent; the Z of <see cref="Offset"/> is
-/// stored and not drawn.
+/// <see cref="BlurRadius"/> defaults to 9 (0 gives a hard edge). Fallbacks: the shadow is clipped to the visual's
+/// size grown by the blur extent; the Z of <see cref="Offset"/> is stored and not drawn.
 /// </summary>
 public sealed class DropShadow : CompositionShadow
 {
 	internal DropShadow(Compositor compositor) : base(compositor)
 	{
-		Define("BlurRadius", 0f);
+		Define("BlurRadius", 9f);
 		Define("Color", Color.FromArgb(255, 0, 0, 0));
 		Define("Mask", null);
 		Define("Offset", Vector3.Zero);
