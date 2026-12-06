@@ -256,7 +256,7 @@ public sealed class LoopingSelector : Control
 		}
 		while (_rows.Count < count)
 		{
-			var row = new LoopingSelectorItem();
+			var row = new LoopingSelectorItem { Selector = this };
 			row.Tapped += OnRowTapped;
 			_rows.Add(row);
 			_panel.Children.Add(row);

@@ -344,16 +344,18 @@ driver and a UI Automation client sees them through the bridge). Gaps:
   peer), so a client that finds a page in the tree can select it.
 - `RatingControlAutomationPeer` exposes RangeValue from `GetPattern` (0 to `MaxRating`), though the projection lists no
   provider interface on the type; `ScrollBarAutomationPeer` answers RangeValue from the bar, the engine element having none.
-- Not implemented, because the control or the interface behind them is not in the layer: `ColorPickerSliderAutomationPeer`,
-  `ColorSpectrumAutomationPeer`, `LoopingSelector*AutomationPeer`, `TreeViewListAutomationPeer`,
-  `TreeViewItemDataAutomationPeer` (`ColorPickerSlider`, `ColorSpectrum`, `LoopingSelector*` and `TreeViewList` are not
-  types of the layer) and `AutomationPeerAnnotation` (needs `AnnotationType` of `Microsoft.UI.Xaml.Automation`).
+- `ColorPickerSliderAutomationPeer`, `ColorSpectrumAutomationPeer` (Slider), `LoopingSelectorAutomationPeer` (List:
+  Selection is the item in the middle row, Scroll is vertical by item and by screen) and
+  `LoopingSelectorItemAutomationPeer` (ListItem: SelectionItem and ScrollItem select the row's item) are the peers of the
+  primitives; the real `IItemContainerProvider` of the column is left out. Not implemented, because the control or the
+  interface behind them is not in the layer: `LoopingSelectorItemDataAutomationPeer` (`IVirtualizedItemProvider`),
+  `TreeViewListAutomationPeer` and `TreeViewItemDataAutomationPeer` (`TreeViewList` is not a type of the layer).
   `MenuFlyoutSubItem` and `TitleBar` have no peer type in 2.7.0 (checked against the real metadata), so they get the
   generic element peer.
 - The control types of `AnimatedVisualPlayer` (Image), `PersonPicture` (Image), `PipsPager` (List), `ItemContainer` and
   `SelectorBarItem` (ListItem), `BreadcrumbBarItem` (Button), `MediaPlayerElement` and `MediaTransportControls` (Group),
   and `ToggleMenuFlyoutItem` (CheckBox), `TeachingTip` (Window), `InfoBar` (StatusBar), `ScrollPresenter` (Pane), the
-  `ListView` and `GridView` header items (Header)
+  `ListView` and `GridView` header items (Header) and the four primitives peers above
   are the layer's reading of the WinUI peers, not checked against a running Windows App SDK.
 
 ## Input: documented gaps and fallbacks

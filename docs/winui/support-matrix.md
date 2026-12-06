@@ -31,7 +31,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.UI.Windowing` | 16 | 0 | 0 |
 | `Microsoft.UI.Xaml` | 128 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation` | 48 | 0 | 0 |
-| `Microsoft.UI.Xaml.Automation.Peers` | 112 | 0 | 0 |
+| `Microsoft.UI.Xaml.Automation.Peers` | 116 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation.Provider` | 36 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation.Text` | 2 | 0 | 0 |
 | `Microsoft.UI.Xaml.Controls` | 419 | 0 | 30 |
@@ -108,7 +108,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.UI.StartScreen` | 4 | 0 | 0 |
 | `Windows.UI.Text` | 4 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 1 | 0 | 0 |
-| **Total** | 1735 | 3 | 111 |
+| **Total** | 1739 | 3 | 111 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -651,6 +651,8 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ButtonBaseAutomationPeer` | class | implemented |  |
 | `CalendarDatePickerAutomationPeer` | class | implemented |  |
 | `CheckBoxAutomationPeer` | class | implemented |  |
+| `ColorPickerSliderAutomationPeer` | class | implemented |  |
+| `ColorSpectrumAutomationPeer` | class | implemented |  |
 | `ComboBoxAutomationPeer` | class | implemented |  |
 | `ComboBoxItemAutomationPeer` | class | implemented |  |
 | `ComboBoxItemDataAutomationPeer` | class | implemented |  |
@@ -687,6 +689,8 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ListViewHeaderItemAutomationPeer` | class | implemented |  |
 | `ListViewItemAutomationPeer` | class | implemented |  |
 | `ListViewItemDataAutomationPeer` | class | implemented |  |
+| `LoopingSelectorAutomationPeer` | class | implemented |  |
+| `LoopingSelectorItemAutomationPeer` | class | implemented |  |
 | `MediaPlayerElementAutomationPeer` | class | implemented |  |
 | `MediaTransportControlsAutomationPeer` | class | implemented |  |
 | `MenuBarAutomationPeer` | class | implemented |  |

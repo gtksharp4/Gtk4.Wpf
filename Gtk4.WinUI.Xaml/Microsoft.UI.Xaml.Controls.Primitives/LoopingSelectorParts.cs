@@ -14,6 +14,9 @@ public sealed class LoopingSelectorItem : ContentControl
 
 	/// <summary>The index of the shown item in the selector's Items; -1 while the row is empty.</summary>
 	internal int ItemIndex { get; set; } = -1;
+
+	/// <summary>The selector the row belongs to.</summary>
+	internal LoopingSelector? Selector { get; set; }
 }
 
 /// <summary>
