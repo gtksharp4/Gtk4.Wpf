@@ -116,7 +116,8 @@ sealed class WinUIPeerBridge : WpfPeers.FrameworkElementAutomationPeer
 
 	protected override List<WpfPeers.AutomationPeer>? GetControlledPeersCore()
 	{
-		var controlled = Peer.GetControlledPeers().Select(c => c?.EngineOrBridge)
+		var controlled = Peer.GetControlledPeers().Select(c => c is FrameworkElementAutomationPeer fe
+				? fe.Owner.Peer.GetAutomationPeer() : c?.EngineOrBridge)
 			.OfType<WpfPeers.AutomationPeer>().ToList();
 		return controlled.Count > 0 ? controlled : null;
 	}
