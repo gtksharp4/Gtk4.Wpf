@@ -15,7 +15,7 @@ sealed class FakeBackdropTarget : ICompositionSupportsSystemBackdrop
 /// MicaController and DesktopAcrylicController on a platform that cannot draw the material: not supported, no target
 /// is accepted, the configuration and properties are kept, and the state follows high contrast.
 /// </summary>
-public sealed class SystemBackdropControllerTests
+public sealed class SystemBackdropControllerTests : GtkTestBase
 {
 	static IEnumerable<ISystemBackdropControllerWithTargets> Controllers()
 	{
@@ -149,6 +149,12 @@ public sealed class SystemBackdropControllerTests
 		controller.Dispose();
 		configuration.IsHighContrast = true;
 		Assert.Equal(SystemBackdropState.Fallback, controller.State);
+		int changed = 0;
+		controller.StateChanged += (_, _) => changed++;
+		Assert.Throws<System.ObjectDisposedException>(() =>
+			controller.SetSystemBackdropConfiguration(new SystemBackdropConfiguration { IsHighContrast = true }));
+		Assert.Equal(SystemBackdropState.Fallback, controller.State);
+		Assert.Equal(0, changed);
 	}
 
 	[Fact]
@@ -159,6 +165,24 @@ public sealed class SystemBackdropControllerTests
 			Assert.IsAssignableFrom<Microsoft.UI.IClosableNotifier>(controller);
 			Assert.IsAssignableFrom<System.IDisposable>(controller);
 			Assert.IsAssignableFrom<ISystemBackdropController>(controller);
+			ISystemBackdropController asBase = controller;
+			asBase.Dispose();
+			Assert.True(((Microsoft.UI.IClosableNotifier)controller).IsClosed);
 		}
+	}
+
+	[Fact]
+	public void Window_As_ICompositionSupportsSystemBackdrop_returns_an_adapter_the_controllers_decline()
+	{
+		Run(() =>
+		{
+			var window = new Microsoft.UI.Xaml.Window();
+			var target = WinRT.CastExtensions.As<ICompositionSupportsSystemBackdrop>(window);
+			Assert.NotNull(target);
+			Assert.Same(target, WinRT.CastExtensions.As<ICompositionSupportsSystemBackdrop>(window));
+			Assert.False(new MicaController().AddSystemBackdropTarget(target));
+			Assert.Throws<System.InvalidCastException>(() => WinRT.CastExtensions.As<System.IDisposable>(window));
+			window.Peer.Close();
+		});
 	}
 }

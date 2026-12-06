@@ -49,6 +49,7 @@ sealed class BackdropControllerCore
 	/// <summary>The material's tint and fallback colours follow the application theme, as in the Windows App SDK.</summary>
 	public void ResetProperties()
 	{
+		ThrowIfClosed();
 		bool dark = Application.Current?.RequestedTheme == ApplicationTheme.Dark;
 		var color = dark ? Color.FromArgb(0xFF, 0x20, 0x20, 0x20) : Color.FromArgb(0xFF, 0xF3, 0xF3, 0xF3);
 		FallbackColor = color;
@@ -59,10 +60,11 @@ sealed class BackdropControllerCore
 
 	public void SetConfiguration(SystemBackdropConfiguration configuration)
 	{
+		ThrowIfClosed();
 		if (_configuration != null)
 			_configuration.Changed -= Refresh;
 		_configuration = configuration;
-		if (!IsClosed && configuration != null)
+		if (configuration != null)
 			configuration.Changed += Refresh;
 		Refresh();
 	}
@@ -75,6 +77,13 @@ sealed class BackdropControllerCore
 		if (_configuration != null)
 			_configuration.Changed -= Refresh;
 		Closed?.Invoke();
+	}
+
+	/// <summary>A closed WinRT object throws on use, so a closed controller refuses a new configuration.</summary>
+	void ThrowIfClosed()
+	{
+		if (IsClosed)
+			throw new ObjectDisposedException(_owner.GetType().Name);
 	}
 
 	void Refresh()

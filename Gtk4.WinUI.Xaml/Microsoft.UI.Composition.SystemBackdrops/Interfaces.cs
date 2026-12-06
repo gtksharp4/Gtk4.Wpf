@@ -8,12 +8,12 @@ namespace Microsoft.UI.Composition.SystemBackdrops;
 /// (<c>Windows.UI.Core.CoreWindow</c> and <c>Windows.UI.Composition.CompositionTarget</c>) have no counterpart in the
 /// layer, so the interface has no members.
 /// </summary>
-public interface ISystemBackdropController
+public interface ISystemBackdropController : IDisposable
 {
 }
 
 /// <summary>A system backdrop controller that draws behind a set of targets.</summary>
-public interface ISystemBackdropControllerWithTargets : ISystemBackdropController, IDisposable
+public interface ISystemBackdropControllerWithTargets : ISystemBackdropController
 {
 	SystemBackdropState State { get; }
 
