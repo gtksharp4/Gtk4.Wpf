@@ -79,7 +79,11 @@ public partial class FrameworkElement
 		Unloaded += OnViewportUnloaded;
 		// An element already laid out gets its first event from a layout pass of its own.
 		if (Peer.IsLoaded)
+		{
 			Peer.InvalidateMeasure();
+			// The layout may not change, so no pass is guaranteed to follow: report the current viewport now.
+			UpdateViewport();
+		}
 	}
 
 	void UnhookViewport()
