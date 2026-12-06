@@ -38,6 +38,12 @@ static class ActivationNames
 
 	public static string Id(string exePath) => Safe(Path.GetFileNameWithoutExtension(exePath));
 
+	public static void Delete(string file)
+	{
+		if (File.Exists(file))
+			File.Delete(file);
+	}
+
 	public static string Extension(string fileType) =>
 		fileType.StartsWith(".", StringComparison.Ordinal) ? fileType : "." + fileType;
 }
@@ -82,7 +88,7 @@ sealed class XdgActivationStore : IActivationStore
 	public void UnregisterProtocol(string scheme, string exePath)
 	{
 		string file = ApplicationsFile(ActivationNames.Id(exePath) + "-handler-" + scheme);
-		File.Delete(file);
+		Delete(file);
 		ClearDefault("x-scheme-handler/" + scheme, Path.GetFileName(file));
 	}
 
@@ -106,7 +112,7 @@ sealed class XdgActivationStore : IActivationStore
 		foreach (var type in fileTypes)
 		{
 			string file = ApplicationsFile(ActivationNames.Id(exePath) + "-open-" + ActivationNames.Safe(type));
-			File.Delete(file);
+			Delete(file);
 			string? mime = MimeType(type);
 			if (mime != null)
 				ClearDefault(mime, Path.GetFileName(file));
@@ -120,7 +126,9 @@ sealed class XdgActivationStore : IActivationStore
 	}
 
 	public void UnregisterStartup(string taskId) =>
-		File.Delete(Path.Combine(_configHome, "autostart", ActivationNames.Safe(taskId) + ".desktop"));
+		Delete(Path.Combine(_configHome, "autostart", ActivationNames.Safe(taskId) + ".desktop"));
+
+	static void Delete(string file) => ActivationNames.Delete(file);
 
 	internal string ApplicationsFile(string name) => Path.Combine(_dataHome, "applications", name + ".desktop");
 
@@ -391,7 +399,7 @@ sealed class LaunchAgentActivationStore : IActivationStore
 		File.WriteAllText(AgentFile(taskId), plist, new UTF8Encoding(false));
 	}
 
-	public void UnregisterStartup(string taskId) => File.Delete(AgentFile(taskId));
+	public void UnregisterStartup(string taskId) => ActivationNames.Delete(AgentFile(taskId));
 
 	string AgentFile(string taskId) => Path.Combine(_agents, ActivationNames.Safe(taskId) + ".plist");
 

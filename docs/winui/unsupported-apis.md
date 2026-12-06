@@ -40,7 +40,7 @@ a rule is missing from the table below.
 | `Microsoft.UI.Xaml.Automation` | `AutomationProperties` (all of the projection: the descriptive, relation and landmark attributes too), the pattern identifier classes, `AutomationAnnotation`, the enums and exceptions; `Automation.Peers` (`AutomationPeer`, `FrameworkElementAutomationPeer` and the stock control peers) and the `Automation.Provider` interfaces, served to the UI Automation tree (see "Automation gaps") |
 | `Windows.ApplicationModel.Resources`, `Microsoft.Windows.ApplicationModel.Resources` | `ResourceLoader` over the application's `.resw` files |
 | `Windows.ApplicationModel.Activation` | `ActivationKind`, `ApplicationExecutionState`, `IActivatedEventArgs`, `ILaunchActivatedEventArgs`, `IProtocolActivatedEventArgs`, `IFileActivatedEventArgs`, `IStartupTaskActivatedEventArgs`, `LaunchActivatedEventArgs`, `ProtocolActivatedEventArgs`, `FileActivatedEventArgs` |
-| `Microsoft.Windows.AppLifecycle` | `AppInstance` (single-instance key through a per-user lock file, `Launch` and `Protocol` activation redirection over a named pipe, `Activated`; `Restart` restarts nothing and answers `Other`), `AppActivationArguments`, `ExtendedActivationKind` |
+| `Microsoft.Windows.AppLifecycle` | `AppInstance` and `ActivationRegistrationManager` are implemented; see "Platform services: documented gaps" |
 | `Microsoft.Windows.ApplicationModel.WindowsAppRuntime` | `DeploymentManager`, `DeploymentResult`, `DeploymentStatus`, `DeploymentInitializeOptions`: `GetStatus` and `Initialize` answer `DeploymentStatus.Ok`, because the layer needs no Windows App Runtime install |
 | `Windows.Foundation.Metadata` | `ApiInformation` (reflection over the layer; contracts answered up to `UniversalApiContract` 7.0 and `FoundationContract` 3.0) |
 | `Windows.Graphics.Imaging` | `BitmapDecoder` (PNG, JPEG, GIF, BMP, TIFF: frames, `GetPixelDataAsync`, `GetSoftwareBitmapAsync`, `BitmapTransform` of scale, flip, rotation and crop), `BitmapEncoder` (the same formats, several frames for GIF and TIFF, transcoding), `SoftwareBitmap` (Bgra8, Rgba8, Gray8; `CopyToBuffer`, `CopyFromBuffer`), `PixelDataProvider`, `BitmapFrame`, `BitmapCodecInformation`, the pixel, alpha, flip, rotation, interpolation, colour and EXIF enums. EXIF orientation and colour management are not applied |
@@ -73,6 +73,15 @@ a rule is missing from the table below.
 | `Windows.Foundation` (memory) | `MemoryBuffer` (no COM byte access) |
 | `Microsoft.UI.Input` | `InputKeyboardSource.GetKeyStateForCurrentThread` |
 | `Microsoft.Windows.ApplicationModel.Resources` | `ResourceManager`, `ResourceMap`, `ResourceContext`, `ResourceCandidate` over the same `.resw` files |
+| `Microsoft.Windows.Foundation` | `DecimalValue` (the OLE DECIMAL layout), `DecimalHelper` (conversions with the round-to-even and overflow rules of the Windows App SDK helper, locale parsing and formatting, arithmetic, `Round`, `Clamp`), `DecimalExtensions` |
+| `Microsoft.Windows.Globalization` | `ApplicationLanguages` over the same state as `Windows.Globalization.ApplicationLanguages` |
+| `Microsoft.Windows.System` | `EnvironmentManager` (process scope everywhere; user and machine scope through the Windows registry) |
+| `Microsoft.Windows.System.Power` | `PowerManager` read from the OS (Windows `GetSystemPowerStatus` and the power overlay, Linux `/sys/class/power_supply` and the ACPI platform profile, macOS IOKit), with the changed events raised from a 2 s poll |
+| `Microsoft.Windows.ApplicationModel.WindowsAppRuntime` (version) | `RuntimeInfo`, `ReleaseInfo` (2.7.0), `WindowsAppRuntimeVersion`, `RuntimeCompatibilityOptions` and `RuntimeCompatibilityChange` (`Apply` records the options and changes nothing) |
+| `Microsoft.Windows.ApplicationModel.DynamicDependency` | `Bootstrap` (`Initialize`, `TryInitialize` and `Shutdown` succeed and load nothing), `PackageVersion`, the options and enums; `PackageDependency.Create` fails (no package manager) |
+| `Microsoft.Windows.AppLifecycle` (registration) | `ActivationRegistrationManager`: protocol, file type and startup activation, written per user (registry keys on Windows, XDG desktop entries on Linux, a launch agent on macOS) |
+| `Microsoft.Windows.Security.AccessControl` | `SecurityDescriptorHelpers` and `AppContainerNameAndAccess` (Windows only) |
+| `Microsoft.Windows.Management.Deployment`, `Microsoft.Windows.PushNotifications`, `Microsoft.Windows.Media.Capture` | the shapes, with the documented failures listed under "Platform services: documented gaps" |
 | `Microsoft.UI.Xaml.Controls.WebView2`, `Microsoft.Web.WebView2.Core` | `WebView2` with the `CoreWebView2` subset: navigation, scripts, web messages, history, settings, virtual host mapping and their events; `CoreWebView2Environment` and its options. Rendered inside the GTK window by Edge WebView2 on Windows, WebKitGTK 6.0 on Linux and WKWebView on macOS ([`webview2.md`](webview2.md)); where the engine is missing `EnsureCoreWebView2Async` fails with a `COMException` of HRESULT 0x80070002 and the element stays an empty placeholder. Not offered: cookies, downloads, printing, frames, host objects, web resource interception, permissions, profiles, dev tools window |
 
 Some namespaces are implemented in part: `Windows.Graphics.Imaging`, `Windows.Globalization`, `Windows.UI.Core`, `Windows.ApplicationModel.Resources`,
@@ -158,13 +167,10 @@ Differences from Windows that apps can see:
 | `Windows.UI.Xaml` | this is UWP XAML; WinUI 3 uses Microsoft.UI.Xaml |
 | `Microsoft.Windows.AppLifecycle` | ActivationRegistrationManager is not implemented; AppInstance is |
 | `Microsoft.Windows.AppNotifications` | only part of the API is implemented (`NotificationInvoked` is never raised (no click activation on any OS); on Linux and macOS only title and body are shown, not buttons, inputs, images or progress updates; no standard toast background tasks) |
-| `Microsoft.Windows.PushNotifications` | push notifications are not implemented |
+| `Microsoft.Windows.PushNotifications` | push notifications need the Windows Push Notification Service: `PushNotificationManager.IsSupported()` is false and `CreateChannelAsync` fails; see "Platform services: documented gaps" |
 | `Microsoft.Windows.BadgeNotifications` | only part of the API is implemented: `BadgeNotificationManager` records the badge and has no visible effect |
-| `Microsoft.Windows.Management.Deployment` | package deployment is not implemented |
-| `Microsoft.Windows.Media.Capture` | media capture is not implemented |
-| `Microsoft.Windows.Security.AccessControl` | access control is not implemented |
-| `Microsoft.Windows.System.Power` | power state APIs are not implemented |
-| `Microsoft.Windows.ApplicationModel.DynamicDependency` | dynamic dependencies are not implemented |
+| `Microsoft.Windows.Management.Deployment` | package deployment needs the Windows package manager: every operation fails with ERROR_NOT_SUPPORTED; see "Platform services: documented gaps" |
+| `Microsoft.Windows.Media.Capture` | there is no camera capture dialog: `CameraCaptureUI.CaptureFileAsync` completes with null, as when the user cancels; see "Platform services: documented gaps" |
 | `Microsoft.Windows.ApplicationModel.Background` | background tasks are not implemented |
 | `Microsoft.Windows.ApplicationModel.Resources` | `ResourceLoader` and `ResourceManager` with `ResourceMap` of string resources are implemented; qualifiers, files and embedded data are not |
 | `CommunityToolkit.WinUI` | the Windows Community Toolkit for WinUI binds the real Windows App SDK; its package is removed by the conversion |
@@ -389,6 +395,37 @@ driver and a UI Automation client sees them through the bridge). Gaps:
   `AppWindow` does not use drag rectangles or regions. `InputActivationListener`, `InputLightDismissAction`,
   `InputPreTranslateKeyboardSource`, `InputFocusNavigationHost`, `MouseWheelParameters` and the cross-slide types are not
   implemented.
+
+## Platform services: documented gaps
+
+The Windows App SDK platform namespaces (`Microsoft.Windows.*`) that have no counterpart on GTK, and what the layer
+answers instead of faking success:
+
+- **`Microsoft.Windows.System.Power.PowerManager`**: `DisplayStatus` stays `On`, `UserPresenceStatus` `Present` and
+  `SystemSuspendStatus` `Uninitialized`, and their events and `SystemIdleStatusChanged` are never raised: they need the
+  session and suspend notifications of the platform. A machine without a battery reports `BatteryStatus.NotPresent`, 100 %
+  and `TimeSpan.MaxValue`. `EnergySaverStatus` is `Disabled` where the system has no energy saver. The macOS source
+  (IOKit) has not been run on a Mac.
+- **`Microsoft.Windows.System.EnvironmentManager`**: `IsSupported` is true on Windows only; the user and machine scopes
+  throw `PlatformNotSupportedException` elsewhere. `AreChangesTracked` is false (change tracking belongs to packaged apps).
+- **`DynamicDependency`**: `Bootstrap` does nothing because the Windows App SDK ships inside the app;
+  `PackageDependency.Create`, `CreateForSystem`, `GetFromId`, `GetFromIdForSystem` and `Add` throw a `COMException` with
+  ERROR_NOT_SUPPORTED. `RuntimeCompatibilityOptions.Apply` records the options and changes no behaviour.
+- **`Management.Deployment`**: every `PackageDeploymentFeature` and `PackageVolumeFeature` is unsupported, no package is
+  ready, provisioned or pending, and every operation completes with `PackageDeploymentStatus.CompletedFailure` and a
+  `COMException` with ERROR_NOT_SUPPORTED, except an operation on an empty `PackageSet`, which has nothing to do. The
+  three validators cannot read an AppX package object and reject every package.
+- **`PushNotifications`**: `PushNotificationManager.IsSupported()` is false, `Register` throws, `CreateChannelAsync`
+  completes with `PushNotificationChannelStatus.CompletedFailure`, `PushReceived` is never raised. `PushNotificationReceivedEventArgs`
+  has `Payload` only (`GetDeferral` and `Canceled` need the background task types).
+- **`Media.Capture.CameraCaptureUI`**: no capture dialog; `CaptureFileAsync` completes with null (a cancelled capture).
+- **`ActivationRegistrationManager`**: on Linux a file type is resolved to a MIME type through the shared MIME database (an
+  unknown extension is an `ArgumentException`) and the supported verbs are ignored; on macOS only startup activation (a launch
+  agent) can be registered, and schemes and file types throw `PlatformNotSupportedException` because the app bundle declares them.
+- **`Security.AccessControl.SecurityDescriptorHelpers`**: Windows only (app container SIDs); `PlatformNotSupportedException` elsewhere.
+- **`ApplicationModel.Background.BackgroundTaskBuilder`** is not implemented: it registers tasks with the Windows background
+  task infrastructure and returns `Windows.ApplicationModel.Background` registration types the layer does not have. Only
+  `BackgroundTaskContract` exists.
 
 ## Census items not implemented
 

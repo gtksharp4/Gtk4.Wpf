@@ -195,8 +195,7 @@ public class UnsupportedWinRtScannerTests : IDisposable
 	[InlineData("var c = new Windows.Globalization.Calendar();", "Windows.Globalization")]
 	[InlineData("var r = new Windows.Globalization.NumberFormatting.CurrencyFormatter(\"USD\");", "Windows.Globalization")]
 	[InlineData("Windows.ApplicationModel.Resources.Core.ResourceManager m;", "Windows.ApplicationModel.Resources")]
-	[InlineData("Microsoft.Windows.AppLifecycle.ActivationRegistrationManager.RegisterForFileTypeActivation();",
-		"Microsoft.Windows.AppLifecycle")]
+	[InlineData("var m = new Windows.UI.Popups.PopupMenu();", "Windows.UI.Popups")]
 	[InlineData("Windows.Foundation.Metadata.ApiContractAttribute a;", "Windows.Foundation.Metadata")]
 	[InlineData("Windows.Graphics.Imaging.BitmapProperties p;", "Windows.Graphics.Imaging")]
 	public void The_other_types_of_a_partly_implemented_namespace_are_still_reported(string source, string rule)
