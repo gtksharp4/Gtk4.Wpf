@@ -140,10 +140,12 @@ public sealed partial class RichTextBlock : FrameworkElement
 		else if (dp == TextAlignmentProperty) peer.TextAlignment = ((TextAlignment)value!).ToWpf();
 		else if (dp == TextTrimmingProperty) peer.TextTrimming = ((TextTrimming)value!).ToWpf();
 		else if (dp == TextWrappingProperty) peer.TextWrapping = ((TextWrapping)value!).ToWpf();
+		else if (TypographyBridge.IsTypography(dp)) ApplyTypography(peer);
 	}
 
 	void Sync()
 	{
+		OnContentChanged();
 		var peer = (WpfC.TextBlock)Peer;
 		peer.Inlines.Clear();
 		bool first = true;

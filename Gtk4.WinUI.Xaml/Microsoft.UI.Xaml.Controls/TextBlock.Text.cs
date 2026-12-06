@@ -103,6 +103,7 @@ public sealed partial class TextBlock
 		else if (dp == TextDecorationsProperty) peer.TextDecorations = ((TextDecorations)value!).ToWpf();
 		else if (dp == LineHeightProperty) peer.LineHeight = (double)value! > 0 ? (double)value! : double.NaN;
 		else if (dp == PaddingProperty) peer.Padding = ((Thickness)value!).ToWpf();
+		else if (TypographyBridge.IsTypography(dp)) ApplyTypography(peer);
 	}
 
 	// With no Foreground set the text inherits the theme text brush from the window or the themed ancestor.

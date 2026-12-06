@@ -121,6 +121,7 @@ public sealed partial class TextBlock : FrameworkElement
 				peer.Inlines.Add(inline.CreatePeerInline());
 			}
 			SetValue(TextProperty, text.ToString());
+			OnContentChanged();
 		}
 		finally { _syncing = false; }
 	}
