@@ -1,4 +1,5 @@
 using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Media.Animation;
 using Wpf = System.Windows;
 using WpfC = System.Windows.Controls;
 
@@ -103,6 +104,8 @@ public partial class ContentPresenter : FrameworkElement
 		ApplyTextToPeer(dp, value);
 		var peer = (WpfC.ContentControl)Peer;
 		if (dp == ContentProperty || IsContentTemplateProperty(dp)) PresentContent(Content);
+		if (dp == ContentProperty)
+			ThemeTransitionPlayer.OnContentChanged(this, ContentTransitions);
 		else if (dp == BackgroundProperty) peer.Background = ((Brush?)value).ToWpf();
 		else if (dp == BorderBrushProperty) peer.BorderBrush = ((Brush?)value).ToWpf();
 		else if (dp == BorderThicknessProperty) peer.BorderThickness = ((Thickness)value!).ToWpf();

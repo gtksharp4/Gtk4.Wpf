@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Media.Animation;
 using Windows.UI.Text;
 using Wpf = System.Windows;
 using WpfC = System.Windows.Controls;
@@ -175,6 +176,8 @@ public partial class ContentControl : Control
 		base.ApplyToPeer(dp, value);
 		if ((dp == ContentProperty || IsContentTemplateProperty(dp)) && !IsTemplated)
 			PresentContent(Content);
+		if (dp == ContentProperty && !IsTemplated)
+			ThemeTransitionPlayer.OnContentChanged(this, ContentTransitions);
 	}
 
 	internal override IEnumerable<DependencyObject> LogicalChildren => TemplateChildren ?? LogicalContentChildren();
@@ -192,6 +195,7 @@ static class ContentHost
 		}
 		if (value is FrameworkElement child)
 		{
+			Media.Animation.ThemeTransitionPlayer.FlushGhost(child);
 			peer.Content = child.Peer;
 			child.SetParentCore(owner);
 		}

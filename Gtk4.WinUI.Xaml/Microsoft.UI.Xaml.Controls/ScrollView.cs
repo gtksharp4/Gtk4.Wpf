@@ -324,6 +324,7 @@ public partial class ScrollView : Control
 		if (ReferenceEquals(_content, value))
 			return;
 		ChildHost.Detach(_content);
+		Media.Animation.ThemeTransitionPlayer.FlushGhost(value);
 		_content = value;
 		if (_zoomEngaged)
 			_zoomHost.Child = value;

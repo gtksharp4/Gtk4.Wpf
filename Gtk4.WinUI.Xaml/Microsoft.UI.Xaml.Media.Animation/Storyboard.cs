@@ -119,7 +119,7 @@ public sealed partial class Storyboard : Timeline
 				foreach (var leaf in nested.Leaves())
 					yield return leaf;
 			}
-			else if (child.IsLeaf)
+			else if (child.IsLeaf || child.IsThemeAnimation)
 				yield return child;
 		}
 	}

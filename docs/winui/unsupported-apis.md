@@ -190,8 +190,20 @@ Implemented types whose behaviour has a documented gap (the type exists, so it i
 - `XamlCompositionBrushBase.CompositionBrush`: painted by shapes and elements that draw their brush with Cairo (`Shape.Fill`,
   `Stroke`); `OnDisconnected` is never called and a change is shown at the next repaint.
 - `ThemeShadow`: a drop shadow of the element's pixels sized by `Translation.Z`, not cast onto `Receivers`.
-- `EntranceThemeTransition`: played for `UIElement.Transitions` when the element loads; stored only in
-  `ChildrenTransitions`, `ContentTransitions` and `ItemContainerTransitions`. `ContinuumNavigationTransitionInfo` is stored only.
+- Theme animations and transitions (`Microsoft.UI.Xaml.Media.Animation`): the 16 theme animations (`FadeIn`, `FadeOut`, `PopIn`,
+  `PopOut`, `PointerDown`, `PointerUp`, `Reposition`, `DrillIn`, `DrillOut`, `SplitOpen`, `SplitClose`, `SwipeBack`, `SwipeHint`,
+  `DragItem`, `DragOver`, `DropTargetItem`) move, scale and fade their targets with `UIElement.Translation`, `Scale` and an
+  overlay on `Opacity`, with Fluent curves and round durations, not Microsoft's measured motion. `SplitOpen` and `SplitClose` cross-fade
+  the two panes and slide the content (there is no element clip), and store `ClosedLength`, `OpenedLength` and `OffsetFromCenter`.
+  The theme transitions run for: `Panel.ChildrenTransitions` and `ItemsControl.ItemContainerTransitions` (a child added to a loaded
+  panel enters, a removed child leaves while it stays in the panel for the exit, a child moved by layout slides from its old place;
+  `EntranceThemeTransition` also plays when the panel loads), `UIElement.Transitions` (enter transitions when the element loads,
+  `RepositionThemeTransition` and `ReorderThemeTransition` when layout moves it, not for an element with its own `RenderTransform`),
+  `ContentControl.ContentTransitions` and `ContentPresenter.ContentTransitions` (the new content element enters, not content a data
+  template realises, and not in a templated `ContentControl` unless its presenter binds `ContentTransitions`), and
+  `NavigationThemeTransition` on a `Frame` that has it in `ContentTransitions` (only the entering page is animated; a `Frame` without
+  it swaps pages at once). `IsStaggeringEnabled` is stored only. `ContentThemeTransition` and `PopupThemeTransition` default to
+  offset 0, so they fade. `ContinuumNavigationTransitionInfo` plays the entrance.
 - `RadialGradientBrush.InterpolationSpace`: Hsl and linear spaces are drawn as 16 sRGB sub-stops per segment.
 - `CompositionTarget`: `Rendering` and `Rendered` come from the WPF layer's 16 ms frame callback; `SurfaceContentsLost` never fires.
 - `Microsoft.UI.Content`: `XamlRoot.ContentIsland` follows the window (size, GTK scale factor, visibility, window and display ids; the layout direction is the window surface's, not the content's `FlowDirection`). `ContentIsland.GetByVisual` does not resolve the visual of an element in the window (element visuals are not parented to the island root); `ContentIsland.Create` and `ChildSiteLink` place a child island's root visual in the placement visual (size, transform, pointer hit testing, visibility from the link). `ContentIsland.RequestSize` is only recorded (`ContentSiteView.RequestedSize`); the window origin of `ContentCoordinateConverter` is `AppWindow.Position`. Not implemented: `CreateForSystemVisual` and the other system-composition members, `SystemBackdrop`, `Popups`, `IsHitTestVisibleWhenTransparent`, automation providers, `ContentSite`, `ContentSiteEnvironment`, the site bridges and `ContentEnvironmentSettingChangedEventArgs`.

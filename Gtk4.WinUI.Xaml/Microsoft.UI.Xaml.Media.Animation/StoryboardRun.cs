@@ -12,6 +12,7 @@ sealed class StoryboardRun
 {
 	readonly Storyboard _storyboard;
 	readonly List<Slot> _slots = new List<Slot>();
+	readonly List<ThemeEffect> _effects = new List<ThemeEffect>();
 	bool _paused;
 	bool _completed;
 
@@ -34,6 +35,11 @@ sealed class StoryboardRun
 	{
 		foreach (var leaf in _storyboard.Leaves())
 		{
+			if (leaf.IsThemeAnimation)
+			{
+				_effects.AddRange(leaf.CreateEffects(FindNamed));
+				continue;
+			}
 			var slot = Resolve(leaf);
 			if (slot != null)
 				_slots.Add(slot);
@@ -124,6 +130,8 @@ sealed class StoryboardRun
 			return;
 		foreach (var slot in _slots)
 			ApplySlot(slot, position.Local);
+		foreach (var effect in _effects)
+			effect.Apply(position.Local);
 		if (position.IsDone && !_completed)
 			Complete();
 	}
@@ -180,6 +188,8 @@ sealed class StoryboardRun
 	{
 		foreach (var slot in _slots)
 			slot.Path.Owner.ClearOverlayValue(slot.Path.Property, slot.Leaf);
+		foreach (var effect in _effects)
+			effect.Clear();
 	}
 
 	public void Stop()

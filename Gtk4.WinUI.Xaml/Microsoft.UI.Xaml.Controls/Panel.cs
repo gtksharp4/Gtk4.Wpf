@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Microsoft.UI.Xaml.Media;
+using Microsoft.UI.Xaml.Media.Animation;
 using Wpf = System.Windows;
 using WpfC = System.Windows.Controls;
 
@@ -35,14 +36,17 @@ public partial class Panel : FrameworkElement
 
 	void OnChildInserted(int index, UIElement child)
 	{
-		((WpfC.Panel)Peer).Children.Insert(index, child.Peer);
+		ThemeTransitionPlayer.FlushGhost(child);
+		((WpfC.Panel)Peer).Children.Insert(ThemeTransitionPlayer.PeerIndex(this, index), child.Peer);
 		(child as FrameworkElement)?.SetParentCore(this);
+		ThemeTransitionPlayer.OnChildInserted(this, child);
 		OnChildrenChanged();
 	}
 
 	void OnChildRemoved(int index, UIElement child)
 	{
-		((WpfC.Panel)Peer).Children.Remove(child.Peer);
+		if (!ThemeTransitionPlayer.TryDeferRemoval(this, child))
+			((WpfC.Panel)Peer).Children.Remove(child.Peer);
 		if (child is FrameworkElement fe)
 		{
 			fe.SetExtraMargin(default);
