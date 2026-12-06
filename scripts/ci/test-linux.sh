@@ -112,28 +112,53 @@ run_winui_tests() {
       dotnet test Gtk4.WinUI.Tests -c Debug --no-build --logger trx --blame \
         --blame-hang --blame-hang-timeout 2m --blame-hang-dump-type full
 }
-# The test process has also died without a runtime dump, its output cut mid-line (run 47651137536), which points at a
-# kill from outside, such as the OOM killer. Sample its memory every 10 s so a failure shows whether it was growing.
-( while sleep 10; do
-    ps -eo rss=,args= --sort=-rss 2>/dev/null | head -n 2 |
-      awk -v t="$(date +%T)" '{ printf "%s rss=%d MB %s\n", t, $1/1024, substr($0, index($0, $2), 90) }'
-  done ) > winui-memory.log 2>&1 &
-sampler=$!
+# The xunit v3 tests run in a child process (bin/.../Gtk4.WinUI.Tests) that --blame-hang does not dump: it dumps only
+# vstest's host. That child has hung mid-run with flat memory and plenty free (run 47657954435). The watchdog samples the
+# child every 10 s; once its CPU time and memory have not moved for 60 s it prints the child's managed stacks
+# (dotnet-dump) and native stacks (gdb) before blame kills it.
+dotnet tool install -g dotnet-dump >/dev/null 2>&1 || true
+export PATH="$PATH:$HOME/.dotnet/tools"
+winui_watchdog() {
+  local last="" same=0 dumped=0 pid state
+  while sleep 10; do
+    pid=$(pgrep -f "Gtk4.WinUI.Tests/bin/Debug/net10.0/Gtk4.WinUI.Tests" | head -n 1)
+    [ -n "$pid" ] || continue
+    state=$(ps -o times=,rss= -p "$pid" 2>/dev/null) || continue
+    echo "$(date +%T) pid=$pid cpu_s+rss_kb=$state" >> winui-memory.log
+    if [ "$state" = "$last" ]; then same=$((same + 1)); else same=0; last=$state; fi
+    if [ "$same" -ge 6 ] && [ "$dumped" = 0 ]; then
+      dumped=1
+      {
+        echo "== WinUI test process $pid idle for 60 s: managed stacks =="
+        dotnet-dump collect -p "$pid" --type Full -o "$PWD/winui-dumps/idle.$pid.dmp" >/dev/null 2>&1 &&
+          dotnet-dump analyze "$PWD/winui-dumps/idle.$pid.dmp" -c "clrthreads" -c "clrstack -all" -c "exit" 2>&1 |
+          head -n 900
+        rm -f "$PWD/winui-dumps/idle.$pid.dmp"
+        echo "== native stacks =="
+        if command -v gdb >/dev/null; then
+          sudo gdb -p "$pid" -batch -ex "thread apply all bt 25" 2>&1 | grep -E "^Thread|^#" | head -n 400
+        fi
+      } > winui-idle-stacks.log 2>&1
+    fi
+  done
+}
+mkdir -p "$PWD/winui-dumps"
+winui_watchdog &
+watchdog=$!
 winui_failed=0
 run_annotated "Linux WinUI.Tests" run_winui_tests || winui_failed=1
-kill "$sampler" 2>/dev/null || true
+kill "$watchdog" 2>/dev/null || true
 if [ "$winui_failed" = 1 ]; then
   failed=1
-  echo "== WinUI test process memory (last samples) =="
-  tail -n 30 winui-memory.log
+  echo "== WinUI test process CPU time and memory (last samples) =="
+  tail -n 20 winui-memory.log
   free -m
-  echo "== kernel OOM kills =="
-  sudo dmesg 2>/dev/null | grep -iE "out of memory|killed process|oom" | tail -n 20 || true
+  sudo dmesg 2>/dev/null | grep -iE "out of memory|killed process" | tail -n 20 || true
+  [ -s winui-idle-stacks.log ] && cat winui-idle-stacks.log
 fi
 dumps=$(find winui-dumps Gtk4.WinUI.Tests/TestResults \( -name "core.*" -o -name "*.dmp" \) 2>/dev/null)
 if [ -n "$dumps" ]; then
   echo "== managed stacks of the crashed or hung WinUI test host =="
-  dotnet tool install -g dotnet-dump >/dev/null && export PATH="$PATH:$HOME/.dotnet/tools"
   for d in $dumps; do
     echo "-- $d"
     dotnet-dump analyze "$d" -c "clrthreads" -c "clrstack -all" -c "exit" 2>&1 | head -700
