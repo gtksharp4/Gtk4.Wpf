@@ -13,7 +13,7 @@ namespace Microsoft.UI.Xaml.Automation;
 /// ones (Microsoft.UI.Xaml.Automation.Provider): <see cref="ToWinUI"/> wraps what an engine peer returns for a
 /// WinUI caller, <see cref="ToEngine"/> wraps what a custom WinUI peer returns for the engine's UI Automation tree.
 /// </summary>
-static class PatternBridge
+static partial class PatternBridge
 {
 	public static WpfPeers.PatternInterface? Map(PatternInterface pattern) =>
 		(int)pattern <= (int)WpfPeers.PatternInterface.SynchronizedInput
@@ -38,7 +38,7 @@ static class PatternBridge
 			case PatternInterface.ExpandCollapse: return new ExpandOut((Wpf.IExpandCollapseProvider)engine);
 			case PatternInterface.Scroll: return new ScrollOut((Wpf.IScrollProvider)engine);
 			case PatternInterface.ScrollItem: return new ScrollItemOut((Wpf.IScrollItemProvider)engine);
-			default: return null;
+			default: return ToWinUIMore(pattern, engine);
 		}
 	}
 
@@ -65,7 +65,7 @@ static class PatternBridge
 				return winui is IScrollProvider sc ? new ScrollIn(sc) : null;
 			case WpfPeers.PatternInterface.ScrollItem:
 				return winui is IScrollItemProvider sci ? new ScrollItemIn(sci) : null;
-			default: return null;
+			default: return ToEngineMore(pattern, winui);
 		}
 	}
 
@@ -74,7 +74,8 @@ static class PatternBridge
 			or WpfPeers.PatternInterface.Value or WpfPeers.PatternInterface.RangeValue
 			or WpfPeers.PatternInterface.Selection or WpfPeers.PatternInterface.SelectionItem
 			or WpfPeers.PatternInterface.ExpandCollapse or WpfPeers.PatternInterface.Scroll
-			or WpfPeers.PatternInterface.ScrollItem;
+			or WpfPeers.PatternInterface.ScrollItem
+			|| IsBridgedMore(pattern);
 
 	static IRawElementProviderSimple[] Providers(Wpf.IRawElementProviderSimple[] engine) =>
 		engine.Where(p => p != null).Select(p => ProviderOf(AutomationPeer.FromEngine((p as WpfPeers.PeerProvider)?.Peer)))
@@ -97,7 +98,8 @@ static class PatternBridge
 	{
 		readonly Wpf.IInvokeProvider _p;
 		public InvokeOut(Wpf.IInvokeProvider p) => _p = p;
-		public void Invoke() => _p.Invoke();
+		public void Invoke() =>
+			UiaErrors.ForWinUI(() => _p.Invoke());
 	}
 
 	sealed class ToggleOut : IToggleProvider
@@ -105,7 +107,8 @@ static class PatternBridge
 		readonly Wpf.IToggleProvider _p;
 		public ToggleOut(Wpf.IToggleProvider p) => _p = p;
 		public ToggleState ToggleState => (ToggleState)(int)_p.ToggleState;
-		public void Toggle() => _p.Toggle();
+		public void Toggle() =>
+			UiaErrors.ForWinUI(() => _p.Toggle());
 	}
 
 	sealed class ValueOut : IValueProvider
@@ -114,7 +117,8 @@ static class PatternBridge
 		public ValueOut(Wpf.IValueProvider p) => _p = p;
 		public bool IsReadOnly => _p.IsReadOnly;
 		public string Value => _p.Value;
-		public void SetValue(string value) => _p.SetValue(value);
+		public void SetValue(string value) =>
+			UiaErrors.ForWinUI(() => _p.SetValue(value));
 	}
 
 	sealed class RangeOut : IRangeValueProvider
@@ -127,7 +131,8 @@ static class PatternBridge
 		public double Minimum => _p.Minimum;
 		public double SmallChange => _p.SmallChange;
 		public double Value => _p.Value;
-		public void SetValue(double value) => _p.SetValue(value);
+		public void SetValue(double value) =>
+			UiaErrors.ForWinUI(() => _p.SetValue(value));
 	}
 
 	sealed class SelectionOut : ISelectionProvider
@@ -146,9 +151,12 @@ static class PatternBridge
 		public bool IsSelected => _p.IsSelected;
 		public IRawElementProviderSimple SelectionContainer => Providers(new[] { _p.SelectionContainer })
 			.FirstOrDefault()!;
-		public void AddToSelection() => _p.AddToSelection();
-		public void RemoveFromSelection() => _p.RemoveFromSelection();
-		public void Select() => _p.Select();
+		public void AddToSelection() =>
+			UiaErrors.ForWinUI(() => _p.AddToSelection());
+		public void RemoveFromSelection() =>
+			UiaErrors.ForWinUI(() => _p.RemoveFromSelection());
+		public void Select() =>
+			UiaErrors.ForWinUI(() => _p.Select());
 	}
 
 	sealed class ExpandOut : IExpandCollapseProvider
@@ -156,8 +164,10 @@ static class PatternBridge
 		readonly Wpf.IExpandCollapseProvider _p;
 		public ExpandOut(Wpf.IExpandCollapseProvider p) => _p = p;
 		public ExpandCollapseState ExpandCollapseState => (ExpandCollapseState)(int)_p.ExpandCollapseState;
-		public void Collapse() => _p.Collapse();
-		public void Expand() => _p.Expand();
+		public void Collapse() =>
+			UiaErrors.ForWinUI(() => _p.Collapse());
+		public void Expand() =>
+			UiaErrors.ForWinUI(() => _p.Expand());
 	}
 
 	sealed class ScrollOut : IScrollProvider
@@ -172,17 +182,19 @@ static class PatternBridge
 		public bool VerticallyScrollable => _p.VerticallyScrollable;
 
 		public void Scroll(ScrollAmount horizontalAmount, ScrollAmount verticalAmount) =>
-			_p.Scroll((WpfAutomation.ScrollAmount)(int)horizontalAmount, (WpfAutomation.ScrollAmount)(int)verticalAmount);
+			UiaErrors.ForWinUI(() => _p.Scroll((WpfAutomation.ScrollAmount)(int)horizontalAmount,
+				(WpfAutomation.ScrollAmount)(int)verticalAmount));
 
 		public void SetScrollPercent(double horizontalPercent, double verticalPercent) =>
-			_p.SetScrollPercent(horizontalPercent, verticalPercent);
+			UiaErrors.ForWinUI(() => _p.SetScrollPercent(horizontalPercent, verticalPercent));
 	}
 
 	sealed class ScrollItemOut : IScrollItemProvider
 	{
 		readonly Wpf.IScrollItemProvider _p;
 		public ScrollItemOut(Wpf.IScrollItemProvider p) => _p = p;
-		public void ScrollIntoView() => _p.ScrollIntoView();
+		public void ScrollIntoView() =>
+			UiaErrors.ForWinUI(() => _p.ScrollIntoView());
 	}
 
 	// WinUI -> engine
@@ -191,7 +203,8 @@ static class PatternBridge
 	{
 		readonly IInvokeProvider _p;
 		public InvokeIn(IInvokeProvider p) => _p = p;
-		public void Invoke() => _p.Invoke();
+		public void Invoke() =>
+			UiaErrors.ForEngine(() => _p.Invoke());
 	}
 
 	sealed class ToggleIn : Wpf.IToggleProvider
@@ -199,7 +212,8 @@ static class PatternBridge
 		readonly IToggleProvider _p;
 		public ToggleIn(IToggleProvider p) => _p = p;
 		public WpfAutomation.ToggleState ToggleState => (WpfAutomation.ToggleState)(int)_p.ToggleState;
-		public void Toggle() => _p.Toggle();
+		public void Toggle() =>
+			UiaErrors.ForEngine(() => _p.Toggle());
 	}
 
 	sealed class ValueIn : Wpf.IValueProvider
@@ -208,7 +222,8 @@ static class PatternBridge
 		public ValueIn(IValueProvider p) => _p = p;
 		public bool IsReadOnly => _p.IsReadOnly;
 		public string Value => _p.Value;
-		public void SetValue(string value) => _p.SetValue(value);
+		public void SetValue(string value) =>
+			UiaErrors.ForEngine(() => _p.SetValue(value));
 	}
 
 	sealed class RangeIn : Wpf.IRangeValueProvider
@@ -221,7 +236,8 @@ static class PatternBridge
 		public double Minimum => _p.Minimum;
 		public double SmallChange => _p.SmallChange;
 		public double Value => _p.Value;
-		public void SetValue(double value) => _p.SetValue(value);
+		public void SetValue(double value) =>
+			UiaErrors.ForEngine(() => _p.SetValue(value));
 	}
 
 	sealed class SelectionIn : Wpf.ISelectionProvider
@@ -241,9 +257,12 @@ static class PatternBridge
 		public SelectionItemIn(ISelectionItemProvider p) => _p = p;
 		public bool IsSelected => _p.IsSelected;
 		public Wpf.IRawElementProviderSimple SelectionContainer => EngineProvider(_p.SelectionContainer)!;
-		public void AddToSelection() => _p.AddToSelection();
-		public void RemoveFromSelection() => _p.RemoveFromSelection();
-		public void Select() => _p.Select();
+		public void AddToSelection() =>
+			UiaErrors.ForEngine(() => _p.AddToSelection());
+		public void RemoveFromSelection() =>
+			UiaErrors.ForEngine(() => _p.RemoveFromSelection());
+		public void Select() =>
+			UiaErrors.ForEngine(() => _p.Select());
 	}
 
 	sealed class ExpandIn : Wpf.IExpandCollapseProvider
@@ -252,8 +271,10 @@ static class PatternBridge
 		public ExpandIn(IExpandCollapseProvider p) => _p = p;
 		public WpfAutomation.ExpandCollapseState ExpandCollapseState =>
 			(WpfAutomation.ExpandCollapseState)(int)_p.ExpandCollapseState;
-		public void Collapse() => _p.Collapse();
-		public void Expand() => _p.Expand();
+		public void Collapse() =>
+			UiaErrors.ForEngine(() => _p.Collapse());
+		public void Expand() =>
+			UiaErrors.ForEngine(() => _p.Expand());
 	}
 
 	sealed class ScrollIn : Wpf.IScrollProvider
@@ -268,16 +289,17 @@ static class PatternBridge
 		public bool VerticallyScrollable => _p.VerticallyScrollable;
 
 		public void Scroll(WpfAutomation.ScrollAmount horizontalAmount, WpfAutomation.ScrollAmount verticalAmount) =>
-			_p.Scroll((ScrollAmount)(int)horizontalAmount, (ScrollAmount)(int)verticalAmount);
+			UiaErrors.ForEngine(() => _p.Scroll((ScrollAmount)(int)horizontalAmount, (ScrollAmount)(int)verticalAmount));
 
 		public void SetScrollPercent(double horizontalPercent, double verticalPercent) =>
-			_p.SetScrollPercent(horizontalPercent, verticalPercent);
+			UiaErrors.ForEngine(() => _p.SetScrollPercent(horizontalPercent, verticalPercent));
 	}
 
 	sealed class ScrollItemIn : Wpf.IScrollItemProvider
 	{
 		readonly IScrollItemProvider _p;
 		public ScrollItemIn(IScrollItemProvider p) => _p = p;
-		public void ScrollIntoView() => _p.ScrollIntoView();
+		public void ScrollIntoView() =>
+			UiaErrors.ForEngine(() => _p.ScrollIntoView());
 	}
 }

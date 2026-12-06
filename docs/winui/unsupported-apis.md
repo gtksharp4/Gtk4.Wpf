@@ -37,7 +37,7 @@ a rule is missing from the table below.
 | `Windows.ApplicationModel` | `Package.Current` (identity derived from the entry assembly), `PackageId`, `PackageVersion` |
 | `Windows.ApplicationModel.DataTransfer` | `Clipboard`, `DataPackage`, `DataPackageView`, `StandardDataFormats` (text, HTML, RTF, URI, custom formats) |
 | `Windows.System` | `Launcher` (URI, file, folder over `Gtk.UriLauncher`/`Gtk.FileLauncher`), `LauncherOptions` (accepted, ignored) |
-| `Microsoft.UI.Xaml.Automation` | `AutomationProperties` `Name`, `AutomationId`, `HelpText`, `LabeledBy`, `AccessibilityView`, `LiveSetting`; `Automation.Peers` (`AutomationPeer`, `FrameworkElementAutomationPeer` and the stock control peers) and the common `Automation.Provider` patterns, served to the UI Automation tree |
+| `Microsoft.UI.Xaml.Automation` | `AutomationProperties` (all of the projection: the descriptive, relation and landmark attributes too), the pattern identifier classes, `AutomationAnnotation`, the enums and exceptions; `Automation.Peers` (`AutomationPeer`, `FrameworkElementAutomationPeer` and the stock control peers) and the `Automation.Provider` interfaces, served to the UI Automation tree (see "Automation gaps") |
 | `Windows.ApplicationModel.Resources`, `Microsoft.Windows.ApplicationModel.Resources` | `ResourceLoader` over the application's `.resw` files |
 | `Windows.ApplicationModel.Activation` | `ActivationKind`, `ApplicationExecutionState`, `IActivatedEventArgs`, `ILaunchActivatedEventArgs`, `IProtocolActivatedEventArgs`, `IFileActivatedEventArgs`, `IStartupTaskActivatedEventArgs`, `LaunchActivatedEventArgs`, `ProtocolActivatedEventArgs`, `FileActivatedEventArgs` |
 | `Microsoft.Windows.AppLifecycle` | `AppInstance` (single-instance key through a per-user lock file, `Launch` and `Protocol` activation redirection over a named pipe, `Activated`; `Restart` restarts nothing and answers `Other`), `AppActivationArguments`, `ExtendedActivationKind` |
@@ -171,6 +171,37 @@ Differences from Windows that apps can see:
 | `Microsoft.Xaml.Interactivity` | the WinUI XAML Behaviors package binds the real Windows App SDK; its package is removed by the conversion |
 | `Microsoft.Xaml.Interactions` | the WinUI XAML Behaviors package binds the real Windows App SDK; its package is removed by the conversion |
 | `Microsoft.Graphics.Canvas` | Win2D binds Direct2D and the real Windows App SDK; its package is removed by the conversion |
+
+## Automation gaps
+
+The engine's UI Automation tree is the in-process one of `Gtk4.PresentationFramework`; the WinUI layer answers it through
+`WinUIPeerBridge` and `PatternBridge`.
+
+- Patterns the bridge carries both ways between the peer and the engine tree: invoke, toggle, value, range value, selection,
+  selection item, expand/collapse, scroll, scroll item, grid, grid item, table, table item, window, transform, text. The engine has
+  no provider interface for dock, multiple view, item container, virtualized item, drag, drop target, styles, annotation,
+  spreadsheet, spreadsheet item, transform 2, text edit, text child, synchronized input, custom navigation and object model: a
+  peer that provides them serves them to WinUI callers (`GetPattern`, `Navigate`), the engine's tree does not list them.
+- `ITransformProvider2`, `ITextProvider2` and `ITextRangeProvider2` of a custom peer reach the engine as their base interface
+  (`ITransformProvider`, `ITextProvider`, `ITextRangeProvider`): zoom, the caret range, annotation ranges and the range context
+  menu are served to WinUI callers only. `ITextRangeProvider.FindAttribute` and `GetAttributeValue` take the attribute ids of
+  the engine's text pattern.
+- A custom `ITableProvider` or `ITableItemProvider` is also the grid pattern for the engine tree, as in UI Automation: when the
+  peer does not implement `IGridProvider` / `IGridItemProvider` too, the grid members answer 0 rows and columns, a span of 1,
+  and `GetItem` throws `NotSupportedException`.
+- The attributes `AutomationProperties` stores for which the engine's accessibility tree has no attribute (full description,
+  landmark type, localized landmark type, culture, `IsPeripheral`, `IsDataValidForForm`, level, position and size in set,
+  described-by, flows-to, flows-from, annotations, item type, localized control type, access key) are answered by the peer
+  (`Get*Core`), raised as property-changed events when a client listens, and read by an in-process client through the peer's
+  `GetPositionInSet`, `GetSizeOfSet` and `GetLevel`; the GTK accessibility tree does not show them. Level, position and size in
+  set follow the attached property while it is greater than 0, and the engine's answer (-1) otherwise. `GetCulture` is the
+  attached LCID, else the UI culture of the thread.
+- `AutomationProperties.AutomationControlType` replaces the control type of the peer while it is not `Custom`.
+- `AutomationPeer.ShowContextMenu` and `RaiseTextEditTextChangedEvent` are not implemented (there is no engine context-menu
+  request and no text-edit event to raise). `GetElementFromPoint` takes the coordinates `GetPeerFromPoint` takes. The text
+  pattern is served for `TextBox`, `PasswordBox` is a value only; `TextBlock` and `RichTextBlock` peers have no text pattern.
+- `ElementNotEnabledException` and `ElementNotAvailableException` carry the engine's exception of the same name as inner
+  exception when a pattern of the engine's tree throws it, and the other way for a custom provider that throws them.
 
 ## Composition fallbacks
 

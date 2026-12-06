@@ -29,9 +29,10 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.UI.Text` | 27 | 1 | 1 |
 | `Microsoft.UI.Windowing` | 16 | 0 | 0 |
 | `Microsoft.UI.Xaml` | 114 | 0 | 0 |
-| `Microsoft.UI.Xaml.Automation` | 6 | 0 | 0 |
-| `Microsoft.UI.Xaml.Automation.Peers` | 107 | 0 | 0 |
-| `Microsoft.UI.Xaml.Automation.Provider` | 10 | 0 | 0 |
+| `Microsoft.UI.Xaml.Automation` | 48 | 0 | 0 |
+| `Microsoft.UI.Xaml.Automation.Peers` | 112 | 0 | 0 |
+| `Microsoft.UI.Xaml.Automation.Provider` | 36 | 0 | 0 |
+| `Microsoft.UI.Xaml.Automation.Text` | 2 | 0 | 0 |
 | `Microsoft.UI.Xaml.Controls` | 407 | 0 | 30 |
 | `Microsoft.UI.Xaml.Controls.AnimatedVisuals` | 7 | 0 | 0 |
 | `Microsoft.UI.Xaml.Controls.Charts` | 0 | 0 | 21 |
@@ -106,7 +107,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.UI.StartScreen` | 4 | 0 | 0 |
 | `Windows.UI.Text` | 4 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 1 | 0 | 0 |
-| **Total** | 1541 | 3 | 111 |
+| **Total** | 1616 | 3 | 111 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -510,12 +511,54 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
+| `AnnotationPatternIdentifiers` | class | implemented |  |
+| `AnnotationType` | enum | implemented |  |
+| `AutomationActiveEnd` | enum | implemented |  |
+| `AutomationAnimationStyle` | enum | implemented |  |
+| `AutomationAnnotation` | class | implemented |  |
+| `AutomationBulletStyle` | enum | implemented |  |
+| `AutomationCaretBidiMode` | enum | implemented |  |
+| `AutomationCaretPosition` | enum | implemented |  |
 | `AutomationElementIdentifiers` | class | implemented |  |
+| `AutomationFlowDirections` | enum | implemented |  |
+| `AutomationOutlineStyles` | enum | implemented |  |
 | `AutomationProperties` | class | implemented |  |
 | `AutomationProperty` | class | implemented |  |
+| `AutomationStyleId` | enum | implemented |  |
+| `AutomationTextDecorationLineStyle` | enum | implemented |  |
+| `AutomationTextEditChangeType` | enum | implemented |  |
+| `DockPatternIdentifiers` | class | implemented |  |
+| `DockPosition` | enum | implemented |  |
+| `DragPatternIdentifiers` | class | implemented |  |
+| `DropTargetPatternIdentifiers` | class | implemented |  |
+| `ElementNotAvailableException` | class | implemented |  |
+| `ElementNotEnabledException` | class | implemented |  |
+| `ExpandCollapsePatternIdentifiers` | class | implemented |  |
 | `ExpandCollapseState` | enum | implemented |  |
+| `GridItemPatternIdentifiers` | class | implemented |  |
+| `GridPatternIdentifiers` | class | implemented |  |
+| `MultipleViewPatternIdentifiers` | class | implemented |  |
+| `RangeValuePatternIdentifiers` | class | implemented |  |
+| `RowOrColumnMajor` | enum | implemented |  |
 | `ScrollAmount` | enum | implemented |  |
+| `ScrollPatternIdentifiers` | class | implemented |  |
+| `SelectionItemPatternIdentifiers` | class | implemented |  |
+| `SelectionPatternIdentifiers` | class | implemented |  |
+| `SpreadsheetItemPatternIdentifiers` | class | implemented |  |
+| `StylesPatternIdentifiers` | class | implemented |  |
+| `SupportedTextSelection` | enum | implemented |  |
+| `SynchronizedInputType` | enum | implemented |  |
+| `TableItemPatternIdentifiers` | class | implemented |  |
+| `TablePatternIdentifiers` | class | implemented |  |
+| `TogglePatternIdentifiers` | class | implemented |  |
 | `ToggleState` | enum | implemented |  |
+| `TransformPattern2Identifiers` | class | implemented |  |
+| `TransformPatternIdentifiers` | class | implemented |  |
+| `ValuePatternIdentifiers` | class | implemented |  |
+| `WindowInteractionState` | enum | implemented |  |
+| `WindowPatternIdentifiers` | class | implemented |  |
+| `WindowVisualState` | enum | implemented |  |
+| `ZoomUnit` | enum | implemented |  |
 
 ## Microsoft.UI.Xaml.Automation.Peers
 
@@ -530,11 +573,15 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `AutomationControlType` | enum | implemented |  |
 | `AutomationEvents` | enum | implemented |  |
 | `AutomationHeadingLevel` | enum | implemented |  |
+| `AutomationLandmarkType` | enum | implemented |  |
 | `AutomationLiveSetting` | enum | implemented |  |
+| `AutomationNavigationDirection` | enum | implemented |  |
 | `AutomationNotificationKind` | enum | implemented |  |
 | `AutomationNotificationProcessing` | enum | implemented |  |
 | `AutomationOrientation` | enum | implemented |  |
 | `AutomationPeer` | class | implemented |  |
+| `AutomationPeerAnnotation` | class | implemented |  |
+| `AutomationStructureChangeType` | enum | implemented |  |
 | `BreadcrumbBarItemAutomationPeer` | class | implemented |  |
 | `ButtonAutomationPeer` | class | implemented |  |
 | `ButtonBaseAutomationPeer` | class | implemented |  |
@@ -599,6 +646,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `RadioButtonsAutomationPeer` | class | implemented |  |
 | `RangeBaseAutomationPeer` | class | implemented |  |
 | `RatingControlAutomationPeer` | class | implemented |  |
+| `RawElementProviderRuntimeId` | struct | implemented |  |
 | `RepeatButtonAutomationPeer` | class | implemented |  |
 | `RepeaterAutomationPeer` | class | implemented |  |
 | `RichEditBoxAutomationPeer` | class | implemented |  |
@@ -633,16 +681,49 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
+| `IAnnotationProvider` | interface | implemented |  |
+| `ICustomNavigationProvider` | interface | implemented |  |
+| `IDockProvider` | interface | implemented |  |
+| `IDragProvider` | interface | implemented |  |
+| `IDropTargetProvider` | interface | implemented |  |
 | `IExpandCollapseProvider` | interface | implemented |  |
+| `IGridItemProvider` | interface | implemented |  |
+| `IGridProvider` | interface | implemented |  |
 | `IInvokeProvider` | interface | implemented |  |
+| `IItemContainerProvider` | interface | implemented |  |
+| `IMultipleViewProvider` | interface | implemented |  |
+| `IObjectModelProvider` | interface | implemented |  |
 | `IRangeValueProvider` | interface | implemented |  |
 | `IRawElementProviderSimple` | class | implemented |  |
 | `IScrollItemProvider` | interface | implemented |  |
 | `IScrollProvider` | interface | implemented |  |
 | `ISelectionItemProvider` | interface | implemented |  |
 | `ISelectionProvider` | interface | implemented |  |
+| `ISpreadsheetItemProvider` | interface | implemented |  |
+| `ISpreadsheetProvider` | interface | implemented |  |
+| `IStylesProvider` | interface | implemented |  |
+| `ISynchronizedInputProvider` | interface | implemented |  |
+| `ITableItemProvider` | interface | implemented |  |
+| `ITableProvider` | interface | implemented |  |
+| `ITextChildProvider` | interface | implemented |  |
+| `ITextEditProvider` | interface | implemented |  |
+| `ITextProvider` | interface | implemented |  |
+| `ITextProvider2` | interface | implemented |  |
+| `ITextRangeProvider` | interface | implemented |  |
+| `ITextRangeProvider2` | interface | implemented |  |
 | `IToggleProvider` | interface | implemented |  |
+| `ITransformProvider` | interface | implemented |  |
+| `ITransformProvider2` | interface | implemented |  |
 | `IValueProvider` | interface | implemented |  |
+| `IVirtualizedItemProvider` | interface | implemented |  |
+| `IWindowProvider` | interface | implemented |  |
+
+## Microsoft.UI.Xaml.Automation.Text
+
+| Type | Kind | Status | Missing members or reason |
+|---|---|---|---|
+| `TextPatternRangeEndpoint` | enum | implemented |  |
+| `TextUnit` | enum | implemented |  |
 
 ## Microsoft.UI.Xaml.Controls
 

@@ -14,7 +14,7 @@ public sealed class AutomationProperty
 }
 
 /// <summary>The UI Automation property identifiers of an element (the ones the engine tracks).</summary>
-public sealed class AutomationElementIdentifiers
+public sealed partial class AutomationElementIdentifiers
 {
 	AutomationElementIdentifiers()
 	{
