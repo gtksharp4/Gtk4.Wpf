@@ -50,6 +50,8 @@ public abstract partial class TextElement
 		string? size = PangoSizeAttribute();
 		if (size != null) sb.Append("<span ").Append(size).Append('>');
 		string features = TypographyPango.BuildFontFeatures(this);
+		string overrides = TypographyPango.BuildOverrideFeatures(this);
+		if (overrides.Length > 0) features = overrides + (features.Length > 0 ? "," + features : "");
 		if (features.Length > 0) sb.Append("<span font_features='").Append(features).Append("'>");
 		if (HasLocalLanguage)
 			sb.Append("<span lang=\"").Append(PangoMarkup.Escape(Language.IetfLanguageTag)).Append("\">");

@@ -85,7 +85,7 @@ public class TypographyTests : GtkTestBase
 
 			// A later change of the run is picked up.
 			Typography.SetFraction(fraction, FontFraction.Normal);
-			Assert.DoesNotContain("font_features", Markup(block));
+			Assert.DoesNotContain("frac=1", Markup(block));
 		});
 	}
 
@@ -188,9 +188,33 @@ public class TypographyTests : GtkTestBase
 			Typography.SetNumeralAlignment(block, FontNumeralAlignment.Tabular);
 			Typography.SetCapitals(block, FontCapitals.SmallCaps);
 			using var harness = new LayoutHarness(block, 240, 40);
-			var label = ((WpfC.TextBlock)block.Peer).Widget;
+			var peer = (WpfC.TextBlock)block.Peer;
+			var label = (Gtk.Label)peer.Widget;
 			Assert.True(label.IsMapped);
-			Assert.True(block.Peer.ActualWidth > 0);
+			Assert.True(peer.ActualWidth > 0);
+			Assert.True(label.UseMarkup);
+			string markup = Markup(block);
+			Assert.Equal("Typography 0123", label.Text);
+			Assert.Contains("tnum=1", markup);
+			Assert.Contains("smcp=1", markup);
+		});
+	}
+
+	[Fact]
+	public void A_value_set_to_the_default_on_a_run_cancels_the_value_of_its_block()
+	{
+		Run(() =>
+		{
+			var block = Text(string.Empty);
+			Typography.SetCapitals(block, FontCapitals.SmallCaps);
+			var run = new Run { Text = "plain" };
+			Typography.SetCapitals(run, FontCapitals.Normal);
+			block.Inlines.Add(run);
+			string markup = Markup(block);
+			Assert.Contains("smcp=1", markup);
+			int inner = markup.IndexOf("smcp=0", StringComparison.Ordinal);
+			Assert.True(inner > markup.IndexOf("smcp=1", StringComparison.Ordinal));
+			Assert.True(inner < markup.IndexOf("plain", StringComparison.Ordinal));
 		});
 	}
 }

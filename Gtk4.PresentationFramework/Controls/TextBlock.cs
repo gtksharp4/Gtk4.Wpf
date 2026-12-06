@@ -146,7 +146,7 @@ public partial class TextBlock : FrameworkElement
 		    !r.HasLocalFormat && LocalFamily(r) == null &&
 		    (r.TextDecorations == null || r.TextDecorations.Count == 0) &&
 		    (blockDec == null || blockDec.Count == 0) &&
-		    typographyFeatures.Length == 0)
+		    typographyFeatures.Length == 0 && Documents.TypographyPango.BuildFontFeatures(r).Length == 0)
 		{
 			_label.UseMarkup = false;
 			_label.Text = WithDirection(r.Text);

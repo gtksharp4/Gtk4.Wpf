@@ -13,7 +13,7 @@ namespace Microsoft.UI.Xaml;
 /// null removes the color and those brushes. As in WinUI, only the brushes made from these colors change: the Fluent
 /// control brushes (<c>ControlFillColorDefaultBrush</c> and the like) are not derived from the palette.
 /// </summary>
-public class ColorPaletteResources : ResourceDictionary
+public partial class ColorPaletteResources : ResourceDictionary
 {
 	public ColorPaletteResources()
 	{
@@ -25,7 +25,7 @@ public class ColorPaletteResources : ResourceDictionary
 	void Write(string name, Color? color)
 	{
 		string key = "System" + name + "Color";
-		foreach (var (brush, opacity) in FluentResources.BrushesFromColor(key))
+		foreach (var (brush, opacity) in FluentResources.BrushesFromColor(key, _light))
 		{
 			if (color is Color c)
 			{

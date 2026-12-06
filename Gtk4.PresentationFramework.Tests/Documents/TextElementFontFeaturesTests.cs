@@ -26,7 +26,19 @@ public class TextElementFontFeaturesTests
 		var run = new Run("Ab");
 		Typography.SetCapitals(run, FontCapitals.SmallCaps);
 		tb.Inlines.Add(run);
-		Assert.True(run.HasLocalFormat);
+		Assert.Equal("Ab", tb.Text);
+		Assert.Contains("smcp=1", tb.BuildMarkup());
+	}
+
+	[Fact]
+	public void A_run_with_only_a_Typography_value_keeps_its_text_in_TextBlock_Text()
+	{
+		var tb = new TextBlock();
+		var run = new Run("Ab");
+		Typography.SetCapitals(run, FontCapitals.SmallCaps);
+		tb.Inlines.Add(run);
+		Assert.False(run.HasLocalFormat);
+		Assert.Equal("Ab", tb.Text);
 		Assert.Contains("smcp=1", tb.BuildMarkup());
 	}
 

@@ -180,6 +180,24 @@ public class GlyphsAndPaletteTests : GtkTestBase
 	}
 
 	[Fact]
+	public void A_palette_in_a_theme_dictionary_makes_its_brushes_with_the_opacities_of_that_theme()
+	{
+		Run(() =>
+		{
+			const string key = "SystemControlHighlightListAccentHighBrush";
+			var light = new Grid();
+			light.Resources.ThemeDictionaries["Light"] = new ColorPaletteResources { Accent = Red };
+			ThemeResources.WithTheme(ElementTheme.Light, () =>
+				Assert.Equal(0.7, ((SolidColorBrush)light.Resources[key]).Opacity));
+
+			var dark = new Grid();
+			dark.Resources.ThemeDictionaries["Dark"] = new ColorPaletteResources { Accent = Red };
+			ThemeResources.WithTheme(ElementTheme.Dark, () =>
+				Assert.Equal(0.9, ((SolidColorBrush)dark.Resources[key]).Opacity));
+		});
+	}
+
+	[Fact]
 	public void The_stored_framework_properties_have_the_real_defaults_and_round_trip()
 	{
 		Run(() =>

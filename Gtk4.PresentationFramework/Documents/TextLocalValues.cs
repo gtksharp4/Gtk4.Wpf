@@ -24,8 +24,7 @@ static class TextLocalValues
 	internal static Brush? Brush(DependencyObject d) => (Brush?)Local(d, TextElement.ForegroundProperty);
 
 	// The formatting the Pango markup path emits.
-	internal static bool HasMarkupFormat(TextElement e) => Weight(e) != null || Style(e) != null || Brush(e) != null
-		|| TypographyPango.BuildFontFeatures(e).Length > 0;
+	internal static bool HasMarkupFormat(TextElement e) => Weight(e) != null || Style(e) != null || Brush(e) != null;
 
 	internal static double? Size(DependencyObject d) => (double?)Local(d, TextElement.FontSizeProperty);
 }
