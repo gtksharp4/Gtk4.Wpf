@@ -4,9 +4,10 @@ using Microsoft.Windows.ApplicationModel.Resources;
 namespace Windows.ApplicationModel.Resources;
 
 /// <summary>
-/// An app can supply the resource manager string lookups use (Application.ResourceManagerRequested): the first lookup
-/// after <see cref="ManagerRequest"/> is set asks for it once, and the manager it returns answers every lookup it has
-/// a value for; the .resw files answer the rest.
+/// An app can supply the resource manager the XAML framework uses for x:Uid
+/// (Application.ResourceManagerRequested): the first
+/// x:Uid lookup after <see cref="ManagerRequest"/> is set asks for it once. Only x:Uid lookups see it: a ResourceLoader
+/// keeps reading the .resw files, as an app's own loaders keep their own manager in WinUI.
 /// </summary>
 static partial class ResourceStore
 {
@@ -29,7 +30,7 @@ static partial class ResourceStore
 		}
 	}
 
-	static bool TryCustom(string name, out string value)
+	public static bool TryCustom(string name, out string value)
 	{
 		value = string.Empty;
 		IResourceManager? manager;
@@ -44,7 +45,7 @@ static partial class ResourceStore
 			}
 			manager = _custom;
 		}
-		var found = manager?.MainResourceMap.TryGetValue(name.Replace('.', '/'));
+		var found = manager?.MainResourceMap.TryGetValue("Resources/" + name.Replace('.', '/'));
 		if (found == null)
 			return false;
 		value = found.ValueAsString;

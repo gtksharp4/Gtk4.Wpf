@@ -193,8 +193,9 @@ Differences from Windows that apps can see:
   format of the Windows XAML engine, and the layer compiles XAML to C#. `IXamlBindScopeDiagnostics`, `FullXamlMetadataProviderAttribute`,
   the `MUX*` attributes and the two animatable attributes are build-time markers; nothing reads them. `XamlOptionalChanges`
   stores the changes; the layer has no behaviour that depends on them.
-- `Application.ResourceManagerRequested`: raised once, at the first string lookup (`ResourceLoader`, `x:Uid`) after a handler
-  exists; the returned manager answers the lookups whose key it has (`MainResourceMap`), the `.resw` files answer the rest.
+- `Application.ResourceManagerRequested`: raised once, at the first `x:Uid` lookup after a handler exists (as in WinUI, the
+  custom manager is the XAML framework's, so a `ResourceLoader` never sees it); the returned manager answers the `x:Uid`
+  keys it has (asked as `Resources/{uid}/{property}` in `MainResourceMap`), the `.resw` files answer the rest.
   `Application.RequiresPointerMode` is not in the 2.7.0 projection (only the enum is), so it is not offered.
 - `ConnectedAnimation.SetAnimationComponent`: the layer draws no default connected animation; the custom animation of a
   component (`OffsetX`, `OffsetY` on the visual `Offset`, `CrossFade` on `Opacity`, `Scale`) is started on the destination

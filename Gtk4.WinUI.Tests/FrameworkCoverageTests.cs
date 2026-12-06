@@ -280,6 +280,32 @@ public class FrameworkCoverageTests : GtkTestBase
 		});
 	}
 
+
+	[Fact]
+	public void The_source_stays_in_step_when_a_SelectionChanged_handler_changes_the_selection_again()
+	{
+		Run(() =>
+		{
+			var source = Five();
+			var list = new ListView { SelectionMode = ListViewSelectionMode.Single, ItemsSource = source };
+			list.SelectedIndex = 1;
+			bool moved = false;
+			list.SelectionChanged += (s, e) =>
+			{
+				if (!moved && list.SelectedIndex == 2)
+				{
+					moved = true;
+					list.SelectedIndex = 3;
+				}
+			};
+			list.SelectedIndex = 2;
+			Assert.Equal(new object[] { "d" }, list.SelectedItems.ToArray());
+			Assert.False(source.IsSelected(1));
+			Assert.False(source.IsSelected(2));
+			Assert.True(source.IsSelected(3));
+			Assert.Single(source.GetSelectedRanges());
+		});
+	}
 	[Fact]
 	public void A_change_of_the_selection_is_passed_to_the_source_as_contiguous_ranges()
 	{
@@ -423,16 +449,21 @@ namespace GenApp
 	// ---- ResourceManagerRequested -------------------------------------------------------------------------
 
 	[Fact]
-	public void ResourceManagerRequested_supplies_the_manager_string_lookups_use()
+	public void ResourceManagerRequested_supplies_the_manager_x_Uid_lookups_use_and_not_plain_loaders()
 	{
+		string directory = Path.Combine(AppContext.BaseDirectory, "Strings", "en-US");
+		Directory.CreateDirectory(directory);
+		File.WriteAllText(Path.Combine(directory, "Cov7Custom.resw"),
+			"<root><data name=\"Cov7Uid.Content\"><value>from the custom manager</value></data></root>");
+		var type = GeneratedPage.Build(GeneratedPage.Xaml(
+			"<StackPanel><Button x:Uid=\"Cov7Uid\" x:Name=\"Btn\" Content=\"markup\"/>"
+			+ "<TextBlock x:Uid=\"Cov7Missing\" x:Name=\"Keep\" Text=\"kept\"/></StackPanel>"),
+			"namespace GenApp { public partial class Sample : Microsoft.UI.Xaml.Controls.Page "
+			+ "{ public Sample() { InitializeComponent(); } } }");
 		Run(() =>
 		{
-			string directory = Path.Combine(AppContext.BaseDirectory, "Strings", "en-US");
-			Directory.CreateDirectory(directory);
-			File.WriteAllText(Path.Combine(directory, "Cov7Custom.resw"),
-				"<root><data name=\"Cov7Only\"><value>from the custom manager</value></data></root>");
 			int requests = 0;
-			string? answer = null, missing = null;
+			string? plain = null, content = null, keep = null;
 			Application.Start(p =>
 			{
 				var app = new HelloApplication();
@@ -443,17 +474,19 @@ namespace GenApp
 				};
 				app.Launched = a =>
 				{
-					var loader = new Windows.ApplicationModel.Resources.ResourceLoader("Cov7Map");
-					answer = loader.GetString("Cov7Only");
-					loader.GetString("Cov7Only");
-					missing = loader.GetString("Cov7Nothing");
+					var page = Activator.CreateInstance(type)!;
+					object Get(string name) => type.GetField(name, System.Reflection.BindingFlags.Instance
+						| System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic)!.GetValue(page)!;
+					content = (string?)((Button)Get("Btn")).Content;
+					keep = ((TextBlock)Get("Keep")).Text;
+					plain = new Windows.ApplicationModel.Resources.ResourceLoader().GetString("Cov7Uid.Content");
 					a.Exit();
 				};
 			});
-			Assert.Equal("from the custom manager", answer);
-			Assert.Equal(string.Empty, missing);
+			Assert.Equal("from the custom manager", content);
+			Assert.Equal("kept", keep);
 			Assert.Equal(1, requests);
-			Assert.Equal(string.Empty, new Windows.ApplicationModel.Resources.ResourceLoader("Cov7Map").GetString("Cov7Only"));
+			Assert.Equal(string.Empty, plain);
 		});
 	}
 
@@ -663,30 +696,61 @@ namespace GenApp
 		Run(() =>
 		{
 			var controls = new MediaTransportControls();
-			Deferral? held = null;
-			MediaTransportControlsThumbnailRequestedEventArgs? args = null;
+			var requests = new List<(MediaTransportControlsThumbnailRequestedEventArgs Args, Deferral Held)>();
+			controls.ThumbnailRequested += (s, e) => requests.Add((e, e.GetDeferral()));
+			controls.SeekSlider.Maximum = 10;
+			using var harness = new LayoutHarness(controls, 400, 120);
+			// The real pointer events of the seek slider reach the hooks.
+			controls.SeekSlider.Peer.SimulateMouseEnterForTest();
+			Assert.Single(requests);
+			Assert.Null(controls.ThumbnailPopup);
+			requests[0].Args.SetThumbnailImage(Png());
+			requests[0].Held.Complete();
+			Assert.True(controls.ThumbnailPopup!.IsOpen);
+			// Leave and come back: the first request is stale, the second one is current.
+			controls.SeekSlider.Peer.SimulateMouseLeaveForTest();
+			Assert.False(controls.ThumbnailPopup.IsOpen);
+			controls.SeekSlider.Peer.SimulateMouseEnterForTest();
+			Assert.Equal(2, requests.Count);
+			controls.OnSeekPointerExited();
+			requests[1].Args.SetThumbnailImage(Png());
+			requests[1].Held.Complete();
+			Assert.False(controls.ThumbnailPopup.IsOpen);
+			// A late completion of an older entry does not show the image either.
+			controls.OnSeekPointerEntered();
+			Assert.Equal(3, requests.Count);
+			requests[0].Args.SetThumbnailImage(Png());
+			Assert.False(controls.ThumbnailPopup.IsOpen);
+			requests[2].Args.SetThumbnailImage(Png());
+			requests[2].Held.Complete();
+			Assert.True(controls.ThumbnailPopup.IsOpen);
+		});
+	}
+
+	[Fact]
+	public void A_deferral_completed_inside_the_handler_shows_the_thumbnail_once()
+	{
+		Run(() =>
+		{
+			var controls = new MediaTransportControls();
 			controls.ThumbnailRequested += (s, e) =>
 			{
-				args = e;
-				held = e.GetDeferral();
+				var deferral = e.GetDeferral();
+				e.SetThumbnailImage(Png());
+				deferral.Complete();
 			};
 			controls.SeekSlider.Maximum = 10;
 			using var harness = new LayoutHarness(controls, 400, 120);
 			controls.OnSeekPointerEntered();
-			Assert.Null(controls.ThumbnailPopup);
-			args!.SetThumbnailImage(Png());
-			held!.Complete();
-			Assert.True(controls.ThumbnailPopup!.IsOpen);
-			controls.OnSeekPointerExited();
+			var popup = Assert.IsType<Microsoft.UI.Xaml.Controls.Primitives.Popup>(controls.ThumbnailPopup);
+			Assert.True(popup.IsOpen);
+			var source = ((Image)popup.Child!).Source;
 			controls.OnSeekPointerEntered();
-			Assert.False(controls.ThumbnailPopup.IsOpen);
-			args!.SetThumbnailImage(Png());
-			held!.Complete();
-			held = null;
+			Assert.NotSame(source, ((Image)popup.Child!).Source);
 			controls.OnSeekPointerExited();
-			held = null;
 		});
 	}
+
 
 	// ---- small types ----------------------------------------------------------------------------------------------------
 
@@ -702,17 +766,25 @@ namespace GenApp
 	[Fact]
 	public void XamlOptionalChanges_records_changes_until_it_is_locked()
 	{
-		Assert.True(XamlOptionalChanges.EnableChange(XamlChangeId.OptimizeApplyStyles));
-		Assert.True(XamlOptionalChanges.IsChangeEnabled(XamlChangeId.OptimizeApplyStyles));
-		Assert.False(XamlOptionalChanges.EnableChange(XamlChangeId._Reserved));
-		Assert.True(XamlOptionalChanges.DisableChange(XamlChangeId.OptimizeApplyStyles));
-		Assert.False(XamlOptionalChanges.IsChangeEnabled(XamlChangeId.OptimizeApplyStyles));
-		Assert.False(XamlOptionalChanges.IsLocked());
-		Assert.True(XamlOptionalChanges.Lock());
-		Assert.True(XamlOptionalChanges.IsLocked());
-		Assert.False(XamlOptionalChanges.EnableChange(XamlChangeId.IconNoGridOptimization));
-		Assert.False(XamlOptionalChanges.IsChangeEnabled(XamlChangeId.IconNoGridOptimization));
-		Assert.False(XamlOptionalChanges.Lock());
+		XamlOptionalChanges.ResetForTesting();
+		try
+		{
+			Assert.True(XamlOptionalChanges.EnableChange(XamlChangeId.OptimizeApplyStyles));
+			Assert.True(XamlOptionalChanges.IsChangeEnabled(XamlChangeId.OptimizeApplyStyles));
+			Assert.False(XamlOptionalChanges.EnableChange(XamlChangeId._Reserved));
+			Assert.True(XamlOptionalChanges.DisableChange(XamlChangeId.OptimizeApplyStyles));
+			Assert.False(XamlOptionalChanges.IsChangeEnabled(XamlChangeId.OptimizeApplyStyles));
+			Assert.False(XamlOptionalChanges.IsLocked());
+			Assert.True(XamlOptionalChanges.Lock());
+			Assert.True(XamlOptionalChanges.IsLocked());
+			Assert.False(XamlOptionalChanges.EnableChange(XamlChangeId.IconNoGridOptimization));
+			Assert.False(XamlOptionalChanges.IsChangeEnabled(XamlChangeId.IconNoGridOptimization));
+			Assert.False(XamlOptionalChanges.Lock());
+		}
+		finally
+		{
+			XamlOptionalChanges.ResetForTesting();
+		}
 	}
 
 	[Fact]

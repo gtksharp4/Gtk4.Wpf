@@ -114,8 +114,8 @@ public class Selector : ItemsControl
 		var removedItems = removed.Select(ItemAtOrNull).ToList();
 		var addedItems = added.Select(ItemAtOrNull).ToList();
 		SyncProperties();
-		_selectionChanged?.Invoke(this, new SelectionChangedEventArgs(removedItems, addedItems));
 		OnSelectionApplied(removed, added);
+		_selectionChanged?.Invoke(this, new SelectionChangedEventArgs(removedItems, addedItems));
 	}
 
 	/// <summary>Called after <see cref="SetSelection"/> changed the selection, with the indexes that left and joined.</summary>

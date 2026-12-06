@@ -21,8 +21,6 @@ static partial class ResourceStore
 	{
 		if (string.IsNullOrEmpty(name))
 			return string.Empty;
-		if (TryCustom(name, out string custom))
-			return custom;
 		var entries = Load(string.IsNullOrEmpty(map) ? DefaultMap : map);
 		if (entries == null)
 			return string.Empty;

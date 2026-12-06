@@ -49,6 +49,16 @@ public sealed class XamlOptionalChanges
 		}
 	}
 
+	/// <summary>Restores the initial state; for tests.</summary>
+	internal static void ResetForTesting()
+	{
+		lock (_lock)
+		{
+			_enabled.Clear();
+			_locked = false;
+		}
+	}
+
 	public static bool IsLocked()
 	{
 		lock (_lock)

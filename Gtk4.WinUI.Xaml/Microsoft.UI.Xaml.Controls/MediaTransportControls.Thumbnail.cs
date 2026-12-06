@@ -18,6 +18,7 @@ public partial class MediaTransportControls
 	readonly Image _thumbImage = new Image { Stretch = Stretch.Uniform, MaxWidth = 240, MaxHeight = 135 };
 	Popup? _thumbPopup;
 	bool _pointerOverSeek;
+	int _thumbGeneration;
 	TypedEventHandler<MediaTransportControls, MediaTransportControlsThumbnailRequestedEventArgs>? _thumbnailRequested;
 
 	public event TypedEventHandler<MediaTransportControls, MediaTransportControlsThumbnailRequestedEventArgs> ThumbnailRequested
@@ -44,6 +45,7 @@ public partial class MediaTransportControls
 	internal void OnSeekPointerExited()
 	{
 		_pointerOverSeek = false;
+		_thumbGeneration++;
 		if (_thumbPopup != null)
 			_thumbPopup.IsOpen = false;
 	}
@@ -53,15 +55,28 @@ public partial class MediaTransportControls
 		var handler = _thumbnailRequested;
 		if (handler == null)
 			return;
-		var args = new MediaTransportControlsThumbnailRequestedEventArgs(ShowThumbnail);
+		int generation = ++_thumbGeneration;
+		var queue = global::Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread();
+		bool inHandler = true;
+		var args = new MediaTransportControlsThumbnailRequestedEventArgs(image =>
+		{
+			// A deferral completed inside the handler is picked up below; later ones may come from any thread.
+			if (inHandler)
+				return;
+			if (queue != null && !queue.HasThreadAccess)
+				queue.TryEnqueue(() => ShowThumbnail(image, generation));
+			else
+				ShowThumbnail(image, generation);
+		});
 		handler(this, args);
+		inHandler = false;
 		if (args.PendingDeferrals == 0)
-			ShowThumbnail(args.Image);
+			ShowThumbnail(args.Image, generation);
 	}
 
-	void ShowThumbnail(byte[]? image)
+	void ShowThumbnail(byte[]? image, int generation)
 	{
-		if (image == null || !_pointerOverSeek || XamlRoot == null)
+		if (image == null || !_pointerOverSeek || generation != _thumbGeneration || XamlRoot == null)
 			return;
 		var decoded = new WpfImaging.BitmapImage();
 		try
