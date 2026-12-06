@@ -18,7 +18,7 @@ public sealed class ResourceContext : IResourceContext
 	}
 
 	public IDictionary<string, string> QualifierValues { get; } =
-		new Dictionary<string, string>(System.StringComparer.OrdinalIgnoreCase);
+		new Dictionary<string, string>(global::System.StringComparer.OrdinalIgnoreCase);
 }
 
 public sealed class KnownResourceQualifierName

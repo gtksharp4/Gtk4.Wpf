@@ -155,7 +155,7 @@ public sealed class FileSavePicker
 	}
 
 	string Complete(string path) =>
-		DefaultFileExtension.Length > 0 && System.IO.Path.GetExtension(path).Length == 0
+		DefaultFileExtension.Length > 0 && global::System.IO.Path.GetExtension(path).Length == 0
 			? path + (DefaultFileExtension.StartsWith(".") ? DefaultFileExtension : "." + DefaultFileExtension)
 			: path;
 }

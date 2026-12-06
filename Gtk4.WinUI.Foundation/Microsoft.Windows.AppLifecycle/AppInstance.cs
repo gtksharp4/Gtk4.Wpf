@@ -59,7 +59,7 @@ public sealed class AppInstance
 	{
 		lock (_gate)
 		{
-			return _current ??= new AppInstance(Guid.NewGuid().ToString("D"), (uint)System.Diagnostics.Process.GetCurrentProcess().Id, true);
+			return _current ??= new AppInstance(Guid.NewGuid().ToString("D"), (uint)global::System.Diagnostics.Process.GetCurrentProcess().Id, true);
 		}
 	}
 
@@ -288,11 +288,11 @@ public sealed class AppInstance
 	{
 		try
 		{
-			using var process = System.Diagnostics.Process.GetProcessById((int)pid);
+			using var process = global::System.Diagnostics.Process.GetProcessById((int)pid);
 			return !process.HasExited;
 		}
 		catch (Exception e) when (e is ArgumentException || e is InvalidOperationException
-			|| e is System.ComponentModel.Win32Exception)
+			|| e is global::System.ComponentModel.Win32Exception)
 		{
 			return false;
 		}
