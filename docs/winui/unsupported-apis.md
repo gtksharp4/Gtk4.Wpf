@@ -287,6 +287,24 @@ Implemented types whose behaviour has a documented gap (the type exists, so it i
 - `Microsoft.UI.Content`: `XamlRoot.ContentIsland` follows the window (size, GTK scale factor, visibility, window and display ids; the layout direction is the window surface's, not the content's `FlowDirection`). `ContentIsland.GetByVisual` does not resolve the visual of an element in the window (element visuals are not parented to the island root); `ContentIsland.Create` and `ChildSiteLink` place a child island's root visual in the placement visual (size, transform, pointer hit testing, visibility from the link). `ContentIsland.RequestSize` is only recorded (`ContentSiteView.RequestedSize`); the window origin of `ContentCoordinateConverter` is `AppWindow.Position`. Not implemented: `CreateForSystemVisual` and the other system-composition members, `SystemBackdrop`, `Popups`, `IsHitTestVisibleWhenTransparent`, automation providers, `ContentSite`, `ContentSiteEnvironment`, the site bridges and `ContentEnvironmentSettingChangedEventArgs`.
 - `UIElement.Rotation`, `Scale`, `CenterPoint`, `TransformMatrix`: the element's visual transform, composed after its
   `RenderTransform` (about `RenderTransformOrigin`); `RotationAxis` and the z parts are stored, the engine draws in 2D.
+- `Microsoft.UI.Composition.Interactions`: `InteractionTracker` is a real state machine (idle, interacting, inertia, custom
+  animation) on the animation clock, and its owner callbacks and `ValuesChanged` are raised synchronously (the real ones are
+  asynchronous). Not in the metadata, so chosen here: `MinPosition`/`MaxPosition` start at zero and `MinScale`/`MaxScale` at 1;
+  the decay rate is the part of the velocity lost per second (0.95 when null; nearer 1 stops sooner, as documented); input that ends always passes through inertia (even with no velocity); inertia ends below 2 px/s (2 %/s for the scale); custom animations are clamped to the ranges;
+  `ManipulationRedirectionMode` starts at `CapableTouchpadOnly`, the source modes at `Disabled`, the rails off and every axis of
+  `PointerWheelConfig` enabled; the `centerPoint` of `TryUpdateScale*` is a point of the content at scale 1 that stays under the
+  viewport; a request that arrives in inertia or in a custom animation stops it (idle) unless it starts a motion; a second
+  custom animation request does not raise `CustomAnimationStateEntered` again. Real WinUI redirects touch only; the layer redirects the left mouse button of `TryRedirectForManipulation` (engine has no touch), and the trackers start interacting and the element captures the mouse only after a 4 px move, and not at all when every source mode is disabled. Input of a `VisualInteractionSource` comes
+  only from the engine's mouse events on the element of the visual (`ElementCompositionPreview.GetElementVisual`): a drag
+  after `TryRedirectForManipulation`, the wheel (a notch carries 48 px by inertia, Shift scrolls X, Ctrl scales by 0.1 per
+  notch about the pointer). The engine delivers no pinch or touch manipulation, and a touchpad is not told apart from a wheel,
+  so `CapableTouchpadOnly` never feeds anything; chaining applies to the wheel only (Auto: the notch is left unhandled at the
+  end of the range, Always: never handled, Never: always handled). A source of a visual that has no element takes no input.
+  `InteractionTrackerInertiaMotion` is evaluated each frame as the axis position and ends with the natural decay;
+  `InteractionTrackerInertiaNaturalMotion` ignores the animation's `InitialValue` and `InitialVelocity`.
+  `IsPositionRoundingSuggested` is true while inertia is slower than 100 px/s and after it. `StartAnimation("Position")` on a
+  tracker is not blocked (the real one rejects it): use `TryUpdatePositionWithAnimation`. `VisualInteractionSource.CreateFromIVisualElement` is not
+  implemented (`IVisualElement` is not in the layer).
 - Primitives (`Microsoft.UI.Xaml.Controls.Primitives`): `ScrollContentPresenter` is not implemented (the WPF peer's presenter is a GTK gap
   and layout overrides are unsupported on `ContentPresenter`). `PivotPanel` is not in the 2.7.0 projection. `LoopingSelector`,
   `LoopingSelectorItem`, `LoopingSelectorPanel`, `TickBar`, `CalendarPanel`, `CarouselPanel`, `PivotHeaderPanel`,
