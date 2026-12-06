@@ -2,9 +2,9 @@ namespace Microsoft.UI.Xaml.Media.Animation;
 
 /// <summary>
 /// Slides an element in from an offset while it fades in when it enters. Played for an element whose
-/// <see cref="UIElement.Transitions"/> hold it and that is added to a loaded tree (over 0.4 s). Fallback: as a
-/// member of <c>Panel.ChildrenTransitions</c>, <c>ContentTransitions</c> or <c>ItemContainerTransitions</c> it is
-/// stored and not played, and <see cref="IsStaggeringEnabled"/> is stored only.
+/// <see cref="UIElement.Transitions"/> hold it and that is added to a loaded tree (over 0.4 s), and for the children of a
+/// panel with <c>Panel.ChildrenTransitions</c> or <c>ItemContainerTransitions</c> when they load, and for new content of
+/// <c>ContentTransitions</c>. <see cref="IsStaggeringEnabled"/> is stored only.
 /// </summary>
 public sealed class EntranceThemeTransition : Transition
 {

@@ -10,7 +10,7 @@ public partial class UIElement
 	public static DependencyProperty TransitionsProperty { get; } = DependencyProperty.Register(
 		nameof(Transitions), typeof(TransitionCollection), typeof(UIElement), new PropertyMetadata(null!));
 
-	/// <summary>The theme transitions of the element; stored only (see <see cref="RepositionThemeTransition"/>).</summary>
+	/// <summary>The theme transitions of the element: they play when it loads, and when layout moves it.</summary>
 	public TransitionCollection Transitions
 	{
 		get => (TransitionCollection)GetValue(TransitionsProperty);

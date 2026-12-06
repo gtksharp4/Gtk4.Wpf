@@ -272,7 +272,9 @@ public class Frame : ContentControl
 			page.Frame = this;
 		}
 		entry.CachedPage = null;
+		ThemeTransitionPlayer.PendingNavigation = (shownInfo, mode);
 		Content = page;
+		ThemeTransitionPlayer.PendingNavigation = null;
 		SetValue(SourcePageTypeProperty, type);
 		SetValue(CurrentSourcePageTypeProperty, type);
 		UpdateStackProperties();

@@ -445,3 +445,53 @@ public class ThemeAnimationTests : GtkTestBase
 		});
 	}
 }
+
+/// <summary>A page written in XAML, compiled and loaded in process, that runs its own theme storyboards.</summary>
+public class ThemeAnimationXamlRuntimeTests : GtkTestBase
+{
+	const string Code = "namespace GenApp { public partial class Sample : Microsoft.UI.Xaml.Controls.Page "
+		+ "{ public Sample() { InitializeComponent(); } } }";
+
+	const string Body = "<Page.Resources><Storyboard x:Key=\"S\">"
+		+ "<PopInThemeAnimation TargetName=\"Box\" FromVerticalOffset=\"40\"/>"
+		+ "<PointAnimationUsingKeyFrames Storyboard.TargetName=\"Box\" Storyboard.TargetProperty=\"RenderTransformOrigin\">"
+		+ "<LinearPointKeyFrame KeyTime=\"0:0:1\" Value=\"1,0.5\"/></PointAnimationUsingKeyFrames>"
+		+ "<ColorAnimationUsingKeyFrames Storyboard.TargetName=\"Box\" "
+		+ "Storyboard.TargetProperty=\"(Border.Background).(SolidColorBrush.Color)\">"
+		+ "<EasingColorKeyFrame KeyTime=\"0:0:1\" Value=\"#FFC86400\"/></ColorAnimationUsingKeyFrames>"
+		+ "</Storyboard></Page.Resources><Grid><Border x:Name=\"Box\" Background=\"#FF000000\"/></Grid>";
+
+	[Fact]
+	public void A_storyboard_of_theme_animations_and_key_frames_declared_in_XAML_runs()
+	{
+		var type = GeneratedPage.Build(GeneratedPage.Xaml(Body), Code);
+		Run(() =>
+		{
+			AnimationClock.Manual = true;
+			try
+			{
+				var page = (Page)Activator.CreateInstance(type)!;
+				var box = (Border)page.FindName("Box");
+				var board = (Storyboard)page.Resources["S"];
+				board.NameScopeRoot = page;
+				board.Begin();
+				AnimationClock.Advance(TimeSpan.Zero);
+				Assert.Equal(new Vector3(0, 40, 0), box.Translation);
+				Assert.Equal(0.0, box.Opacity, 3);
+				AnimationClock.Advance(TimeSpan.FromMilliseconds(500));
+				Assert.InRange(box.RenderTransformOrigin.X, 0.4, 0.6);
+				Assert.InRange(((Microsoft.UI.Xaml.Media.SolidColorBrush)box.Background).Color.R, 90, 110);
+				AnimationClock.Advance(TimeSpan.FromSeconds(2));
+				Assert.Equal(Vector3.Zero, box.Translation);
+				Assert.Equal(1.0, box.Opacity, 3);
+				Assert.Equal(new Windows.Foundation.Point(1, 0.5), box.RenderTransformOrigin);
+				Assert.Equal(200, ((Microsoft.UI.Xaml.Media.SolidColorBrush)box.Background).Color.R);
+				board.Stop();
+			}
+			finally
+			{
+				AnimationClock.Manual = false;
+			}
+		});
+	}
+}

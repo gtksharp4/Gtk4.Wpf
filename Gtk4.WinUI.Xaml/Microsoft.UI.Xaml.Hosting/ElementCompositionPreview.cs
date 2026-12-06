@@ -101,6 +101,27 @@ sealed class ElementVisual : ContainerVisual
 	}
 
 	Vector3 _layout;
+	bool _layoutKnown;
+
+	/// <summary>Raised with the change of the layout position when GTK moved the element after its first placement.</summary>
+	internal event Action<Vector3>? LayoutMoved;
+	Vector3 _pendingMove;
+	int _steadyCalls;
+
+	/// <summary>
+	/// A move is reported once the position held for two syncs: GTK applies a changed transform a frame after it is
+	/// set, so the sync sees the element jump and jump back, and those two cancel.
+	/// </summary>
+	void NoteSteady()
+	{
+		if (_pendingMove == Vector3.Zero || ++_steadyCalls < 2)
+			return;
+		var move = _pendingMove;
+		_pendingMove = Vector3.Zero;
+		_steadyCalls = 0;
+		if (move.LengthSquared() >= 0.25f)
+			LayoutMoved?.Invoke(move);
+	}
 	Matrix3x2 _applied = Matrix3x2.Identity;
 	bool _ticking;
 	int _stableFrames;
@@ -153,11 +174,21 @@ sealed class ElementVisual : ContainerVisual
 		// centre of the (untransformed) widget.
 		var centre = Vector2.Transform(new Vector2(widget.Width / 2f, widget.Height / 2f), _applied);
 		var layout = new Vector3(bounds.X + bounds.Width / 2f - centre.X, bounds.Y + bounds.Height / 2f - centre.Y, 0);
+		bool known = _layoutKnown;
+		_layoutKnown = true;
 		if (Math.Abs(layout.X - _layout.X) < 0.01f && Math.Abs(layout.Y - _layout.Y) < 0.01f)
+		{
+			NoteSteady();
 			return false;
+		}
 		var delta = layout - _layout;
 		_layout = layout;
 		Assign("Offset", Get<Vector3>("Offset") + delta);
+		if (known)
+		{
+			_pendingMove += delta;
+			_steadyCalls = 0;
+		}
 		return true;
 	}
 

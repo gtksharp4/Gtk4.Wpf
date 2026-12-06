@@ -17,6 +17,8 @@ public partial class UIElement
 	/// </summary>
 	void OnVisualEffectPropertyChanged(DependencyProperty dp, object? newValue)
 	{
+		if (dp == TransitionsProperty)
+			ThemeTransitionPlayer.OnElementTransitionsChanged(this);
 		if (dp == ShadowProperty)
 		{
 			UpdateThemeShadow();
@@ -41,6 +43,7 @@ public partial class UIElement
 	/// </summary>
 	void PlayEntranceTransitions()
 	{
+		ThemeTransitionPlayer.PlayElementEnter(this, Transitions);
 		if (Transitions == null)
 			return;
 		foreach (var transition in Transitions)

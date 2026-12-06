@@ -35,7 +35,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.UI.Xaml.Controls` | 350 | 0 | 30 |
 | `Microsoft.UI.Xaml.Controls.AnimatedVisuals` | 7 | 0 | 0 |
 | `Microsoft.UI.Xaml.Controls.Charts` | 0 | 0 | 21 |
-| `Microsoft.UI.Xaml.Controls.Primitives` | 48 | 0 | 0 |
+| `Microsoft.UI.Xaml.Controls.Primitives` | 49 | 0 | 0 |
 | `Microsoft.UI.Xaml.Controls.Tabular` | 0 | 0 | 18 |
 | `Microsoft.UI.Xaml.Data` | 18 | 0 | 0 |
 | `Microsoft.UI.Xaml.Documents` | 17 | 0 | 0 |
@@ -43,7 +43,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.UI.Xaml.Input` | 46 | 0 | 0 |
 | `Microsoft.UI.Xaml.Markup` | 13 | 0 | 0 |
 | `Microsoft.UI.Xaml.Media` | 49 | 0 | 0 |
-| `Microsoft.UI.Xaml.Media.Animation` | 59 | 0 | 0 |
+| `Microsoft.UI.Xaml.Media.Animation` | 91 | 0 | 0 |
 | `Microsoft.UI.Xaml.Media.Imaging` | 3 | 0 | 0 |
 | `Microsoft.UI.Xaml.Navigation` | 10 | 0 | 0 |
 | `Microsoft.UI.Xaml.Printing` | 8 | 0 | 0 |
@@ -105,7 +105,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.UI.StartScreen` | 4 | 0 | 0 |
 | `Windows.UI.Text` | 4 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 1 | 0 | 0 |
-| **Total** | 1277 | 3 | 111 |
+| **Total** | 1310 | 3 | 111 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -969,6 +969,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `DragDeltaEventHandler` | class | implemented |  |
 | `DragStartedEventArgs` | class | implemented |  |
 | `DragStartedEventHandler` | class | implemented |  |
+| `EdgeTransitionLocation` | enum | implemented |  |
 | `FlyoutBase` | class | implemented |  |
 | `FlyoutBaseClosingEventArgs` | class | implemented |  |
 | `FlyoutPlacementMode` | enum | implemented |  |
@@ -1209,6 +1210,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
+| `AddDeleteThemeTransition` | class | implemented |  |
 | `BackEase` | class | implemented |  |
 | `BasicConnectedAnimationConfiguration` | class | implemented |  |
 | `BounceEase` | class | implemented |  |
@@ -1222,48 +1224,79 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ConnectedAnimation` | class | implemented |  |
 | `ConnectedAnimationConfiguration` | class | implemented |  |
 | `ConnectedAnimationService` | class | implemented |  |
+| `ContentThemeTransition` | class | implemented |  |
 | `ContinuumNavigationTransitionInfo` | class | implemented |  |
 | `CubicEase` | class | implemented |  |
 | `DirectConnectedAnimationConfiguration` | class | implemented |  |
 | `DiscreteColorKeyFrame` | class | implemented |  |
 | `DiscreteDoubleKeyFrame` | class | implemented |  |
 | `DiscreteObjectKeyFrame` | class | implemented |  |
+| `DiscretePointKeyFrame` | class | implemented |  |
 | `DoubleAnimation` | class | implemented |  |
 | `DoubleAnimationUsingKeyFrames` | class | implemented |  |
 | `DoubleKeyFrame` | class | implemented |  |
 | `DoubleKeyFrameCollection` | class | implemented |  |
+| `DragItemThemeAnimation` | class | implemented |  |
+| `DragOverThemeAnimation` | class | implemented |  |
 | `DrillInNavigationTransitionInfo` | class | implemented |  |
+| `DrillInThemeAnimation` | class | implemented |  |
+| `DrillOutThemeAnimation` | class | implemented |  |
+| `DropTargetItemThemeAnimation` | class | implemented |  |
+| `EasingColorKeyFrame` | class | implemented |  |
 | `EasingDoubleKeyFrame` | class | implemented |  |
 | `EasingFunctionBase` | class | implemented |  |
 | `EasingMode` | enum | implemented |  |
+| `EasingPointKeyFrame` | class | implemented |  |
+| `EdgeUIThemeTransition` | class | implemented |  |
 | `ElasticEase` | class | implemented |  |
 | `EntranceNavigationTransitionInfo` | class | implemented |  |
 | `EntranceThemeTransition` | class | implemented |  |
 | `ExponentialEase` | class | implemented |  |
+| `FadeInThemeAnimation` | class | implemented |  |
+| `FadeOutThemeAnimation` | class | implemented |  |
 | `FillBehavior` | enum | implemented |  |
 | `GravityConnectedAnimationConfiguration` | class | implemented |  |
 | `KeySpline` | class | implemented |  |
 | `KeyTime` | struct | implemented |  |
 | `LinearColorKeyFrame` | class | implemented |  |
 | `LinearDoubleKeyFrame` | class | implemented |  |
+| `LinearPointKeyFrame` | class | implemented |  |
+| `NavigationThemeTransition` | class | implemented |  |
 | `NavigationTransitionInfo` | class | implemented |  |
 | `ObjectAnimationUsingKeyFrames` | class | implemented |  |
 | `ObjectKeyFrame` | class | implemented |  |
 | `ObjectKeyFrameCollection` | class | implemented |  |
+| `PaneThemeTransition` | class | implemented |  |
 | `PointAnimation` | class | implemented |  |
+| `PointAnimationUsingKeyFrames` | class | implemented |  |
+| `PointKeyFrame` | class | implemented |  |
+| `PointKeyFrameCollection` | class | implemented |  |
+| `PointerDownThemeAnimation` | class | implemented |  |
+| `PointerUpThemeAnimation` | class | implemented |  |
+| `PopInThemeAnimation` | class | implemented |  |
+| `PopOutThemeAnimation` | class | implemented |  |
+| `PopupThemeTransition` | class | implemented |  |
 | `PowerEase` | class | implemented |  |
 | `QuadraticEase` | class | implemented |  |
 | `QuarticEase` | class | implemented |  |
 | `QuinticEase` | class | implemented |  |
+| `ReorderThemeTransition` | class | implemented |  |
 | `RepeatBehavior` | struct | implemented |  |
 | `RepeatBehaviorType` | enum | implemented |  |
+| `RepositionThemeAnimation` | class | implemented |  |
 | `RepositionThemeTransition` | class | implemented |  |
 | `SineEase` | class | implemented |  |
 | `SlideNavigationTransitionEffect` | enum | implemented |  |
 | `SlideNavigationTransitionInfo` | class | implemented |  |
+| `SplineColorKeyFrame` | class | implemented |  |
 | `SplineDoubleKeyFrame` | class | implemented |  |
+| `SplinePointKeyFrame` | class | implemented |  |
+| `SplitCloseThemeAnimation` | class | implemented |  |
+| `SplitOpenThemeAnimation` | class | implemented |  |
 | `Storyboard` | class | implemented |  |
 | `SuppressNavigationTransitionInfo` | class | implemented |  |
+| `SwipeBackThemeAnimation` | class | implemented |  |
+| `SwipeHintThemeAnimation` | class | implemented |  |
 | `Timeline` | class | implemented |  |
 | `TimelineCollection` | class | implemented |  |
 | `Transition` | class | implemented |  |
