@@ -153,14 +153,14 @@ public partial class WebBrowser
 	/// with the JSON-converted result (a thrown exception rejects it); properties of the object are not exposed. The
 	/// object appears in documents loaded after it was set (and in the current one).
 	/// </summary>
-	/// <exception cref="ArgumentException">The type is not visible to COM (<c>Marshal.IsTypeVisibleFromCom</c>).</exception>
+	/// <exception cref="ArgumentException">The type is not visible to COM (public, no <c>ComVisible(false)</c> on it, its declaring types or its assembly).</exception>
 	public object? ObjectForScripting
 	{
 		get => _objectForScripting;
 		set
 		{
 			ThrowIfDisposed();
-			if (value != null && !Marshal.IsTypeVisibleFromCom(value.GetType()))
+			if (value != null && !IsComVisible(value.GetType()))
 				throw new ArgumentException(
 					"The object type must be visible to COM: public, with ComVisible not set to false.", nameof(value));
 			_objectForScripting = value;
@@ -169,6 +169,22 @@ public partial class WebBrowser
 			else if (value == null)
 				_externalScriptId = null;
 		}
+	}
+
+	// Marshal.IsTypeVisibleFromCom answers false everywhere but Windows, so the rule is applied here: a public type
+	// whose own, declaring-type or assembly ComVisible attribute does not say false.
+	internal static bool IsComVisible(Type type)
+	{
+		if (!type.IsVisible)
+			return false;
+		for (Type? t = type; t != null; t = t.DeclaringType)
+		{
+			var attribute = (ComVisibleAttribute?)Attribute.GetCustomAttribute(t, typeof(ComVisibleAttribute), false);
+			if (attribute != null)
+				return attribute.Value;
+		}
+		var assembly = (ComVisibleAttribute?)Attribute.GetCustomAttribute(type.Assembly, typeof(ComVisibleAttribute));
+		return assembly?.Value ?? true;
 	}
 
 	async Task RegisterExternalAsync(IWebViewEngine engine)

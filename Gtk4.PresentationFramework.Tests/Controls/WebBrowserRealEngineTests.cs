@@ -205,7 +205,7 @@ public class WebBrowserRealEngineTests : WpfGtkTestBase
 	{
 		using var page = new Page();
 		page.Browser.NavigateToString(ScriptPage);
-		page.Browser.Navigate(new Uri("about:blank"));
-		Assert.True(GtkPump.Until(() => page.Loaded >= 2, 30000), string.Join(",", page.Events));
+		Assert.True(GtkPump.Until(() => page.Loaded >= 1, 30000), string.Join(",", page.Events));
+		Assert.Equal(7, page.Browser.InvokeScript("add", 3, 4));
 	});
 }

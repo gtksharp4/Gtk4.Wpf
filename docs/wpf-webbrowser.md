@@ -59,7 +59,7 @@ runs the script through the engine and **blocks the GTK thread**, pumping the ma
 - Only globals created with `function`/`var` are found (`window[name]`), not `let`/`const` at top level.
 - The caller's `args` array is not reversed in place (the real control does).
 
-`ObjectForScripting` takes a COM-visible type (`ArgumentException` otherwise, `Marshal.IsTypeVisibleFromCom`, as WPF).
+`ObjectForScripting` takes a COM-visible type (`ArgumentException` otherwise: public, no `ComVisible(false)` on it, its declaring types or its assembly; `Marshal.IsTypeVisibleFromCom` is not used because it answers false outside Windows).
 The page reaches it as `window.external`: `window.external.Foo(a, b)` calls the public method `Foo` of the object on
 the UI thread, arguments converted from JSON to the parameter types (overload chosen by argument count; case-sensitive
 first, then case-insensitive). **Deviation:** the call returns a `Promise` resolved with the JSON-converted result (a
