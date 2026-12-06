@@ -19,7 +19,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 |---|---|---|---|
 | `Microsoft.Graphics.DirectX` | 0 | 0 | 3 |
 | `Microsoft.UI` | 7 | 0 | 0 |
-| `Microsoft.UI.Composition` | 74 | 1 | 5 |
+| `Microsoft.UI.Composition` | 75 | 1 | 5 |
 | `Microsoft.UI.Composition.Scenes` | 0 | 0 | 9 |
 | `Microsoft.UI.Composition.SystemBackdrops` | 9 | 0 | 0 |
 | `Microsoft.UI.Content` | 11 | 0 | 0 |
@@ -33,7 +33,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.UI.Xaml.Automation.Peers` | 43 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation.Provider` | 10 | 0 | 0 |
 | `Microsoft.UI.Xaml.Controls` | 350 | 0 | 30 |
-| `Microsoft.UI.Xaml.Controls.AnimatedVisuals` | 0 | 0 | 7 |
+| `Microsoft.UI.Xaml.Controls.AnimatedVisuals` | 7 | 0 | 0 |
 | `Microsoft.UI.Xaml.Controls.Charts` | 0 | 0 | 21 |
 | `Microsoft.UI.Xaml.Controls.Primitives` | 48 | 0 | 0 |
 | `Microsoft.UI.Xaml.Controls.Tabular` | 0 | 0 | 18 |
@@ -105,7 +105,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.UI.StartScreen` | 4 | 0 | 0 |
 | `Windows.UI.Text` | 4 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 1 | 0 | 0 |
-| **Total** | 1269 | 3 | 118 |
+| **Total** | 1277 | 3 | 111 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -139,6 +139,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `AnimationPropertyAccessMode` | enum | implemented |  |
 | `AnimationPropertyInfo` | class | implemented |  |
 | `AnimationStopBehavior` | enum | implemented |  |
+| `BooleanKeyFrameAnimation` | class | implemented |  |
 | `ColorKeyFrameAnimation` | class | implemented |  |
 | `CompositionAnimation` | class | implemented |  |
 | `CompositionAnimationGroup` | class | implemented |  |
@@ -920,13 +921,13 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `AnimatedBackVisualSource` | class | unsupported |  |
-| `AnimatedChevronDownSmallVisualSource` | class | unsupported |  |
-| `AnimatedChevronRightDownSmallVisualSource` | class | unsupported |  |
-| `AnimatedChevronUpDownSmallVisualSource` | class | unsupported |  |
-| `AnimatedFindVisualSource` | class | unsupported |  |
-| `AnimatedGlobalNavigationButtonVisualSource` | class | unsupported |  |
-| `AnimatedSettingsVisualSource` | class | unsupported |  |
+| `AnimatedBackVisualSource` | class | implemented |  |
+| `AnimatedChevronDownSmallVisualSource` | class | implemented |  |
+| `AnimatedChevronRightDownSmallVisualSource` | class | implemented |  |
+| `AnimatedChevronUpDownSmallVisualSource` | class | implemented |  |
+| `AnimatedFindVisualSource` | class | implemented |  |
+| `AnimatedGlobalNavigationButtonVisualSource` | class | implemented |  |
+| `AnimatedSettingsVisualSource` | class | implemented |  |
 
 ## Microsoft.UI.Xaml.Controls.Charts
 
