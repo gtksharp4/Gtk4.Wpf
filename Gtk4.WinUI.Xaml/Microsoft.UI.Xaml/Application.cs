@@ -127,6 +127,7 @@ public partial class Application
 		{
 			if (dispatcher != null)
 				dispatcher.UnhandledException -= OnDispatcherUnhandled;
+			ResetResourceManagerRequest();
 			_current = null;
 			_started = false;
 			DispatcherQueue.ResetCurrentThread();

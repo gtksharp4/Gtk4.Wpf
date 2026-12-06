@@ -31,17 +31,21 @@ public partial class MediaTransportControls
 
 	void HookThumbnail()
 	{
-		_seek.PointerEntered += (s, e) =>
-		{
-			_pointerOverSeek = true;
-			RequestThumbnail();
-		};
-		_seek.PointerExited += (s, e) =>
-		{
-			_pointerOverSeek = false;
-			if (_thumbPopup != null)
-				_thumbPopup.IsOpen = false;
-		};
+		_seek.PointerEntered += (s, e) => OnSeekPointerEntered();
+		_seek.PointerExited += (s, e) => OnSeekPointerExited();
+	}
+
+	internal void OnSeekPointerEntered()
+	{
+		_pointerOverSeek = true;
+		RequestThumbnail();
+	}
+
+	internal void OnSeekPointerExited()
+	{
+		_pointerOverSeek = false;
+		if (_thumbPopup != null)
+			_thumbPopup.IsOpen = false;
 	}
 
 	void RequestThumbnail()
