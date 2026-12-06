@@ -251,27 +251,37 @@ public class HostingTests : GtkTestBase
 	{
 		Run(() =>
 		{
-			var first = WindowsXamlManager.InitializeForCurrentThread();
-			var second = WindowsXamlManager.InitializeForCurrentThread();
-			Assert.NotSame(first, second);
-			Assert.NotNull(Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread());
-			Assert.NotNull(WindowsXamlManager.GetForCurrentThread());
-			int raised = 0;
-			Microsoft.UI.Xaml.Hosting.XamlShutdownCompletedOnThreadEventArgs? args = null;
-			first.XamlShutdownCompletedOnThread += (s, e) => { raised++; args = e; };
-			second.XamlShutdownCompletedOnThread += (s, e) => raised++;
+			// The queue the manager creates outlives it; forget it so later tests see the thread as they left it.
+			bool hadQueue = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread() != null;
+			try
+			{
+				var first = WindowsXamlManager.InitializeForCurrentThread();
+				var second = WindowsXamlManager.InitializeForCurrentThread();
+				Assert.NotSame(first, second);
+				Assert.NotNull(Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread());
+				Assert.NotNull(WindowsXamlManager.GetForCurrentThread());
+				int raised = 0;
+				Microsoft.UI.Xaml.Hosting.XamlShutdownCompletedOnThreadEventArgs? args = null;
+				first.XamlShutdownCompletedOnThread += (s, e) => { raised++; args = e; };
+				second.XamlShutdownCompletedOnThread += (s, e) => raised++;
 
-			first.Dispose();
-			Assert.NotNull(WindowsXamlManager.GetForCurrentThread());
-			Pump(() => raised > 0, 300);
-			Assert.Equal(0, raised);
+				first.Dispose();
+				Assert.NotNull(WindowsXamlManager.GetForCurrentThread());
+				Pump(() => raised > 0, 300);
+				Assert.Equal(0, raised);
 
-			second.Dispose();
-			Assert.True(OverlayHarness.Pump(() => raised == 2));
-			Assert.Null(WindowsXamlManager.GetForCurrentThread());
-			Assert.NotNull(args!.GetDispatcherQueueDeferral());
-			first.Dispose();
-			Assert.Equal(2, raised);
+				second.Dispose();
+				Assert.True(OverlayHarness.Pump(() => raised == 2));
+				Assert.Null(WindowsXamlManager.GetForCurrentThread());
+				Assert.NotNull(args!.GetDispatcherQueueDeferral());
+				first.Dispose();
+				Assert.Equal(2, raised);
+			}
+			finally
+			{
+				if (!hadQueue)
+					Microsoft.UI.Dispatching.DispatcherQueue.ResetCurrentThread();
+			}
 		});
 	}
 }

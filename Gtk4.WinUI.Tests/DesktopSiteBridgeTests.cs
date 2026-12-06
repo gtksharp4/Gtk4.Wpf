@@ -15,6 +15,33 @@ public class DesktopSiteBridgeTests : GtkTestBase
 {
 	static ContentIsland NewIsland() => ContentIsland.Create(new Compositor().CreateContainerVisual());
 
+	/// <summary>
+	/// The thread's DispatcherQueue, created for the test when an earlier Application exit left none, and forgotten again
+	/// so later tests still see a thread without one (BitmapImage then delivers its events synchronously).
+	/// </summary>
+	sealed class ThreadQueue : IDisposable
+	{
+		readonly bool _created;
+
+		public ThreadQueue()
+		{
+			Queue = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread()!;
+			if (Queue == null)
+			{
+				Queue = Microsoft.UI.Dispatching.DispatcherQueue.CreateForCurrentThread();
+				_created = true;
+			}
+		}
+
+		public Microsoft.UI.Dispatching.DispatcherQueue Queue { get; }
+
+		public void Dispose()
+		{
+			if (_created)
+				Microsoft.UI.Dispatching.DispatcherQueue.ResetCurrentThread();
+		}
+	}
+
 	[Fact]
 	public void A_child_bridge_starts_hidden_and_gives_its_island_the_rectangle_in_device_independent_pixels()
 	{
@@ -124,9 +151,9 @@ public class DesktopSiteBridgeTests : GtkTestBase
 			var compositor = h.Window.Compositor;
 			Assert.Throws<ArgumentException>(() => DesktopChildSiteBridge.Create(compositor, new Microsoft.UI.WindowId(0x99)));
 			Assert.Throws<ArgumentNullException>(() => DesktopChildSiteBridge.Create(null!, h.Window.AppWindow.Id));
-			Assert.Throws<ArgumentException>(() => DesktopAttachedSiteBridge.CreateFromWindowId(
-				h.Window.DispatcherQueue ?? Microsoft.UI.Dispatching.DispatcherQueue.CreateForCurrentThread(),
-				new Microsoft.UI.WindowId(0x99)));
+			using (var thread = new ThreadQueue())
+				Assert.Throws<ArgumentException>(() => DesktopAttachedSiteBridge.CreateFromWindowId(
+					thread.Queue, new Microsoft.UI.WindowId(0x99)));
 
 			var bridge = DesktopChildSiteBridge.Create(compositor, h.Window.AppWindow.Id);
 			int closed = 0;
@@ -147,8 +174,8 @@ public class DesktopSiteBridgeTests : GtkTestBase
 		Run(() =>
 		{
 			using var h = new OverlayHarness(500, 400);
-			var queue = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread()
-				?? Microsoft.UI.Dispatching.DispatcherQueue.CreateForCurrentThread();
+			using var thread = new ThreadQueue();
+			var queue = thread.Queue;
 			using var bridge = DesktopAttachedSiteBridge.CreateFromWindowId(queue, h.Window.AppWindow.Id);
 			var island = NewIsland();
 			bridge.Connect(island);
