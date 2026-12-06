@@ -1,4 +1,4 @@
-namespace Windows.Graphics.DirectX;
+namespace Microsoft.Graphics.DirectX;
 
 /// <summary>
 /// The pixel formats of DXGI. In this layer the formats are only descriptions of memory: the 3D scene renderer reads

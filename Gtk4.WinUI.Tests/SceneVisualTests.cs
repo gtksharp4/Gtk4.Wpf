@@ -7,7 +7,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Hosting;
 using Windows.Foundation;
-using Windows.Graphics.DirectX;
+using Microsoft.Graphics.DirectX;
 using Xunit;
 using Color = global::Windows.UI.Color;
 

@@ -17,11 +17,11 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Namespace | Implemented | Partial | Unsupported |
 |---|---|---|---|
-| `Microsoft.Graphics.DirectX` | 0 | 0 | 3 |
+| `Microsoft.Graphics.DirectX` | 2 | 0 | 1 |
 | `Microsoft.UI` | 7 | 0 | 0 |
 | `Microsoft.UI.Composition` | 106 | 1 | 5 |
 | `Microsoft.UI.Composition.Interactions` | 26 | 0 | 0 |
-| `Microsoft.UI.Composition.Scenes` | 0 | 0 | 9 |
+| `Microsoft.UI.Composition.Scenes` | 21 | 0 | 0 |
 | `Microsoft.UI.Composition.SystemBackdrops` | 9 | 0 | 0 |
 | `Microsoft.UI.Content` | 11 | 0 | 0 |
 | `Microsoft.UI.Dispatching` | 5 | 0 | 0 |
@@ -47,7 +47,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.UI.Xaml.Media` | 75 | 0 | 0 |
 | `Microsoft.UI.Xaml.Media.Animation` | 92 | 0 | 0 |
 | `Microsoft.UI.Xaml.Media.Imaging` | 12 | 0 | 0 |
-| `Microsoft.UI.Xaml.Media.Media3D` | 1 | 0 | 0 |
+| `Microsoft.UI.Xaml.Media.Media3D` | 4 | 0 | 0 |
 | `Microsoft.UI.Xaml.Navigation` | 10 | 0 | 0 |
 | `Microsoft.UI.Xaml.Printing` | 8 | 0 | 0 |
 | `Microsoft.UI.Xaml.Shapes` | 7 | 0 | 0 |
@@ -108,15 +108,15 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.UI.StartScreen` | 4 | 0 | 0 |
 | `Windows.UI.Text` | 4 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 1 | 0 | 0 |
-| **Total** | 1739 | 3 | 111 |
+| **Total** | 1765 | 3 | 100 |
 
 ## Microsoft.Graphics.DirectX
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
 | `DirectXAlphaMode` | enum | unsupported |  |
-| `DirectXPixelFormat` | enum | unsupported |  |
-| `DirectXPrimitiveTopology` | enum | unsupported |  |
+| `DirectXPixelFormat` | enum | implemented |  |
+| `DirectXPrimitiveTopology` | enum | implemented |  |
 
 ## Microsoft.UI
 
@@ -282,15 +282,27 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `SceneAlphaMode` | enum | unsupported | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart |
-| `SceneAttributeSemantic` | enum | unsupported | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart |
-| `SceneMesh` | class | unsupported | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart |
-| `SceneMeshRendererComponent` | class | unsupported | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart |
-| `SceneMetallicRoughnessMaterial` | class | unsupported | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart |
-| `SceneNode` | class | unsupported | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart |
-| `SceneSurfaceMaterialInput` | class | unsupported | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart |
-| `SceneVisual` | class | unsupported | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart |
-| `SceneWrappingMode` | enum | unsupported | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart |
+| `SceneAlphaMode` | enum | implemented |  |
+| `SceneAttributeSemantic` | enum | implemented |  |
+| `SceneBoundingBox` | class | implemented |  |
+| `SceneComponent` | class | implemented |  |
+| `SceneComponentCollection` | class | implemented |  |
+| `SceneComponentType` | enum | implemented |  |
+| `SceneMaterial` | class | implemented |  |
+| `SceneMaterialInput` | class | implemented |  |
+| `SceneMesh` | class | implemented |  |
+| `SceneMeshMaterialAttributeMap` | class | implemented |  |
+| `SceneMeshRendererComponent` | class | implemented |  |
+| `SceneMetallicRoughnessMaterial` | class | implemented |  |
+| `SceneModelTransform` | class | implemented |  |
+| `SceneNode` | class | implemented |  |
+| `SceneNodeCollection` | class | implemented |  |
+| `SceneObject` | class | implemented |  |
+| `ScenePbrMaterial` | class | implemented |  |
+| `SceneRendererComponent` | class | implemented |  |
+| `SceneSurfaceMaterialInput` | class | implemented |  |
+| `SceneVisual` | class | implemented |  |
+| `SceneWrappingMode` | enum | implemented |  |
 
 ## Microsoft.UI.Composition.SystemBackdrops
 
@@ -1755,7 +1767,10 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
+| `CompositeTransform3D` | class | implemented |  |
 | `Matrix3D` | struct | implemented |  |
+| `PerspectiveTransform3D` | class | implemented |  |
+| `Transform3D` | class | implemented |  |
 
 ## Microsoft.UI.Xaml.Navigation
 
