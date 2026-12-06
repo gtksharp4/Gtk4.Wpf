@@ -619,4 +619,52 @@ public class RichEditFormatTests : GtkTestBase
 			Assert.True(Editor(box).FormatView!.Buffer.GetIterAtOffset(2).HasTag(tag));
 		});
 	}
+
+	[Fact]
+	public void Adding_and_deleting_tabs_keeps_one_paragraph_tag()
+	{
+		Run(() =>
+		{
+			var box = Box("one\ntwo two two\nthree");
+			using var h = new LayoutHarness(box, 300, 120);
+			var para = box.Document.GetRange(4, 5).ParagraphFormat;
+			para.Alignment = ParagraphAlignment.Center;
+			Assert.Single(box.Tagger.Tags);
+			para.AddTab(36f, TabAlignment.Left, TabLeader.Spaces);
+			Assert.Single(box.Tagger.Tags);
+			para.DeleteTab(500f);
+			Assert.Single(box.Tagger.Tags);
+		});
+	}
+
+	[Fact]
+	public void Merging_paragraphs_leaves_one_format_that_a_later_split_keeps()
+	{
+		Run(() =>
+		{
+			var doc = Box("A\nB").Document;
+			doc.GetRange(2, 3).ParagraphFormat.Alignment = ParagraphAlignment.Center;
+			doc.GetRange(1, 2).Text = string.Empty;
+			Assert.Equal(ParagraphAlignment.Left, doc.GetRange(0, 2).ParagraphFormat.Alignment);
+			doc.GetRange(1, 1).Text = "\r";
+			Assert.Equal(ParagraphAlignment.Left, doc.GetRange(2, 3).ParagraphFormat.Alignment);
+		});
+	}
+
+	[Fact]
+	public void Superscript_rise_follows_the_font_size_of_the_control()
+	{
+		Run(() =>
+		{
+			double Rise(double fontSize)
+			{
+				var box = Box("x2 and more");
+				box.FontSize = fontSize;
+				using var h = new LayoutHarness(box, 300, 120);
+				box.Document.GetRange(1, 2).CharacterFormat.Superscript = FormatEffect.On;
+				return Assert.Single(box.Tagger.Tags).Rise;
+			}
+			Assert.True(Rise(28) > Rise(14));
+		});
+	}
 }

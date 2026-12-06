@@ -10,7 +10,7 @@ namespace Microsoft.UI.Xaml.Internal;
 /// Draws the formats of a <see cref="TextFormatStore"/> on the text view of the editor of a RichEditBox: one
 /// <see cref="Gtk.TextTag"/> per run of characters with the same character format and one per run of paragraphs with
 /// the same paragraph format, rebuilt whenever a format or the text changes. A single-line editor (an Entry) has no text
-/// view; its formats are kept and drawn once the box becomes multiline.
+/// view; its formats are kept but never drawn (the editor widget is chosen once, at creation).
 /// </summary>
 sealed class RichEditTagger
 {
@@ -47,8 +47,9 @@ sealed class RichEditTagger
 				buffer.TagTable.Remove(tag);
 			_tags.Clear();
 			int length = buffer.CharCount;
+			float baseSize = _store.ResolvedDefaultChar().Size ?? 14f;
 			foreach (var (start, count, attr) in _store.CharRuns())
-				Add(buffer, start, count, length, CharTag(attr));
+				Add(buffer, start, count, length, CharTag(attr, baseSize));
 			foreach (var (start, count, attr) in _store.ParaRuns())
 				Add(buffer, start, count, length, ParagraphTag(attr));
 			_box.RefreshFormatView();
@@ -103,7 +104,7 @@ sealed class RichEditTagger
 	/// and the wavy ones as a squiggle), strikethrough, size, family, colours, letter spacing, rise, hidden, small caps and
 	/// (GTK 4.16 and later) all caps. Outline, ProtectedText, Kerning, LanguageTag and TextScript are not drawn.
 	/// </summary>
-	static Gtk.TextTag? CharTag(CharAttr a)
+	static Gtk.TextTag? CharTag(CharAttr a, float baseSize)
 	{
 		var tag = new Gtk.TextTag(null);
 		bool any = false;
@@ -146,7 +147,7 @@ sealed class RichEditTagger
 			any = true;
 		}
 		double rise = a.Position ?? 0f;
-		double basis = size ?? 14f;
+		double basis = size ?? baseSize;
 		if (super)
 			rise += basis * 0.35 / PointToPixel;
 		else if (sub)

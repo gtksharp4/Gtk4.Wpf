@@ -132,6 +132,61 @@ sealed record ParaAttr
 	/// <summary>The tab stops, sorted by position; null when none were set (the default).</summary>
 	public IReadOnlyList<TabStop>? Tabs { get; init; }
 
+	/// <summary>Value equality with the tab stops compared by content (the generated one compares the list by reference).</summary>
+	public bool Equals(ParaAttr? other) => other is not null &&
+		(ReferenceEquals(this, other) ||
+		(Alignment == other.Alignment &&
+		FirstLineIndent == other.FirstLineIndent &&
+		LeftIndent == other.LeftIndent &&
+		RightIndent == other.RightIndent &&
+		SpaceBefore == other.SpaceBefore &&
+		SpaceAfter == other.SpaceAfter &&
+		LineSpacingRule == other.LineSpacingRule &&
+		LineSpacing == other.LineSpacing &&
+		ListType == other.ListType &&
+		ListAlignment == other.ListAlignment &&
+		ListStyle == other.ListStyle &&
+		ListStart == other.ListStart &&
+		ListLevelIndex == other.ListLevelIndex &&
+		ListTab == other.ListTab &&
+		Style == other.Style &&
+		KeepTogether == other.KeepTogether &&
+		KeepWithNext == other.KeepWithNext &&
+		PageBreakBefore == other.PageBreakBefore &&
+		NoLineNumber == other.NoLineNumber &&
+		RightToLeft == other.RightToLeft &&
+		WidowControl == other.WidowControl &&
+		TabsEqual(other)));
+
+	public override int GetHashCode()
+	{
+		var h = new System.HashCode();
+		h.Add(Alignment);
+		h.Add(FirstLineIndent);
+		h.Add(LeftIndent);
+		h.Add(RightIndent);
+		h.Add(SpaceBefore);
+		h.Add(SpaceAfter);
+		h.Add(LineSpacingRule);
+		h.Add(LineSpacing);
+		h.Add(ListType);
+		h.Add(ListAlignment);
+		h.Add(ListStyle);
+		h.Add(ListStart);
+		h.Add(ListLevelIndex);
+		h.Add(ListTab);
+		h.Add(Style);
+		h.Add(KeepTogether);
+		h.Add(KeepWithNext);
+		h.Add(PageBreakBefore);
+		h.Add(NoLineNumber);
+		h.Add(RightToLeft);
+		h.Add(WidowControl);
+		foreach (var t in Tabs ?? System.Array.Empty<TabStop>())
+			h.Add(t);
+		return h.ToHashCode();
+	}
+
 	public ParaAttr Over(ParaAttr below) => new ParaAttr
 	{
 		Alignment = Alignment ?? below.Alignment,

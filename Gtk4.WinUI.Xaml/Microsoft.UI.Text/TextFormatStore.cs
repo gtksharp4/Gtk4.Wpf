@@ -87,7 +87,31 @@ sealed class TextFormatStore
 			_paras.InsertRange(prefix, System.Linq.Enumerable.Repeat(p, inserted));
 		}
 		_text = text;
+		NormalizeParagraphs(prefix, inserted);
 		Changed?.Invoke();
+	}
+
+	/// <summary>
+	/// Gives the paragraph that holds an edit one paragraph format, so a merged paragraph has no hidden mixed formats:
+	/// the format of its first character that was not inserted (the first one when all were).
+	/// </summary>
+	void NormalizeParagraphs(int prefix, int inserted)
+	{
+		if (_paras.Count == 0)
+			return;
+		int from = Math.Min(prefix, _text.Length);
+		while (from > 0 && _text[from - 1] != '\n')
+			from--;
+		int stop = Math.Min(prefix + inserted, _text.Length);
+		int end = stop;
+		while (end < _text.Length && (end == 0 || _text[end - 1] != '\n'))
+			end++;
+		if (end <= from)
+			return;
+		int source = from < prefix ? from : end > prefix + inserted ? prefix + inserted : from;
+		var value = _paras[source];
+		for (int i = from; i < end; i++)
+			_paras[i] = value;
 	}
 
 	/// <summary>Replaces the whole story: every character takes the document defaults.</summary>
