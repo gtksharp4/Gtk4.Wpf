@@ -19,7 +19,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 |---|---|---|---|
 | `Microsoft.Graphics.DirectX` | 0 | 0 | 3 |
 | `Microsoft.UI` | 7 | 0 | 0 |
-| `Microsoft.UI.Composition` | 75 | 1 | 5 |
+| `Microsoft.UI.Composition` | 106 | 1 | 5 |
 | `Microsoft.UI.Composition.Scenes` | 0 | 0 | 9 |
 | `Microsoft.UI.Composition.SystemBackdrops` | 9 | 0 | 0 |
 | `Microsoft.UI.Content` | 11 | 0 | 0 |
@@ -106,7 +106,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.UI.StartScreen` | 4 | 0 | 0 |
 | `Windows.UI.Text` | 4 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 1 | 0 | 0 |
-| **Total** | 1446 | 3 | 111 |
+| **Total** | 1477 | 3 | 111 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -140,7 +140,13 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `AnimationPropertyAccessMode` | enum | implemented |  |
 | `AnimationPropertyInfo` | class | implemented |  |
 | `AnimationStopBehavior` | enum | implemented |  |
+| `BackEasingFunction` | class | implemented |  |
 | `BooleanKeyFrameAnimation` | class | implemented |  |
+| `BounceEasingFunction` | class | implemented |  |
+| `BounceScalarNaturalMotionAnimation` | class | implemented |  |
+| `BounceVector2NaturalMotionAnimation` | class | implemented |  |
+| `BounceVector3NaturalMotionAnimation` | class | implemented |  |
+| `CircleEasingFunction` | class | implemented |  |
 | `ColorKeyFrameAnimation` | class | implemented |  |
 | `CompositionAnimation` | class | implemented |  |
 | `CompositionAnimationGroup` | class | implemented |  |
@@ -150,19 +156,23 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `CompositionBitmapInterpolationMode` | enum | implemented |  |
 | `CompositionBorderMode` | enum | implemented |  |
 | `CompositionBrush` | class | implemented |  |
+| `CompositionCapabilities` | class | implemented |  |
 | `CompositionClip` | class | implemented |  |
 | `CompositionColorBrush` | class | implemented |  |
 | `CompositionColorGradientStop` | class | implemented |  |
 | `CompositionColorGradientStopCollection` | class | implemented |  |
 | `CompositionColorSpace` | enum | implemented |  |
+| `CompositionCommitBatch` | class | implemented |  |
 | `CompositionCompositeMode` | enum | implemented |  |
 | `CompositionContainerShape` | class | implemented |  |
+| `CompositionDropShadowSourcePolicy` | enum | implemented |  |
 | `CompositionEasingFunction` | class | implemented |  |
 | `CompositionEasingFunctionMode` | enum | implemented |  |
 | `CompositionEffectBrush` | class | unsupported | effects need an effect graph evaluated by the GPU compositor, which GTK does not offer |
 | `CompositionEffectFactory` | class | unsupported | effects need an effect graph evaluated by the GPU compositor, which GTK does not offer |
 | `CompositionEffectSourceParameter` | class | unsupported | effects need an effect graph evaluated by the GPU compositor, which GTK does not offer |
 | `CompositionEllipseGeometry` | class | implemented |  |
+| `CompositionGeometricClip` | class | implemented |  |
 | `CompositionGeometry` | class | implemented |  |
 | `CompositionGetValueStatus` | enum | implemented |  |
 | `CompositionGradientBrush` | class | implemented |  |
@@ -173,13 +183,16 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `CompositionMappingMode` | enum | implemented |  |
 | `CompositionMaskBrush` | class | implemented |  |
 | `CompositionMipmapSurface` | class | unsupported | surfaces come from the Win2D / Direct3D interop device, which has no GTK counterpart |
+| `CompositionNineGridBrush` | class | implemented |  |
 | `CompositionObject` | class | implemented |  |
 | `CompositionPath` | class | implemented |  |
 | `CompositionPathGeometry` | class | implemented |  |
 | `CompositionPropertySet` | class | implemented |  |
+| `CompositionRadialGradientBrush` | class | implemented |  |
 | `CompositionRectangleGeometry` | class | implemented |  |
 | `CompositionRoundedRectangleGeometry` | class | implemented |  |
 | `CompositionScopedBatch` | class | implemented |  |
+| `CompositionShadow` | class | implemented |  |
 | `CompositionShape` | class | implemented |  |
 | `CompositionShapeCollection` | class | implemented |  |
 | `CompositionSpriteShape` | class | implemented |  |
@@ -188,31 +201,49 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `CompositionStrokeDashArray` | class | implemented |  |
 | `CompositionStrokeLineJoin` | enum | implemented |  |
 | `CompositionSurfaceBrush` | class | implemented |  |
+| `CompositionTransform` | class | implemented |  |
 | `CompositionViewBox` | class | implemented |  |
 | `CompositionVisualSurface` | class | implemented |  |
 | `Compositor` | class | partial | `CreateEffectFactory (listed)` |
 | `ContainerVisual` | class | implemented |  |
 | `CubicBezierEasingFunction` | class | implemented |  |
+| `DropShadow` | class | implemented |  |
+| `ElasticEasingFunction` | class | implemented |  |
+| `ExponentialEasingFunction` | class | implemented |  |
 | `ExpressionAnimation` | class | implemented |  |
 | `IAnimationObject` | interface | implemented |  |
 | `ICompositionAnimationBase` | interface | implemented |  |
 | `ICompositionSupportsSystemBackdrop` | interface | implemented |  |
 | `ICompositionSurface` | interface | implemented |  |
 | `ImplicitAnimationCollection` | class | implemented |  |
+| `InitialValueExpressionCollection` | class | implemented |  |
 | `InsetClip` | class | implemented |  |
 | `KeyFrameAnimation` | class | implemented |  |
+| `LayerVisual` | class | implemented |  |
 | `LinearEasingFunction` | class | implemented |  |
 | `NaturalMotionAnimation` | class | implemented |  |
+| `PathKeyFrameAnimation` | class | implemented |  |
+| `PowerEasingFunction` | class | implemented |  |
+| `QuaternionKeyFrameAnimation` | class | implemented |  |
+| `RectangleClip` | class | implemented |  |
+| `RedirectVisual` | class | implemented |  |
 | `ScalarKeyFrameAnimation` | class | implemented |  |
+| `ScalarNaturalMotionAnimation` | class | implemented |  |
 | `ShapeVisual` | class | implemented |  |
+| `SineEasingFunction` | class | implemented |  |
+| `SpringScalarNaturalMotionAnimation` | class | implemented |  |
+| `SpringVector2NaturalMotionAnimation` | class | implemented |  |
 | `SpringVector3NaturalMotionAnimation` | class | implemented |  |
 | `SpriteVisual` | class | implemented |  |
 | `StepEasingFunction` | class | implemented |  |
 | `Vector2KeyFrameAnimation` | class | implemented |  |
+| `Vector2NaturalMotionAnimation` | class | implemented |  |
 | `Vector3KeyFrameAnimation` | class | implemented |  |
 | `Vector3NaturalMotionAnimation` | class | implemented |  |
+| `Vector4KeyFrameAnimation` | class | implemented |  |
 | `Visual` | class | implemented |  |
 | `VisualCollection` | class | implemented |  |
+| `VisualUnorderedCollection` | class | implemented |  |
 
 ## Microsoft.UI.Composition.Scenes
 

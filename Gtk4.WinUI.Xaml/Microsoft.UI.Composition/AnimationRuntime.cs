@@ -8,7 +8,7 @@ using Microsoft.UI.Xaml.Media.Animation;
 namespace Microsoft.UI.Composition;
 
 /// <summary>The key frames and timing of an animation as they were when it started.</summary>
-sealed class CompositionAnimationPlan
+sealed partial class CompositionAnimationPlan
 {
 	readonly List<KeyFrameAnimation.KeyFrame> _frames;
 	readonly Dictionary<string, object?> _parameters;
@@ -42,6 +42,7 @@ sealed class CompositionAnimationPlan
 		IterationCount = Math.Max(1, source.IterationCount);
 		StopBehavior = source.StopBehavior;
 		ColorSpace = (source as ColorKeyFrameAnimation)?.InterpolationColorSpace ?? CompositionColorSpace.Auto;
+		ReadInitialExpressions(source);
 	}
 
 	public bool HasExpressions => _expressions.Count > 0;
@@ -178,6 +179,8 @@ sealed class CompositionAnimationRun
 	public void Start()
 	{
 		_initial = IsImplicit ? ImplicitStart : _target.ReadChannel(_name, _component, _degrees);
+		if (!IsImplicit)
+			_initial = _plan.EvaluateInitial(_key, _target, _initial);
 		if (_controller != null)
 			_controller.Run = this;
 		foreach (var batch in _target.Compositor.OpenBatchesFor(this))
@@ -350,7 +353,7 @@ static partial class CompositionClock
 			var delta = now - _last;
 			_last = now;
 			Advance(delta);
-			if (_runs.Count == 0 && _completing.Count == 0 && !HasTickers)
+			if (_runs.Count == 0 && _completing.Count == 0 && !HasTickers && !HasCommits)
 			{
 				_timer?.Stop();
 				_timer = null;
@@ -362,6 +365,7 @@ static partial class CompositionClock
 	/// <summary>Moves every running animation forward and raises the batches that completed.</summary>
 	public static void Advance(TimeSpan delta)
 	{
+		RunCommits();
 		foreach (var run in _runs.ToArray())
 			run.Tick(delta);
 		AdvanceTickers(delta);

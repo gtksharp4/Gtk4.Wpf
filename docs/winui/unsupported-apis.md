@@ -187,6 +187,24 @@ Implemented types whose behaviour has a documented gap (the type exists, so it i
   `LoadedImageSurface` and `CompositionVisualSurface` only (no Direct3D surfaces); `SnapToPixels` is stored, and every
   interpolation mode but NearestNeighbor draws bilinear. A zero `SourceSize` of a visual surface takes the visual size and
   the source visual's own offset is left out.
+- `DropShadow`, `LayerVisual`: the shadow is the alpha of its source blurred with a Gaussian of sigma `BlurRadius / 2` (three
+  box passes) by the Cairo renderer, within the visual size plus the blur extent; the Z of `Offset` is stored. A `LayerVisual`
+  casts the shadow of its children (`SourcePolicy` does not change that) and has no `Effect` (needs `CompositionEffectBrush`).
+  Only `DropShadow` is drawn by `SpriteVisual.Shadow`.
+- `RectangleClip`, `CompositionGeometricClip`: drawn; the transform properties of `CompositionClip` are stored for every
+  clip. A geometric clip fills the non-zero rule and ignores the trim properties; a path geometry over an unreadable source
+  clips everything.
+- `RedirectVisual`: draws the source tree at its own origin (the source offset and anchor left out, as in a visual surface).
+- `CompositionRadialGradientBrush`: the transform properties are stored; a zero radius paints the last stop.
+  `CompositionNineGridBrush`: parts are sampled bilinearly, so a pixel next to a part boundary blends with its neighbour.
+- Natural motion: `BounceScalar/Vector2/Vector3NaturalMotionAnimation` use a constant `Acceleration` and `Restitution` (limited
+  to 0.999) with this layer's defaults 9.8 and 0.8; the real defaults are not in the metadata. Spring and bounce run on
+  `Vector3`, `Vector2` and `float` properties, not on a component of a vector for the Vector2 and Vector3 kinds.
+- `PathKeyFrameAnimation`: paths blend only when both are made of the same figures and line, Bezier, quadratic Bezier or arc
+  segments; otherwise the earlier path holds until the next key frame.
+- `CompositionCommitBatch`: ends at the next tick of the animation clock. `CompositionCapabilities`: `AreEffectsSupported` and
+  `AreEffectsFast` are false and `Changed` never fires. `CompositionApiInformation` is not implemented (the version number
+  is not documented in the metadata).
 - `XamlCompositionBrushBase.CompositionBrush`: painted by shapes and elements that draw their brush with Cairo (`Shape.Fill`,
   `Stroke`); `OnDisconnected` is never called and a change is shown at the next repaint.
 - `ThemeShadow`: a drop shadow of the element's pixels sized by `Translation.Z`, not cast onto `Receivers`.
