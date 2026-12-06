@@ -83,8 +83,12 @@ public partial class UIElement
 			if (node is not UIElement element)
 				continue;
 			element._bringIntoViewRequested?.Invoke(element, args);
+			element.InvokeHandledToo(BringIntoViewRequestedEvent, args);
 			if (args.Handled)
+			{
+				InvokeHandledTooAbove(element, BringIntoViewRequestedEvent, args);
 				return;
+			}
 			if (element is Controls.ScrollViewer viewer)
 				viewer.Reveal(args);
 			else if (element is Controls.ScrollView view)

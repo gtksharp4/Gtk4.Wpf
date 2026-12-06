@@ -258,6 +258,8 @@ namespace Gtk4.MarkupCompiler.WinUI
 			string EmitObject(XElement e)
 			{
 				if (e.Name.NamespaceName == XamlNs) return EmitXamlLiteral(e);
+				string extensionType = ExtensionElementType(e);
+				if (extensionType != null) return EmitExtensionElement(e, extensionType, null);
 				string fq = ResolveType(e.Name, e);
 				if (TryEmitEnumElement(e, fq, out string enumExpression)) return enumExpression;
 				if (TryEmitValueTextElement(e, fq, out string valueExpression)) return valueExpression;
@@ -421,7 +423,9 @@ namespace Gtk4.MarkupCompiler.WinUI
 				}
 				if (TryEmitGridDefinitions(e, v, fq, prop, text)) return;
 				if (!_r.IsWritable(fq, prop)) throw Err(e, "The property '" + prop + "' of '" + fq + "' is read-only.");
-				EmitPropertyAssignment(e, v, fq, prop, pt, text);
+				_extensionTarget = new ExtensionTarget { Object = v, DeclaringFq = fq, Property = prop, PropertyType = pt };
+				try { EmitPropertyAssignment(e, v, fq, prop, pt, text); }
+				finally { _extensionTarget = null; }
 			}
 
 			// The markup-extension name without its prefix, after checking an x: prefix really is the XAML namespace.
@@ -430,6 +434,8 @@ namespace Gtk4.MarkupCompiler.WinUI
 				int colon = name.IndexOf(':');
 				if (colon < 0) return name;
 				XNamespace ns = ctx.GetNamespaceOfPrefix(name.Substring(0, colon));
+				// A prefix of a project or library namespace names a custom markup extension.
+				if (ns != null && IsCustomNamespace(ns.NamespaceName)) return name;
 				if (ns == null || ns.NamespaceName != XamlNs)
 					throw Err(ctx, "The markup extension '" + name + "' is not supported.");
 				return "x:" + name.Substring(colon + 1);
@@ -484,6 +490,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 					case "Binding":
 						throw Err(ctx, "{Binding} can only be set directly on a property of a framework element.");
 				}
+				if (TryEmitCustomExtension(me, type, ctx, out string custom)) return custom;
 				throw Err(ctx, "The markup extension '" + me.Name + "' is not supported.");
 			}
 
@@ -584,7 +591,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 						throw Err(owner, "The property '" + prop + "' of '" + fq + "' takes a single value.");
 					if (!_r.IsWritable(fq, prop)) throw Err(owner, "The property '" + prop + "' of '" + fq + "' is read-only.");
 					Item only = items[0];
-					string expr = only.Element != null ? EmitObject(only.Element) : ValueExpr(only.Text, pt, owner);
+					string expr = only.Element != null ? EmitValueElement(only.Element, pt) : ValueExpr(only.Text, pt, owner);
 					Emit(v + "." + prop + " = " + expr + ";");
 					return;
 				}
@@ -611,7 +618,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 
 			string CollectionItem(XElement owner, Item i, Type itemType)
 			{
-				if (i.Element != null) return EmitObject(i.Element);
+				if (i.Element != null) return EmitValueElement(i.Element, itemType);
 				string itemFull = itemType?.FullName;
 				if (itemFull == Ui + ".Documents.Inline")
 					return "new " + WinUIValues.Xaml + "Documents.Run { Text = " + WinUIValues.Literal(i.Text) + " }";

@@ -334,7 +334,9 @@ public partial class UIElement
 	{
 		bool armed = _tapArmed;
 		_tapArmed = false;
-		if (_winuiHandled.TryGetValue(e, out _))
+		// A tap an element below already handled reaches only the handlers added with handledEventsToo.
+		bool handledEarlier = _winuiHandled.TryGetValue(e, out _);
+		if (handledEarlier && !HasHandledToo)
 			return;
 		if (!armed || !IsTapEnabled || !Peer.IsEnabled)
 			return;
@@ -344,30 +346,40 @@ public partial class UIElement
 			// A second tap in a row is a DoubleTapped, as the UWP gesture recognizer reports it.
 			if (!IsDoubleTapEnabled)
 				return;
-			var args = new DoubleTappedRoutedEventArgs { Source = e, OriginalSource = original };
-			ClassDoubleTapped(args);
+			var args = new DoubleTappedRoutedEventArgs { Source = e, OriginalSource = original, Handled = handledEarlier };
+			if (!handledEarlier)
+				ClassDoubleTapped(args);
 			if (!args.Handled)
 				_doubleTapped?.Invoke(this, args);
+			InvokeHandledToo(DoubleTappedEvent, args);
 			if (args.Handled)
 				MarkHandled(e);
 			return;
 		}
-		var tapped = new TappedRoutedEventArgs { Source = e, OriginalSource = original };
-		ClassTapped(tapped);
+		var tapped = new TappedRoutedEventArgs { Source = e, OriginalSource = original, Handled = handledEarlier };
+		if (!handledEarlier)
+			ClassTapped(tapped);
 		if (!tapped.Handled)
 			_tapped?.Invoke(this, tapped);
+		InvokeHandledToo(TappedEvent, tapped);
 		if (tapped.Handled)
 			MarkHandled(e);
 	}
 
 	void OnPeerRightUp(object sender, WpfInput.MouseButtonEventArgs e)
 	{
-		if (_winuiHandled.TryGetValue(e, out _) || !IsRightTapEnabled || !Peer.IsEnabled)
+		bool handledEarlier = _winuiHandled.TryGetValue(e, out _);
+		if ((handledEarlier && !HasHandledToo) || !IsRightTapEnabled || !Peer.IsEnabled)
 			return;
-		var args = new RightTappedRoutedEventArgs { Source = e, OriginalSource = OriginalOf(e.OriginalSource) };
-		ClassRightTapped(args);
+		var args = new RightTappedRoutedEventArgs
+		{
+			Source = e, OriginalSource = OriginalOf(e.OriginalSource), Handled = handledEarlier,
+		};
+		if (!handledEarlier)
+			ClassRightTapped(args);
 		if (!args.Handled)
 			_rightTapped?.Invoke(this, args);
+		InvokeHandledToo(RightTappedEvent, args);
 		if (args.Handled)
 			MarkHandled(e);
 	}

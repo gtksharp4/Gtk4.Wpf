@@ -77,7 +77,8 @@ sealed class DragSession
 		var chain = TargetsAt(host);
 		bool changed = chain.Count == 0 ? _chain.Count != 0 : _chain.Count == 0 || !ReferenceEquals(chain[0], _chain[0]);
 		if (changed && _chain.Count > 0)
-			Raise(_chain, host, modifiers, (e, h) => e._dragLeave?.Invoke(e, h), preset: DataPackageOperation.None);
+			Raise(_chain, host, modifiers, UIElement.DragLeaveEvent, (e, h) => e._dragLeave?.Invoke(e, h),
+				preset: DataPackageOperation.None);
 		_chain = chain;
 		if (chain.Count == 0)
 		{
@@ -85,8 +86,10 @@ sealed class DragSession
 			return;
 		}
 		if (changed)
-			_accepted = Raise(chain, host, modifiers, (e, h) => e._dragEnter?.Invoke(e, h), DataPackageOperation.None);
-		var over = Raise(chain, host, modifiers, (e, h) => e._dragOver?.Invoke(e, h), DataPackageOperation.None);
+			_accepted = Raise(chain, host, modifiers, UIElement.DragEnterEvent, (e, h) => e._dragEnter?.Invoke(e, h),
+				DataPackageOperation.None);
+		var over = Raise(chain, host, modifiers, UIElement.DragOverEvent, (e, h) => e._dragOver?.Invoke(e, h),
+			DataPackageOperation.None);
 		_accepted = over;
 	}
 
@@ -99,7 +102,7 @@ sealed class DragSession
 		var result = DataPackageOperation.None;
 		var chain = _chain;
 		if (chain.Count > 0 && _accepted != DataPackageOperation.None)
-			result = Raise(chain, host, modifiers, (e, h) => e._drop?.Invoke(e, h), _accepted);
+			result = Raise(chain, host, modifiers, UIElement.DropEvent, (e, h) => e._drop?.Invoke(e, h), _accepted);
 		_chain = new List<UIElement>();
 		WhenIdle(() => Finish(result & AllowedOperations));
 	}
@@ -110,7 +113,8 @@ sealed class DragSession
 		if (!IsActive)
 			return;
 		if (_chain.Count > 0)
-			Raise(_chain, host, modifiers, (e, h) => e._dragLeave?.Invoke(e, h), DataPackageOperation.None);
+			Raise(_chain, host, modifiers, UIElement.DragLeaveEvent, (e, h) => e._dragLeave?.Invoke(e, h),
+				DataPackageOperation.None);
 		_chain = new List<UIElement>();
 		Finish(DataPackageOperation.None);
 	}
@@ -129,7 +133,7 @@ sealed class DragSession
 	/// Raises a drag event on each drop target of the chain, innermost first, with one set of arguments, until a
 	/// handler sets Handled. The result is the accepted operation the handlers left, limited to the allowed ones.
 	/// </summary>
-	DataPackageOperation Raise(List<UIElement> chain, Point host, DragDropModifiers modifiers,
+	DataPackageOperation Raise(List<UIElement> chain, Point host, DragDropModifiers modifiers, RoutedEvent routedEvent,
 		Action<UIElement, DragEventArgs> invoke, DataPackageOperation preset)
 	{
 		var targets = chain.ToArray();
@@ -138,9 +142,10 @@ sealed class DragSession
 		var args = new DragEventArgs(this, host, modifiers, targets[0]) { AcceptedOperation = preset };
 		foreach (var element in targets)
 		{
-			invoke(element, args);
-			if (args.Handled)
-				break;
+			if (!args.Handled)
+				invoke(element, args);
+			// Past a handler that handled the event only the handledEventsToo handlers are called.
+			element.InvokeHandledToo(routedEvent, args);
 		}
 		return args.AcceptedOperation & AllowedOperations;
 	}
