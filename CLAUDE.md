@@ -230,6 +230,7 @@ Suites: `Gtk4.WinUI.Foundation.Tests`, `Gtk4.WinUI.Tests` (real GTK widgets, sam
 - **WPF `WebBrowser`:** `System.Windows.Controls.WebBrowser` drives the same engines (Photino and CefSharp are gone), in the
   GTK window; its WPF-semantics members and deviations are in [`docs/wpf-webbrowser.md`](docs/wpf-webbrowser.md). Its tests are
   `Gtk4.PresentationFramework.Tests/Controls/WebBrowser*` (the real-engine ones need the engine like the WinUI ones).
+
 ## WPF conformance
 
 `Gtk4.Wpf.Conformance.Tests` compares the public surface of `Gtk4.WindowsBase` and `Gtk4.PresentationFramework`
