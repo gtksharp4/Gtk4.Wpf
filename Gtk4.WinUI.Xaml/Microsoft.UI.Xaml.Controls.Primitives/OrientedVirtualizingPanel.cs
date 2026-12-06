@@ -36,6 +36,8 @@ public class OrientedVirtualizingPanel : VirtualizingPanel, IScrollSnapPointsInf
 		var host = (HostedPanel)Peer;
 		host.Measurer = size =>
 		{
+			host.MinimumIsNaturalVertical = MainIsVertical;
+			host.MinimumIsNaturalHorizontal = !MainIsVertical;
 			var measured = MeasureCore(new Size(size.Width, size.Height));
 			_extent = measured;
 			return new Wpf.Size(measured.Width, measured.Height);
