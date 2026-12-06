@@ -17,9 +17,12 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Namespace | Implemented | Partial | Unsupported |
 |---|---|---|---|
-| `Microsoft.Graphics.DirectX` | 0 | 0 | 3 |
+| `Microsoft.Graphics.DirectX` | 2 | 0 | 1 |
 | `Microsoft.UI` | 7 | 0 | 0 |
-| `Microsoft.UI.Composition` | 106 | 1 | 5 |
+| `Microsoft.UI.Composition` | 133 | 0 | 0 |
+| `Microsoft.UI.Composition.Core` | 1 | 0 | 0 |
+| `Microsoft.UI.Composition.Diagnostics` | 3 | 0 | 0 |
+| `Microsoft.UI.Composition.Effects` | 2 | 0 | 0 |
 | `Microsoft.UI.Composition.Interactions` | 26 | 0 | 0 |
 | `Microsoft.UI.Composition.Scenes` | 0 | 0 | 9 |
 | `Microsoft.UI.Composition.SystemBackdrops` | 9 | 0 | 0 |
@@ -44,7 +47,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.UI.Xaml.Hosting` | 1 | 0 | 0 |
 | `Microsoft.UI.Xaml.Input` | 61 | 0 | 0 |
 | `Microsoft.UI.Xaml.Markup` | 21 | 0 | 0 |
-| `Microsoft.UI.Xaml.Media` | 75 | 0 | 0 |
+| `Microsoft.UI.Xaml.Media` | 76 | 0 | 0 |
 | `Microsoft.UI.Xaml.Media.Animation` | 92 | 0 | 0 |
 | `Microsoft.UI.Xaml.Media.Imaging` | 12 | 0 | 0 |
 | `Microsoft.UI.Xaml.Media.Media3D` | 1 | 0 | 0 |
@@ -83,6 +86,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.Globalization` | 6 | 0 | 0 |
 | `Windows.Globalization.NumberFormatting` | 8 | 0 | 0 |
 | `Windows.Graphics` | 4 | 0 | 0 |
+| `Windows.Graphics.Effects` | 2 | 0 | 0 |
 | `Windows.Graphics.Imaging` | 15 | 0 | 0 |
 | `Windows.Graphics.Printing` | 33 | 0 | 0 |
 | `Windows.Graphics.Printing.OptionDetails` | 13 | 0 | 0 |
@@ -108,14 +112,14 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.UI.StartScreen` | 4 | 0 | 0 |
 | `Windows.UI.Text` | 4 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 1 | 0 | 0 |
-| **Total** | 1739 | 3 | 111 |
+| **Total** | 1777 | 2 | 104 |
 
 ## Microsoft.Graphics.DirectX
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
-| `DirectXAlphaMode` | enum | unsupported |  |
-| `DirectXPixelFormat` | enum | unsupported |  |
+| `DirectXAlphaMode` | enum | implemented |  |
+| `DirectXPixelFormat` | enum | implemented |  |
 | `DirectXPrimitiveTopology` | enum | unsupported |  |
 
 ## Microsoft.UI
@@ -134,6 +138,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
+| `AmbientLight` | class | implemented |  |
 | `AnimationController` | class | implemented |  |
 | `AnimationControllerProgressBehavior` | enum | implemented |  |
 | `AnimationDelayBehavior` | enum | implemented |  |
@@ -152,6 +157,8 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ColorKeyFrameAnimation` | class | implemented |  |
 | `CompositionAnimation` | class | implemented |  |
 | `CompositionAnimationGroup` | class | implemented |  |
+| `CompositionApiInformation` | class | implemented |  |
+| `CompositionBackdropBrush` | class | implemented |  |
 | `CompositionBackfaceVisibility` | enum | implemented |  |
 | `CompositionBatchCompletedEventArgs` | class | implemented |  |
 | `CompositionBatchTypes` | enum | implemented |  |
@@ -167,28 +174,38 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `CompositionCommitBatch` | class | implemented |  |
 | `CompositionCompositeMode` | enum | implemented |  |
 | `CompositionContainerShape` | class | implemented |  |
+| `CompositionDrawingSurface` | class | implemented |  |
 | `CompositionDropShadowSourcePolicy` | enum | implemented |  |
 | `CompositionEasingFunction` | class | implemented |  |
 | `CompositionEasingFunctionMode` | enum | implemented |  |
-| `CompositionEffectBrush` | class | unsupported | effects need an effect graph evaluated by the GPU compositor, which GTK does not offer |
-| `CompositionEffectFactory` | class | unsupported | effects need an effect graph evaluated by the GPU compositor, which GTK does not offer |
-| `CompositionEffectSourceParameter` | class | unsupported | effects need an effect graph evaluated by the GPU compositor, which GTK does not offer |
+| `CompositionEffectBrush` | class | implemented |  |
+| `CompositionEffectFactory` | class | implemented |  |
+| `CompositionEffectFactoryLoadStatus` | enum | implemented |  |
+| `CompositionEffectSourceParameter` | class | implemented |  |
 | `CompositionEllipseGeometry` | class | implemented |  |
+| `CompositionEngine` | class | implemented |  |
+| `CompositionEngineType` | enum | implemented |  |
 | `CompositionGeometricClip` | class | implemented |  |
 | `CompositionGeometry` | class | implemented |  |
 | `CompositionGetValueStatus` | enum | implemented |  |
 | `CompositionGradientBrush` | class | implemented |  |
 | `CompositionGradientExtendMode` | enum | implemented |  |
-| `CompositionGraphicsDevice` | class | unsupported | the Win2D / Direct3D interop device has no GTK counterpart |
+| `CompositionGraphicsDevice` | class | implemented |  |
+| `CompositionLight` | class | implemented |  |
 | `CompositionLineGeometry` | class | implemented |  |
 | `CompositionLinearGradientBrush` | class | implemented |  |
 | `CompositionMappingMode` | enum | implemented |  |
 | `CompositionMaskBrush` | class | implemented |  |
-| `CompositionMipmapSurface` | class | unsupported | surfaces come from the Win2D / Direct3D interop device, which has no GTK counterpart |
+| `CompositionMipmapSurface` | class | implemented |  |
 | `CompositionNineGridBrush` | class | implemented |  |
 | `CompositionObject` | class | implemented |  |
 | `CompositionPath` | class | implemented |  |
 | `CompositionPathGeometry` | class | implemented |  |
+| `CompositionProjectedShadow` | class | implemented |  |
+| `CompositionProjectedShadowCaster` | class | implemented |  |
+| `CompositionProjectedShadowCasterCollection` | class | implemented |  |
+| `CompositionProjectedShadowReceiver` | class | implemented |  |
+| `CompositionProjectedShadowReceiverUnorderedCollection` | class | implemented |  |
 | `CompositionPropertySet` | class | implemented |  |
 | `CompositionRadialGradientBrush` | class | implemented |  |
 | `CompositionRectangleGeometry` | class | implemented |  |
@@ -205,10 +222,12 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `CompositionSurfaceBrush` | class | implemented |  |
 | `CompositionTransform` | class | implemented |  |
 | `CompositionViewBox` | class | implemented |  |
+| `CompositionVirtualDrawingSurface` | class | implemented |  |
 | `CompositionVisualSurface` | class | implemented |  |
-| `Compositor` | class | partial | `CreateEffectFactory (listed)` |
+| `Compositor` | class | implemented |  |
 | `ContainerVisual` | class | implemented |  |
 | `CubicBezierEasingFunction` | class | implemented |  |
+| `DistantLight` | class | implemented |  |
 | `DropShadow` | class | implemented |  |
 | `ElasticEasingFunction` | class | implemented |  |
 | `ExponentialEasingFunction` | class | implemented |  |
@@ -217,6 +236,9 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ICompositionAnimationBase` | interface | implemented |  |
 | `ICompositionSupportsSystemBackdrop` | interface | implemented |  |
 | `ICompositionSurface` | interface | implemented |  |
+| `ICompositionSurfaceFacade` | interface | implemented |  |
+| `IVisualElement` | interface | implemented |  |
+| `IVisualElement2` | interface | implemented |  |
 | `ImplicitAnimationCollection` | class | implemented |  |
 | `InitialValueExpressionCollection` | class | implemented |  |
 | `InsetClip` | class | implemented |  |
@@ -225,14 +247,17 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `LinearEasingFunction` | class | implemented |  |
 | `NaturalMotionAnimation` | class | implemented |  |
 | `PathKeyFrameAnimation` | class | implemented |  |
+| `PointLight` | class | implemented |  |
 | `PowerEasingFunction` | class | implemented |  |
 | `QuaternionKeyFrameAnimation` | class | implemented |  |
 | `RectangleClip` | class | implemented |  |
 | `RedirectVisual` | class | implemented |  |
+| `RenderingDeviceReplacedEventArgs` | class | implemented |  |
 | `ScalarKeyFrameAnimation` | class | implemented |  |
 | `ScalarNaturalMotionAnimation` | class | implemented |  |
 | `ShapeVisual` | class | implemented |  |
 | `SineEasingFunction` | class | implemented |  |
+| `SpotLight` | class | implemented |  |
 | `SpringScalarNaturalMotionAnimation` | class | implemented |  |
 | `SpringVector2NaturalMotionAnimation` | class | implemented |  |
 | `SpringVector3NaturalMotionAnimation` | class | implemented |  |
@@ -246,6 +271,27 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Visual` | class | implemented |  |
 | `VisualCollection` | class | implemented |  |
 | `VisualUnorderedCollection` | class | implemented |  |
+
+## Microsoft.UI.Composition.Core
+
+| Type | Kind | Status | Missing members or reason |
+|---|---|---|---|
+| `CompositorController` | class | implemented |  |
+
+## Microsoft.UI.Composition.Diagnostics
+
+| Type | Kind | Status | Missing members or reason |
+|---|---|---|---|
+| `CompositionDebugHeatMaps` | class | implemented |  |
+| `CompositionDebugOverdrawContentKinds` | enum | implemented |  |
+| `CompositionDebugSettings` | class | implemented |  |
+
+## Microsoft.UI.Composition.Effects
+
+| Type | Kind | Status | Missing members or reason |
+|---|---|---|---|
+| `SceneLightingEffect` | class | implemented |  |
+| `SceneLightingEffectReflectanceModel` | enum | implemented |  |
 
 ## Microsoft.UI.Composition.Interactions
 
@@ -1636,6 +1682,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `TranslateTransform` | class | implemented |  |
 | `VisualTreeHelper` | class | implemented |  |
 | `XamlCompositionBrushBase` | class | implemented |  |
+| `XamlLight` | class | implemented |  |
 
 ## Microsoft.UI.Xaml.Media.Animation
 
@@ -2121,6 +2168,13 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `PointInt32` | struct | implemented |  |
 | `RectInt32` | struct | implemented |  |
 | `SizeInt32` | struct | implemented |  |
+
+## Windows.Graphics.Effects
+
+| Type | Kind | Status | Missing members or reason |
+|---|---|---|---|
+| `IGraphicsEffect` | interface | implemented |  |
+| `IGraphicsEffectSource` | interface | implemented |  |
 
 ## Windows.Graphics.Imaging
 

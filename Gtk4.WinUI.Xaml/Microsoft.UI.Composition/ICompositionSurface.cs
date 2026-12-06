@@ -19,7 +19,8 @@ static class SurfacePixels
 	{
 		CompositionVisualSurface visual => visual.AcquireImage(),
 		global::Microsoft.UI.Xaml.Media.LoadedImageSurface loaded => loaded.AcquireImage(),
-		ISurfaceImageSource drawn => drawn.AcquireImage(),
+		CompositionDrawingSurface drawn => drawn.AcquireImage(),
+		CompositionMipmapSurface mipmap => mipmap.AcquireImage(),
 		ICompositionSurfaceFacade facade => Acquire(facade.GetRealSurface()),
 		_ => null,
 	};
@@ -32,10 +33,15 @@ static class SurfacePixels
 			loaded.PixelsChanged += changed;
 			return () => loaded.PixelsChanged -= changed;
 		}
-		if (surface is ISurfaceImageSource drawn)
+		if (surface is CompositionDrawingSurface drawn)
 		{
 			drawn.PixelsChanged += changed;
 			return () => drawn.PixelsChanged -= changed;
+		}
+		if (surface is CompositionMipmapSurface mipmap)
+		{
+			mipmap.PixelsChanged += changed;
+			return () => mipmap.PixelsChanged -= changed;
 		}
 		if (surface is ICompositionSurfaceFacade facade)
 			return Subscribe(facade.GetRealSurface(), changed);

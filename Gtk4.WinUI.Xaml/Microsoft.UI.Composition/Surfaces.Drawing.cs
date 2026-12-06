@@ -13,15 +13,6 @@ public interface ICompositionSurfaceFacade
 	ICompositionSurface GetRealSurface();
 }
 
-/// <summary>What the renderer reads from a surface the layer draws itself: an image, and when it changes.</summary>
-interface ISurfaceImageSource
-{
-	/// <summary>A new image of the surface (the caller disposes it).</summary>
-	Cairo.ImageSurface? AcquireImage();
-
-	event Action? PixelsChanged;
-}
-
 /// <summary>
 /// A surface of pixels the application draws, backed by a Cairo image (32 bits per pixel, premultiplied alpha, whatever
 /// <see cref="PixelFormat"/> and <see cref="AlphaMode"/> say: both are kept and reported as given). A
@@ -31,7 +22,7 @@ interface ISurfaceImageSource
 /// code (and its tests) draw through internal members. <see cref="Resize"/> keeps the overlapping part of the old
 /// content; the pixels a scroll exposes keep their old value (the real surface leaves them undefined).
 /// </summary>
-public class CompositionDrawingSurface : CompositionObject, ICompositionSurface, ISurfaceImageSource
+public class CompositionDrawingSurface : CompositionObject, ICompositionSurface
 {
 	Cairo.ImageSurface _image;
 
@@ -55,11 +46,6 @@ public class CompositionDrawingSurface : CompositionObject, ICompositionSurface,
 
 	internal event Action? PixelsChanged;
 
-	event Action? ISurfaceImageSource.PixelsChanged
-	{
-		add => PixelsChanged += value;
-		remove => PixelsChanged -= value;
-	}
 
 	static Cairo.ImageSurface Create(int width, int height) =>
 		new Cairo.ImageSurface(Cairo.Format.Argb32, Math.Max(1, width), Math.Max(1, height));
@@ -173,8 +159,6 @@ public class CompositionDrawingSurface : CompositionObject, ICompositionSurface,
 		return copy;
 	}
 
-	Cairo.ImageSurface? ISurfaceImageSource.AcquireImage() => AcquireImage();
-
 	/// <summary>Discards the content outside the rectangles (a virtual surface gives that memory back).</summary>
 	internal void ClearOutside(RectInt32[] keep)
 	{
@@ -219,7 +203,7 @@ public class CompositionVirtualDrawingSurface : CompositionDrawingSurface
 /// <see cref="GetDrawingSurfaceForLevel"/> gives them. Fallback: a brush draws level 0; the layer has no mip
 /// selection by scale, because Cairo samples the one image bilinearly.
 /// </summary>
-public sealed class CompositionMipmapSurface : CompositionObject, ICompositionSurface, ISurfaceImageSource
+public sealed class CompositionMipmapSurface : CompositionObject, ICompositionSurface
 {
 	readonly List<CompositionDrawingSurface> _levels = new List<CompositionDrawingSurface>();
 
@@ -262,13 +246,8 @@ public sealed class CompositionMipmapSurface : CompositionObject, ICompositionSu
 
 	internal event Action? PixelsChanged;
 
-	event Action? ISurfaceImageSource.PixelsChanged
-	{
-		add => PixelsChanged += value;
-		remove => PixelsChanged -= value;
-	}
 
-	Cairo.ImageSurface? ISurfaceImageSource.AcquireImage() => ((ISurfaceImageSource)_levels[0]).AcquireImage();
+	internal Cairo.ImageSurface? AcquireImage() => _levels[0].AcquireImage();
 }
 
 /// <summary>Raised when the rendering device of a graphics device is replaced; its surfaces must be drawn again.</summary>

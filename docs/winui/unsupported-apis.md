@@ -242,12 +242,12 @@ Implemented types whose behaviour has a documented gap (the type exists, so it i
   write `Offset`, so an implicit `Offset` animation with `this.FinalValue` does not run when layout moves the element.
   `UIElement.Rotation` is the animation target `Rotation` (degrees) of the element's visual.
 - `CompositionSurfaceBrush` / `CompositionMaskBrush` / `CompositionVisualSurface`: drawn by the Cairo renderer. Surfaces are
-  `LoadedImageSurface` and `CompositionVisualSurface` only (no Direct3D surfaces); `SnapToPixels` is stored, and every
+  `LoadedImageSurface`, `CompositionVisualSurface` and the drawing surfaces below; `SnapToPixels` is stored, and every
   interpolation mode but NearestNeighbor draws bilinear. A zero `SourceSize` of a visual surface takes the visual size and
   the source visual's own offset is left out.
 - `DropShadow`, `LayerVisual`: the shadow is the alpha of its source blurred with a Gaussian of sigma `BlurRadius / 2` (three
   box passes) by the Cairo renderer, within the visual size plus the blur extent; the Z of `Offset` is stored. A `LayerVisual`
-  casts the shadow of its children (`SourcePolicy` does not change that) and has no `Effect` (needs `CompositionEffectBrush`).
+  casts the shadow of its children (`SourcePolicy` does not change that); its `Effect` is drawn (see "Composition effects, lights and surfaces").
   Only `DropShadow` is drawn by `SpriteVisual.Shadow`.
 - `RectangleClip`, `CompositionGeometricClip`: drawn; the transform properties of `CompositionClip` are stored for every
   clip. A geometric clip fills the non-zero rule and ignores the trim properties; a path geometry over an unreadable source
@@ -262,9 +262,9 @@ Implemented types whose behaviour has a documented gap (the type exists, so it i
   segments; otherwise the earlier path holds until the next key frame.
 - `InitialValueExpressions`: applied only to key frame animations, when they start; an expression that fails to parse or
   evaluate, or that yields another type than the property, leaves the current value.
-- `CompositionCommitBatch`: ends at the next tick of the animation clock. `CompositionCapabilities`: `AreEffectsSupported` and
-  `AreEffectsFast` are false and `Changed` never fires. `CompositionApiInformation` is not implemented (the version number
-  is not documented in the metadata).
+- `CompositionCommitBatch`: ends at the next tick of the animation clock. `CompositionCapabilities`: `AreEffectsSupported` is true,
+  `AreEffectsFast` false (the effects run on the CPU) and `Changed` never fires. `CompositionApiInformation.ApiVersion` is 1 (the
+  version number of the Windows compositor is not documented in the metadata).
 - `XamlCompositionBrushBase.CompositionBrush`: painted by shapes and elements that draw their brush with Cairo (`Shape.Fill`,
   `Stroke`); `OnDisconnected` is never called and a change is shown at the next repaint.
 - `ThemeShadow`: a drop shadow of the element's pixels sized by `Translation.Z`, not cast onto `Receivers`.
@@ -325,6 +325,69 @@ Implemented types whose behaviour has a documented gap (the type exists, so it i
   members stay 0 (they describe animation distances and clip geometry of Microsoft templates).
 - `LayoutInformation`: `GetLayoutSlot` and `GetAvailableSize` read the GTK allocation (widened by the margin) and the last measure
   constraint; `GetLayoutExceptionElement` returns null.
+
+## Composition effects, lights and surfaces
+
+All of it is drawn on the CPU by the Cairo renderer, over the area a brush or layer paints; none of it needs the GPU.
+
+- **Effect graphs** (`Compositor.CreateEffectFactory`, `CompositionEffectFactory`, `CompositionEffectBrush`,
+  `CompositionEffectSourceParameter`, `LayerVisual.Effect`). `Windows.Graphics.Effects.IGraphicsEffect` is the real
+  interface; the effect classes come from Win2D (`Microsoft.Graphics.Canvas.Effects`), which the layer does not ship. The
+  factory reads the graph by **type name and public properties**, so Win2D's classes (or an application's own of the same
+  name and shape) work: `GaussianBlurEffect` (`BlurAmount` is the standard deviation; the edge of the area fades as against a
+  transparent border), `ColorMatrixEffect` (`Matrix5x4` fields `M11`..`M54`, row vector, on the straight colour),
+  `SaturationEffect` (0 is the luminance grey, 1 the source, values above 1 as 1), `OpacityEffect`, `TintEffect`,
+  `BlendEffect` (modes Multiply, Screen, Darken, Lighten, ColorBurn, LinearBurn, ColorDodge, LinearDodge, Overlay, SoftLight,
+  HardLight, LinearLight, Difference, Exclusion, Subtract, Division), `CompositeEffect` (the Porter-Duff modes, Add, Copy;
+  not MaskInvert), `ArithmeticCompositeEffect`, `ColorSourceEffect`, `GrayscaleEffect`, `SepiaEffect`,
+  `LuminanceToAlphaEffect`, and `Microsoft.UI.Composition.Effects.SceneLightingEffect`. Any other effect, a blend mode
+  outside that list or a graph that is cyclic or has a null input makes the factory report `EffectTooComplex` with
+  `ExtendedError` set, and `CreateBrush` throws. Other properties of those effects (`BorderMode`, `Optimization`,
+  `AlphaMode`, `ClampOutput`, `BufferPrecision`, `CacheOutput`) are ignored; the graph is a snapshot taken when the factory
+  is made. The effect is evaluated over an area up to 4096 by 4096 pixels (6 million in all); a bigger area paints nothing.
+  Animatable properties are the ones named ("EffectName.Property") when the factory is made, animated on the brush or on its
+  `Properties`; a value inserted into `Properties` wins over the brush's own. A source parameter without a brush is empty,
+  except on `LayerVisual.Effect`, where the rendered children are the image of every such parameter.
+- `CompositionBackdropBrush`: shows the pixels already drawn in the same visual tree (and the same opacity group) under the
+  painted area. The window content and the host element under the tree are not behind it.
+- **Lights** (`AmbientLight`, `DistantLight`, `PointLight`, `SpotLight`, `CompositionLight.Targets`,
+  `ExclusionsFromTargets`, `IsEnabled`, `SceneLightingEffect`). As in Composition, a light only changes what an effect that
+  contains a `SceneLightingEffect` draws (a plain brush is not lit); the effect yields, per pixel, the light that reaches a
+  surface facing the viewer (or following the effect's `NormalMapSource`): ambient times `AmbientAmount`, plus diffuse (normal
+  against the direction of the light) times `DiffuseAmount`, plus Blinn-Phong specular times `SpecularAmount` with exponent
+  `SpecularShine`; both `ReflectanceModel`s shade as Blinn-Phong. A light applies to the targets and their descendants, the
+  nearest listed visual up the tree deciding between target and exclusion. The metadata gives no defaults for some
+  properties; the layer uses: distant and spot `Direction` (0, 0, -1), spot cone angles both pi (the angle from the direction,
+  in radians), `MaxAttenuationCutoff` 0 meaning unlimited. A spot light steps between the inner colour, the outer colour and
+  nothing, with no interpolation. `CoordinateSpace` is honoured by the sum of the offsets up the tree; rotation and scale of
+  the visuals are not followed, and the `Direction` is not rotated.
+- `XamlLight`: `OnConnected` / `OnDisconnected` run when the light is added to / removed from `UIElement.Lights`;
+  `AddTargetElement` adds the element's visual to the light's `CompositionLight.Targets` (a target added before a light of
+  that id connects applies on connection). The element is lit through its composition visual, so the light reaches visual
+  trees hosted on it (`ElementCompositionPreview.SetElementChildVisual`) whose effects use a scene lighting effect, and not the
+  elements drawn with GTK widgets. `AddTargetBrush` records the brush and lights nothing.
+- **Drawing surfaces** (`CompositionDrawingSurface`, `CompositionVirtualDrawingSurface`, `CompositionMipmapSurface`,
+  `CompositionGraphicsDevice`, `ICompositionSurfaceFacade`, `RenderingDeviceReplacedEventArgs`): Cairo images that a
+  `CompositionSurfaceBrush` draws, 32 bits per pixel whatever `PixelFormat` and `AlphaMode` say. On Windows an application gets
+  the device from `ICompositorInterop` or Win2D's `CanvasComposition` and draws with `BeginDraw`; none of that exists on GTK,
+  so **no public API creates a device or puts pixels into a surface** (the layer's own code and tests do, internally) and a
+  surface from the public API is empty. `Resize` keeps the overlapping content; a scroll leaves the pixels it exposes with
+  their old value (the real ones are undefined); `Trim` of a virtual surface clears the content outside the rectangles; a mipmap
+  surface halves down to 1 by 1 and a brush draws level 0. `CaptureAsync` draws the visual from its own top left corner
+  without scaling and completes at once; `RenderingDeviceReplaced` never fires (there is no GPU device to lose).
+- **Projected shadows** (`CompositionProjectedShadow` and its caster and receiver types): the silhouette of each caster (its
+  `Brush` alpha, else the rendered alpha of its visual) is projected onto the plane of each receiving `SpriteVisual` along the
+  light (a shift for a distant light, a scale about the point under a point or spot light), blurred by the height times
+  `BlurRadiusMultiplier` within `MinBlurRadius` and `MaxBlurRadius`, and drawn as black at half the light's intensity, clipped
+  to the receiver. The height is the difference of the Z offsets up the tree; ambient lights, a light below the caster and a
+  caster not above the receiver cast nothing. The real object has no property that attaches it to a visual, so any receiver
+  listed in a live shadow shows it. Only the top three casters (`MaxRespectedCasters`, which the metadata does not give) are
+  drawn; the multiplier and minimum default to 0 and the maximum to unlimited.
+- `CompositorController`: changes apply when made, so `Commit` has nothing to submit and `EnsurePreviousCommitCompletedAsync`
+  is complete; `CommitNeeded` fires once for the first change after the controller was made or after `Commit`.
+  `Compositor.RequestCommitAsync` completes at once. `CompositionEngine`: the one engine is in process (`TrySetProcessEngine`
+  accepts only `InProcess`; `GetForSystemEngine` throws `NotSupportedException`).
+- `CompositionDebugSettings` / `CompositionDebugHeatMaps`: the heat maps are not drawn; the calls are accepted and ignored.
 
 ## Automation peers: documented gaps
 
@@ -401,12 +464,6 @@ Format: `name | reason`, one per line.
 
 ```census-unsupported
 Windows.Media.Core.MediaSource.CreateFromMediaFrameSource | media capture is not implemented
-Microsoft.UI.Composition.Compositor.CreateEffectFactory | effects need an effect graph evaluated by the GPU compositor (Win2D IGraphicsEffect), which GTK does not offer
-Microsoft.UI.Composition.CompositionEffectBrush | effects need an effect graph evaluated by the GPU compositor, which GTK does not offer
-Microsoft.UI.Composition.CompositionEffectFactory | effects need an effect graph evaluated by the GPU compositor, which GTK does not offer
-Microsoft.UI.Composition.CompositionEffectSourceParameter | effects need an effect graph evaluated by the GPU compositor, which GTK does not offer
-Microsoft.UI.Composition.CompositionGraphicsDevice | the Win2D / Direct3D interop device has no GTK counterpart
-Microsoft.UI.Composition.CompositionMipmapSurface | surfaces come from the Win2D / Direct3D interop device, which has no GTK counterpart
 Microsoft.UI.Composition.Scenes.SceneAlphaMode | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart
 Microsoft.UI.Composition.Scenes.SceneAttributeSemantic | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart
 Microsoft.UI.Composition.Scenes.SceneMesh | 3D scene graphs (glTF meshes, materials) have no GTK 4 counterpart
