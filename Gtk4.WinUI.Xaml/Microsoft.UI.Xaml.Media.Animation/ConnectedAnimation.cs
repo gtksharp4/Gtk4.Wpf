@@ -44,7 +44,7 @@ public class GravityConnectedAnimationConfiguration : ConnectedAnimationConfigur
 /// destination. <see cref="TryStart(UIElement)"/> reports that it started and raises <see cref="Completed"/> at
 /// once (queued on the dispatcher), so code that waits for the end of the animation carries on.
 /// </summary>
-public sealed class ConnectedAnimation
+public sealed partial class ConnectedAnimation
 {
 	TypedEventHandler<ConnectedAnimation, object>? _completed;
 	bool _started;
@@ -76,6 +76,7 @@ public sealed class ConnectedAnimation
 		if (_started)
 			return false;
 		_started = true;
+		StartComponents(destination);
 		var queue = DispatcherQueue.GetForCurrentThread();
 		if (queue == null || !queue.TryEnqueue(() => _completed?.Invoke(this, null!)))
 			_completed?.Invoke(this, null!);

@@ -15,7 +15,7 @@ namespace Microsoft.UI.Xaml.Controls;
 /// OnNavigatedFrom, the new page becomes Content, its OnNavigatedTo, then Navigated. A cancelled navigation raises
 /// NavigationStopped and changes nothing; a page that cannot be created raises NavigationFailed.
 /// </summary>
-public class Frame : ContentControl
+public partial class Frame : ContentControl
 {
 	readonly NotifyingList<PageStackEntry> _back;
 	readonly NotifyingList<PageStackEntry> _forward;
@@ -138,7 +138,7 @@ public class Frame : ContentControl
 			throw new ArgumentException("The type must derive from Page.", nameof(sourcePageType));
 		return Run(NavigationMode.New, sourcePageType, parameter, infoOverride, null, () =>
 		{
-			if (IsNavigationStackEnabled && _currentEntry != null)
+			if ((_stackOverride ?? IsNavigationStackEnabled) && _currentEntry != null)
 			{
 				_back.ReplaceSilently(_back.Append(_currentEntry).ToList());
 				_forward.ReplaceSilently(Array.Empty<PageStackEntry>());

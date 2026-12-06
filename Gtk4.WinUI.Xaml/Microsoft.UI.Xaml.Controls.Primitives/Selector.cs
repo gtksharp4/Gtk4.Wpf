@@ -115,6 +115,12 @@ public class Selector : ItemsControl
 		var addedItems = added.Select(ItemAtOrNull).ToList();
 		SyncProperties();
 		_selectionChanged?.Invoke(this, new SelectionChangedEventArgs(removedItems, addedItems));
+		OnSelectionApplied(removed, added);
+	}
+
+	/// <summary>Called after <see cref="SetSelection"/> changed the selection, with the indexes that left and joined.</summary>
+	internal virtual void OnSelectionApplied(IReadOnlyList<int> removed, IReadOnlyList<int> added)
+	{
 	}
 
 	object ItemAtOrNull(int index) => index >= 0 && index < Items.Count ? Items[index] : null!;

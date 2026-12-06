@@ -18,11 +18,11 @@ namespace Microsoft.UI.Xaml.Controls;
 /// default, jumps 10 seconds; Hide hides them; Disable disables them) and the playback rate button stays disabled;
 /// the player has no playlist, so the previous and next track buttons stay disabled. The controls are built from
 /// buttons, a slider and text, not from a ControlTemplate (a template replaces them and the player is then
-/// driven through its own API); the thumbnail preview of the seek bar (ThumbnailRequested) is not offered. With
+/// driven through its own API); the thumbnail preview of the seek bar (ThumbnailRequested) is described in MediaTransportControls.Thumbnail.cs. With
 /// <see cref="ShowAndHideAutomatically"/> (the default) the controls hide when the pointer leaves while the media
 /// plays, and show when it enters or the media pauses.
 /// </summary>
-public class MediaTransportControls : Control
+public partial class MediaTransportControls : Control
 {
 	const double SkipBackSeconds = 10;
 	const double SkipForwardSeconds = 30;
@@ -106,6 +106,7 @@ public class MediaTransportControls : Control
 				_player.Volume = e.NewValue / 100;
 		};
 		_timer.Tick += (s, e) => RefreshPosition();
+		HookThumbnail();
 		// Without an owning element the controls follow their own pointer; with one, the element does (a hidden
 		// bar has no area to enter), see OnOwnerPointerEntered.
 		PointerEntered += (s, e) =>

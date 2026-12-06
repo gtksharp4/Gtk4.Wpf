@@ -113,6 +113,7 @@ public partial class ListViewBase
 	protected override void OnItemsChanged(object e)
 	{
 		base.OnItemsChanged(e);
+		OnSourceInfoChanged();
 		CheckIncrementalLoading();
 	}
 

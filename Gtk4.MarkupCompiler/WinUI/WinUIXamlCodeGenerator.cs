@@ -183,6 +183,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 				sb.Append(ind).Append("\t}\n");
 				AppendXBindMembers(sb, ind);
 				if (_usesStaticResource) AppendResourceHelper(sb, ind);
+				if (_usesCustomResource) AppendCustomResourceHelper(sb, ind);
 				AppendTemplateMembers(sb, ind);
 				sb.Append(ind).Append("}\n");
 				if (ns0 != null) sb.Append("}\n");
@@ -474,6 +475,8 @@ namespace Gtk4.MarkupCompiler.WinUI
 						string call = "__GFStaticResource(" + string.Join(", ", args) + ")";
 						Type unwrapped = WinUIValues.Unwrap(type);
 						return unwrapped == null || unwrapped.FullName == "System.Object" ? call : "(" + WinUIValues.Global(type) + ")" + call;
+					case "CustomResource":
+						return CustomResourceExpr(me, type, ctx);
 					case "RelativeSource":
 						string mode = me.Positional.Count > 0 ? me.Positional[0]
 							: me.Named.Where(n => n.Key == "Mode").Select(n => n.Value).FirstOrDefault();

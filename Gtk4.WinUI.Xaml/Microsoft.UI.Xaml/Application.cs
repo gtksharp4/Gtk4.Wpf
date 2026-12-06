@@ -41,6 +41,7 @@ public partial class Application
 	bool _exiting;
 	Exception? _failure;
 	UnhandledExceptionEventHandler? _unhandled;
+	global::Windows.Foundation.TypedEventHandler<object, ResourceManagerRequestedEventArgs>? _resourceManagerRequested;
 
 	public Application()
 	{
@@ -78,6 +79,25 @@ public partial class Application
 	{
 		add => _unhandled += value;
 		remove => _unhandled -= value;
+	}
+
+	/// <summary>
+	/// Raised once, at the first lookup of an app string (x:Uid, ResourceLoader) after a handler was added: the handler
+	/// may set <c>CustomResourceManager</c>, which then answers the lookups it has a value for.
+	/// </summary>
+	public event global::Windows.Foundation.TypedEventHandler<object, ResourceManagerRequestedEventArgs> ResourceManagerRequested
+	{
+		add
+		{
+			_resourceManagerRequested += value;
+			global::Windows.ApplicationModel.Resources.ResourceStore.ManagerRequest = RequestResourceManager;
+		}
+		remove
+		{
+			_resourceManagerRequested -= value;
+			if (_resourceManagerRequested == null)
+				global::Windows.ApplicationModel.Resources.ResourceStore.ManagerRequest = null;
+		}
 	}
 
 	/// <summary>
