@@ -9,6 +9,10 @@ namespace System.Windows.Media;
 /// </summary>
 static class RendererCapabilities
 {
+#if NETSTANDARD2_0
+	// No NativeLibrary on netstandard2.0: report the Cairo case, so projections take the 2D path.
+	internal static bool? DrawsThreeD(Gtk.Widget widget) => false;
+#else
 	delegate IntPtr PtrFn(IntPtr a);
 
 	static T Fn<T>(IntPtr lib, string symbol) where T : Delegate =>
@@ -40,4 +44,5 @@ static class RendererCapabilities
 			return false;
 		}
 	}
+#endif
 }
