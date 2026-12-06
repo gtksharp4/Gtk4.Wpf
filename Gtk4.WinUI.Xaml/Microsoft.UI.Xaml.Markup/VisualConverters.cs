@@ -7,7 +7,7 @@ using Windows.Foundation;
 namespace Microsoft.UI.Xaml.Markup;
 
 /// <summary>The string forms of the visual types: fonts, geometry, points and rectangles (Point and Rect are shared with the layout lane).</summary>
-static class VisualConverters
+static partial class VisualConverters
 {
 	public static bool TryParse(Type type, string text, out object? value)
 	{
@@ -18,6 +18,7 @@ static class VisualConverters
 		else if (type == typeof(DoubleCollection)) value = ParseDoubles(text);
 		else if (type == typeof(Point)) value = ParsePoint(text);
 		else if (type == typeof(Rect)) value = ParseRect(text);
+		else if (TryParseMedia(type, text, out value)) { }
 		else return false;
 		return true;
 	}

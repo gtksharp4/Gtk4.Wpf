@@ -20,7 +20,7 @@ that does not compile here.
 | `B` | different base type | 79 |
 | `I` | interface implemented only here, or missing here | 790 |
 | `S` | static, abstract or sealed differs | 17 |
-| `M-` | member of an implemented type that the real type has and we lack | 3783 |
+| `M-` | member of an implemented type that the real type has and we lack | 3782 |
 | `M+` | member of an implemented type that only we have | 479 |
 | `M~` | member present with a different type, accessors or static-ness | 395 |
 
@@ -58,7 +58,7 @@ that does not compile here.
 | `System.Windows.Markup` | 7 | 55 | 2 | 24 | 0 | 3 |
 | `System.Windows.Markup.Localizer` | 0 | 10 | 0 | 0 | 0 | 0 |
 | `System.Windows.Markup.Primitives` | 0 | 3 | 0 | 0 | 0 | 0 |
-| `System.Windows.Media` | 2 | 56 | 111 | 407 | 61 | 53 |
+| `System.Windows.Media` | 2 | 56 | 111 | 406 | 61 | 53 |
 | `System.Windows.Media.Animation` | 5 | 182 | 19 | 136 | 37 | 17 |
 | `System.Windows.Media.Converters` | 0 | 16 | 0 | 0 | 0 | 0 |
 | `System.Windows.Media.Effects` | 0 | 6 | 4 | 48 | 3 | 1 |

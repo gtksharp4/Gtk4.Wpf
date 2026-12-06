@@ -16,6 +16,7 @@ static class IconSourceElements
 				Glyph = font.Glyph, FontFamily = font.FontFamily, FontSize = font.FontSize,
 			},
 			ImageIconSource image => new Image { Source = image.ImageSource, Width = 16, Height = 16 },
+			PathIconSource path => new PathIcon { Data = path.Data },
 			BitmapIconSource bitmap => new BitmapIcon { UriSource = bitmap.UriSource, Width = 16, Height = 16 },
 			_ => null,
 		};
