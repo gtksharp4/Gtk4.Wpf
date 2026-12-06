@@ -246,6 +246,31 @@ public class FlyoutPresenterTests : GtkTestBase
 	}
 
 	[Fact]
+	public void An_item_shown_by_a_styled_MenuFlyoutPresenter_measures_its_accelerator_text()
+	{
+		Run(() =>
+		{
+			using var h = new OverlayHarness();
+			var menu = new MenuFlyout
+			{
+				MenuFlyoutPresenterStyle = StyleOf<MenuFlyoutPresenter>((FrameworkElement.MinWidthProperty, 260.0)),
+			};
+			var item = new MenuFlyoutItem { Text = "Copy", KeyboardAcceleratorTextOverride = "Ctrl+Shift+C" };
+			menu.Items.Add(item);
+			menu.Items.Add(new MenuFlyoutItem { Text = "Plain" });
+			menu.ShowAt(h.Target);
+
+			var presenter = Assert.IsType<MenuFlyoutPresenter>(menu.Presenter);
+			Assert.Same(item, presenter.Items[0]);
+			Assert.True(OverlayHarness.Pump(OverlayHarness.Settled(h.Window, menu.Surface!.Card!)));
+			Assert.True(item.TemplateSettings.KeyboardAcceleratorTextMinWidth > 20,
+				"width " + item.TemplateSettings.KeyboardAcceleratorTextMinWidth);
+			Assert.Equal(0, ((MenuFlyoutItem)presenter.Items[1]).TemplateSettings.KeyboardAcceleratorTextMinWidth);
+			menu.Hide();
+		});
+	}
+
+	[Fact]
 	public void A_submenu_uses_the_MenuFlyoutPresenterStyle_of_the_root_menu()
 	{
 		Run(() =>
