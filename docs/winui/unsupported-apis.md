@@ -229,6 +229,26 @@ Implemented types whose behaviour has a documented gap (the type exists, so it i
 - `Microsoft.UI.Content`: `XamlRoot.ContentIsland` follows the window (size, GTK scale factor, visibility, window and display ids; the layout direction is the window surface's, not the content's `FlowDirection`). `ContentIsland.GetByVisual` does not resolve the visual of an element in the window (element visuals are not parented to the island root); `ContentIsland.Create` and `ChildSiteLink` place a child island's root visual in the placement visual (size, transform, pointer hit testing, visibility from the link). `ContentIsland.RequestSize` is only recorded (`ContentSiteView.RequestedSize`); the window origin of `ContentCoordinateConverter` is `AppWindow.Position`. Not implemented: `CreateForSystemVisual` and the other system-composition members, `SystemBackdrop`, `Popups`, `IsHitTestVisibleWhenTransparent`, automation providers, `ContentSite`, `ContentSiteEnvironment`, the site bridges and `ContentEnvironmentSettingChangedEventArgs`.
 - `UIElement.Rotation`, `Scale`, `CenterPoint`, `TransformMatrix`: the element's visual transform, composed after its
   `RenderTransform` (about `RenderTransformOrigin`); `RotationAxis` and the z parts are stored, the engine draws in 2D.
+- Primitives (`Microsoft.UI.Xaml.Controls.Primitives`): `ScrollContentPresenter` is not implemented (the WPF peer's presenter is a GTK gap
+  and layout overrides are unsupported on `ContentPresenter`). `PivotPanel` is not in the 2.7.0 projection. `LoopingSelector`,
+  `LoopingSelectorItem`, `LoopingSelectorPanel`, `TickBar`, `CalendarPanel`, `CarouselPanel`, `PivotHeaderPanel`,
+  `PivotHeaderItem`, `InfoBarPanel`, `ColorSpectrum`, `ColorPickerSlider` have real layout and input but are approximations of
+  the Microsoft templates' behaviour: `LoopingSelector` shows an odd number of rows and moves by tap, wheel and keys (no
+  inertial scrolling); `TickBar` finds its `Slider` only where a template holds both or through the internal `Bind` (the layer's
+  `Slider` is a native widget with no template); `CalendarPanel` is a 7-column uniform grid; `CarouselPanel` is a vertical
+  looping stack; `PivotHeaderPanel` places its items at their `Canvas.Left` and `Canvas.Top`. `ColorSpectrum` draws a
+  256 px picture stretched to the control and keeps its marker inside the picture. The picture is drawn by `ColorPicker` and by a
+  `ColorSpectrum` in a `ColorPicker` template, whose parts `ColorSpectrum`, `ThirdDimensionSlider` and `AlphaSlider` are synced.
+- Text events: `TextBox.SelectionChanging` and `RichEditBox.SelectionChanging` are raised and can be cancelled. The
+  `TextCompositionStarted/Changed/Ended` and `CandidateWindowBoundsChanged` events of `TextBox` and `RichEditBox` exist but are
+  never raised (the layer has no IME integration). `TabView.TabDragStarting`, `TabDragCompleted`, `TabDroppedOutside`, `TabStripDragOver`,
+  TabStripDrop` and the `TreeView.DragItems` events exist but are never raised (no drag and drop between elements).
+- Template settings: `AppBarButton`, `AppBarToggleButton`, `AppBar`, `MenuFlyoutPresenter`, `ToggleSwitch`, `ToolTip`,
+  `NavigationViewItemPresenter` and `CommandBarFlyoutCommandBar` settings hold computed values where the layer can compute them
+  (the compact-pane icon widths, the minimal AppBar height, the ToggleSwitch knob travel, the flyout width and height); the other
+  members stay 0 (they describe animation distances and clip geometry of Microsoft templates).
+- `LayoutInformation`: `GetLayoutSlot` and `GetAvailableSize` read the GTK allocation (widened by the margin) and the last measure
+  constraint; `GetLayoutExceptionElement` returns null.
 
 ## Census items not implemented
 
