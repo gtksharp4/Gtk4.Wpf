@@ -78,7 +78,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `WinRT` | 1 | 0 | 1 |
 | `WinRT.Interop` | 2 | 0 | 0 |
 | `Windows.ApplicationModel` | 3 | 0 | 0 |
-| `Windows.ApplicationModel.Activation` | 10 | 0 | 0 |
+| `Windows.ApplicationModel.Activation` | 11 | 0 | 0 |
 | `Windows.ApplicationModel.Contacts` | 1 | 0 | 0 |
 | `Windows.ApplicationModel.Core` | 1 | 0 | 0 |
 | `Windows.ApplicationModel.DataTransfer` | 9 | 0 | 0 |
@@ -117,7 +117,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.UI.StartScreen` | 4 | 0 | 0 |
 | `Windows.UI.Text` | 4 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 1 | 0 | 0 |
-| **Total** | 1835 | 3 | 106 |
+| **Total** | 1836 | 3 | 106 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -2133,6 +2133,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `IStartupTaskActivatedEventArgs` | interface | implemented |  |
 | `LaunchActivatedEventArgs` | class | implemented |  |
 | `ProtocolActivatedEventArgs` | class | implemented |  |
+| `StartupTaskActivatedEventArgs` | class | implemented |  |
 
 ## Windows.ApplicationModel.Contacts
 

@@ -111,12 +111,14 @@ public sealed class AppInstance
 		}
 	}
 
-	/// <summary>The launch activation of this process, carrying its command line without the program name.</summary>
-	public AppActivationArguments GetActivatedEventArgs()
-	{
-		var arguments = string.Join(" ", Environment.GetCommandLineArgs().Skip(1).Select(Quote));
-		return new AppActivationArguments(ExtendedActivationKind.Launch, new LaunchActivatedEventArgs(arguments));
-	}
+	/// <summary>
+	/// The activation of this process. A process started through a registration of
+	/// <see cref="ActivationRegistrationManager"/> sees its kind (<c>Protocol</c>, <c>File</c> or <c>StartupTask</c>) from
+	/// the marker in its command line; any other start is a <c>Launch</c> carrying the command line without the
+	/// program name.
+	/// </summary>
+	public AppActivationArguments GetActivatedEventArgs() =>
+		ActivationMarkers.Parse(Environment.GetCommandLineArgs().Skip(1).ToList(), Quote);
 
 	public IAsyncAction RedirectActivationToAsync(AppActivationArguments args)
 	{

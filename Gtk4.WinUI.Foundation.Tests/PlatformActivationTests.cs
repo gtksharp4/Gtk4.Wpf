@@ -44,7 +44,7 @@ public sealed class PlatformActivationTests : IDisposable
 		ActivationRegistrationManager.RegisterForProtocolActivation("gtk4demo", "icon.png", "Demo", Exe);
 		string entry = File.ReadAllText(store.ApplicationsFile("demo-handler-gtk4demo"));
 		Assert.Contains("Name=Demo\n", entry);
-		Assert.Contains("Exec=\"" + Exe.Replace("\\", "\\\\") + "\" %u\n", entry);
+		Assert.Contains("Exec=\"" + Exe.Replace("\\", "\\\\") + "\" ----ms-protocol:%u\n", entry);
 		Assert.Contains("Icon=icon.png\n", entry);
 		Assert.Contains("MimeType=x-scheme-handler/gtk4demo;\n", entry);
 		Assert.Contains("NoDisplay=true", entry);
@@ -122,7 +122,8 @@ public sealed class PlatformActivationTests : IDisposable
 		Xdg();
 		ActivationRegistrationManager.RegisterForStartupActivation("Demo.Startup", Exe);
 		string file = Path.Combine(_root, "config", "autostart", "Demo.Startup.desktop");
-		Assert.Contains("Exec=\"" + Exe.Replace("\\", "\\\\") + "\"\n", File.ReadAllText(file));
+		Assert.Contains("Exec=\"" + Exe.Replace("\\", "\\\\") + "\" \"----ms-startup:Demo.Startup\"\n",
+			File.ReadAllText(file));
 		ActivationRegistrationManager.UnregisterForStartupActivation("Demo.Startup");
 		Assert.False(File.Exists(file));
 		ActivationRegistrationManager.UnregisterForStartupActivation("Demo.Startup");
@@ -157,6 +158,7 @@ public sealed class PlatformActivationTests : IDisposable
 		string plist = File.ReadAllText(Path.Combine(_root, "agents", "com.example.demo.plist"));
 		Assert.Contains("<string>com.example.demo</string>", plist);
 		Assert.Contains("<string>/Applications/Demo &amp; Co/demo</string>", plist);
+		Assert.Contains("<string>----ms-startup:com.example.demo</string>", plist);
 		Assert.Contains("<key>RunAtLoad</key>\n\t<true/>", plist);
 		store.UnregisterStartup("com.example.demo");
 		Assert.Empty(Directory.GetFiles(Path.Combine(_root, "agents")));
@@ -180,7 +182,7 @@ public sealed class PlatformActivationTests : IDisposable
 		{
 			Assert.Equal("URL:Demo", key!.GetValue(null));
 			Assert.Equal(string.Empty, key.GetValue("URL Protocol"));
-			Assert.Equal("\"" + exe + "\" \"%1\"", key.OpenSubKey(@"shell\open\command")!.GetValue(null));
+			Assert.Equal("\"" + exe + "\" ----ms-protocol:%1", key.OpenSubKey(@"shell\open\command")!.GetValue(null));
 			Assert.Equal(@"C:\Apps\Demo\demo.ico", key.OpenSubKey("DefaultIcon")!.GetValue(null));
 		}
 		ActivationRegistrationManager.UnregisterForProtocolActivation("gtk4demo", @"C:\Apps\Other\other.exe");
@@ -194,7 +196,7 @@ public sealed class PlatformActivationTests : IDisposable
 		{
 			Assert.Equal("Demo files", key!.GetValue(null));
 			Assert.NotNull(key.OpenSubKey(@"shell\open\command"));
-			Assert.Equal("\"" + exe + "\" \"%1\"", key.OpenSubKey(@"shell\print\command")!.GetValue(null));
+			Assert.Equal("\"" + exe + "\" ----ms-file \"%1\"", key.OpenSubKey(@"shell\print\command")!.GetValue(null));
 		}
 		using (var progIds = Registry.CurrentUser.OpenSubKey(classes + @"\.gtk4y\OpenWithProgids"))
 			Assert.Contains("demo.gtk4y", progIds!.GetValueNames());
@@ -205,7 +207,7 @@ public sealed class PlatformActivationTests : IDisposable
 
 		ActivationRegistrationManager.RegisterForStartupActivation("DemoStartup", exe);
 		using (var key = Registry.CurrentUser.OpenSubKey(run))
-			Assert.Equal("\"" + exe + "\"", key!.GetValue("DemoStartup"));
+			Assert.Equal("\"" + exe + "\" \"----ms-startup:DemoStartup\"", key!.GetValue("DemoStartup"));
 		ActivationRegistrationManager.UnregisterForStartupActivation("DemoStartup");
 		using (var key = Registry.CurrentUser.OpenSubKey(run))
 			Assert.Null(key!.GetValue("DemoStartup"));

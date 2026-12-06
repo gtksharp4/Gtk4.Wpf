@@ -17,6 +17,10 @@ namespace Microsoft.Windows.AppLifecycle;
 /// <c>Info.plist</c>.
 /// An empty <c>exePath</c> is the executable of the current process. Registrations are per user and never need
 /// elevation.
+/// The registered command line carries a kind marker (<c>----ms-protocol:&lt;uri&gt;</c>, <c>----ms-file</c> followed by
+/// the paths, <c>----ms-startup:&lt;taskId&gt;</c>) that <see cref="AppInstance.GetActivatedEventArgs"/> turns back
+/// into a <see cref="ExtendedActivationKind.Protocol"/>, <see cref="ExtendedActivationKind.File"/> or
+/// <see cref="ExtendedActivationKind.StartupTask"/> activation. Only the protocol marker is the real runtime's form.
 /// </summary>
 public static class ActivationRegistrationManager
 {

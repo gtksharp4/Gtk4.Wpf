@@ -81,7 +81,8 @@ sealed class XdgActivationStore : IActivationStore
 	public void RegisterProtocol(string scheme, string logo, string displayName, string exePath)
 	{
 		string file = ApplicationsFile(ActivationNames.Id(exePath) + "-handler-" + scheme);
-		WriteDesktop(file, displayName, exePath, "%u", logo, "x-scheme-handler/" + scheme, hidden: true);
+		WriteDesktop(file, displayName, exePath, ActivationMarkers.ProtocolArgument("%u"), logo,
+			"x-scheme-handler/" + scheme, hidden: true);
 		SetDefault("x-scheme-handler/" + scheme, Path.GetFileName(file));
 	}
 
@@ -102,7 +103,7 @@ sealed class XdgActivationStore : IActivationStore
 		foreach (var (type, mime) in resolved)
 		{
 			string file = ApplicationsFile(ActivationNames.Id(exePath) + "-open-" + ActivationNames.Safe(type));
-			WriteDesktop(file, displayName, exePath, "%F", logo, mime!, hidden: false);
+			WriteDesktop(file, displayName, exePath, ActivationMarkers.File + " %F", logo, mime!, hidden: false);
 			SetDefault(mime!, Path.GetFileName(file));
 		}
 	}
@@ -122,7 +123,8 @@ sealed class XdgActivationStore : IActivationStore
 	public void RegisterStartup(string taskId, string exePath)
 	{
 		string file = Path.Combine(_configHome, "autostart", ActivationNames.Safe(taskId) + ".desktop");
-		WriteDesktop(file, taskId, exePath, string.Empty, string.Empty, string.Empty, hidden: false);
+		WriteDesktop(file, taskId, exePath, ExecQuote(ActivationMarkers.StartupArgument(taskId)), string.Empty,
+			string.Empty, hidden: false);
 	}
 
 	public void UnregisterStartup(string taskId) =>
@@ -268,13 +270,13 @@ sealed class RegistryActivationStore : IActivationStore
 		Set(key, "URL Protocol", string.Empty);
 		if (logo.Length > 0)
 			Set(key + @"\DefaultIcon", null, logo);
-		Set(key + @"\shell\open\command", null, Command(exePath));
+		Set(key + @"\shell\open\command", null, ProtocolCommand(exePath));
 	}
 
 	public void UnregisterProtocol(string scheme, string exePath)
 	{
 		string key = _classes + "\\" + scheme;
-		if (string.Equals(Get(key + @"\shell\open\command"), Command(exePath), StringComparison.OrdinalIgnoreCase))
+		if (string.Equals(Get(key + @"\shell\open\command"), ProtocolCommand(exePath), StringComparison.OrdinalIgnoreCase))
 			DeleteTree(key);
 	}
 
@@ -289,7 +291,7 @@ sealed class RegistryActivationStore : IActivationStore
 			if (logo.Length > 0)
 				Set(key + @"\DefaultIcon", null, logo);
 			foreach (var verb in verbs.Length > 0 ? verbs : new[] { "open" })
-				Set(key + @"\shell\" + verb + @"\command", null, Command(exePath));
+				Set(key + @"\shell\" + verb + @"\command", null, FileCommand(exePath));
 			Set(_classes + "\\" + extension + @"\OpenWithProgids", progId, string.Empty);
 		}
 	}
@@ -305,11 +307,16 @@ sealed class RegistryActivationStore : IActivationStore
 		}
 	}
 
-	public void RegisterStartup(string taskId, string exePath) => Set(_run, taskId, "\"" + exePath + "\"");
+	public void RegisterStartup(string taskId, string exePath) =>
+		Set(_run, taskId, "\"" + exePath + "\" \"" + ActivationMarkers.StartupArgument(taskId) + "\"");
 
 	public void UnregisterStartup(string taskId) => DeleteValue(_run, taskId);
 
-	internal static string Command(string exePath) => "\"" + exePath + "\" \"%1\"";
+	internal static string ProtocolCommand(string exePath) =>
+		"\"" + exePath + "\" " + ActivationMarkers.ProtocolArgument("%1");
+
+	internal static string FileCommand(string exePath) =>
+		"\"" + exePath + "\" " + ActivationMarkers.File + " \"%1\"";
 
 	static string ProgId(string exePath, string extension) =>
 		ActivationNames.Id(exePath) + "." + ActivationNames.Safe(extension);
@@ -394,7 +401,8 @@ sealed class LaunchAgentActivationStore : IActivationStore
 			+ "<!DOCTYPE plist PUBLIC \"-//Apple//DTD PLIST 1.0//EN\" \"http://www.apple.com/DTDs/PropertyList-1.0.dtd\">\n"
 			+ "<plist version=\"1.0\">\n<dict>\n"
 			+ "\t<key>Label</key>\n\t<string>" + Xml(taskId) + "</string>\n"
-			+ "\t<key>ProgramArguments</key>\n\t<array>\n\t\t<string>" + Xml(exePath) + "</string>\n\t</array>\n"
+			+ "\t<key>ProgramArguments</key>\n\t<array>\n\t\t<string>" + Xml(exePath) + "</string>\n"
+			+ "\t\t<string>" + Xml(ActivationMarkers.StartupArgument(taskId)) + "</string>\n\t</array>\n"
 			+ "\t<key>RunAtLoad</key>\n\t<true/>\n</dict>\n</plist>\n";
 		File.WriteAllText(AgentFile(taskId), plist, new UTF8Encoding(false));
 	}

@@ -100,7 +100,7 @@ public sealed class PushNotificationManager
 
 	public static bool IsSupported() => false;
 
-	public void Register() => throw PlatformErrors.NotSupported("Push notifications");
+	public void Register() => throw PlatformErrors.NotSupported("Push notifications", PlatformErrors.NoPushService);
 
 	public void Unregister()
 	{
@@ -113,7 +113,7 @@ public sealed class PushNotificationManager
 	public IAsyncOperationWithProgress<PushNotificationCreateChannelResult, PushNotificationCreateChannelStatus>
 		CreateChannelAsync(Guid remoteId)
 	{
-		var error = PlatformErrors.NotSupported("Push notifications");
+		var error = PlatformErrors.NotSupported("Push notifications", PlatformErrors.NoPushService);
 		return AsyncWithProgress.Run<PushNotificationCreateChannelResult, PushNotificationCreateChannelStatus>(report =>
 		{
 			report(new PushNotificationCreateChannelStatus(PushNotificationChannelStatus.CompletedFailure, error, 0));

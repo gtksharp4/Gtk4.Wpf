@@ -8,7 +8,10 @@ static class PlatformErrors
 	/// <summary>HRESULT_FROM_WIN32(ERROR_NOT_SUPPORTED).</summary>
 	public const int NotSupportedHResult = unchecked((int)0x80070032);
 
-	public static COMException NotSupported(string what) =>
-		new COMException(what + " is not supported on this platform: there is no Windows package manager.",
-			NotSupportedHResult);
+	public const string NoPackageManager = "there is no Windows package manager";
+
+	public const string NoPushService = "there is no Windows Push Notification Service";
+
+	public static COMException NotSupported(string what, string reason = NoPackageManager) =>
+		new COMException(what + " cannot be provided on this platform: " + reason + ".", NotSupportedHResult);
 }

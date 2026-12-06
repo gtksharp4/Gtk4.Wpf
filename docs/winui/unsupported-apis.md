@@ -39,8 +39,8 @@ a rule is missing from the table below.
 | `Windows.System` | `Launcher` (URI, file, folder over `Gtk.UriLauncher`/`Gtk.FileLauncher`), `LauncherOptions` (accepted, ignored) |
 | `Microsoft.UI.Xaml.Automation` | `AutomationProperties` (all of the projection: the descriptive, relation and landmark attributes too), the pattern identifier classes, `AutomationAnnotation`, the enums and exceptions; `Automation.Peers` (`AutomationPeer`, `FrameworkElementAutomationPeer` and the stock control peers) and the `Automation.Provider` interfaces, served to the UI Automation tree (see "Automation gaps") |
 | `Windows.ApplicationModel.Resources`, `Microsoft.Windows.ApplicationModel.Resources` | `ResourceLoader` over the application's `.resw` files |
-| `Windows.ApplicationModel.Activation` | `ActivationKind`, `ApplicationExecutionState`, `IActivatedEventArgs`, `ILaunchActivatedEventArgs`, `IProtocolActivatedEventArgs`, `IFileActivatedEventArgs`, `IStartupTaskActivatedEventArgs`, `LaunchActivatedEventArgs`, `ProtocolActivatedEventArgs`, `FileActivatedEventArgs` |
-| `Microsoft.Windows.AppLifecycle` | `AppInstance` and `ActivationRegistrationManager` are implemented; see "Platform services: documented gaps" |
+| `Windows.ApplicationModel.Activation` | `StartupTaskActivatedEventArgs`, `ActivationKind`, `ApplicationExecutionState`, `IActivatedEventArgs`, `ILaunchActivatedEventArgs`, `IProtocolActivatedEventArgs`, `IFileActivatedEventArgs`, `IStartupTaskActivatedEventArgs`, `LaunchActivatedEventArgs`, `ProtocolActivatedEventArgs`, `FileActivatedEventArgs` |
+| `Microsoft.Windows.AppLifecycle` | `AppInstance`, `AppActivationArguments`, `ActivationRegistrationManager`; see "Platform services: documented gaps" for what differs |
 | `Microsoft.Windows.ApplicationModel.WindowsAppRuntime` | `DeploymentManager`, `DeploymentResult`, `DeploymentStatus`, `DeploymentInitializeOptions`: `GetStatus` and `Initialize` answer `DeploymentStatus.Ok`, because the layer needs no Windows App Runtime install |
 | `Windows.Foundation.Metadata` | `ApiInformation` (reflection over the layer; contracts answered up to `UniversalApiContract` 7.0 and `FoundationContract` 3.0) |
 | `Windows.Graphics.Imaging` | `BitmapDecoder` (PNG, JPEG, GIF, BMP, TIFF: frames, `GetPixelDataAsync`, `GetSoftwareBitmapAsync`, `BitmapTransform` of scale, flip, rotation and crop), `BitmapEncoder` (the same formats, several frames for GIF and TIFF, transcoding), `SoftwareBitmap` (Bgra8, Rgba8, Gray8; `CopyToBuffer`, `CopyFromBuffer`), `PixelDataProvider`, `BitmapFrame`, `BitmapCodecInformation`, the pixel, alpha, flip, rotation, interpolation, colour and EXIF enums. EXIF orientation and colour management are not applied |
@@ -165,7 +165,9 @@ Differences from Windows that apps can see:
 | `Windows.UI.ViewManagement` | `UISettings` and `ApplicationView` are not implemented; `AccessibilitySettings` is |
 | `Windows.UI.WebUI` | WebUI is not implemented |
 | `Windows.UI.Xaml` | this is UWP XAML; WinUI 3 uses Microsoft.UI.Xaml |
-| `Microsoft.Windows.AppLifecycle` | ActivationRegistrationManager is not implemented; AppInstance is |
+| `Microsoft.Windows.AppLifecycle` | only part of the activation behaviour: only launch and protocol activations can be redirected between instances and `Restart` restarts nothing; see "Platform services: documented gaps" |
+| `Microsoft.Windows.ApplicationModel.DynamicDependency` | `PackageDependency.Create`, `CreateForSystem`, `GetFromId`, `GetFromIdForSystem` and `Add` need the Windows package manager and throw ERROR_NOT_SUPPORTED (`Bootstrap` and the version and option types work) |
+| `Microsoft.Windows.Security.AccessControl` | `SecurityDescriptorHelpers` builds app container security descriptors and is Windows only |
 | `Microsoft.Windows.AppNotifications` | only part of the API is implemented (`NotificationInvoked` is never raised (no click activation on any OS); on Linux and macOS only title and body are shown, not buttons, inputs, images or progress updates; no standard toast background tasks) |
 | `Microsoft.Windows.PushNotifications` | push notifications need the Windows Push Notification Service: `PushNotificationManager.IsSupported()` is false and `CreateChannelAsync` fails; see "Platform services: documented gaps" |
 | `Microsoft.Windows.BadgeNotifications` | only part of the API is implemented: `BadgeNotificationManager` records the badge and has no visible effect |
@@ -422,6 +424,17 @@ answers instead of faking success:
 - **`ActivationRegistrationManager`**: on Linux a file type is resolved to a MIME type through the shared MIME database (an
   unknown extension is an `ArgumentException`) and the supported verbs are ignored; on macOS only startup activation (a launch
   agent) can be registered, and schemes and file types throw `PlatformNotSupportedException` because the app bundle declares them.
+- **`AppInstance`**: the key is owned through a per-user lock file in the temp directory, which the operating system
+  releases when the process ends; a later process gets an instance with `IsCurrent` false. Only launch and protocol
+  activations can be redirected, over a per-user named pipe (other kinds throw `NotSupportedException`).
+  `Restart` restarts nothing and answers `AppRestartFailureReason.Other`.
+- **Activation kind of a registered start**: `ActivationRegistrationManager` writes a kind marker into the registered
+  command line, as the Windows App Runtime does: `"exe" ----ms-protocol:<uri>` for a scheme, `"exe" ----ms-file <paths>`
+  for a file type and `"exe" ----ms-startup:<taskId>` for startup (registry commands, XDG `Exec` lines and the
+  launch agent's `ProgramArguments`). `AppInstance.GetActivatedEventArgs` turns a leading marker into a `Protocol`,
+  `File` or `StartupTask` activation; any other command line is a `Launch`. Only `----ms-protocol` is the real
+  runtime's form; the file and startup markers are this layer's, and XDG passes the files of a multi-file open as separate arguments.
+  A process started by hand with such an argument sees the same activation.
 - **`Security.AccessControl.SecurityDescriptorHelpers`**: Windows only (app container SIDs); `PlatformNotSupportedException` elsewhere.
 - **`ApplicationModel.Background.BackgroundTaskBuilder`** is not implemented: it registers tasks with the Windows background
   task infrastructure and returns `Windows.ApplicationModel.Background` registration types the layer does not have. Only
