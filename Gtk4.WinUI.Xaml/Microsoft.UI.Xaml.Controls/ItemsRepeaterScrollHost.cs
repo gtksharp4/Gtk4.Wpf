@@ -21,6 +21,7 @@ public sealed class ItemsRepeaterScrollHost : FrameworkElement
 	bool _correcting;
 	bool _correctionPending;
 	int _attempts;
+	const int MaxAttempts = 30;
 	bool _recordPending;
 
 	public ItemsRepeaterScrollHost()
@@ -129,11 +130,18 @@ public sealed class ItemsRepeaterScrollHost : FrameworkElement
 		double dx = now.X - _anchorPosition.X, dy = now.Y - _anchorPosition.Y;
 		if (dx == 0 && dy == 0)
 		{
-			// The elements may not have been laid out yet: look again a few times.
-			if (++_attempts < 5)
+			// The elements may not have been laid out yet: look again every 16 ms for about half a second. Idle passes
+			// alone can all run before the next GTK frame lays them out on a loaded machine (seen on CI).
+			if (++_attempts < MaxAttempts)
 			{
 				_correctionPending = true;
-				Peer.Dispatcher.BeginInvoke(new Action(Correct), Wpf.Threading.DispatcherPriority.ApplicationIdle);
+				var retry = new Wpf.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(16) };
+				retry.Tick += (s, e) =>
+				{
+					retry.Stop();
+					Correct();
+				};
+				retry.Start();
 			}
 			return;
 		}
