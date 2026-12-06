@@ -13,7 +13,7 @@ namespace Microsoft.UI.Xaml.Controls;
 [Markup.ContentProperty(Name = "Items")]
 public class MenuBarItem : Control
 {
-	readonly MenuFlyout _flyout = new MenuFlyout { Placement = FlyoutPlacementMode.BottomEdgeAlignedLeft };
+	readonly MenuFlyout _flyout = new MenuBarItemFlyout { Placement = FlyoutPlacementMode.BottomEdgeAlignedLeft };
 	readonly Border _frame = new Border
 	{
 		CornerRadius = new CornerRadius(4), Padding = new Thickness(12, 0, 12, 0), MinHeight = 32,

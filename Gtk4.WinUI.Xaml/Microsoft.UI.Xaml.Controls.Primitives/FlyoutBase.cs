@@ -21,6 +21,7 @@ public class FlyoutBase : DependencyObject
 	EventHandler<object>? _closed;
 	OverlaySurface? _surface;
 	FrameworkElement? _target;
+	Control? _presenter;
 	bool _closingNow;
 	WpfInput.KeyEventHandler? _keyHandler;
 
@@ -151,8 +152,25 @@ public class FlyoutBase : DependencyObject
 	}
 
 	/// <summary>The WPF element shown as the flyout: its chrome and content.</summary>
-	internal virtual Wpf.FrameworkElement BuildPresenter(FrameworkElement target) =>
-		throw new InvalidOperationException("A FlyoutBase has no content; use a Flyout or a MenuFlyout.");
+	internal virtual Wpf.FrameworkElement BuildPresenter(FrameworkElement target)
+	{
+		var presenter = CreatePresenter()
+			?? throw new InvalidOperationException("CreatePresenter returned null: a flyout needs a presenter.");
+		_presenter = presenter;
+		presenter.SetParentCore(target);
+		presenter.Peer.SetValue(
+			global::System.Windows.Documents.TextElement.ForegroundProperty,
+			ThemeResources.TextBrush(OverlaySurface.ThemeOf(target)));
+		return presenter.Peer;
+	}
+
+	/// <summary>The control the flyout shows; a Flyout, MenuFlyout or picker flyout returns its presenter.</summary>
+	protected virtual Control CreatePresenter() =>
+		throw new InvalidOperationException(
+			"A FlyoutBase has no content: use a Flyout or a MenuFlyout, or override CreatePresenter.");
+
+	/// <summary>The presenter of the open flyout (null while closed or when the flyout builds its own card).</summary>
+	internal Control? Presenter => _presenter;
 
 	/// <summary>A key pressed while the flyout is the top overlay; true when it was used (menus navigate).</summary>
 	internal virtual bool HandleMenuKey(global::Windows.System.VirtualKey key) => false;
@@ -231,6 +249,8 @@ public class FlyoutBase : DependencyObject
 		SetValue(IsOpenProperty, false);
 		OnKeyboardReset();
 		OnPresenterClosed();
+		_presenter?.SetParentCore(null);
+		_presenter = null;
 		_target = null;
 		_closed?.Invoke(this, null!);
 	}

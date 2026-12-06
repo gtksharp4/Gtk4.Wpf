@@ -13,7 +13,7 @@ namespace Microsoft.UI.Xaml.Controls;
 public partial class MenuFlyout : FlyoutBase
 {
 	readonly ItemList _items;
-	WpfC.StackPanel? _panel;
+	MenuFlyoutPresenter? _presenter;
 
 	public MenuFlyout()
 	{
@@ -33,28 +33,26 @@ public partial class MenuFlyout : FlyoutBase
 
 	internal override FlyoutPlacementMode PositionPlacement => FlyoutPlacementMode.BottomEdgeAlignedLeft;
 
-	internal override Wpf.FrameworkElement BuildPresenter(FrameworkElement target)
+	protected override Control CreatePresenter()
 	{
-		var theme = OverlaySurface.ThemeOf(target);
-		var chrome = NewChrome(theme, new Wpf.Thickness(0, 4, 0, 4));
-		chrome.MinWidth = 128;
-		chrome.MaxWidth = 456;
-		_panel = new WpfC.StackPanel();
+		var presenter = new MenuFlyoutPresenter();
+		if (MenuFlyoutPresenterStyle != null)
+			presenter.Style = MenuFlyoutPresenterStyle;
 		foreach (var item in _items)
 		{
 			item.PrepareForShow();
-			_panel.Children.Add(item.Peer);
+			presenter.Items.Add(item);
 		}
-		chrome.Child = _panel;
-		return chrome;
+		_presenter = presenter;
+		return presenter;
 	}
 
 	internal override void OnPresenterClosed()
 	{
 		foreach (var item in _items)
 			item.CloseSubmenu();
-		_panel?.Children.Clear();
-		_panel = null;
+		_presenter?.Items.Clear();
+		_presenter = null;
 	}
 
 	/// <summary>Closes the menu as an item was invoked.</summary>
@@ -75,7 +73,7 @@ public partial class MenuFlyout : FlyoutBase
 			base.InsertItem(index, item);
 			item.Owner = _owner;
 			item.Container = this;
-			_owner._panel?.Children.Insert(index, item.Peer);
+			_owner._presenter?.Items.Insert(index, item);
 		}
 
 		protected override void RemoveItem(int index)
@@ -84,7 +82,7 @@ public partial class MenuFlyout : FlyoutBase
 			base.RemoveItem(index);
 			item.Owner = null;
 			item.Container = null;
-			_owner._panel?.Children.Remove(item.Peer);
+			_owner._presenter?.Items.Remove(item);
 		}
 
 		protected override void ClearItems()
@@ -95,7 +93,7 @@ public partial class MenuFlyout : FlyoutBase
 				item.Container = null;
 			}
 			base.ClearItems();
-			_owner._panel?.Children.Clear();
+			_owner._presenter?.Items.Clear();
 		}
 
 		protected override void SetItem(int index, MenuFlyoutItemBase item)
