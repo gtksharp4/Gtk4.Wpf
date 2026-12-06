@@ -186,6 +186,12 @@ public partial class ListViewBase : Selector
 	/// </summary>
 	public void ScrollIntoView(object item, ScrollIntoViewAlignment alignment)
 	{
+		if (item != null && ItemsPanelRoot is OrientedVirtualizingPanel { Owner: not null } virtualPanel
+			&& Items.IndexOf(item) is var at and >= 0 && !IsRealized(at))
+		{
+			virtualPanel.ScrollItemIntoView(at, alignment == ScrollIntoViewAlignment.Leading);
+			return;
+		}
 		if (item == null || ContainerFromItem(item) is not UIElement container)
 			return;
 		if (TryScrollTo(container, alignment))
@@ -323,7 +329,7 @@ public class GridView : ListViewBase
 }
 
 /// <summary>A row of a ListView: Fluent padding (16,0,12,0), 88 pixel minimum width and 40 pixel minimum height.</summary>
-public class ListViewItem : SelectorItem
+public partial class ListViewItem : SelectorItem
 {
 	public ListViewItem()
 	{
@@ -332,7 +338,7 @@ public class ListViewItem : SelectorItem
 }
 
 /// <summary>A tile of a GridView (Fluent margin 0,0,4,4).</summary>
-public class GridViewItem : SelectorItem
+public partial class GridViewItem : SelectorItem
 {
 	public GridViewItem()
 	{

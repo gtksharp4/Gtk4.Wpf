@@ -46,7 +46,7 @@ public class MenuFlyoutItemBase : Control
 
 /// <summary>A command in a menu: text, an optional icon and accelerator text, and a Click event.</summary>
 [Markup.ContentProperty(Name = "Text")]
-public class MenuFlyoutItem : MenuFlyoutItemBase
+public partial class MenuFlyoutItem : MenuFlyoutItemBase
 {
 	RoutedEventHandler? _click;
 

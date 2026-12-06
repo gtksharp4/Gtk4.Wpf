@@ -8,7 +8,8 @@ namespace Microsoft.UI.Xaml.Controls;
 
 /// <summary>
 /// A control that shows a collection of items, each in a container, laid out by a panel. Containers are created for
-/// every item eagerly: there is no virtualisation, so very long lists cost one GTK widget tree per item. Item
+/// every item eagerly unless the panel virtualizes (a VirtualizingStackPanel or WrapGrid realizes only the containers in
+/// view): otherwise a very long list costs one GTK widget tree per item. Item
 /// changes of an <c>INotifyCollectionChanged</c> source are applied incrementally.
 /// </summary>
 [Markup.ContentProperty(Name = "Items")]
@@ -17,6 +18,7 @@ public partial class ItemsControl : Control
 	readonly ItemCollection _items = new ItemCollection();
 	readonly List<DependencyObject> _containers = new List<DependencyObject>();
 	readonly List<object> _containerItems = new List<object>();
+	VirtualizingPanel? _virtualOwner;
 	readonly ItemsPresenter _presenter = new ItemsPresenter();
 	Panel? _panelRoot;
 	string? _displayPath;
@@ -24,6 +26,7 @@ public partial class ItemsControl : Control
 
 	public ItemsControl()
 	{
+		_groupStyles = new GroupStyleVector(this);
 		var peer = (WpfC.ContentControl)Peer;
 		peer.HorizontalContentAlignment = Wpf.HorizontalAlignment.Stretch;
 		peer.VerticalContentAlignment = Wpf.VerticalAlignment.Stretch;
@@ -118,7 +121,7 @@ public partial class ItemsControl : Control
 
 	public object ItemFromContainer(DependencyObject container)
 	{
-		int index = _containers.IndexOf(container);
+		int index = container == null ? -1 : _containers.IndexOf(container);
 		return index < 0 ? null! : _items[index];
 	}
 
@@ -128,7 +131,7 @@ public partial class ItemsControl : Control
 		return index < 0 ? null! : _containers[index];
 	}
 
-	public int IndexFromContainer(DependencyObject container) => _containers.IndexOf(container);
+	public int IndexFromContainer(DependencyObject container) => container == null ? -1 : _containers.IndexOf(container);
 
 	public DependencyObject ContainerFromIndex(int index) =>
 		index >= 0 && index < _containers.Count ? _containers[index] : null!;
@@ -245,10 +248,16 @@ public partial class ItemsControl : Control
 	void InstallPanel()
 	{
 		var panel = ItemsPanel?.Instantiate(null) as Panel ?? CreateDefaultPanel();
+		bool restructure = _virtualOwner != null || _grouped;
 		if (_panelRoot != null)
 			_panelRoot.Children.Clear();
 		_panelRoot = panel;
 		_presenter.SetPanel(panel);
+		if (restructure || panel is VirtualizingPanel || CurrentGroups() != null)
+		{
+			RebuildContainers();
+			return;
+		}
 		foreach (var container in _containers)
 			if (container is UIElement element)
 				panel.Children.Add(element);
@@ -256,8 +265,14 @@ public partial class ItemsControl : Control
 
 	DependencyObject CreateContainer(object item, int index)
 	{
-		var container = IsItemItsOwnContainerOverride(item) ? (DependencyObject)item : GetContainerForItemOverride();
-		PrepareContainerForItemOverride(container, item);
+		DependencyObject? container = null;
+		bool prepared = false;
+		bool own = IsItemItsOwnContainerOverride(item);
+		if (!own)
+			container = ChooseContainer(item, index, out prepared);
+		container ??= own ? (DependencyObject)item : GetContainerForItemOverride();
+		if (!prepared)
+			PrepareContainerForItemOverride(container, item);
 		ApplyContainerStyle(container);
 		return container;
 	}
@@ -265,6 +280,12 @@ public partial class ItemsControl : Control
 	void InsertContainer(int index)
 	{
 		object item = _items[index];
+		if (_virtualOwner != null)
+		{
+			_containers.Insert(index, null!);
+			_containerItems.Insert(index, item);
+			return;
+		}
 		var container = CreateContainer(item, index);
 		_containers.Insert(index, container);
 		_containerItems.Insert(index, item);
@@ -278,7 +299,12 @@ public partial class ItemsControl : Control
 		object item = _containerItems[index];
 		_containers.RemoveAt(index);
 		_containerItems.RemoveAt(index);
-		_panelRoot!.Children.RemoveAt(index);
+		if (container == null)
+			return;
+		if (_virtualOwner != null)
+			_panelRoot!.Children.Remove((UIElement)container);
+		else
+			_panelRoot!.Children.RemoveAt(index);
 		ClearContainerForItemOverride(container, item);
 	}
 
@@ -286,11 +312,30 @@ public partial class ItemsControl : Control
 	{
 		_panelRoot!.Children.Clear();
 		for (int i = 0; i < _containers.Count; i++)
-			ClearContainerForItemOverride(_containers[i], _containerItems[i]);
+			if (_containers[i] != null)
+				ClearContainerForItemOverride(_containers[i], _containerItems[i]);
 		_containers.Clear();
 		_containerItems.Clear();
-		for (int i = 0; i < _items.Count; i++)
-			InsertContainer(i);
+		_recycled.Clear();
+		ResetGroups();
+		_virtualOwner?.DetachOwner();
+		_virtualOwner = null;
+		var groups = CurrentGroups();
+		if (groups != null)
+			BuildGroups(groups);
+		else if (_panelRoot is VirtualizingPanel panel)
+		{
+			_virtualOwner = panel;
+			for (int i = 0; i < _items.Count; i++)
+			{
+				_containers.Add(null!);
+				_containerItems.Add(_items[i]);
+			}
+			panel.AttachOwner(this);
+		}
+		else
+			for (int i = 0; i < _items.Count; i++)
+				InsertContainer(i);
 	}
 
 	void OnVectorChanged(IObservableVector<object> sender, IVectorChangedEventArgs e)
@@ -309,7 +354,9 @@ public partial class ItemsControl : Control
 				break;
 		}
 		OnItemsSynchronizing(e, oldItem, oldItems);
-		switch (e.CollectionChange)
+		bool regroup = _grouped || CurrentGroups() != null;
+		var generatorChange = BeginGeneratorChange(e);
+		switch (regroup ? CollectionChange.Reset : e.CollectionChange)
 		{
 			case CollectionChange.ItemInserted:
 				InsertContainer(index);
@@ -325,6 +372,7 @@ public partial class ItemsControl : Control
 				RebuildContainers();
 				break;
 		}
+		EndGeneratorChange(generatorChange);
 		OnItemsChanged(e);
 		OnItemsSynchronized(e);
 	}

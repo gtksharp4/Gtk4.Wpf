@@ -13,7 +13,7 @@ namespace Microsoft.UI.Xaml.Controls;
 /// template settings are not implemented.
 /// </summary>
 [Markup.ContentProperty(Name = "PrimaryCommands")]
-public class CommandBar : AppBar
+public partial class CommandBar : AppBar
 {
 	readonly CommandVector _primary;
 	readonly CommandVector _secondary;
@@ -164,6 +164,7 @@ public class CommandBar : AppBar
 			_ => _secondary.Count > 0,
 		};
 		_overflowButton.Visibility = visible ? Wpf.Visibility.Visible : Wpf.Visibility.Collapsed;
+		_commandBarTemplateSettings.EffectiveOverflowButtonVisibility = visible ? Visibility.Visible : Visibility.Collapsed;
 	}
 
 	void ApplyBarState(ICommandBarElement element)
