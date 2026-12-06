@@ -291,7 +291,9 @@ public class WebView2WebKitGtkTests : GtkTestBase
 			page.Core.NavigationCompleted += (s, e) => done.Add(e);
 			page.Core.NavigateToString("<body>first</body>");
 			page.Core.NavigateToString("<body>second</body>");
-			Assert.True(Pump(() => done.Count >= 2 && done[^1].IsSuccess, 30000));
+			string Describe() => "starts " + string.Join(",", starts) + "; completed " + string.Join("; ",
+				done.Select(d => d.IsSuccess + "/" + d.HttpStatusCode + "/" + d.WebErrorStatus + "/" + d.NavigationId));
+			Assert.True(Pump(() => done.Count >= 2 && done[^1].IsSuccess, 30000), Describe());
 			Assert.True(done[^1].IsSuccess);
 			Assert.Equal(done[^1].NavigationId, starts[^1]);
 			Assert.NotEqual(done[0].NavigationId, done[^1].NavigationId);

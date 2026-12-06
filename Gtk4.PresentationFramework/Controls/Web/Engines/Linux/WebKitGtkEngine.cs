@@ -101,6 +101,9 @@ sealed partial class WebKitGtkEngine : IWebViewEngine
 	ulong _navigationId;
 	ulong _loadId;
 	ulong _completedId = ulong.MaxValue;
+	// The navigation allowed last and not completed yet: a new navigation that replaces it before WebKit started
+	// loading it gets no load signals, so it is completed as cancelled here, as WebView2 does.
+	ulong _pendingId;
 	string? _pendingRewrite;
 	int _pendingFailure;
 	bool _stringNavigation;
@@ -496,6 +499,8 @@ sealed partial class WebKitGtkEngine : IWebViewEngine
 				if (_completedId == _loadId)
 					break;
 				_completedId = _loadId;
+				if (_pendingId == _loadId)
+					_pendingId = 0;
 				int status = _pendingFailure == 0 ? StatusCode() : 0;
 				// An HTTP error response is not a success in WebView2 (the Edge engine reports a missing
 				// mapped file that way too).
@@ -531,7 +536,10 @@ sealed partial class WebKitGtkEngine : IWebViewEngine
 		bool redirect = webkit_navigation_action_is_redirect(action) != 0;
 		// A redirect keeps the id of the navigation it belongs to, as in WebView2.
 		if (!rewritten && !redirect)
+		{
+			CompleteSuperseded();
 			_navigationId++;
+		}
 		var args = new WebViewNavigationStartingArgs(ReverseMap(uri), webkit_navigation_action_is_user_gesture(action) != 0,
 			redirect, _navigationId);
 		if (!rewritten)
@@ -548,6 +556,7 @@ sealed partial class WebKitGtkEngine : IWebViewEngine
 			// A mapped https host: serve it from the folder through the custom scheme instead.
 			webkit_policy_decision_ignore(decision);
 			_pendingRewrite = target;
+			_pendingId = _navigationId;
 			Post(() =>
 			{
 				if (!_disposed)
@@ -555,8 +564,19 @@ sealed partial class WebKitGtkEngine : IWebViewEngine
 			});
 			return true;
 		}
+		_pendingId = _navigationId;
 		webkit_policy_decision_use(decision);
 		return true;
+	}
+
+	void CompleteSuperseded()
+	{
+		ulong id = _pendingId;
+		_pendingId = 0;
+		if (id == 0 || id == _completedId)
+			return;
+		_completedId = id;
+		NavigationCompleted?.Invoke(this, new WebViewNavigationCompletedArgs(false, 0, 14, id));
 	}
 
 	bool OnLoadFailed(IntPtr error)
