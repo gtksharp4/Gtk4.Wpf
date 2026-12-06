@@ -20,8 +20,9 @@ public class WindowAutomationPeer : FrameworkElementAutomationPeer
 
 	internal override string ContentName() => ((Window)Owner).Title ?? string.Empty;
 
-	internal override Gtk.AccessibleRole? AccessibleRole =>
-		IsDialog() ? Gtk.AccessibleRole.Dialog : Gtk.AccessibleRole.Window;
+	// GTK's window role is abstract (gtk_widget_set_accessible_role rejects it): a plain window keeps the role its
+	// GtkWindow reports.
+	internal override Gtk.AccessibleRole? AccessibleRole => IsDialog() ? Gtk.AccessibleRole.Dialog : null;
 
 	internal override bool AffectsAccessible(DependencyProperty property) =>
 		property == Window.TitleProperty || base.AffectsAccessible(property);
