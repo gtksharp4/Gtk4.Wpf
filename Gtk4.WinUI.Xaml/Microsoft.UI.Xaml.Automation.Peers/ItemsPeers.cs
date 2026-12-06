@@ -4,7 +4,7 @@ using Microsoft.UI.Xaml.Automation.Provider;
 
 namespace Microsoft.UI.Xaml.Automation.Peers;
 
-public class ItemsControlAutomationPeer : FrameworkElementAutomationPeer
+public partial class ItemsControlAutomationPeer : FrameworkElementAutomationPeer
 {
 	public ItemsControlAutomationPeer(ItemsControl owner) : base(owner)
 	{
@@ -61,7 +61,7 @@ public class ListViewBaseAutomationPeer : SelectorAutomationPeer
 	}
 }
 
-public class ListViewAutomationPeer : ListViewBaseAutomationPeer
+public partial class ListViewAutomationPeer : ListViewBaseAutomationPeer
 {
 	public ListViewAutomationPeer(ListView owner) : base(owner)
 	{
@@ -106,7 +106,7 @@ public class ComboBoxItemAutomationPeer : FrameworkElementAutomationPeer
 		patternInterface == PatternInterface.SelectionItem ? _selection : base.GetPatternCore(patternInterface);
 }
 
-public class ComboBoxAutomationPeer : SelectorAutomationPeer, IValueProvider, IExpandCollapseProvider
+public partial class ComboBoxAutomationPeer : SelectorAutomationPeer, IValueProvider, IExpandCollapseProvider
 {
 	readonly NativeProviders.ComboBoxValue _value;
 	readonly NativeProviders.ComboBoxExpand _expand;

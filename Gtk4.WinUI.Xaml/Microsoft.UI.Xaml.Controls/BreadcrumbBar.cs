@@ -26,6 +26,9 @@ public class BreadcrumbBarItem : ContentControl
 		VerticalContentAlignment = VerticalAlignment.Center;
 		MinHeight = 32;
 	}
+
+	/// <summary>What a click of this crumb does (set by the bar; none for the current location), for the automation peer.</summary>
+	internal global::System.Action? ClickAction { get; set; }
 }
 
 /// <summary>
@@ -109,6 +112,8 @@ public class BreadcrumbBar : Control
 			crumb.FontWeight = new global::Windows.UI.Text.FontWeight(current ? (ushort)600 : (ushort)400);
 			crumb.Foreground = FluentBrush.Get(this, current ? "TextFillColorPrimaryBrush" : "TextFillColorSecondaryBrush");
 			if (!current)
+			{
+				crumb.ClickAction = () => _itemClicked?.Invoke(this, new BreadcrumbBarItemClickedEventArgs(index, item));
 				crumb.Tapped += (s, e) =>
 				{
 					if (!IsEnabled)
@@ -116,6 +121,7 @@ public class BreadcrumbBar : Control
 					e.Handled = true;
 					_itemClicked?.Invoke(this, new BreadcrumbBarItemClickedEventArgs(index, item));
 				};
+			}
 			_crumbs.Add(crumb);
 			_row.Children.Add(crumb);
 			if (!current)
