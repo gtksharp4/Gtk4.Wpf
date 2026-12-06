@@ -8,7 +8,7 @@ namespace Microsoft.UI.Xaml.Controls;
 /// <see cref="TextBox"/> the flyout is shown at. The commands are added each time the flyout opens; a target that is
 /// not a TextBox gets the bar without effect (RichEditBox and PasswordBox commands are not implemented).
 /// </summary>
-public sealed class TextCommandBarFlyout : CommandBarFlyout
+public class TextCommandBarFlyout : CommandBarFlyout
 {
 	public TextCommandBarFlyout()
 	{

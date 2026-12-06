@@ -1,7 +1,7 @@
 namespace Microsoft.UI.Xaml.Controls;
 
 /// <summary>An icon element that draws an <see cref="IconSource"/>: a Symbol or Font source (an image source draws nothing).</summary>
-public sealed class IconSourceElement : IconElement
+public class IconSourceElement : IconElement
 {
 	public IconSourceElement()
 	{

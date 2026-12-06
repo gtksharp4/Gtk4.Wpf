@@ -32,10 +32,10 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.UI.Xaml.Automation` | 6 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation.Peers` | 43 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation.Provider` | 10 | 0 | 0 |
-| `Microsoft.UI.Xaml.Controls` | 350 | 0 | 30 |
+| `Microsoft.UI.Xaml.Controls` | 384 | 0 | 30 |
 | `Microsoft.UI.Xaml.Controls.AnimatedVisuals` | 7 | 0 | 0 |
 | `Microsoft.UI.Xaml.Controls.Charts` | 0 | 0 | 21 |
-| `Microsoft.UI.Xaml.Controls.Primitives` | 48 | 0 | 0 |
+| `Microsoft.UI.Xaml.Controls.Primitives` | 49 | 0 | 0 |
 | `Microsoft.UI.Xaml.Controls.Tabular` | 0 | 0 | 18 |
 | `Microsoft.UI.Xaml.Data` | 18 | 0 | 0 |
 | `Microsoft.UI.Xaml.Documents` | 17 | 0 | 0 |
@@ -105,7 +105,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.UI.StartScreen` | 4 | 0 | 0 |
 | `Windows.UI.Text` | 4 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 1 | 0 | 0 |
-| **Total** | 1277 | 3 | 111 |
+| **Total** | 1312 | 3 | 111 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -537,6 +537,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
 | `AnimatedIcon` | class | implemented |  |
+| `AnimatedIconSource` | class | implemented |  |
 | `AnimatedVisualPlayer` | class | implemented |  |
 | `AnnotatedScrollBar` | class | implemented |  |
 | `AnnotatedScrollBarDetailLabelRequestedEventArgs` | class | implemented |  |
@@ -546,6 +547,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `AppBar` | class | implemented |  |
 | `AppBarButton` | class | implemented |  |
 | `AppBarClosedDisplayMode` | enum | implemented |  |
+| `AppBarElementContainer` | class | implemented |  |
 | `AppBarSeparator` | class | implemented |  |
 | `AppBarToggleButton` | class | implemented |  |
 | `AutoSuggestBox` | class | implemented |  |
@@ -589,6 +591,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `CommandBarFlyout` | class | implemented |  |
 | `CommandBarLabelPosition` | enum | implemented |  |
 | `CommandBarOverflowButtonVisibility` | enum | implemented |  |
+| `CommandBarOverflowPresenter` | class | implemented |  |
 | `ContainerContentChangingEventArgs` | class | implemented |  |
 | `ContentControl` | class | implemented |  |
 | `ContentDialog` | class | implemented |  |
@@ -606,7 +609,11 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ControlTemplate` | class | implemented |  |
 | `CoreWebView2InitializedEventArgs` | class | implemented |  |
 | `DataTemplateSelector` | class | implemented |  |
+| `DatePickedEventArgs` | class | implemented |  |
 | `DatePicker` | class | implemented |  |
+| `DatePickerFlyout` | class | implemented |  |
+| `DatePickerFlyoutItem` | class | implemented |  |
+| `DatePickerFlyoutPresenter` | class | implemented |  |
 | `DatePickerSelectedValueChangedEventArgs` | class | implemented |  |
 | `DatePickerValueChangedEventArgs` | class | implemented |  |
 | `DragItemsStartingEventArgs` | class | implemented |  |
@@ -623,12 +630,18 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `FlowLayout` | class | unsupported |  |
 | `FlowLayoutLineAlignment` | enum | unsupported |  |
 | `Flyout` | class | implemented |  |
+| `FlyoutPresenter` | class | implemented |  |
 | `FontIcon` | class | implemented |  |
 | `FontIconSource` | class | implemented |  |
 | `Frame` | class | implemented |  |
 | `Grid` | class | implemented |  |
 | `GridView` | class | implemented |  |
 | `GridViewItem` | class | implemented |  |
+| `Hub` | class | implemented |  |
+| `HubSection` | class | implemented |  |
+| `HubSectionCollection` | class | implemented |  |
+| `HubSectionHeaderClickEventArgs` | class | implemented |  |
+| `HubSectionHeaderClickEventHandler` | class | implemented |  |
 | `HyperlinkButton` | class | implemented |  |
 | `IAnimatedVisual` | interface | implemented |  |
 | `IAnimatedVisual2` | interface | implemented |  |
@@ -639,6 +652,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ISemanticZoomInformation` | interface | implemented |  |
 | `IconElement` | class | implemented |  |
 | `IconSource` | class | implemented |  |
+| `IconSourceElement` | class | implemented |  |
 | `Image` | class | implemented |  |
 | `ImageIcon` | class | implemented |  |
 | `ImageIconSource` | class | implemented |  |
@@ -680,6 +694,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ItemContainerUserSelectMode` | enum | unsupported |  |
 | `ItemsControl` | class | implemented |  |
 | `ItemsPanelTemplate` | class | implemented |  |
+| `ItemsPickedEventArgs` | class | implemented |  |
 | `ItemsPresenter` | class | implemented |  |
 | `ItemsRepeater` | class | implemented |  |
 | `ItemsRepeaterElementClearingEventArgs` | class | implemented |  |
@@ -704,6 +719,9 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `LinedFlowLayoutItemsStretch` | enum | implemented |  |
 | `ListBox` | class | implemented |  |
 | `ListBoxItem` | class | implemented |  |
+| `ListPickerFlyout` | class | implemented |  |
+| `ListPickerFlyoutPresenter` | class | implemented |  |
+| `ListPickerFlyoutSelectionMode` | enum | implemented |  |
 | `ListView` | class | implemented |  |
 | `ListViewBase` | class | implemented |  |
 | `ListViewItem` | class | implemented |  |
@@ -721,9 +739,11 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `MediaTransportControlsHelper` | class | implemented |  |
 | `MenuBar` | class | implemented |  |
 | `MenuBarItem` | class | implemented |  |
+| `MenuBarItemFlyout` | class | implemented |  |
 | `MenuFlyout` | class | implemented |  |
 | `MenuFlyoutItem` | class | implemented |  |
 | `MenuFlyoutItemBase` | class | implemented |  |
+| `MenuFlyoutPresenter` | class | implemented |  |
 | `MenuFlyoutSeparator` | class | implemented |  |
 | `MenuFlyoutSubItem` | class | implemented |  |
 | `NavigationView` | class | implemented |  |
@@ -765,6 +785,9 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `PasswordRevealMode` | enum | implemented |  |
 | `PersonPicture` | class | implemented |  |
 | `PersonPictureTemplateSettings` | class | implemented |  |
+| `PickerConfirmedEventArgs` | class | implemented |  |
+| `PickerFlyout` | class | implemented |  |
+| `PickerFlyoutPresenter` | class | implemented |  |
 | `PipsPager` | class | implemented |  |
 | `PipsPagerButtonVisibility` | enum | implemented |  |
 | `PipsPagerSelectedIndexChangedEventArgs` | class | implemented |  |
@@ -826,6 +849,8 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ScrollingZoomCompletedEventArgs` | class | implemented |  |
 | `ScrollingZoomMode` | enum | implemented |  |
 | `ScrollingZoomOptions` | class | implemented |  |
+| `SectionsInViewChangedEventArgs` | class | implemented |  |
+| `SectionsInViewChangedEventHandler` | class | implemented |  |
 | `SelectionChangedEventArgs` | class | implemented |  |
 | `SelectionChangedEventHandler` | class | implemented |  |
 | `SelectionMode` | enum | implemented |  |
@@ -882,7 +907,11 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `TextBoxTextChangingEventArgs` | class | implemented |  |
 | `TextChangedEventArgs` | class | implemented |  |
 | `TextChangedEventHandler` | delegate | implemented |  |
+| `TextCommandBarFlyout` | class | implemented |  |
+| `TimePickedEventArgs` | class | implemented |  |
 | `TimePicker` | class | implemented |  |
+| `TimePickerFlyout` | class | implemented |  |
+| `TimePickerFlyoutPresenter` | class | implemented |  |
 | `TimePickerSelectedValueChangedEventArgs` | class | implemented |  |
 | `TimePickerValueChangedEventArgs` | class | implemented |  |
 | `TitleBar` | class | implemented |  |
@@ -902,6 +931,11 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `TreeViewNode` | class | implemented |  |
 | `TreeViewSelectionChangedEventArgs` | class | implemented |  |
 | `TreeViewSelectionMode` | enum | implemented |  |
+| `TwoPaneView` | class | implemented |  |
+| `TwoPaneViewMode` | enum | implemented |  |
+| `TwoPaneViewPriority` | enum | implemented |  |
+| `TwoPaneViewTallModeConfiguration` | enum | implemented |  |
+| `TwoPaneViewWideModeConfiguration` | enum | implemented |  |
 | `UIElementCollection` | class | implemented |  |
 | `UniformGridLayout` | class | implemented |  |
 | `UniformGridLayoutItemsJustification` | enum | implemented |  |
@@ -976,6 +1010,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `FlyoutShowOptions` | class | implemented |  |
 | `IScrollController` | interface | implemented |  |
 | `IScrollControllerPanningInfo` | interface | implemented |  |
+| `PickerFlyoutBase` | class | implemented |  |
 | `PlacementMode` | enum | implemented |  |
 | `Popup` | class | implemented |  |
 | `PopupPlacementMode` | enum | implemented |  |

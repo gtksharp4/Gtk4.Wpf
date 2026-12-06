@@ -1,7 +1,7 @@
 namespace Microsoft.UI.Xaml.Controls;
 
 /// <summary>The icon source of an <see cref="AnimatedIcon"/>: the animated visual with its fallback.</summary>
-public sealed class AnimatedIconSource : IconSource
+public class AnimatedIconSource : IconSource
 {
 	public AnimatedIconSource()
 	{
