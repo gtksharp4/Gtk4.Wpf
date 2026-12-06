@@ -24,19 +24,21 @@ public sealed class ThreadPoolTests
 		public Saturation()
 		{
 			ThreadPool.StarvationDelay = TimeSpan.FromMinutes(5);
-			int count = ThreadPool.MaxWorkers;
-			using var started = new CountdownEvent(count);
-			for (int i = 0; i < count; i++)
+			// An earlier test can leave starvation-added workers idle past MaxWorkers (they retire after 10 s), so block
+			// until every live worker runs one of these items, not just MaxWorkers of them.
+			while (_gates.Count < ThreadPool.MaxWorkers || ThreadPool.WorkerCount > _gates.Count)
 			{
+				Assert.True(_gates.Count < 1024, "the pool kept adding workers");
 				var gate = new SemaphoreSlim(0);
+				using var started = new ManualResetEventSlim();
 				_gates.Add(gate);
 				_items.Add(ThreadPool.RunAsync(_ =>
 				{
-					started.Signal();
+					started.Set();
 					gate.Wait(Limit);
 				}));
+				Assert.True(started.Wait(Limit), "the pool did not start a blocker");
 			}
-			Assert.True(started.Wait(Limit), "the pool did not start every blocker");
 		}
 
 		public void ReleaseOne() => _gates[0].Release();

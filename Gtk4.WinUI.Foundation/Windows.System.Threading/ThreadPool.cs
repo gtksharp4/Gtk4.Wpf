@@ -44,6 +44,16 @@ public static class ThreadPool
 	/// <summary>The most work items that run at the same time.</summary>
 	internal static int MaxWorkers { get; set; } = Math.Max(4, Environment.ProcessorCount);
 
+	/// <summary>The live workers, busy or idle; starvation can take it past <see cref="MaxWorkers"/> for a while.</summary>
+	internal static int WorkerCount
+	{
+		get
+		{
+			lock (_gate)
+				return _workers;
+		}
+	}
+
 	/// <summary>How long an item waits with every worker busy before the pool adds a worker.</summary>
 	internal static TimeSpan StarvationDelay { get; set; } = TimeSpan.FromMilliseconds(500);
 
