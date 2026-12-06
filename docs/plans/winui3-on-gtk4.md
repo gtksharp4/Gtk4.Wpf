@@ -679,6 +679,35 @@ The root fix was visual-state values held under a local write; the rest are in [
 - The generated [support matrix](../winui/support-matrix.md) and [WPF conformance](../wpf-conformance.md) need no
   regeneration after these commits (their gates pass). The full suites were not re-run for this entry.
 
+**WebView2 on GTK (branch `winui/webview2`: `winui/wv2-core` plus the `winui/wv2-windows`, `winui/wv2-linux` and
+`winui/wv2-macos` lanes, then `main`):**
+- `Microsoft.UI.Xaml.Controls.WebView2` and the `Microsoft.Web.WebView2.Core` subset (`CoreWebView2`, environment,
+  options, settings, event args, enums) in `Gtk4.WinUI.Xaml`, checked by the Foundation conformance suites against the
+  real `Microsoft.Web.WebView2` 1.0.3719.77 projection. The support matrix lists all 16 types as implemented.
+- The internal `IWebViewEngine` in `Gtk4.PresentationFramework/Controls/Web/Engines/` with one engine per OS: Edge
+  WebView2 (hand-written COM, the browser in a host child window of the toplevel clipped to the visible part of the
+  element), WebKitGTK 6.0 (P/Invoke, the `WebKitWebView` is an ordinary GTK child), WKWebView (Objective-C runtime, a
+  borderless child `NSWindow`). The interface did not change in any lane. Usage, requirements and the deviations
+  per OS: [`webview2.md`](../winui/webview2.md).
+- Only `WebView2Loader.dll` of the package reaches an app; the WinUI drop-in integration test builds a consumer that
+  uses both namespaces (no CS0433) and runs it against the installed runtime.
+- Integration fixes: the WebKitGTK engine reports an HTTP status of 400 or more as unsuccessful (measured against the
+  Edge engine, whose missing mapped file completes with `IsSuccess = false`), and completes a navigation replaced
+  before WebKit started loading it as cancelled under its own id (the lane's test had never run on Linux). Merging
+  `main` brought `ThreadPoolTests` failures in two of its tests: a pulse to an idle worker was counted twice when two
+  items were queued before it woke, so the second item was stranded; each pulse now claims its worker.
+- Gate (Windows): solution build 0 warnings; WindowsBase 326, MarkupCompiler 876 (+1 skipped), ProjectConverter 200,
+  WinUI.Foundation 343, Wpf.Conformance 3, WinUI.MarkupCompiler 177, WinUI 2149 (+39 skipped), WinUI.Testing 36,
+  WinUICensus 20, the two drop-in integration tests pass. PresentationFramework 7548 of 7550 run (the known
+  `TextScrollingTests` flake and a 0x0 `DatePickerChromeGtkTests` capture that passes alone). Wpf.Testing 109 of 110:
+  `VisualBrushSampleTests.Painting_the_tabs_never_adds_a_window_or_steals_activation` lost activation on a desktop in
+  use, unrelated to WebView2.
+- Gate (Linux, Docker `sdk:10.0-noble`, WebKitGTK 2.52.6, GTK 4.14.5, Xvfb, `GTK4_REQUIRE_WEBVIEW=1`):
+  WinUI.Foundation 343, WinUI 2098 (+90 skipped) including the 10 real WebKitGTK tests.
+- Open: the macOS engine has never run (written on Windows; the macOS CI job runs `WKWebViewEngineTests` with
+  `GTK4_REQUIRE_WEBVIEW=1`); the Edge focus test skips for a never-activated window; re-parenting to another toplevel
+  is untested.
+
 ## Risks and open questions
 
 Historical: written at the start of the plan. Item 1 was settled in phase 1 (WinUI elements own internal WPF peers; no
