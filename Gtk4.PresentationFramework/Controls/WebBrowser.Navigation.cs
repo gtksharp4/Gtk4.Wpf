@@ -142,11 +142,32 @@ public partial class WebBrowser
 		return false;
 	});
 
-	void Defer(Action action) => Scheduler(() =>
+	void Defer(Action action) => Scheduler(() => RunDeferred(action));
+
+	// A deferred call reached while a synchronous script call pumps the loop (a window.external message or a load
+	// event arriving during InvokeScript or a Document read) waits until that call returned, so its handler may
+	// call InvokeScript itself instead of hitting the re-entrancy guard.
+	void RunDeferred(Action action)
 	{
-		if (!_disposed)
-			action();
-	});
+		if (_disposed)
+			return;
+		if (_evaluating)
+		{
+			_postponed.Add(action);
+			return;
+		}
+		action();
+	}
+
+	void ReschedulePostponed()
+	{
+		if (_postponed.Count == 0)
+			return;
+		var actions = _postponed.ToArray();
+		_postponed.Clear();
+		foreach (var action in actions)
+			Scheduler(() => RunDeferred(action));
+	}
 
 	void OnNavigationStarting(object? sender, WebViewNavigationStartingArgs e)
 	{

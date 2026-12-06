@@ -315,6 +315,39 @@ public class WebBrowserScriptTests : IDisposable
 		Assert.Single(Engine.Posted);
 	}
 
+	public class CallbackHost
+	{
+		public WebBrowser? Browser { get; set; }
+
+		public string Back() => (string)Browser!.InvokeScript("inner")!;
+	}
+
+	[Fact]
+	public void A_window_external_call_reached_during_InvokeScript_waits_until_it_returned()
+	{
+		var queue = new System.Collections.Generic.Queue<Action>();
+		WebBrowser.Scheduler = queue.Enqueue;
+		_wb.ObjectForScripting = new CallbackHost { Browser = _wb };
+		Engine.Posted.Clear();
+		Engine.RaiseMessage("x", "{\"__gtk4ext\":1,\"id\":3,\"method\":\"Back\",\"args\":[]}", null);
+		Assert.Single(queue);
+		// The outer call's pump runs the deferred external call (as the GLib idle would during the wait).
+		Engine.ScriptResult = s =>
+		{
+			if (s.Contains("outer") && queue.Count > 0)
+				queue.Dequeue()();
+			return s.Contains("inner") ? Ok("\"in\"") : Ok("\"out\"");
+		};
+
+		Assert.Equal("out", _wb.InvokeScript("outer"));
+		Assert.Empty(Engine.Posted);
+		Assert.Single(queue);
+		queue.Dequeue()();
+		var reply = Assert.Single(Engine.Posted);
+		Assert.Contains("\"in\"", reply);
+		Assert.DoesNotContain("re-entered", reply);
+	}
+
 	[Fact]
 	public void InvokeScript_from_a_Navigating_handler_throws_at_once()
 	{

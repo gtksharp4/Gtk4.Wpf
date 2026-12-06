@@ -78,7 +78,9 @@ the UI thread, arguments converted from JSON to the parameter types (overload ch
 first, then case-insensitive). **Deviation:** the call returns a `Promise` resolved with the JSON-converted result (a
 thrown exception rejects it with its message); IE returns the value synchronously. Properties, fields, generic methods and methods marked `ComVisible(false)` are not exposed, and neither are methods
 declared by the layer's own types (an `ObjectForScripting = this` on a `Window` subclass reaches the subclass's methods,
-not `Close()` or `Hide()`). The method runs after the engine's callback returned, so it may call `InvokeScript`. The shim is installed as a document-created script, so it is there in documents loaded after the
+not `Close()` or `Hide()`). The method runs after the engine's callback returned, and a call (or a `Navigated`/`LoadCompleted` event) that
+arrives while `InvokeScript` or a `Document` read is waiting runs after that call returned, so it may call `InvokeScript`
+itself. The shim is installed as a document-created script, so it is there in documents loaded after the
 property was set, and it is also run in the current document. It needs `window.chrome.webview` (native in Edge, the
 engines' shim elsewhere).
 

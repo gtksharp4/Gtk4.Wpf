@@ -20,6 +20,7 @@ public partial class WebBrowser
 	internal static TimeSpan ScriptTimeout { get; set; } = TimeSpan.FromSeconds(15);
 
 	bool _evaluating;
+	readonly System.Collections.Generic.List<Action> _postponed = new System.Collections.Generic.List<Action>();
 	WebBrowserDom? _dom;
 	object? _objectForScripting;
 	string? _externalScriptId;
@@ -137,6 +138,7 @@ public partial class WebBrowser
 		finally
 		{
 			_evaluating = false;
+			ReschedulePostponed();
 		}
 	}
 
