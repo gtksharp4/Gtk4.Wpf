@@ -66,12 +66,12 @@ sealed class GdkMonitorSource : IMonitorSource
 /// <summary>
 /// A display. Bounds are in the logical pixels GTK uses for windows (the same unit as <see cref="AppWindow.Size"/>),
 /// not in physical pixels. GTK 4 reports no work area (the screen without the taskbar), so <see cref="WorkArea"/>
-/// equals <see cref="OuterBounds"/>, and no primary display, so the first monitor is primary. The display watcher
-/// is not provided. A window's display is found from its <see cref="AppWindow.Position"/> and
+/// equals <see cref="OuterBounds"/>, and no primary display, so the first monitor is primary. A
+/// <see cref="CreateWatcher"/> watcher follows the monitor list. A window's display is found from its <see cref="AppWindow.Position"/> and
 /// <see cref="AppWindow.Size"/>; where GTK does not let the app read the position (Wayland), a window is taken to be
 /// on the primary display.
 /// </summary>
-public sealed class DisplayArea
+public sealed partial class DisplayArea
 {
 	readonly MonitorInfo _info;
 
