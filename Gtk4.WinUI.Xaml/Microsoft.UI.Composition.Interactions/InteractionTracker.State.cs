@@ -211,17 +211,12 @@ public sealed partial class InteractionTracker
 		SetValues(ClampPosition(position), scale, 0);
 	}
 
-	/// <summary>Input ends: inertia from the velocity (pixels and scale per second), or idle when it is too slow.</summary>
+	/// <summary>Input ends: inertia from the velocity (pixels and scale per second); idle when nothing moves on.</summary>
 	internal void EndInteraction(Vector3 velocity, float scaleVelocity, Vector3 center)
 	{
 		if (_mode != Mode.Interacting)
 			return;
-		bool moving = Math.Abs(velocity.X) >= PositionRestSpeed || Math.Abs(velocity.Y) >= PositionRestSpeed
-			|| Math.Abs(scaleVelocity) >= ScaleRestSpeed;
-		if (moving)
-			StartInertia(0, velocity, scaleVelocity * 100f, false, center);
-		else
-			EnterIdle(0);
+		StartInertia(0, velocity, scaleVelocity * 100f, false, center);
 	}
 
 	/// <summary>Whether input can still move the tracker on an axis (0 X, 1 Y, 2 scale) in the direction.</summary>

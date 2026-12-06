@@ -20,6 +20,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.Graphics.DirectX` | 0 | 0 | 3 |
 | `Microsoft.UI` | 7 | 0 | 0 |
 | `Microsoft.UI.Composition` | 106 | 1 | 5 |
+| `Microsoft.UI.Composition.Interactions` | 26 | 0 | 0 |
 | `Microsoft.UI.Composition.Scenes` | 0 | 0 | 9 |
 | `Microsoft.UI.Composition.SystemBackdrops` | 9 | 0 | 0 |
 | `Microsoft.UI.Content` | 11 | 0 | 0 |
@@ -106,7 +107,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.UI.StartScreen` | 4 | 0 | 0 |
 | `Windows.UI.Text` | 4 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 1 | 0 | 0 |
-| **Total** | 1477 | 3 | 111 |
+| **Total** | 1503 | 3 | 111 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -244,6 +245,37 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Visual` | class | implemented |  |
 | `VisualCollection` | class | implemented |  |
 | `VisualUnorderedCollection` | class | implemented |  |
+
+## Microsoft.UI.Composition.Interactions
+
+| Type | Kind | Status | Missing members or reason |
+|---|---|---|---|
+| `CompositionConditionalValue` | class | implemented |  |
+| `CompositionInteractionSourceCollection` | class | implemented |  |
+| `ICompositionInteractionSource` | interface | implemented |  |
+| `IInteractionTrackerOwner` | interface | implemented |  |
+| `InteractionBindingAxisModes` | enum | implemented |  |
+| `InteractionChainingMode` | enum | implemented |  |
+| `InteractionSourceConfiguration` | class | implemented |  |
+| `InteractionSourceMode` | enum | implemented |  |
+| `InteractionSourceRedirectionMode` | enum | implemented |  |
+| `InteractionTracker` | class | implemented |  |
+| `InteractionTrackerClampingOption` | enum | implemented |  |
+| `InteractionTrackerCustomAnimationStateEnteredArgs` | class | implemented |  |
+| `InteractionTrackerIdleStateEnteredArgs` | class | implemented |  |
+| `InteractionTrackerInertiaModifier` | class | implemented |  |
+| `InteractionTrackerInertiaMotion` | class | implemented |  |
+| `InteractionTrackerInertiaNaturalMotion` | class | implemented |  |
+| `InteractionTrackerInertiaRestingValue` | class | implemented |  |
+| `InteractionTrackerInertiaStateEnteredArgs` | class | implemented |  |
+| `InteractionTrackerInteractingStateEnteredArgs` | class | implemented |  |
+| `InteractionTrackerPositionUpdateOption` | enum | implemented |  |
+| `InteractionTrackerRequestIgnoredArgs` | class | implemented |  |
+| `InteractionTrackerValuesChangedArgs` | class | implemented |  |
+| `InteractionTrackerVector2InertiaModifier` | class | implemented |  |
+| `InteractionTrackerVector2InertiaNaturalMotion` | class | implemented |  |
+| `VisualInteractionSource` | class | implemented |  |
+| `VisualInteractionSourceRedirectionMode` | enum | implemented |  |
 
 ## Microsoft.UI.Composition.Scenes
 
