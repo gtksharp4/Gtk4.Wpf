@@ -145,10 +145,11 @@ public partial class ListViewBase
 		if (_loadingMore || IncrementalLoadingTrigger != IncrementalLoadingTrigger.Edge || LoadingSource() == null)
 			return;
 		var scroll = (WpfC.ScrollViewer)Peer;
-		if (!Peer.IsLoaded || scroll.ViewportHeight <= 0)
+		double viewport = scroll.ViewportHeight > 0 ? scroll.ViewportHeight : scroll.ActualHeight;
+		if (!Peer.IsLoaded || viewport <= 0)
 			return;
-		double remaining = scroll.ExtentHeight - scroll.VerticalOffset - scroll.ViewportHeight;
-		if (remaining > IncrementalLoadingThreshold * scroll.ViewportHeight + 1)
+		double remaining = scroll.ExtentHeight - scroll.VerticalOffset - viewport;
+		if (remaining > IncrementalLoadingThreshold * viewport + 1)
 			return;
 		_ = LoadMore();
 	}
@@ -160,7 +161,8 @@ public partial class ListViewBase
 			return new LoadMoreItemsResult(0);
 		var scroll = (WpfC.ScrollViewer)Peer;
 		double perItem = Items.Count > 0 && scroll.ExtentHeight > 0 ? scroll.ExtentHeight / Items.Count : 40;
-		double perPage = scroll.ViewportHeight > 0 ? scroll.ViewportHeight / Math.Max(1, perItem) : 10;
+		double view = scroll.ViewportHeight > 0 ? scroll.ViewportHeight : scroll.ActualHeight;
+		double perPage = view > 0 ? view / Math.Max(1, perItem) : 10;
 		uint count = (uint)Math.Max(1, Math.Ceiling(DataFetchSize * perPage));
 		_loadingMore = true;
 		try

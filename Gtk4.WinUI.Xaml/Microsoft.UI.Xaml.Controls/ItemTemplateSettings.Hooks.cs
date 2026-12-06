@@ -74,7 +74,7 @@ public partial class MenuFlyoutItem
 		}
 	}
 
-	/// <summary>The accelerator text is as wide as the text measures; no accelerator, no width.</summary>
+	/// <summary>The accelerator text is as wide as Pango lays it out in the item font; no accelerator, no width.</summary>
 	void UpdateTemplateSettings()
 	{
 		string text = AcceleratorText;
@@ -83,9 +83,9 @@ public partial class MenuFlyoutItem
 			_templateSettings.KeyboardAcceleratorTextMinWidth = 0;
 			return;
 		}
-		var measure = new TextBlock { Text = text };
-		measure.Measure(new global::Windows.Foundation.Size(double.PositiveInfinity, double.PositiveInfinity));
-		_templateSettings.KeyboardAcceleratorTextMinWidth = measure.DesiredSize.Width;
+		using var layout = Peer.Widget.CreatePangoLayout(text);
+		layout.GetPixelSize(out int width, out _);
+		_templateSettings.KeyboardAcceleratorTextMinWidth = width;
 	}
 }
 
