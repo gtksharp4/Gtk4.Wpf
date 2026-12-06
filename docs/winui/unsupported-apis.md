@@ -305,8 +305,8 @@ Implemented types whose behaviour has a documented gap (the type exists, so it i
   `IsPositionRoundingSuggested` is true while inertia is slower than 100 px/s and after it. `StartAnimation("Position")` on a
   tracker is not blocked (the real one rejects it): use `TryUpdatePositionWithAnimation`. `VisualInteractionSource.CreateFromIVisualElement` is not
   implemented (`IVisualElement` is not in the layer).
-- Primitives (`Microsoft.UI.Xaml.Controls.Primitives`): `ScrollContentPresenter` is not implemented (the WPF peer's presenter is a GTK gap
-  and layout overrides are unsupported on `ContentPresenter`). `PivotPanel` is not in the 2.7.0 projection. `LoopingSelector`,
+- Primitives (`Microsoft.UI.Xaml.Controls.Primitives`): `ScrollContentPresenter` wraps its content in an inner `ScrollViewer` (bars off; line 16, wheel 48, page = viewport; `ScrollOwner` and `SizesContentToTemplatedParent` are stored) and is not used by the layer's own templates (GTK scrolls natively). `PivotPanel` reports left-edge snap points. `SwapChainPanel` has no DirectX swap chain (a `Grid` with `CompositionScale*`); `SwapChainBackgroundPanel` is a plain `Grid`; `RevealListViewItemPresenter` draws as `ListViewItemPresenter` (no reveal). `AutoSuggestBoxHelper`/`ComboBoxHelper` `KeepInteriorCornersSquare` and `CommandBarFlyoutCommandBarAutomationProperties.ControlType` are stored only. `MapControl` and the `Map*` types stay unsupported (need a map service). `TreeViewList` is not implemented (the layer's `TreeView` is not list-based).
+   `LoopingSelector`,
   `LoopingSelectorItem`, `LoopingSelectorPanel`, `TickBar`, `CalendarPanel`, `CarouselPanel`, `PivotHeaderPanel`,
   `PivotHeaderItem`, `InfoBarPanel`, `ColorSpectrum`, `ColorPickerSlider` have real layout and input but are approximations of
   the Microsoft templates' behaviour: `LoopingSelector` shows an odd number of rows and moves by tap, wheel and keys (no
@@ -350,8 +350,8 @@ driver and a UI Automation client sees them through the bridge). Gaps:
   primitives; the real `IItemContainerProvider` of the column is left out. Not implemented, because the control or the
   interface behind them is not in the layer: `LoopingSelectorItemDataAutomationPeer` (`IVirtualizedItemProvider`),
   `TreeViewListAutomationPeer` and `TreeViewItemDataAutomationPeer` (`TreeViewList` is not a type of the layer).
-  `MenuFlyoutSubItem` and `TitleBar` have no peer type in 2.7.0 (checked against the real metadata), so they get the
-  generic element peer.
+  `MenuFlyoutSubItem` has no peer type in 2.7.0 (checked against the real metadata), so it gets the
+  generic element peer; `TitleBar` has `TitleBarAutomationPeer` (type TitleBar).
 - The control types of `AnimatedVisualPlayer` (Image), `PersonPicture` (Image), `PipsPager` (List), `ItemContainer` and
   `SelectorBarItem` (ListItem), `BreadcrumbBarItem` (Button), `MediaPlayerElement` and `MediaTransportControls` (Group),
   and `ToggleMenuFlyoutItem` (CheckBox), `TeachingTip` (Window), `InfoBar` (StatusBar), `ScrollPresenter` (Pane), the
