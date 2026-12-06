@@ -61,7 +61,9 @@ namespace Gtk4.MarkupCompiler.WinUI
 						EmitBinding(e, v, fq, prop, me);
 						return;
 					}
-					value = ExtensionExpr(me, typeof(object), e);
+					_extensionTarget = new ExtensionTarget { Object = v, DeclaringFq = fq, Property = prop, PropertyType = null };
+					try { value = ExtensionExpr(me, typeof(object), e); }
+					finally { _extensionTarget = null; }
 				}
 				else
 				{
