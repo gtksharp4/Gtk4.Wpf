@@ -10,64 +10,58 @@ public static partial class FocusManager
 	static EventHandler<LosingFocusEventArgs>? _losingFocus;
 	static EventHandler<FocusManagerGotFocusEventArgs>? _gotFocus;
 	static EventHandler<FocusManagerLostFocusEventArgs>? _lostFocus;
-	static bool _hooked;
 
 	/// <summary>Raised before any element takes focus; a handler can cancel or redirect the move.</summary>
 	public static event EventHandler<GettingFocusEventArgs> GettingFocus
 	{
-		add { _gettingFocus += value; Hook(); }
+		add { _gettingFocus += value; }
 		remove => _gettingFocus -= value;
 	}
 
 	/// <summary>Raised before the focused element loses focus; a handler can cancel or redirect the move.</summary>
 	public static event EventHandler<LosingFocusEventArgs> LosingFocus
 	{
-		add { _losingFocus += value; Hook(); }
+		add { _losingFocus += value; }
 		remove => _losingFocus -= value;
 	}
 
 	public static event EventHandler<FocusManagerGotFocusEventArgs> GotFocus
 	{
-		add { _gotFocus += value; Hook(); }
+		add { _gotFocus += value; }
 		remove => _gotFocus -= value;
 	}
 
 	public static event EventHandler<FocusManagerLostFocusEventArgs> LostFocus
 	{
-		add { _lostFocus += value; Hook(); }
+		add { _lostFocus += value; }
 		remove => _lostFocus -= value;
 	}
 
-	/// <summary>Class handlers on the engine's element type see every focus change of every window, once.</summary>
-	static void Hook()
+	/// <summary>Every window reports its focus changes to the static events, once per change.</summary>
+	internal static void Attach(Wpf.Window window)
 	{
-		if (_hooked)
-			return;
-		_hooked = true;
-		Wpf.EventManager.RegisterClassHandler(typeof(Wpf.UIElement), WpfInput.Keyboard.PreviewGotKeyboardFocusEvent,
+		window.AddHandler(WpfInput.Keyboard.PreviewGotKeyboardFocusEvent,
 			new WpfInput.KeyboardFocusChangedEventHandler((s, e) =>
 			{
-				if (ReferenceEquals(s, e.NewFocus) && _gettingFocus != null)
+				if (_gettingFocus != null)
 					UIElement.RaiseGlobalGettingFocus(e, _gettingFocus);
 			}), true);
-		Wpf.EventManager.RegisterClassHandler(typeof(Wpf.UIElement), WpfInput.Keyboard.PreviewLostKeyboardFocusEvent,
+		window.AddHandler(WpfInput.Keyboard.PreviewLostKeyboardFocusEvent,
 			new WpfInput.KeyboardFocusChangedEventHandler((s, e) =>
 			{
-				if (ReferenceEquals(s, e.OldFocus) && _losingFocus != null)
+				if (_losingFocus != null)
 					UIElement.RaiseGlobalLosingFocus(e, _losingFocus);
 			}), true);
-		Wpf.EventManager.RegisterClassHandler(typeof(Wpf.UIElement), WpfInput.Keyboard.GotKeyboardFocusEvent,
+		window.AddHandler(WpfInput.Keyboard.GotKeyboardFocusEvent,
 			new WpfInput.KeyboardFocusChangedEventHandler((s, e) =>
 			{
-				if (ReferenceEquals(s, e.NewFocus) && _gotFocus != null && UIElement.OwnerOf(e.NewFocus as Wpf.DependencyObject)
-					is { } element)
+				if (_gotFocus != null && UIElement.OwnerOf(e.NewFocus as Wpf.DependencyObject) is { } element)
 					_gotFocus(null, new FocusManagerGotFocusEventArgs(element, Guid.NewGuid()));
 			}), true);
-		Wpf.EventManager.RegisterClassHandler(typeof(Wpf.UIElement), WpfInput.Keyboard.LostKeyboardFocusEvent,
+		window.AddHandler(WpfInput.Keyboard.LostKeyboardFocusEvent,
 			new WpfInput.KeyboardFocusChangedEventHandler((s, e) =>
 			{
-				if (ReferenceEquals(s, e.OldFocus) && _lostFocus != null && UIElement.OwnerOf(e.OldFocus as Wpf.DependencyObject)
-					is { } element)
+				if (_lostFocus != null && UIElement.OwnerOf(e.OldFocus as Wpf.DependencyObject) is { } element)
 					_lostFocus(null, new FocusManagerLostFocusEventArgs(element, Guid.NewGuid()));
 			}), true);
 	}

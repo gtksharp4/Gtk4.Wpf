@@ -12,7 +12,7 @@ public static partial class FocusManager
 	/// <summary>
 	/// The element a directional move would go to. The XYFocus* element of the focused element wins when it names a
 	/// usable one (and no hint rectangle is given). Otherwise the candidates under the search root are ranked by their
-	/// bounds in window coordinates against the bounds of the focused element, or the hint rectangle, with the
+	/// bounds in window content coordinates against the bounds of the focused element, or the hint rectangle, with the
 	/// strategy of the move: Projection takes the nearest candidate whose span overlaps the start along the other axis,
 	/// NavigationDirectionDistance the nearest in the direction whatever the offset, RectilinearDistance the least
 	/// sum of the two axis gaps, and Auto prefers a candidate in the projection and falls back to the nearest one in
@@ -28,7 +28,9 @@ public static partial class FocusManager
 		var scope = options?.SearchRoot ?? (current == null ? null : RootOf(current));
 		if (scope == null)
 			return null;
-		var source = hint ?? (current == null ? (Rect?)null : BoundsOf(current));
+		if ((current ?? scope as UIElement) is not { } anchor || RootOf(anchor) is not UIElement root)
+			return null;
+		var source = hint ?? (current == null ? (Rect?)null : BoundsOf(current, root));
 		if (source is not { } start || start.Width <= 0 || start.Height <= 0)
 			return current == null || hint != null ? null : FindByEngine(current, direction, options);
 		var exclusion = ExclusionOf(options);
@@ -36,7 +38,7 @@ public static partial class FocusManager
 		var ranked = new List<(UIElement Element, Rect Bounds)>();
 		foreach (var candidate in UIElement.FocusCandidates(scope))
 		{
-			if (ReferenceEquals(candidate, current) || BoundsOf(candidate) is not { } bounds
+			if (ReferenceEquals(candidate, current) || BoundsOf(candidate, root) is not { } bounds
 				|| bounds.Width <= 0 || bounds.Height <= 0)
 				continue;
 			if (exclusion is { } excluded && Intersects(excluded, bounds))
@@ -86,18 +88,17 @@ public static partial class FocusManager
 		};
 	}
 
-	/// <summary>The bounds of an element in window coordinates; null while it has no layout.</summary>
-	static Rect? BoundsOf(UIElement element)
+	/// <summary>
+	/// The GTK bounds of an element relative to the root element of its tree (the window content); null while it has
+	/// no widget or no layout.
+	/// </summary>
+	static Rect? BoundsOf(UIElement element, UIElement root)
 	{
-		try
-		{
-			var size = element.Peer;
-			return element.TransformToVisual(null!).TransformBounds(new Rect(0, 0, size.ActualWidth, size.ActualHeight));
-		}
-		catch (Exception ex) when (ex is InvalidOperationException || ex is ArgumentException)
-		{
+		var peer = element.Peer;
+		var rootPeer = root.Peer;
+		if (!(peer.HasBackingWidget || peer.IsWidgetCreated) || !(rootPeer.HasBackingWidget || rootPeer.IsWidgetCreated))
 			return null;
-		}
+		return peer.FocusWidget.ComputeBounds(rootPeer.Widget, out var b) ? new Rect(b.X, b.Y, b.Width, b.Height) : (Rect?)null;
 	}
 
 	static bool Intersects(Rect a, Rect b) =>
@@ -130,6 +131,11 @@ public static partial class FocusManager
 		? Math.Max(b.Top - start.Bottom, start.Top - b.Bottom)
 		: Math.Max(b.Left - start.Right, start.Left - b.Right));
 
+	/// <summary>Whether the spans of the start and a candidate overlap across the direction of the move.</summary>
+	static bool Overlaps(FocusNavigationDirection direction, Rect start, Rect b) => Horizontal(direction)
+		? Math.Min(b.Bottom, start.Bottom) - Math.Max(b.Top, start.Top) > 0
+		: Math.Min(b.Right, start.Right) - Math.Max(b.Left, start.Left) > 0;
+
 	static double CrossCenterOffset(FocusNavigationDirection direction, Rect start, Rect b) => Horizontal(direction)
 		? Math.Abs((b.Top + b.Bottom) / 2 - (start.Top + start.Bottom) / 2)
 		: Math.Abs((b.Left + b.Right) / 2 - (start.Left + start.Right) / 2);
@@ -139,7 +145,7 @@ public static partial class FocusManager
 		XYFocusNavigationStrategy strategy)
 	{
 		IEnumerable<(UIElement Element, Rect Bounds)> pool = ahead;
-		var projected = ahead.Where(c => CrossGap(direction, start, c.Bounds) <= 0).ToList();
+		var projected = ahead.Where(c => Overlaps(direction, start, c.Bounds)).ToList();
 		switch (strategy)
 		{
 			case XYFocusNavigationStrategy.Projection:

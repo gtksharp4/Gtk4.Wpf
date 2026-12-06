@@ -9,6 +9,7 @@ public partial class Window
 	/// <summary>Feeds the key and press events of the window to <see cref="AccessKeyManager"/>.</summary>
 	void HookAccessKeys()
 	{
+		FocusManager.Attach(_peer);
 		_peer.PreviewKeyDown += (s, e) =>
 		{
 			var key = KeyMap.ToVirtualKey(e.SystemKey != WpfInput.Key.None ? e.SystemKey : e.Key);

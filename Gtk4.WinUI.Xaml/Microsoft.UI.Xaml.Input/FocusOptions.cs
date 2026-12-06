@@ -16,7 +16,7 @@ public enum XYFocusNavigationStrategyOverride
 /// Options of <see cref="FocusManager.FindNextElement(FocusNavigationDirection, FindNextElementOptions)"/> and
 /// <see cref="FocusManager.TryMoveFocus(FocusNavigationDirection, FindNextElementOptions)"/>.
 /// <see cref="SearchRoot"/> limits the candidates to its subtree. <see cref="HintRect"/> replaces the bounds of the
-/// focused element as the start of a directional search, in window coordinates. <see cref="ExclusionRect"/> rules out
+/// focused element as the start of a directional search, in window content coordinates. <see cref="ExclusionRect"/> rules out
 /// every candidate whose bounds intersect it.
 /// </summary>
 public sealed class FindNextElementOptions
