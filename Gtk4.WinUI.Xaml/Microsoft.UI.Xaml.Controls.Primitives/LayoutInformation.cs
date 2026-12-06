@@ -19,7 +19,7 @@ public sealed class LayoutInformation
 	public static Rect GetLayoutSlot(FrameworkElement element)
 	{
 		global::System.ArgumentNullException.ThrowIfNull(element);
-		var slot = element.Peer.ArrangeRect;
+		var slot = element.Peer.LayoutSlot;
 		return slot.IsEmpty || double.IsNegativeInfinity(slot.X) ? default : new Rect(slot.X, slot.Y, slot.Width, slot.Height);
 	}
 

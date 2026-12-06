@@ -46,9 +46,13 @@ public abstract partial class UIElement
 	/// </summary>
 	protected internal virtual void OnRenderSizeChanged(SizeChangedInfo info) { }
 
-	/// <summary>The constraint of the last Measure call, or an empty size while the element was never measured.</summary>
+	/// <summary>
+	/// The constraint of the last Measure call; for a mapped element GTK laid out without one, the size of its slot.
+	/// Zero while the element was never measured.
+	/// </summary>
 	internal Size LastMeasureConstraint =>
-		double.IsNegativeInfinity(_lastMeasureConstraint.Width) ? new Size(0, 0) : _lastMeasureConstraint;
+		!double.IsNegativeInfinity(_lastMeasureConstraint.Width) ? _lastMeasureConstraint
+			: IsRenderSizeOwnedByGtk ? LayoutSlot.Size : new Size(0, 0);
 
 	/// <summary>The final rect this element was arranged into.</summary>
 	internal Rect ArrangeRect { get; private set; }
