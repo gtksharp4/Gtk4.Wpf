@@ -13,8 +13,11 @@ public class InputKeyboardSourceTests : GtkTestBase
 	{
 		Run(() =>
 		{
-			// The pressed-key set is process-wide, and tests that raise Ctrl+A with RaiseKeyDownForTest leave A down.
+			// The pressed-key set is process-wide, and tests that raise a key with RaiseKeyDownForTest alone leave it
+			// down (Ctrl+A, access keys), so both keys this test reads start released.
 			WpfInput.Keyboard.SetKeyUp(WpfInput.Key.A);
+			WpfInput.Keyboard.SetKeyUp(WpfInput.Key.B);
+			Assert.Equal(CoreVirtualKeyStates.None, InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.B));
 			Assert.Equal(CoreVirtualKeyStates.None, InputKeyboardSource.GetKeyStateForCurrentThread(VirtualKey.A));
 			WpfInput.Keyboard.SetKeyDown(WpfInput.Key.A);
 			try
