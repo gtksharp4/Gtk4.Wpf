@@ -84,7 +84,7 @@ dotnet build                                  # the clean build
 
 Opt-outs: `SkipGtkFormsConvert=true` (the rewrite), `SkipGtkFormsCopyContent=true` and `SkipGtk4WinUICopyResw=true`
 (the copies), `Gtk4WinUIUnsupportedApiSeverity` = `warning` (default), `error` or `none`, and
-`SkipGtk4WinUIUnsupportedApiCheck=true`. The package README, [`Gtk4.WinUI/README.md`](../Gtk4.WinUI/README.md),
+`SkipGtk4WinUIUnsupportedApiCheck=true`. The package README, [`Gtk4.WinUI/ReadMe.md`](../Gtk4.WinUI/ReadMe.md),
 lists them all.
 
 ## What you change in the code
@@ -246,7 +246,7 @@ Things to expect beyond the lists:
 
 A pragmatic order of work: convert and build the project, then fix what `GTK4WINUI001` and the compiler report (a
 missing type or member names the gap); run it, and walk the pages one at a time. `Gtk4.WinUI.Testing`
-([`README`](../Gtk4.WinUI.Testing/README.md)) drives a WinUI app in process for UI tests.
+([`README`](../Gtk4.WinUI.Testing/ReadMe.md)) drives a WinUI app in process for UI tests.
 
 ## Summary
 

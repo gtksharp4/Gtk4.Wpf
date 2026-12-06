@@ -18,4 +18,22 @@
   <ItemGroup Condition="'$(NuGetUtility)' == 'true'">
     <None Remove="$(SolutionDir)README.md" />
   </ItemGroup>
+
+  <!--
+    Every package of this repository carries the ReadMe.md next to its project as the package readme (shown by
+    nuget.org and the IDEs). Set here, after the project file, because IsPackable is decided there. A packable Gtk4.*
+    project without a ReadMe.md fails at pack time instead of shipping a package without one.
+  -->
+  <PropertyGroup Condition="'$(IsPackable)' == 'true' and $(MSBuildProjectName.StartsWith('Gtk4.'))">
+    <PackageReadmeFile>ReadMe.md</PackageReadmeFile>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(IsPackable)' == 'true' and $(MSBuildProjectName.StartsWith('Gtk4.'))">
+    <None Include="$(MSBuildProjectDirectory)\ReadMe.md" Condition="Exists('$(MSBuildProjectDirectory)\ReadMe.md')"
+      Pack="true" PackagePath="\" Visible="false" />
+  </ItemGroup>
+  <Target Name="Gtk4CheckPackageReadme" BeforeTargets="GenerateNuspec"
+    Condition="'$(IsPackable)' == 'true' and $(MSBuildProjectName.StartsWith('Gtk4.'))">
+    <Error Condition="!Exists('$(MSBuildProjectDirectory)\ReadMe.md')"
+      Text="$(MSBuildProjectName) is packable but has no ReadMe.md next to its project file; every package of this repository ships one as its readme." />
+  </Target>
  </Project>

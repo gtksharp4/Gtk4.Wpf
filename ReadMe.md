@@ -55,7 +55,7 @@ Each WinUI element owns an internal WPF peer from `Gtk4.PresentationFramework`, 
 shared. Projects: `Gtk4.WinUI`, `Gtk4.WinUI.Foundation`, `Gtk4.WinUI.Xaml`, `Gtk4.WinUI.Testing`, the template app
 `Gtk4.WinUISample`, and the WinUI front end inside `Gtk4.MarkupCompiler`. Read next:
 
-- [`Gtk4.WinUI/README.md`](Gtk4.WinUI/README.md): how to use the package (Linux and macOS need
+- [`Gtk4.WinUI/ReadMe.md`](Gtk4.WinUI/ReadMe.md): how to use the package (Linux and macOS need
   `-p:EnableWindowsTargeting=true` on the first build).
 - [`docs/plans/winui3-on-gtk4.md`](docs/plans/winui3-on-gtk4.md): the plan and its progress log.
 - [`docs/winui/support-matrix.md`](docs/winui/support-matrix.md) and
@@ -137,7 +137,7 @@ the wrapper `nupkg`s are vendored under `build/gtksharp4-packages/` (feed `GtkSh
 
 See [`docs/article-wpf-to-gtk4-forms.md`](docs/article-wpf-to-gtk4-forms.md) for a full
 WPF-to-Gtk4.Wpf walkthrough, [`docs/article-winui-to-gtk4.md`](docs/article-winui-to-gtk4.md) for the WinUI 3
-walkthrough (package reference: [`Gtk4.WinUI/README.md`](Gtk4.WinUI/README.md)), and
+walkthrough (package reference: [`Gtk4.WinUI/ReadMe.md`](Gtk4.WinUI/ReadMe.md)), and
 the `Gtk4.WpfSample` project for a runnable, **unmodified-WPF** app that compiles through the layer:
 
 ```csharp

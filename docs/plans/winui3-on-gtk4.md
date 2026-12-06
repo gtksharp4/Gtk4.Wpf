@@ -253,7 +253,7 @@ Order by corpus usage from the phase 0 census; expected order:
   content-copy targets), `Gtk4.WinUISample`, the Windows end-to-end test in `Gtk4.Integration.Tests` and
   `scripts/winui/hello-gate-linux.sh`.
   - **Review fixes:** WC-1 (rebased onto lane b, solution entries unified), WC-2 (Linux gate reports PARTIAL, exit 4,
-    when the first build does not convert; `EnableWindowsTargeting` documented in [`Gtk4.WinUI/README.md`](../../Gtk4.WinUI/README.md)), WC-3 (the
+    when the first build does not convert; `EnableWindowsTargeting` documented in [`Gtk4.WinUI/ReadMe.md`](../../Gtk4.WinUI/ReadMe.md)), WC-3 (the
     package also ships an empty netstandard2.0 group so net6/net7 1.x apps restore it), WC-4 (the integration test
     uses a private `NUGET_PACKAGES` instead of purging the global folder), WC-5 (tests generate the template against
     the real Foundation/Xaml assemblies), WC-6 (a root `x:Name` sets `Name`), WC-7 (GF003 hint only when
@@ -508,7 +508,7 @@ Where WinUI is ahead, and the matching reverse actions for WPF:
     NavigationView. Off by more: ProgressBar 3, InfoBar 6, ComboBox 26, ToggleSwitch 42.
   - Differing pixels range from Button 673 / 581 to NavigationView Dark 75,338.
 - **#6 samples in CI and #15 test driver:**
-  - Automation peers for the main controls; [`Gtk4.WinUI.Testing`](../../Gtk4.WinUI.Testing/README.md) (app host, locators, waits, UIA actions, evidence)
+  - Automation peers for the main controls; [`Gtk4.WinUI.Testing`](../../Gtk4.WinUI.Testing/ReadMe.md) (app host, locators, waits, UIA actions, evidence)
     with 36 tests; 10 in-process corpus sample tests.
   - The corpus is pinned as submodules with `update = none` (check out with `--init --checkout`).
 - **#7 corpus measurement:** [`docs/winui/samples-coverage.md`](../winui/samples-coverage.md) records 20 of 20 convert, 5 build and 4 run (the

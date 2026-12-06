@@ -11,6 +11,9 @@ The repository front page is [`../ReadMe.md`](../ReadMe.md). This is the index o
 
 ## WPF layer
 
+- Package readmes (packed into each NuGet package): [`Gtk4.Wpf`](../Gtk4.Wpf/ReadMe.md),
+  [`Gtk4.WindowsBase`](../Gtk4.WindowsBase/ReadMe.md), [`Gtk4.PresentationFramework`](../Gtk4.PresentationFramework/ReadMe.md),
+  [`Gtk4.MarkupCompiler`](../Gtk4.MarkupCompiler/ReadMe.md), [`Gtk4.Wpf.Testing`](../Gtk4.Wpf.Testing/ReadMe.md).
 - [`plans/gtk-forms-wpf-on-gtk-1to1.md`](plans/gtk-forms-wpf-on-gtk-1to1.md): the plan for running unmodified WPF on the GTK engine.
 - [`wpf-conformance.md`](wpf-conformance.md): the generated comparison of the public API with the real WPF reference assemblies
   (the accepted differences are in [`wpf-known-differences.txt`](wpf-known-differences.txt)).
@@ -20,8 +23,10 @@ The repository front page is [`../ReadMe.md`](../ReadMe.md). This is the index o
 
 ## WinUI layer
 
-- [`../Gtk4.WinUI/README.md`](../Gtk4.WinUI/README.md): using the `Gtk4.WinUI` package.
-- [`../Gtk4.WinUI.Testing/README.md`](../Gtk4.WinUI.Testing/README.md): the WinUI UI test driver.
+- [`../Gtk4.WinUI/ReadMe.md`](../Gtk4.WinUI/ReadMe.md): using the `Gtk4.WinUI` package.
+- [`../Gtk4.WinUI.Testing/ReadMe.md`](../Gtk4.WinUI.Testing/ReadMe.md): the WinUI UI test driver.
+- Readmes of the layer's packages: [`Gtk4.WinUI.Foundation`](../Gtk4.WinUI.Foundation/ReadMe.md),
+  [`Gtk4.WinUI.Xaml`](../Gtk4.WinUI.Xaml/ReadMe.md).
 - [`plans/winui3-on-gtk4.md`](plans/winui3-on-gtk4.md): the plan and its living progress log.
 - [`winui/phase0.md`](winui/phase0.md): phase 0 results (SDK, corpus, API census, Windows reference).
 - [`winui/census.md`](winui/census.md): the generated API usage census that ranks what to implement.

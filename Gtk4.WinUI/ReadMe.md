@@ -16,7 +16,7 @@ The package cannot supply this itself, because it is an evaluation-time property
 The converted app runs on Windows, Linux and macOS. GTK 4 is downloaded on the first build on Windows; on Linux
 install the distribution's GTK 4 (`libgtk-4-1`), on macOS `brew install gtk4`. What CI verifies on each OS, and the
 behaviour that differs between them, is in the
-[platform coverage](../docs/article-winui-to-gtk4.md#platform-coverage) section of the walkthrough.
+[platform coverage](https://github.com/gtksharp4/Gtk4.Wpf/blob/main/docs/article-winui-to-gtk4.md#platform-coverage) section of the walkthrough.
 
 The package also:
 
@@ -31,8 +31,8 @@ The package also:
   (`Gtk4WinUIUnsupportedApiSeverity` = `warning` (default), `error` or `none`; `SkipGtk4WinUIUnsupportedApiCheck=true`
   skips it). `SkipGtkFormsConvert=true` skips the csproj rewrite.
 
-Walkthrough: [docs/article-winui-to-gtk4.md](../docs/article-winui-to-gtk4.md).
+Walkthrough: [docs/article-winui-to-gtk4.md](https://github.com/gtksharp4/Gtk4.Wpf/blob/main/docs/article-winui-to-gtk4.md).
 
-See also: [unsupported APIs](../docs/winui/unsupported-apis.md), [support matrix](../docs/winui/support-matrix.md),
-[corpus coverage](../docs/winui/samples-coverage.md), the plan [winui3-on-gtk4.md](../docs/plans/winui3-on-gtk4.md) and
-the [documentation index](../docs/ReadMe.md).
+See also: [unsupported APIs](https://github.com/gtksharp4/Gtk4.Wpf/blob/main/docs/winui/unsupported-apis.md), [support matrix](https://github.com/gtksharp4/Gtk4.Wpf/blob/main/docs/winui/support-matrix.md),
+[corpus coverage](https://github.com/gtksharp4/Gtk4.Wpf/blob/main/docs/winui/samples-coverage.md), the plan [winui3-on-gtk4.md](https://github.com/gtksharp4/Gtk4.Wpf/blob/main/docs/plans/winui3-on-gtk4.md) and
+the [documentation index](https://github.com/gtksharp4/Gtk4.Wpf/blob/main/docs/ReadMe.md).

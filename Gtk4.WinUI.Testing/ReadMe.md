@@ -31,5 +31,5 @@ public class MainPageTests : WinUIUiTest<App>          // App : Microsoft.UI.Xam
 
 `ElementNotFoundException` and `WaitTimeoutException` are the types of `Gtk4.Wpf.Testing`.
 
-See also: the [WinUI plan](../docs/plans/winui3-on-gtk4.md), the [support matrix](../docs/winui/support-matrix.md) and the
-[documentation index](../docs/ReadMe.md).
+See also: the [WinUI plan](https://github.com/gtksharp4/Gtk4.Wpf/blob/main/docs/plans/winui3-on-gtk4.md), the [support matrix](https://github.com/gtksharp4/Gtk4.Wpf/blob/main/docs/winui/support-matrix.md) and the
+[documentation index](https://github.com/gtksharp4/Gtk4.Wpf/blob/main/docs/ReadMe.md).
