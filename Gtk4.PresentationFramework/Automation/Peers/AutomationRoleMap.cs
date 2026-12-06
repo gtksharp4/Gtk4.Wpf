@@ -37,12 +37,13 @@ static class AutomationRoleMap
 			case AutomationControlType.Group: return Gtk.AccessibleRole.Group;
 			case AutomationControlType.DataItem: return Gtk.AccessibleRole.Row;
 			case AutomationControlType.Document: return Gtk.AccessibleRole.Document;
-			case AutomationControlType.Window: return Gtk.AccessibleRole.Window;
 			case AutomationControlType.Header:
 			case AutomationControlType.HeaderItem: return Gtk.AccessibleRole.ColumnHeader;
 			case AutomationControlType.Table: return Gtk.AccessibleRole.Table;
 			case AutomationControlType.Separator: return Gtk.AccessibleRole.Separator;
-			default: return null; // Custom, Pane, Thumb, TitleBar: keep the widget's own role.
+			// Custom, Pane, Thumb, TitleBar: keep the widget's own role. Window too: GTK's window role is abstract, so
+			// gtk_widget_set_accessible_role rejects it with a critical (a GtkWindow already reports its own role).
+			default: return null;
 		}
 	}
 }
