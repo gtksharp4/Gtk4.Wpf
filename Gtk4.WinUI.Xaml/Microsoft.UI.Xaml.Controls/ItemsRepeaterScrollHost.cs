@@ -74,6 +74,10 @@ public sealed class ItemsRepeaterScrollHost : FrameworkElement
 	static void OnScrollViewerChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
 	{
 		var host = (ItemsRepeaterScrollHost)d;
+		if (e.OldValue is ScrollViewer previous)
+			previous.AnchoredByHost = false;
+		if (e.NewValue is ScrollViewer hosted)
+			hosted.AnchoredByHost = true;
 		if (host._scroller != null)
 			host._scroller.ScrollChanged -= host.OnScrolled;
 		if (e.OldValue is ScrollViewer { Content: FrameworkElement oldContent })

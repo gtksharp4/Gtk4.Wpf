@@ -37,6 +37,9 @@ public partial class ContentPresenter
 		_templateRoot != null ? new DependencyObject[] { _templateRoot }
 		: Content is UIElement element ? new DependencyObject[] { element } : Array.Empty<DependencyObject>();
 
+	/// <summary>What goes into the peer for the presented content; a presenter that scrolls it wraps it.</summary>
+	internal virtual object? Hosted(object? presented) => presented;
+
 	/// <summary>The realised template root, or null when the content is shown as itself.</summary>
 	internal UIElement? ContentTemplateRootCore => _templateRoot;
 
@@ -50,6 +53,6 @@ public partial class ContentPresenter
 		if (value is not UIElement)
 			_templateRoot = TemplateRealizer.Realize(value, EffectiveContentTemplate, EffectiveContentTemplateSelector,
 				this);
-		ContentHost.Set(this, (WpfC.ContentControl)Peer, _templateRoot ?? value);
+		ContentHost.Set(this, (WpfC.ContentControl)Peer, Hosted(_templateRoot ?? value));
 	}
 }

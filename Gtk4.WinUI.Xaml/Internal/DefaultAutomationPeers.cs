@@ -88,6 +88,7 @@ static class DefaultAutomationPeers
 		GridView g => new GridViewAutomationPeer(g),
 		ListViewBase l => new ListViewBaseAutomationPeer(l),
 		TabViewItem t => new TabViewItemAutomationPeer(t),
+		TitleBar t => new TitleBarAutomationPeer(t),
 		TreeViewItem t => new TreeViewItemAutomationPeer(t),
 		ListViewItem l => new ListViewItemAutomationPeer(l),
 		GridViewItem g => new GridViewItemAutomationPeer(g),
