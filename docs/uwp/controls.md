@@ -17,8 +17,8 @@ Linux (GStreamer) and macOS runtimes decode.
   `TransportControls` (the controls of `MediaPlayerElement`, over the video), `SetSource(stream, mimeType)`, the events
   `MediaOpened`, `MediaEnded`, `MediaFailed`, `CurrentStateChanged`, `VolumeChanged` and `MarkerReached`.
 - `Markers` (`TimelineMarker`, `TimelineMarkerCollection`): `MarkerReached` is raised while playing by a 100 ms poll of
-  the position, so it can be up to one tick late and a marker passed by a seek is not raised. It needs a decoding
-  runtime, so the test that plays through a marker skips on Windows.
+  the position, so it can be up to one tick late and a marker passed by a seek is not raised.
+  The marker test passes on Linux with `libgtk-4-media-gstreamer` and skips on Windows (no decoder).
 - Stored or fixed only: `PosterSource`, `IsFullWindow`, `BufferingProgress` (0), `DownloadProgress`.
 - Not present (see the support matrix): playback rate, balance, audio streams, stereo 3D, effects, PlayTo, casting,
   protection, `SeekCompleted`, `RateChanged`, `BufferingProgressChanged`, `DownloadProgressChanged`, and the dependency
