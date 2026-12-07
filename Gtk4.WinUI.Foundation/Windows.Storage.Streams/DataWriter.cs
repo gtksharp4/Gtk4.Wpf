@@ -51,6 +51,7 @@ public sealed class DataWriter : IDisposable
 	MemoryStream _pending = new MemoryStream();
 	IOutputStream? _stream;
 	Stream? _target;
+	Task _lastStore = Task.CompletedTask;
 	bool _detached;
 	bool _disposed;
 
@@ -159,18 +160,21 @@ public sealed class DataWriter : IDisposable
 		ThrowIfUnusable();
 		var target = _target ?? throw new InvalidOperationException("A writer without a stream has nothing to store to.");
 		var cts = new CancellationTokenSource();
-		var task = Task.Run(() =>
+		byte[] bytes;
+		Task<uint> task;
+		lock (_gate)
 		{
-			byte[] bytes;
-			lock (_gate)
+			bytes = _pending.ToArray();
+			_pending = new MemoryStream();
+			// Stores run in call order: each one waits for the previous.
+			task = _lastStore.ContinueWith(_ =>
 			{
-				bytes = _pending.ToArray();
-				_pending = new MemoryStream();
-			}
-			lock (target)
-				target.Write(bytes, 0, bytes.Length);
-			return (uint)bytes.Length;
-		}, cts.Token);
+				lock (target)
+					target.Write(bytes, 0, bytes.Length);
+				return (uint)bytes.Length;
+			}, CancellationToken.None, TaskContinuationOptions.None, TaskScheduler.Default);
+			_lastStore = task.ContinueWith(_ => { }, TaskScheduler.Default);
+		}
 		return new DataWriterStoreOperation(new TaskAsyncOperation<uint>(task, cts));
 	}
 

@@ -32,7 +32,7 @@ public sealed class XmlText : IXmlText
 
 	public IXmlNode NextSibling => XmlDom.Wrap(Node.NextSibling);
 
-	public string NodeName => Node.Name;
+	public string NodeName => "#text";
 
 	public NodeType NodeType => XmlDom.TypeOf(Node);
 
@@ -100,6 +100,15 @@ public sealed class XmlText : IXmlText
 	public void ReplaceData(uint offset, uint count, string data) =>
 		((SysXml.XmlCharacterData)Node).ReplaceData((int)offset, (int)count, data);
 
-	public IXmlText SplitText(uint offset) =>
-		(IXmlText)XmlDom.Wrap(((SysXml.XmlText)Node).SplitText((int)offset))!;
+	public IXmlText SplitText(uint offset)
+	{
+		var chars = (SysXml.XmlCharacterData)Node;
+		var data = chars.Data;
+		if (offset > data.Length)
+			throw new global::System.ArgumentOutOfRangeException(nameof(offset));
+		var rest = Node.OwnerDocument.CreateTextNode(data.Substring((int)offset));
+		chars.Data = data.Substring(0, (int)offset);
+		Node.ParentNode?.InsertAfter(rest, Node);
+		return (IXmlText)XmlDom.Wrap(rest)!;
+	}
 }

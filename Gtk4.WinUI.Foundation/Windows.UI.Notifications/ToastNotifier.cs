@@ -21,7 +21,7 @@ public sealed class ToastNotifier
 	internal static readonly List<Shown> ShownToasts = new List<Shown>();
 	static bool _hooked;
 
-	readonly List<Scheduled> _scheduled = new List<Scheduled>();
+	static readonly List<Scheduled> _scheduled = new List<Scheduled>();
 
 	internal ToastNotifier()
 	{
@@ -108,11 +108,31 @@ public sealed class ToastNotifier
 				Show(toast);
 			}
 
+			// Timer periods are limited to about 49 days, so long delays are armed in steps.
+			if (scheduledToast.DeliveryTime - DateTimeOffset.Now > TimeSpan.FromMilliseconds(50))
+			{
+				Arm(entry, scheduledToast.DeliveryTime);
+				return;
+			}
 			if (queue == null || !queue.TryEnqueue(Deliver))
 				Deliver();
-		}, null, due, Timeout.InfiniteTimeSpan);
+		}, null, Timeout.Infinite, Timeout.Infinite);
 		lock (_scheduled)
 			_scheduled.Add(entry);
+		Arm(entry, scheduledToast.DeliveryTime);
+	}
+
+	static void Arm(Scheduled entry, DateTimeOffset delivery)
+	{
+		var left = delivery - DateTimeOffset.Now;
+		var step = left <= TimeSpan.Zero ? TimeSpan.Zero : left > TimeSpan.FromDays(30) ? TimeSpan.FromDays(30) : left;
+		try
+		{
+			entry.Timer?.Change(step, Timeout.InfiniteTimeSpan);
+		}
+		catch (ObjectDisposedException)
+		{
+		}
 	}
 
 	public void RemoveFromSchedule(ScheduledToastNotification scheduledToast)

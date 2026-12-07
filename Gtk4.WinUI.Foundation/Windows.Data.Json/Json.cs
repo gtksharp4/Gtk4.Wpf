@@ -35,7 +35,7 @@ public interface IJsonValue
 	JsonObject GetObject();
 }
 
-/// <summary>A JSON null, boolean, number or string.</summary>
+/// <summary>A JSON null, boolean, number or string, or a wrapped object or array (as when parsed by <see cref="Parse"/>).</summary>
 public sealed class JsonValue : IJsonValue
 {
 	readonly object? _value;
@@ -62,9 +62,10 @@ public sealed class JsonValue : IJsonValue
 
 	public static JsonValue CreateNullValue() => new JsonValue(JsonValueType.Null, null);
 
-	public static JsonValue Parse(string input) => JsonParser.ParseValue(input) is JsonValue v
-		? v
-		: throw new ArgumentException("The text is an object or an array, not a value.", nameof(input));
+	public static JsonValue Parse(string input) => Wrap(JsonParser.ParseValue(input));
+
+	internal static JsonValue Wrap(IJsonValue value) => value as JsonValue
+		?? new JsonValue(value.ValueType, value);
 
 	public static bool TryParse(string input, out JsonValue result)
 	{
@@ -93,9 +94,9 @@ public sealed class JsonValue : IJsonValue
 
 	public bool GetBoolean() => ValueType == JsonValueType.Boolean ? (bool)_value! : throw Wrong(JsonValueType.Boolean);
 
-	public JsonArray GetArray() => throw Wrong(JsonValueType.Array);
+	public JsonArray GetArray() => ValueType == JsonValueType.Array ? (JsonArray)_value! : throw Wrong(JsonValueType.Array);
 
-	public JsonObject GetObject() => throw Wrong(JsonValueType.Object);
+	public JsonObject GetObject() => ValueType == JsonValueType.Object ? (JsonObject)_value! : throw Wrong(JsonValueType.Object);
 
 	public override string ToString() => Stringify();
 
@@ -231,11 +232,10 @@ public sealed class JsonObject : IJsonValue, IDictionary<string, IJsonValue>
 		}
 	}
 
-	public JsonValue GetNamedValue(string name) => Named(name) as JsonValue
-		?? throw new InvalidOperationException("The member '" + name + "' is not a primitive value.");
+	public JsonValue GetNamedValue(string name) => JsonValue.Wrap(Named(name));
 
 	public JsonValue GetNamedValue(string name, JsonValue defaultValue) =>
-		_items.TryGetValue(name, out var v) && v is JsonValue value ? value : defaultValue;
+		_items.TryGetValue(name, out var v) ? JsonValue.Wrap(v) : defaultValue;
 
 	public void SetNamedValue(string name, IJsonValue value) => this[name] = value;
 
@@ -345,6 +345,10 @@ static class JsonWriter
 			case JsonValue v:
 				switch (v.ValueType)
 				{
+					case JsonValueType.Object:
+					case JsonValueType.Array:
+						Write(sb, (IJsonValue)v.Raw!);
+						break;
 					case JsonValueType.Null:
 						sb.Append("null");
 						break;

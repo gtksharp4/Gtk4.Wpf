@@ -56,6 +56,23 @@ public sealed class ServicesCryptoJsonTests
 		Assert.Equal(32u, provider.MacLength);
 	}
 
+
+	[Fact]
+	public void A_JsonValue_can_hold_an_object_or_an_array()
+	{
+		var v = JsonValue.Parse("{\"a\":1}");
+		Assert.Equal(JsonValueType.Object, v.ValueType);
+		Assert.Equal(1, v.GetObject().GetNamedNumber("a"));
+		Assert.Equal("{\"a\":1}", v.Stringify());
+		var a = JsonValue.Parse("[1,2]");
+		Assert.Equal(2, a.GetArray().Count);
+		Assert.True(JsonValue.TryParse("[]", out _));
+		var o = JsonObject.Parse("{\"data\":[true],\"o\":{\"k\":2}}");
+		Assert.Equal(JsonValueType.Array, o.GetNamedValue("data").ValueType);
+		Assert.True(o.GetNamedValue("data").GetArray().GetBooleanAt(0));
+		Assert.Equal(2, o.GetNamedValue("o").GetObject().GetNamedNumber("k"));
+		Assert.Equal(JsonValueType.Object, o.GetNamedValue("o", JsonValue.CreateNullValue()).ValueType);
+	}
 	[Fact]
 	public void Json_parses_and_reads_typed_members()
 	{

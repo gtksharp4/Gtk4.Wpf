@@ -56,7 +56,7 @@ a rule is missing from the table below.
 | `Windows.Graphics.Printing`, `Windows.Graphics.Printing.OptionDetails`, `Microsoft.UI.Xaml.Printing` | `PrintManager` (`ShowPrintUIAsync` opens the GTK print dialog; `PrintManagerInterop`), `PrintTask`, `PrintTaskOptions`, `PrintTaskOptionDetails` with custom item-list, toggle and text options and the page range option, `PrintDocument` with `Paginate` and `AddPages`; a page prints as the raster of its element through `Gtk.PrintOperation`. No print preview |
 | `Microsoft.Windows.AppNotifications`, `Microsoft.Windows.AppNotifications.Builder` | `AppNotificationBuilder` (toast XML), `AppNotificationManager` over `GNotification` where it reaches a desktop (Linux, macOS: title and body only); none on Windows, where `IsSupported()` is false and `Setting` is `Unsupported` |
 | `Microsoft.Windows.BadgeNotifications` | `BadgeNotificationManager` records the badge; nothing is drawn |
-| `Windows.Storage.Streams` (DataReader, DataWriter) | `DataWriter` (all `Write*` members, byte order, UTF-8 and UTF-16 strings, `StoreAsync`, `FlushAsync`, `DetachBuffer`, `DetachStream`) over the streams the layer creates; `DataReader` (`FromBuffer`, `LoadAsync`, all `Read*` members, byte order, UTF-8 and UTF-16 strings, `DetachBuffer`, `DetachStream`) over the streams the layer creates; no `DataWriter` |
+| `Windows.Storage.Streams` (DataReader, DataWriter) | `DataWriter` (all `Write*` members, byte order, UTF-8 and UTF-16 strings, `StoreAsync`, `FlushAsync`, `DetachBuffer`, `DetachStream`) over the streams the layer creates; `DataReader` (`FromBuffer`, `LoadAsync`, all `Read*` members, byte order, UTF-8 and UTF-16 strings, `DetachBuffer`, `DetachStream`) over the streams the layer creates |
 | `Windows.Storage` (thumbnails and image properties) | `StorageFile.GetThumbnailAsync` (a PNG `StorageItemThumbnail`: the image scaled down for PNG, JPEG, GIF, BMP and TIFF files, a generic drawn file icon of type `Icon` for any other file), `StorageItemContentProperties.GetImagePropertiesAsync` (`ImageProperties`: width and height from the file header; title, rating, keywords and date taken kept in the process; no EXIF), `CachedFileManager` and `FileUpdateStatus` (local files complete at once) |
 | `Windows.Storage.Pickers` (`SuggestedSaveFile`) | `FileSavePicker.SuggestedSaveFile` gives the dialog its name and folder |
 | `Microsoft.UI.Windowing` (displays) | `DisplayArea` (`Primary`, `FindAll`, `GetFromPoint`, `GetFromRect`, `GetFromWindowId`, `GetFromDisplayId`, `OuterBounds`; `WorkArea` equals `OuterBounds` and the first monitor is primary, as GTK 4 reports neither; logical pixels; `CreateWatcher` follows the monitor list), `CompactOverlayPresenter` (sizes the window to Small, Medium or Large and restores it; GTK cannot keep it on top) |
@@ -131,7 +131,16 @@ Differences from Windows that apps can see:
 | `Windows.Security.Cryptography.Core.KeyDerivationAlgorithmNames` | key derivation is not implemented; use System.Security.Cryptography |
 | `Windows.Security.Cryptography.Core.KeyDerivationParameters` | key derivation is not implemented; use System.Security.Cryptography |
 | `Windows.Web` | WinRT web and HTTP clients are not implemented; use System.Net.Http |
-| `Windows.Data` | WinRT JSON and XML DOM types are not implemented; use System.Text.Json and System.Xml |
+| `Windows.Data.Html` | HtmlUtilities is not implemented |
+| `Windows.Data.Json.JsonError` | JsonError is not implemented |
+| `Windows.Data.Pdf` | PDF rendering is not implemented |
+| `Windows.Data.Text` | WinRT text segmentation and the Unicode character helpers are not implemented |
+| `Windows.Data.Xml.Xsl` | XsltProcessor is not implemented; use System.Xml.Xsl |
+| `Windows.Data.Xml.Dom.XmlDocumentType` | document types and DTD entities are not implemented; use System.Xml |
+| `Windows.Data.Xml.Dom.DtdEntity` | document types and DTD entities are not implemented; use System.Xml |
+| `Windows.Data.Xml.Dom.DtdNotation` | document types and DTD entities are not implemented; use System.Xml |
+| `Windows.Data.Xml.Dom.XmlEntityReference` | entity references are not implemented; use System.Xml |
+| `Windows.Data.Xml.Dom.XmlDomImplementation` | XmlDomImplementation is not implemented; use System.Xml |
 | `Windows.Globalization` | WinRT globalization types other than `Language`, `ApplicationLanguages`, the identifiers, `DayOfWeek` and the number formatters of `NumberFormatting` are not implemented; use System.Globalization |
 | `Windows.Gaming` | gaming and gamepad APIs are not implemented |
 | `Windows.Services` | Windows services (maps, store) are not implemented |

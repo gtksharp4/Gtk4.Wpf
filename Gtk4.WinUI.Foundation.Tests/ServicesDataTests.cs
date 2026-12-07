@@ -242,6 +242,36 @@ public sealed class ServicesDataTests
 		Assert.Equal(0u, doc.SelectNodes("//b").Length);
 	}
 
+
+	[Fact]
+	public void Whitespace_text_is_a_text_node_that_can_be_split()
+	{
+		var doc = new XmlDocument();
+		doc.LoadXml("<a>  </a>");
+		var text = (XmlText)doc.DocumentElement.FirstChild;
+		Assert.Equal("#text", text.NodeName);
+		var rest = text.SplitText(1);
+		Assert.Equal(" ", text.Data);
+		Assert.Equal(" ", rest.Data);
+		Assert.Equal(2u, doc.DocumentElement.ChildNodes.Length);
+	}
+
+	[Fact]
+	public async Task Stores_run_in_call_order_and_take_the_bytes_at_the_call()
+	{
+		var stream = new InMemoryRandomAccessStream();
+		var writer = new DataWriter(stream.GetOutputStreamAt(0));
+		writer.WriteByte(1);
+		var first = writer.StoreAsync();
+		writer.WriteByte(2);
+		var second = writer.StoreAsync();
+		Assert.Equal(1u, await first);
+		Assert.Equal(1u, await second);
+		var reader = new DataReader(stream.GetInputStreamAt(0));
+		await reader.LoadAsync(2);
+		Assert.Equal(1, reader.ReadByte());
+		Assert.Equal(2, reader.ReadByte());
+	}
 	[Fact]
 	public void Text_nodes_can_be_edited_and_split()
 	{

@@ -165,6 +165,26 @@ public sealed class ServicesToastTests : IDisposable
 			() => notifier.AddToSchedule(new ScheduledToastNotification(TextToast("p"), DateTimeOffset.Now.AddMinutes(-1))));
 	}
 
+
+	[Fact]
+	public void The_schedule_is_shared_by_all_notifiers_of_the_app()
+	{
+		var toast = new ScheduledToastNotification(TextToast("shared"), DateTimeOffset.Now.AddHours(1));
+		ToastNotificationManager.CreateToastNotifier().AddToSchedule(toast);
+		var other = ToastNotificationManager.CreateToastNotifier();
+		Assert.Same(toast, Assert.Single(other.GetScheduledToastNotifications()));
+		other.RemoveFromSchedule(toast);
+		Assert.Empty(ToastNotificationManager.CreateToastNotifier().GetScheduledToastNotifications());
+	}
+
+	[Fact]
+	public void A_toast_due_almost_immediately_is_still_delivered()
+	{
+		var notifier = ToastNotificationManager.CreateToastNotifier();
+		notifier.AddToSchedule(new ScheduledToastNotification(TextToast("now"), DateTimeOffset.Now.AddMilliseconds(60)));
+		System.Threading.SpinWait.SpinUntil(() => _backend.Shown.Count == 1, TimeSpan.FromSeconds(10));
+		Assert.Single(_backend.Shown);
+	}
 	[Fact]
 	public void Tiles_and_badges_are_accepted_and_dropped()
 	{
