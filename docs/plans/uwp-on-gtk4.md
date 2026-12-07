@@ -134,6 +134,10 @@ Front ends:
   - `Microsoft.NETCore.UniversalWindowsPlatform`, the .NET Native properties and `ProjectTypeGuids` are dropped;
   - `Microsoft.UI.Xaml` 2.x maps to `Gtk4.Uwp.WinUI2`;
   - known UWP-only packages are reported, not silently dropped.
+  - Asset copying: the classic rewrite adds `CopyToOutputDirectory=PreserveNewest` to `Content` items, but the SDK-style
+    path leaves `Content`/`Assets` as written (a plain `Microsoft.NET.Sdk` project does not copy them). The `Gtk4.Uwp`
+    package targets (a later lane) must copy `Content` items and `Assets**` for both shapes; until then a converted
+    .NET 9 UWP app does not find its assets next to the executable.
 
 Rejected alternatives:
 - **Fork `Gtk4.WinUI.Xaml`:** it doubles the maintenance of 582 files, and the two would diverge.
