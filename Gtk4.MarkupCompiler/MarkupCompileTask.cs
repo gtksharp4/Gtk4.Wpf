@@ -71,6 +71,12 @@ namespace Gtk4.MarkupCompiler
 		/// <summary>The project directory; a rooted XAML path below it keys by its relative path.</summary>
 		public string ProjectDirectory { get; set; }
 
+		string LinkOrImplicitKey(ITaskItem item, string xamlPath)
+		{
+			string link = item.GetMetadata("Link");
+			return string.IsNullOrEmpty(link) ? ImplicitKey(xamlPath) : link;
+		}
+
 		string ImplicitKey(string xamlPath)
 		{
 			if (!IOPath.IsPathRooted(xamlPath)) return xamlPath;
@@ -222,6 +228,18 @@ namespace Gtk4.MarkupCompiler
 			}
 
 			if (winui) winuiGenerator.AssemblyName = AssemblyName;
+			if (winui)
+			{
+				// An item outside the project directory with a Link (a shared harness file) lives at its Link path.
+				var logical = new Dictionary<string, string>(pathComparer);
+				foreach (ITaskItem item in XamlFiles)
+				{
+					string link = item.GetMetadata("Link");
+					if (!string.IsNullOrEmpty(link) && !string.IsNullOrEmpty(item.ItemSpec))
+						logical[IOPath.GetFullPath(item.ItemSpec)] = link;
+				}
+				if (logical.Count > 0) winuiGenerator.LogicalPaths = logical;
+			}
 			if (winui) winuiGenerator.PrepareProject(System.Linq.Enumerable.Select(XamlFiles, i => i.ItemSpec), ProjectDirectory);
 
 			foreach (ITaskItem item in XamlFiles)
@@ -262,7 +280,7 @@ namespace Gtk4.MarkupCompiler
 					string xaml = File.ReadAllText(xamlPath);
 					string className;
 					string code = winui
-						? winuiGenerator.Generate(xaml, out className, ImplicitKey(xamlPath), RootNamespace)
+						? winuiGenerator.Generate(xaml, out className, LinkOrImplicitKey(item, xamlPath), RootNamespace)
 						: generator.Generate(xaml, out className, ImplicitKey(xamlPath), RootNamespace);
 
 					if (code == null)

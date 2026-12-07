@@ -1,0 +1,86 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>Gtk4.Uwp.Testing</AssemblyName>
+    <RootNamespace>Gtk4.Uwp.Testing</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <IsPackable>true</IsPackable>
+    <Version>$(VersionPrefix).$(VersionSuffix)</Version>
+    <PackageOutputPath>$(XFPackageOutputPath)</PackageOutputPath>
+    <PackageId>Gtk4.Uwp.Testing</PackageId>
+    <Description>UI test driver for UWP apps running on Gtk4.Uwp: in-process app host, locators, waits, semantic actions over UI Automation, screenshots and failure evidence, with xUnit integration. Compiled from the sources of Gtk4.WinUI.Testing after the UWP name mapping.</Description>
+    <GeneratePackageOnBuild>false</GeneratePackageOnBuild>
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);CS0612;CS0618</WarningsNotAsErrors>
+    <!-- The mapped copies carry #line directives to the originals. -->
+    <GtkUwpTestingSharedRoot>$(MSBuildThisFileDirectory)..\Gtk4.WinUI.Testing\</GtkUwpTestingSharedRoot>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="xunit.v3.extensibility.core" Version="3.2.2" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- The GTK thread, waits, tree dump, actions and snapshot code are framework-neutral and live in Gtk4.Wpf.Testing. -->
+    <ProjectReference Include="..\Gtk4.Wpf.Testing\Gtk4.Wpf.Testing.csproj" />
+    <ProjectReference Include="..\Gtk4.WinUI.Foundation\Gtk4.WinUI.Foundation.csproj" />
+    <ProjectReference Include="..\Gtk4.Uwp.Xaml\Gtk4.Uwp.Xaml.csproj" />
+    <ProjectReference Include="..\Gtk4.WindowsBase\Gtk4.WindowsBase.csproj" />
+    <ProjectReference Include="..\Gtk4.PresentationFramework\Gtk4.PresentationFramework.csproj" />
+    <!-- Build order only: the mapping task assembly must exist before CoreCompile. It is never shipped. -->
+    <ProjectReference Include="..\tools\Gtk4.Uwp.BuildTasks\Gtk4.Uwp.BuildTasks.csproj"
+                      ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Gtk4.Uwp.Testing.Tests" Key="$(Gtk4FormsPublicKey)" />
+  </ItemGroup>
+
+  <!--
+    Gtk4.Uwp.Testing compiles the sources of Gtk4.WinUI.Testing after the build-time name mapping of
+    build/uwp/namespace-map.txt (Microsoft.UI.Xaml to Windows.UI.Xaml) and the renames of build/uwp/testing-renames.txt
+    (WinUIAppHost to UwpAppHost). A file named *.WinUI.cs belongs to the WinUI driver only (it starts a Window); the
+    UWP halves are the files of this folder. The mapped copies live under obj/ with #line directives to the originals.
+  -->
+  <PropertyGroup>
+    <GtkUwpBinFolder Condition="'$(UseOSSpecificOutputPaths)' == 'true'">bin-wsl</GtkUwpBinFolder>
+    <GtkUwpBinFolder Condition="'$(GtkUwpBinFolder)' == ''">bin</GtkUwpBinFolder>
+    <GtkUwpTasksDir Condition="'$(GtkUwpTasksDir)' == ''">$(MSBuildThisFileDirectory)..\tools\Gtk4.Uwp.BuildTasks\$(GtkUwpBinFolder)\$(Configuration)\netstandard2.0\</GtkUwpTasksDir>
+    <GtkUwpMapFile Condition="'$(GtkUwpMapFile)' == ''">$(MSBuildThisFileDirectory)..\build\uwp\namespace-map.txt</GtkUwpMapFile>
+    <GtkUwpRenamesFile Condition="'$(GtkUwpRenamesFile)' == ''">$(MSBuildThisFileDirectory)..\build\uwp\testing-renames.txt</GtkUwpRenamesFile>
+  </PropertyGroup>
+
+  <UsingTask TaskName="Gtk4.Uwp.BuildTasks.MapSourcesTask" AssemblyFile="$(GtkUwpTasksDir)Gtk4.Uwp.BuildTasks.dll"
+             TaskFactory="TaskHostFactory" />
+
+  <Target Name="GtkUwpMapTestingSources" BeforeTargets="BeforeCompile;CoreCompile" DependsOnTargets="PrepareForBuild">
+    <PropertyGroup>
+      <GtkUwpMappedDir Condition="'$(GtkUwpMappedDir)' == ''">$(MSBuildProjectDirectory)/$(IntermediateOutputPath)uwp-mapped/</GtkUwpMappedDir>
+    </PropertyGroup>
+    <ItemGroup>
+      <_GtkUwpTesting Include="$(GtkUwpTestingSharedRoot)**\*.cs"
+                      Exclude="$(GtkUwpTestingSharedRoot)obj\**;$(GtkUwpTestingSharedRoot)bin\**;$(GtkUwpTestingSharedRoot)obj-wsl\**;$(GtkUwpTestingSharedRoot)bin-wsl\**;$(GtkUwpTestingSharedRoot)**\*.WinUI.cs" />
+    </ItemGroup>
+    <MapSourcesTask Sources="@(_GtkUwpTesting)" MapFile="$(GtkUwpMapFile)" RenamesFile="$(GtkUwpRenamesFile)"
+                    SourceRoot="$(GtkUwpTestingSharedRoot)" OutputDirectory="$(GtkUwpMappedDir)testing/">
+      <Output TaskParameter="MappedFiles" ItemName="_GtkUwpTestingMapped" />
+    </MapSourcesTask>
+    <ItemGroup>
+      <Compile Include="@(_GtkUwpTestingMapped)" />
+      <FileWrites Include="@(_GtkUwpTestingMapped)" />
+    </ItemGroup>
+  </Target>
+
+  <!--
+    The driver reaches into Gtk4.Uwp.Xaml and PresentationFramework internals (InternalsVisibleTo), so a packed
+    dependency on them must match the build exactly.
+  -->
+  <Target Name="PinProjectReferenceVersions" AfterTargets="_GetProjectReferenceVersions">
+    <ItemGroup>
+      <_ProjectReferencesWithVersions Update="@(_ProjectReferencesWithVersions)"
+                                      ProjectVersion="[%(ProjectVersion)]" />
+    </ItemGroup>
+  </Target>
+
+</Project>

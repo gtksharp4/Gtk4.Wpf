@@ -14,7 +14,7 @@ public class ThemeResourceGeneratorTests
 	{
 		string code = Page("<StackPanel><StackPanel.Resources><SolidColorBrush x:Key=\"B\" Color=\"Red\"/></StackPanel.Resources>"
 			+ "<Button Background=\"{ThemeResource B}\"/></StackPanel>");
-		const string assign = @"\(global::Microsoft\.UI\.Xaml\.Media\.Brush\)__GFStaticResource\(""B"", __e\d+, __e1, this\)";
+		const string assign = @"\(global::Microsoft\.UI\.Xaml\.Media\.Brush\)__GFBrush\(__GFStaticResource\(""B"", __e\d+, __e1, this\)\)";
 		Assert.Matches(@"var __t\d+ = " + assign + ";", code);
 		Assert.Matches(@"\.Background = __t\d+;", code);
 		// Guarded: the handler reassigns only while the property still holds what it assigned last.

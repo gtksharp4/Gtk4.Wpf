@@ -244,6 +244,7 @@ the docs are listed in [`docs/ReadMe.md`](docs/ReadMe.md) (section "UWP layer").
 | `Gtk4.Uwp` | package `Gtk4.Uwp` | The one-package drop-in, like `Gtk4.WinUI`: `Gtk4.Uwp.props` defaults `Gtk4Framework=Uwp`; `Gtk4.Uwp.targets` runs the converter (`--framework Uwp`, exit code 10 = rewritten, build again), copies `Content` and `.resw` to the output and scans for `GTK4UWP001`. References `Gtk4.Uwp.Xaml`, `Gtk4.WinUI.Foundation`, the engine and the markup compiler, **never `Gtk4.WinUI.Xaml`** (an app takes one XAML layer). |
 | `Gtk4.UwpSample` | net10.0 | The Blank App (sources of the classic template, project in converted form) compiled through the layer. |
 | `Gtk4.Uwp.Tests`, `Gtk4.Uwp.Conformance.Tests` | net10.0 | Real-GTK smoke tests of the UWP surface (`Window.Current`, `CoreDispatcher`, `Frame`, `Suspending`); the no-GTK conformance, rewriter, census and package-independence suites. |
+| `Gtk4.Uwp.Testing`, `Gtk4.Uwp.Testing.Tests` | net10.0 | The UWP UI test driver (`UwpAppHost`, `By`, waits, actions, evidence), **compiled from the sources of `Gtk4.WinUI.Testing`** through the name mapping and `build/uwp/testing-renames.txt` (`*.WinUI.cs` files stay WinUI-only; the UWP halves are `*.Page.cs`), and its tests over the Blank App and a catalog page. `Gtk4.Uwp.Tests/Samples` compiles corpus pages and whole sample projects in process (skips without the submodules); `scripts/uwp/measure-corpus.*` measures the corpus into `docs/uwp/samples-coverage.md`. |
 
 Rules:
 
