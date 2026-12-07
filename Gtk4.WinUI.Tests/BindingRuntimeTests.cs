@@ -166,6 +166,30 @@ public class BindingRuntimeTests : GtkTestBase
 		});
 	}
 
+	[System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+	static void CreateNamedBindings(int count)
+	{
+		for (int i = 0; i < count; i++)
+		{
+			var target = new TextBlock();
+			target.SetBinding(TextBlock.TextProperty, new Binding { ElementName = "nobody", Path = new PropertyPath("Text") });
+		}
+	}
+
+	[Fact]
+	public void ElementName_registry_stays_bounded_without_x_Load()
+	{
+		Run(() =>
+		{
+			CreateNamedBindings(2000);
+			GC.Collect();
+			GC.WaitForPendingFinalizers();
+			GC.Collect();
+			CreateNamedBindings(200);
+			Assert.True(BindingExpression.NamedRegistryCount < 600, "registry count " + BindingExpression.NamedRegistryCount);
+		});
+	}
+
 	[Fact]
 	public void ElementName_TwoWay_and_RelativeSource_Self()
 	{

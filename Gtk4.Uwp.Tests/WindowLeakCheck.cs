@@ -19,7 +19,9 @@ using Xunit.v3;
 /// <c>After</c>, so a snapshot per test would miss them or count them too early. A window is leaked when it was
 /// alive at the end of test N (<c>After</c>) and is still alive when test N+1 has been constructed.
 /// A "hidden" window was never shown or is a helper the product caches for the process; it is counted, not destroyed.
-/// The last test of a run is not accounted.
+/// The last test of a run is not accounted. On Windows two hidden toplevels are reported (AppModelTests, UwpSmokeTests);
+/// they are most likely the lazily created Window.Current replacement after a test closed it, never shown. Not traced
+/// further.
 /// </remarks>
 [AttributeUsage(AttributeTargets.Assembly)]
 sealed class WindowLeakCheckAttribute : BeforeAfterTestAttribute
