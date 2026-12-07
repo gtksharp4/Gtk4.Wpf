@@ -31,7 +31,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.UI.Input` | 62 | 0 | 0 |
 | `Microsoft.UI.Input.DragDrop` | 8 | 0 | 0 |
 | `Microsoft.UI.System` | 1 | 0 | 0 |
-| `Microsoft.UI.Text` | 27 | 1 | 1 |
+| `Microsoft.UI.Text` | 32 | 1 | 1 |
 | `Microsoft.UI.Windowing` | 18 | 0 | 0 |
 | `Microsoft.UI.Xaml` | 138 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation` | 48 | 0 | 0 |
@@ -126,7 +126,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.UI.StartScreen` | 4 | 0 | 0 |
 | `Windows.UI.Text` | 4 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 1 | 0 | 0 |
-| **Total** | 2040 | 2 | 89 |
+| **Total** | 2045 | 2 | 89 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -520,6 +520,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `FindOptions` | enum | implemented |  |
 | `FontWeights` | class | implemented |  |
 | `FormatEffect` | enum | implemented |  |
+| `HorizontalCharacterAlignment` | enum | implemented |  |
 | `ITextCharacterFormat` | interface | implemented |  |
 | `ITextParagraphFormat` | interface | implemented |  |
 | `ITextRange` | interface | implemented |  |
@@ -532,19 +533,23 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `MarkerType` | enum | implemented |  |
 | `ParagraphAlignment` | enum | implemented |  |
 | `ParagraphStyle` | enum | implemented |  |
+| `PointOptions` | enum | implemented |  |
 | `RangeGravity` | enum | implemented |  |
 | `RichEditMathMode` | enum | implemented |  |
 | `RichEditTextDocument` | class | partial | `GetMathML (listed)`, `SetMathML (listed)` |
+| `RichEditTextRange` | class | implemented |  |
 | `SelectionOptions` | enum | implemented |  |
 | `SelectionType` | enum | implemented |  |
 | `TabAlignment` | enum | implemented |  |
 | `TabLeader` | enum | implemented |  |
+| `TextApiContract` | enum | implemented |  |
 | `TextConstants` | class | unsupported | the undefined and auto values are sentinels of the Windows rich edit engine that the metadata does not state |
 | `TextGetOptions` | enum | implemented |  |
 | `TextRangeUnit` | enum | implemented |  |
 | `TextScript` | enum | implemented |  |
 | `TextSetOptions` | enum | implemented |  |
 | `UnderlineType` | enum | implemented |  |
+| `VerticalCharacterAlignment` | enum | implemented |  |
 
 ## Microsoft.UI.Windowing
 
