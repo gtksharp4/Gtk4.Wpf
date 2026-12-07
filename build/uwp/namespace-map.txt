@@ -14,6 +14,7 @@ type Microsoft.UI.Input.CharacterReceivedEventArgs = Windows.UI.Core.CharacterRe
 type Microsoft.UI.Input.DragDrop.DragDropModifiers = Windows.ApplicationModel.DataTransfer.DragDrop.DragDropModifiers
 type Microsoft.UI.Input.DragDrop.DragUIOverride = Windows.UI.Xaml.DragUIOverride
 type Microsoft.UI.Input.KeyEventArgs = Windows.UI.Core.KeyEventArgs
+type Microsoft.UI.Input.PhysicalKeyStatus = Windows.UI.Core.CorePhysicalKeyStatus
 type Microsoft.UI.Input.PointerDeviceType = Windows.Devices.Input.PointerDeviceType
 type Microsoft.UI.Input.PointerEventArgs = Windows.UI.Core.PointerEventArgs
 type Microsoft.UI.Xaml.Automation.Peers.DropDownButtonAutomationPeer = Windows.UI.Xaml.Controls.DropDownButtonAutomationPeer
@@ -591,6 +592,7 @@ ambiguous LaunchActivatedEventArgs
 ambiguous Layout
 ambiguous PackageVersion
 ambiguous PackageVolume
+ambiguous PhysicalKeyStatus
 ambiguous PickerLocationId
 ambiguous PickerViewMode
 ambiguous PowerManager

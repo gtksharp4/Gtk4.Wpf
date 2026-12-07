@@ -33,8 +33,14 @@ public interface IStartupTaskActivatedEventArgs : IActivatedEventArgs
 public sealed class ProtocolActivatedEventArgs : IProtocolActivatedEventArgs
 {
 	internal ProtocolActivatedEventArgs(Uri uri)
+		: this(uri, ApplicationExecutionState.NotRunning)
+	{
+	}
+
+	internal ProtocolActivatedEventArgs(Uri uri, ApplicationExecutionState previousState)
 	{
 		Uri = uri ?? throw new ArgumentNullException(nameof(uri));
+		PreviousExecutionState = previousState;
 	}
 
 	public Uri Uri { get; }
@@ -49,16 +55,22 @@ public sealed class ProtocolActivatedEventArgs : IProtocolActivatedEventArgs
 
 	public ActivationKind Kind => ActivationKind.Protocol;
 
-	public ApplicationExecutionState PreviousExecutionState => ApplicationExecutionState.NotRunning;
+	public ApplicationExecutionState PreviousExecutionState { get; }
 }
 
 /// <summary>The arguments of an activation through a file type association.</summary>
 public sealed class FileActivatedEventArgs : IFileActivatedEventArgs
 {
 	internal FileActivatedEventArgs(IReadOnlyList<IStorageItem> files, string verb)
+		: this(files, verb, ApplicationExecutionState.NotRunning)
+	{
+	}
+
+	internal FileActivatedEventArgs(IReadOnlyList<IStorageItem> files, string verb, ApplicationExecutionState previousState)
 	{
 		Files = files ?? throw new ArgumentNullException(nameof(files));
 		Verb = verb ?? string.Empty;
+		PreviousExecutionState = previousState;
 	}
 
 	public IReadOnlyList<IStorageItem> Files { get; }
@@ -69,7 +81,7 @@ public sealed class FileActivatedEventArgs : IFileActivatedEventArgs
 
 	public ActivationKind Kind => ActivationKind.File;
 
-	public ApplicationExecutionState PreviousExecutionState => ApplicationExecutionState.NotRunning;
+	public ApplicationExecutionState PreviousExecutionState { get; }
 }
 
 /// <summary>The arguments of an activation by a startup task registered through the activation registration.</summary>

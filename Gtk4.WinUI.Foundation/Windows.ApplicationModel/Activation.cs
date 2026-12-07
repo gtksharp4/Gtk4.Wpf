@@ -67,17 +67,25 @@ public interface IActivatedEventArgs
 public sealed class LaunchActivatedEventArgs : ILaunchActivatedEventArgs
 {
 	internal LaunchActivatedEventArgs(string arguments)
+		: this(arguments, ApplicationExecutionState.NotRunning, string.Empty)
+	{
+	}
+
+	internal LaunchActivatedEventArgs(string arguments, ApplicationExecutionState previousState, string tileId)
 	{
 		Arguments = arguments;
+		PreviousExecutionState = previousState;
+		TileId = tileId;
 	}
 
 	public string Arguments { get; }
 
-	public string TileId => string.Empty;
+	/// <summary>Empty for the WinUI layer; the UWP layer reports the primary tile, <c>App</c>.</summary>
+	public string TileId { get; }
 
 	public bool PrelaunchActivated => false;
 
 	public ActivationKind Kind => ActivationKind.Launch;
 
-	public ApplicationExecutionState PreviousExecutionState => ApplicationExecutionState.NotRunning;
+	public ApplicationExecutionState PreviousExecutionState { get; }
 }
