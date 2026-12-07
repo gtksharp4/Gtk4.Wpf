@@ -137,10 +137,11 @@ public partial class Application
 	static void OnDispatcherUnhandled(object sender, global::System.Windows.Threading.DispatcherUnhandledExceptionEventArgs e)
 	{
 		var app = _current;
-		if (app?._unhandled == null)
+		if (app == null)
 			return;
 		var args = new UnhandledExceptionEventArgs(e.Exception);
-		app._unhandled(app, args);
+		app._unhandled?.Invoke(app, args);
+		app.NotifyUnhandledError(e.Exception, args.Handled);
 		if (args.Handled)
 			e.Handled = true;
 	}
@@ -173,16 +174,35 @@ public partial class Application
 	void Run(string arguments)
 	{
 		var dispatcher = global::System.Windows.Threading.Dispatcher.CurrentDispatcher;
-		dispatcher.BeginInvoke(() => Guard(() => OnLaunched(new LaunchActivatedEventArgs(arguments))));
+		OnRunStarting();
+		dispatcher.BeginInvoke(() => Guard(() => Launch(arguments)));
 		var smoke = SmokeProbe.FromEnvironment(this);
 		smoke?.Begin();
 		_loop = new GLib.MainLoop();
 		_loop.Run();
 		smoke?.End();
 		_loop = null;
+		OnRunEnded();
 		if (_failure != null)
 			global::System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(_failure).Throw();
 	}
+
+	void Launch(string arguments)
+	{
+		bool handled = false;
+		ActivateCore(arguments, ref handled);
+		if (!handled)
+			OnLaunched(new LaunchActivatedEventArgs(arguments));
+	}
+
+	// The UWP layer (Application.Uwp.cs) decides how the app is activated and reports lifecycle and unhandled errors.
+	partial void ActivateCore(string arguments, ref bool handled);
+
+	partial void OnRunStarting();
+
+	partial void OnRunEnded();
+
+	partial void NotifyUnhandledError(Exception exception, bool handled);
 
 	/// <summary>Runs <paramref name="action"/>; an exception goes to UnhandledException, then ends the loop.</summary>
 	internal void Guard(Action action)
@@ -195,6 +215,7 @@ public partial class Application
 		{
 			var args = new UnhandledExceptionEventArgs(ex);
 			_unhandled?.Invoke(this, args);
+			NotifyUnhandledError(ex, args.Handled);
 			if (args.Handled)
 				return;
 			_failure = ex;

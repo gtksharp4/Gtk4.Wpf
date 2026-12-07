@@ -2,6 +2,9 @@ namespace Microsoft.UI.Xaml.Controls;
 
 /// <summary>Hosts any element in a <see cref="CommandBar"/> as a command-bar element (primary commands).</summary>
 public partial class AppBarElementContainer : ContentControl, ICommandBarElement
+#if GTK4_UWP
+	, ICommandBarElement2
+#endif
 {
 	public AppBarElementContainer()
 	{

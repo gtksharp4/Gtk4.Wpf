@@ -373,3 +373,80 @@ end state if a project ever needs both layers at once.
    split, if it is wanted.
 8. The census and the corpus compile with errors (`census.md`: 772 in the samples); the corpus pages are not yet compiled
    in process by `Gtk4.Uwp.Tests` as the WinUI Gallery pages are.
+
+### Wave 2: phases 2 to 5 (2026-12-07)
+
+Seven lanes ran in parallel and were merged into `uwp/wave2` (order: `p3-services`, `p2-appmodel`, `p2-shell`,
+`p3-controls`, `p4-winui2`, `tooling`, `p5-testing`); an integration step reconciled the generated files and ran the
+full gate.
+
+| Lane | What it did |
+|---|---|
+| `p2-appmodel` | `CoreWindow` input (key, pointer, character, cursor, key state), `CoreDispatcher` accelerator keys and `ProcessEvents`, `CoreApplication` (views, `CreateNewView`, events), `ApplicationViewSwitcher`, lifecycle (`EnteredBackground`, `Suspending` with deferrals, session end) and activation kinds. Secondary views are extra GTK toplevels on the one UI thread. [`app-model.md`](../uwp/app-model.md). |
+| `p2-shell` | `ApplicationView`, title bars (`ApplicationViewTitleBar`, `CoreApplicationViewTitleBar` with a real drag region), `SystemNavigationManager` back button, `UISettings`, `DisplayInformation`, `Package.Current` from `Package.appxmanifest`. [`shell.md`](../uwp/shell.md). |
+| `p3-controls` | `MediaElement` (over the `MediaPlayer` engine), `WebView` (script notify shim), reveal and acrylic brushes, the three invented-API differences removed, a reason required for every accepted difference. [`controls.md`](../uwp/controls.md). |
+| `p3-services` | In `Gtk4.WinUI.Foundation` (so WinUI too): `DataWriter`, `CryptographicBuffer` and hash/HMAC, `Windows.Data.Xml.Dom`, `Windows.Data.Json`, `StorageLibrary`, toast/tile/badge notifications. |
+| `p4-winui2` | `Gtk4.Uwp.WinUI2`: the 231 public types of Microsoft.UI.Xaml 2.8.7 compiled from the shared sources in a "keep" mode of the map. [`winui2.md`](../uwp/winui2.md). |
+| `p5-testing` | `Gtk4.Uwp.Testing` (driver compiled from the WinUI one through the name mapping), its tests, corpus pages and sample projects compiled in process, `scripts/uwp/measure-corpus.*`, [`samples-coverage.md`](../uwp/samples-coverage.md), [`fidelity.md`](../uwp/fidelity.md). |
+| `tooling` | The converter as the .NET tool `Gtk4.ProjectConverter` (`gtk4-convert`), real `x:Load`/`x:DeferLoadStrategy` deferral, the classic Blank App converted without Visual Studio (Windows integration test, Linux gate phase). |
+| integration | Merges (conflicts in the accepted-difference helper, the solution, the unsupported list and the index), `AcrylicBackgroundSource` defined once (the shared source), every generated file regenerated, `Gtk4.Uwp.WinUI2` and the tool packed in the CI scripts and added to the cross-platform filter, docs and CLAUDE.md. |
+
+**Measured at the end of wave 2.**
+
+- UWP support matrix ([`support-matrix.md`](../uwp/support-matrix.md), 1,425 real types): 1,084 implemented, 34 partial,
+  307 unsupported (wave 1: 965 / 110 / 350).
+- WinUI 2 ([`winui2-support-matrix.md`](../uwp/winui2-support-matrix.md), 231 public types of the 2.8.7 winmd): 215
+  implemented, 6 partial, 10 unsupported. `WinUI2ConformanceTests` (surface, sealedness, exact type set) have no accepted
+  differences.
+- Census gate: 11 entries left in the `census-unsupported` block (wave 1: 35): device enumeration (3), background tasks (3),
+  media capture (3), `StorageFile.FolderRelativeId`, `ApplicationView.GetApplicationViewIdForWindow`.
+- Conformance: 5 accepted known differences ([`known-differences.txt`](../uwp/known-differences.txt)), each with a
+  reason (wave 1: 9, the three invented APIs are fixed).
+- Corpus ([`samples-coverage.md`](../uwp/samples-coverage.md), measured by the testing lane before the merge): 29 projects,
+  28 converted, 7 built and ran headless. Its missing-symbol list predates the merge (`StorageLibrary`, `ApplicationView`,
+  `WebView`, `App.RequiresPointerMode` are implemented now) and was not re-measured.
+- Tests of the integrated branch: see the gate table in the integration report; every suite green on Windows (with
+  `XF_GTK_REQUIRE_NATIVE=1` and `GTK4_REQUIRE_WEBVIEW=1`) and in a Linux container; two known flakes
+  (`TextScrollingTests`, `WindowFrameGtkTests.An_inactive_caption_draws_the_glyphs_in_grey`) failed in one full
+  PresentationFramework run and passed alone.
+
+**Phase gates at the end of wave 2.**
+
+| Phase | Gate | Status | Evidence |
+|---|---|---|---|
+| 2 | Template Studio UWP shell (navigation, settings, suspend/restore) on Windows, Linux and macOS | Not met | No shell app or test exists; `AppModelTests` and `UwpSmokeTests` cover `Suspending`, deferrals and `PreviousExecutionState` as separate units. macOS was not run. |
+| 3 | Census top-100 corpus pages compile and render | Partial | 7 of 29 corpus projects build and run headless; no pixel ratchet ([`fidelity.md`](../uwp/fidelity.md)). |
+| 4 | WinUI 2 Gallery pages of the census top 100 compile and render | Not met | `Gtk4.Uwp.WinUI2` builds and conforms to 2.8.7, but the ControlPages using the gallery's `ControlExample` (Expander, TeachingTip) are not compiled by `GallerySampleTests`; both types exist now and the pages were not re-attempted. |
+| 5 | Testing driver, corpus measurement, article | Partial | `Gtk4.Uwp.Testing` and `measure-corpus` exist; `docs/article-uwp-to-gtk4.md` is not written. |
+
+**Open gaps for wave 3 (phase 6, maturity)**
+
+1. **Pristine Visual Studio templates.** The Blank App fixtures (classic and .NET 9) were run through the gate; the
+   untouched templates generated by Visual Studio (classic and .NET 9) have not been.
+2. **Reference captures and the UWP pixel ratchet** ([`fidelity.md`](../uwp/fidelity.md)): deferred twice; the UWP default
+   styles are the WinUI 3 ones (the Windows SDK `generic.xaml` is not vendored).
+3. **Corpus blockers** (measured before the merge, re-measure first): `Windows.Globalization.DateTimeFormatting`,
+   `Windows.Storage.Compression`, `Windows.System.UserProfile`, `PopupMenu`, `SoftwareBitmap.CreateCopyFromBuffer`,
+   `PointerPoint.PointerDevice`, template-root and template-`Name` gaps of the XAML front end; four sample tests were dropped
+   for missing behaviour (context menu placeholder resource, `Pivot` icon conversion, `BodyRichTextBlockStyle`).
+4. **App model limits.** One UI thread for every view (`Window.Current` in a secondary view relies on a heuristic);
+   `Resuming` and `BackgroundActivated` are never raised; no background task host; `CoreApplication.Run`/`IFrameworkView`,
+   restart and use counts are missing; `PreviousExecutionState` is read from a marker file and the manifest is not used to
+   classify protocol and file activation.
+5. **Shell and media limits.** A shown window does not shrink through `SetDefaultSize` on the Windows backend;
+   `MediaElement` has no decoder on the Windows GTK runtime (sources end in `MediaFailed`) and polls markers; `WebView`
+   lacks local stream URIs, `AddWebAllowedObject` and the permission events; reveal brushes are flat; acrylic is stored only.
+6. **Services.** Symmetric and asymmetric crypto, XML document type nodes, `StorageLibrary.RequestAddFolderAsync` and the
+   change tracker, tile and badge rendering (accepted and dropped), `JsonError`; device enumeration, background tasks,
+   media capture have no portable mapping yet.
+7. **WinUI 2.** `XamlControlsResources.Version` and compact resources are stored, not switching styles; `BackdropMaterial`
+   is stored; `WebView2` and a few WinUI 3-only members are not part of the 2.8.7 compilation; the keep mode of the
+   rewriter has no dedicated unit tests beyond the end-to-end builds and conformance.
+8. **Third-party UWP packages** (Community Toolkit, Win2D, behaviors) are still reported and removed, not replaced.
+9. The `Gtk4.WinRT.Platform` split remains optional.
+10. **Phase 2 gate:** a Template Studio style UWP shell (navigation, settings, suspend/restore) as a test app, run on
+    Windows, Linux and macOS (macOS has not been run for the UWP layer at all).
+11. **Phase 4 gate:** compile and render the WinUI 2 Gallery `ControlExample` pages (Expander, TeachingTip), now that
+    both types exist; they are the fourth dropped sample test next to the three listed in gap 3.
+12. **Phase 5 article:** write `docs/article-uwp-to-gtk4.md` (walkthrough, platform coverage table) and link it from the
+    docs index.

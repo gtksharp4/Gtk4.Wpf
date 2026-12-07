@@ -125,7 +125,7 @@ static partial class NativeProviders
 		}
 	}
 
-#if !GTK4_UWP
+#if !GTK4_UWP || GTK4_UWP_WINUI2
 	public sealed class ExpanderExpand : IExpandCollapseProvider
 	{
 		readonly Expander _expander;
@@ -231,7 +231,7 @@ static partial class NativeProviders
 		}
 	}
 
-#if !GTK4_UWP
+#if !GTK4_UWP || GTK4_UWP_WINUI2
 	/// <summary>RangeValue of a number box: its value within Minimum and Maximum; the value is clamped as typed text is.</summary>
 	public sealed class NumberBoxRange : IRangeValueProvider
 	{

@@ -35,7 +35,7 @@ public class ImageIconSource : IconSource
 }
 
 /// <summary>The Fluent theme colours, brushes and fonts as theme dictionaries; the layer's controls carry their own styling.</summary>
-public sealed class XamlControlsResources : ResourceDictionary
+public sealed partial class XamlControlsResources : ResourceDictionary
 {
 	public XamlControlsResources()
 	{

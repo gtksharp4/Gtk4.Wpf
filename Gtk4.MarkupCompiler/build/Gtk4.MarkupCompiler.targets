@@ -97,6 +97,7 @@
         AssemblyName="$(AssemblyName)"
         ProjectDirectory="$(MSBuildProjectDirectory)"
         ReferencePaths="@(ReferencePath)"
+        ResolveOnlyPaths="@(ReferenceCopyLocalPaths)"
         CompileFiles="@(Compile)">
       <Output TaskParameter="GeneratedFiles" ItemName="_GFGeneratedCs" />
     </MarkupCompileTask>

@@ -82,6 +82,24 @@
   </Target>
 
   <!--
+    Package.Current, the window title and the window icon read Package.appxmanifest from the application directory.
+    Copy the project's manifest (the AppxManifest item, else Package.appxmanifest) to the output. Opt out with
+    SkipGtk4UwpCopyManifest=true.
+  -->
+  <Target Name="Gtk4UwpCopyManifest" AfterTargets="CopyFilesToOutputDirectory"
+          Condition="'$(SkipGtk4UwpCopyManifest)' != 'true'">
+    <ItemGroup>
+      <_Gtk4UwpManifest Include="@(AppxManifest)" />
+      <_Gtk4UwpManifest Include="Package.appxmanifest" Condition="'@(AppxManifest)' == '' and Exists('Package.appxmanifest')" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_Gtk4UwpManifest)" DestinationFiles="@(_Gtk4UwpManifest->'$(OutDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+    <ItemGroup>
+      <FileWrites Include="@(_Gtk4UwpManifest->'$(OutDir)%(Filename)%(Extension)')" />
+    </ItemGroup>
+  </Target>
+
+  <!--
     Visual Studio's templates start every C# file with `using System.Runtime.InteropServices.WindowsRuntime;`, which
     exists on the Windows TFMs and not on net10.0. A namespace that only has to exist is declared by an empty internal
     class, generated into obj so the unused using compiles; the namespace's real types (WindowsRuntimeMarshal, ...) are

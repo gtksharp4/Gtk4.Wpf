@@ -7,6 +7,9 @@ namespace Microsoft.UI.Xaml.Controls;
 /// a check mark in the icon column of the overflow row. Template settings are not implemented.
 /// </summary>
 public partial class AppBarToggleButton : ToggleButton, ICommandBarElement
+#if GTK4_UWP
+	, ICommandBarElement2
+#endif
 {
 	public AppBarToggleButton()
 	{

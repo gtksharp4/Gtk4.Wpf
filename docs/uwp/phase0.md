@@ -48,9 +48,10 @@ Checked out locally under `samples/` for the census; CI's recursive checkout lea
 | `samples/Xaml-Controls-Gallery` | microsoft/Xaml-Controls-Gallery (the repository now redirects to microsoft/WinUI-Gallery), branch `winui2` | `820a8e971adbf88ee587b805a9c9d5bc29c01a73` (2023-10-18) | the UWP + WinUI 2 era of the gallery: one classic project `WinUIGallery.csproj` (`AppUIBasics`, 151 C# files, 124 XAML files, `TargetPlatformVersion` 10.0.18362) |
 | `samples/Windows-appsample-customers-orders-database` | microsoft/Windows-appsample-customers-orders-database | `40894c4f8659a958e2a23fdd1c3f0bf51a21b0b8` (2022-04-20) | **not master**: master was migrated to WinUI 3 on 2022-04-28; this is the last UWP commit. `Contoso.App` (UWP, WCT `DataGrid`, WinUI 2, EF Core Sqlite, Microsoft.Graph) |
 
-`Windows Template Studio` UWP templates and the VS "Blank App (Universal Windows)" template are not part of this
-phase: Template Studio is a Visual Studio extension (not available offline here) and the blank app is the first
-integration target of phase 3.
+`Windows Template Studio` UWP templates and the VS "Blank App (Universal Windows)" template were not part of phase 0:
+Template Studio is a Visual Studio extension (not available offline here). The Blank App was the first integration
+target and runs through the gate in the shape of the repository fixtures (wave 1); the pristine Visual Studio templates
+(classic and .NET 9) have not been run through it.
 
 ## Census
 

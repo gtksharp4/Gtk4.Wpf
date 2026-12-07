@@ -167,36 +167,55 @@ public class UwpMarkupTests
 	// ---- x:DeferLoadStrategy, x:Load, x:Phase ----
 
 	[Fact]
-	public void DeferLoadStrategy_Lazy_is_accepted_and_noted()
+	public void DeferLoadStrategy_Lazy_builds_the_element_from_a_placeholder_factory()
 	{
-		string xaml = Page("<StackPanel><TextBlock x:Name=\"Lazy\" x:DeferLoadStrategy=\"Lazy\" Visibility=\"Collapsed\" Text=\"t\"/></StackPanel>");
+		string xaml = Page("<StackPanel><TextBlock x:Name=\"Lazy\" x:DeferLoadStrategy=\"Lazy\" Text=\"t\"/></StackPanel>");
 		string code = Gen(xaml, "Page");
 
-		Assert.Contains("Lazy", code);
-		Assert.Contains("Visibility = global::Windows.UI.Xaml.Visibility.Collapsed", code);
-		string note = Assert.Single(Messages(xaml, "Page"));
-		Assert.Contains("x:DeferLoadStrategy=\"Lazy\"", note);
-		Assert.Contains("eagerly", note);
-		AssertCompilesAgainstStub(code, "namespace TestApp { public partial class Sample : Windows.UI.Xaml.Controls.Page { } }");
+		Assert.Contains("global::Windows.UI.Xaml.Markup.GtkDeferredRuntime.CreatePlaceholder(\"Lazy\"", code);
+		Assert.Contains("this.Lazy = __e", code);
+		Assert.Contains("() => this.Lazy = null", code);
+		Assert.Empty(Messages(xaml, "Page"));
 	}
 
 	[Fact]
 	public void X_Load_False_is_the_same_as_Lazy_and_True_is_a_no_op()
 	{
-		string xaml = Page("<StackPanel><TextBlock x:Load=\"False\" Text=\"off\"/><TextBlock x:Load=\"True\" Text=\"on\"/></StackPanel>");
+		string code = Gen(Page("<StackPanel><TextBlock x:Name=\"Off\" x:Load=\"False\" Text=\"off\"/>"
+			+ "<TextBlock x:Name=\"On\" x:Load=\"True\" Text=\"on\"/></StackPanel>"), "Page");
 
-		Assert.Contains("\"off\"", Gen(xaml, "Page"));
-		string note = Assert.Single(Messages(xaml, "Page"));
-		Assert.Contains("x:Load=\"False\"", note);
+		Assert.Contains("CreatePlaceholder(\"Off\"", code);
+		Assert.DoesNotContain("CreatePlaceholder(\"On\"", code);
+		Assert.Contains("this.On = __e", code);
 	}
+
+	[Fact]
+	public void A_bound_x_Load_drives_the_realized_state_through_the_binding_engine()
+	{
+		string xaml = Page("<StackPanel><TextBlock x:Name=\"Maybe\" x:Load=\"{x:Bind ShowIt, Mode=OneWay}\" Text=\"m\"/></StackPanel>");
+		string code = Gen(xaml, "Page");
+
+		Assert.Contains("GtkDeferredRuntime.HandleOf(", code);
+		Assert.Contains(".IsLoaded", code);
+		Assert.Contains("this.Bindings.Update();", code);
+	}
+
+	[Fact]
+	public void A_deferred_element_needs_an_x_Name()
+	{
+		var ex = Assert.Throws<XamlCodeGeneratorException>(() => Gen(Page("<StackPanel><TextBlock x:Load=\"False\"/></StackPanel>"), "Page"));
+		Assert.Contains("x:Name", ex.Message);
+	}
+
 
 	[Theory]
 	[InlineData("x:DeferLoadStrategy=\"Eager\"")]
-	[InlineData("x:Load=\"{x:Bind IsOn}\"")]
 	[InlineData("x:Load=\"Maybe\"")]
+	[InlineData("x:Load=\"{x:Bind IsOn, Mode=TwoWay}\"")]
 	public void An_unsupported_deferral_is_a_build_error(string attribute)
 	{
-		var ex = Assert.Throws<XamlCodeGeneratorException>(() => Gen(Page("<StackPanel><TextBlock " + attribute + "/></StackPanel>"), "Page"));
+		var ex = Assert.Throws<XamlCodeGeneratorException>(() =>
+			Gen(Page("<StackPanel><TextBlock x:Name=\"A\" " + attribute + "/></StackPanel>"), "Page"));
 		Assert.Contains("x:", ex.Message);
 	}
 
@@ -210,12 +229,13 @@ public class UwpMarkupTests
 	}
 
 	[Fact]
-	public void WinUI_mode_still_rejects_DeferLoadStrategy()
+	public void WinUI_mode_defers_too()
 	{
 		using var gen = new WinUIXamlCodeGenerator { ItemType = "Page" };
 		gen.SetReferencePaths(new[] { WinUIGeneratorFixture.StubPath });
-		Assert.Throws<XamlCodeGeneratorException>(() => gen.Generate(
-			Page("<StackPanel><TextBlock x:DeferLoadStrategy=\"Lazy\"/></StackPanel>"), out _, "Test.xaml", "TestApp"));
+		string code = gen.Generate(
+			Page("<StackPanel><TextBlock x:Name=\"Lazy\" x:DeferLoadStrategy=\"Lazy\"/></StackPanel>"), out _, "Test.xaml", "TestApp");
+		Assert.Contains("global::Microsoft.UI.Xaml.Markup.GtkDeferredRuntime.CreatePlaceholder(\"Lazy\"", code);
 	}
 
 	// ---- conditional XAML ----

@@ -70,7 +70,7 @@ Build-wide settings live in `Directory.Build.props` / `Environment.Build.props`:
 
 ## Tests
 
-Eleven suites (the two UWP ones are under "UWP layer"), all **xUnit v3 on `net10.0`**, run with `dotnet test`. Counts are test cases from a run (theory rows
+The suites below (the UWP ones, `Gtk4.Uwp.Tests`, `Gtk4.Uwp.Conformance.Tests` and `Gtk4.Uwp.Testing.Tests`, are under "UWP layer"), all **xUnit v3 on `net10.0`**, run with `dotnet test`. Counts are test cases from a run (theory rows
 included). `tools/WinUICensus.Tests` (the census tool, not in the solution) also runs in CI:
 
 | Project | Tests | GTK? | Covers |
@@ -243,7 +243,10 @@ the docs are listed in [`docs/ReadMe.md`](docs/ReadMe.md) (section "UWP layer").
 | `tools/Gtk4.Uwp.BuildTasks` | netstandard2.0 | The MSBuild task (`MapSourcesTask`) and the token-based source rewriter. Build tool, never shipped. |
 | `Gtk4.Uwp` | package `Gtk4.Uwp` | The one-package drop-in, like `Gtk4.WinUI`: `Gtk4.Uwp.props` defaults `Gtk4Framework=Uwp`; `Gtk4.Uwp.targets` runs the converter (`--framework Uwp`, exit code 10 = rewritten, build again), copies `Content` and `.resw` to the output and scans for `GTK4UWP001`. References `Gtk4.Uwp.Xaml`, `Gtk4.WinUI.Foundation`, the engine and the markup compiler, **never `Gtk4.WinUI.Xaml`** (an app takes one XAML layer). |
 | `Gtk4.UwpSample` | net10.0 | The Blank App (sources of the classic template, project in converted form) compiled through the layer. |
-| `Gtk4.Uwp.Tests`, `Gtk4.Uwp.Conformance.Tests` | net10.0 | Real-GTK smoke tests of the UWP surface (`Window.Current`, `CoreDispatcher`, `Frame`, `Suspending`); the no-GTK conformance, rewriter, census and package-independence suites. |
+| `Gtk4.Uwp.WinUI2` | net10.0 | WinUI 2 (`Microsoft.UI.Xaml` 2.8.7, "muxc") for UWP apps: a third compilation of the shared `Gtk4.WinUI.Xaml` sources through the "keep" mode of the map, only the types of `docs/uwp/winui2-keep-list.txt` (all 231 public winmd types), keeping their `Microsoft.UI.Xaml.*` names over the `Windows.UI.Xaml` bases of `Gtk4.Uwp.Xaml`. Packed into `Gtk4.Uwp`. See `docs/uwp/winui2.md`. |
+| `Gtk4.Wpf.ProjectConverter` (tool) | net10.0 | Also packed as the .NET tool `Gtk4.ProjectConverter` (command `gtk4-convert`): `dotnet tool install` + `dotnet tool run gtk4-convert --framework Uwp App.csproj` converts a classic UWP project (or any project) without Visual Studio, on any OS. Exit code 10 = rewritten. |
+| `Gtk4.Uwp.Tests`, `Gtk4.Uwp.Conformance.Tests` | net10.0 | Real-GTK tests of the UWP surface (app model, shell, controls, services, WinUI 2, deferred load, corpus pages and sample projects compiled in process); the no-GTK conformance (UWP and WinUI 2 against the real metadata), rewriter, census and package-independence suites. |
+| `Gtk4.Uwp.Testing`, `Gtk4.Uwp.Testing.Tests` | net10.0 | The UWP UI test driver (`UwpAppHost`, `By`, waits, actions, evidence), **compiled from the sources of `Gtk4.WinUI.Testing`** through the name mapping and `build/uwp/testing-renames.txt` (`*.WinUI.cs` files stay WinUI-only; the UWP halves are `*.Page.cs`), and its tests over the Blank App and a catalog page. `Gtk4.Uwp.Tests/Samples` compiles corpus pages and whole sample projects in process (skips without the submodules); `scripts/uwp/measure-corpus.*` measures the corpus into `docs/uwp/samples-coverage.md`. |
 
 Rules:
 
@@ -256,15 +259,19 @@ Rules:
 - **Conformance.** `Gtk4.Uwp.Conformance.Tests` compares `Gtk4.Uwp.Xaml` with the real `Microsoft.Windows.UI.Xaml` /
   `Microsoft.Windows.SDK.NET` metadata (`PackageDownload`, never compiled against). Accepted differences:
   [`docs/uwp/known-differences.txt`](docs/uwp/known-differences.txt), regenerated with `GTK4_UPDATE_UWP_CONFORMANCE=1`. Never invent an API.
-- **Generated files.** The support matrix [`docs/uwp/support-matrix.md`](docs/uwp/support-matrix.md) is checked for staleness
+- **Generated files.** The support matrices [`docs/uwp/support-matrix.md`](docs/uwp/support-matrix.md) and [`docs/uwp/winui2-support-matrix.md`](docs/uwp/winui2-support-matrix.md) are checked for staleness
   (`GTK4_UPDATE_UWP_SUPPORT_MATRIX=1 dotnet test Gtk4.Uwp.Conformance.Tests`); the implemented-type list the converter
   embeds (`Gtk4.Wpf.ProjectConverter/UwpImplementedTypes.txt`) with `GTK4_UPDATE_UWP_IMPLEMENTED_TYPES=1`.
 - **Census gate.** The top 100 census types ([`docs/uwp/census.md`](docs/uwp/census.md)) and their members with at least 3
   hand-written uses are implemented or listed in the `census-unsupported` block of
   [`docs/uwp/unsupported-apis.md`](docs/uwp/unsupported-apis.md) (`CensusCompletenessTests`).
 - **Gate.** `UwpConversionBuildAndRunTests` (Gtk4.Integration.Tests: the Blank App in .NET 9 and classic project shape; the
-  classic one needs Visual Studio's MSBuild for its first build) and `scripts/uwp/hello-gate-linux.sh` (Linux container).
-  The census tool runs with `--framework Uwp`; the WinUI 2 keep list is [`docs/uwp/winui2-keep-list.txt`](docs/uwp/winui2-keep-list.txt).
+  classic one needs Visual Studio's MSBuild for its first build, or converts with the `gtk4-convert` .NET tool
+  (`Gtk4.ProjectConverter`, the converter project packed as a tool) without it) and `scripts/uwp/hello-gate-linux.sh`
+  (Linux container; its classic phase converts with the tool).
+  Accepted differences each carry a reason after " ## " (`KnownDifferenceReasonTests`). The census tool runs with `--framework Uwp`;
+  the WinUI 2 keep list is [`docs/uwp/winui2-keep-list.txt`](docs/uwp/winui2-keep-list.txt) and `Gtk4.Uwp.WinUI2` is checked against the 2.8.7 winmd by `WinUI2ConformanceTests`.
+- **Corpus.** `scripts/uwp/measure-corpus.{ps1,sh}` convert, build and smoke-run corpus projects (Docker Xvfb) into [`docs/uwp/samples-coverage.md`](docs/uwp/samples-coverage.md); `Gtk4.Uwp.Tests/Samples` compiles corpus pages in process and skips without the submodules. Reference captures and a UWP pixel ratchet are deferred ([`docs/uwp/fidelity.md`](docs/uwp/fidelity.md)).
 
 ## WPF conformance
 

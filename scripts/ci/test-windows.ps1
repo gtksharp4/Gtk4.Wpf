@@ -108,6 +108,11 @@ Write-Host '== Uwp tests (real GTK 4 widgets, STA GTK thread) =='
 dotnet test Gtk4.Uwp.Tests -c Debug --no-build --logger trx
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
+# The UWP UI test driver and its UI tests (the Blank App and a catalog page).
+Write-Host '== Uwp.Testing tests (UI driver over real GTK 4 widgets) =='
+dotnet test Gtk4.Uwp.Testing.Tests -c Debug --no-build --logger trx
+if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
 # The WinUI census tool (portable, no GTK): not in the solution, so this builds it.
 Write-Host "== WinUICensus tests =="
 dotnet test tools/WinUICensus.Tests -c Debug --logger trx
@@ -117,7 +122,7 @@ if ($LASTEXITCODE) { exit $LASTEXITCODE }
 # GTK. They restore from the repo Packages feed, so the dependency packages are packed
 # first; every dotnet child runs with node reuse off and a bounded wait, so orphaned MSBuild nodes cannot hang it.
 Write-Host "== pack the drop-in dependencies =="
-foreach ($proj in "Gtk4.WindowsBase", "Gtk4.PresentationFramework", "Gtk4.MarkupCompiler", "Gtk4.WinUI.Foundation", "Gtk4.WinUI.Xaml", "Gtk4.Uwp.Xaml") {
+foreach ($proj in "Gtk4.WindowsBase", "Gtk4.PresentationFramework", "Gtk4.MarkupCompiler", "Gtk4.WinUI.Foundation", "Gtk4.WinUI.Xaml", "Gtk4.Uwp.Xaml", "Gtk4.Uwp.WinUI2", "Gtk4.Wpf.ProjectConverter") {
 	dotnet pack "$proj/$proj.csproj" -c Debug --no-build
 	if ($LASTEXITCODE) { exit $LASTEXITCODE }
 }

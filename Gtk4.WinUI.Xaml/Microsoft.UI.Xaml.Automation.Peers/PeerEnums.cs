@@ -44,7 +44,9 @@ public enum AutomationControlType
 	Separator = 38,
 	SemanticZoom = 39,
 	AppBar = 40,
+#if !GTK4_UWP
 	FlipView = 41,
+#endif
 }
 
 /// <summary>The events a peer can raise.</summary>

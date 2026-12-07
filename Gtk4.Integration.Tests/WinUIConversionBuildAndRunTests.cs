@@ -182,7 +182,7 @@ sealed class WinUIWorkspace : IDisposable
 static class BuildRunner
 {
 	public static (int ExitCode, string Output) Run(string fileName, string arguments, string workingDir,
-		TimeSpan timeout, string? smokeEnvironment = null, string? nugetPackages = null)
+		TimeSpan timeout, string? smokeEnvironment = null, string? nugetPackages = null, string? dotnetCliHome = null)
 	{
 		var psi = new ProcessStartInfo(fileName, arguments)
 		{
@@ -201,6 +201,8 @@ static class BuildRunner
 		}
 		if (smokeEnvironment != null) psi.Environment["GTK4_WINUI_SMOKE"] = smokeEnvironment;
 		if (nugetPackages != null) psi.Environment["NUGET_PACKAGES"] = nugetPackages;
+		// Local tools are resolved through a per-user cache keyed by package id and version, which a run with a fresh package folder must not share.
+		if (dotnetCliHome != null) psi.Environment["DOTNET_CLI_HOME"] = dotnetCliHome;
 
 		var output = new StringBuilder();
 		using var p = new Process { StartInfo = psi };

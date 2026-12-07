@@ -24,6 +24,12 @@ namespace Gtk4.MarkupCompiler.WinUI
 		public ISet<string> ProjectXamlFiles { get; set; }
 
 		/// <summary>
+		/// The logical (project-relative) path of items that live outside the project directory, by full path: the
+		/// <c>Link</c> metadata of an item such as the corpus harness' <c>Styles.xaml</c>. Null when there are none.
+		/// </summary>
+		public IDictionary<string, string> LogicalPaths { get; set; }
+
+		/// <summary>
 		/// The project-relative paths of the dictionaries some <c>Source</c> refers to: only these are compiled as
 		/// dictionaries (a root without <c>x:Class</c> is otherwise skipped, as before). Null, when not prepared, compiles none.
 		/// </summary>
@@ -68,6 +74,9 @@ namespace Gtk4.MarkupCompiler.WinUI
 
 		string KeyOf(string xamlPath)
 		{
+			if (LogicalPaths != null && !string.IsNullOrEmpty(xamlPath) && System.IO.Path.IsPathRooted(xamlPath)
+				&& LogicalPaths.TryGetValue(System.IO.Path.GetFullPath(xamlPath), out string logical))
+				return logical.Replace('\\', '/').TrimStart('/');
 			string path = (xamlPath ?? "").Replace('\\', '/');
 			if (!System.IO.Path.IsPathRooted(xamlPath ?? ""))
 				return path.TrimStart('/');

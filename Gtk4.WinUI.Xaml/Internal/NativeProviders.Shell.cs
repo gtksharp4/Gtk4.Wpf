@@ -37,7 +37,7 @@ static partial class NativeProviders
 		}
 	}
 
-#if !GTK4_UWP
+#if !GTK4_UWP || GTK4_UWP_WINUI2
 	public sealed class TabViewSelection : ISelectionProvider
 	{
 		readonly TabView _tabs;
@@ -54,7 +54,7 @@ static partial class NativeProviders
 	}
 #endif
 
-#if !GTK4_UWP
+#if !GTK4_UWP || GTK4_UWP_WINUI2
 	/// <summary>SelectionItem of a tab: exactly one tab is selected at a time.</summary>
 	public sealed class TabItemSelection : ISelectionItemProvider
 	{

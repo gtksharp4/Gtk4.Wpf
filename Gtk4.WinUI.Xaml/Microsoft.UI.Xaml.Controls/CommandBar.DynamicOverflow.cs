@@ -188,12 +188,20 @@ public partial class CommandBar
 				best = element;
 				continue;
 			}
-			int order = element.DynamicOverflowOrder, bestOrder = best.DynamicOverflowOrder;
+			int order = OverflowOrderOf(element), bestOrder = OverflowOrderOf(best);
 			if (order != 0 && (bestOrder == 0 || order < bestOrder))
 				best = element;
 		}
 		return best;
 	}
+
+	// UWP keeps the order on ICommandBarElement2; the classes implement both.
+	static int OverflowOrderOf(ICommandBarElement element) =>
+#if GTK4_UWP
+		element is ICommandBarElement2 e2 ? e2.DynamicOverflowOrder : 0;
+#else
+		element.DynamicOverflowOrder;
+#endif
 
 	void SetInOverflowState(ICommandBarElement element, bool value)
 	{

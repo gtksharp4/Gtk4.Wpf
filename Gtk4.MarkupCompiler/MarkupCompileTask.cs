@@ -28,6 +28,12 @@ namespace Gtk4.MarkupCompiler
 		public ITaskItem[] ReferencePaths { get; set; }
 
 		/// <summary>
+		/// Runtime-only assemblies (<c>@(ReferenceCopyLocalPaths)</c>): never reflected over up front, but loaded when a
+		/// reference needs one of them (the engine assemblies behind the types of a package).
+		/// </summary>
+		public ITaskItem[] ResolveOnlyPaths { get; set; }
+
+		/// <summary>
 		/// The UI framework of the XAML: empty or <c>WPF</c> for the WPF generator, <c>WinUI</c> for the WinUI front end
 		/// (case-insensitive); anything else is error GF002.
 		/// </summary>
@@ -64,6 +70,12 @@ namespace Gtk4.MarkupCompiler
 
 		/// <summary>The project directory; a rooted XAML path below it keys by its relative path.</summary>
 		public string ProjectDirectory { get; set; }
+
+		string LinkOrImplicitKey(ITaskItem item, string xamlPath)
+		{
+			string link = item.GetMetadata("Link");
+			return string.IsNullOrEmpty(link) ? ImplicitKey(xamlPath) : link;
+		}
 
 		string ImplicitKey(string xamlPath)
 		{
@@ -203,15 +215,31 @@ namespace Gtk4.MarkupCompiler
 				var paths = new List<string>(ReferencePaths.Length);
 				foreach (ITaskItem item in ReferencePaths)
 					paths.Add(item.ItemSpec);
-				if (winui) winuiGenerator.SetReferencePaths(paths);
+				var resolveOnly = new List<string>();
+				if (ResolveOnlyPaths != null)
+					foreach (ITaskItem item in ResolveOnlyPaths)
+						resolveOnly.Add(item.ItemSpec);
+				if (winui) winuiGenerator.SetReferencePaths(paths, resolveOnly);
 				else
 				{
-					generator.SetReferencePaths(paths);
+					generator.SetReferencePaths(paths, resolveOnly);
 					generator.SetXmlnsDefinitionSource(new AssemblyXmlnsDefinitionSource(paths));
 				}
 			}
 
 			if (winui) winuiGenerator.AssemblyName = AssemblyName;
+			if (winui)
+			{
+				// An item outside the project directory with a Link (a shared harness file) lives at its Link path.
+				var logical = new Dictionary<string, string>(pathComparer);
+				foreach (ITaskItem item in XamlFiles)
+				{
+					string link = item.GetMetadata("Link");
+					if (!string.IsNullOrEmpty(link) && !string.IsNullOrEmpty(item.ItemSpec))
+						logical[IOPath.GetFullPath(item.ItemSpec)] = link;
+				}
+				if (logical.Count > 0) winuiGenerator.LogicalPaths = logical;
+			}
 			if (winui) winuiGenerator.PrepareProject(System.Linq.Enumerable.Select(XamlFiles, i => i.ItemSpec), ProjectDirectory);
 
 			foreach (ITaskItem item in XamlFiles)
@@ -252,7 +280,7 @@ namespace Gtk4.MarkupCompiler
 					string xaml = File.ReadAllText(xamlPath);
 					string className;
 					string code = winui
-						? winuiGenerator.Generate(xaml, out className, ImplicitKey(xamlPath), RootNamespace)
+						? winuiGenerator.Generate(xaml, out className, LinkOrImplicitKey(item, xamlPath), RootNamespace)
 						: generator.Generate(xaml, out className, ImplicitKey(xamlPath), RootNamespace);
 
 					if (code == null)

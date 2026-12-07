@@ -23,7 +23,7 @@ Plan and progress: [docs/plans/uwp-on-gtk4.md](../docs/plans/uwp-on-gtk4.md). Li
 | Shape | First build | Notes |
 |---|---|---|
 | SDK-style UWP (`UseUwp`, `net9.0-windows10.0.x`) | `dotnet build`: the package converts the project and stops with the re-run message | Linux and macOS need `-p:EnableWindowsTargeting=true` on this first build |
-| Classic UWP (non-SDK, `TargetPlatformIdentifier=UAP`) | Visual Studio's `MSBuild.exe -restore` (`dotnet build` cannot evaluate the project: it imports the Windows XAML targets of Visual Studio) | Or run the packed converter by hand: `dotnet <package>/tools/Gtk4.Wpf.ProjectConverter.dll --convert-project App.csproj --framework Uwp` |
+| Classic UWP (non-SDK, `TargetPlatformIdentifier=UAP`) | `dotnet tool run gtk4-convert --framework Uwp App.csproj` (the `Gtk4.ProjectConverter` .NET tool, any OS, no Visual Studio), then `dotnet build` | Or Visual Studio's `MSBuild.exe -restore` (`dotnet build` cannot evaluate the project: it imports the Windows XAML targets of Visual Studio): the package converts on that first build |
 
 Either way the second build is a plain `dotnet build` of a `net10.0` project. A classic project's restore of the UWP
 packages is slow and its paths are long (keep the project folder and the package cache path short).
@@ -34,3 +34,19 @@ packages is slow and its paths are long (keep the project folder and the package
   compiled through the layer (its project is the converter's output for the classic Blank App project). `UwpConversionBuildAndRunTests` (Gtk4.Integration.Tests) takes the same sources, adds
   this package to the converter fixtures' two project files (classic and .NET 9 style), converts, builds and runs
   them with `GTK4_WINUI_SMOKE=1`; `scripts/uwp/hello-gate-linux.sh` does the .NET 9 style one in a Linux container.
+
+## The `gtk4-convert` tool
+
+The converter is also a .NET tool, `Gtk4.ProjectConverter` (command `gtk4-convert`), so a project of any shape converts on
+any operating system without Visual Studio:
+
+```
+dotnet new tool-manifest
+dotnet tool install Gtk4.ProjectConverter
+dotnet tool run gtk4-convert --framework Uwp App.csproj    # exit code 10: rewritten
+dotnet build                                                # a plain build of the net10.0 project
+```
+
+`--framework` is `Wpf` (default), `WinUI` or `Uwp`; the exit codes are those of the build step (`0` already converted,
+`10` converted, `20` refused, `1` bad arguments). `scripts/uwp/hello-gate-linux.sh` converts the classic Blank App with
+the tool in a Linux container.

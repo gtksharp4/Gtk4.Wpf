@@ -233,7 +233,17 @@ public partial class FrameworkElement : UIElement
 	public object FindName(string name)
 	{
 		if (name == null) throw new ArgumentNullException(nameof(name));
-		return FindNameIn(this, name)!;
+		return FindNameRealizing(this, name)!;
+	}
+
+	/// <summary>
+	/// <see cref="FindNameIn"/>, realizing a deferred (<c>x:Load</c>) element when the name finds its placeholder, as
+	/// <c>FindName</c>, a visual state setter and a storyboard target do in WinUI.
+	/// </summary>
+	internal static object? FindNameRealizing(DependencyObject node, string name)
+	{
+		var found = FindNameIn(node, name);
+		return found is FrameworkElement element ? Markup.GtkDeferredRuntime.Realize(element) : found;
 	}
 
 	internal static object? FindNameIn(DependencyObject node, string name)

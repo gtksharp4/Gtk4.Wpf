@@ -38,14 +38,19 @@ regenerate it with `GTK4_UPDATE_UWP_IMPLEMENTED_TYPES=1 dotnet test Gtk4.Uwp.Con
 |---|---|
 | Devices, sensors, geolocation, Bluetooth, USB, enumeration | not implemented (no portable GTK equivalent) |
 | Background tasks, extended execution, app services | not implemented (no process model to host them) |
-| Toast, tile and badge notifications, share targets | not implemented (need the Windows notification platform) |
+| Toast, tile and badge notifications | toasts are shown through the app-notification backend (title and body, GLib notifications on Linux and macOS); tiles and badges are accepted and dropped; toast collections and the listener are not implemented |
+| Share targets | not implemented |
+| `Windows.Data.Xml.Dom` | implemented over System.Xml except document type nodes (`XmlDocumentType`, `DtdEntity`, `DtdNotation`, `XmlEntityReference`, `XmlDomImplementation`); a DTD is an error unless `XmlLoadSettings.ProhibitDtd` is false, which skips it; empty elements serialize as `<a />` (System.Xml), not `<a/>` |
+| `Windows.Security.Cryptography` | `CryptographicBuffer`, `BinaryStringEncoding`, and in `Core` the hash and HMAC providers (`HashAlgorithmProvider`, `MacAlgorithmProvider`, `CryptographicHash`, `CryptographicEngine.Sign` and `VerifySignature`); symmetric and asymmetric keys, `Encrypt`, `Decrypt`, AES-CMAC, certificates and credentials are not implemented |
+| `Windows.Data.Json` | `JsonObject`, `JsonArray`, `JsonValue`, `IJsonValue` over a built-in parser; object names are kept in ordinal order and errors are `ArgumentException` (parse) or `InvalidOperationException` (wrong kind), not `COMException`; `JsonError` is not implemented |
+| `Windows.Storage` libraries | `StorageLibrary.GetLibraryAsync` gives the library of the mapped user folder (Documents, Pictures, Music, Videos; XDG on Linux); `RequestAddFolderAsync` and the change tracker are not implemented |
 | Media capture, camera, audio graphs, media playback beyond `MediaPlayerElement` | not implemented |
 | Contacts, email, appointments, chat, calls, store, user activities | not implemented |
-| `Windows.ApplicationModel.Core` (`CoreApplication`, views) | not implemented: use `Window.Current` and `Application` |
-| `Windows.UI.ViewManagement` (`ApplicationView`, `InputPane`) | not implemented in wave 1 |
-| `CoreWindow` input events (`KeyDown`, `PointerPressed`, `GetKeyState`) | not implemented in wave 1: use element events |
+| `Windows.ApplicationModel.Core` (`IFrameworkView`, `CoreApplication.Run`, restart, use counts) | not implemented (`CoreApplication`, its views and its events are, see [app-model.md](app-model.md)) |
+| `Windows.UI.ViewManagement` (`InputPane`, `ApplicationViewSwitcher` size preferences) | `ApplicationView`, `UISettings` and the title bars are implemented, see [shell.md](shell.md); the rest is not |
+| `CoreWindow` touch hit testing, automation provider, resize events | not implemented (the key and pointer events are, see [app-model.md](app-model.md)) |
 | Maps, ink, Direct2D / Win2D, Windows Community Toolkit for UWP | not implemented (packages are removed by the conversion) |
-| WinUI 2 (`Microsoft.UI.Xaml` package) | a keep list of controls is tracked in [winui2-keep-list.txt](winui2-keep-list.txt); the package is not part of wave 1 |
+| WinUI 2 (`Microsoft.UI.Xaml` package) | implemented by `Gtk4.Uwp.WinUI2` (see [winui2.md](winui2.md)); `WebView2` and the WinUI 3 only members are not provided |
 
 ## Census gate
 
@@ -58,28 +63,12 @@ test until it is removed, and an entry that is not in the census fails it too. F
 Windows.Devices.Enumeration.DeviceInformation | device enumeration has no portable GTK equivalent
 Windows.Devices.Enumeration.DeviceWatcher | device enumeration has no portable GTK equivalent
 Windows.Devices.Enumeration.DeviceInformationUpdate | device enumeration has no portable GTK equivalent
-Windows.Storage.Streams.DataWriter | the binary stream writer is not implemented in wave 1
 Windows.ApplicationModel.Background.BackgroundTaskBuilder | background tasks need the Windows background execution host
 Windows.ApplicationModel.Background.BackgroundExecutionManager | background tasks need the Windows background execution host
 Windows.ApplicationModel.Background.BackgroundAccessStatus | background tasks need the Windows background execution host
-Windows.Security.Cryptography.CryptographicBuffer | the cryptographic buffer helpers are not implemented in wave 1; use System.Security.Cryptography
-Windows.Security.Cryptography.BinaryStringEncoding | the cryptographic buffer helpers are not implemented in wave 1; use System.Security.Cryptography
-Windows.Data.Xml.Dom.XmlDocument | the WinRT XML DOM is not implemented; use System.Xml
 Windows.Media.Capture.MediaCapture | camera and microphone capture is not implemented
 Windows.Media.Capture.MediaCaptureInitializationSettings | camera and microphone capture is not implemented
 Windows.Media.Capture.MediaStreamType | camera and microphone capture is not implemented
-Windows.UI.ViewManagement.ApplicationView | the application view (title, size limits, view modes) is not implemented in wave 1
-Windows.UI.Notifications.ToastNotificationManager | toast notifications need the Windows notification platform
-Windows.UI.Notifications.ToastNotification | toast notifications need the Windows notification platform
-Windows.Graphics.Display.DisplayInformation | display information (DPI, orientation) is not implemented in wave 1
-Windows.Graphics.Display.DisplayOrientations | display information (DPI, orientation) is not implemented in wave 1
-Windows.ApplicationModel.Core.CoreApplication | CoreApplication and its views are not implemented; use Window.Current and Application
-Windows.Storage.StorageLibrary | the known libraries (Pictures, Music, Videos) are not implemented
-Windows.Storage.KnownLibraryId | the known libraries (Pictures, Music, Videos) are not implemented
 Windows.Storage.StorageFile.FolderRelativeId | the folder-relative identifier is not implemented
-Windows.UI.Core.CoreWindow.PointerPressed | CoreWindow input events are not implemented in wave 1; use element pointer events
-Windows.UI.Core.CoreWindow.KeyDown | CoreWindow input events are not implemented in wave 1; use element key events
-Windows.UI.Core.CoreWindow.GetKeyState | CoreWindow key state is not implemented in wave 1
-Windows.UI.Xaml.Application.OnBackgroundActivated | background activation is not implemented (no background tasks)
-Windows.UI.Xaml.Application.RequiresPointerMode | the pointer mode (mouse emulation for gamepads) is not implemented
+Windows.UI.ViewManagement.ApplicationView.GetApplicationViewIdForWindow | needs ICoreWindow, which CoreWindow does not implement here; use ApplicationView.Id
 ```

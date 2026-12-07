@@ -68,6 +68,8 @@ Because an MSBuild target cannot retarget the build already running, the convers
 build is the clean one. The rewrite is idempotent. `SkipGtkFormsConvert=true` opts out of the rewrite and
 `SkipGtkFormsCopyResources=true` opts out of the resource copy.
 
+To convert without a first build (or on a project `dotnet build` cannot evaluate), use the .NET tool instead: `dotnet tool run gtk4-convert App.csproj` (package `Gtk4.ProjectConverter`, same rewrite, same exit codes).
+
 If your app is a WinUI 3 app instead, use `Gtk4.WinUI`; see the WinUI counterpart of this article,
 [`article-winui-to-gtk4.md`](article-winui-to-gtk4.md).
 

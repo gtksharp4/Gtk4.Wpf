@@ -50,7 +50,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.UI.Xaml.Hosting` | 9 | 0 | 0 |
 | `Microsoft.UI.Xaml.Input` | 61 | 0 | 0 |
 | `Microsoft.UI.Xaml.Interop` | 4 | 0 | 0 |
-| `Microsoft.UI.Xaml.Markup` | 25 | 0 | 0 |
+| `Microsoft.UI.Xaml.Markup` | 27 | 0 | 0 |
 | `Microsoft.UI.Xaml.Media` | 77 | 0 | 0 |
 | `Microsoft.UI.Xaml.Media.Animation` | 95 | 0 | 0 |
 | `Microsoft.UI.Xaml.Media.Imaging` | 16 | 0 | 0 |
@@ -94,6 +94,8 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.ApplicationModel.DataTransfer` | 9 | 0 | 0 |
 | `Windows.ApplicationModel.DataTransfer.DragDrop` | 1 | 0 | 0 |
 | `Windows.ApplicationModel.Resources` | 1 | 0 | 0 |
+| `Windows.Data.Json` | 5 | 0 | 0 |
+| `Windows.Data.Xml.Dom` | 17 | 0 | 0 |
 | `Windows.Devices.Geolocation` | 5 | 0 | 0 |
 | `Windows.Devices.Input` | 4 | 0 | 0 |
 | `Windows.Foundation` | 18 | 0 | 0 |
@@ -112,23 +114,26 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.Media.Core` | 5 | 1 | 0 |
 | `Windows.Media.MediaProperties` | 0 | 0 | 1 |
 | `Windows.Media.Playback` | 5 | 0 | 0 |
-| `Windows.Storage` | 20 | 0 | 0 |
+| `Windows.Security.Cryptography` | 2 | 0 | 0 |
+| `Windows.Security.Cryptography.Core` | 7 | 0 | 0 |
+| `Windows.Storage` | 22 | 0 | 0 |
 | `Windows.Storage.FileProperties` | 11 | 0 | 0 |
 | `Windows.Storage.Pickers` | 5 | 0 | 0 |
 | `Windows.Storage.Provider` | 1 | 0 | 0 |
 | `Windows.Storage.Search` | 8 | 0 | 0 |
-| `Windows.Storage.Streams` | 16 | 0 | 0 |
+| `Windows.Storage.Streams` | 18 | 0 | 0 |
 | `Windows.System` | 5 | 0 | 0 |
 | `Windows.System.Threading` | 4 | 0 | 0 |
 | `Windows.UI` | 1 | 0 | 0 |
 | `Windows.UI.Composition` | 2 | 0 | 0 |
 | `Windows.UI.Core` | 5 | 0 | 0 |
 | `Windows.UI.Input.Inking` | 0 | 0 | 1 |
+| `Windows.UI.Notifications` | 24 | 0 | 0 |
 | `Windows.UI.Popups` | 5 | 0 | 0 |
 | `Windows.UI.StartScreen` | 4 | 0 | 0 |
 | `Windows.UI.Text` | 4 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 1 | 0 | 0 |
-| **Total** | 2083 | 2 | 89 |
+| **Total** | 2144 | 2 | 89 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -1774,6 +1779,8 @@ plus every type the layer implements. A real type no corpus project uses is not 
 |---|---|---|---|
 | `ContentPropertyAttribute` | class | implemented |  |
 | `FullXamlMetadataProviderAttribute` | class | implemented |  |
+| `GtkDeferredHandle` | class | implemented |  |
+| `GtkDeferredRuntime` | class | implemented |  |
 | `GtkMarkupExtensionRuntime` | class | implemented |  |
 | `GtkTemplateRuntime` | class | implemented |  |
 | `IComponentConnector` | interface | implemented |  |
@@ -2458,6 +2465,38 @@ plus every type the layer implements. A real type no corpus project uses is not 
 |---|---|---|---|
 | `ResourceLoader` | class | implemented |  |
 
+## Windows.Data.Json
+
+| Type | Kind | Status | Missing members or reason |
+|---|---|---|---|
+| `IJsonValue` | interface | implemented |  |
+| `JsonArray` | class | implemented |  |
+| `JsonObject` | class | implemented |  |
+| `JsonValue` | class | implemented |  |
+| `JsonValueType` | enum | implemented |  |
+
+## Windows.Data.Xml.Dom
+
+| Type | Kind | Status | Missing members or reason |
+|---|---|---|---|
+| `IXmlCharacterData` | interface | implemented |  |
+| `IXmlNode` | interface | implemented |  |
+| `IXmlNodeSelector` | interface | implemented |  |
+| `IXmlNodeSerializer` | interface | implemented |  |
+| `IXmlText` | interface | implemented |  |
+| `NodeType` | enum | implemented |  |
+| `XmlAttribute` | class | implemented |  |
+| `XmlCDataSection` | class | implemented |  |
+| `XmlComment` | class | implemented |  |
+| `XmlDocument` | class | implemented |  |
+| `XmlDocumentFragment` | class | implemented |  |
+| `XmlElement` | class | implemented |  |
+| `XmlLoadSettings` | class | implemented |  |
+| `XmlNamedNodeMap` | class | implemented |  |
+| `XmlNodeList` | class | implemented |  |
+| `XmlProcessingInstruction` | class | implemented |  |
+| `XmlText` | class | implemented |  |
+
 ## Windows.Devices.Geolocation
 
 | Type | Kind | Status | Missing members or reason |
@@ -2686,6 +2725,25 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `MediaPlayerFailedEventArgs` | class | implemented |  |
 | `MediaPlayerState` | enum | implemented |  |
 
+## Windows.Security.Cryptography
+
+| Type | Kind | Status | Missing members or reason |
+|---|---|---|---|
+| `BinaryStringEncoding` | enum | implemented |  |
+| `CryptographicBuffer` | class | implemented |  |
+
+## Windows.Security.Cryptography.Core
+
+| Type | Kind | Status | Missing members or reason |
+|---|---|---|---|
+| `CryptographicEngine` | class | implemented |  |
+| `CryptographicHash` | class | implemented |  |
+| `CryptographicKey` | class | implemented |  |
+| `HashAlgorithmNames` | class | implemented |  |
+| `HashAlgorithmProvider` | class | implemented |  |
+| `MacAlgorithmNames` | class | implemented |  |
+| `MacAlgorithmProvider` | class | implemented |  |
+
 ## Windows.Storage
 
 | Type | Kind | Status | Missing members or reason |
@@ -2703,12 +2761,14 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `IStorageFolder` | interface | implemented |  |
 | `IStorageItem` | interface | implemented |  |
 | `KnownFolders` | class | implemented |  |
+| `KnownLibraryId` | enum | implemented |  |
 | `NameCollisionOption` | enum | implemented |  |
 | `PathIO` | class | implemented |  |
 | `StorageDeleteOption` | enum | implemented |  |
 | `StorageFile` | class | implemented |  |
 | `StorageFolder` | class | implemented |  |
 | `StorageItemTypes` | enum | implemented |  |
+| `StorageLibrary` | class | implemented |  |
 | `StorageProvider` | class | implemented |  |
 
 ## Windows.Storage.FileProperties
@@ -2764,6 +2824,8 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ByteOrder` | enum | implemented |  |
 | `DataReader` | class | implemented |  |
 | `DataReaderLoadOperation` | class | implemented |  |
+| `DataWriter` | class | implemented |  |
+| `DataWriterStoreOperation` | class | implemented |  |
 | `IBuffer` | interface | implemented |  |
 | `IContentTypeProvider` | interface | implemented |  |
 | `IInputStream` | interface | implemented |  |
@@ -2824,6 +2886,35 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
 | `InkDrawingAttributes` | class | unsupported |  |
+
+## Windows.UI.Notifications
+
+| Type | Kind | Status | Missing members or reason |
+|---|---|---|---|
+| `BadgeNotification` | class | implemented |  |
+| `BadgeTemplateType` | enum | implemented |  |
+| `BadgeUpdateManager` | class | implemented |  |
+| `BadgeUpdater` | class | implemented |  |
+| `NotificationData` | class | implemented |  |
+| `NotificationMirroring` | enum | implemented |  |
+| `NotificationSetting` | enum | implemented |  |
+| `NotificationUpdateResult` | enum | implemented |  |
+| `PeriodicUpdateRecurrence` | enum | implemented |  |
+| `ScheduledToastNotification` | class | implemented |  |
+| `TileNotification` | class | implemented |  |
+| `TileTemplateType` | enum | implemented |  |
+| `TileUpdateManager` | class | implemented |  |
+| `TileUpdater` | class | implemented |  |
+| `ToastActivatedEventArgs` | class | implemented |  |
+| `ToastDismissalReason` | enum | implemented |  |
+| `ToastDismissedEventArgs` | class | implemented |  |
+| `ToastFailedEventArgs` | class | implemented |  |
+| `ToastNotification` | class | implemented |  |
+| `ToastNotificationHistory` | class | implemented |  |
+| `ToastNotificationManager` | class | implemented |  |
+| `ToastNotificationPriority` | enum | implemented |  |
+| `ToastNotifier` | class | implemented |  |
+| `ToastTemplateType` | enum | implemented |  |
 
 ## Windows.UI.Popups
 

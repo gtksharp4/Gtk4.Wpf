@@ -16,6 +16,7 @@ static class NamespaceMapGenerator
 	{
 		["Microsoft.UI.Xaml.LaunchActivatedEventArgs"] = "Windows.ApplicationModel.Activation.LaunchActivatedEventArgs",
 		["Microsoft.UI.Xaml.WindowSizeChangedEventArgs"] = "Windows.UI.Core.WindowSizeChangedEventArgs",
+		["Microsoft.UI.Input.PhysicalKeyStatus"] = "Windows.UI.Core.CorePhysicalKeyStatus",
 	};
 
 	// (WinUI namespace, UWP targets, applies to sub-namespaces). The first target that holds the type wins.
@@ -151,7 +152,7 @@ static class NamespaceMapGenerator
 		foreach (string name in only)
 		{
 			string simple = name.Substring(name.LastIndexOf('.') + 1);
-			if (realNames.Contains(simple) || keptNames.Contains(simple) || realMembers.Contains(simple) || simple.Length < 5 || simple == "Layout")
+			if (Overrides.ContainsKey(name) || realNames.Contains(simple) || keptNames.Contains(simple) || realMembers.Contains(simple) || simple.Length < 5 || simple == "Layout")
 				ambiguous.Add(simple);
 		}
 		onlyTypes = only.ToList();

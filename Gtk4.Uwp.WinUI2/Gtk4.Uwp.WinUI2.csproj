@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>Gtk4.Uwp.WinUI2</AssemblyName>
+    <RootNamespace>Microsoft.UI.Xaml.Controls</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <IsPackable>true</IsPackable>
+    <Version>$(VersionPrefix).$(VersionSuffix)</Version>
+    <PackageOutputPath>$(XFPackageOutputPath)</PackageOutputPath>
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);CS0612;CS0618</WarningsNotAsErrors>
+    <NoWarn>$(NoWarn);CS0105;CS0169</NoWarn>
+    <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
+    <DefineConstants>$(DefineConstants);GTK4_UWP;GTK4_UWP_WINUI2</DefineConstants>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Gtk4.Uwp.Tests" Key="$(Gtk4FormsPublicKey)" />
+    <InternalsVisibleTo Include="Gtk4.Uwp.Conformance.Tests" Key="$(Gtk4FormsPublicKey)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Gtk4.Uwp.Xaml\Gtk4.Uwp.Xaml.csproj" />
+    <ProjectReference Include="..\Gtk4.WinUI.Foundation\Gtk4.WinUI.Foundation.csproj" />
+    <ProjectReference Include="..\Gtk4.WindowsBase\Gtk4.WindowsBase.csproj"
+                      PrivateAssets="compile;contentfiles;analyzers;build" />
+    <ProjectReference Include="..\Gtk4.PresentationFramework\Gtk4.PresentationFramework.csproj"
+                      PrivateAssets="compile;contentfiles;analyzers;build" />
+    <ProjectReference Include="..\tools\Gtk4.Uwp.BuildTasks\Gtk4.Uwp.BuildTasks.csproj"
+                      ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" PrivateAssets="all" />
+  </ItemGroup>
+
+  <Import Project="..\build\uwp\Gtk4.Uwp.WinUI2.Mapping.targets" />
+
+</Project>

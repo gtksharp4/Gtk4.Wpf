@@ -51,7 +51,7 @@ dotnet pack Gtk4.Wpf/Gtk4.Wpf.csproj -c Debug --no-build
 # below restores Gtk4.WinUI from this feed, so its dependency packages are packed too (a multi-targeted project
 # packs from its own outer pack; --no-build reuses the build above).
 echo "== pack the Gtk4.WinUI dependencies =="
-for proj in Gtk4.WindowsBase Gtk4.PresentationFramework Gtk4.MarkupCompiler Gtk4.WinUI.Foundation Gtk4.WinUI.Xaml Gtk4.Uwp.Xaml; do
+for proj in Gtk4.WindowsBase Gtk4.PresentationFramework Gtk4.MarkupCompiler Gtk4.WinUI.Foundation Gtk4.WinUI.Xaml Gtk4.Uwp.Xaml Gtk4.Uwp.WinUI2 Gtk4.Wpf.ProjectConverter; do
   dotnet pack "$proj/$proj.csproj" -c Debug --no-build
 done
 
@@ -190,6 +190,15 @@ run_uwp_tests() {
       dotnet test Gtk4.Uwp.Tests -c Debug --no-build --logger trx
 }
 run_annotated "Linux Uwp.Tests" run_uwp_tests || failed=1
+
+# The UWP UI test driver and its UI tests (the Blank App and a catalog page), under the same Xvfb setup.
+echo "== Uwp.Testing tests (UI driver over real GTK 4 widgets, headless under Xvfb) =="
+run_uwp_ui_tests() {
+  GDK_BACKEND=x11 XF_GTK_REQUIRE_NATIVE=1 GSETTINGS_BACKEND=memory \
+    xvfb-run -a --server-args="-screen 0 1280x1024x24" \
+      dotnet test Gtk4.Uwp.Testing.Tests -c Debug --no-build --logger trx
+}
+run_annotated "Linux Uwp.Testing.Tests" run_uwp_ui_tests || failed=1
 
 # The WinUI census tool: portable (it compiles a stand-in SDK in memory), no GTK and no display. It is not
 # in the solution, so this builds it.

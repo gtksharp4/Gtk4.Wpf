@@ -51,7 +51,7 @@ public class UnsupportedWinRtScannerTests : IDisposable
 			+ "class C { void M() { var x = global::Windows.Security.Credentials.PasswordVault.Create(); } }\n");
 
 		Assert.Equal(
-			new[] { "Windows.Networking", "Microsoft.Windows.Media.Capture", "Windows.Security" },
+			new[] { "Windows.Networking", "Microsoft.Windows.Media.Capture", "Windows.Security.Credentials" },
 			findings.Select(f => f.Rule));
 		Assert.Equal(new[] { 1, 2, 3 }, findings.Select(f => f.Line));
 	}
@@ -59,7 +59,7 @@ public class UnsupportedWinRtScannerTests : IDisposable
 	[Fact]
 	public void The_longest_matching_rule_decides_so_implemented_siblings_are_not_reported()
 	{
-		Assert.Single(Scan("using Windows.Storage.Streams.DataWriter;"));
+		Assert.Single(Scan("using Windows.Storage.Compression.Compressor;"));
 		Assert.Empty(Scan("var s = new Windows.Storage.Streams.InMemoryRandomAccessStream();"));
 		Assert.Single(Scan("using Windows.ApplicationModel.DataTransfer.DataTransferManager;"));
 		Assert.Empty(Scan("using Windows.ApplicationModel.DataTransfer;"));
@@ -79,6 +79,9 @@ public class UnsupportedWinRtScannerTests : IDisposable
 	[InlineData("using Windows.System;")]
 	[InlineData("using Windows.UI;")]
 	[InlineData("using Windows.UI.Text;")]
+	[InlineData("using Windows.Data.Json;")]
+	[InlineData("using Windows.Data.Xml.Dom;")]
+	[InlineData("var d = new Windows.Data.Xml.Dom.XmlDocument();")]
 	[InlineData("using Windows.Graphics;")]
 	[InlineData("using Microsoft.UI.Xaml;")]
 	[InlineData("using Microsoft.Windows.Storage.Pickers;")]

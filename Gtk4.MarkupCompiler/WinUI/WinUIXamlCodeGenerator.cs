@@ -52,10 +52,10 @@ namespace Gtk4.MarkupCompiler.WinUI
 		public IReadOnlyList<string> Messages => _messages;
 
 		/// <summary>Supplies the reference assemblies the generator reflects over.</summary>
-		public void SetReferencePaths(IReadOnlyList<string> paths)
+		public void SetReferencePaths(IReadOnlyList<string> paths, IReadOnlyList<string> resolveOnlyPaths = null)
 		{
 			_resolver?.Dispose();
-			_resolver = new DpSymbolResolver(paths);
+			_resolver = new DpSymbolResolver(paths, resolveOnlyPaths);
 		}
 
 		/// <inheritdoc />
@@ -84,6 +84,12 @@ namespace Gtk4.MarkupCompiler.WinUI
 			_currentXamlPath = xamlPath;
 			ApplyConditionalXaml(root);
 			EscapeLeadingSpaceBraces(root);
+			// A dictionary some Source refers to is merged through its generated class even when it carries an x:Class
+			// (the SDK samples' Styles.xaml does): the class is the one named by the Source key.
+			if (!string.IsNullOrWhiteSpace(cls) && ReferencedDictionaries != null && _resolver.HasReferences
+				&& ReferencedDictionaries.Contains(KeyOf(xamlPath))
+				&& _resolver.DerivesFrom(ResolveDictionaryRoot(root), Ui + ".ResourceDictionary"))
+				cls = null;
 			if (string.IsNullOrWhiteSpace(cls)) return GenerateDictionary(root, xamlPath, out className);
 			className = cls.Trim();
 			if (!_resolver.HasReferences)
@@ -256,6 +262,10 @@ namespace Gtk4.MarkupCompiler.WinUI
 					"\tif (appResources != null && appResources.TryGetValue(key, out object fromApp)) return fromApp;",
 					"\tthrow new global::" + Ui + ".Markup.XamlParseException(\"Cannot find a Resource with the Name/Key \" + key);",
 					"}",
+					"static object __GFBrush(object value)",
+					"{",
+					"\treturn value is global::Windows.UI.Color color ? new global::" + Ui + ".Media.SolidColorBrush(color) : value;",
+					"}",
 				};
 				foreach (string l in lines) sb.Append(ind).Append('\t').Append(l).Append('\n');
 			}
@@ -296,6 +306,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 				if (IsTemplateType(fq)) return EmitTemplate(e, fq);
 				if (!IsOpaque(fq) && !_r.IsInstantiable(fq))
 					throw Err(e, "The type '" + fq + "' cannot be created in XAML: it has no public parameterless constructor.");
+				if (TryEmitDeferred(e, fq, out string deferred)) return deferred;
 				string id = "__e" + (++_counter);
 				bool scope = HasResources(fq);
 				if (scope) _scopes.Add(id);
@@ -356,8 +367,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 						case "Uid": return;
 						case "Phase": case "DefaultBindMode": case "DataType": return;
 						case "Load": case "DeferLoadStrategy":
-							if (_g.Uwp && TryAcceptDeferredLoad(e, local, value)) return;
-							goto case "Bind";
+							return; // validated and emitted by TryEmitDeferred
 						case "Bind":
 							throw Err(e, "x:" + local + " is not supported yet; use {x:Bind} as a markup extension on a "
 								+ "property or event attribute, and avoid x:Load / x:DeferLoadStrategy.");
@@ -505,6 +515,9 @@ namespace Gtk4.MarkupCompiler.WinUI
 						for (int i = _scopes.Count - 1; i >= 0; i--) args.Add(_scopes[i]);
 						string call = "__GFStaticResource(" + string.Join(", ", args) + ")";
 						Type unwrapped = WinUIValues.Unwrap(type);
+						// A Color resource is accepted where a Brush is expected, as the XAML parser does.
+						if (unwrapped != null && unwrapped.FullName == Ui + ".Media.Brush")
+							call = "__GFBrush(" + call + ")";
 						return unwrapped == null || unwrapped.FullName == "System.Object" ? call : "(" + WinUIValues.Global(type) + ")" + call;
 					case "CustomResource":
 						return CustomResourceExpr(me, type, ctx);
