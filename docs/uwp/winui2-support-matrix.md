@@ -19,13 +19,13 @@ The exact shape of what exists is verified by `WinUI2ConformanceTests`; the acce
 |---|---|---|---|
 | `Microsoft.UI.Xaml` | 1 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation.Peers` | 27 | 0 | 0 |
-| `Microsoft.UI.Xaml.Controls` | 149 | 7 | 7 |
+| `Microsoft.UI.Xaml.Controls` | 153 | 6 | 5 |
 | `Microsoft.UI.Xaml.Controls.AnimatedVisuals` | 7 | 0 | 1 |
 | `Microsoft.UI.Xaml.Controls.Primitives` | 17 | 0 | 0 |
 | `Microsoft.UI.Xaml.CustomAttributes` | 7 | 0 | 0 |
-| `Microsoft.UI.Xaml.Media` | 1 | 1 | 5 |
+| `Microsoft.UI.Xaml.Media` | 2 | 1 | 4 |
 | `Microsoft.UI.Xaml.XamlTypeInfo` | 1 | 0 | 0 |
-| **Total** | 210 | 8 | 13 |
+| **Total** | 215 | 7 | 10 |
 
 ## Microsoft.UI.Xaml
 
@@ -72,7 +72,7 @@ The exact shape of what exists is verified by `WinUI2ConformanceTests`; the acce
 | `AnimatedIcon` | class | implemented | 10 of 10 |  |
 | `AnimatedIconSource` | class | implemented | 7 of 7 |  |
 | `AnimatedVisualPlayer` | class | implemented | 27 of 27 |  |
-| `BackdropMaterial` | class | unsupported |  |  |
+| `BackdropMaterial` | class | implemented | 3 of 3 |  |
 | `BitmapIconSource` | class | implemented | 5 of 5 |  |
 | `BreadcrumbBar` | class | implemented | 6 of 6 |  |
 | `BreadcrumbBarItem` | class | implemented | 1 of 1 |  |
@@ -83,7 +83,7 @@ The exact shape of what exists is verified by `WinUI2ConformanceTests`; the acce
 | `ColorSpectrumComponents` | enum | implemented | 7 of 7 |  |
 | `ColorSpectrumShape` | enum | implemented | 3 of 3 |  |
 | `CommandBarFlyout` | class | implemented | 4 of 4 |  |
-| `ControlsResourcesVersion` | enum | unsupported |  |  |
+| `ControlsResourcesVersion` | enum | implemented | 3 of 3 |  |
 | `CoreWebView2InitializedEventArgs` | class | unsupported |  |  |
 | `DropDownButton` | class | implemented | 1 of 1 |  |
 | `ElementFactory` | class | unsupported |  |  |
@@ -182,6 +182,7 @@ The exact shape of what exists is verified by `WinUI2ConformanceTests`; the acce
 | `SplitButton` | class | implemented | 8 of 8 |  |
 | `SplitButtonClickEventArgs` | class | implemented | 0 of 0 |  |
 | `StackLayout` | class | partial | 5 of 7 | `DisableVirtualization`, `DisableVirtualizationProperty` |
+| `StylesVersion` | enum | implemented | 3 of 3 |  |
 | `SwipeBehaviorOnInvoked` | enum | implemented | 4 of 4 |  |
 | `SwipeControl` | class | implemented | 10 of 10 |  |
 | `SwipeItem` | class | implemented | 16 of 16 |  |
@@ -231,7 +232,7 @@ The exact shape of what exists is verified by `WinUI2ConformanceTests`; the acce
 | `VirtualizingLayout` | class | implemented | 1 of 1 |  |
 | `VirtualizingLayoutContext` | class | implemented | 9 of 9 |  |
 | `WebView2` | class | unsupported |  |  |
-| `XamlControlsResources` | class | partial | 4 of 8 | `ControlsResourcesVersion`, `ControlsResourcesVersionProperty`, `Version`, `VersionProperty` |
+| `XamlControlsResources` | class | implemented | 8 of 8 |  |
 
 ## Microsoft.UI.Xaml.Controls.AnimatedVisuals
 
@@ -284,7 +285,7 @@ The exact shape of what exists is verified by `WinUI2ConformanceTests`; the acce
 
 | Type | Kind | Status | Members | Missing |
 |---|---|---|---|---|
-| `AcrylicBackgroundSource` | enum | unsupported |  |  |
+| `AcrylicBackgroundSource` | enum | implemented | 3 of 3 |  |
 | `AcrylicBrush` | class | partial | 11 of 13 | `BackgroundSource`, `BackgroundSourceProperty` |
 | `RadialGradientBrush` | class | implemented | 16 of 16 |  |
 | `RevealBackgroundBrush` | class | unsupported |  |  |
