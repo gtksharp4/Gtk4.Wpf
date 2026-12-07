@@ -193,6 +193,7 @@ public sealed partial class Popup : FrameworkElement
 		if (TakesFocus)
 			_surface.EnsureFocusInside();
 		Media.OpenPopups.Opened(this, xamlRoot.Window);
+		PlayChildTransitions();
 		_opened?.Invoke(this, null!);
 	}
 

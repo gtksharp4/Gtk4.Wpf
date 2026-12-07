@@ -5,7 +5,7 @@ using WpfMedia = System.Windows.Media;
 
 namespace Microsoft.UI.Xaml.Media;
 
-public class Brush : DependencyObject
+public partial class Brush : DependencyObject
 {
 	protected Brush()
 	{
@@ -49,6 +49,7 @@ public class Brush : DependencyObject
 		if (peer != null)
 		{
 			peer.Opacity = Opacity;
+			ApplyTransforms(peer);
 			UpdatePeerBrush(peer);
 		}
 		return peer;
@@ -89,7 +90,7 @@ public partial class ImageSource : DependencyObject
 	}
 }
 
-public class SystemBackdrop : DependencyObject
+public partial class SystemBackdrop : DependencyObject
 {
 	protected SystemBackdrop()
 	{

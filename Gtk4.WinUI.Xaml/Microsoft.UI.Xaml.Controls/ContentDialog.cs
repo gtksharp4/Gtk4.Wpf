@@ -201,7 +201,8 @@ public partial class ContentDialog : ContentControl
 		}
 		if (dp == TitleProperty || dp == PrimaryButtonTextProperty || dp == SecondaryButtonTextProperty
 			|| dp == CloseButtonTextProperty || dp == DefaultButtonProperty || dp == IsPrimaryButtonEnabledProperty
-			|| dp == IsSecondaryButtonEnabledProperty)
+			|| dp == IsSecondaryButtonEnabledProperty || dp == PrimaryButtonStyleProperty
+			|| dp == SecondaryButtonStyleProperty || dp == CloseButtonStyleProperty || dp == TitleTemplateProperty)
 			RefreshChrome();
 	}
 }

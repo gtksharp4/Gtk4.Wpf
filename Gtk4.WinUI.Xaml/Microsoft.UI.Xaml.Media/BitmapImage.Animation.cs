@@ -54,10 +54,15 @@ public sealed partial class BitmapImage
 		}
 		_timer.Interval = TimeSpan.FromMilliseconds(_delays![_frame]);
 		_timer.Start();
+		NotifyAnimationState();
 	}
 
 	/// <summary>Stops on the current frame.</summary>
-	public void Stop() => _timer?.Stop();
+	public void Stop()
+	{
+		_timer?.Stop();
+		NotifyAnimationState();
+	}
 
 	void OnTick(object? sender, object? e)
 	{
@@ -73,6 +78,7 @@ public sealed partial class BitmapImage
 		_frames = null;
 		_delays = null;
 		_frame = 0;
+		NotifyAnimationState();
 	}
 
 	void DetectAnimation(string path)
@@ -103,6 +109,7 @@ public sealed partial class BitmapImage
 			_frames = frames;
 			_delays = delays;
 			_peer = frames[0];
+			NotifyAnimationState();
 		}
 		catch (Exception e) when (e is IOException or NotSupportedException or ArgumentException
 			or InvalidOperationException)

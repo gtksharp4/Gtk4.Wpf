@@ -123,6 +123,7 @@ public sealed class PointCollection : IList<Point>
 
 	public bool IsReadOnly => false;
 
+	[global::System.Runtime.CompilerServices.IndexerName("ListItem")]
 	public Point this[int index]
 	{
 		get => _list[index];
@@ -165,6 +166,7 @@ public sealed class DoubleCollection : IList<double>
 
 	public bool IsReadOnly => false;
 
+	[global::System.Runtime.CompilerServices.IndexerName("ListItem")]
 	public double this[int index]
 	{
 		get => _list[index];

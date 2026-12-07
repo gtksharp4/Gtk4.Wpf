@@ -181,8 +181,11 @@ public partial class ContentDialog
 		if (_card == null)
 			return;
 		var title = Title;
-		HostTitleElement(title as FrameworkElement);
-		if (title is string text && text.Length > 0)
+		var templated = TemplatedTitle(title);
+		HostTitleElement(templated ?? title as FrameworkElement);
+		if (templated != null)
+			_titleText!.Visibility = Wpf.Visibility.Collapsed;
+		else if (title is string text && text.Length > 0)
 		{
 			_titleText!.Text = text;
 			_titleText.Visibility = Wpf.Visibility.Visible;
@@ -195,6 +198,7 @@ public partial class ContentDialog
 		else
 			_titleText!.Visibility = Wpf.Visibility.Collapsed;
 		_titleSlot!.Visibility = _hostedTitle != null ? Wpf.Visibility.Visible : Wpf.Visibility.Collapsed;
+		ClearButtonStyles();
 		Configure(_primary!, PrimaryButtonText, IsPrimaryButtonEnabled, ContentDialogButton.Primary);
 		Configure(_secondary!, SecondaryButtonText, IsSecondaryButtonEnabled, ContentDialogButton.Secondary);
 		Configure(_close!, CloseButtonText, true, ContentDialogButton.Close);
@@ -215,6 +219,7 @@ public partial class ContentDialog
 				button.ClearValue(WpfC.Control.ForegroundProperty);
 			}
 		}
+		ApplyButtonStyles();
 	}
 
 	static void Configure(DialogButton button, string? text, bool enabled, ContentDialogButton which)

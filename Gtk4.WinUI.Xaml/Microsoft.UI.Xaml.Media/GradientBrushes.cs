@@ -95,6 +95,7 @@ public sealed class GradientStopCollection : IList<GradientStop>
 
 	public bool IsReadOnly => false;
 
+	[global::System.Runtime.CompilerServices.IndexerName("ListItem")]
 	public GradientStop this[int index]
 	{
 		get => List[index];

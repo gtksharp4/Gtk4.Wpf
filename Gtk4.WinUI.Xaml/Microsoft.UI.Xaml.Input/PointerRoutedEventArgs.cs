@@ -27,6 +27,9 @@ public sealed class PointerRoutedEventArgs : RoutedEventArgs
 
 	public bool Handled { get; set; }
 
+	/// <summary>False: the layer raises pointer events from real input only, never generated ones.</summary>
+	public bool IsGenerated => false;
+
 	public VirtualKeyModifiers KeyModifiers => KeyMap.ToModifiers(WpfInput.Keyboard.Modifiers);
 
 	public Pointer Pointer => Pointer.Mouse;

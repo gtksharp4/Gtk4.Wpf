@@ -89,6 +89,7 @@ public partial class UIElement
 		var args = new RoutedEventArgs { OriginalSource = OriginalOf(e.OriginalSource) };
 		ClassGotFocus(args);
 		_gotFocus?.Invoke(this, args);
+		NotifyFocusStateChanged();
 	}
 
 	void OnPeerLostFocus(object sender, Wpf.RoutedEventArgs e)
@@ -98,6 +99,7 @@ public partial class UIElement
 		var args = new RoutedEventArgs { OriginalSource = OriginalOf(e.OriginalSource) };
 		ClassLostFocus(args);
 		_lostFocus?.Invoke(this, args);
+		NotifyFocusStateChanged();
 	}
 
 	/// <summary>Whether keyboard focus can be given to this element by tabbing.</summary>

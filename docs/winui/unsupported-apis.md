@@ -591,3 +591,22 @@ WinRT.ComWrappersSupport | its members marshal COM objects and interface pointer
 See also: [support-matrix.md](support-matrix.md) (per-type status), [census.md](census.md),
 [samples-coverage.md](samples-coverage.md), the plan [winui3-on-gtk4.md](../plans/winui3-on-gtk4.md) and the
 [documentation index](../ReadMe.md).
+
+## Core members: documented fallbacks
+
+- Stored only (no engine effect): `ConnectedAnimationService.DefaultEasingFunction` (no connected animation is drawn),
+  `RefreshVisualizer.InfoProviderProperty` (identifier only, as in WinUI), the focus-visual, text-spacing and sound
+  properties of `Control`/`UIElement` added with the computed-property work.
+- `UIElement.TryStartDirectManipulation` always returns false, `CancelDirectManipulations` returns false and
+  `RegisterAsScrollPort` only checks its argument: there is no compositor-thread direct manipulation on GTK.
+- `PointerRoutedEventArgs.IsGenerated` is always false: the layer raises pointer events from real input only.
+- `TeachingTipClosingEventArgs.GetDeferral`: the tip stays open until every deferral completed, then closes unless
+  `Cancel` was set.
+- Not implemented: `DeferTree` (no `x:Load`), `Image`/`Shape.GetAlphaMask` and `GetAsCastingSource` (no matching
+  composition brush or casting source), `Dispatcher` and `CoreWindow` members (the legacy types are absent).
+  `Shape.GeometryTransform` (the shape peer has no geometry transform hook).
+- Also stored only: `FlyoutBase.ShouldConstrainToRootBounds`, `OverlayInputPassThroughElement`,
+  `AreOpenCloseAnimationsEnabled` and `SystemBackdrop`; `Popup.SystemBackdrop`; `Slider.ThumbToolTipValueConverter`
+  (no thumb tooltip is shown); `XamlControlsResources.UseCompactResources`; `Control.DefaultStyleResourceUri`;
+  `Control.IsTemplateFocusTarget` (the GTK focus ring is drawn on the control, and `Focus` focuses the control);
+  `Brush.Transform`, which reaches the painter for `ImageBrush` only.

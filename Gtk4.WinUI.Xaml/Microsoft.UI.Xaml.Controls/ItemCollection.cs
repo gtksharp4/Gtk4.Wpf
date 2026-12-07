@@ -30,6 +30,7 @@ public sealed partial class ItemCollection : IObservableVector<object>
 
 	public bool IsReadOnly => _source != null;
 
+	[global::System.Runtime.CompilerServices.IndexerName("ListItem")]
 	public object this[int index]
 	{
 		get => _items[index];

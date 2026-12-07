@@ -108,13 +108,13 @@ public class ResourceDictionary : DependencyObject, IDictionary<object, object>
 
 	public void Clear() => _items.Clear();
 
-	void ICollection<KeyValuePair<object, object>>.Add(KeyValuePair<object, object> item) =>
+	public void Add(KeyValuePair<object, object> item) =>
 		((IDictionary<object, object>)_items).Add(item);
 
-	bool ICollection<KeyValuePair<object, object>>.Contains(KeyValuePair<object, object> item) =>
+	public bool Contains(KeyValuePair<object, object> item) =>
 		((IDictionary<object, object>)_items).Contains(item);
 
-	void ICollection<KeyValuePair<object, object>>.CopyTo(KeyValuePair<object, object>[] array, int arrayIndex) =>
+	public void CopyTo(KeyValuePair<object, object>[] array, int arrayIndex) =>
 		((IDictionary<object, object>)_items).CopyTo(array, arrayIndex);
 
 	bool ICollection<KeyValuePair<object, object>>.Remove(KeyValuePair<object, object> item) =>
