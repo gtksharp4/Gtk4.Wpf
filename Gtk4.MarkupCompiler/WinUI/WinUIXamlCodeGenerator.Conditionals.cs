@@ -16,7 +16,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 		/// The newest Windows.Foundation.UniversalApiContract version the layer reports as present: the contract of
 		/// current Windows 11 builds (the apps' <c>IsApiContractPresent(..., 6)</c> checks guard older Windows 10 only).
 		/// </summary>
-		const int UniversalContractVersion = 19;
+		internal const int UniversalContractVersion = 19;
 
 		/// <summary>
 		/// Conditional XAML: a prefix declared as <c>presentation?IsApiContractPresent(Windows.Foundation.UniversalApiContract,6)</c>
@@ -71,11 +71,30 @@ namespace Gtk4.MarkupCompiler.WinUI
 			throw new XamlCodeGeneratorException("Conditional XAML (" + declaration + ") is not supported.");
 		}
 
-		static bool ContractPresent(string[] args, string declaration)
+		/// <summary>
+		/// The API contracts the emulated SDK reports as present, as (name, highest major, highest minor). The UWP table
+		/// is the SDK 10.0.26100 projection: <c>Windows.Foundation.UniversalApiContract</c> 19.0 and
+		/// <c>Windows.Foundation.FoundationContract</c> 4.0 (both read from the ContractVersion attributes of
+		/// Microsoft.Windows.SDK.NET.dll; a test keeps them equal to the metadata). Every other contract (phone, WWAN,
+		/// Xbox, ...) is absent: a desktop that GTK can host has none of those devices. The WinUI table is the single
+		/// Universal contract it always had, matched on the major version only.
+		/// </summary>
+		internal static readonly IReadOnlyDictionary<string, Version> UwpContracts
+			= new Dictionary<string, Version>(StringComparer.Ordinal)
+			{
+				["Windows.Foundation.UniversalApiContract"] = new Version(UniversalContractVersion, 0),
+				["Windows.Foundation.FoundationContract"] = new Version(4, 0),
+			};
+
+		bool ContractPresent(string[] args, string declaration)
 		{
 			if (args.Length < 2 || !int.TryParse(args[1], NumberStyles.Integer, CultureInfo.InvariantCulture, out int major))
 				throw new XamlCodeGeneratorException("Conditional XAML (" + declaration + ") is not supported.");
-			return args[0] == "Windows.Foundation.UniversalApiContract" && major <= UniversalContractVersion;
+			if (!Uwp) return args[0] == "Windows.Foundation.UniversalApiContract" && major <= UniversalContractVersion;
+			int minor = 0;
+			if (args.Length > 2 && !int.TryParse(args[2], NumberStyles.Integer, CultureInfo.InvariantCulture, out minor))
+				throw new XamlCodeGeneratorException("Conditional XAML (" + declaration + ") is not supported.");
+			return UwpContracts.TryGetValue(args[0], out Version newest) && new Version(major, minor) <= newest;
 		}
 	}
 }

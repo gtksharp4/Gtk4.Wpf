@@ -12,7 +12,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 	/// </summary>
 	public sealed partial class WinUIXamlCodeGenerator
 	{
-		const string Runtime = "global::Microsoft.UI.Xaml.Markup.GtkTemplateRuntime";
+		string Runtime => Xaml + "Markup.GtkTemplateRuntime";
 
 		sealed partial class Session
 		{
@@ -98,7 +98,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 				else if (target != null)
 				{
 					target = target.Trim();
-					Emit(v + ".Target = new " + WinUIValues.Xaml + "TargetPropertyPath { Path = new " + WinUIValues.Xaml
+					Emit(v + ".Target = new " + Xaml + "TargetPropertyPath { Path = new " + Xaml
 						+ "PropertyPath(" + WinUIValues.Literal(target) + ") };");
 					valueType = TargetPropertyType(target);
 				}
@@ -189,14 +189,14 @@ namespace Gtk4.MarkupCompiler.WinUI
 				}
 				if (templated && path == null) throw Err(e, "{TemplateBinding} needs a property name.");
 				if (path != null)
-					inits.Insert(0, "Path = new " + WinUIValues.Xaml + "PropertyPath(" + WinUIValues.Literal(path) + ")");
+					inits.Insert(0, "Path = new " + Xaml + "PropertyPath(" + WinUIValues.Literal(path) + ")");
 				if (templated)
 				{
-					inits.Add("Mode = " + WinUIValues.Xaml + "Data.BindingMode.OneWay");
-					inits.Add("RelativeSource = new " + WinUIValues.Xaml + "Data.RelativeSource { Mode = " + WinUIValues.Xaml
+					inits.Add("Mode = " + Xaml + "Data.BindingMode.OneWay");
+					inits.Add("RelativeSource = new " + Xaml + "Data.RelativeSource { Mode = " + Xaml
 						+ "Data.RelativeSourceMode.TemplatedParent }");
 				}
-				return "new " + WinUIValues.Xaml + "Data.Binding { " + string.Join(", ", inits) + " }";
+				return "new " + Xaml + "Data.Binding { " + string.Join(", ", inits) + " }";
 			}
 
 			bool IsTemplateBinding(string text, XElement ctx)
@@ -211,7 +211,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 				if (!IsOpaque(fq) && !_r.HasStaticMember(fq, prop + "Property"))
 					throw Err(e, "'" + prop + "' on '" + fq + "' is not a dependency property and cannot be bound.");
 				string binding = BindingObject(e, WinUIMarkupExtension.Parse(text.Trim()), true);
-				Emit(WinUIValues.Xaml + "Data.BindingOperations.SetBinding(" + v + ", " + G(fq) + "." + prop + "Property, "
+				Emit(Xaml + "Data.BindingOperations.SetBinding(" + v + ", " + G(fq) + "." + prop + "Property, "
 					+ binding + ");");
 			}
 

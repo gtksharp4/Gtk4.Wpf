@@ -26,20 +26,20 @@ namespace Gtk4.MarkupCompiler.WinUI
 					+ ", " + WinUIValues.Literal(property) + ")";
 			}
 
-			static void AppendCustomResourceHelper(StringBuilder sb, string ind)
+			void AppendCustomResourceHelper(StringBuilder sb, string ind)
 			{
 				string[] lines =
 				{
 					"static T __GFCustomResource<T>(string key, string objectType, string property)",
 					"{",
-					"\tglobal::Microsoft.UI.Xaml.Resources.CustomXamlResourceLoader loader = global::Microsoft.UI.Xaml.Resources.CustomXamlResourceLoader.Current;",
-					"\tif (loader == null) throw new global::Microsoft.UI.Xaml.Markup.XamlParseException(\"{CustomResource \" + key + \"} needs CustomXamlResourceLoader.Current to be set.\");",
-					"\tglobal::System.Reflection.MethodInfo get = typeof(global::Microsoft.UI.Xaml.Resources.CustomXamlResourceLoader).GetMethod(\"GetResource\", global::System.Reflection.BindingFlags.Instance | global::System.Reflection.BindingFlags.Public | global::System.Reflection.BindingFlags.NonPublic);",
+					"\tglobal::" + Ui + ".Resources.CustomXamlResourceLoader loader = global::" + Ui + ".Resources.CustomXamlResourceLoader.Current;",
+					"\tif (loader == null) throw new global::" + Ui + ".Markup.XamlParseException(\"{CustomResource \" + key + \"} needs CustomXamlResourceLoader.Current to be set.\");",
+					"\tglobal::System.Reflection.MethodInfo get = typeof(global::" + Ui + ".Resources.CustomXamlResourceLoader).GetMethod(\"GetResource\", global::System.Reflection.BindingFlags.Instance | global::System.Reflection.BindingFlags.Public | global::System.Reflection.BindingFlags.NonPublic);",
 					"\tobject value;",
 					"\ttry { value = get.Invoke(loader, new object[] { key, objectType, property, typeof(T).FullName }); }",
 					"\tcatch (global::System.Reflection.TargetInvocationException e) when (e.InnerException != null) { global::System.Runtime.ExceptionServices.ExceptionDispatchInfo.Capture(e.InnerException).Throw(); throw; }",
 					"\tif (value == null || value is T) return (T)value;",
-					"\treturn (T)global::Microsoft.UI.Xaml.Markup.XamlBindingHelper.ConvertValue(typeof(T), value);",
+					"\treturn (T)global::" + Ui + ".Markup.XamlBindingHelper.ConvertValue(typeof(T), value);",
 					"}",
 				};
 				foreach (string l in lines) sb.Append(ind).Append('\t').Append(l).Append('\n');
