@@ -95,6 +95,23 @@ public static class UwpRunner
 			type.NotInSdkMetadata = index.Find(type.Name) == null;
 		}
 
+		var winUi3 = WinUITypeIndex.LocateSdkDirectories(nuget, manifest.WinUi3Version);
+		if (winUi3.Count > 0)
+		{
+			using var winUi3Index = WinUITypeIndex.Create(winUi3);
+			foreach (var type in api.Types.All.Where(t => t.Name.StartsWith("Windows.UI.Xaml", StringComparison.Ordinal)))
+			{
+				var name = type.Name;
+				var tick = name.IndexOf('<');
+				type.NoWinUICounterpart = winUi3Index.Find("Microsoft.UI" + (tick > 0 ? name.Substring(10, tick - 10) : name.Substring(10))) == null;
+			}
+
+			foreach (var type in xaml.Elements.All.Where(t => t.Name.StartsWith("Windows.UI.Xaml", StringComparison.Ordinal)))
+			{
+				type.NoWinUICounterpart = winUi3Index.Find("Microsoft.UI" + type.Name.Substring(10)) == null;
+			}
+		}
+
 		foreach (var custom in xaml.CustomElements.All)
 		{
 			var lastDot = custom.Name.LastIndexOf('.');
@@ -109,6 +126,7 @@ public static class UwpRunner
 
 		var result = Report.Build(manifest.SdkVersion, records, api, xaml, profile, thirdParty);
 		result.WinUi2Version = winUi2;
+		result.WinUi3Version = manifest.WinUi3Version;
 		File.WriteAllText(Path.Combine(outDir, "census.json"), Report.ToJson(result));
 		File.WriteAllText(Path.Combine(outDir, "census.md"), Report.ToMarkdown(result));
 		Console.WriteLine($"census: {records.Count} projects, {result.Types.Count} types, {result.Members.Count} members, "

@@ -237,6 +237,31 @@ public sealed class UwpCensusTests : IDisposable
 		Assert.Contains("WinUI 2 2.8.7", markdown);
 		Assert.Contains("## Third-party binaries", markdown);
 		Assert.Contains("| Win2D | 1 | dependency |", markdown);
-		Assert.Contains("\"Framework\": \"Uwp\"", Report.ToJson(result));
+		Assert.Contains("\"Framework\":\"Uwp\"", Report.ToJson(result));
+	}
+}
+
+public sealed class WinUI2PackageTests
+{
+	static string NugetRoot => Environment.GetEnvironmentVariable("NUGET_PACKAGES")
+		?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".nuget", "packages");
+
+	[Fact]
+	public void Real_winui2_winmd_lists_types_and_is_readable_by_MetadataLoadContext()
+	{
+		var winmd = WinUI2Metadata.LocateWinmd(NugetRoot, "2.8.7");
+		Assert.SkipUnless(winmd != null, "Microsoft.UI.Xaml 2.8.7 is not in the NuGet cache");
+
+		var types = WinUI2Metadata.PublicTypes(winmd!);
+		var (count, error) = WinUI2Metadata.TryReadWithMetadataLoadContext(winmd!, new[]
+		{
+			System.Runtime.InteropServices.RuntimeEnvironment.GetRuntimeDirectory(),
+		});
+
+		Assert.Contains("Microsoft.UI.Xaml.Controls.NavigationView", types);
+		Assert.Contains("Microsoft.UI.Xaml.Controls.XamlControlsResources", types);
+		TestContext.Current.SendDiagnosticMessage($"winmd types {types.Count}; MetadataLoadContext: {count} types, error: {error ?? "none"}");
+		Assert.True(error == null, error);
+		Assert.True(count >= types.Count);
 	}
 }

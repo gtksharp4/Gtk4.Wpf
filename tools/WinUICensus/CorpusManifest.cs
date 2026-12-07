@@ -9,6 +9,9 @@ public sealed class CorpusManifest
 	/// <summary>UWP mode: the Microsoft.UI.Xaml (WinUI 2) package version.</summary>
 	public string WinUi2Version { get; set; } = "";
 
+	/// <summary>UWP mode: the Windows App SDK version whose WinUI 3 metadata the same-name map is checked against.</summary>
+	public string WinUi3Version { get; set; } = "";
+
 	public List<CorpusProject> Projects { get; set; } = new();
 
 	public static CorpusManifest Load(string path)

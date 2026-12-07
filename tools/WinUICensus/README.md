@@ -63,3 +63,25 @@ See also: the generated [census.md](../../docs/winui/census.md), [phase0.md](../
 commands), [unsupported-apis.md](../../docs/winui/unsupported-apis.md) and
 [support-matrix.md](../../docs/winui/support-matrix.md) (both read `census.json`), the plan
 [winui3-on-gtk4.md](../../docs/plans/winui3-on-gtk4.md) and the [documentation index](../../docs/ReadMe.md).
+
+## UWP mode
+
+`--framework Uwp` measures UWP (`Windows.UI.Xaml`) apps for the UWP-on-GTK plan (`docs/plans/uwp-on-gtk4.md`, results in
+`docs/uwp/`). Classic UWP projects are not built: the tool reads each `*.csproj` with `TargetPlatformIdentifier=UAP`
+(explicit `Compile` and `Page` items, imported `.projitems`, defines, dependencies from `PackageReference`, `Reference`,
+`packages.config` and `project.json`) and compiles the C# with Roslyn against `Microsoft.Windows.UI.Xaml.dll`,
+`Microsoft.Windows.SDK.NET.dll`, `WinRT.Runtime.dll` and the WinUI 2 `Microsoft.UI.Xaml.Projection.dll`. A generated partial
+class per `x:Class` stands in for the XAML compiler (`InitializeComponent`, one field per `x:Name`).
+
+```powershell
+# the corpus is the samples/ submodules; check them out first (git submodule update --init --checkout samples/<name>)
+dotnet build tools/WinUICensus -c Release
+dotnet tools/WinUICensus/bin/Release/net10.0/WinUICensus.dll --framework Uwp --manifest tools/WinUICensus/corpus-uwp.json `
+    --corpus-root samples --out docs/uwp --keep-list docs/uwp/winui2-keep-list.txt
+```
+
+`corpus-uwp.json` pins the SDK projection (`sdkVersion`), WinUI 2 (`winUi2Version`, package `Microsoft.UI.Xaml` in the NuGet
+cache) and WinUI 3 (`winUi3Version`, for the same-name map from `Windows.UI.Xaml*` to `Microsoft.UI.Xaml*`); an entry with
+`discover` stands for every project below its directory. The report adds the corpus table, the same-name map, the Windows.*
+namespaces outside the planned surface and the third-party binary families. `CENSUS_SHOW_ERRORS=1` prints sample compiler
+errors per project. `--keep-list` writes the public types of `Microsoft.UI.Xaml.winmd`.

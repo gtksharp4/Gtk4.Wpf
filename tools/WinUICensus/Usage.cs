@@ -22,6 +22,9 @@ public sealed class Usage
 	/// <summary>Set for types the census could not find in the Windows App SDK metadata it resolves against.</summary>
 	public bool NotInSdkMetadata { get; set; }
 
+	/// <summary>UWP mode: a Windows.UI.Xaml* type with no same-named type in Microsoft.UI.Xaml* of Windows App SDK.</summary>
+	public bool NoWinUICounterpart { get; set; }
+
 	public int Uses { get; set; }
 
 	/// <summary>Uses that sit in generated code (obj\, *.g.cs).</summary>

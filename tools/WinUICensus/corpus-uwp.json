@@ -3,6 +3,7 @@
   // The corpus is the samples/ submodules (corpus root = <repo>/samples); every UWP (TargetPlatformIdentifier=UAP) project below dir is read.
   "sdkVersion": "10.0.26100.87",
   "winUi2Version": "2.8.7",
+  "winUi3Version": "2.7.0",
   "projects": [
     {"name": "Windows-universal-samples", "source": "https://github.com/microsoft/Windows-universal-samples", "revision": "4eb2fcb499c5bc549e918920cfd2b64396a650d9", "dir": "Windows-universal-samples", "discover": true, "exclude": ["archived/"]},
     {"name": "Xaml-Controls-Gallery-winui2", "source": "https://github.com/microsoft/Xaml-Controls-Gallery (branch winui2)", "revision": "820a8e971adbf88ee587b805a9c9d5bc29c01a73", "dir": "Xaml-Controls-Gallery", "discover": true, "exclude": ["UITests/"]},

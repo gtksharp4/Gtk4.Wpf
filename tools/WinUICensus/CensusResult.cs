@@ -57,6 +57,8 @@ public sealed class CensusResult
 
 	public string WinUi2Version { get; set; } = "";
 
+	public string WinUi3Version { get; set; } = "";
+
 	public ThirdPartyResult? ThirdParty { get; set; }
 
 	public List<ProjectRecord> Projects { get; set; } = new();

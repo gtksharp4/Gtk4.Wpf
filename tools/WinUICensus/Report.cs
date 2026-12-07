@@ -38,7 +38,7 @@ public static class Report
 	}
 
 	public static string ToJson(CensusResult result) =>
-		JsonSerializer.Serialize(result, new JsonSerializerOptions { WriteIndented = true });
+		JsonSerializer.Serialize(result, new JsonSerializerOptions { WriteIndented = result.Framework != "Uwp" });
 
 	public static string ToMarkdown(CensusResult r, int topTypes = 100, int topMembers = 200, int topXaml = 60)
 	{
@@ -78,6 +78,12 @@ public static class Report
 		sb.AppendLine($"## Top {topMembers} members used by hand-written code ({r.Members.Count(u => u.HandUses > 0)} distinct, {r.Members.Count} with generated code)");
 		sb.AppendLine();
 		UsageRows(sb, r.Members.Where(u => u.HandUses > 0).Take(topMembers), withKind: true);
+		if (uwp)
+		{
+			Section(sb, "Windows.UI.Xaml* types used by hand-written code with no same-named WinUI 3 type (kind of the UWP-only surface)",
+				r.Types.Where(u => u.HandUses > 0 && u.NoWinUICounterpart).ToList(), 40);
+		}
+
 		Section(sb, "Types the project was built against that are not in the " + r.SdkVersion + " metadata (older or experimental SDKs, or other assemblies)",
 			r.Types.Where(u => u.NotInSdkMetadata && u.HandUses > 0).ToList(), 25);
 		Section(sb, "Generated-code-only types (XAML compiler and WinRT plumbing; the Gtk4 generator emits its own)", r.Types.Where(u => u.HandUses == 0).OrderByDescending(u => u.Uses).ToList(), 30);
@@ -85,7 +91,7 @@ public static class Report
 		sb.AppendLine("## XAML");
 		sb.AppendLine();
 		sb.AppendLine($"{r.Xaml.Files} files scanned, {r.Xaml.ParseErrors} failed to parse.");
-		Section(sb, "Element types (resolved against Microsoft.WinUI)", r.Xaml.Elements, topXaml);
+		Section(sb, "Element types (resolved against " + (uwp ? "Windows.UI.Xaml and WinUI 2" : "Microsoft.WinUI") + ")", r.Xaml.Elements, topXaml);
 		Section(sb, "Properties, attached properties and events set in markup", r.Xaml.Properties, topXaml);
 		Section(sb, "Markup extensions", r.Xaml.MarkupExtensions, topXaml);
 		Section(sb, "x: directives", r.Xaml.Directives, topXaml);
@@ -94,7 +100,7 @@ public static class Report
 		sb.AppendLine("Theme keys by origin: " + string.Join(", ", r.Xaml.ThemeResourceKeys
 			.GroupBy(k => k.Kind).OrderBy(g => g.Key).Select(g => $"{g.Key} {g.Count()}")));
 		Section(sb, "Custom (non-framework) element types", r.Xaml.CustomElements, 25);
-		Section(sb, "Attributes on framework elements that Microsoft.WinUI metadata does not define", r.Xaml.UnresolvedMembers, 25);
+		Section(sb, "Attributes on framework elements that the " + (uwp ? "UWP" : "Microsoft.WinUI") + " metadata does not define", r.Xaml.UnresolvedMembers, 25);
 		sb.AppendLine();
 		sb.AppendLine("## Windows.* namespaces outside the " + (uwp ? "planned UWP surface" : "phase-1 contract"));
 		sb.AppendLine();
@@ -144,6 +150,17 @@ public static class Report
 
 		sb.AppendLine();
 		sb.AppendLine("Per-project rows are in census.json.");
+		sb.AppendLine();
+		var hand = r.Types.Where(u => u.HandUses > 0 && u.Name.StartsWith("Windows.UI.Xaml", StringComparison.Ordinal)).ToList();
+		var missing = hand.Where(u => u.NoWinUICounterpart).ToList();
+		sb.AppendLine("Headline (hand-written code):");
+		sb.AppendLine();
+		sb.AppendLine($"* {r.Projects.Count} UWP projects, {r.Projects.Sum(p => p.SourceFiles)} C# files, {r.Xaml.Files} XAML files.");
+		sb.AppendLine($"* {r.Types.Count(u => u.HandUses > 0)} framework types and {r.Members.Count(u => u.HandUses > 0)} members used.");
+		sb.AppendLine($"* {hand.Count} distinct Windows.UI.Xaml* types, {hand.Count - missing.Count} with a same-named Microsoft.UI.Xaml* type in "
+			+ $"Windows App SDK {r.WinUi3Version}, {missing.Count} without ({missing.Sum(u => u.HandUses)} of {hand.Sum(u => u.HandUses)} uses).");
+		var elements = r.Xaml.Elements.Where(u => u.Name.StartsWith("Windows.UI.Xaml", StringComparison.Ordinal)).ToList();
+		sb.AppendLine($"* {elements.Count} distinct Windows.UI.Xaml* XAML element types, {elements.Count(u => u.NoWinUICounterpart)} without a WinUI 3 counterpart.");
 	}
 
 	static void ThirdPartySection(StringBuilder sb, CensusResult r)
