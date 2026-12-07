@@ -30,6 +30,7 @@ static class ExcludedFiles
 		{
 			string relative = Path.GetRelativePath(Root, file).Replace((char)92, '/');
 			if (relative.StartsWith("obj/", StringComparison.Ordinal) || relative.StartsWith("bin/", StringComparison.Ordinal)
+				|| relative.StartsWith("obj-wsl/", StringComparison.Ordinal) || relative.StartsWith("bin-wsl/", StringComparison.Ordinal)
 				|| relative.EndsWith(".WinUI.cs", StringComparison.Ordinal) || relative.EndsWith(".Uwp.cs", StringComparison.Ordinal))
 				continue;
 			string text = File.ReadAllText(file);

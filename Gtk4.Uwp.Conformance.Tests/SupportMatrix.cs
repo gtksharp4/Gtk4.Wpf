@@ -24,7 +24,7 @@ sealed class SupportMatrix
 		_context = context;
 	}
 
-	sealed record Entry(string Type, string Kind, string Status, int Have, int Total);
+	sealed record Entry(string Type, string Kind, string Status, int Have, int Total, string Missing);
 
 	public string Build()
 	{
@@ -35,13 +35,13 @@ sealed class SupportMatrix
 			var members = PublicMembers(real);
 			if (!ours.TryGetValue(real.FullName!, out var type))
 			{
-				entries.Add(new Entry(real.FullName!, Kind(real), "unsupported", 0, members.Count));
+				entries.Add(new Entry(real.FullName!, Kind(real), "unsupported", 0, members.Count, string.Empty));
 				continue;
 			}
 			var mine = PublicMembers(type);
 			int have = members.Count(m => mine.Contains(m));
 			entries.Add(new Entry(real.FullName!, Kind(real), have == members.Count ? "implemented" : "partial", have,
-				members.Count));
+				members.Count, MissingNames(members.Where(m => !mine.Contains(m)))));
 		}
 
 		var sb = new StringBuilder();
@@ -66,14 +66,27 @@ sealed class SupportMatrix
 
 		foreach (var g in groups)
 		{
-			sb.Append($"\n## {g.Key}\n\n| Type | Kind | Status | Members |\n|---|---|---|---|\n");
+			sb.Append($"\n## {g.Key}\n\n| Type | Kind | Status | Members | Missing |\n|---|---|---|---|---|\n");
 			foreach (var e in g.OrderBy(e => e.Type, StringComparer.Ordinal))
 			{
 				string members = e.Status == "unsupported" ? string.Empty : $"{e.Have} of {e.Total}";
-				sb.Append($"| `{e.Type[(g.Key.Length + 1)..]}` | {e.Kind} | {e.Status} | {members} |\n");
+				sb.Append($"| `{e.Type[(g.Key.Length + 1)..]}` | {e.Kind} | {e.Status} | {members} | {e.Missing} |\n");
 			}
 		}
 		return sb.ToString();
+	}
+
+	// "Property Name" and "Method Name(args)" keys as a short comma-separated list of the names (overloads once).
+	static string MissingNames(IEnumerable<string> keys)
+	{
+		var names = new SortedSet<string>(StringComparer.Ordinal);
+		foreach (string key in keys)
+		{
+			string name = key[(key.IndexOf(' ') + 1)..];
+			int paren = name.IndexOf('(');
+			names.Add(paren >= 0 ? name[..paren] : name);
+		}
+		return string.Join(", ", names.Select(n => "`" + n + "`"));
 	}
 
 	static bool InScope(string ns) =>

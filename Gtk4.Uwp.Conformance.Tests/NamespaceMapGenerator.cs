@@ -40,7 +40,7 @@ static class NamespaceMapGenerator
 		var ours = new[] { "Gtk4.WinUI.Foundation", "Gtk4.WinUI.Xaml" }
 			.Select(reference.LoadOur)
 			.SelectMany(a => a.GetExportedTypes())
-			.Where(t => !t.IsNested && t.Namespace != null && (t.Namespace == "Microsoft.UI" || t.Namespace.StartsWith("Microsoft.UI.", StringComparison.Ordinal) || OnlyPrefixes.Any(p => t.Namespace.StartsWith(p, StringComparison.Ordinal))))
+			.Where(t => !t.IsNested && t.Namespace != null && (t.Namespace == "Microsoft.UI" || t.Namespace.StartsWith("Microsoft.UI.", StringComparison.Ordinal) || t.Namespace.StartsWith("Microsoft.Graphics.", StringComparison.Ordinal) || OnlyPrefixes.Any(p => t.Namespace.StartsWith(p, StringComparison.Ordinal))))
 			.Where(t => t.GetCustomAttributesData().All(a => a.AttributeType.Name != "GtkGeneratedHookAttribute"))
 			.Select(t => t.FullName!)
 			.Distinct()
@@ -115,6 +115,28 @@ static class NamespaceMapGenerator
 				typeLines[full] = target;
 			}
 		}
+
+		// A type that does not follow its namespace and whose target name is already taken (by another of our types
+		// that maps there naturally, or by a type of ours in the target namespace) is a different WinUI type that only
+		// shares the name: the declaration is dropped and its uses go to the UWP type.
+		var allOurs = new[] { "Gtk4.WinUI.Foundation", "Gtk4.WinUI.Xaml" }
+			.Select(reference.LoadOur).SelectMany(a => a.GetExportedTypes()).Where(t => !t.IsNested)
+			.Select(t => t.FullName!).ToHashSet(StringComparer.Ordinal);
+		var natural = new HashSet<string>(StringComparer.Ordinal);
+		foreach (string full in ours)
+		{
+			if (typeLines.ContainsKey(full) || only.Contains(full))
+				continue;
+			int d = full.LastIndexOf('.');
+			string ns = full.Substring(0, d);
+			var rule = Rules.Where(r => ns == r.From || (r.Tree && ns.StartsWith(r.From + ".", StringComparison.Ordinal)))
+				.OrderByDescending(r => r.From.Length).FirstOrDefault();
+			if (rule.From != null)
+				natural.Add(rule.To[0] + ns.Substring(rule.From.Length) + "." + full.Substring(d + 1));
+		}
+		foreach (var line in typeLines.ToList())
+			if (!only.Contains(line.Key) && (natural.Contains(line.Value) || allOurs.Contains(line.Value)))
+				only.Add(line.Key);
 
 		// A WinUI-only name that a UWP type, or one of our other types, also has cannot be used to drop members: the
 		// identifier may mean that other type.

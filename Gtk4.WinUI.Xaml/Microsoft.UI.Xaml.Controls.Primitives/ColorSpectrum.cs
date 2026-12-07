@@ -20,7 +20,7 @@ namespace Microsoft.UI.Xaml.Controls.Primitives;
 /// colour; the alpha of the colour is never changed by picking. The marker is kept inside the picture, so at an edge it
 /// is drawn half a marker in.
 /// </summary>
-public class ColorSpectrum : Control
+public partial class ColorSpectrum : Control
 {
 	const int BitmapSize = 256;
 
@@ -211,8 +211,7 @@ public class ColorSpectrum : Control
 		base.OnKeyDown(e);
 		if (e.Handled)
 			return;
-		double step = (global::System.Windows.Input.Keyboard.Modifiers
-			& global::System.Windows.Input.ModifierKeys.Shift) != 0 ? 10 : 1;
+		double step = IsShiftDown() ? 10 : 1;
 		var map = Mapping();
 		int dx = 0, dy = 0;
 		switch (e.Key)

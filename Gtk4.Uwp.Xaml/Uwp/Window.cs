@@ -46,8 +46,22 @@ public sealed partial class Window
 		HookAccessKeys();
 	}
 
-	/// <summary>The window of the calling thread (the main view's), created on first use.</summary>
-	public static Window Current => _current ??= new Window();
+	/// <summary>
+	/// The window of the calling thread (the main view's), created on first use. Null on a thread that is not the UI
+	/// thread (as in UWP, where only a view's thread has a window): a GTK toplevel is only created on the GTK thread.
+	/// </summary>
+	public static Window Current
+	{
+		get
+		{
+			if (_current != null)
+				return _current;
+			var host = Wpf.Threading.Dispatcher.Host;
+			if (host != null && !ReferenceEquals(host, Wpf.Threading.Dispatcher.CurrentDispatcher))
+				return null!;
+			return _current = new Window();
+		}
+	}
 
 	/// <summary>True when the calling thread already has a window.</summary>
 	internal static bool HasCurrent => _current != null && !_current._closed;

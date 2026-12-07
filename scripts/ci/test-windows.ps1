@@ -68,6 +68,11 @@ Write-Host '== Wpf.Conformance tests =='
 dotnet test Gtk4.Wpf.Conformance.Tests -c Debug --no-build --logger trx
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
+# The UWP layer: the source-mapping rewriter, the namespace map and the public API against the real UWP metadata. No GTK.
+Write-Host '== Uwp.Conformance tests =='
+dotnet test Gtk4.Uwp.Conformance.Tests -c Debug --no-build --logger trx
+if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
 Write-Host '== WinUI MarkupCompiler unit tests =='
 dotnet test Gtk4.WinUI.MarkupCompiler.Tests -c Debug --no-build --logger trx
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
@@ -91,6 +96,11 @@ if ($LASTEXITCODE) { exit $LASTEXITCODE }
 # The WinUI UI test driver and its UI tests (the template app and a catalog page), over the same GTK thread setup.
 Write-Host '== WinUI.Testing tests (UI driver over real GTK 4 widgets) =='
 dotnet test Gtk4.WinUI.Testing.Tests -c Debug --no-build --logger trx
+if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+# The UWP smoke tests on real GTK 4 widgets, on the same STA GTK thread setup.
+Write-Host '== Uwp tests (real GTK 4 widgets, STA GTK thread) =='
+dotnet test Gtk4.Uwp.Tests -c Debug --no-build --logger trx
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
 # The WinUI census tool (portable, no GTK): not in the solution, so this builds it.

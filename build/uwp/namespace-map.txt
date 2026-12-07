@@ -2,6 +2,7 @@
 # WinUI 3 name -> UWP name, from the real Microsoft.Windows.UI.Xaml / Microsoft.Windows.SDK.NET metadata.
 # 'ns' maps a namespace tree, 'type' is a per-type exception, 'only' types have no UWP twin, 'ambiguous' names are shared with another type.
 
+ns Microsoft.Graphics.DirectX = Windows.Graphics.DirectX
 ns Microsoft.UI = Windows.UI
 ns Microsoft.UI.Composition = Windows.UI.Composition
 ns Microsoft.UI.Dispatching = Windows.System
@@ -71,9 +72,11 @@ only Microsoft.UI.IClosableNotifier
 only Microsoft.UI.IconId
 only Microsoft.UI.Input.ContextMenuKeyEventArgs
 only Microsoft.UI.Input.DragDrop.DragDropManager
+only Microsoft.UI.Input.DragDrop.DragDropModifiers
 only Microsoft.UI.Input.DragDrop.DragInfo
 only Microsoft.UI.Input.DragDrop.DragOperation
 only Microsoft.UI.Input.DragDrop.DragUIContentMode
+only Microsoft.UI.Input.DragDrop.DragUIOverride
 only Microsoft.UI.Input.DragDrop.DropOperationTargetRequestedEventArgs
 only Microsoft.UI.Input.DragDrop.IDropOperationTarget
 only Microsoft.UI.Input.EnteredMoveSizeEventArgs
@@ -511,6 +514,7 @@ only Microsoft.Windows.System.Power.UserPresenceStatus
 
 onlyns Microsoft.UI.Composition.SystemBackdrops
 onlyns Microsoft.UI.Content
+onlyns Microsoft.UI.Input.DragDrop
 onlyns Microsoft.UI.System
 onlyns Microsoft.UI.Windowing
 onlyns Microsoft.UI.Xaml.Controls.AnimatedVisuals
@@ -561,7 +565,9 @@ ambiguous CameraCaptureUIVideoCaptureSettings
 ambiguous CameraCaptureUIVideoFormat
 ambiguous DeploymentResult
 ambiguous DisplayId
+ambiguous DragDropModifiers
 ambiguous DragUIContentMode
+ambiguous DragUIOverride
 ambiguous EnergySaverStatus
 ambiguous FileOpenPicker
 ambiguous FileSavePicker

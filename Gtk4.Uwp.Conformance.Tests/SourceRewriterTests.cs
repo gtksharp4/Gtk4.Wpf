@@ -1,3 +1,8 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text.RegularExpressions;
 using Gtk4.Uwp.BuildTasks;
 using Xunit;
 
@@ -203,5 +208,176 @@ public sealed class SourceRewriterTests
 	{
 		string source = "namespace Microsoft.UI.Xaml;\nenum E { A, InfoBadgeX, B }\nclass C { int InfoBadgeCount; }\n";
 		Assert.Equal(source.Replace("Microsoft.UI.Xaml", "Windows.UI.Xaml"), Trim(source));
+	}
+
+	[Fact]
+	public void A_nested_string_in_an_interpolation_hole_does_not_end_the_literal_early()
+	{
+		string source = "var s = $\"{Foo(\"//\")}\"; var t = typeof(Microsoft.UI.Xaml.Window);";
+		Assert.Equal("var s = $\"{Foo(\"//\")}\"; var t = typeof(Windows.UI.Xaml.Window);", Body(source));
+	}
+
+	[Fact]
+	public void Chars_braces_and_comments_in_an_interpolation_hole_are_lexed_as_code()
+	{
+		Assert.Equal("var s = $\"{Foo('}')}\"; Windows.UI.Xaml.Window w;", Body("var s = $\"{Foo('}')}\"; Microsoft.UI.Xaml.Window w;"));
+		Assert.Equal("var s = $\"{a /* \" */ + b}\"; Windows.UI.Xaml.Window w;", Body("var s = $\"{a /* \" */ + b}\"; Microsoft.UI.Xaml.Window w;"));
+		Assert.Equal("var s = $\"{{literal}} {x}\"; Windows.UI.Xaml.Window w;", Body("var s = $\"{{literal}} {x}\"; Microsoft.UI.Xaml.Window w;"));
+	}
+
+	[Fact]
+	public void Verbatim_and_raw_interpolated_strings_with_nested_strings_are_lexed()
+	{
+		Assert.Equal("var s = $@\"{Foo(\"\"//\"\")}\"; Windows.UI.Xaml.Window w;", Body("var s = $@\"{Foo(\"\"//\"\")}\"; Microsoft.UI.Xaml.Window w;"));
+		string raw = "var s = $$\"\"\"{{x}} {y} Microsoft.UI.Xaml.Window {{ Foo(\"//\") }}\"\"\"; Microsoft.UI.Xaml.Window w;";
+		Assert.Equal("var s = $$\"\"\"{{x}} {y} Windows.UI.Xaml.Window {{ Foo(\"//\") }}\"\"\"; Windows.UI.Xaml.Window w;", Body(raw));
+	}
+
+	[Fact]
+	public void Names_in_interpolation_holes_are_mapped_as_code()
+	{
+		Assert.Equal("var s = $\"{typeof(Windows.UI.Xaml.Window)}\";", Body("var s = $\"{typeof(Microsoft.UI.Xaml.Window)}\";"));
+	}
+
+	static readonly NamespaceMap MoveMap = NamespaceMap.Parse(new[]
+	{
+		"ns Microsoft.UI.Input = Windows.UI.Input, Windows.UI.Core",
+		"ns Microsoft.UI.Xaml = Windows.UI.Xaml",
+		"type Microsoft.UI.Input.KeyEventArgs = Windows.UI.Core.KeyEventArgs",
+		"type Microsoft.UI.Input.DragDrop.DragDropModifiers = Windows.ApplicationModel.DataTransfer.DragDrop.DragDropModifiers",
+		"only Microsoft.UI.Input.DragDrop.DragDropModifiers",
+	});
+
+	[Fact]
+	public void A_declaration_with_a_type_entry_in_another_namespace_is_moved_there()
+	{
+		var rewriter = new SourceRewriter(MoveMap);
+		string source = "using Microsoft.UI.Xaml;\nnamespace Microsoft.UI.Input;\n\npublic sealed class KeyEventArgs\n{\n\tPointerPoint p;\n}\n\npublic sealed class PointerPoint { }\n";
+		string main = rewriter.Rewrite(source, "x.cs");
+		Assert.DoesNotContain("KeyEventArgs", main);
+		Assert.Contains("namespace Windows.UI.Input; using Windows.UI.Core;", main);
+		Assert.Contains("public sealed class PointerPoint { }", main);
+		Assert.Equal(source.Split('\n').Length, main.Split('\n').Length - 1);
+		string moved = Assert.Single(rewriter.Relocated);
+		Assert.Contains("namespace Windows.UI.Core; using Windows.UI.Input;", moved);
+		Assert.Contains("public sealed class KeyEventArgs", moved);
+		Assert.DoesNotContain("PointerPoint { }", moved);
+		Assert.Equal(source.Split('\n').Length, moved.Split('\n').Length - 1);
+	}
+
+	[Fact]
+	public void A_block_scoped_declaration_with_a_type_entry_is_moved_too()
+	{
+		var rewriter = new SourceRewriter(MoveMap);
+		string source = "namespace Microsoft.UI.Input\n{\n\tpublic sealed class KeyEventArgs { }\n\tpublic class Keep { }\n}\n";
+		string main = rewriter.Rewrite(source, "x.cs");
+		Assert.DoesNotContain("KeyEventArgs", main);
+		Assert.Contains("public class Keep { }", main);
+		string moved = Assert.Single(rewriter.Relocated);
+		Assert.Contains("namespace Windows.UI.Core", moved);
+		Assert.Contains("public sealed class KeyEventArgs { }", moved);
+		Assert.DoesNotContain("Keep", moved);
+		Assert.Equal(source.Split('\n').Length, moved.Split('\n').Length - 1);
+	}
+
+	[Fact]
+	public void A_using_of_a_namespace_whose_types_moved_or_were_redirected_imports_the_targets()
+	{
+		Assert.Equal("using Windows.UI.Input; using Windows.UI.Core;", Body2("using Microsoft.UI.Input;"));
+		Assert.Contains("using Windows.ApplicationModel.DataTransfer.DragDrop;", Body2("using Microsoft.UI.Input.DragDrop;"));
+	}
+
+	static string Body2(string source)
+	{
+		string r = new SourceRewriter(MoveMap).Rewrite(source, "x.cs");
+		return r.Substring("#line 1 \"x.cs\"\n".Length);
+	}
+
+	static readonly NamespaceMap HideMap = Hide();
+
+	static NamespaceMap Hide()
+	{
+		var map = NamespaceMap.Parse(new[] { "ns Microsoft.UI.Xaml = Windows.UI.Xaml" });
+		map.AddHidden(new[]
+		{
+			"# a comment",
+			"Windows.UI.Xaml.Box.Tab", "Windows.UI.Xaml.Box.TabProperty", "Windows.UI.Xaml.Box.Go", "Windows.UI.Xaml.Box.Extra",
+			"Windows.UI.Xaml.Box.Box", "Windows.UI.Xaml.IFace.Gone", "seal Windows.UI.Xaml.Shut",
+		});
+		return map;
+	}
+
+	static string Hidden(string source)
+	{
+		string r = new SourceRewriter(HideMap).Rewrite(source, "x.cs");
+		return r.Substring("#line 1 \"x.cs\"\n".Length);
+	}
+
+	[Fact]
+	public void Hidden_members_become_internal_with_their_accessors_and_the_rest_stays_public()
+	{
+		string source = "namespace Microsoft.UI.Xaml;\npublic partial class Box\n{\n\tpublic int Tab { get; internal set; } = 1;\n"
+			+ "\tpublic static DependencyProperty TabProperty { get; } = DependencyProperty.Register(\"Tab\", typeof(int), typeof(Box), null);\n"
+			+ "\t[A(\"x\")] public bool Go(int a) { return a > 0; }\n\tpublic event Handler Extra;\n\tpublic int Keep { get; }\n}\n";
+		string result = Hidden(source);
+		Assert.Contains("internal int Tab { get;  set; } = 1;", result);
+		Assert.Contains("internal static DependencyProperty TabProperty", result);
+		Assert.Contains("[A(\"x\")] internal bool Go(int a)", result);
+		Assert.Contains("internal event Handler Extra;", result);
+		Assert.Contains("public int Keep { get; }", result);
+		Assert.Equal(source.Split('\n').Length, result.Split('\n').Length);
+	}
+
+	[Fact]
+	public void A_hidden_interface_member_is_dropped_and_a_dropped_constructor_leaves_a_placeholder()
+	{
+		string source = "namespace Microsoft.UI.Xaml;\npublic interface IFace\n{\n\tint Keep { get; }\n\tint Gone { get; set; }\n}\n"
+			+ "public sealed class Box2 { }\n";
+		string result = Hidden(source);
+		Assert.DoesNotContain("Gone", result);
+		Assert.Contains("int Keep { get; }", result);
+		var dropMap = NamespaceMap.Parse(new[] { "ns Microsoft.UI.Xaml = Windows.UI.Xaml", "only Microsoft.UI.Xaml.Missing" });
+		string ctor = new SourceRewriter(dropMap).Rewrite(
+			"namespace Microsoft.UI.Xaml;\npublic sealed class Args\n{\n\tinternal Args(Missing m) { }\n\tpublic int Keep { get; }\n}\n", "x.cs");
+		Assert.DoesNotContain("Missing", ctor);
+		Assert.Contains("internal Args(global::Gtk4.Uwp.DroppedConstructor _) { }", ctor);
+		Assert.Contains("public int Keep { get; }", ctor);
+	}
+
+	[Fact]
+	public void A_listed_class_is_sealed()
+	{
+		string result = Hidden("namespace Microsoft.UI.Xaml;\npublic partial class Shut : Control\n{\n}\npublic class Open\n{\n}\n");
+		Assert.Contains("public sealed partial class Shut : Control", result);
+		Assert.Contains("public class Open", result);
+		Assert.DoesNotContain("sealed class Open", result);
+	}
+
+	[Fact]
+	public void No_Microsoft_UI_or_DirectX_name_is_left_in_the_code_of_the_mapped_sources()
+	{
+		string obj = Path.Combine(Reference.RepoRoot, "Gtk4.Uwp.Xaml");
+		var roots = Directory.GetDirectories(obj, "uwp-mapped", SearchOption.AllDirectories);
+		Assert.NotEmpty(roots);
+		var leftovers = new List<string>();
+		var pattern = new Regex(@"\bMicrosoft\.(UI|Graphics\.DirectX)\b");
+		foreach (string root in roots)
+		{
+			foreach (string file in Directory.GetFiles(root, "*.cs", SearchOption.AllDirectories))
+			{
+				int number = 0;
+				foreach (string line in File.ReadLines(file))
+				{
+					number++;
+					string code = line;
+					int comment = code.IndexOf("//", StringComparison.Ordinal);
+					if (comment >= 0 && !code.Substring(0, comment).Contains('"'))
+						code = code.Substring(0, comment);
+					if (pattern.IsMatch(code) && !code.TrimStart().StartsWith("*", StringComparison.Ordinal) && !code.StartsWith("#line", StringComparison.Ordinal))
+						leftovers.Add($"{Path.GetRelativePath(root, file)}({number}): {line.Trim()}");
+				}
+			}
+		}
+		Assert.True(leftovers.Count == 0, Environment.NewLine + string.Join(Environment.NewLine, leftovers.Take(40)));
 	}
 }

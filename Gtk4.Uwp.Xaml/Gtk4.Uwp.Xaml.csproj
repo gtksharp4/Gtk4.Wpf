@@ -15,7 +15,6 @@
     <NoWarn>$(NoWarn);CS0105</NoWarn>
     <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
     <DefineConstants>$(DefineConstants);GTK4_UWP</DefineConstants>
-    <GtkUwpTasksDir>$(MSBuildThisFileDirectory)..\tools\Gtk4.Uwp.BuildTasks\bin\$(Configuration)\netstandard2.0\</GtkUwpTasksDir>
   </PropertyGroup>
 
   <ItemGroup>

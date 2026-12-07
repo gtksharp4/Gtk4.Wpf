@@ -21,6 +21,9 @@ namespace Gtk4.Uwp.BuildTasks
 		[Required]
 		public string MapFile { get; set; } = "";
 
+		/// <summary>Optional list of members the real UWP projection does not have (made internal in the mapped source).</summary>
+		public string HiddenMembersFile { get; set; } = "";
+
 		/// <summary>The directory the relative paths of <see cref="Sources"/> are taken from.</summary>
 		[Required]
 		public string SourceRoot { get; set; } = "";
@@ -34,8 +37,13 @@ namespace Gtk4.Uwp.BuildTasks
 		public override bool Execute()
 		{
 			var map = NamespaceMap.Load(MapFile);
+			bool hasHidden = HiddenMembersFile.Length > 0 && File.Exists(HiddenMembersFile);
+			if (hasHidden)
+				map.AddHidden(File.ReadAllLines(HiddenMembersFile));
 			var rewriter = new SourceRewriter(map);
 			DateTime mapTime = File.GetLastWriteTimeUtc(MapFile);
+			if (hasHidden && File.GetLastWriteTimeUtc(HiddenMembersFile) > mapTime)
+				mapTime = File.GetLastWriteTimeUtc(HiddenMembersFile);
 			DateTime taskTime = File.GetLastWriteTimeUtc(typeof(MapSourcesTask).Assembly.Location);
 			string root = Path.GetFullPath(SourceRoot).TrimEnd(Path.DirectorySeparatorChar, '/') + Path.DirectorySeparatorChar;
 			var results = new List<ITaskItem>();
@@ -51,15 +59,23 @@ namespace Gtk4.Uwp.BuildTasks
 				string relative = source.Substring(root.Length);
 				string target = Path.Combine(OutputDirectory, relative);
 				DateTime sourceTime = File.GetLastWriteTimeUtc(source);
+				string stem = Path.GetFileNameWithoutExtension(target);
+				string folder = Path.GetDirectoryName(target)!;
 				if (!File.Exists(target) || File.GetLastWriteTimeUtc(target) < Max(sourceTime, mapTime, taskTime))
 				{
-					Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+					Directory.CreateDirectory(folder);
+					foreach (string stale in Directory.GetFiles(folder, stem + ".reloc*.cs"))
+						File.Delete(stale);
 					string text = File.ReadAllText(source);
 					// Deterministic: UTF-8 with BOM (so non-ASCII literals compile as written), LF endings kept as read.
 					File.WriteAllText(target, rewriter.Rewrite(text, source), new UTF8Encoding(true));
+					for (int k = 0; k < rewriter.Relocated.Count; k++)
+						File.WriteAllText(Path.Combine(folder, stem + ".reloc" + (k + 1) + ".cs"), rewriter.Relocated[k], new UTF8Encoding(true));
 					written++;
 				}
 				results.Add(new TaskItem(target));
+				foreach (string relocated in Directory.GetFiles(folder, stem + ".reloc*.cs").OrderBy(p => p, StringComparer.Ordinal))
+					results.Add(new TaskItem(relocated));
 			}
 			MappedFiles = results.ToArray();
 			Log.LogMessage(MessageImportance.Normal, "Gtk4.Uwp mapped {0} of {1} source files.", written, results.Count);

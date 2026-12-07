@@ -6,10 +6,10 @@ using Xunit;
 
 namespace Gtk4.Uwp.Conformance.Tests;
 
+/// <summary>
 /// Every public type and member of Gtk4.Uwp.Xaml (and the app model types of Gtk4.WinUI.Foundation it shares) is
 /// compared with the real UWP projection (Microsoft.Windows.UI.Xaml, Microsoft.Windows.SDK.NET): kind, base type,
 /// signature, parameter names and enum values. The accepted differences are in docs/uwp/known-differences.txt.
-/// values: ours is a subset, never different.
 /// </summary>
 public sealed class ConformanceTests : IClassFixture<SurfaceFixture>
 {

@@ -49,6 +49,17 @@ public sealed class PurityTests : IClassFixture<SurfaceFixture>
 		Assert.True(problems.Count == 0, Environment.NewLine + string.Join(Environment.NewLine, problems));
 	}
 
+	[Fact]
+	public void No_public_type_lives_outside_the_Windows_namespaces_unless_the_projection_has_it()
+	{
+		var outside = _context.OurTypes()
+			.Where(t => t.Namespace != null && !t.Namespace.StartsWith("Windows.", StringComparison.Ordinal) && _context.FindReal(t.FullName!) == null
+				&& t.GetCustomAttributesData().All(a => a.AttributeType.Name != "GtkGeneratedHookAttribute"))
+			.Select(t => t.FullName)
+			.ToList();
+		Assert.True(outside.Count == 0, Environment.NewLine + string.Join(Environment.NewLine, outside));
+	}
+
 	static void Check(Type owner, Type? used, string where, List<string> problems)
 	{
 		if (used == null)

@@ -25,18 +25,30 @@ public partial class Application
 	SuspendingEventHandler? _suspending;
 	EventHandler<object>? _resuming;
 
+	/// <summary>How long handlers may defer <see cref="Suspending"/> before the app is ended (UWP gives about five seconds).</summary>
+	internal static TimeSpan SuspendingDeadline { get; set; } = TimeSpan.FromSeconds(5);
+
+	global::System.Threading.Timer? _suspendTimer;
+
 	/// <summary>
 	/// UWP: the last window closing suspends the app (<see cref="Suspending"/>, deferrals honoured) and then ends the
-	/// process: the loop quits once every deferral has completed.
+	/// process: the loop quits once every deferral has completed, or at the deadline. An explicit
+	/// <see cref="Exit"/> does not raise <see cref="Suspending"/>.
 	/// </summary>
 	bool ShouldExitOnLastWindowClose()
 	{
 		var handlers = _suspending;
-		if (handlers == null)
+		if (_exiting || handlers == null)
 			return true;
-		var operation = new SuspendingOperation(DateTimeOffset.Now.AddSeconds(5), Exit);
+		var ui = global::System.Windows.Threading.Dispatcher.CurrentDispatcher;
+		// A deferral completes on any thread; the application's state belongs to the UI thread.
+		Action exitOnUi = () => ui.BeginInvoke(new Action(Exit), global::System.Windows.Threading.DispatcherPriority.Normal);
+		var operation = new SuspendingOperation(DateTimeOffset.Now.Add(SuspendingDeadline), exitOnUi);
 		handlers(this, new SuspendingEventArgs(operation));
-		// A deferral still open exits the application when it completes; none open exits now.
-		return operation.PendingDeferrals == 0;
+		if (operation.PendingDeferrals == 0)
+			return true;
+		// A deferral still open exits the application when it completes, or when the deadline passes.
+		_suspendTimer = new global::System.Threading.Timer(_ => exitOnUi(), null, SuspendingDeadline, global::System.Threading.Timeout.InfiniteTimeSpan);
+		return false;
 	}
 }

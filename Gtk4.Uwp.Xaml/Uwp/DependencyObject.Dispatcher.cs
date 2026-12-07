@@ -4,6 +4,8 @@ namespace Windows.UI.Xaml;
 
 public partial class DependencyObject
 {
-	/// <summary>The dispatcher of the thread the object was created on (the UI thread of the single-threaded layer).</summary>
-	public CoreDispatcher Dispatcher => CoreDispatcher.ForCurrentThread();
+	readonly CoreDispatcher _coreDispatcher = CoreDispatcher.ForCurrentThread();
+
+	/// <summary>The dispatcher of the thread the object was created on (its owning UI thread).</summary>
+	public CoreDispatcher Dispatcher => _coreDispatcher;
 }

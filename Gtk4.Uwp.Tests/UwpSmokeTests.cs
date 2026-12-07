@@ -303,4 +303,133 @@ public sealed class UwpSmokeTests : GtkTestBase
 			Assert.Equal(1, raised);
 		});
 	}
+
+	[Fact]
+	public void An_element_Dispatcher_is_the_one_of_its_owning_thread_also_when_read_from_another()
+	{
+		Run(() =>
+		{
+			int gtkThread = Environment.CurrentManagedThreadId;
+			bool access = true;
+			int ranOn = -1;
+			Application.Start(p => new BlankApp
+			{
+				Launched = a =>
+				{
+					var page = new BlankPage();
+					var worker = new Thread(() =>
+					{
+						access = page.Dispatcher.HasThreadAccess;
+						_ = page.Dispatcher.RunAsync(CoreDispatcherPriority.Normal, () =>
+						{
+							ranOn = Environment.CurrentManagedThreadId;
+							Window.Current.Close();
+						});
+					});
+					worker.Start();
+					worker.Join();
+				},
+			});
+			Assert.False(access, "The element's dispatcher claimed access on a background thread.");
+			Assert.Equal(gtkThread, ranOn);
+		});
+	}
+
+	[Fact]
+	public void Window_Current_is_null_on_a_thread_that_is_not_the_UI_thread_and_creates_no_window()
+	{
+		Run(() =>
+		{
+			bool wasNull = false, coreWindowNull = false;
+			Application.Start(p => new BlankApp
+			{
+				Launched = a =>
+				{
+					var worker = new Thread(() =>
+					{
+						wasNull = Window.Current == null;
+						coreWindowNull = CoreWindow.GetForCurrentThread() == null;
+					});
+					worker.Start();
+					worker.Join();
+					Assert.Single(a.Windows);
+					Window.Current.Close();
+				},
+			});
+			Assert.True(wasNull);
+			Assert.True(coreWindowNull);
+		});
+	}
+
+	[Fact]
+	public void Exit_does_not_raise_Suspending()
+	{
+		Run(() =>
+		{
+			int raised = 0;
+			Application.Start(p => new BlankApp
+			{
+				Launched = a =>
+				{
+					a.Suspending += (s, e) => raised++;
+					a.Exit();
+				},
+			});
+			Assert.Equal(0, raised);
+		});
+	}
+
+	[Fact]
+	public void A_deferral_that_is_never_completed_ends_the_app_at_the_deadline()
+	{
+		Run(() =>
+		{
+			var previous = Application.SuspendingDeadline;
+			Application.SuspendingDeadline = TimeSpan.FromMilliseconds(300);
+			try
+			{
+				bool raised = false;
+				var watch = System.Diagnostics.Stopwatch.StartNew();
+				Application.Start(p => new BlankApp
+				{
+					Launched = a =>
+					{
+						a.Suspending += (s, e) =>
+						{
+							raised = true;
+							_ = e.SuspendingOperation.GetDeferral();
+						};
+						Window.Current.Close();
+					},
+				});
+				Assert.True(raised);
+				Assert.True(watch.Elapsed < TimeSpan.FromSeconds(4), "The app did not end at the deadline.");
+			}
+			finally
+			{
+				Application.SuspendingDeadline = previous;
+			}
+		});
+	}
+
+	[Fact]
+	public void A_deferral_completed_on_another_thread_ends_the_app_on_the_UI_thread()
+	{
+		Run(() =>
+		{
+			int gtkThread = Environment.CurrentManagedThreadId;
+			SuspendingDeferral? deferral = null;
+			Application.Start(p => new BlankApp
+			{
+				Launched = a =>
+				{
+					a.Suspending += (s, e) => deferral = e.SuspendingOperation.GetDeferral();
+					Window.Current.Close();
+					new Thread(() => deferral!.Complete()).Start();
+				},
+			});
+			Assert.NotNull(deferral);
+			Assert.Equal(gtkThread, Environment.CurrentManagedThreadId);
+		});
+	}
 }

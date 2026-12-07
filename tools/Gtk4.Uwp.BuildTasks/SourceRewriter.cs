@@ -22,9 +22,22 @@ namespace Gtk4.Uwp.BuildTasks
 		/// <summary>The number of names rewritten by the last call.</summary>
 		public int Rewrites { get; private set; }
 
+		/// <summary>
+		/// Complete mapped files for the declarations of the last call that move to another UWP namespace than their
+		/// namespace maps to (a type entry of the map), each already rewritten, with the same line numbers.
+		/// </summary>
+		public IReadOnlyList<string> Relocated => _relocated;
+
+		readonly List<string> _relocated = new List<string>();
+
 		public string Rewrite(string source, string originalPath)
 		{
 			Rewrites = 0;
+			_relocated.Clear();
+			int nsNameStart = 0;
+			int nsNameEnd = 0;
+			int nsEnd = 0;
+			string? nsUsings = null;
 			var sb = new StringBuilder(source.Length + 64);
 			sb.Append("#line 1 \"").Append(originalPath.Replace("\"", "")).Append("\"\n");
 			string lastWord = "";
@@ -44,6 +57,11 @@ namespace Gtk4.Uwp.BuildTasks
 			string? lastTopKeyword = null;
 			bool memberFresh = false;
 			int nextMemberAt = 0;
+			string currentType = "";
+			string currentTypeName = "";
+			bool ctorDummy = false;
+			bool inInterface = false;
+			var edits = new List<KeyValuePair<int, string>>();
 			while (i < n)
 			{
 				if (nextMemberAt > 0 && i >= nextMemberAt && depth == typeBodyDepth)
@@ -78,16 +96,36 @@ namespace Gtk4.Uwp.BuildTasks
 					&& !(c == '/' && i + 1 < n && (source[i + 1] == '/' || source[i + 1] == '*')))
 				{
 					memberFresh = false;
-					if (!inEnum && _map.DropNames.Count > 0 && TryFindMemberEnd(source, i, out int memberEnd, out int signatureEnd))
+					if (!inEnum && (_map.DropNames.Count > 0 || _map.HasHidden) && TryFindMemberEnd(source, i, out int memberEnd, out int signatureEnd))
 					{
-						if (MentionsAny(source, i, signatureEnd, _map.DropNames))
+						bool hidden = _map.HasHidden && currentType.Length > 0
+							&& _map.IsHidden(currentType + "." + MemberName(source, i, signatureEnd));
+						if (hidden && !inInterface)
+						{
+							edits.Clear();
+							int pub = FindPublic(source, i, signatureEnd);
+							if (pub >= 0)
+							{
+								edits.Add(new KeyValuePair<int, string>(pub, "public"));
+								edits.AddRange(FindAccessorInternals(source, i, memberEnd));
+							}
+						}
+						if ((_map.DropNames.Count > 0 && MentionsAny(source, i, signatureEnd, _map.DropNames)) || (hidden && inInterface))
 						{
 							int newlines = 0;
 							for (int k = boundarySource; k < memberEnd; k++)
 								if (source[k] == '\n')
 									newlines++;
 							sb.Length = boundaryOut;
-							sb.Append('\n', newlines);
+							edits.Clear();
+							// A dropped constructor must not leave an implicit public one behind.
+							if (!inInterface && !ctorDummy && currentTypeName.Length > 0 && MemberName(source, i, signatureEnd) == currentTypeName
+								&& !IsStaticMember(source, i, signatureEnd))
+							{
+								ctorDummy = true;
+								sb.Append(" internal ").Append(currentTypeName).Append("(global::Gtk4.Uwp.DroppedConstructor _) { }");
+							}
+							sb.Append((char)10, newlines);
 							i = memberEnd;
 							boundaryOut = sb.Length;
 							boundarySource = i;
@@ -97,6 +135,16 @@ namespace Gtk4.Uwp.BuildTasks
 						}
 						nextMemberAt = memberEnd;
 					}
+				}
+				if (edits.Count > 0 && i == edits[0].Key)
+				{
+					// A member the real UWP type does not have stays usable inside the assembly.
+					string word = edits[0].Value;
+					edits.RemoveAt(0);
+					sb.Append(word == "public" ? "internal" : "");
+					i += word.Length;
+					lastWord = "";
+					continue;
 				}
 				if (c == '/' && i + 1 < n && source[i + 1] == '/')
 				{
@@ -140,10 +188,16 @@ namespace Gtk4.Uwp.BuildTasks
 						string ns = fileNamespace ?? (blockNamespaces.Count > 0 ? blockNamespaces.Peek().Key : "");
 						if (keyword != "delegate")
 							lastTopKeyword = keyword;
-						if (TryFindDeclaration(source, i, keyword, out string name, out int declEnd, out int headerEnd)
-							&& (_map.IsWinUIOnly(ns + "." + name)
+						string relocationTarget = "";
+						bool relocate = false;
+						bool declared = TryFindDeclaration(source, i, keyword, out string name, out int declEnd, out int headerEnd);
+						if (declared
+							&& ((relocate = nsEnd > 0 && _map.TryGetRelocation(ns + "." + name, out relocationTarget))
+								|| _map.IsWinUIOnly(ns + "." + name)
 								|| (_map.DropNames.Count > 0 && MentionsAny(source, source.IndexOf(name, i + keyword.Length, StringComparison.Ordinal) + name.Length, headerEnd, _map.DropNames))))
 						{
+							if (relocate)
+								_relocated.Add(BuildRelocated(source, originalPath, nsNameStart, nsNameEnd, nsEnd, ns, relocationTarget, boundarySource, declEnd));
 							int newlines = 0;
 							for (int k = boundarySource; k < declEnd; k++)
 								if (source[k] == '\n')
@@ -157,11 +211,38 @@ namespace Gtk4.Uwp.BuildTasks
 							lastTopKeyword = null;
 							continue;
 						}
+						if (declared && keyword == "class" && _map.HasHidden && _map.IsSealed(_map.MapName(ns + "." + name) ?? ns + "." + name))
+						{
+							// The real UWP class is sealed; the shared WinUI one is not.
+							string modifiers = source.Substring(boundarySource, i - boundarySource);
+							if (modifiers.IndexOf("sealed", StringComparison.Ordinal) < 0 && modifiers.IndexOf("static", StringComparison.Ordinal) < 0
+								&& modifiers.IndexOf("abstract", StringComparison.Ordinal) < 0)
+							{
+								if (sb.Length >= 8 && sb.ToString(sb.Length - 8, 8) == "partial ")
+									sb.Length -= 8;
+								else
+									sb.Append(' ');
+								sb.Append("sealed ");
+								if (modifiers.IndexOf("partial", StringComparison.Ordinal) >= 0)
+									sb.Append("partial ");
+							}
+						}
+						if (name.Length > 0 && keyword != "delegate")
+						{
+							currentType = ns + "." + name;
+							currentTypeName = name;
+							ctorDummy = false;
+							currentType = _map.MapName(currentType) ?? currentType;
+						}
 					}
 					string before = lastWord;
 					int next = ReadChain(source, i, sb, ref lastWord, ref pendingUsings);
 					if (before == "namespace")
+					{
 						pendingNamespace = source.Substring(i, next - i).Replace("global::", "");
+						nsNameStart = i;
+						nsNameEnd = next;
+					}
 					i = next;
 				}
 				else
@@ -174,6 +255,8 @@ namespace Gtk4.Uwp.BuildTasks
 						if (pendingNamespace != null)
 						{
 							blockNamespaces.Push(new KeyValuePair<string, int>(pendingNamespace, depth));
+							nsEnd = i + 1;
+							nsUsings = RelocationUsings(pendingNamespace);
 							pendingNamespace = null;
 							boundaryOut = sb.Length + 1;
 							boundarySource = i + 1;
@@ -182,6 +265,7 @@ namespace Gtk4.Uwp.BuildTasks
 						{
 							typeBodyDepth = depth;
 							inEnum = lastTopKeyword == "enum";
+							inInterface = lastTopKeyword == "interface";
 							lastTopKeyword = null;
 							memberFresh = true;
 							boundaryOut = sb.Length + 1;
@@ -196,6 +280,7 @@ namespace Gtk4.Uwp.BuildTasks
 						{
 							typeBodyDepth = 0;
 							inEnum = false;
+							inInterface = false;
 							memberFresh = false;
 						}
 						if (blockNamespaces.Count > 0 && depth < topDepth)
@@ -212,6 +297,8 @@ namespace Gtk4.Uwp.BuildTasks
 						if (pendingNamespace != null)
 						{
 							fileNamespace = pendingNamespace;
+							nsEnd = i + 1;
+							nsUsings = RelocationUsings(pendingNamespace);
 							pendingNamespace = null;
 						}
 						if (depth == topDepth)
@@ -233,9 +320,207 @@ namespace Gtk4.Uwp.BuildTasks
 					}
 					sb.Append(c);
 					i++;
+					if (nsUsings != null)
+					{
+						sb.Append(nsUsings);
+						nsUsings = null;
+						boundaryOut = sb.Length;
+					}
 				}
 			}
 			return sb.ToString();
+		}
+
+		/// <summary>
+		/// The name of the member starting at <paramref name="from"/>: the last identifier before the parameter list,
+		/// the accessor block, the initializer or the end of a field.
+		/// </summary>
+		static string MemberName(string s, int from, int to)
+		{
+			string last = "";
+			int nest = 0;
+			int angle = 0;
+			int i = from;
+			while (i < to)
+			{
+				int skipped = SkipNonCode(s, i);
+				if (skipped != i)
+				{
+					i = skipped;
+					continue;
+				}
+				char c = s[i];
+				if (c == '[' && nest == 0 && last == "this")
+					return last;
+				if (c == '(' && nest == 0 && angle == 0 && last.Length > 0)
+					return last;
+				if (c == '(' || c == '[')
+					nest++;
+				else if (c == ')' || c == ']')
+					nest--;
+				else if (nest == 0 && c == '<')
+					angle++;
+				else if (nest == 0 && c == '>' && angle > 0 && !(i > 0 && s[i - 1] == '='))
+					angle--;
+				else if (nest == 0 && angle == 0 && (c == '{' || c == ';' || c == '='))
+					return last;
+				else if (nest == 0 && angle == 0 && IsIdentStart(c))
+				{
+					int e = i;
+					while (e < to && IsIdentPart(s[e]))
+						e++;
+					last = s.Substring(i, e - i);
+					i = e;
+					continue;
+				}
+				i++;
+			}
+			return last;
+		}
+
+		/// <summary>The index of the access modifier <c>public</c> of the member, or -1.</summary>
+		static int FindPublic(string s, int from, int to)
+		{
+			int nest = 0;
+			int i = from;
+			while (i < to)
+			{
+				int skipped = SkipNonCode(s, i);
+				if (skipped != i)
+				{
+					i = skipped;
+					continue;
+				}
+				char c = s[i];
+				if (c == '(' || c == '[' || c == '<')
+					nest++;
+				else if (c == ')' || c == ']' || c == '>')
+					nest--;
+				else if (nest == 0 && IsIdentStart(c) && (i == 0 || !IsIdentPart(s[i - 1])))
+				{
+					int e = i;
+					while (e < to && IsIdentPart(s[e]))
+						e++;
+					string word = s.Substring(i, e - i);
+					if (word == "public")
+						return i;
+					if (word == "protected" || word == "internal" || word == "private")
+						return -1;
+					i = e;
+					continue;
+				}
+				i++;
+			}
+			return -1;
+		}
+
+		/// <summary>The accessor modifiers <c>internal</c> of an accessor block: they would not be more restrictive.</summary>
+		static List<KeyValuePair<int, string>> FindAccessorInternals(string s, int from, int to)
+		{
+			var result = new List<KeyValuePair<int, string>>();
+			int i = from;
+			while (i < to)
+			{
+				int skipped = SkipNonCode(s, i);
+				if (skipped != i)
+				{
+					i = skipped;
+					continue;
+				}
+				if (IsIdentStart(s[i]) && (i == 0 || !IsIdentPart(s[i - 1])))
+				{
+					int e = i;
+					while (e < to && IsIdentPart(s[e]))
+						e++;
+					if (e - i == 8 && string.CompareOrdinal(s, i, "internal", 0, 8) == 0)
+					{
+						int next = SkipSpace(s, e);
+						if (string.CompareOrdinal(s, next, "get", 0, 3) == 0 || string.CompareOrdinal(s, next, "set", 0, 3) == 0
+							|| string.CompareOrdinal(s, next, "init", 0, 4) == 0)
+							result.Add(new KeyValuePair<int, string>(i, "internal"));
+					}
+					i = e;
+					continue;
+				}
+				i++;
+			}
+			return result;
+		}
+
+		static bool IsStaticMember(string s, int from, int to)
+		{
+			int i = from;
+			while (i < to)
+			{
+				int skipped = SkipNonCode(s, i);
+				if (skipped != i)
+				{
+					i = skipped;
+					continue;
+				}
+				if (s[i] == '(')
+					return false;
+				if (IsIdentStart(s[i]) && (i == 0 || !IsIdentPart(s[i - 1])))
+				{
+					int e = i;
+					while (e < to && IsIdentPart(s[e]))
+						e++;
+					if (s.Substring(i, e - i) == "static")
+						return true;
+					i = e;
+					continue;
+				}
+				i++;
+			}
+			return false;
+		}
+
+		// The using directives a namespace needs for the types that were relocated out of it (on the namespace line).
+		string? RelocationUsings(string ns)
+		{
+			var targets = _map.RelocationTargets(ns);
+			if (targets.Count == 0)
+				return null;
+			var text = new StringBuilder();
+			foreach (string target in targets)
+				text.Append(" using ").Append(target).Append(';');
+			return text.ToString();
+		}
+
+		// A whole file holding only the declaration source[declStart..declEnd] in the namespace `target`, imported from
+		// the namespace it was declared in; every other line is blank, so line numbers stay.
+		string BuildRelocated(string source, string path, int nameStart, int nameEnd, int nsEnd, string ns, string target, int declStart, int declEnd)
+		{
+			var synth = new StringBuilder();
+			synth.Append(source, 0, nameStart).Append(target).Append(source, nameEnd, nsEnd - nameEnd);
+			// The original namespace and its parents were all in scope for the declaration.
+			for (string parent = ns; parent.Length > 0 && parent != "Microsoft";)
+			{
+				synth.Append(" using ").Append(parent).Append(';');
+				int dot = parent.LastIndexOf('.');
+				parent = dot < 0 ? "" : parent.Substring(0, dot);
+			}
+			AppendBlank(synth, source, nsEnd, declStart);
+			synth.Append(source, declStart, declEnd - declStart);
+			if (source[nsEnd - 1] == '{')
+			{
+				int last = source.LastIndexOf('}');
+				AppendBlank(synth, source, declEnd, last);
+				synth.Append('}');
+				AppendBlank(synth, source, last + 1, source.Length);
+			}
+			else
+			{
+				AppendBlank(synth, source, declEnd, source.Length);
+			}
+			return new SourceRewriter(_map).Rewrite(synth.ToString(), path);
+		}
+
+		static void AppendBlank(StringBuilder sb, string s, int from, int to)
+		{
+			for (int k = from; k < to; k++)
+				if (s[k] == '\n')
+					sb.Append('\n');
 		}
 
 		static readonly string[] TypeKeywords = { "class", "struct", "enum", "interface", "delegate", "record" };
@@ -586,7 +871,7 @@ namespace Gtk4.Uwp.BuildTasks
 				if (lastWord == "using" && NextIsSemicolon(s, end))
 				{
 					var extras = _map.ExtraUsings(chain);
-					if (extras.Count > 0 && _map.IsNamespace(chain))
+					if (extras.Count > 0)
 						pendingUsings = new List<string>(extras);
 				}
 			}
@@ -614,71 +899,156 @@ namespace Gtk4.Uwp.BuildTasks
 			return j < s.Length && s[j] == '"';
 		}
 
-		/// <summary>Copies a string literal, rewriting the names inside it. Returns the index after it.</summary>
+		/// <summary>
+		/// Copies a string literal, rewriting the names inside it (as text) and inside the holes of an interpolated one
+		/// (as code, so a nested string, char or comment in a hole is lexed and cannot end the literal early). Returns
+		/// the index after it.
+		/// </summary>
 		int CopyString(string s, int start, StringBuilder sb)
 		{
 			int i = start;
 			bool verbatim = false;
+			int dollars = 0;
 			while (s[i] != '"')
 			{
 				if (s[i] == '@')
 					verbatim = true;
+				else if (s[i] == '$')
+					dollars++;
 				i++;
 			}
 			int quotes = 0;
 			while (i + quotes < s.Length && s[i + quotes] == '"')
 				quotes++;
 			sb.Append(s, start, i - start);
-			int bodyStart;
-			int bodyEnd;
-			int after;
-			if (quotes >= 3)
+			bool raw = quotes >= 3;
+			int e = i + (raw ? quotes : 1);
+			sb.Append('"', raw ? quotes : 1);
+			int segment = e;
+			while (e < s.Length)
 			{
-				string close = new string('"', quotes);
-				bodyStart = i + quotes;
-				int e = s.IndexOf(close, bodyStart, StringComparison.Ordinal);
-				bodyEnd = e < 0 ? s.Length : e;
-				after = e < 0 ? s.Length : e + quotes;
-				sb.Append(close);
-			}
-			else
-			{
-				bodyStart = i + 1;
-				int e = bodyStart;
-				while (e < s.Length)
+				char c = s[e];
+				if (raw)
 				{
-					if (verbatim)
+					if (c == '"' && IsRun(s, e, '"', quotes))
+						break;
+				}
+				else if (verbatim)
+				{
+					if (c == '"')
 					{
-						if (s[e] == '"')
-						{
-							if (e + 1 < s.Length && s[e + 1] == '"')
-							{
-								e += 2;
-								continue;
-							}
-							break;
-						}
-					}
-					else
-					{
-						if (s[e] == (char)92)
+						if (e + 1 < s.Length && s[e + 1] == '"')
 						{
 							e += 2;
 							continue;
 						}
-						if (s[e] == '"')
-							break;
+						break;
 					}
-					e++;
 				}
-				bodyEnd = Math.Min(e, s.Length);
-				after = Math.Min(e + 1, s.Length);
-				sb.Append('"');
+				else
+				{
+					if (c == (char)92)
+					{
+						e += 2;
+						continue;
+					}
+					if (c == '"')
+						break;
+				}
+				if (dollars > 0 && c == '{')
+				{
+					int run = 0;
+					while (e + run < s.Length && s[e + run] == '{')
+						run++;
+					int opening = raw ? dollars : 1;
+					if (run < opening || (!raw && run % 2 == 0))
+					{
+						e += run;
+						continue;
+					}
+					// The braces before the hole's own are literal text.
+					int literal = raw ? run - dollars : run - 1;
+					int holeStart = e + literal + opening;
+					RewriteText(s, segment, e + literal, sb);
+					sb.Append('{', opening);
+					int close = CopyHole(s, holeStart, sb);
+					segment = close;
+					e = close;
+					continue;
+				}
+				e++;
 			}
-			RewriteText(s, bodyStart, bodyEnd, sb);
+			int bodyEnd = Math.Min(e, s.Length);
+			RewriteText(s, segment, bodyEnd, sb);
+			int after = raw ? Math.Min(bodyEnd + quotes, s.Length) : Math.Min(bodyEnd + 1, s.Length);
 			if (after > bodyEnd)
 				sb.Append(s, bodyEnd, after - bodyEnd);
 			return after;
+		}
+
+		static bool IsRun(string s, int at, char c, int count)
+		{
+			for (int k = 0; k < count; k++)
+				if (at + k >= s.Length || s[at + k] != c)
+					return false;
+			return true;
+		}
+
+		/// <summary>Copies the code of an interpolation hole up to its closing brace; returns that brace's index.</summary>
+		int CopyHole(string s, int from, StringBuilder sb)
+		{
+			int i = from;
+			int depth = 0;
+			string lastWord = "";
+			List<string>? pendingUsings = null;
+			while (i < s.Length)
+			{
+				char c = s[i];
+				if (c == '"' || ((c == '@' || c == '$') && IsStringStart(s, i)))
+				{
+					i = CopyString(s, i, sb);
+				}
+				else if (c == '\'')
+				{
+					int end = i + 1;
+					while (end < s.Length && s[end] != '\'')
+					{
+						if (s[end] == (char)92)
+							end++;
+						end++;
+					}
+					end = Math.Min(end + 1, s.Length);
+					sb.Append(s, i, end - i);
+					i = end;
+				}
+				else if (c == '/' && i + 1 < s.Length && s[i + 1] == '*')
+				{
+					int end = s.IndexOf("*/", i + 2, StringComparison.Ordinal);
+					end = end < 0 ? s.Length : end + 2;
+					sb.Append(s, i, end - i);
+					i = end;
+				}
+				else if (IsIdentStart(c) && (i == 0 || (!IsIdentPart(s[i - 1]) && s[i - 1] != '.' && s[i - 1] != '@')))
+				{
+					i = ReadChain(s, i, sb, ref lastWord, ref pendingUsings);
+				}
+				else
+				{
+					if (c == '{')
+					{
+						depth++;
+					}
+					else if (c == '}')
+					{
+						if (depth == 0)
+							return i;
+						depth--;
+					}
+					sb.Append(c);
+					i++;
+				}
+			}
+			return s.Length;
 		}
 
 		/// <summary>Rewrites every dotted name in a text span (a string literal body).</summary>

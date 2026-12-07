@@ -8,9 +8,12 @@
     The mapped copies live under obj/ with #line directives pointing at the originals.
   -->
   <PropertyGroup>
-    <GtkUwpTasksDir Condition="'$(GtkUwpTasksDir)' == ''">$(MSBuildThisFileDirectory)..\..\tools\Gtk4.Uwp.BuildTasks\bin\$(Configuration)\netstandard2.0\</GtkUwpTasksDir>
+    <GtkUwpBinFolder Condition="'$(UseOSSpecificOutputPaths)' == 'true'">bin-wsl</GtkUwpBinFolder>
+    <GtkUwpBinFolder Condition="'$(GtkUwpBinFolder)' == ''">bin</GtkUwpBinFolder>
+    <GtkUwpTasksDir Condition="'$(GtkUwpTasksDir)' == ''">$(MSBuildThisFileDirectory)..\..\tools\Gtk4.Uwp.BuildTasks\$(GtkUwpBinFolder)\$(Configuration)\netstandard2.0\</GtkUwpTasksDir>
     <GtkUwpSharedRoot Condition="'$(GtkUwpSharedRoot)' == ''">$(MSBuildThisFileDirectory)..\..\Gtk4.WinUI.Xaml\</GtkUwpSharedRoot>
     <GtkUwpFoundationRoot Condition="'$(GtkUwpFoundationRoot)' == ''">$(MSBuildThisFileDirectory)..\..\Gtk4.WinUI.Foundation\</GtkUwpFoundationRoot>
+    <GtkUwpHiddenFile Condition="'$(GtkUwpHiddenFile)' == ''">$(MSBuildThisFileDirectory)hidden-members.txt</GtkUwpHiddenFile>
     <GtkUwpMapFile Condition="'$(GtkUwpMapFile)' == ''">$(MSBuildThisFileDirectory)namespace-map.txt</GtkUwpMapFile>
   </PropertyGroup>
 
@@ -25,15 +28,15 @@
     </PropertyGroup>
     <ItemGroup>
       <_GtkUwpShared Include="$(GtkUwpSharedRoot)**\*.cs"
-                     Exclude="$(GtkUwpSharedRoot)obj\**;$(GtkUwpSharedRoot)bin\**;$(GtkUwpSharedRoot)**\*.WinUI.cs;$(GtkUwpSharedRoot)**\*.Uwp.cs;@(GtkUwpExclude)" />
-      <_GtkUwpShared Include="$(GtkUwpSharedRoot)**\*.Uwp.cs" Exclude="$(GtkUwpSharedRoot)obj\**;$(GtkUwpSharedRoot)bin\**" />
+                     Exclude="$(GtkUwpSharedRoot)obj\**;$(GtkUwpSharedRoot)bin\**;$(GtkUwpSharedRoot)obj-wsl\**;$(GtkUwpSharedRoot)bin-wsl\**;$(GtkUwpSharedRoot)**\*.WinUI.cs;$(GtkUwpSharedRoot)**\*.Uwp.cs;@(GtkUwpExclude)" />
+      <_GtkUwpShared Include="$(GtkUwpSharedRoot)**\*.Uwp.cs" Exclude="$(GtkUwpSharedRoot)obj\**;$(GtkUwpSharedRoot)bin\**;$(GtkUwpSharedRoot)obj-wsl\**;$(GtkUwpSharedRoot)bin-wsl\**" />
       <_GtkUwpFoundation Include="@(GtkUwpFoundationInclude)" />
     </ItemGroup>
-    <MapSourcesTask Sources="@(_GtkUwpShared)" MapFile="$(GtkUwpMapFile)" SourceRoot="$(GtkUwpSharedRoot)"
+    <MapSourcesTask Sources="@(_GtkUwpShared)" MapFile="$(GtkUwpMapFile)" HiddenMembersFile="$(GtkUwpHiddenFile)" SourceRoot="$(GtkUwpSharedRoot)"
                     OutputDirectory="$(GtkUwpMappedDir)xaml/">
       <Output TaskParameter="MappedFiles" ItemName="_GtkUwpMapped" />
     </MapSourcesTask>
-    <MapSourcesTask Sources="@(_GtkUwpFoundation)" MapFile="$(GtkUwpMapFile)" SourceRoot="$(GtkUwpFoundationRoot)"
+    <MapSourcesTask Sources="@(_GtkUwpFoundation)" MapFile="$(GtkUwpMapFile)" HiddenMembersFile="$(GtkUwpHiddenFile)" SourceRoot="$(GtkUwpFoundationRoot)"
                     OutputDirectory="$(GtkUwpMappedDir)foundation/">
       <Output TaskParameter="MappedFiles" ItemName="_GtkUwpMapped" />
     </MapSourcesTask>

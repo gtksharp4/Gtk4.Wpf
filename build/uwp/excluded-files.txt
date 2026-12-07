@@ -24,6 +24,7 @@ Microsoft.UI.Content/DesktopChildSiteBridge.cs
 Microsoft.UI.Content/DesktopPopupSiteBridge.cs
 Microsoft.UI.Content/DesktopSiteBridge.cs
 Microsoft.UI.Input/DragDrop/DragDropManager.cs
+Microsoft.UI.Input/DragDrop/DragDropTypes.cs
 Microsoft.UI.Input/DragDrop/DragOperation.cs
 Microsoft.UI.Input/InputCursor.cs
 Microsoft.UI.Input/InputCursorResources.cs

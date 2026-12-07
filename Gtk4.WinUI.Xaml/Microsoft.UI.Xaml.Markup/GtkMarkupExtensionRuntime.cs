@@ -23,7 +23,7 @@ public static class GtkMarkupExtensionRuntime
 		if (extension is MarkupExtension markup)
 		{
 #if GTK4_UWP
-			throw new NotSupportedException("Markup extensions are not supported in the UWP layer yet.");
+			value = markup.ProvideValueUwp();
 #else
 			var targetProperty = declaringType == null || property == null
 				? null : new ProvideValueTargetProperty(declaringType, property, valueType);
