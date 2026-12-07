@@ -36,9 +36,12 @@ static class LeakLedger
 	static readonly Dictionary<string, (int Tests, int Visible, int Hidden)> _byClass =
 		new Dictionary<string, (int, int, int)>();
 	// Toplevels alive at the end of the previous test and the ones already accounted (or present at the start).
-	static HashSet<IntPtr>? _endOfPrevious;
+	// The wrappers keep the native windows referenced, so the address of a window destroyed by Dispose cannot be reused
+	// by one the next constructor creates and be taken for a survivor.
+	static List<Gtk.Window>? _endOfPrevious;
 	static string? _previousClass;
 	static readonly HashSet<IntPtr> _known = new HashSet<IntPtr>();
+	static readonly List<Gtk.Window> _knownRefs = new List<Gtk.Window>();
 	static bool _hooked;
 	static int _ended;
 
@@ -57,15 +60,18 @@ static class LeakLedger
 			if (survivors == null)
 			{
 				// First test: whatever exists now belongs to the harness.
-				foreach (var w in alive) _known.Add(w.Handle);
+				foreach (var w in alive) { _known.Add(w.Handle); _knownRefs.Add(w); }
 				return (0, 0);
 			}
+			var survivorHandles = survivors.Select(w => w.Handle).ToHashSet();
 			int v = 0, h = 0;
 			foreach (var w in alive)
 			{
-				if (!survivors.Contains(w.Handle) || !_known.Add(w.Handle)) continue;
+				if (!survivorHandles.Contains(w.Handle) || !_known.Add(w.Handle)) continue;
+				if (!w.IsVisible) _knownRefs.Add(w);
 				if (!w.IsVisible) { h++; continue; }
 				v++;
+				_known.Remove(w.Handle);
 				try { w.Destroy(); }
 				catch (Exception e) { Console.Error.WriteLine("WindowLeakCheck: destroy failed: " + e.Message); }
 			}
@@ -89,7 +95,7 @@ static class LeakLedger
 	public static void End(string className)
 	{
 		if (!Active) return;
-		_endOfPrevious = LeakHost.Invoke(() => Gtk.Window.ListToplevels().Select(w => w.Handle).ToHashSet());
+		_endOfPrevious = LeakHost.Invoke(() => Gtk.Window.ListToplevels().ToList());
 		_previousClass = className;
 	}
 
