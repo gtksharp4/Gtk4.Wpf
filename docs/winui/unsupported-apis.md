@@ -56,7 +56,7 @@ a rule is missing from the table below.
 | `Windows.Graphics.Printing`, `Windows.Graphics.Printing.OptionDetails`, `Microsoft.UI.Xaml.Printing` | `PrintManager` (`ShowPrintUIAsync` opens the GTK print dialog; `PrintManagerInterop`), `PrintTask`, `PrintTaskOptions`, `PrintTaskOptionDetails` with custom item-list, toggle and text options and the page range option, `PrintDocument` with `Paginate` and `AddPages`; a page prints as the raster of its element through `Gtk.PrintOperation`. No print preview |
 | `Microsoft.Windows.AppNotifications`, `Microsoft.Windows.AppNotifications.Builder` | `AppNotificationBuilder` (toast XML), `AppNotificationManager` over `GNotification` where it reaches a desktop (Linux, macOS: title and body only); none on Windows, where `IsSupported()` is false and `Setting` is `Unsupported` |
 | `Microsoft.Windows.BadgeNotifications` | `BadgeNotificationManager` records the badge; nothing is drawn |
-| `Windows.Storage.Streams` (DataReader) | `DataReader` (`FromBuffer`, `LoadAsync`, all `Read*` members, byte order, UTF-8 and UTF-16 strings, `DetachBuffer`, `DetachStream`) over the streams the layer creates; no `DataWriter` |
+| `Windows.Storage.Streams` (DataReader, DataWriter) | `DataWriter` (all `Write*` members, byte order, UTF-8 and UTF-16 strings, `StoreAsync`, `FlushAsync`, `DetachBuffer`, `DetachStream`) over the streams the layer creates; `DataReader` (`FromBuffer`, `LoadAsync`, all `Read*` members, byte order, UTF-8 and UTF-16 strings, `DetachBuffer`, `DetachStream`) over the streams the layer creates; no `DataWriter` |
 | `Windows.Storage` (thumbnails and image properties) | `StorageFile.GetThumbnailAsync` (a PNG `StorageItemThumbnail`: the image scaled down for PNG, JPEG, GIF, BMP and TIFF files, a generic drawn file icon of type `Icon` for any other file), `StorageItemContentProperties.GetImagePropertiesAsync` (`ImageProperties`: width and height from the file header; title, rating, keywords and date taken kept in the process; no EXIF), `CachedFileManager` and `FileUpdateStatus` (local files complete at once) |
 | `Windows.Storage.Pickers` (`SuggestedSaveFile`) | `FileSavePicker.SuggestedSaveFile` gives the dialog its name and folder |
 | `Microsoft.UI.Windowing` (displays) | `DisplayArea` (`Primary`, `FindAll`, `GetFromPoint`, `GetFromRect`, `GetFromWindowId`, `GetFromDisplayId`, `OuterBounds`; `WorkArea` equals `OuterBounds` and the first monitor is primary, as GTK 4 reports neither; logical pixels; `CreateWatcher` follows the monitor list), `CompactOverlayPresenter` (sizes the window to Small, Medium or Large and restores it; GTK cannot keep it on top) |
@@ -115,7 +115,21 @@ Differences from Windows that apps can see:
 | `Windows.Devices` | device APIs (Bluetooth, geolocation, sensors, USB) have no portable GTK equivalent; `Windows.Devices.Geolocation.Geopoint`, `BasicGeoposition` and the `Windows.Devices.Input` capabilities are implemented |
 | `Windows.Media` | media capture and speech APIs are not implemented; `Windows.Media.Core.MediaSource` and `Windows.Media.Playback.MediaPlayer` are |
 | `Windows.Networking` | WinRT sockets, connectivity and push notifications are not implemented; use System.Net |
-| `Windows.Security` | WinRT credentials and cryptography are not implemented; use System.Security |
+| `Windows.Security.Credentials` | WinRT credentials and the credential locker are not implemented; use System.Security |
+| `Windows.Security.Authentication` | WinRT web authentication and account providers are not implemented |
+| `Windows.Security.Authorization` | app capability access is not implemented |
+| `Windows.Security.EnterpriseData` | enterprise data protection is not implemented |
+| `Windows.Security.ExchangeActiveSyncProvisioning` | device identity for Exchange ActiveSync is not implemented |
+| `Windows.Security.DataProtection` | user data protection is not implemented |
+| `Windows.Security.Cryptography.Certificates` | certificates are not implemented; use System.Security.Cryptography.X509Certificates |
+| `Windows.Security.Cryptography.DataProtection` | DataProtectionProvider is not implemented; use System.Security.Cryptography |
+| `Windows.Security.Cryptography.Core.SymmetricKeyAlgorithmProvider` | symmetric keys are not implemented; use System.Security.Cryptography |
+| `Windows.Security.Cryptography.Core.SymmetricAlgorithmNames` | symmetric keys are not implemented; use System.Security.Cryptography |
+| `Windows.Security.Cryptography.Core.AsymmetricKeyAlgorithmProvider` | asymmetric keys are not implemented; use System.Security.Cryptography |
+| `Windows.Security.Cryptography.Core.AsymmetricAlgorithmNames` | asymmetric keys are not implemented; use System.Security.Cryptography |
+| `Windows.Security.Cryptography.Core.KeyDerivationAlgorithmProvider` | key derivation is not implemented; use System.Security.Cryptography |
+| `Windows.Security.Cryptography.Core.KeyDerivationAlgorithmNames` | key derivation is not implemented; use System.Security.Cryptography |
+| `Windows.Security.Cryptography.Core.KeyDerivationParameters` | key derivation is not implemented; use System.Security.Cryptography |
 | `Windows.Web` | WinRT web and HTTP clients are not implemented; use System.Net.Http |
 | `Windows.Data` | WinRT JSON and XML DOM types are not implemented; use System.Text.Json and System.Xml |
 | `Windows.Globalization` | WinRT globalization types other than `Language`, `ApplicationLanguages`, the identifiers, `DayOfWeek` and the number formatters of `NumberFormatting` are not implemented; use System.Globalization |
@@ -148,7 +162,6 @@ Differences from Windows that apps can see:
 | `Windows.Storage.AccessCache` | StorageApplicationPermissions are not implemented: paths stay valid, no token is needed |
 | `Windows.Storage.Compression` | storage compression is not implemented; use System.IO.Compression |
 | `Windows.Storage.Provider` | cloud file providers are not implemented; `FileUpdateStatus` is |
-| `Windows.Storage.Streams.DataWriter` | DataWriter is not implemented; use StreamWriter over AsStream() |
 | `Windows.System.Threading` | `ThreadPoolTimer` and the other timers are not implemented; `ThreadPool` is |
 | `Windows.System.Power` | power state APIs are not implemented |
 | `Windows.System.Profile` | system profile APIs are not implemented |
@@ -156,7 +169,12 @@ Differences from Windows that apps can see:
 | `Windows.System.RemoteSystems` | remote systems are not implemented |
 | `Windows.System.Diagnostics` | process diagnostics are not implemented; use System.Diagnostics |
 | `Windows.System.Display` | display requests are not implemented |
-| `Windows.UI.Notifications` | toast and tile notifications are not implemented |
+| `Windows.UI.Notifications.Management` | the user notification listener is not implemented |
+| `Windows.UI.Notifications.Preview` | the toast occlusion preview is not implemented |
+| `Windows.UI.Notifications.ToastCollection` | toast collections are not implemented |
+| `Windows.UI.Notifications.ToastCollectionManager` | toast collections are not implemented |
+| `Windows.UI.Notifications.ToastNotificationManagerForUser` | per-user notification managers are not implemented; use ToastNotificationManager |
+| `Windows.UI.Notifications.TileFlyoutUpdater` | tile flyouts are not implemented |
 | `Windows.UI.StartScreen` | secondary tiles are not implemented; `JumpList` is, and `JumpList.IsSupported()` is false |
 | `Windows.UI.Popups` | `PopupMenu` and the other pop-up types are not implemented; `MessageDialog` and `UICommand` are |
 | `Windows.UI.Core` | CoreWindow and CoreDispatcher are not implemented (CorePhysicalKeyStatus is); use DispatcherQueue |

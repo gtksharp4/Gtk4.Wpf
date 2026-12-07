@@ -38,7 +38,12 @@ regenerate it with `GTK4_UPDATE_UWP_IMPLEMENTED_TYPES=1 dotnet test Gtk4.Uwp.Con
 |---|---|
 | Devices, sensors, geolocation, Bluetooth, USB, enumeration | not implemented (no portable GTK equivalent) |
 | Background tasks, extended execution, app services | not implemented (no process model to host them) |
-| Toast, tile and badge notifications, share targets | not implemented (need the Windows notification platform) |
+| Toast, tile and badge notifications | toasts are shown through the app-notification backend (title and body, GLib notifications on Linux and macOS); tiles and badges are accepted and dropped; toast collections and the listener are not implemented |
+| Share targets | not implemented |
+| `Windows.Data.Xml.Dom` | implemented over System.Xml except document type nodes (`XmlDocumentType`, `DtdEntity`, `DtdNotation`, `XmlEntityReference`, `XmlDomImplementation`); a DTD is an error unless `XmlLoadSettings.ProhibitDtd` is false, which skips it; empty elements serialize as `<a />` (System.Xml), not `<a/>` |
+| `Windows.Security.Cryptography` | `CryptographicBuffer`, `BinaryStringEncoding`, and in `Core` the hash and HMAC providers (`HashAlgorithmProvider`, `MacAlgorithmProvider`, `CryptographicHash`, `CryptographicEngine.Sign` and `VerifySignature`); symmetric and asymmetric keys, `Encrypt`, `Decrypt`, AES-CMAC, certificates and credentials are not implemented |
+| `Windows.Data.Json` | `JsonObject`, `JsonArray`, `JsonValue`, `IJsonValue` over a built-in parser; object names are kept in ordinal order and errors are `ArgumentException` (parse) or `InvalidOperationException` (wrong kind), not `COMException`; `JsonError` is not implemented |
+| `Windows.Storage` libraries | `StorageLibrary.GetLibraryAsync` gives the library of the mapped user folder (Documents, Pictures, Music, Videos; XDG on Linux); `RequestAddFolderAsync` and the change tracker are not implemented |
 | Media capture, camera, audio graphs, media playback beyond `MediaPlayerElement` | not implemented |
 | Contacts, email, appointments, chat, calls, store, user activities | not implemented |
 | `Windows.ApplicationModel.Core` (`CoreApplication`, views) | not implemented: use `Window.Current` and `Application` |
@@ -58,24 +63,16 @@ test until it is removed, and an entry that is not in the census fails it too. F
 Windows.Devices.Enumeration.DeviceInformation | device enumeration has no portable GTK equivalent
 Windows.Devices.Enumeration.DeviceWatcher | device enumeration has no portable GTK equivalent
 Windows.Devices.Enumeration.DeviceInformationUpdate | device enumeration has no portable GTK equivalent
-Windows.Storage.Streams.DataWriter | the binary stream writer is not implemented in wave 1
 Windows.ApplicationModel.Background.BackgroundTaskBuilder | background tasks need the Windows background execution host
 Windows.ApplicationModel.Background.BackgroundExecutionManager | background tasks need the Windows background execution host
 Windows.ApplicationModel.Background.BackgroundAccessStatus | background tasks need the Windows background execution host
-Windows.Security.Cryptography.CryptographicBuffer | the cryptographic buffer helpers are not implemented in wave 1; use System.Security.Cryptography
-Windows.Security.Cryptography.BinaryStringEncoding | the cryptographic buffer helpers are not implemented in wave 1; use System.Security.Cryptography
-Windows.Data.Xml.Dom.XmlDocument | the WinRT XML DOM is not implemented; use System.Xml
 Windows.Media.Capture.MediaCapture | camera and microphone capture is not implemented
 Windows.Media.Capture.MediaCaptureInitializationSettings | camera and microphone capture is not implemented
 Windows.Media.Capture.MediaStreamType | camera and microphone capture is not implemented
 Windows.UI.ViewManagement.ApplicationView | the application view (title, size limits, view modes) is not implemented in wave 1
-Windows.UI.Notifications.ToastNotificationManager | toast notifications need the Windows notification platform
-Windows.UI.Notifications.ToastNotification | toast notifications need the Windows notification platform
 Windows.Graphics.Display.DisplayInformation | display information (DPI, orientation) is not implemented in wave 1
 Windows.Graphics.Display.DisplayOrientations | display information (DPI, orientation) is not implemented in wave 1
 Windows.ApplicationModel.Core.CoreApplication | CoreApplication and its views are not implemented; use Window.Current and Application
-Windows.Storage.StorageLibrary | the known libraries (Pictures, Music, Videos) are not implemented
-Windows.Storage.KnownLibraryId | the known libraries (Pictures, Music, Videos) are not implemented
 Windows.Storage.StorageFile.FolderRelativeId | the folder-relative identifier is not implemented
 Windows.UI.Core.CoreWindow.PointerPressed | CoreWindow input events are not implemented in wave 1; use element pointer events
 Windows.UI.Core.CoreWindow.KeyDown | CoreWindow input events are not implemented in wave 1; use element key events
