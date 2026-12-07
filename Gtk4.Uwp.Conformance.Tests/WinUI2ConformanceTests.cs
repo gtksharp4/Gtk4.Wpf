@@ -86,3 +86,39 @@ public sealed class WinUI2ConformanceTests : IClassFixture<SurfaceFixture>
 		|| t.Namespace == "System.Runtime.CompilerServices" || t.Namespace == "Microsoft.CodeAnalysis"
 		|| t.Namespace == "System.Diagnostics.CodeAnalysis";
 }
+
+/// <summary>docs/uwp/winui2-support-matrix.md is generated; this fails when it is stale.</summary>
+public sealed class WinUI2SupportMatrixTests : IClassFixture<SurfaceFixture>
+{
+	readonly Reference _context;
+
+	public WinUI2SupportMatrixTests(SurfaceFixture fixture)
+	{
+		_context = fixture.Context;
+	}
+
+	[Fact]
+	public void The_WinUI2_support_matrix_document_is_current()
+	{
+		string path = System.IO.Path.Combine(Reference.RepoRoot, "docs", "uwp", "winui2-support-matrix.md");
+		string expected = new SupportMatrix(_context, true).Build();
+		if (Environment.GetEnvironmentVariable("GTK4_UPDATE_UWP_SUPPORT_MATRIX") == "1")
+		{
+			System.IO.File.WriteAllText(path, expected);
+			return;
+		}
+		Assert.True(System.IO.File.Exists(path), "docs/uwp/winui2-support-matrix.md is missing: set GTK4_UPDATE_UWP_SUPPORT_MATRIX=1");
+		string actual = System.IO.File.ReadAllText(path).Replace("\r\n", "\n");
+		Assert.True(actual == expected,
+			"docs/uwp/winui2-support-matrix.md is stale: run with GTK4_UPDATE_UWP_SUPPORT_MATRIX=1 and commit the result");
+	}
+
+	[Fact]
+	public void Statuses_follow_the_implemented_types()
+	{
+		string text = new SupportMatrix(_context, true).Build();
+		Assert.Contains("| `NavigationView` | class |", text);
+		Assert.Contains("| `XamlControlsResources` | class |", text);
+		Assert.Contains("| **Total** |", text);
+	}
+}
