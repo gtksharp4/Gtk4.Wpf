@@ -299,11 +299,28 @@ namespace Gtk4.MarkupCompiler.WinUI
 				}
 			}
 
+			// A relative Uri written in the XAML is relative to the XAML file, inside the package.
+			string BaseUriDirectory()
+			{
+				string key = (_dictionaryKey ?? _g.KeyOf(_xamlPath) ?? "").Replace('\\', '/');
+				int slash = key.LastIndexOf('/');
+				return slash < 0 ? "" : key.Substring(0, slash + 1);
+			}
+
 			string SetHelpers()
 				=> "static void __GFSet<T>(global::System.Func<T> probe, global::System.Action<T> set, object value)\n"
 					+ "{\n"
 					+ "\tif (value == null) { set(default(T)); return; }\n"
 					+ "\tif (value is T) { set((T)value); return; }\n"
+					+ "\tif (typeof(T) == typeof(global::System.Uri) && value is string text)\n"
+					+ "\t{\n"
+					+ "\t\tvar uri = new global::System.Uri(text, global::System.UriKind.RelativeOrAbsolute);\n"
+					+ "\t\tif (!uri.IsAbsoluteUri)\n"
+					+ "\t\t\turi = new global::System.Uri(\"ms-appx:///\" + (text.StartsWith(\"/\") ? text.TrimStart('/') : "
+					+ WinUIValues.Literal(BaseUriDirectory()) + " + text));\n"
+					+ "\t\tset((T)(object)uri);\n"
+					+ "\t\treturn;\n"
+					+ "\t}\n"
 					+ "\tset((T)" + Xaml + "Markup.XamlBindingHelper.ConvertValue(typeof(T), value));\n"
 					+ "}\n"
 					+ "static void __GFSetName(object element, string name)\n"

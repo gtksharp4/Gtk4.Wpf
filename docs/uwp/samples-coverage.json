@@ -5,8 +5,8 @@
   "packageVersion": "1.0.0.26342",
   "projects": 196,
   "converted": 195,
-  "built": 21,
-  "ran": 21,
+  "built": 22,
+  "ran": 22,
   "topMissing": [
     {
       "symbol": "CS0234:Windows.Devices.Enumeration",
@@ -1658,15 +1658,13 @@
       "project": "Samples/Compression/cs/Compression.csproj",
       "converted": true,
       "converterExit": 10,
-      "built": false,
-      "buildExit": 1,
-      "ran": "not-run",
-      "firstError": "CS1929: 'IAsyncOperationWithProgress<ulong, ulong>' does not contain a definition for 'GetAwaiter' and the best extension method overload 'WindowsRuntimeSystemExtensions.GetAwaiter(IAsyncAction)' requires a receiver of type 'Windows.Foundation.IAsyncAction'",
-      "errorCounts": {
-        "CS1929": 1
-      },
+      "built": true,
+      "buildExit": 0,
+      "ran": "smoke",
+      "firstError": null,
+      "errorCounts": {},
       "unsupportedApiWarnings": 0,
-      "smoke": null,
+      "smoke": "GTK4-WINUI-SMOKE title=\"Compression C# Sample\" names=Splitter,ScenarioFrame,StatusPanel,StatusLabel,StatusBorder,StatusBlock,SampleTitle,ScenarioControl,FooterPanel,Copyright,LinksPanel,PrivacyLink,HeaderPanel,Hamburger,WindowsLogo,Header texts=Status:||Compression|1) Compression/Decompression sample|© Microsoft Corporation. All rights reserved.|||Universal Windows Platform sample",
       "crash": null,
       "missing": [],
       "notes": []

@@ -30,7 +30,7 @@ namespace Windows.Devices.Input
 
 	/// <summary>
 	/// The pointing device behind a pointer. GTK input reaches the layer as mouse events, so there is one device, a
-	/// mouse: it is not integrated, has no contact limit, no digitizer rectangle and no usages.
+	/// mouse: it is not integrated, has one contact, no digitizer rectangle and no usages.
 	/// </summary>
 	public sealed class PointerDevice
 	{
@@ -42,7 +42,7 @@ namespace Windows.Devices.Input
 
 		public bool IsIntegrated => false;
 
-		public uint MaxContacts => 0;
+		public uint MaxContacts => 1;
 
 		public uint MaxPointersWithZDistance => 0;
 

@@ -199,7 +199,38 @@ public sealed class DateTimeFormatter
 		};
 		if (field.StartsWith("timezone", StringComparison.Ordinal))
 			return ZoneName(zone, value, field.EndsWith("full", StringComparison.Ordinal));
-		return value.ToString(format, _culture);
+		var culture = FormatCulture;
+		if (_pattern.IndexOf("{day.", StringComparison.Ordinal) >= 0 && field.StartsWith("month.", StringComparison.Ordinal)
+			&& (field == "month.full" || field == "month.abbreviated"))
+		{
+			// A day next to the month selects the genitive month name; .NET does so only inside one format string.
+			string pair = value.ToString(field == "month.full" ? "d MMMM" : "d MMM", culture);
+			return pair.Substring(pair.IndexOf(' ') + 1);
+		}
+		return value.ToString(format, culture);
+	}
+
+	CultureInfo? _formatCulture;
+
+	/// <summary>The culture with its Gregorian calendar, so a Thai or Arabic culture does not print its own era.</summary>
+	CultureInfo FormatCulture
+	{
+		get
+		{
+			if (_formatCulture != null)
+				return _formatCulture;
+			var culture = _culture;
+			if (!(culture.Calendar is GregorianCalendar))
+			{
+				var gregorian = culture.OptionalCalendars.OfType<GregorianCalendar>().FirstOrDefault();
+				if (gregorian != null)
+				{
+					culture = (CultureInfo)culture.Clone();
+					culture.DateTimeFormat.Calendar = gregorian;
+				}
+			}
+			return _formatCulture = culture;
+		}
 	}
 
 	/// <summary>The zone name; the abbreviation is the initials of the name (no abbreviation table exists in .NET).</summary>

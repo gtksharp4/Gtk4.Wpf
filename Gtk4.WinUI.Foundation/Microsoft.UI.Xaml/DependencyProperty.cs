@@ -53,8 +53,8 @@ public sealed class DependencyProperty
 		metadata ??= new PropertyMetadata(null!);
 		lock (_registry)
 		{
-			if (_registry.ContainsKey((ownerType, name)))
-				throw new ArgumentException($"'{name}' is already registered for {ownerType.Name}.");
+			// A second registration of the same name for the owner replaces the first, as the Xaml Controls Gallery needs
+			// (SampleCodePresenter registers "Substitutions" with ControlExample as owner, next to ControlExample itself).
 			var dp = new DependencyProperty(name, propertyType, ownerType, metadata, attached);
 			_registry[(ownerType, name)] = dp;
 			return dp;

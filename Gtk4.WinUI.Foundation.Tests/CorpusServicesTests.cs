@@ -40,6 +40,8 @@ public class CorpusServicesTests
 	[InlineData("year.abbreviated", "en-US", "26")]
 	[InlineData("month day", "de-DE", "7. Dezember")]
 	[InlineData("month.integer day", "en-US", "12/7")]
+	[InlineData("month day", "ru-RU", "7 декабря")]
+	[InlineData("year.full", "th-TH", "2026")]
 	public void A_template_selects_fields_in_the_order_of_the_culture(string template, string language, string expected) =>
 		Assert.Equal(expected, Format(template, language));
 
@@ -110,12 +112,6 @@ public class CorpusServicesTests
 		Assert.NotEmpty(DateTimeFormatter.ShortDate.Format(Moment));
 	}
 
-	static T Result<T, TProgress>(IAsyncOperationWithProgress<T, TProgress> operation)
-	{
-		SpinWait.SpinUntil(() => operation.Status != AsyncStatus.Started, TimeSpan.FromSeconds(30));
-		Assert.Equal(AsyncStatus.Completed, operation.Status);
-		return operation.GetResults();
-	}
 
 	static byte[] Sample() => Encoding.UTF8.GetBytes(string.Concat(Enumerable.Repeat("compress me, compress me. ", 400)));
 
@@ -136,7 +132,7 @@ public class CorpusServicesTests
 
 		using (var compressor = new Compressor(packed.GetOutputStreamAt(0), algorithm, 0))
 		{
-			Assert.Equal((ulong)data.Length, Result(RandomAccessStream.CopyAsync(source.GetInputStreamAt(0), compressor)));
+			Assert.Equal((ulong)data.Length, await RandomAccessStream.CopyAsync(source.GetInputStreamAt(0), compressor));
 			Assert.True(await compressor.FinishAsync());
 		}
 
@@ -144,7 +140,7 @@ public class CorpusServicesTests
 			Assert.True(packed.Size < (ulong)data.Length / 4, "The data was not compressed.");
 		var unpacked = new InMemoryRandomAccessStream();
 		using (var decompressor = new Decompressor(packed.GetInputStreamAt(0)))
-			Assert.Equal((ulong)data.Length, Result(RandomAccessStream.CopyAsync(decompressor, unpacked.GetOutputStreamAt(0))));
+			Assert.Equal((ulong)data.Length, await RandomAccessStream.CopyAsync(decompressor, unpacked.GetOutputStreamAt(0)));
 
 		var read = new DataReader(unpacked.GetInputStreamAt(0));
 		await read.LoadAsync((uint)unpacked.Size);
@@ -160,18 +156,18 @@ public class CorpusServicesTests
 		var packed = new InMemoryRandomAccessStream();
 		using (var compressor = new Compressor(packed.GetOutputStreamAt(0)))
 		{
-			Assert.Equal((uint)data.Length, Result(compressor.WriteAsync(data.AsBuffer())));
+			Assert.Equal((uint)data.Length, await compressor.WriteAsync(data.AsBuffer()));
 			await compressor.FinishAsync();
 		}
 
 		using var decompressor = new Decompressor(packed.GetInputStreamAt(0));
 		var target = new Windows.Storage.Streams.Buffer((uint)data.Length);
-		var filled = Result(decompressor.ReadAsync(target, (uint)data.Length, InputStreamOptions.None));
+		var filled = await decompressor.ReadAsync(target, (uint)data.Length, InputStreamOptions.None);
 		Assert.Equal(data, filled.ToArray());
 	}
 
 	[Fact]
-	public void The_invalid_algorithm_is_refused_and_foreign_data_is_not_decompressed()
+	public async Task The_invalid_algorithm_is_refused_and_foreign_data_is_not_decompressed()
 	{
 		var packed = new InMemoryRandomAccessStream();
 		Assert.Throws<ArgumentException>(() => new Compressor(packed.GetOutputStreamAt(0), CompressAlgorithm.InvalidAlgorithm, 0));
@@ -179,18 +175,18 @@ public class CorpusServicesTests
 		var foreign = new InMemoryRandomAccessStream();
 		var writer = new DataWriter(foreign.GetOutputStreamAt(0));
 		writer.WriteString("this is not compressed data at all");
-		writer.StoreAsync().AsTask().Wait();
+		await writer.StoreAsync();
 		using var decompressor = new Decompressor(foreign.GetInputStreamAt(0));
-		Assert.Throws<InvalidDataException>(() =>
-			Result(decompressor.ReadAsync(new Windows.Storage.Streams.Buffer(16), 16, InputStreamOptions.None)));
+		await Assert.ThrowsAsync<InvalidDataException>(async () =>
+			await decompressor.ReadAsync(new Windows.Storage.Streams.Buffer(16), 16, InputStreamOptions.None));
 	}
 
 	[Fact]
-	public void DetachStream_keeps_the_underlying_stream_open_after_the_data_is_finished()
+	public async Task DetachStream_keeps_the_underlying_stream_open_after_the_data_is_finished()
 	{
 		var packed = new InMemoryRandomAccessStream();
 		var compressor = new Compressor(packed.GetOutputStreamAt(0));
-		Result(compressor.WriteAsync(Sample().AsBuffer()));
+		await compressor.WriteAsync(Sample().AsBuffer());
 		var detached = compressor.DetachStream();
 		compressor.Dispose();
 

@@ -21,7 +21,7 @@ public enum CompressAlgorithm
 /// <summary>
 /// The container of the compressors: four signature bytes, one algorithm byte, then the payload. The Windows
 /// compression API (MSZIP, Xpress, Xpress with Huffman coding, LZMS) has no .NET counterpart, so every algorithm but
-/// the null one is stored as Deflate (<c>Lzms</c> at the smallest-size level, <c>Xpress</c> at the fastest level). A
+/// the null one is stored as Deflate (<c>Xpress</c> at the fastest level, the others at the optimal one). A
 /// stream written here is read by <see cref="Decompressor"/> of this layer, not by Windows, and the other way round.
 /// </summary>
 static class CompressionFormat

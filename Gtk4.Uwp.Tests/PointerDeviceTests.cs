@@ -19,7 +19,7 @@ public class PointerDeviceTests : GtkTestBase
 
 			Assert.Equal(PointerDeviceType.Mouse, device.PointerDeviceType);
 			Assert.False(device.IsIntegrated);
-			Assert.Equal(0u, device.MaxContacts);
+			Assert.Equal(1u, device.MaxContacts);
 			Assert.Empty(device.SupportedUsages);
 			Assert.Same(device, PointerDevice.GetPointerDevice(1));
 			Assert.Same(device, Assert.Single(PointerDevice.GetPointerDevices()));

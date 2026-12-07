@@ -6,7 +6,7 @@ Per project: converted by the Gtk4.Uwp converter, built against the layer, run h
 
 | Measured | Converted | Built | Ran (window mapped) |
 |---|---|---|---|
-| 196 | 195 | 21 | 21 |
+| 196 | 195 | 22 | 22 |
 
 ## Most frequent missing symbols
 
@@ -102,7 +102,7 @@ Per project: converted by the Gtk4.Uwp converter, built against the layer, run h
 | WUS-Clipboard | yes | no | not-run | CS0234: The type or namespace name 'Html' does not exist in the namespace 'Windows.Data' (are you missing an assembly reference?) |
 | WUS-Compass | yes | no | not-run | CS0234: The type or namespace name 'Sensors' does not exist in the namespace 'Windows.Devices' (are you missing an assembly reference?) |
 | WUS-CompositionVisual | yes | no | not-run | CS0246: The type or namespace name 'CompositionTarget' could not be found (are you missing a using directive or an assembly reference?) |
-| WUS-Compression | yes | no | not-run | CS1929: 'IAsyncOperationWithProgress<ulong, ulong>' does not contain a definition for 'GetAwaiter' and the best extension method overload 'W |
+| WUS-Compression | yes | yes | smoke |  |
 | WUS-ContactCardIntegration | yes | no | not-run | CS0246: The type or namespace name 'ContactAnnotationList' could not be found (are you missing a using directive or an assembly reference?) |
 | WUS-ContactCards | yes | no | not-run | CS0103: The name 'ContactAddressKind' does not exist in the current context |
 | WUS-ContactPanel | yes | no | not-run | CS0246: The type or namespace name 'ContactList' could not be found (are you missing a using directive or an assembly reference?) |

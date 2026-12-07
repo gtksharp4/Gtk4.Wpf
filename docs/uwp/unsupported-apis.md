@@ -37,6 +37,8 @@ regenerate it with `GTK4_UPDATE_UWP_IMPLEMENTED_TYPES=1 dotnet test Gtk4.Uwp.Con
 | Area | Status |
 |---|---|
 | Devices, sensors, geolocation, Bluetooth, USB, enumeration | not implemented (no portable GTK equivalent) |
+| `Windows.Devices.Input.PointerDevice` | one mouse device (not integrated, one contact, empty rectangles and usages): GTK input reaches the layer as mouse events |
+| `Windows.Media.AppRecording` | a stub: `AppRecordingManager` reports `CanRecord` false and every request fails |
 | Background tasks, extended execution, app services | not implemented (no process model to host them) |
 | Toast, tile and badge notifications | toasts are shown through the app-notification backend (title and body, GLib notifications on Linux and macOS); tiles and badges are accepted and dropped; toast collections and the listener are not implemented |
 | Share targets | not implemented |
