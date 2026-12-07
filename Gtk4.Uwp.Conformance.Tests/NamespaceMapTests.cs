@@ -12,18 +12,30 @@ public sealed class NamespaceMapTests : IDisposable
 
 	public void Dispose() => _reference.Dispose();
 
-	[Fact]
-	public void The_checked_in_map_is_current()
+	static bool Update => Environment.GetEnvironmentVariable("GTK4_UPDATE_UWP_NAMESPACE_MAP") == "1";
+
+	static void Check(string path, string generated)
 	{
-		string generated = NamespaceMapGenerator.Generate(_reference);
-		string path = NamespaceMapGenerator.MapPath;
-		if (Environment.GetEnvironmentVariable("GTK4_UPDATE_UWP_NAMESPACE_MAP") == "1")
+		if (Update)
 		{
 			Directory.CreateDirectory(Path.GetDirectoryName(path)!);
 			File.WriteAllText(path, generated);
 		}
-		Assert.True(File.Exists(path), "build/uwp/namespace-map.txt is missing; regenerate with GTK4_UPDATE_UWP_NAMESPACE_MAP=1");
+		Assert.True(File.Exists(path), path + " is missing; regenerate with GTK4_UPDATE_UWP_NAMESPACE_MAP=1");
 		Assert.Equal(generated.Replace("\r\n", "\n"), File.ReadAllText(path).Replace("\r\n", "\n"));
+	}
+
+	[Fact]
+	public void The_checked_in_map_is_current()
+	{
+		Check(NamespaceMapGenerator.MapPath, NamespaceMapGenerator.Generate(_reference));
+	}
+
+	[Fact]
+	public void The_checked_in_list_of_excluded_files_is_current()
+	{
+		NamespaceMapGenerator.Generate(_reference, out var only);
+		Check(ExcludedFiles.ListPath, ExcludedFiles.Generate(new NamespaceMapSnapshot(only)));
 	}
 
 	[Fact]

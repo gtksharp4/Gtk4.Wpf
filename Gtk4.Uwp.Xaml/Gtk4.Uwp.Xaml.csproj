@@ -1,0 +1,42 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>Gtk4.Uwp.Xaml</AssemblyName>
+    <RootNamespace>Windows.UI.Xaml</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <IsPackable>true</IsPackable>
+    <Version>$(VersionPrefix).$(VersionSuffix)</Version>
+    <PackageOutputPath>$(XFPackageOutputPath)</PackageOutputPath>
+    <!-- GtkSharp4 marks many GTK3 compat shims [Obsolete]; demote to warnings as PresentationFramework does. -->
+    <WarningsNotAsErrors>$(WarningsNotAsErrors);CS0612;CS0618</WarningsNotAsErrors>
+    <!-- The mapping can merge two usings (Microsoft.UI.Text and Windows.UI.Text) into one namespace. -->
+    <NoWarn>$(NoWarn);CS0105</NoWarn>
+    <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
+    <DefineConstants>$(DefineConstants);GTK4_UWP</DefineConstants>
+    <GtkUwpTasksDir>$(MSBuildThisFileDirectory)..\tools\Gtk4.Uwp.BuildTasks\bin\$(Configuration)\netstandard2.0\</GtkUwpTasksDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Gtk4.Uwp.Tests" Key="$(Gtk4FormsPublicKey)" />
+    <InternalsVisibleTo Include="Gtk4.Uwp.Testing" Key="$(Gtk4FormsPublicKey)" />
+    <InternalsVisibleTo Include="Gtk4.Uwp.Testing.Tests" Key="$(Gtk4FormsPublicKey)" />
+    <InternalsVisibleTo Include="Gtk4.Uwp.Conformance.Tests" Key="$(Gtk4FormsPublicKey)" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Gtk4.WinUI.Foundation\Gtk4.WinUI.Foundation.csproj" />
+    <!-- The engine behind the elements: a runtime dependency, never a compile reference for consumers. -->
+    <ProjectReference Include="..\Gtk4.WindowsBase\Gtk4.WindowsBase.csproj"
+                      PrivateAssets="compile;contentfiles;analyzers;build" />
+    <ProjectReference Include="..\Gtk4.PresentationFramework\Gtk4.PresentationFramework.csproj"
+                      PrivateAssets="compile;contentfiles;analyzers;build" />
+    <!-- Build order only: the mapping task assembly must exist before CoreCompile. It is never shipped. -->
+    <ProjectReference Include="..\tools\Gtk4.Uwp.BuildTasks\Gtk4.Uwp.BuildTasks.csproj"
+                      ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" PrivateAssets="all" />
+  </ItemGroup>
+
+  <Import Project="..\build\uwp\Gtk4.Uwp.Mapping.targets" />
+
+</Project>

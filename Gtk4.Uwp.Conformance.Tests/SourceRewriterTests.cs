@@ -109,4 +109,99 @@ public sealed class SourceRewriterTests
 		Assert.Equal(first, Rewrite(source));
 		Assert.Equal(source.Split('\n').Length, Body(source).Split('\n').Length);
 	}
+
+	static readonly NamespaceMap OnlyMap = NamespaceMap.Parse(new[]
+	{
+		"ns Microsoft.UI.Xaml = Windows.UI.Xaml",
+		"only Microsoft.UI.Xaml.Gone",
+		"only Microsoft.UI.Xaml.GoneDelegate",
+		"only Microsoft.UI.Xaml.GoneGeneric",
+	});
+
+	static string Strip(string source)
+	{
+		string r = new SourceRewriter(OnlyMap).Rewrite(source, "x.cs");
+		return r.Substring("#line 1 \"x.cs\"\n".Length);
+	}
+
+	[Fact]
+	public void Types_without_a_UWP_twin_are_dropped_with_their_attributes_and_the_line_count_kept()
+	{
+		string source = "namespace Microsoft.UI.Xaml;\nclass Keep { }\n/// <summary>x</summary>\n[A]\npublic sealed class Gone\n{\n\tvoid M() { var s = \"}\"; }\n}\nclass AlsoKeep { }\n";
+		string result = Strip(source);
+		Assert.DoesNotContain("Gone", result);
+		Assert.Contains("class Keep { }", result);
+		Assert.Contains("class AlsoKeep { }", result);
+		Assert.Equal(source.Split('\n').Length, result.Split('\n').Length);
+	}
+
+	[Fact]
+	public void Delegates_enums_and_block_namespaces_are_dropped_too()
+	{
+		string source = "namespace Microsoft.UI.Xaml\n{\n\tpublic delegate void GoneDelegate(object a, int b);\n\tpublic enum Gone : int { A, B }\n\tpublic delegate T GoneGeneric<T>(T x);\n\tpublic class Keep { }\n}\n";
+		string result = Strip(source);
+		Assert.DoesNotContain("Gone", result);
+		Assert.Contains("public class Keep { }", result);
+		Assert.Equal(source.Split('\n').Length, result.Split('\n').Length);
+	}
+
+	[Fact]
+	public void A_constraint_keyword_and_a_same_named_type_in_another_namespace_are_not_dropped()
+	{
+		string source = "namespace Other;\nclass Gone { }\nclass G<T> where T : class { }\n";
+		Assert.Equal(source, Strip(source));
+	}
+
+	[Fact]
+	public void Code_after_a_string_literal_is_still_rewritten()
+	{
+		Assert.Equal("var s = \"a\"; Windows.UI.Xaml.Window w; var t = \"b\"; Windows.UI.Xaml.Window v;",
+			Body("var s = \"a\"; Microsoft.UI.Xaml.Window w; var t = \"b\"; Microsoft.UI.Xaml.Window v;"));
+		Assert.Equal("var s = @\"a\"; Windows.UI.Xaml.Window w;", Body("var s = @\"a\"; Microsoft.UI.Xaml.Window w;"));
+	}
+
+	static readonly NamespaceMap DropMap = NamespaceMap.Parse(new[]
+	{
+		"ns Microsoft.UI.Xaml = Windows.UI.Xaml",
+		"only Microsoft.UI.Xaml.Controls.InfoBadge",
+	});
+
+	static string Trim(string source)
+	{
+		string r = new SourceRewriter(DropMap).Rewrite(source, "x.cs");
+		return r.Substring("#line 1 \"x.cs\"\n".Length);
+	}
+
+	[Fact]
+	public void Members_that_name_a_removed_type_are_dropped_and_the_others_kept()
+	{
+		string source = "namespace Microsoft.UI.Xaml;\nclass A : B\n{\n\tint keep = 1;\n\tpublic InfoBadge Badge { get; set; }\n"
+			+ "\tpublic static DependencyProperty BadgeProperty { get; } = DependencyProperty.Register(nameof(Badge), typeof(InfoBadge), typeof(A), null);\n"
+			+ "\tvoid M(InfoBadge b) { var s = \"}\"; }\n\tvoid Keep() => Run(() => { x(); });\n\tvoid Keep2() { if (a) { b(); } }\n"
+			+ "\t[Attr] public event EventHandler<InfoBadge> Ev;\n\tint last;\n}\n";
+		string result = Trim(source);
+		Assert.DoesNotContain("InfoBadge", result);
+		Assert.DoesNotContain("Badge", result);
+		Assert.Contains("int keep = 1;", result);
+		Assert.Contains("void Keep() => Run(() => { x(); });", result);
+		Assert.Contains("void Keep2() { if (a) { b(); } }", result);
+		Assert.Contains("int last;", result);
+		Assert.Equal(source.Split('\n').Length, result.Split('\n').Length);
+	}
+
+	[Fact]
+	public void A_type_whose_header_names_a_removed_type_is_dropped()
+	{
+		string source = "namespace Microsoft.UI.Xaml;\nclass Gone : InfoBadge { }\nclass Keep { }\n";
+		string result = Trim(source);
+		Assert.DoesNotContain("Gone", result);
+		Assert.Contains("class Keep { }", result);
+	}
+
+	[Fact]
+	public void Enum_members_and_unrelated_names_are_untouched()
+	{
+		string source = "namespace Microsoft.UI.Xaml;\nenum E { A, InfoBadgeX, B }\nclass C { int InfoBadgeCount; }\n";
+		Assert.Equal(source.Replace("Microsoft.UI.Xaml", "Windows.UI.Xaml"), Trim(source));
+	}
 }

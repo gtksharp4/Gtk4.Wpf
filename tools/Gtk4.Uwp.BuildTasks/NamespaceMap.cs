@@ -20,11 +20,36 @@ namespace Gtk4.Uwp.BuildTasks
 		readonly Dictionary<string, string> _types = new Dictionary<string, string>(StringComparer.Ordinal);
 		readonly HashSet<string> _only = new HashSet<string>(StringComparer.Ordinal);
 
+
+		readonly HashSet<string> _ambiguous = new HashSet<string>(StringComparer.Ordinal);
+		HashSet<string>? _dropNames;
+
+		/// <summary>
+		/// The simple names of the WinUI-only types that no UWP type shares. A member or type header that names one of
+		/// them is dropped from the mapped source, since the type it needs does not exist in UWP.
+		/// </summary>
+		public HashSet<string> DropNames => _dropNames ??= ComputeDropNames();
+
+		HashSet<string> ComputeDropNames()
+		{
+			var names = new HashSet<string>(StringComparer.Ordinal);
+			foreach (string full in _only)
+			{
+				string simple = full.Substring(full.LastIndexOf('.') + 1);
+				if (!_ambiguous.Contains(simple))
+					names.Add(simple);
+			}
+			return names;
+		}
+
 		public IReadOnlyDictionary<string, string[]> Namespaces => _namespaces;
 
 		public IReadOnlyDictionary<string, string> Types => _types;
 
 		public IReadOnlyCollection<string> WinUIOnly => _only;
+
+		/// <summary>True for a WinUI type without a UWP twin.</summary>
+		public bool IsWinUIOnly(string fullName) => _only.Contains(fullName);
 
 		public static NamespaceMap Load(string path) => Parse(File.ReadAllLines(path));
 
@@ -45,6 +70,11 @@ namespace Gtk4.Uwp.BuildTasks
 					throw new FormatException("Bad namespace-map line: " + raw);
 				string kind = line.Substring(0, space);
 				string rest = line.Substring(space + 1).Trim();
+				if (kind == "ambiguous")
+				{
+					map._ambiguous.Add(rest);
+					continue;
+				}
 				if (kind == "only")
 				{
 					map._only.Add(rest);
