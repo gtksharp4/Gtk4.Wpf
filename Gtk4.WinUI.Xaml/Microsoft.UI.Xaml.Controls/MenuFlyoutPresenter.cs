@@ -24,8 +24,10 @@ public partial class MenuFlyoutPresenter : ItemsControl
 	public static DependencyProperty IsDefaultShadowEnabledProperty { get; } = DependencyProperty.Register(
 		nameof(IsDefaultShadowEnabled), typeof(bool), typeof(MenuFlyoutPresenter), new PropertyMetadata(true));
 
+#if !GTK4_UWP
 	public static DependencyProperty SystemBackdropProperty { get; } = DependencyProperty.Register(
 		nameof(SystemBackdrop), typeof(SystemBackdrop), typeof(MenuFlyoutPresenter), new PropertyMetadata(null!));
+#endif
 
 	/// <summary>Stored only: the menu card of the GTK overlay is drawn without a drop shadow.</summary>
 	public bool IsDefaultShadowEnabled
@@ -34,12 +36,14 @@ public partial class MenuFlyoutPresenter : ItemsControl
 		set => SetValue(IsDefaultShadowEnabledProperty, value);
 	}
 
+#if !GTK4_UWP
 	/// <summary>Stored only: GTK has no system backdrop material.</summary>
 	public SystemBackdrop SystemBackdrop
 	{
 		get => (SystemBackdrop)GetValue(SystemBackdropProperty);
 		set => SetValue(SystemBackdropProperty, value);
 	}
+#endif
 
 	internal override IEnumerable<DependencyObject> LogicalChildren => new DependencyObject[] { _frame.Border };
 

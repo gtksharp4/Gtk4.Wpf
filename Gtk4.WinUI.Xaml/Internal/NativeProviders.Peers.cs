@@ -270,6 +270,7 @@ static partial class NativeProviders
 		}
 	}
 
+#if !GTK4_UWP
 	/// <summary>Selection of an items view: the selected elements.</summary>
 	public sealed class ItemsViewSelection : ISelectionProvider
 	{
@@ -284,7 +285,9 @@ static partial class NativeProviders
 		public IRawElementProviderSimple[] GetSelection() =>
 			_view.SelectedElements.Select(ProviderOf).OfType<IRawElementProviderSimple>().ToArray();
 	}
+#endif
 
+#if !GTK4_UWP
 	/// <summary>SelectionItem and Invoke of an item container: its own state, or the selection of the view or bar around it.</summary>
 	public sealed class ContainerSelection : ISelectionItemProvider, IInvokeProvider
 	{
@@ -340,6 +343,7 @@ static partial class NativeProviders
 
 		public void Invoke() => Select();
 	}
+#endif
 
 	/// <summary>Invoke of a menu item: it is activated as a click would, then the menu closes.</summary>
 	public sealed class MenuItemInvoke : IInvokeProvider
@@ -355,6 +359,7 @@ static partial class NativeProviders
 		}
 	}
 
+#if !GTK4_UWP
 	/// <summary>ExpandCollapse of a split menu item: its submenu.</summary>
 	public sealed class SplitMenuExpand : IExpandCollapseProvider
 	{
@@ -378,4 +383,5 @@ static partial class NativeProviders
 				_item.ToggleSubmenu();
 		}
 	}
+#endif
 }

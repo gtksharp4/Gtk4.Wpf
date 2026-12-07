@@ -175,7 +175,7 @@ public class PersonPictureAutomationPeer : FrameworkElementAutomationPeer
 	internal override string ContentName()
 	{
 		var picture = (PersonPicture)Owner;
-		return !string.IsNullOrEmpty(picture.DisplayName) ? picture.DisplayName : picture.TemplateSettings.ActualInitials;
+		return !string.IsNullOrEmpty(picture.DisplayName) ? picture.DisplayName : picture.ActualInitialsInternal;
 	}
 }
 

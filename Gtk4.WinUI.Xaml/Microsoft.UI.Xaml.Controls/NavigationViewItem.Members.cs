@@ -26,10 +26,13 @@ public partial class NavigationViewItem
 
 	void ApplyMemberToPeer(DependencyProperty dp, object? value)
 	{
+#if !GTK4_UWP
 		if (dp == InfoBadgeProperty)
 			UpdateInfoBadge();
+#endif
 	}
 
+#if !GTK4_UWP
 	void UpdateInfoBadge()
 	{
 		var badge = InfoBadge;
@@ -58,4 +61,5 @@ public partial class NavigationViewItem
 			badge.Margin = new Thickness(0, 0, CanExpand ? 36 : 12, 0);
 		}
 	}
+#endif
 }

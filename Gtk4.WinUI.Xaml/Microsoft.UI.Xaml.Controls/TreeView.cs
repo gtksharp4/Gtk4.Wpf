@@ -593,8 +593,10 @@ public partial class TreeView : Control
 			_syncing = false;
 		}
 		SyncSelectedProperty();
+#if !GTK4_UWP
 		_selectionChanged?.Invoke(this, new TreeViewSelectionChangedEventArgs(
 			added.Select(n => ItemOf(n)).ToList(), removed.Select(n => ItemOf(n)).ToList()));
+#endif
 	}
 
 	void SyncSelectedProperty()

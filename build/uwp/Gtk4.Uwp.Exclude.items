@@ -11,12 +11,15 @@
     <ItemGroup>
       <GtkUwpExclude Include="@(_GtkUwpGeneratedExclude->'$(GtkUwpSharedRoot)%(Identity)')" />
       <GtkUwpExclude Include="$(GtkUwpSharedRoot)Microsoft.UI.Windowing/**;$(GtkUwpSharedRoot)Microsoft.UI.Content/**;$(GtkUwpSharedRoot)Microsoft.UI.Composition.SystemBackdrops/**" />
-      <GtkUwpExclude Include="$(GtkUwpSharedRoot)Microsoft.UI.Input/InputActivationListener.cs;$(GtkUwpSharedRoot)Microsoft.UI.Input/WindowInputTypes.cs" />
+      
       <GtkUwpExclude Include="$(GtkUwpSharedRoot)Microsoft.Web.WebView2.Core/**" />
       <GtkUwpExclude Include="$(GtkUwpSharedRoot)Microsoft.Windows.Storage.Pickers/**" />
       <GtkUwpExclude Include="$(GtkUwpSharedRoot)Microsoft.UI.Composition/ICompositionSupportsSystemBackdrop.cs" />
       <GtkUwpExclude Include="$(GtkUwpSharedRoot)Microsoft.UI.Composition/WindowBackdropTarget.cs" />
-      <GtkUwpExclude Include="$(GtkUwpSharedRoot)Microsoft.UI.Xaml/Window.cs;$(GtkUwpSharedRoot)Microsoft.UI.Xaml/Window.TitleBar.cs;$(GtkUwpSharedRoot)Microsoft.UI.Xaml/Window.NonClient.cs;$(GtkUwpSharedRoot)Microsoft.UI.Xaml/Window.ContentIsland.cs;$(GtkUwpSharedRoot)Microsoft.UI.Xaml/WindowEventArgs.cs;$(GtkUwpSharedRoot)Microsoft.UI.Xaml/XamlRoot.ContentIsland.cs" />
+      <GtkUwpExclude Include="$(GtkUwpSharedRoot)Platform/GLibNotificationBackend.cs" />
+      <GtkUwpExclude Include="$(GtkUwpSharedRoot)Internal/AnimatedVisualHost.cs" />
+      <GtkUwpExclude Include="$(GtkUwpSharedRoot)Microsoft.UI.Xaml.Controls/Fluent/NumberBoxTemplates.cs" />
+      <GtkUwpExclude Include="$(GtkUwpSharedRoot)Microsoft.UI.Xaml/Window.cs;$(GtkUwpSharedRoot)Microsoft.UI.Xaml/Window.TitleBar.cs;$(GtkUwpSharedRoot)Microsoft.UI.Xaml/Window.NonClient.cs;$(GtkUwpSharedRoot)Microsoft.UI.Xaml/WindowEventArgs.cs;$(GtkUwpSharedRoot)Microsoft.UI.Xaml/XamlRoot.ContentIsland.cs" />
       <GtkUwpExclude Include="$(GtkUwpSharedRoot)Microsoft.UI.Xaml.Hosting/DesktopWindowXamlSource.cs;$(GtkUwpSharedRoot)Microsoft.UI.Xaml.Hosting/XamlContentHost*.cs" />
     </ItemGroup>
   </Target>
@@ -24,6 +27,10 @@
   <!-- The Microsoft.UI part of the Foundation assembly: the property system and dispatcher types UWP names Windows.*. -->
   <ItemGroup>
     <GtkUwpFoundationInclude Include="$(GtkUwpFoundationRoot)Microsoft.UI/Colors.cs;$(GtkUwpFoundationRoot)Microsoft.UI/ColorHelper.cs;$(GtkUwpFoundationRoot)Microsoft.UI.Xaml/**/*.cs;$(GtkUwpFoundationRoot)Microsoft.UI.Dispatching/**/*.cs;$(GtkUwpFoundationRoot)Microsoft.UI.Text/**/*.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <GtkUwpFoundationInclude Remove="$(GtkUwpFoundationRoot)Microsoft.UI.Dispatching/DispatcherQueue.EventLoop.cs" />
   </ItemGroup>
 
 </Project>

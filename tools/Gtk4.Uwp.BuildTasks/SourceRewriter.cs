@@ -372,7 +372,14 @@ namespace Gtk4.Uwp.BuildTasks
 					bool arrow = c == '=' && i + 1 < s.Length && s[i + 1] == '>';
 					bool assign = c == '=' && !arrow && !(i + 1 < s.Length && s[i + 1] == '=')
 						&& (i == 0 || "=!<>".IndexOf(s[i - 1]) < 0);
-					if (arrow || assign)
+					if (arrow)
+					{
+						int arrowAt = i;
+						bool ok = FindStatementEnd(s, i, out end, out _);
+						signatureEnd = arrowAt;
+						return ok;
+					}
+					if (assign)
 						return FindStatementEnd(s, i, out end, out signatureEnd);
 					if (c == '{')
 					{
@@ -558,6 +565,18 @@ namespace Gtk4.Uwp.BuildTasks
 				// "global::" followed by something that is not a name: copy it unchanged.
 				sb.Append(prefix);
 				return i;
+			}
+			if (lastWord == "using" && NextIsSemicolon(s, end) && _map.IsWinUIOnlyNamespace(chain))
+			{
+				// A namespace without a UWP twin: the using stays (so the line count does) but names a harmless one.
+				sb.Append(prefix).Append("System");
+				lastWord = "";
+				return end;
+			}
+			if (prefix.Length == 0 && chain.StartsWith("System.", StringComparison.Ordinal) && lastWord != "namespace" && lastWord != "using")
+			{
+				// Inside a Windows.* namespace a bare System.X would bind to Windows.System; keep it the BCL.
+				prefix = "global::";
 			}
 			string? mapped = prefix.Length == 0 && chain.IndexOf('.') < 0 ? null : _map.MapName(chain);
 			if (mapped != null)

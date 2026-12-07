@@ -164,7 +164,7 @@ public partial class Application
 	internal void UnregisterWindow(Window window)
 	{
 		_windows.Remove(window);
-		if (_windows.Count == 0 && DispatcherShutdownMode == DispatcherShutdownMode.OnLastWindowClose)
+		if (_windows.Count == 0 && ShouldExitOnLastWindowClose())
 			Exit();
 	}
 

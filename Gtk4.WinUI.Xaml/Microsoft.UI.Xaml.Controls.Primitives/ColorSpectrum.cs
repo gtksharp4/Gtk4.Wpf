@@ -211,8 +211,8 @@ public class ColorSpectrum : Control
 		base.OnKeyDown(e);
 		if (e.Handled)
 			return;
-		double step = (global::Microsoft.UI.Input.InputKeyboardSource.GetKeyStateForCurrentThread(
-			global::Windows.System.VirtualKey.Shift) & global::Windows.UI.Core.CoreVirtualKeyStates.Down) != 0 ? 10 : 1;
+		double step = (global::System.Windows.Input.Keyboard.Modifiers
+			& global::System.Windows.Input.ModifierKeys.Shift) != 0 ? 10 : 1;
 		var map = Mapping();
 		int dx = 0, dy = 0;
 		switch (e.Key)

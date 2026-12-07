@@ -37,6 +37,7 @@
     <InternalsVisibleTo Include="Gtk4.Wpf.Testing" Key="$(Gtk4FormsPublicKey)" />
     <InternalsVisibleTo Include="Gtk4.Wpf.Testing.Tests" Key="$(Gtk4FormsPublicKey)" />
     <InternalsVisibleTo Include="Gtk4.WinUI.Xaml" Key="$(Gtk4FormsPublicKey)" />
+    <InternalsVisibleTo Include="Gtk4.Uwp.Xaml" Key="$(Gtk4FormsPublicKey)" />
     <InternalsVisibleTo Include="Gtk4.WinUI.Tests" Key="$(Gtk4FormsPublicKey)" />
     <InternalsVisibleTo Include="Gtk4.WinUI.Testing" Key="$(Gtk4FormsPublicKey)" />
     <InternalsVisibleTo Include="Gtk4.WinUI.Testing.Tests" Key="$(Gtk4FormsPublicKey)" />

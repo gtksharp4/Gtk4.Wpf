@@ -92,6 +92,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gtk4.Uwp.BuildTasks", "tool
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gtk4.Uwp.Conformance.Tests", "Gtk4.Uwp.Conformance.Tests\Gtk4.Uwp.Conformance.Tests.csproj", "{720FFBE2-25DA-4A2B-94C5-2FF8C2D1EE81}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Gtk4.Uwp.Xaml", "Gtk4.Uwp.Xaml\Gtk4.Uwp.Xaml.csproj", "{9311CAE7-B575-4F5C-9454-4E47B6E425D5}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -414,6 +416,18 @@ Global
 		{720FFBE2-25DA-4A2B-94C5-2FF8C2D1EE81}.Release|x64.Build.0 = Release|Any CPU
 		{720FFBE2-25DA-4A2B-94C5-2FF8C2D1EE81}.Release|x86.ActiveCfg = Release|Any CPU
 		{720FFBE2-25DA-4A2B-94C5-2FF8C2D1EE81}.Release|x86.Build.0 = Release|Any CPU
+		{9311CAE7-B575-4F5C-9454-4E47B6E425D5}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9311CAE7-B575-4F5C-9454-4E47B6E425D5}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9311CAE7-B575-4F5C-9454-4E47B6E425D5}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{9311CAE7-B575-4F5C-9454-4E47B6E425D5}.Debug|x64.Build.0 = Debug|Any CPU
+		{9311CAE7-B575-4F5C-9454-4E47B6E425D5}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{9311CAE7-B575-4F5C-9454-4E47B6E425D5}.Debug|x86.Build.0 = Debug|Any CPU
+		{9311CAE7-B575-4F5C-9454-4E47B6E425D5}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9311CAE7-B575-4F5C-9454-4E47B6E425D5}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9311CAE7-B575-4F5C-9454-4E47B6E425D5}.Release|x64.ActiveCfg = Release|Any CPU
+		{9311CAE7-B575-4F5C-9454-4E47B6E425D5}.Release|x64.Build.0 = Release|Any CPU
+		{9311CAE7-B575-4F5C-9454-4E47B6E425D5}.Release|x86.ActiveCfg = Release|Any CPU
+		{9311CAE7-B575-4F5C-9454-4E47B6E425D5}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

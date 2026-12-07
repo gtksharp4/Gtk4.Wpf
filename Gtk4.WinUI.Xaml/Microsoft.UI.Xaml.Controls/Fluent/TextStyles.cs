@@ -12,6 +12,8 @@ static class TextStyles
 		GenericStyles.Register(typeof(ComboBoxItem), ComboBoxTemplates.CreateItemStyle);
 		GenericStyles.Register(typeof(ListViewItem), ItemTemplates.CreateListViewItemStyle);
 		GenericStyles.Register(typeof(GridViewItem), ItemTemplates.CreateGridViewItemStyle);
+#if !GTK4_UWP
 		GenericStyles.Register(typeof(NumberBox), NumberBoxTemplates.CreateStyle);
+#endif
 	}
 }

@@ -12,6 +12,12 @@ namespace Gtk4.Uwp.Conformance.Tests;
 /// </summary>
 static class NamespaceMapGenerator
 {
+	static readonly Dictionary<string, string> Overrides = new Dictionary<string, string>
+	{
+		["Microsoft.UI.Xaml.LaunchActivatedEventArgs"] = "Windows.ApplicationModel.Activation.LaunchActivatedEventArgs",
+		["Microsoft.UI.Xaml.WindowSizeChangedEventArgs"] = "Windows.UI.Core.WindowSizeChangedEventArgs",
+	};
+
 	// (WinUI namespace, UWP targets, applies to sub-namespaces). The first target that holds the type wins.
 	static readonly (string From, string[] To, bool Tree)[] Rules =
 	{
@@ -20,8 +26,12 @@ static class NamespaceMapGenerator
 		("Microsoft.UI.Text", new[] { "Windows.UI.Text" }, true),
 		("Microsoft.UI.Input", new[] { "Windows.UI.Input", "Windows.UI.Core" }, true),
 		("Microsoft.UI.Dispatching", new[] { "Windows.System" }, true),
+		("Microsoft.Graphics.DirectX", new[] { "Windows.Graphics.DirectX" }, true),
 		("Microsoft.UI", new[] { "Windows.UI" }, true),
 	};
+
+	// Windows App SDK namespaces outside Microsoft.UI: none of them exists in UWP.
+	static readonly string[] OnlyPrefixes = { "Microsoft.Web.", "Microsoft.Windows." };
 
 	public static string Generate(Reference reference) => Generate(reference, out _);
 
@@ -30,7 +40,7 @@ static class NamespaceMapGenerator
 		var ours = new[] { "Gtk4.WinUI.Foundation", "Gtk4.WinUI.Xaml" }
 			.Select(reference.LoadOur)
 			.SelectMany(a => a.GetExportedTypes())
-			.Where(t => !t.IsNested && t.Namespace != null && (t.Namespace == "Microsoft.UI" || t.Namespace.StartsWith("Microsoft.UI.", StringComparison.Ordinal)))
+			.Where(t => !t.IsNested && t.Namespace != null && (t.Namespace == "Microsoft.UI" || t.Namespace.StartsWith("Microsoft.UI.", StringComparison.Ordinal) || OnlyPrefixes.Any(p => t.Namespace.StartsWith(p, StringComparison.Ordinal))))
 			.Where(t => t.GetCustomAttributesData().All(a => a.AttributeType.Name != "GtkGeneratedHookAttribute"))
 			.Select(t => t.FullName!)
 			.Distinct()
@@ -48,8 +58,20 @@ static class NamespaceMapGenerator
 		foreach (string full in ours)
 		{
 			int dot = full.LastIndexOf('.');
+			if (Overrides.TryGetValue(full, out string? overridden))
+			{
+				// Our type of this name is the WinUI wrapper: the declaration is dropped, uses go to the UWP type.
+				only.Add(full);
+				typeLines[full] = overridden;
+				continue;
+			}
 			string ns = full.Substring(0, dot);
 			string name = full.Substring(dot + 1);
+			if (OnlyPrefixes.Any(p => ns.StartsWith(p, StringComparison.Ordinal)))
+			{
+				only.Add(full);
+				continue;
+			}
 			var rule = Rules.Where(r => ns == r.From || (r.Tree && ns.StartsWith(r.From + ".", StringComparison.Ordinal)))
 				.OrderByDescending(r => r.From.Length).FirstOrDefault();
 			string? target = null;
@@ -66,7 +88,7 @@ static class NamespaceMapGenerator
 					}
 				}
 			}
-			if (target == null && rule.From != null)
+			if (target == null && rule.From != null && (rule.From.StartsWith("Microsoft.UI.Xaml", StringComparison.Ordinal) || rule.From.StartsWith("Microsoft.UI.Input", StringComparison.Ordinal)))
 			{
 				// The type moved to another namespace of the same family (for example TemplateSettings to Primitives).
 				bool input = rule.From.StartsWith("Microsoft.UI.Input", StringComparison.Ordinal);
@@ -98,11 +120,16 @@ static class NamespaceMapGenerator
 		// identifier may mean that other type.
 		var realNames = reference.RealAssemblies.SelectMany(a => a.GetExportedTypes()).Select(t => t.Name).ToHashSet();
 		var keptNames = ours.Where(n => !only.Contains(n)).Select(n => n.Substring(n.LastIndexOf('.') + 1)).ToHashSet();
+		// A name that is also a member of a real UWP type (ItemContainer, Layout...) may be that member in our code.
+		var realMembers = reference.RealAssemblies.SelectMany(a => a.GetExportedTypes())
+			.SelectMany(t => t.GetMembers(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic
+				| System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Static
+				| System.Reflection.BindingFlags.DeclaredOnly).Select(m => m.Name)).ToHashSet();
 		var ambiguous = new SortedSet<string>(StringComparer.Ordinal);
 		foreach (string name in only)
 		{
 			string simple = name.Substring(name.LastIndexOf('.') + 1);
-			if (realNames.Contains(simple) || keptNames.Contains(simple) || simple.Length < 5)
+			if (realNames.Contains(simple) || keptNames.Contains(simple) || realMembers.Contains(simple) || simple.Length < 5 || simple == "Layout")
 				ambiguous.Add(simple);
 		}
 		onlyTypes = only.ToList();
@@ -118,6 +145,11 @@ static class NamespaceMapGenerator
 		sb.Append('\n');
 		foreach (string name in only)
 			sb.Append("only ").Append(name).Append('\n');
+		var onlyNamespaces = ours.GroupBy(n => n.Substring(0, n.LastIndexOf('.')))
+			.Where(g => g.All(n => only.Contains(n))).Select(g => g.Key).OrderBy(n => n, StringComparer.Ordinal);
+		sb.Append('\n');
+		foreach (string ns in onlyNamespaces)
+			sb.Append("onlyns ").Append(ns).Append('\n');
 		sb.Append('\n');
 		foreach (string name in ambiguous)
 			sb.Append("ambiguous ").Append(name).Append('\n');

@@ -37,9 +37,15 @@ Microsoft.UI.Input/InputNonClientPointerSource.cs
 Microsoft.UI.Input/InputPointerSource.cs
 Microsoft.UI.Input/PointerPredictor.cs
 Microsoft.UI.System/ThemeSettings.cs
+Microsoft.UI.Windowing/AppWindow.ZOrder.cs
+Microsoft.UI.Windowing/AppWindow.cs
+Microsoft.UI.Windowing/AppWindowTitleBar.Theme.cs
+Microsoft.UI.Windowing/AppWindowTitleBar.cs
 Microsoft.UI.Windowing/CompactOverlayPresenter.cs
 Microsoft.UI.Windowing/DisplayArea.cs
 Microsoft.UI.Windowing/DisplayAreaWatcher.cs
+Microsoft.UI.Windowing/Enums.cs
+Microsoft.UI.Windowing/Presenters.cs
 Microsoft.UI.Xaml.Controls.AnimatedVisuals/AnimatedBackVisualSource.cs
 Microsoft.UI.Xaml.Controls.AnimatedVisuals/AnimatedChevronDownSmallVisualSource.cs
 Microsoft.UI.Xaml.Controls.AnimatedVisuals/AnimatedChevronRightDownSmallVisualSource.cs
@@ -125,3 +131,10 @@ Microsoft.UI.Xaml/ResourceManagerRequestedEventArgs.cs
 Microsoft.UI.Xaml/Win32Interop.cs
 Microsoft.UI.Xaml/WindowEventArgs.cs
 Microsoft.UI.Xaml/XamlIsland.cs
+Microsoft.Web.WebView2.Core/CoreWebView2.cs
+Microsoft.Web.WebView2.Core/CoreWebView2Environment.cs
+Microsoft.Web.WebView2.Core/CoreWebView2EnvironmentOptions.cs
+Microsoft.Web.WebView2.Core/CoreWebView2Settings.cs
+Microsoft.Web.WebView2.Core/Enums.cs
+Microsoft.Web.WebView2.Core/EventArgs.cs
+Microsoft.Windows.Storage.Pickers/Pickers.cs

@@ -21,6 +21,7 @@ namespace Gtk4.Uwp.BuildTasks
 		readonly HashSet<string> _only = new HashSet<string>(StringComparer.Ordinal);
 
 
+		readonly HashSet<string> _onlyNamespaces = new HashSet<string>(StringComparer.Ordinal);
 		readonly HashSet<string> _ambiguous = new HashSet<string>(StringComparer.Ordinal);
 		HashSet<string>? _dropNames;
 
@@ -48,6 +49,9 @@ namespace Gtk4.Uwp.BuildTasks
 
 		public IReadOnlyCollection<string> WinUIOnly => _only;
 
+		/// <summary>True for a WinUI namespace none of whose types has a UWP twin.</summary>
+		public bool IsWinUIOnlyNamespace(string name) => _onlyNamespaces.Contains(name);
+
 		/// <summary>True for a WinUI type without a UWP twin.</summary>
 		public bool IsWinUIOnly(string fullName) => _only.Contains(fullName);
 
@@ -70,6 +74,11 @@ namespace Gtk4.Uwp.BuildTasks
 					throw new FormatException("Bad namespace-map line: " + raw);
 				string kind = line.Substring(0, space);
 				string rest = line.Substring(space + 1).Trim();
+				if (kind == "onlyns")
+				{
+					map._onlyNamespaces.Add(rest);
+					continue;
+				}
 				if (kind == "ambiguous")
 				{
 					map._ambiguous.Add(rest);
