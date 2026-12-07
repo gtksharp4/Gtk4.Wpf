@@ -40,7 +40,7 @@ static class PeerItemContainer
 	public static bool Matches(AutomationPeer peer, AutomationProperty property, object? value)
 	{
 		var p = property.Engine;
-		
+
 		object? actual;
 		if (p == W.AutomationIdProperty) actual = peer.GetAutomationId();
 		else if (p == W.NameProperty) actual = peer.GetName();
@@ -90,5 +90,6 @@ static class FoundIndex
 	/// <summary>The recorded position, else the first position of the item in the list.</summary>
 	public static int Of(AutomationPeer peer, ItemsControl list) =>
 		_index.TryGetValue(peer, out var index) ? (int)index
-			: peer is ItemAutomationPeer item ? list.Items.IndexOf(item.Item) : -1;
+			: peer is ItemAutomationPeer item ? list.Items.IndexOf(item.Item)
+			: peer is FrameworkElementAutomationPeer { Owner: { } owner } ? list.IndexFromContainer(owner) : -1;
 }

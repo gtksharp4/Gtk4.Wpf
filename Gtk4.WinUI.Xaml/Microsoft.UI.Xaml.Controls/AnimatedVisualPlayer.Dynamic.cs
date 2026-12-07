@@ -22,7 +22,8 @@ public partial class AnimatedVisualPlayer
 	// restarts, because it is a new visual).
 	void OnDynamicSourceInvalidated(IDynamicAnimatedVisualSource sender, object args)
 	{
-		if (ReferenceEquals(sender, Source))
+		// Out of the tree the visual stays unloaded; entering the tree again loads the new one.
+		if (!_unloaded && ReferenceEquals(sender, Source))
 			LoadSource();
 	}
 }

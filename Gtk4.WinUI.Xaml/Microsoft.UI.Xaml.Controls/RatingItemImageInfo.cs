@@ -73,7 +73,7 @@ public class RatingItemImageInfo : RatingItemInfo
 	}
 
 	/// <summary>The rating controls that draw with this info, told when an image changes.</summary>
-	internal global::System.Action? Invalidated { get; set; }
+	internal event global::System.Action? Invalidated;
 
 	static void OnImageChanged(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
 		((RatingItemImageInfo)d).Invalidated?.Invoke();

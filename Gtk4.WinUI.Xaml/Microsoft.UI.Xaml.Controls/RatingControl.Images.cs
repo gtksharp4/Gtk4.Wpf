@@ -11,13 +11,27 @@ public partial class RatingControl
 		UpdateImages();
 	}
 
+	// The info is often shared (a resource, a style): each control adds its own listener and drops it when it leaves
+	// the tree, so a shared info neither loses a listener nor keeps a control that left the tree alive (Loaded hooks
+	// it again).
 	void HookInfo()
 	{
-		if (_hookedInfo != null)
-			_hookedInfo.Invalidated = null;
+		UnhookInfo();
 		_hookedInfo = ItemInfo as RatingItemImageInfo;
 		if (_hookedInfo != null)
-			_hookedInfo.Invalidated = UpdateImages;
+			_hookedInfo.Invalidated += UpdateImages;
+	}
+
+	void UnhookInfo()
+	{
+		if (_hookedInfo != null)
+			_hookedInfo.Invalidated -= UpdateImages;
+	}
+
+	void OnRatingLoaded()
+	{
+		HookInfo();
+		UpdateImages();
 	}
 
 	/// <summary>In image mode each item shows the image of its state in place of its glyph; otherwise the glyphs show.</summary>

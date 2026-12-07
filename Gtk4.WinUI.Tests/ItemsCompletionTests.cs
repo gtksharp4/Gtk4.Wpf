@@ -259,6 +259,28 @@ public class ItemsCompletionTests : GtkTestBase
 		});
 	}
 
+
+	[Fact]
+	public void FindItemByProperty_accepts_a_container_peer_as_the_start_item()
+	{
+		Run(() =>
+		{
+			var list = new ListView();
+			foreach (var s in new[] { "a", "b", "c", "b" })
+				list.Items.Add(s);
+			var peer = (ItemsControlAutomationPeer)PeerOf(list);
+			var container = list.ContainerFromIndex(1);
+			Assert.NotNull(container);
+			var start = new IRawElementProviderSimple(PeerOf((UIElement)container));
+			var found = ((IItemContainerProvider)peer).FindItemByProperty(
+				start, AutomationElementIdentifiers.NameProperty, "b");
+			Assert.NotNull(found);
+			Assert.Equal("b", ((ItemAutomationPeer)found.Peer).Item);
+			Assert.Null(((IItemContainerProvider)peer).FindItemByProperty(
+				new IRawElementProviderSimple(PeerOf((UIElement)list.ContainerFromIndex(3))),
+				AutomationElementIdentifiers.NameProperty, "b"));
+		});
+	}
 	[Fact]
 	public void The_looping_selector_finds_items_and_realizes_them()
 	{

@@ -171,6 +171,92 @@ public class ItemsCompletionVisualTests : GtkTestBase
 	}
 
 	[Fact]
+	public void A_shared_info_updates_every_rating_and_survives_one_changing_or_leaving()
+	{
+		Run(() =>
+		{
+			var info = new RatingItemImageInfo { Image = new BitmapImage() };
+			var a = new RatingControl { ItemInfo = info, Value = 1 };
+			var b = new RatingControl { ItemInfo = info, Value = 1 };
+			var first = new BitmapImage();
+			info.Image = first;
+			Assert.Same(first, a.ItemImages[0].Source);
+			Assert.Same(first, b.ItemImages[0].Source);
+			a.ItemInfo = new RatingItemImageInfo { Image = new BitmapImage() };
+			var second = new BitmapImage();
+			info.Image = second;
+			Assert.Same(second, b.ItemImages[0].Source);
+			Assert.NotSame(second, a.ItemImages[0].Source);
+		});
+	}
+
+	[Fact]
+	public void A_rating_that_left_the_tree_stops_following_a_shared_info_and_follows_it_again_on_return()
+	{
+		Run(() =>
+		{
+			var info = new RatingItemImageInfo { Image = new BitmapImage() };
+			var a = new RatingControl { ItemInfo = info, Value = 1 };
+			var b = new RatingControl { ItemInfo = info, Value = 1 };
+			var panel = new StackPanel();
+			panel.Children.Add(a);
+			panel.Children.Add(b);
+			var window = new Window { NoActivate = true, Content = panel };
+			try
+			{
+				window.Activate();
+				Assert.True(Pump(() => a.Peer.IsLoaded && b.Peer.IsLoaded), "not loaded");
+				panel.Children.Remove(a);
+				Assert.True(Pump(() => !a.Peer.IsLoaded), "not unloaded");
+				var away = new BitmapImage();
+				info.Image = away;
+				Assert.Same(away, b.ItemImages[0].Source);
+				Assert.NotSame(away, a.ItemImages[0].Source);
+				panel.Children.Add(a);
+				Assert.True(Pump(() => ReferenceEquals(a.ItemImages[0].Source, away)), "did not follow again");
+				var back = new BitmapImage();
+				info.Image = back;
+				Assert.Same(back, a.ItemImages[0].Source);
+			}
+			finally
+			{
+				window.Close();
+			}
+		});
+	}
+
+	[Fact]
+	public void A_dynamic_source_invalidated_while_the_player_is_out_of_the_tree_loads_on_return()
+	{
+		Run(() =>
+		{
+			var source = new FakeDynamicSource();
+			var player = new AnimatedVisualPlayer { Source = source, AutoPlay = false };
+			var panel = new StackPanel();
+			panel.Children.Add(player);
+			var window = new Window { NoActivate = true, Content = panel };
+			try
+			{
+				window.Activate();
+				Assert.True(Pump(() => player.Peer.IsLoaded && player.IsAnimatedVisualLoaded), "not loaded");
+				panel.Children.Remove(player);
+				Assert.True(Pump(() => !player.IsAnimatedVisualLoaded), "not unloaded");
+				int requests = source.Requests.Count;
+				source.Invalidate();
+				Assert.Equal(requests, source.Requests.Count);
+				Assert.False(player.IsAnimatedVisualLoaded);
+				panel.Children.Add(player);
+				Assert.True(Pump(() => player.IsAnimatedVisualLoaded), "not loaded again");
+				Assert.Equal(requests + 1, source.Requests.Count);
+			}
+			finally
+			{
+				window.Close();
+			}
+		});
+	}
+
+	[Fact]
 	public void The_small_argument_types_carry_their_values()
 	{
 		Run(() =>
@@ -180,7 +266,6 @@ public class ItemsCompletionVisualTests : GtkTestBase
 			var usage = (AttributeUsageAttribute)Attribute.GetCustomAttribute(
 				typeof(InputPropertyAttribute), typeof(AttributeUsageAttribute))!;
 			Assert.Equal(AttributeTargets.Field, usage.ValidOn);
-			Assert.NotNull(RefreshVisualizer.InfoProviderProperty);
 		});
 	}
 

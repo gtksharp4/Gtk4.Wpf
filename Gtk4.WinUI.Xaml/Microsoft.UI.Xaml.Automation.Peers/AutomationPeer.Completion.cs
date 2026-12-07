@@ -12,7 +12,10 @@ public partial class AutomationPeer
 	/// Opens the context menu of the element: its <c>ContextFlyout</c>, shown at the element as a keyboard request is.
 	/// A peer with no element, or an element with no context flyout, shows nothing.
 	/// </summary>
-	public void ShowContextMenu()
+	public void ShowContextMenu() => ShowContextMenuCore();
+
+	/// <summary>Opens the context menu: the <c>ContextFlyout</c> of the element, shown at the element.</summary>
+	protected virtual void ShowContextMenuCore()
 	{
 		if (this is FrameworkElementAutomationPeer { Owner: FrameworkElement owner } && owner.ContextFlyout is { } flyout)
 			flyout.ShowAt(owner);

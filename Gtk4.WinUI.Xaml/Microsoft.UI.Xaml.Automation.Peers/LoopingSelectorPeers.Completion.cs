@@ -18,7 +18,9 @@ public sealed partial class LoopingSelectorAutomationPeer : IItemContainerProvid
 		var items = Selector.Items;
 		for (int i = 0; items != null && i < items.Count; i++)
 			peers.Add(new LoopingSelectorItemDataAutomationPeer(this, items[i], i));
-		return PeerItemContainer.Find(peers, p => (p as LoopingSelectorItemDataAutomationPeer)?.Index, startAfter,
+		return PeerItemContainer.Find(peers, p => p is LoopingSelectorItemAutomationPeer { Owner: LoopingSelectorItem { ItemIndex: >= 0 } row }
+				? row.ItemIndex
+				: (p as LoopingSelectorItemDataAutomationPeer)?.Index, startAfter,
 			automationProperty, value)!;
 	}
 }

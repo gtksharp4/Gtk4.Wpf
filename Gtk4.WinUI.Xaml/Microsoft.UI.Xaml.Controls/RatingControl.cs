@@ -107,6 +107,8 @@ public partial class RatingControl : Control
 		_outer.Children.Add(_caption);
 		ContentHost.Set(this, (global::System.Windows.Controls.ContentControl)Peer, _outer);
 		Rebuild();
+		Loaded += (s, e) => OnRatingLoaded();
+		Unloaded += (s, e) => UnhookInfo();
 	}
 
 	public static DependencyProperty CaptionProperty { get; } = DependencyProperty.Register(

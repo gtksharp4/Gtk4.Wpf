@@ -135,8 +135,4 @@ public partial class ListViewBase
 
 	/// <summary>Whether the keyboard focus moving to an item of the Single mode selects it.</summary>
 	bool SelectionFollowsFocus => SelectionMode != ListViewSelectionMode.Single || SingleSelectionFollowsFocus;
-
-	/// <summary>Whether the containers show the check boxes of the multiple mode.</summary>
-	internal bool ShowsMultiSelectCheckBoxes =>
-		SelectionMode == ListViewSelectionMode.Multiple && IsMultiSelectCheckBoxEnabled;
 }

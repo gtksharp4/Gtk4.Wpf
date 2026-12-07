@@ -472,7 +472,7 @@ driver and a UI Automation client sees them through the bridge). Gaps:
   `SetVisualState` accepts any state and changes nothing, `InteractionState` is ReadyForUserInteraction (BlockedByModalWindow
   while disabled) and `WaitForInputIdle` returns true at once (the UI thread that answers is idle).
 - `AutomationPeer.ShowContextMenu` shows the `ContextFlyout` of the peer's element at the element (no `ContextRequested` is
-  raised: it has no pointer position). `AutomationPeer.RaiseTextEditTextChangedEvent` validates its arguments and
+  raised: that needs a helper on `UIElement` that raises it as the keyboard path does, left to a later round; a peer subclass can override `ShowContextMenuCore`). `AutomationPeer.RaiseTextEditTextChangedEvent` validates its arguments and
   raises the engine's text-changed event, which has no payload, so the change type and the changed data do not reach clients.
 - `ComboBoxItemDataAutomationPeer.ScrollIntoView` does nothing (the drop-down has no scroll position to move).
   `FlipViewItemDataAutomationPeer.ScrollIntoView` flips to the item, as the view shows one item at a time.
@@ -589,8 +589,7 @@ answers instead of faking success:
   path, see `PlayerAnimationOptimization`); `IDynamicAnimatedVisualSource.AnimatedVisualInvalidated` makes the player
   create the visual again.
 - `RefreshInteractionRatioChangedEventArgs` and `HasValidationErrorsChangedEventArgs` exist with internal constructors (no
-  public surface of 2.7.0 raises them; the layer has no pull gesture, and `InfoProviderProperty` is an identifier that
-  nothing sets). `InputPropertyAttribute` is the attribute of generated metadata.
+  public surface of 2.7.0 raises them; the layer has no pull gesture). `InputPropertyAttribute` is the attribute of generated metadata.
 - `AnimatedAcceptVisualSource` is not implemented: it is a Lottie-generated composition whose shapes and key frames are
   not available here, and a different drawing under the same name would be wrong.
 

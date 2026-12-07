@@ -69,7 +69,7 @@ public sealed class RefreshRequestedEventArgs
 /// through <see cref="RequestRefresh"/> (or <see cref="RefreshContainer.RequestRefresh"/>): there is no pull gesture,
 /// so the Peeking, Interacting and Pending states are never entered. State goes Idle, Refreshing, Idle.
 /// </summary>
-public partial class RefreshVisualizer : Control
+public class RefreshVisualizer : Control
 {
 	UIElement? _content;
 	TypedEventHandler<RefreshVisualizer, RefreshRequestedEventArgs>? _refreshRequested;
