@@ -279,7 +279,8 @@ Implemented types whose behaviour has a documented gap:
   `RichEditTextRange` / `RichEditTextDocument` members (clipboard, `GetPoint`, `GetRect`, `GetRangeFromPoint`, undo, `ChangeCase`).
   Two GTK limits: the position of a character in a single-line box is estimated when the text is scrolled (GTK does not
   expose the scroll offset; the caret is taken as at the right edge), and a multi-line box loses its selection when a
-  single-line entry takes the focus (GTK, seen in the pixel tests), so no unfocused selection is left to colour then.
+  single-line entry takes the focus (GTK, seen in the pixel tests), and on Linux (X11) so does a single-line box, so no
+  unfocused selection is left to colour then.
 - Stored only (no engine behaviour to drive): `IsColorFontEnabled`, `IsTextScaleFactorEnabled` (the layer has no text scale
   factor), `SelectionFlyout`, `SelectionHighlightColor` on `TextBlock`, `RichTextBlock` and `PasswordBox` (their selection is a
   model or has no colour hook), `IsSpellCheckEnabled`, `IsTextPredictionEnabled`, `PreventKeyboardDisplayOnProgrammaticFocus`,

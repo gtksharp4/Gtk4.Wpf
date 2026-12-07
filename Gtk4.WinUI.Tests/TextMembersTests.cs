@@ -247,10 +247,11 @@ public class TextSelectionPixelTests : GtkTestBase
 		{
 			Text = "WWWWWWWWWWWW", Width = 300, HorizontalAlignment = HorizontalAlignment.Left, AcceptsReturn = multiLine,
 		};
-		// A single-line GTK entry that takes the focus selects its text, and that clears the selection of a text view.
+		// Multi-line: a single-line GTK entry that takes the focus selects its text, and that clears the selection of a text
+		// view (and, on Linux, of a single-line box too).
 		var other = new TextBox
 		{
-			Text = "other", Width = 300, HorizontalAlignment = HorizontalAlignment.Left, AcceptsReturn = multiLine,
+			Text = "other", Width = 300, HorizontalAlignment = HorizontalAlignment.Left, AcceptsReturn = true,
 		};
 		style(box);
 		var panel = new StackPanel();
