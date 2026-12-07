@@ -16,7 +16,12 @@ namespace Gtk4.Wpf.ProjectConverter;
 internal static class ProjectReferenceConverter
 {
 	static string PackageIdOf(ProjectFramework framework)
-		=> framework == ProjectFramework.WinUI ? "Gtk4.WinUI" : "Gtk4.Wpf";
+		=> framework switch
+		{
+			ProjectFramework.WinUI => "Gtk4.WinUI",
+			ProjectFramework.Uwp => "Gtk4.Uwp",
+			_ => "Gtk4.Wpf",
+		};
 
 	static readonly Regex _projectReference = new(
 		@"<ProjectReference\b[^>]*?\sInclude\s*=\s*""(?<path>[^""]+)""",
@@ -28,6 +33,19 @@ internal static class ProjectReferenceConverter
 
 	static readonly Regex _winUIProject = new(
 		@"<UseWinUI>\s*true\s*</UseWinUI>|<PackageReference\b[^>]*\sInclude\s*=\s*""Microsoft\.WindowsAppSDK""",
+		RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
+	static readonly Regex _uwpProject = new(
+		@"<UseUwp>\s*true\s*</UseUwp>|<TargetPlatformIdentifier>\s*UAP\s*</TargetPlatformIdentifier>"
+		+ @"|A5A43C5B-DE2A-4C0C-9213-0A381AF9435A|Microsoft\.NETCore\.UniversalWindowsPlatform|<TargetFrameworks?>[^<]*uap10\.0",
+		RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
+	static readonly Regex _uwpPackageVersion = new(
+		@"<PackageReference\b[^>]*\sInclude\s*=\s*""Gtk4.Uwp""[^>]*?\sVersion\s*=\s*""(?<v>[^""$]+)""",
+		RegexOptions.Compiled | RegexOptions.IgnoreCase);
+
+	static readonly Regex _hasUwpPackage = new(
+		@"<PackageReference\b[^>]*\sInclude\s*=\s*""Gtk4.Uwp""",
 		RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
 	static readonly Regex _packageVersion = new(
@@ -48,24 +66,56 @@ internal static class ProjectReferenceConverter
 
 	/// <summary>Converts <paramref name="csprojPath"/> and the WPF (or WinUI) projects it references.</summary>
 	/// <returns>true when any file changed.</returns>
-	internal static bool ConvertTree(string csprojPath, ProjectFramework framework = ProjectFramework.Wpf) =>
-		Convert(Path.GetFullPath(csprojPath), new HashSet<string>(StringComparer.OrdinalIgnoreCase), null, framework);
+	internal static bool ConvertTree(string csprojPath, ProjectFramework framework = ProjectFramework.Wpf,
+		IList<string>? warnings = null)
+	{
+		var full = Path.GetFullPath(csprojPath);
+		// A refused sibling must not leave the client half converted: check the whole tree before writing.
+		if (framework == ProjectFramework.Uwp)
+			Preflight(full, new HashSet<string>(StringComparer.OrdinalIgnoreCase));
+		return Convert(full, new HashSet<string>(StringComparer.OrdinalIgnoreCase), null, framework, warnings);
+	}
 
-	static bool Convert(string path, HashSet<string> visited, string? packageVersion, ProjectFramework framework)
+	static void Preflight(string path, HashSet<string> visited)
+	{
+		if (!visited.Add(path)) return;
+		var text = File.ReadAllText(path);
+		if (CsprojConverter.UwpRefusal(text, Path.GetDirectoryName(path)) is { } refusal)
+			throw new ConversionRefusedException(refusal);
+		foreach (Match reference in _projectReference.Matches(text))
+		{
+			var sibling = Resolve(path, reference.Groups["path"].Value);
+			if (sibling != null && _uwpProject.IsMatch(File.ReadAllText(sibling))) Preflight(sibling, visited);
+		}
+	}
+
+	static bool Convert(string path, HashSet<string> visited, string? packageVersion, ProjectFramework framework,
+		IList<string>? warnings)
 	{
 		if (!visited.Add(path)) return false;
 		var winUI = framework == ProjectFramework.WinUI;
-		var changed = CsprojConverter.TryConvertSingle(path, framework);
+		var changed = CsprojConverter.TryConvertSingle(path, framework, warnings);
 		var text = File.ReadAllText(path);
-		var versionPattern = winUI ? _winUIPackageVersion : _packageVersion;
+		var versionPattern = framework switch
+		{
+			ProjectFramework.WinUI => _winUIPackageVersion,
+			ProjectFramework.Uwp => _uwpPackageVersion,
+			_ => _packageVersion,
+		};
 		packageVersion ??= versionPattern.Match(text) is { Success: true } m ? m.Groups["v"].Value : null;
 
 		foreach (Match reference in _projectReference.Matches(text))
 		{
 			var sibling = Resolve(path, reference.Groups["path"].Value);
 			if (sibling == null || visited.Contains(sibling)) continue;
-			if (!(winUI ? _winUIProject : _windowsProject).IsMatch(File.ReadAllText(sibling))) continue;
-			changed |= Convert(sibling, visited, packageVersion, framework);
+			var siblingPattern = framework switch
+			{
+				ProjectFramework.WinUI => _winUIProject,
+				ProjectFramework.Uwp => _uwpProject,
+				_ => _windowsProject,
+			};
+			if (!siblingPattern.IsMatch(File.ReadAllText(sibling))) continue;
+			changed |= Convert(sibling, visited, packageVersion, framework, warnings);
 			changed |= AddPackageReference(sibling, packageVersion, framework);
 		}
 		return changed;
@@ -87,7 +137,12 @@ internal static class ProjectReferenceConverter
 		var hadBom = bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF;
 		var text = File.ReadAllText(path);
 		var close = text.LastIndexOf("</Project>", StringComparison.OrdinalIgnoreCase);
-		var hasPackage = framework == ProjectFramework.WinUI ? _hasWinUIPackage : _hasPackage;
+		var hasPackage = framework switch
+		{
+			ProjectFramework.WinUI => _hasWinUIPackage,
+			ProjectFramework.Uwp => _hasUwpPackage,
+			_ => _hasPackage,
+		};
 		if (close < 0 || hasPackage.IsMatch(text)) return false;
 		var nl = text.Contains("\r\n") ? "\r\n" : "\n";
 		var item = "  <ItemGroup>" + nl
