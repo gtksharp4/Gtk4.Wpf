@@ -54,11 +54,11 @@ static partial class UnsupportedWinRtScanner
 
 	internal static readonly (string Prefix, string Reason)[] UwpOwnRules =
 	{
-		("Windows.UI.Core", "only CoreWindow, CoreDispatcher, the event arguments of the window and the key and pointer types exist; the other Windows.UI.Core types (CoreCursor, the preview and animation metrics types) are not implemented"),
+		("Windows.UI.Core", "only CoreWindow, CoreDispatcher, the event arguments of the window and the key and pointer types exist; the other Windows.UI.Core types (touch hit testing, the preview and animation metrics types) are not implemented"),
 		("Windows.UI.Composition", "the part of the composition layer that has no GTK equivalent (effects and the scene graph, interaction trackers) is not implemented"),
 		("Windows.UI.Input", "only the pointer, gesture and keyboard types exist; ink, spatial and radial controller input are not implemented"),
 		("Windows.UI.Popups", "PopupMenu and the other pop-up types are not implemented (MessageDialog is); use Windows.UI.Xaml.Controls.ContentDialog or MenuFlyout"),
-		("Windows.ApplicationModel.Core", "CoreApplication and its views are not implemented; use Window.Current and Application"),
+		("Windows.ApplicationModel.Core", "only CoreApplication, its views and events exist; IFrameworkView, CoreApplication.Run, restart and use counts are not implemented"),
 		("Windows.UI.Xaml.Controls.Maps", "MapControl and the map types are not implemented"),
 		("Windows.UI.Xaml.Core.Direct", "the direct XAML API is not implemented"),
 		("Microsoft.UI.Xaml", "WinUI 2 (the Microsoft.UI.Xaml NuGet package) is not part of Gtk4.Uwp in this version; its package reference is removed by the conversion"),

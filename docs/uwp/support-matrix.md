@@ -18,10 +18,10 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | Namespace | Implemented | Partial | Unsupported |
 |---|---|---|---|
 | `Windows.ApplicationModel.Activation` | 7 | 6 | 103 |
-| `Windows.UI.Core` | 17 | 4 | 30 |
+| `Windows.UI.Core` | 23 | 2 | 26 |
 | `Windows.UI.Core.AnimationMetrics` | 0 | 0 | 10 |
 | `Windows.UI.Core.Preview` | 0 | 0 | 3 |
-| `Windows.UI.Xaml` | 121 | 6 | 3 |
+| `Windows.UI.Xaml` | 122 | 5 | 3 |
 | `Windows.UI.Xaml.Automation` | 48 | 0 | 0 |
 | `Windows.UI.Xaml.Automation.Peers` | 96 | 1 | 6 |
 | `Windows.UI.Xaml.Automation.Provider` | 36 | 0 | 0 |
@@ -44,7 +44,7 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `Windows.UI.Xaml.Printing` | 8 | 0 | 0 |
 | `Windows.UI.Xaml.Resources` | 1 | 0 | 0 |
 | `Windows.UI.Xaml.Shapes` | 6 | 1 | 0 |
-| **Total** | 1053 | 35 | 337 |
+| **Total** | 1060 | 32 | 333 |
 
 ## Windows.ApplicationModel.Activation
 
@@ -171,13 +171,13 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 
 | Type | Kind | Status | Members | Missing |
 |---|---|---|---|---|
-| `AcceleratorKeyEventArgs` | class | partial | 1 of 5 | `DeviceId`, `EventType`, `KeyStatus`, `VirtualKey` |
+| `AcceleratorKeyEventArgs` | class | implemented | 5 of 5 |  |
 | `AppViewBackButtonVisibility` | enum | unsupported |  |  |
 | `AutomationProviderRequestedEventArgs` | class | unsupported |  |  |
 | `BackRequestedEventArgs` | class | unsupported |  |  |
-| `CharacterReceivedEventArgs` | class | partial | 2 of 3 | `KeyStatus` |
+| `CharacterReceivedEventArgs` | class | implemented | 3 of 3 |  |
 | `ClosestInteractiveBoundsRequestedEventArgs` | class | unsupported |  |  |
-| `CoreAcceleratorKeyEventType` | enum | unsupported |  |  |
+| `CoreAcceleratorKeyEventType` | enum | implemented | 10 of 10 |  |
 | `CoreAcceleratorKeys` | class | unsupported |  |  |
 | `CoreComponentInputSource` | class | unsupported |  |  |
 | `CoreCursor` | class | implemented | 3 of 3 |  |
@@ -193,13 +193,13 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `CoreProximityEvaluation` | struct | unsupported |  |  |
 | `CoreProximityEvaluationScore` | enum | unsupported |  |  |
 | `CoreVirtualKeyStates` | enum | implemented | 4 of 4 |  |
-| `CoreWindow` | class | partial | 11 of 43 | `ActivationMode`, `AutomationHostProvider`, `AutomationProviderRequested`, `CharacterReceived`, `ClosestInteractiveBoundsRequested`, `CustomProperties`, `DispatcherQueue`, `FlowDirection`, `GetAsyncKeyState`, `GetCurrentKeyEventDeviceId`, `GetKeyState`, `InputEnabled`, `KeyDown`, `KeyUp`, `PointerCaptureLost`, `PointerCursor`, `PointerEntered`, `PointerExited`, `PointerMoved`, `PointerPosition`, `PointerPressed`, `PointerReleased`, `PointerRoutedAway`, `PointerRoutedReleased`, `PointerRoutedTo`, `PointerWheelChanged`, `ReleasePointerCapture`, `ResizeCompleted`, `ResizeStarted`, `SetPointerCapture`, `TouchHitTesting`, `UIContext` |
-| `CoreWindowActivationMode` | enum | unsupported |  |  |
+| `CoreWindow` | class | partial | 32 of 43 | `AutomationHostProvider`, `AutomationProviderRequested`, `ClosestInteractiveBoundsRequested`, `GetCurrentKeyEventDeviceId`, `PointerRoutedAway`, `PointerRoutedReleased`, `PointerRoutedTo`, `ResizeCompleted`, `ResizeStarted`, `TouchHitTesting`, `UIContext` |
+| `CoreWindowActivationMode` | enum | implemented | 5 of 5 |  |
 | `CoreWindowActivationState` | enum | implemented | 4 of 4 |  |
 | `CoreWindowDialog` | class | unsupported |  |  |
 | `CoreWindowDialogsContract` | enum | unsupported |  |  |
 | `CoreWindowEventArgs` | class | implemented | 1 of 1 |  |
-| `CoreWindowFlowDirection` | enum | unsupported |  |  |
+| `CoreWindowFlowDirection` | enum | implemented | 3 of 3 |  |
 | `CoreWindowFlyout` | class | unsupported |  |  |
 | `CoreWindowPopupShowingEventArgs` | class | unsupported |  |  |
 | `CoreWindowResizeManager` | class | unsupported |  |  |
@@ -214,8 +214,8 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `IInitializeWithCoreWindow` | interface | unsupported |  |  |
 | `IdleDispatchedHandler` | delegate | implemented | 4 of 4 |  |
 | `IdleDispatchedHandlerArgs` | class | implemented | 1 of 1 |  |
-| `InputEnabledEventArgs` | class | unsupported |  |  |
-| `KeyEventArgs` | class | partial | 2 of 4 | `DeviceId`, `KeyStatus` |
+| `InputEnabledEventArgs` | class | implemented | 2 of 2 |  |
+| `KeyEventArgs` | class | partial | 3 of 4 | `DeviceId` |
 | `PointerEventArgs` | class | implemented | 4 of 4 |  |
 | `SystemNavigationManager` | class | unsupported |  |  |
 | `TouchHitTestingEventArgs` | class | unsupported |  |  |
@@ -251,7 +251,7 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | Type | Kind | Status | Members | Missing |
 |---|---|---|---|---|
 | `AdaptiveTrigger` | class | implemented | 5 of 5 |  |
-| `Application` | class | partial | 14 of 17 | `EnteredBackground`, `LeavingBackground`, `RequiresPointerMode` |
+| `Application` | class | implemented | 17 of 17 |  |
 | `ApplicationHighContrastAdjustment` | enum | implemented | 3 of 3 |  |
 | `ApplicationInitializationCallback` | delegate | implemented | 4 of 4 |  |
 | `ApplicationInitializationCallbackParams` | class | implemented | 0 of 0 |  |

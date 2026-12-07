@@ -41,9 +41,9 @@ regenerate it with `GTK4_UPDATE_UWP_IMPLEMENTED_TYPES=1 dotnet test Gtk4.Uwp.Con
 | Toast, tile and badge notifications, share targets | not implemented (need the Windows notification platform) |
 | Media capture, camera, audio graphs, media playback beyond `MediaPlayerElement` | not implemented |
 | Contacts, email, appointments, chat, calls, store, user activities | not implemented |
-| `Windows.ApplicationModel.Core` (`CoreApplication`, views) | not implemented: use `Window.Current` and `Application` |
+| `Windows.ApplicationModel.Core` (`IFrameworkView`, `CoreApplication.Run`, restart, use counts) | not implemented (`CoreApplication`, its views and its events are, see [app-model.md](app-model.md)) |
 | `Windows.UI.ViewManagement` (`ApplicationView`, `InputPane`) | not implemented in wave 1 |
-| `CoreWindow` input events (`KeyDown`, `PointerPressed`, `GetKeyState`) | not implemented in wave 1: use element events |
+| `CoreWindow` touch hit testing, automation provider, resize events | not implemented (the key and pointer events are, see [app-model.md](app-model.md)) |
 | Maps, ink, Direct2D / Win2D, Windows Community Toolkit for UWP | not implemented (packages are removed by the conversion) |
 | WinUI 2 (`Microsoft.UI.Xaml` package) | a keep list of controls is tracked in [winui2-keep-list.txt](winui2-keep-list.txt); the package is not part of wave 1 |
 
@@ -73,13 +73,7 @@ Windows.UI.Notifications.ToastNotificationManager | toast notifications need the
 Windows.UI.Notifications.ToastNotification | toast notifications need the Windows notification platform
 Windows.Graphics.Display.DisplayInformation | display information (DPI, orientation) is not implemented in wave 1
 Windows.Graphics.Display.DisplayOrientations | display information (DPI, orientation) is not implemented in wave 1
-Windows.ApplicationModel.Core.CoreApplication | CoreApplication and its views are not implemented; use Window.Current and Application
 Windows.Storage.StorageLibrary | the known libraries (Pictures, Music, Videos) are not implemented
 Windows.Storage.KnownLibraryId | the known libraries (Pictures, Music, Videos) are not implemented
 Windows.Storage.StorageFile.FolderRelativeId | the folder-relative identifier is not implemented
-Windows.UI.Core.CoreWindow.PointerPressed | CoreWindow input events are not implemented in wave 1; use element pointer events
-Windows.UI.Core.CoreWindow.KeyDown | CoreWindow input events are not implemented in wave 1; use element key events
-Windows.UI.Core.CoreWindow.GetKeyState | CoreWindow key state is not implemented in wave 1
-Windows.UI.Xaml.Application.OnBackgroundActivated | background activation is not implemented (no background tasks)
-Windows.UI.Xaml.Application.RequiresPointerMode | the pointer mode (mouse emulation for gamepads) is not implemented
 ```
