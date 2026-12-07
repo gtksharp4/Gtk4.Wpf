@@ -78,6 +78,15 @@ public class UniversalSamplesTests : GtkTestBase
 	public void TouchKeyboardTextInput_shows_each_of_its_scenarios() => WalkScenarios(Compile("TouchKeyboardTextInput"));
 
 	[Fact]
+	public void XamlContextMenu_shows_each_of_its_scenarios() => WalkScenarios(Compile("XamlContextMenu"));
+
+	[Fact]
+	public void XamlFocusVisuals_shows_each_of_its_scenarios() => WalkScenarios(Compile("XamlFocusVisuals"));
+
+	[Fact]
+	public void XamlPivot_shows_each_of_its_scenarios() => WalkScenarios(Compile("XamlPivot"));
+
+	[Fact]
 	public void The_harness_shows_the_feature_name_as_its_title()
 	{
 		Launch(Compile("XamlAnimatedGif"), main =>

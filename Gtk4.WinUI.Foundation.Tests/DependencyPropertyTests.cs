@@ -169,11 +169,13 @@ public class DependencyPropertyTests
 	}
 
 	[Fact]
-	public void Registering_a_name_twice_for_an_owner_throws()
+	public void Registering_a_name_twice_for_an_owner_gives_a_new_property_and_keeps_the_first_usable()
 	{
-		_ = Probe.NumberProperty;
-		Assert.Throws<ArgumentException>(() => DependencyProperty.Register(
-			"Number", typeof(int), typeof(Probe), new PropertyMetadata(0)));
+		// The Xaml Controls Gallery registers "Substitutions" for ControlExample from two classes.
+		var first = Probe.NumberProperty;
+		var second = DependencyProperty.Register("Number", typeof(int), typeof(Probe), new PropertyMetadata(0));
+		Assert.NotSame(first, second);
+		Assert.Equal("Number", second.Name);
 	}
 
 	[Fact]

@@ -11,8 +11,8 @@ namespace Gtk4.Uwp.Tests.Samples;
 /// Xaml-Controls-Gallery (branch winui2) @ 820a8e9, WinUIGallery/SamplePages and ControlPages: pages whose XAML and
 /// code-behind are unmodified, compiled in process (XAML to code through the markup compiler in UWP mode, then Roslyn
 /// against the layer) and shown in a real window. The ControlPages that wrap their examples in the gallery's
-/// ControlExample use Expander and TeachingTip (Gtk4.Uwp.WinUI2) and are not compiled here yet: not re-attempted since those
-/// types were implemented (open gap 11 of docs/plans/uwp-on-gtk4.md).
+/// ControlExample (Expander and TeachingTip pages, Gtk4.Uwp.WinUI2) are compiled too, created, shown and checked for
+/// their example header and a laid out control (the Expander, or the button that opens the TeachingTip).
 /// </summary>
 public class GallerySampleTests : GtkTestBase
 {
@@ -30,13 +30,97 @@ public class GallerySampleTests : GtkTestBase
 			pages.Select(p => p + ".xaml.cs"));
 	});
 
+	static readonly Lazy<Assembly> _examples = new Lazy<Assembly>(() =>
+	{
+		string dir = CorpusSample.Directory(Root);
+		string[] pages =
+		{
+			"Controls/ControlExample", "Controls/SampleCodePresenter", "ControlPages/ExpanderPage",
+			"ControlPages/TeachingTipPage",
+		};
+		return CorpusSample.Compile(dir, "AppUIBasics", pages.Select(p => p + ".xaml"),
+			pages.Select(p => p + ".xaml.cs").Concat(new[] { "Helper/UIHelper.cs" }),
+			extraSources: new[] { ColorCodeStandIn.Source, ColorCodeStandIn.AppSource });
+	});
+
+	static T CreateExample<T>(string typeName) where T : class =>
+		(T)Activator.CreateInstance(_examples.Value.GetType(typeName, throwOnError: true)!)!;
+
+	// The project item type Content copies the sample code files next to the application; do the same here.
+	static void StageSampleCode()
+	{
+		string from = System.IO.Path.Combine(CorpusSample.Directory(Root), "ControlPagesSampleCode");
+		foreach (string file in System.IO.Directory.EnumerateFiles(from, "*.txt", System.IO.SearchOption.AllDirectories))
+		{
+			string target = System.IO.Path.Combine(AppContext.BaseDirectory, "ControlPagesSampleCode",
+				System.IO.Path.GetRelativePath(from, file));
+			System.IO.Directory.CreateDirectory(System.IO.Path.GetDirectoryName(target)!);
+			System.IO.File.Copy(file, target, overwrite: true);
+		}
+	}
+
+	static System.Collections.Generic.IEnumerable<DependencyObject> Descendants(DependencyObject root)
+	{
+		int count = Windows.UI.Xaml.Media.VisualTreeHelper.GetChildrenCount(root);
+		for (int i = 0; i < count; i++)
+		{
+			var child = Windows.UI.Xaml.Media.VisualTreeHelper.GetChild(root, i);
+			yield return child;
+			foreach (var nested in Descendants(child))
+				yield return nested;
+		}
+	}
+
+	[Theory]
+	[InlineData("AppUIBasics.ControlPages.ExpanderPage", "Microsoft.UI.Xaml.Controls.Expander",
+		"An Expander with text in the header and content areas")]
+	[InlineData("AppUIBasics.ControlPages.TeachingTipPage", "Windows.UI.Xaml.Controls.Button",
+		"Show a targeted TeachingTip on the Toggle Theme button.")]
+	public void The_ControlExample_pages_show_their_examples_and_a_laid_out_control(string pageType, string controlType,
+		string header)
+	{
+		InApp(() =>
+		{
+			StageSampleCode();
+			var page = CreateExample<Page>(pageType);
+			var window = Show(page, 800, 700);
+			try
+			{
+				var all = Descendants(page).ToList();
+				var example = Assert.Single(all.OfType<UserControl>(), c => c.GetType().Name == "ControlExample"
+					&& (string)c.GetType().GetProperty("HeaderText")!.GetValue(c)! == header);
+				Assert.True(example.ActualHeight > 0, "The example was not laid out.");
+				Assert.Contains(all.OfType<TextBlock>(), t => t.Text == header);
+				var control = Assert.IsAssignableFrom<FrameworkElement>(all.First(d => d.GetType().FullName == controlType));
+				Assert.True(control.ActualWidth > 0 && control.ActualHeight > 0, controlType + " was not laid out.");
+			}
+			finally
+			{
+				window.Close();
+			}
+		});
+	}
 	static T Create<T>(string typeName) where T : class =>
 		(T)Activator.CreateInstance(_pages.Value.GetType(typeName, throwOnError: true)!)!;
 
 	// An application provides the system resources (TitleTextBlockStyle, ...) the pages use.
 	void InApp(Action body) => Run(() => Application.Start(p => new BlankApp
 	{
-		Launched = a => { try { body(); } finally { a.Exit(); } },
+		Launched = a =>
+		{
+			try
+			{
+				// The gallery defines these in its App.xaml, which is not compiled here.
+				a.Resources["ControlElementScreenshotModePadding"] = new Thickness(67);
+				a.Resources["ControlExampleDisplayBorderThickness"] = new Thickness(1);
+				a.Resources["ControlExampleDisplayBrush"] = new Windows.UI.Xaml.Media.SolidColorBrush(Windows.UI.Colors.White);
+				body();
+			}
+			finally
+			{
+				a.Exit();
+			}
+		},
 	}));
 
 	static Window Show(FrameworkElement content, double width = 420, double height = 320)

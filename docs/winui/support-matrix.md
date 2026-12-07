@@ -102,6 +102,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.Foundation.Collections` | 10 | 0 | 0 |
 | `Windows.Foundation.Metadata` | 1 | 0 | 0 |
 | `Windows.Globalization` | 6 | 0 | 0 |
+| `Windows.Globalization.DateTimeFormatting` | 8 | 0 | 0 |
 | `Windows.Globalization.NumberFormatting` | 8 | 0 | 0 |
 | `Windows.Graphics` | 4 | 0 | 0 |
 | `Windows.Graphics.Effects` | 2 | 0 | 0 |
@@ -109,6 +110,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.Graphics.Printing` | 33 | 0 | 0 |
 | `Windows.Graphics.Printing.OptionDetails` | 13 | 0 | 0 |
 | `Windows.Media` | 0 | 0 | 1 |
+| `Windows.Media.AppRecording` | 7 | 0 | 0 |
 | `Windows.Media.Capture` | 0 | 0 | 5 |
 | `Windows.Media.Capture.Frames` | 0 | 0 | 1 |
 | `Windows.Media.Core` | 5 | 1 | 0 |
@@ -117,23 +119,25 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.Security.Cryptography` | 2 | 0 | 0 |
 | `Windows.Security.Cryptography.Core` | 7 | 0 | 0 |
 | `Windows.Storage` | 22 | 0 | 0 |
+| `Windows.Storage.Compression` | 3 | 0 | 0 |
 | `Windows.Storage.FileProperties` | 11 | 0 | 0 |
 | `Windows.Storage.Pickers` | 5 | 0 | 0 |
 | `Windows.Storage.Provider` | 1 | 0 | 0 |
 | `Windows.Storage.Search` | 8 | 0 | 0 |
-| `Windows.Storage.Streams` | 18 | 0 | 0 |
+| `Windows.Storage.Streams` | 19 | 0 | 0 |
 | `Windows.System` | 5 | 0 | 0 |
 | `Windows.System.Threading` | 4 | 0 | 0 |
+| `Windows.System.UserProfile` | 3 | 0 | 0 |
 | `Windows.UI` | 1 | 0 | 0 |
 | `Windows.UI.Composition` | 2 | 0 | 0 |
 | `Windows.UI.Core` | 5 | 0 | 0 |
 | `Windows.UI.Input.Inking` | 0 | 0 | 1 |
 | `Windows.UI.Notifications` | 24 | 0 | 0 |
-| `Windows.UI.Popups` | 5 | 0 | 0 |
+| `Windows.UI.Popups` | 8 | 0 | 0 |
 | `Windows.UI.StartScreen` | 4 | 0 | 0 |
 | `Windows.UI.Text` | 4 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 1 | 0 | 0 |
-| **Total** | 2144 | 2 | 89 |
+| **Total** | 2169 | 2 | 89 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -2571,6 +2575,19 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Language` | class | implemented |  |
 | `LanguageLayoutDirection` | enum | implemented |  |
 
+## Windows.Globalization.DateTimeFormatting
+
+| Type | Kind | Status | Missing members or reason |
+|---|---|---|---|
+| `DateTimeFormatter` | class | implemented |  |
+| `DayFormat` | enum | implemented |  |
+| `DayOfWeekFormat` | enum | implemented |  |
+| `HourFormat` | enum | implemented |  |
+| `MinuteFormat` | enum | implemented |  |
+| `MonthFormat` | enum | implemented |  |
+| `SecondFormat` | enum | implemented |  |
+| `YearFormat` | enum | implemented |  |
+
 ## Windows.Globalization.NumberFormatting
 
 | Type | Kind | Status | Missing members or reason |
@@ -2682,6 +2699,18 @@ plus every type the layer implements. A real type no corpus project uses is not 
 |---|---|---|---|
 | `VideoFrame` | class | unsupported |  |
 
+## Windows.Media.AppRecording
+
+| Type | Kind | Status | Missing members or reason |
+|---|---|---|---|
+| `AppRecordingManager` | class | implemented |  |
+| `AppRecordingResult` | class | implemented |  |
+| `AppRecordingSaveScreenshotOption` | enum | implemented |  |
+| `AppRecordingSaveScreenshotResult` | class | implemented |  |
+| `AppRecordingSavedScreenshotInfo` | class | implemented |  |
+| `AppRecordingStatus` | class | implemented |  |
+| `AppRecordingStatusDetails` | class | implemented |  |
+
 ## Windows.Media.Capture
 
 | Type | Kind | Status | Missing members or reason |
@@ -2771,6 +2800,14 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `StorageLibrary` | class | implemented |  |
 | `StorageProvider` | class | implemented |  |
 
+## Windows.Storage.Compression
+
+| Type | Kind | Status | Missing members or reason |
+|---|---|---|---|
+| `CompressAlgorithm` | enum | implemented |  |
+| `Compressor` | class | implemented |  |
+| `Decompressor` | class | implemented |  |
+
 ## Windows.Storage.FileProperties
 
 | Type | Kind | Status | Missing members or reason |
@@ -2836,6 +2873,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `IRandomAccessStreamWithContentType` | interface | implemented |  |
 | `InMemoryRandomAccessStream` | class | implemented |  |
 | `InputStreamOptions` | enum | implemented |  |
+| `RandomAccessStream` | class | implemented |  |
 | `RandomAccessStreamReference` | class | implemented |  |
 | `UnicodeEncoding` | enum | implemented |  |
 
@@ -2857,6 +2895,14 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `WorkItemHandler` | delegate | implemented |  |
 | `WorkItemOptions` | enum | implemented |  |
 | `WorkItemPriority` | enum | implemented |  |
+
+## Windows.System.UserProfile
+
+| Type | Kind | Status | Missing members or reason |
+|---|---|---|---|
+| `AccountPictureKind` | enum | implemented |  |
+| `GlobalizationPreferences` | class | implemented |  |
+| `UserInformation` | class | implemented |  |
 
 ## Windows.UI
 
@@ -2923,8 +2969,11 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `IUICommand` | interface | implemented |  |
 | `MessageDialog` | class | implemented |  |
 | `MessageDialogOptions` | enum | implemented |  |
+| `Placement` | enum | implemented |  |
+| `PopupMenu` | class | implemented |  |
 | `UICommand` | class | implemented |  |
 | `UICommandInvokedHandler` | class | implemented |  |
+| `UICommandSeparator` | class | implemented |  |
 
 ## Windows.UI.StartScreen
 

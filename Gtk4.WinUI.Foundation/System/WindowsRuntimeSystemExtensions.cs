@@ -45,6 +45,31 @@ public static class WindowsRuntimeSystemExtensions
 	public static TResult Get<TResult>(this IAsyncOperation<TResult> source) =>
 		source.AsTask().GetAwaiter().GetResult();
 
+	public static Task<TResult> AsTask<TResult, TProgress>(this IAsyncOperationWithProgress<TResult, TProgress> source,
+		CancellationToken cancellationToken, IProgress<TProgress>? progress)
+	{
+		if (source == null) throw new ArgumentNullException(nameof(source));
+		if (progress != null)
+			source.Progress = (info, value) => progress.Report(value);
+		if (source is TaskAsyncOperationWithProgress<TResult, TProgress> own)
+			return Link(own.TaskOfResult, source, cancellationToken);
+		var tcs = new TaskCompletionSource<TResult>();
+		source.Completed = (info, status) => Finish(tcs, info, status, info.GetResults);
+		return Link(tcs.Task, source, cancellationToken);
+	}
+
+	public static Task<TResult> AsTask<TResult, TProgress>(this IAsyncOperationWithProgress<TResult, TProgress> source) =>
+		source.AsTask(CancellationToken.None, null);
+
+	public static Task<TResult> AsTask<TResult, TProgress>(this IAsyncOperationWithProgress<TResult, TProgress> source,
+		CancellationToken cancellationToken) => source.AsTask(cancellationToken, null);
+
+	public static Task<TResult> AsTask<TResult, TProgress>(this IAsyncOperationWithProgress<TResult, TProgress> source,
+		IProgress<TProgress> progress) => source.AsTask(CancellationToken.None, progress);
+
+	public static TaskAwaiter<TResult> GetAwaiter<TResult, TProgress>(
+		this IAsyncOperationWithProgress<TResult, TProgress> source) => source.AsTask().GetAwaiter();
+
 	public static IAsyncAction AsAsyncAction(this Task source)
 	{
 		if (source == null) throw new ArgumentNullException(nameof(source));

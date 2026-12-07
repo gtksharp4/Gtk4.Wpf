@@ -92,7 +92,8 @@ static class CorpusSample
 
 	/// <summary>Generates and compiles the given XAML pages (item type Page) plus code files; returns the assembly.</summary>
 	public static Assembly Compile(string dir, string rootNamespace, IEnumerable<string> xamlFiles,
-		IEnumerable<string> codeFiles, bool jsonSourceGenerator = false, IEnumerable<string>? applicationFiles = null)
+		IEnumerable<string> codeFiles, bool jsonSourceGenerator = false, IEnumerable<string>? applicationFiles = null,
+		IEnumerable<string>? extraSources = null)
 	{
 		// Not TestContext.Current: the first caller may be the GTK thread, whose context belongs to the fixture.
 		var ct = System.Threading.CancellationToken.None;
@@ -102,6 +103,7 @@ static class CorpusSample
 			generator.SetReferencePaths(new[]
 			{
 				typeof(Windows.UI.Xaml.Controls.Page).Assembly.Location, typeof(DependencyObject).Assembly.Location,
+				typeof(Microsoft.UI.Xaml.Controls.Expander).Assembly.Location,
 			});
 			var xamlList = xamlFiles.ToList();
 			generator.PrepareProject(xamlList.Concat(applicationFiles ?? Array.Empty<string>()).Select(x => Path.Combine(dir, x)), dir);
@@ -122,6 +124,8 @@ static class CorpusSample
 			}
 		}
 		sources.AddRange(codeFiles.Select(f => File.ReadAllText(Path.Combine(dir, f))));
+		if (extraSources != null)
+			sources.AddRange(extraSources);
 		if (Environment.GetEnvironmentVariable("UWP_CORPUS_DUMP") is { Length: > 0 } dump)
 		{
 			System.IO.Directory.CreateDirectory(dump);
