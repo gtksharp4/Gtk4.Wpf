@@ -24,7 +24,7 @@ public enum InputSystemCursorShape
 }
 
 /// <summary>A mouse cursor an element can show with <c>UIElement.ProtectedCursor</c>.</summary>
-public class InputCursor : IDisposable
+public partial class InputCursor : IDisposable
 {
 	internal InputCursor()
 	{

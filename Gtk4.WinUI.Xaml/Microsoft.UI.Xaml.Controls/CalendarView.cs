@@ -10,8 +10,8 @@ namespace Microsoft.UI.Xaml.Controls;
 /// <summary>
 /// A month, year and decade calendar with date selection. Gregorian only: CalendarIdentifier is stored, and the
 /// culture supplies month and day names and the default first day of the week. Day cells are
-/// <see cref="CalendarViewDayItem"/>s; year and decade cells are plain labels. Keyboard navigation, the scrolling
-/// animation and the item-level styling brushes beyond the common ones are not provided.
+/// <see cref="CalendarViewDayItem"/>s; year and decade cells are plain labels. Keyboard navigation and the scrolling
+/// animation are not provided; the item styling properties are in CalendarView.Styling.cs and CalendarView.State.cs.
 /// </summary>
 public partial class CalendarView : Control
 {
@@ -29,6 +29,7 @@ public partial class CalendarView : Control
 	readonly List<CalendarViewDayItem> _days = new List<CalendarViewDayItem>();
 	readonly List<(Border Frame, TextBlock Label, DateTime Date)> _cells =
 		new List<(Border, TextBlock, DateTime)>();
+	readonly List<CellMeta> _cellMeta = new List<CellMeta>();
 	TypedEventHandler<CalendarView, CalendarViewDayItemChangingEventArgs>? _dayItemChanging;
 	TypedEventHandler<CalendarView, CalendarViewSelectedDatesChangedEventArgs>? _selectedDatesChanged;
 	DateTime _display = DateTime.Today;
@@ -52,6 +53,7 @@ public partial class CalendarView : Control
 		_previous.Click += (s, e) => Navigate(-1);
 		_next.Click += (s, e) => Navigate(1);
 		ContentHost.Set(this, (global::System.Windows.Controls.ContentControl)Peer, _root);
+		SetValue(SelectedDatesProperty, _selected);
 		Rebuild();
 	}
 
@@ -142,7 +144,7 @@ public partial class CalendarView : Control
 		set => SetValue(FirstDayOfWeekProperty, value);
 	}
 
-	/// <summary>Stored: group labels are not drawn.</summary>
+	/// <summary>Shows the month name on the first day of a month, the year on January and the decade on the first year of a decade.</summary>
 	public bool IsGroupLabelVisible
 	{
 		get => (bool)GetValue(IsGroupLabelVisibleProperty);
@@ -319,11 +321,10 @@ public partial class CalendarView : Control
 			_selected.Reconcile();
 		}
 		else if (dp == DisplayModeProperty || dp == FirstDayOfWeekProperty || dp == IsOutOfScopeEnabledProperty
-			|| dp == IsTodayHighlightedProperty || dp == CalendarItemBackgroundProperty
-			|| dp == CalendarItemForegroundProperty || dp == OutOfScopeForegroundProperty
-			|| dp == BlackoutForegroundProperty || dp == SelectedBorderBrushProperty
-			|| dp == TodayBackgroundProperty || dp == TodayForegroundProperty)
+				|| dp == IsTodayHighlightedProperty)
 			Rebuild();
+		else if (IsStylingProperty(dp))
+			RefreshStyling();
 	}
 
 	internal void RaiseSelectedDatesChanged(IReadOnlyList<DateTimeOffset> added, IReadOnlyList<DateTimeOffset> removed)

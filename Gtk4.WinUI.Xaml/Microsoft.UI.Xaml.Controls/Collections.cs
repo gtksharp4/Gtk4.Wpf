@@ -17,6 +17,7 @@ public sealed class UIElementCollection : IList<UIElement>
 
 	public bool IsReadOnly => false;
 
+	[global::System.Runtime.CompilerServices.IndexerName("ListItem")]
 	public UIElement this[int index]
 	{
 		get => _list[index];
@@ -59,6 +60,7 @@ public sealed class RowDefinitionCollection : IList<RowDefinition>
 
 	public bool IsReadOnly => false;
 
+	[global::System.Runtime.CompilerServices.IndexerName("ListItem")]
 	public RowDefinition this[int index]
 	{
 		get => _list[index];
@@ -99,6 +101,7 @@ public sealed class ColumnDefinitionCollection : IList<ColumnDefinition>
 
 	public bool IsReadOnly => false;
 
+	[global::System.Runtime.CompilerServices.IndexerName("ListItem")]
 	public ColumnDefinition this[int index]
 	{
 		get => _list[index];

@@ -19,6 +19,7 @@ public class DependencyObjectCollection : DependencyObject, IObservableVector<De
 
 	public bool IsReadOnly => false;
 
+	[global::System.Runtime.CompilerServices.IndexerName("ListItem")]
 	public DependencyObject this[int index]
 	{
 		get => _items[index];

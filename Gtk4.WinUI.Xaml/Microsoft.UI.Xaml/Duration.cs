@@ -65,11 +65,13 @@ public struct Duration
 		return new Duration(_span - duration._span);
 	}
 
-	bool Equals(Duration other) => _type == other._type && _span == other._span;
+	public bool Equals(Duration duration) => _type == duration._type && _span == duration._span;
 
 	public override bool Equals(object? value) => value is Duration other && Equals(other);
 
 	public override int GetHashCode() => _type == DurationType.TimeSpan ? _span.GetHashCode() : (int)_type;
+
+	public static bool Equals(Duration t1, Duration t2) => t1.Equals(t2);
 
 	public static bool operator ==(Duration t1, Duration t2) => t1.Equals(t2);
 

@@ -6,7 +6,7 @@ using WpfP = System.Windows.Controls.Primitives;
 
 namespace Microsoft.UI.Xaml.Controls;
 
-public class Slider : RangeBase
+public partial class Slider : RangeBase
 {
 	public Slider()
 	{
@@ -107,10 +107,14 @@ public class Slider : RangeBase
 	internal override double AdjustUserValue(double value)
 	{
 		double step = StepFrequency;
-		if (SnapsTo != SliderSnapsTo.StepValues || !(step > 0))
-			return value;
-		double snapped = Minimum + Math.Round((value - Minimum) / step) * step;
-		return Math.Max(Minimum, Math.Min(Maximum, snapped));
+		double result = value;
+		if (SnapsTo == SliderSnapsTo.StepValues && step > 0)
+		{
+			double snapped = Minimum + Math.Round((value - Minimum) / step) * step;
+			result = Math.Max(Minimum, Math.Min(Maximum, snapped));
+		}
+		NoteUserValue(value, result);
+		return result;
 	}
 
 	// One peer property drives both the snapping step and the tick marks: the step wins for StepValues.

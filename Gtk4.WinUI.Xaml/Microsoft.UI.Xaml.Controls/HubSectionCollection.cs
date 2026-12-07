@@ -21,6 +21,7 @@ public sealed class HubSectionCollection : IList<HubSection>
 
 	public bool IsReadOnly => false;
 
+	[global::System.Runtime.CompilerServices.IndexerName("ListItem")]
 	public HubSection this[int index]
 	{
 		get => _items[index];

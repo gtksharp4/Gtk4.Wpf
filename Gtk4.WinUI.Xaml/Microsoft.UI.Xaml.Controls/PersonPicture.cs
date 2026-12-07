@@ -13,6 +13,9 @@ public sealed class PersonPictureTemplateSettings : DependencyObject
 	}
 
 	public string ActualInitials { get; internal set; } = string.Empty;
+
+	/// <summary>A brush that paints the profile picture, null while the person has none.</summary>
+	public ImageBrush ActualImageBrush { get; internal set; } = null!;
 }
 
 /// <summary>
@@ -218,6 +221,7 @@ public partial class PersonPicture : Control
 		_text.FontSize = global::System.Math.Max(8, size * (glyph ? 0.4 : 0.38));
 		var picture = ProfilePicture;
 		_picture.Source = picture;
+		_settings.ActualImageBrush = picture == null ? null! : new ImageBrush { ImageSource = picture };
 		_pictureHost.Visibility = picture == null ? Visibility.Collapsed : Visibility.Visible;
 		_pictureHost.CornerRadius = new CornerRadius(size / 2);
 		_text.Visibility = picture == null ? Visibility.Visible : Visibility.Collapsed;

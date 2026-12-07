@@ -5,7 +5,7 @@ using Microsoft.UI.Xaml.Controls.Primitives;
 namespace Microsoft.UI.Xaml.Automation.Peers;
 
 /// <summary>The command bar or app bar: it expands and collapses (opens and closes) and toggles.</summary>
-public class AppBarAutomationPeer : FrameworkElementAutomationPeer, IExpandCollapseProvider, IToggleProvider
+public partial class AppBarAutomationPeer : FrameworkElementAutomationPeer, IExpandCollapseProvider, IToggleProvider
 {
 	readonly NativeProviders.AppBarOpen _open;
 
@@ -32,7 +32,7 @@ public class AppBarAutomationPeer : FrameworkElementAutomationPeer, IExpandColla
 	public void Close() => _open.Collapse();
 
 	protected override object? GetPatternCore(PatternInterface patternInterface) =>
-		patternInterface is PatternInterface.ExpandCollapse or PatternInterface.Toggle
+		patternInterface is PatternInterface.ExpandCollapse or PatternInterface.Toggle or PatternInterface.Window
 			? this : base.GetPatternCore(patternInterface);
 }
 

@@ -44,11 +44,13 @@ public struct KeyTime
 
 	public TimeSpan TimeSpan => _span;
 
-	bool Equals(KeyTime other) => _span == other._span;
+	public bool Equals(KeyTime value) => _span == value._span;
 
 	public override bool Equals(object? value) => value is KeyTime other && Equals(other);
 
 	public override int GetHashCode() => _span.GetHashCode();
+
+	public static bool Equals(KeyTime keyTime1, KeyTime keyTime2) => keyTime1.Equals(keyTime2);
 
 	public static bool operator ==(KeyTime a, KeyTime b) => a.Equals(b);
 
@@ -107,12 +109,15 @@ public struct RepeatBehavior : IFormattable
 		set => _type = value;
 	}
 
-	bool Equals(RepeatBehavior other) =>
-		_type == other._type && _count == other._count && _duration == other._duration;
+	public bool Equals(RepeatBehavior repeatBehavior) =>
+		_type == repeatBehavior._type && _count == repeatBehavior._count && _duration == repeatBehavior._duration;
 
 	public override bool Equals(object? value) => value is RepeatBehavior other && Equals(other);
 
 	public override int GetHashCode() => _type.GetHashCode() ^ _count.GetHashCode() ^ _duration.GetHashCode();
+
+	public static bool Equals(RepeatBehavior repeatBehavior1, RepeatBehavior repeatBehavior2) =>
+		repeatBehavior1.Equals(repeatBehavior2);
 
 	public static bool operator ==(RepeatBehavior a, RepeatBehavior b) => a.Equals(b);
 

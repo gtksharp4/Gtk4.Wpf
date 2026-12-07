@@ -114,6 +114,7 @@ static class DefaultAutomationPeers
 		ScrollViewer s => new ScrollViewerAutomationPeer(s),
 		ComboBox c => new ComboBoxAutomationPeer(c),
 		ComboBoxItem c => new ComboBoxItemAutomationPeer(c),
+		TreeViewList t => new TreeViewListAutomationPeer(t),
 		ListView l => new ListViewAutomationPeer(l),
 		GridView g => new GridViewAutomationPeer(g),
 		ListViewBase l => new ListViewBaseAutomationPeer(l),

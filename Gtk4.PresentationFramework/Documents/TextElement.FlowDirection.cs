@@ -13,7 +13,7 @@ public abstract partial class TextElement
 {
 	FlowDirection? _flowDirection;
 
-	internal bool HasFlowOrLanguage => _flowDirection != null || HasLocalLanguage;
+	internal bool HasFlowOrLanguage => _flowDirection != null || HasLocalLanguage || _pangoSpanExtras.Length > 0;
 
 	internal FlowDirection GetFlowDirection() => _flowDirection ?? FlowDirection.LeftToRight;
 
@@ -48,6 +48,7 @@ public abstract partial class TextElement
 	internal void AppendLanguage(StringBuilder sb, System.Action<StringBuilder> body)
 	{
 		string? size = PangoSizeAttribute();
+		if (_pangoSpanExtras.Length > 0) sb.Append("<span ").Append(_pangoSpanExtras).Append('>');
 		if (size != null) sb.Append("<span ").Append(size).Append('>');
 		string features = TypographyPango.BuildFontFeatures(this);
 		string overrides = TypographyPango.BuildOverrideFeatures(this);
@@ -59,5 +60,6 @@ public abstract partial class TextElement
 		if (HasLocalLanguage) sb.Append("</span>");
 		if (features.Length > 0) sb.Append("</span>");
 		if (size != null) sb.Append("</span>");
+		if (_pangoSpanExtras.Length > 0) sb.Append("</span>");
 	}
 }

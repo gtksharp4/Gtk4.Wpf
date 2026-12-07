@@ -45,6 +45,13 @@ namespace Microsoft.UI.Xaml.Markup
 	/// <summary>The property a markup extension's value is assigned to.</summary>
 	public sealed class ProvideValueTargetProperty
 	{
+		public ProvideValueTargetProperty()
+		{
+			DeclaringType = typeof(object);
+			Name = string.Empty;
+			Type = typeof(object);
+		}
+
 		internal ProvideValueTargetProperty(Type declaringType, string name, Type type)
 		{
 			DeclaringType = declaringType;

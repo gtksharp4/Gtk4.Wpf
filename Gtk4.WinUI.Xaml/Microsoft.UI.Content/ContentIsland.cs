@@ -16,8 +16,8 @@ namespace Microsoft.UI.Content;
 /// The root visual belongs to the island once it is created: the layer sets its <c>IsVisible</c> (the island is
 /// visible and its site is) and, for a connected island, its <c>IsHitTestVisible</c> (the site processes pointer
 /// input) and <c>TransformMatrix</c> (the link's transform).
-/// Not supported: the system composition members (<c>CreateForSystemVisual</c>, <c>SystemBackdrop</c> and the like),
-/// popups, UI Automation providers and <c>IsHitTestVisibleWhenTransparent</c>.
+/// Not supported: the system composition members (<c>CreateForSystemVisual</c> and the like; <c>SystemBackdrop</c> is only kept),
+/// popups, and native UI Automation hosting (<c>IsHitTestVisibleWhenTransparent</c> is only kept).
 /// </summary>
 public partial class ContentIsland : IDisposable, IClosableNotifier
 {

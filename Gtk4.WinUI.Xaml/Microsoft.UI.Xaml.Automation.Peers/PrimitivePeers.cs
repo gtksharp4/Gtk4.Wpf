@@ -29,9 +29,9 @@ public class ColorSpectrumAutomationPeer : FrameworkElementAutomationPeer
 /// <summary>
 /// The peer of a picker column. Selection is the item in the middle row; Scroll is vertical, a small step one item and a
 /// large step one screen of rows, and its percent is the position of the selected item. The real peer's
-/// <c>IItemContainerProvider</c> is left out (not in the layer's <c>Automation.Provider</c>).
+/// <c>IItemContainerProvider</c> finds the data peers of the items.
 /// </summary>
-public sealed class LoopingSelectorAutomationPeer : FrameworkElementAutomationPeer, ISelectionProvider, IScrollProvider
+public sealed partial class LoopingSelectorAutomationPeer : FrameworkElementAutomationPeer, ISelectionProvider, IScrollProvider
 {
 	const double NoScroll = -1;
 
@@ -49,7 +49,7 @@ public sealed class LoopingSelectorAutomationPeer : FrameworkElementAutomationPe
 
 	protected override object? GetPatternCore(PatternInterface patternInterface) => patternInterface switch
 	{
-		PatternInterface.Selection or PatternInterface.Scroll => this,
+		PatternInterface.Selection or PatternInterface.Scroll or PatternInterface.ItemContainer => this,
 		_ => base.GetPatternCore(patternInterface),
 	};
 

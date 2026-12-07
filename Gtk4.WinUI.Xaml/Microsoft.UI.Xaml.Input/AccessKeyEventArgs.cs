@@ -3,6 +3,10 @@ namespace Microsoft.UI.Xaml.Input;
 /// <summary>Raised on an element whose access key should be shown (or narrowed) in display mode.</summary>
 public sealed class AccessKeyDisplayRequestedEventArgs
 {
+	public AccessKeyDisplayRequestedEventArgs() : this(string.Empty)
+	{
+	}
+
 	internal AccessKeyDisplayRequestedEventArgs(string pressedKeys)
 	{
 		PressedKeys = pressedKeys;

@@ -17,6 +17,10 @@ public partial class RichEditBox
 	TypedEventHandler<RichEditBox, TextControlCuttingToClipboardEventArgs>? _cutting;
 	ContextMenuOpeningEventHandler? _contextMenuOpening;
 
+	public static DependencyProperty ClipboardCopyFormatProperty { get; } = DependencyProperty.Register(
+		nameof(ClipboardCopyFormat), typeof(RichEditClipboardFormat), typeof(RichEditBox),
+		new PropertyMetadata(RichEditClipboardFormat.AllFormats));
+
 	public static DependencyProperty DesiredCandidateWindowAlignmentProperty { get; } = DependencyProperty.Register(
 		nameof(DesiredCandidateWindowAlignment), typeof(CandidateWindowAlignment), typeof(RichEditBox),
 		new PropertyMetadata(CandidateWindowAlignment.Default));
@@ -40,7 +44,11 @@ public partial class RichEditBox
 	}
 
 	/// <summary>Stored only: a copy always puts plain text on the clipboard.</summary>
-	public RichEditClipboardFormat ClipboardCopyFormat { get; set; }
+	public RichEditClipboardFormat ClipboardCopyFormat
+	{
+		get => (RichEditClipboardFormat)GetValue(ClipboardCopyFormatProperty);
+		set => SetValue(ClipboardCopyFormatProperty, value);
+	}
 
 	public event TextControlPasteEventHandler Paste
 	{

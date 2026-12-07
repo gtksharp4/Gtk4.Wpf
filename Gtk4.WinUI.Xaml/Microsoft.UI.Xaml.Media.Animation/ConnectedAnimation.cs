@@ -88,7 +88,7 @@ public sealed partial class ConnectedAnimation
 /// Prepares connected animations by key. Documented no-op stub: <see cref="PrepareToAnimate"/> remembers the
 /// animation so <see cref="GetAnimation"/> finds it once, as the real service does, but no animation is rendered.
 /// </summary>
-public sealed class ConnectedAnimationService
+public sealed partial class ConnectedAnimationService
 {
 	[ThreadStatic]
 	static ConnectedAnimationService? _current;

@@ -44,7 +44,7 @@ public class AppWindowPresenter
 /// The normal window. The state follows the engine window: Maximize, Minimize and Restore drive it. IsAlwaysOnTop,
 /// IsModal and IsMaximizable/IsMinimizable are stored only: GTK 4 gives a client no such control.
 /// </summary>
-public sealed class OverlappedPresenter : AppWindowPresenter
+public sealed partial class OverlappedPresenter : AppWindowPresenter
 {
 	bool _hasBorder = true;
 	bool _hasTitleBar = true;

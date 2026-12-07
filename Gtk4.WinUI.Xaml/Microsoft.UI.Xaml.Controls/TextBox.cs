@@ -19,6 +19,7 @@ public partial class TextBox : Control
 		peer.TextChanged += (s, e) => OnPeerTextChanged();
 		peer.SelectionChanged += (s, e) => OnPeerSelectionChanged();
 		HookClipboard();
+		InitMembers();
 		ApplyFluentLook(ThemeResources.LookupTheme);
 	}
 
@@ -176,7 +177,11 @@ public partial class TextBox : Control
 				return;
 			}
 		}
-		SetValue(TextProperty, text);
+		text = OnUserTextChange(peer, text);
+		_recordingUserChange = true;
+		try { SetValue(TextProperty, text); }
+		finally { _recordingUserChange = false; }
+		UpdateUndoState();
 		RaiseChanged(true);
 	}
 
@@ -201,6 +206,7 @@ public partial class TextBox : Control
 		if (dp == TextProperty)
 		{
 			// The peer already holds the text when the change came from the user.
+			OnCodeTextChange();
 			if (peer.Text != (string?)value)
 			{
 				Push(peer, (string?)value ?? string.Empty);
@@ -213,6 +219,7 @@ public partial class TextBox : Control
 		else if (dp == TextAlignmentProperty) peer.TextAlignment = ((TextAlignment)value!).ToWpf();
 		else if (dp == IsReadOnlyProperty) peer.IsReadOnly = (bool)value!;
 		else if (dp == MaxLengthProperty) peer.MaxLength = (int)value!;
+		ApplyMembersToPeer(dp, value);
 	}
 
 	internal override void ApplyFluentLook(ElementTheme theme)

@@ -47,6 +47,7 @@ public sealed class TransitionCollection : IList<Transition>
 
 	public bool IsReadOnly => false;
 
+	[global::System.Runtime.CompilerServices.IndexerName("ListItem")]
 	public Transition this[int index]
 	{
 		get => _items[index];

@@ -11,7 +11,7 @@ namespace System.Windows.Controls;
 /// <see cref="DependencyProperty"/>) — matching the real WPF <c>PasswordBox</c>.
 /// </para>
 /// </summary>
-public class PasswordBox : Control
+public partial class PasswordBox : Control
 {
 	static PasswordBox()
 	{

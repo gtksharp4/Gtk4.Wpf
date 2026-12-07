@@ -13,7 +13,8 @@ static class IconSourceElements
 			SymbolIconSource symbol => new SymbolIcon(symbol.Symbol),
 			FontIconSource font => new FontIcon
 			{
-				Glyph = font.Glyph, FontFamily = font.FontFamily, FontSize = font.FontSize,
+				Glyph = font.Glyph, FontFamily = font.FontFamily, FontSize = font.FontSize, FontStyle = font.FontStyle,
+				FontWeight = font.FontWeight,
 			},
 #if !GTK4_UWP
 			ImageIconSource image => new Image { Source = image.ImageSource, Width = 16, Height = 16 },

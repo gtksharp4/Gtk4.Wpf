@@ -28,31 +28,32 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.UI.Composition.SystemBackdrops` | 9 | 0 | 0 |
 | `Microsoft.UI.Content` | 28 | 0 | 0 |
 | `Microsoft.UI.Dispatching` | 9 | 0 | 0 |
-| `Microsoft.UI.Input` | 62 | 0 | 0 |
+| `Microsoft.UI.Input` | 64 | 0 | 0 |
 | `Microsoft.UI.Input.DragDrop` | 8 | 0 | 0 |
+| `Microsoft.UI.Input.Interop` | 1 | 0 | 0 |
 | `Microsoft.UI.System` | 1 | 0 | 0 |
-| `Microsoft.UI.Text` | 27 | 1 | 1 |
+| `Microsoft.UI.Text` | 32 | 1 | 1 |
 | `Microsoft.UI.Windowing` | 18 | 0 | 0 |
 | `Microsoft.UI.Xaml` | 138 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation` | 48 | 0 | 0 |
-| `Microsoft.UI.Xaml.Automation.Peers` | 116 | 0 | 0 |
+| `Microsoft.UI.Xaml.Automation.Peers` | 119 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation.Provider` | 36 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation.Text` | 2 | 0 | 0 |
-| `Microsoft.UI.Xaml.Controls` | 442 | 0 | 30 |
+| `Microsoft.UI.Xaml.Controls` | 451 | 0 | 30 |
 | `Microsoft.UI.Xaml.Controls.AnimatedVisuals` | 7 | 0 | 0 |
 | `Microsoft.UI.Xaml.Controls.Charts` | 0 | 0 | 21 |
-| `Microsoft.UI.Xaml.Controls.Primitives` | 102 | 0 | 0 |
+| `Microsoft.UI.Xaml.Controls.Primitives` | 103 | 0 | 0 |
 | `Microsoft.UI.Xaml.Controls.Tabular` | 0 | 0 | 18 |
 | `Microsoft.UI.Xaml.CustomAttributes` | 8 | 0 | 0 |
 | `Microsoft.UI.Xaml.Data` | 26 | 0 | 0 |
-| `Microsoft.UI.Xaml.Documents` | 22 | 0 | 0 |
+| `Microsoft.UI.Xaml.Documents` | 23 | 0 | 0 |
 | `Microsoft.UI.Xaml.Hosting` | 9 | 0 | 0 |
 | `Microsoft.UI.Xaml.Input` | 61 | 0 | 0 |
 | `Microsoft.UI.Xaml.Interop` | 4 | 0 | 0 |
 | `Microsoft.UI.Xaml.Markup` | 25 | 0 | 0 |
 | `Microsoft.UI.Xaml.Media` | 77 | 0 | 0 |
 | `Microsoft.UI.Xaml.Media.Animation` | 95 | 0 | 0 |
-| `Microsoft.UI.Xaml.Media.Imaging` | 15 | 0 | 0 |
+| `Microsoft.UI.Xaml.Media.Imaging` | 16 | 0 | 0 |
 | `Microsoft.UI.Xaml.Media.Media3D` | 4 | 0 | 0 |
 | `Microsoft.UI.Xaml.Navigation` | 11 | 0 | 0 |
 | `Microsoft.UI.Xaml.Printing` | 8 | 0 | 0 |
@@ -65,7 +66,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.Windows.AppLifecycle` | 5 | 0 | 0 |
 | `Microsoft.Windows.AppNotifications` | 8 | 0 | 0 |
 | `Microsoft.Windows.AppNotifications.Builder` | 12 | 0 | 0 |
-| `Microsoft.Windows.ApplicationModel.Background` | 1 | 0 | 0 |
+| `Microsoft.Windows.ApplicationModel.Background` | 2 | 0 | 0 |
 | `Microsoft.Windows.ApplicationModel.DynamicDependency` | 11 | 0 | 0 |
 | `Microsoft.Windows.ApplicationModel.Resources` | 11 | 0 | 0 |
 | `Microsoft.Windows.ApplicationModel.WindowsAppRuntime` | 12 | 0 | 0 |
@@ -86,14 +87,15 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `WinRT` | 1 | 0 | 1 |
 | `WinRT.Interop` | 2 | 0 | 0 |
 | `Windows.ApplicationModel` | 8 | 0 | 0 |
-| `Windows.ApplicationModel.Activation` | 11 | 0 | 0 |
+| `Windows.ApplicationModel.Activation` | 13 | 0 | 0 |
+| `Windows.ApplicationModel.Background` | 14 | 0 | 0 |
 | `Windows.ApplicationModel.Contacts` | 1 | 0 | 0 |
 | `Windows.ApplicationModel.Core` | 1 | 0 | 0 |
 | `Windows.ApplicationModel.DataTransfer` | 9 | 0 | 0 |
 | `Windows.ApplicationModel.DataTransfer.DragDrop` | 1 | 0 | 0 |
 | `Windows.ApplicationModel.Resources` | 1 | 0 | 0 |
 | `Windows.Devices.Geolocation` | 5 | 0 | 0 |
-| `Windows.Devices.Input` | 3 | 0 | 0 |
+| `Windows.Devices.Input` | 4 | 0 | 0 |
 | `Windows.Foundation` | 18 | 0 | 0 |
 | `Windows.Foundation.Collections` | 10 | 0 | 0 |
 | `Windows.Foundation.Metadata` | 1 | 0 | 0 |
@@ -120,13 +122,13 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.System.Threading` | 4 | 0 | 0 |
 | `Windows.UI` | 1 | 0 | 0 |
 | `Windows.UI.Composition` | 2 | 0 | 0 |
-| `Windows.UI.Core` | 3 | 0 | 0 |
+| `Windows.UI.Core` | 5 | 0 | 0 |
 | `Windows.UI.Input.Inking` | 0 | 0 | 1 |
 | `Windows.UI.Popups` | 5 | 0 | 0 |
 | `Windows.UI.StartScreen` | 4 | 0 | 0 |
 | `Windows.UI.Text` | 4 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 1 | 0 | 0 |
-| **Total** | 2040 | 2 | 89 |
+| **Total** | 2083 | 2 | 89 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -454,6 +456,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `InputActivationListenerActivationChangedEventArgs` | class | implemented |  |
 | `InputActivationState` | enum | implemented |  |
 | `InputCursor` | class | implemented |  |
+| `InputCustomCursor` | class | implemented |  |
 | `InputDesktopNamedResourceCursor` | class | implemented |  |
 | `InputDesktopResourceCursor` | class | implemented |  |
 | `InputFocusController` | class | implemented |  |
@@ -465,6 +468,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `InputObject` | class | implemented |  |
 | `InputPointerSource` | class | implemented |  |
 | `InputPointerSourceDeviceKinds` | enum | implemented |  |
+| `InputPreTranslateKeyboardSource` | class | implemented |  |
 | `InputSystemCursor` | class | implemented |  |
 | `InputSystemCursorShape` | enum | implemented |  |
 | `KeyEventArgs` | class | implemented |  |
@@ -506,6 +510,12 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `DropOperationTargetRequestedEventArgs` | class | implemented |  |
 | `IDropOperationTarget` | interface | implemented |  |
 
+## Microsoft.UI.Input.Interop
+
+| Type | Kind | Status | Missing members or reason |
+|---|---|---|---|
+| `PenDeviceInterop` | class | implemented |  |
+
 ## Microsoft.UI.System
 
 | Type | Kind | Status | Missing members or reason |
@@ -520,6 +530,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `FindOptions` | enum | implemented |  |
 | `FontWeights` | class | implemented |  |
 | `FormatEffect` | enum | implemented |  |
+| `HorizontalCharacterAlignment` | enum | implemented |  |
 | `ITextCharacterFormat` | interface | implemented |  |
 | `ITextParagraphFormat` | interface | implemented |  |
 | `ITextRange` | interface | implemented |  |
@@ -532,19 +543,23 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `MarkerType` | enum | implemented |  |
 | `ParagraphAlignment` | enum | implemented |  |
 | `ParagraphStyle` | enum | implemented |  |
+| `PointOptions` | enum | implemented |  |
 | `RangeGravity` | enum | implemented |  |
 | `RichEditMathMode` | enum | implemented |  |
 | `RichEditTextDocument` | class | partial | `GetMathML (listed)`, `SetMathML (listed)` |
+| `RichEditTextRange` | class | implemented |  |
 | `SelectionOptions` | enum | implemented |  |
 | `SelectionType` | enum | implemented |  |
 | `TabAlignment` | enum | implemented |  |
 | `TabLeader` | enum | implemented |  |
+| `TextApiContract` | enum | implemented |  |
 | `TextConstants` | class | unsupported | the undefined and auto values are sentinels of the Windows rich edit engine that the metadata does not state |
 | `TextGetOptions` | enum | implemented |  |
 | `TextRangeUnit` | enum | implemented |  |
 | `TextScript` | enum | implemented |  |
 | `TextSetOptions` | enum | implemented |  |
 | `UnderlineType` | enum | implemented |  |
+| `VerticalCharacterAlignment` | enum | implemented |  |
 
 ## Microsoft.UI.Windowing
 
@@ -832,6 +847,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ListViewItemDataAutomationPeer` | class | implemented |  |
 | `LoopingSelectorAutomationPeer` | class | implemented |  |
 | `LoopingSelectorItemAutomationPeer` | class | implemented |  |
+| `LoopingSelectorItemDataAutomationPeer` | class | implemented |  |
 | `MediaPlayerElementAutomationPeer` | class | implemented |  |
 | `MediaTransportControlsAutomationPeer` | class | implemented |  |
 | `MenuBarAutomationPeer` | class | implemented |  |
@@ -884,6 +900,8 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ToggleSplitButtonAutomationPeer` | class | implemented |  |
 | `ToggleSwitchAutomationPeer` | class | implemented |  |
 | `TreeViewItemAutomationPeer` | class | implemented |  |
+| `TreeViewItemDataAutomationPeer` | class | implemented |  |
+| `TreeViewListAutomationPeer` | class | implemented |  |
 | `WebView2AutomationPeer` | class | implemented |  |
 
 ## Microsoft.UI.Xaml.Automation.Provider
@@ -1059,6 +1077,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `GroupItem` | class | implemented |  |
 | `GroupStyle` | class | implemented |  |
 | `GroupStyleSelector` | class | implemented |  |
+| `HasValidationErrorsChangedEventArgs` | class | implemented |  |
 | `Hub` | class | implemented |  |
 | `HubSection` | class | implemented |  |
 | `HubSectionCollection` | class | implemented |  |
@@ -1069,9 +1088,13 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `IAnimatedVisual2` | interface | implemented |  |
 | `IAnimatedVisualSource` | interface | implemented |  |
 | `IAnimatedVisualSource2` | interface | implemented |  |
+| `IAnimatedVisualSource3` | interface | implemented |  |
 | `ICommandBarElement` | interface | implemented |  |
+| `IDynamicAnimatedVisualSource` | interface | implemented |  |
 | `IInsertionPanel` | interface | implemented |  |
+| `IItemContainerMapping` | interface | implemented |  |
 | `IKeyIndexMapping` | interface | implemented |  |
+| `INavigate` | interface | implemented |  |
 | `IScrollAnchorProvider` | interface | implemented |  |
 | `ISemanticZoomInformation` | interface | implemented |  |
 | `IconElement` | class | implemented |  |
@@ -1103,6 +1126,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `InkToolbarPencilButton` | class | unsupported | part of the ink toolbar, which needs an InkCanvas |
 | `InkToolbarTool` | enum | unsupported | part of the ink toolbar, which needs an InkCanvas |
 | `InkToolbarToolButton` | class | unsupported | part of the ink toolbar, which needs an InkCanvas |
+| `InputPropertyAttribute` | class | implemented |  |
 | `IsTextTrimmedChangedEventArgs` | class | implemented |  |
 | `ItemClickEventArgs` | class | implemented |  |
 | `ItemClickEventHandler` | class | implemented |  |
@@ -1242,8 +1266,10 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `RadioMenuFlyoutItem` | class | implemented |  |
 | `RatingControl` | class | implemented |  |
 | `RatingItemFontInfo` | class | implemented |  |
+| `RatingItemImageInfo` | class | implemented |  |
 | `RatingItemInfo` | class | implemented |  |
 | `RefreshContainer` | class | implemented |  |
+| `RefreshInteractionRatioChangedEventArgs` | class | implemented |  |
 | `RefreshPullDirection` | enum | implemented |  |
 | `RefreshRequestedEventArgs` | class | implemented |  |
 | `RefreshStateChangedEventArgs` | class | implemented |  |
@@ -1384,6 +1410,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `TreeViewItem` | class | implemented |  |
 | `TreeViewItemInvokedEventArgs` | class | implemented |  |
 | `TreeViewItemTemplateSettings` | class | implemented |  |
+| `TreeViewList` | class | implemented |  |
 | `TreeViewNode` | class | implemented |  |
 | `TreeViewSelectionChangedEventArgs` | class | implemented |  |
 | `TreeViewSelectionMode` | enum | implemented |  |
@@ -1511,6 +1538,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `LoopingSelectorPanel` | class | implemented |  |
 | `MenuFlyoutItemTemplateSettings` | class | implemented |  |
 | `MenuFlyoutPresenterTemplateSettings` | class | implemented |  |
+| `MonochromaticOverlayPresenter` | class | implemented |  |
 | `NavigationViewItemPresenter` | class | implemented |  |
 | `NavigationViewItemPresenterTemplateSettings` | class | implemented |  |
 | `OrientedVirtualizingPanel` | class | implemented |  |
@@ -1644,6 +1672,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Span` | class | implemented |  |
 | `TextElement` | class | implemented |  |
 | `TextHighlighter` | class | implemented |  |
+| `TextHighlighterBase` | class | implemented |  |
 | `TextPointer` | class | implemented |  |
 | `TextRange` | struct | implemented |  |
 | `Typography` | class | implemented |  |
@@ -1970,6 +1999,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `SvgImageSourceOpenedEventArgs` | class | implemented |  |
 | `VirtualSurfaceImageSource` | class | implemented |  |
 | `WriteableBitmap` | class | implemented |  |
+| `XamlRenderingBackgroundTask` | class | implemented |  |
 
 ## Microsoft.UI.Xaml.Media.Media3D
 
@@ -2119,6 +2149,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
+| `BackgroundTaskBuilder` | class | implemented |  |
 | `BackgroundTaskContract` | enum | implemented |  |
 
 ## Microsoft.Windows.ApplicationModel.DynamicDependency
@@ -2358,8 +2389,10 @@ plus every type the layer implements. A real type no corpus project uses is not 
 |---|---|---|---|
 | `ActivationKind` | enum | implemented |  |
 | `ApplicationExecutionState` | enum | implemented |  |
+| `BackgroundActivatedEventArgs` | class | implemented |  |
 | `FileActivatedEventArgs` | class | implemented |  |
 | `IActivatedEventArgs` | interface | implemented |  |
+| `IBackgroundActivatedEventArgs` | interface | implemented |  |
 | `IFileActivatedEventArgs` | interface | implemented |  |
 | `ILaunchActivatedEventArgs` | interface | implemented |  |
 | `IProtocolActivatedEventArgs` | interface | implemented |  |
@@ -2367,6 +2400,25 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `LaunchActivatedEventArgs` | class | implemented |  |
 | `ProtocolActivatedEventArgs` | class | implemented |  |
 | `StartupTaskActivatedEventArgs` | class | implemented |  |
+
+## Windows.ApplicationModel.Background
+
+| Type | Kind | Status | Missing members or reason |
+|---|---|---|---|
+| `BackgroundTaskCanceledEventHandler` | class | implemented |  |
+| `BackgroundTaskCancellationReason` | enum | implemented |  |
+| `BackgroundTaskCompletedEventArgs` | class | implemented |  |
+| `BackgroundTaskCompletedEventHandler` | class | implemented |  |
+| `BackgroundTaskDeferral` | class | implemented |  |
+| `BackgroundTaskProgressEventArgs` | class | implemented |  |
+| `BackgroundTaskProgressEventHandler` | class | implemented |  |
+| `BackgroundTaskRegistration` | class | implemented |  |
+| `BackgroundTaskRegistrationGroup` | class | implemented |  |
+| `IBackgroundCondition` | interface | implemented |  |
+| `IBackgroundTask` | interface | implemented |  |
+| `IBackgroundTaskInstance` | interface | implemented |  |
+| `IBackgroundTaskRegistration` | interface | implemented |  |
+| `IBackgroundTrigger` | interface | implemented |  |
 
 ## Windows.ApplicationModel.Contacts
 
@@ -2422,6 +2474,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 |---|---|---|---|
 | `KeyboardCapabilities` | class | implemented |  |
 | `MouseCapabilities` | class | implemented |  |
+| `PenDevice` | class | implemented |  |
 | `TouchCapabilities` | class | implemented |  |
 
 ## Windows.Foundation
@@ -2760,6 +2813,8 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
+| `CoreCursor` | class | implemented |  |
+| `CoreCursorType` | enum | implemented |  |
 | `CoreInputDeviceTypes` | enum | implemented |  |
 | `CorePhysicalKeyStatus` | struct | implemented |  |
 | `CoreVirtualKeyStates` | enum | implemented |  |

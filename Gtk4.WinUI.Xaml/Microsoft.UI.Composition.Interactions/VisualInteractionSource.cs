@@ -82,6 +82,19 @@ public class VisualInteractionSource : CompositionObject, ICompositionInteractio
 		return new VisualInteractionSource(source.Compositor, source);
 	}
 
+	/// <summary>
+	/// An interaction source for the visual of an element (any <see cref="IVisualElement"/> of the layer, the XAML
+	/// elements); throws <see cref="ArgumentException"/> for an object that cannot give its visual.
+	/// </summary>
+	public static VisualInteractionSource CreateFromIVisualElement(IVisualElement source)
+	{
+		if (source == null)
+			throw new ArgumentNullException(nameof(source));
+		if (source is not IVisualElement2 withVisual)
+			throw new ArgumentException("The element cannot give its visual.", nameof(source));
+		return Create(withVisual.GetVisualInternal());
+	}
+
 	/// <summary>The change of the scale by the last input (before the modifiers).</summary>
 	public float DeltaScale => Get<float>("DeltaScale");
 

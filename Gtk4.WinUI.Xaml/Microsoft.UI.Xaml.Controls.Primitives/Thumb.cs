@@ -57,7 +57,7 @@ public delegate void DragCompletedEventHandler(object sender, DragCompletedEvent
 /// <see cref="DragDelta"/> with the pointer's offset from that press point (zero once the owner has moved the thumb
 /// to follow it); the release raises <see cref="DragCompleted"/>. The thumb has no template of its own.
 /// </summary>
-public sealed class Thumb : Control
+public sealed partial class Thumb : Control
 {
 	Point _origin;
 	Point _previous;
@@ -68,7 +68,19 @@ public sealed class Thumb : Control
 	{
 	}
 
-	public bool IsDragging { get; private set; }
+	bool _dragging;
+
+	public bool IsDragging
+	{
+		get => _dragging;
+		private set
+		{
+			if (_dragging == value)
+				return;
+			_dragging = value;
+			RaiseComputedChanged(IsDraggingProperty, !value, value);
+		}
+	}
 
 	bool HasAncestor => ParentCore != null;
 

@@ -9,7 +9,7 @@ namespace Microsoft.UI.Xaml.Controls;
 /// Hosts the items panel of an items control with an optional header and footer above and below it. The control
 /// creates it itself (there are no control templates yet); the panel and the header are laid out vertically.
 /// </summary>
-public sealed class ItemsPresenter : FrameworkElement
+public sealed partial class ItemsPresenter : FrameworkElement
 {
 	ContentPresenter? _headerHost;
 	ContentPresenter? _footerHost;
@@ -89,7 +89,9 @@ public sealed class ItemsPresenter : FrameworkElement
 			children.Remove(_panel.Peer);
 			_panel.SetParentCore(null);
 		}
+		UnhookPanelSnapPoints();
 		_panel = panel;
+		HookPanelSnapPoints();
 		if (panel != null)
 		{
 			children.Insert(_headerHost != null ? 1 : 0, panel.Peer);
@@ -123,6 +125,7 @@ public sealed class ItemsPresenter : FrameworkElement
 		}
 		host.Content = (content is UIElement ? content : TemplateRealizer.Realize(content, template, null, host))
 			?? content;
+		PlayTransitions(host, atStart);
 		return host;
 	}
 }
