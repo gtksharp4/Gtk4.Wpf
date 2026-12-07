@@ -64,7 +64,9 @@ public sealed class FrameworkProfile
 		ProbeType = "Windows.UI.Xaml.Window",
 		ReferenceName = "Windows.UI.Xaml",
 
-		// Namespaces the UWP layer is planned to carry: the XAML framework itself, the core window and input types.
+		// Namespaces the UWP layer carries: the XAML framework itself, the core window and input types, and (exactly)
+		// the namespaces Gtk4.WinUI.Foundation and the Windows.* files of Gtk4.WinUI.Xaml already implement; both are
+		// shared with the UWP layer. Update this list when those assemblies gain a namespace.
 		InScopeNamespacePrefixes = new[]
 		{
 			"Windows.UI.Xaml",
@@ -72,6 +74,35 @@ public sealed class FrameworkProfile
 			"Windows.UI.Input",
 			"Windows.UI.Composition",
 			"Windows.UI.ViewManagement",
+		},
+		InScopeExactNamespaces = new HashSet<string>(StringComparer.Ordinal)
+		{
+			"Windows.ApplicationModel.Contacts",
+			"Windows.ApplicationModel.Core",
+			"Windows.ApplicationModel.DataTransfer",
+			"Windows.ApplicationModel.DataTransfer.DragDrop",
+			"Windows.ApplicationModel.Resources",
+			"Windows.Devices.Geolocation",
+			"Windows.Devices.Input",
+			"Windows.Foundation.Metadata",
+			"Windows.Globalization",
+			"Windows.Globalization.NumberFormatting",
+			"Windows.Graphics.Effects",
+			"Windows.Graphics.Imaging",
+			"Windows.Graphics.Printing",
+			"Windows.Graphics.Printing.OptionDetails",
+			"Windows.Media.Core",
+			"Windows.Media.Playback",
+			"Windows.Storage",
+			"Windows.Storage.FileProperties",
+			"Windows.Storage.Pickers",
+			"Windows.Storage.Provider",
+			"Windows.Storage.Search",
+			"Windows.Storage.Streams",
+			"Windows.System",
+			"Windows.System.Threading",
+			"Windows.UI.Popups",
+			"Windows.UI.StartScreen",
 		},
 	};
 
@@ -92,6 +123,9 @@ public sealed class FrameworkProfile
 	/// <summary>Extra Windows.* namespace prefixes (with their children) counted as in scope.</summary>
 	public string[] InScopeNamespacePrefixes { get; init; } = Array.Empty<string>();
 
+	/// <summary>Windows.* namespaces (exact, without children) the shared foundation layer already implements.</summary>
+	public IReadOnlySet<string> InScopeExactNamespaces { get; init; } = new HashSet<string>();
+
 	public bool IsUwp => Name == "Uwp";
 
 	public static FrameworkProfile Parse(string value) => value.ToLowerInvariant() switch
@@ -107,5 +141,6 @@ public sealed class FrameworkProfile
 				&& name.EndsWith(".Projection", StringComparison.Ordinal)));
 
 	public bool IsInScopeNamespace(string ns) =>
-		InScopeNamespacePrefixes.Any(p => ns == p || ns.StartsWith(p + ".", StringComparison.Ordinal));
+		InScopeExactNamespaces.Contains(ns)
+		|| InScopeNamespacePrefixes.Any(p => ns == p || ns.StartsWith(p + ".", StringComparison.Ordinal));
 }

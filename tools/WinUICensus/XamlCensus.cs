@@ -174,7 +174,7 @@ public sealed class XamlCensus
 	{
 		if (xmlns.StartsWith("using:", StringComparison.Ordinal))
 		{
-			return xmlns.Substring("using:".Length).Split((char)63)[0];
+			return xmlns.Substring("using:".Length).Split('?')[0];
 		}
 
 		if (xmlns.StartsWith("clr-namespace:", StringComparison.Ordinal))

@@ -5,7 +5,7 @@
   "winUi2Version": "2.8.7",
   "winUi3Version": "2.7.0",
   "projects": [
-    {"name": "Windows-universal-samples", "source": "https://github.com/microsoft/Windows-universal-samples", "revision": "4eb2fcb499c5bc549e918920cfd2b64396a650d9", "dir": "Windows-universal-samples", "discover": true, "exclude": ["archived/"]},
+    {"name": "Windows-universal-samples", "source": "https://github.com/microsoft/Windows-universal-samples", "revision": "4eb2fcb499c5bc549e918920cfd2b64396a650d9", "dir": "Windows-universal-samples", "discover": true, "exclude": ["archived/", "SharedContent/Templates/"]},
     {"name": "Xaml-Controls-Gallery-winui2", "source": "https://github.com/microsoft/Xaml-Controls-Gallery (branch winui2)", "revision": "820a8e971adbf88ee587b805a9c9d5bc29c01a73", "dir": "Xaml-Controls-Gallery", "discover": true, "exclude": ["UITests/"]},
     {"name": "Windows-appsample-customers-orders-database", "source": "https://github.com/microsoft/Windows-appsample-customers-orders-database (last UWP commit; master is WinUI 3)", "revision": "40894c4f8659a958e2a23fdd1c3f0bf51a21b0b8", "dir": "Windows-appsample-customers-orders-database", "discover": true}
   ]

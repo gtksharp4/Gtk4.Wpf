@@ -38,7 +38,7 @@ public static class Report
 	}
 
 	public static string ToJson(CensusResult result) =>
-		JsonSerializer.Serialize(result, new JsonSerializerOptions { WriteIndented = result.Framework != "Uwp" });
+		JsonSerializer.Serialize(result, new JsonSerializerOptions { WriteIndented = true });
 
 	public static string ToMarkdown(CensusResult r, int topTypes = 100, int topMembers = 200, int topXaml = 60)
 	{
@@ -80,7 +80,7 @@ public static class Report
 		UsageRows(sb, r.Members.Where(u => u.HandUses > 0).Take(topMembers), withKind: true);
 		if (uwp)
 		{
-			Section(sb, "Windows.UI.Xaml* types used by hand-written code with no same-named WinUI 3 type (kind of the UWP-only surface)",
+			Section(sb, "Windows.UI.Xaml* types used by hand-written code with no same-named WinUI 3 type (the UWP-only surface)",
 				r.Types.Where(u => u.HandUses > 0 && u.NoWinUICounterpart).ToList(), 40);
 		}
 
@@ -105,7 +105,8 @@ public static class Report
 		sb.AppendLine("## Windows.* namespaces outside the " + (uwp ? "planned UWP surface" : "phase-1 contract"));
 		sb.AppendLine();
 		sb.AppendLine(uwp
-			? "Namespaces other than Windows.Foundation(.Collections), Windows.ApplicationModel(.Activation), Windows.UI(.Text), Windows.Graphics and Windows.UI.Xaml*, Core, Input, Composition, ViewManagement."
+			? "Namespaces that neither the phase-1 contract, the XAML framework (Windows.UI.Xaml*, Core, Input, Composition,"
+				+ " ViewManagement) nor the shared Gtk4.WinUI.Foundation / Windows.* files of Gtk4.WinUI.Xaml implement."
 			: "Namespaces other than Windows.Foundation(.Collections), Windows.ApplicationModel(.Activation),");
 		sb.AppendLine(uwp ? "Count = uses of types and members in that namespace." : "Windows.UI(.Text) and Windows.Graphics. Count = uses of types and members in that namespace.");
 		sb.AppendLine();
@@ -130,6 +131,9 @@ public static class Report
 		sb.AppendLine();
 		sb.AppendLine("Classic UWP projects (`TargetPlatformIdentifier=UAP`) compiled from their explicit Compile items against");
 		sb.AppendLine("the reference metadata; XAML compiler output and third-party binaries are absent, so some errors are expected.");
+		sb.AppendLine("A file outside a project's directory (the SharedContent harness) is compiled into every project that includes it so");
+		sb.AppendLine("it binds, but counted once, under the pseudo-project `<source>/(shared files)`; file counts are over unique files, and");
+		sb.AppendLine("the per-project counts are those of each sample's own code (the harness' App and MainPage count as one project).");
 		sb.AppendLine();
 		sb.AppendLine("| Source | Revision | UWP projects | C# files | XAML files | Projects with errors | Errors |");
 		sb.AppendLine("|---|---|---|---|---|---|---|");

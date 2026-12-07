@@ -41,9 +41,10 @@ public sealed class ApiCensus
 			|| p.EndsWith(".g.i.cs", StringComparison.OrdinalIgnoreCase);
 	}
 
-	public void AddCompilation(string project, Compilation compilation)
+	/// <summary>Counts the uses in the compilation's trees; <paramref name="include"/> can leave trees out (already counted).</summary>
+	public void AddCompilation(string project, Compilation compilation, Func<SyntaxTree, bool>? include = null)
 	{
-		foreach (var tree in compilation.SyntaxTrees)
+		foreach (var tree in compilation.SyntaxTrees.Where(t => include == null || include(t)))
 		{
 			var generated = IsGeneratedPath(tree.FilePath);
 			var model = compilation.GetSemanticModel(tree);

@@ -23,7 +23,8 @@ tables are [`census.md`](census.md) and [`census.json`](census.json); the WinUI 
 
 ### Can `MetadataLoadContext` read the `.winmd`? Yes (spike)
 
-Verified by `WinUI2PackageTests` (`tools/WinUICensus.Tests`, skips when the package is not in the NuGet cache):
+Verified by `WinUI2PackageTests` (`tools/WinUICensus.Tests`, which restores `Microsoft.UI.Xaml` 2.8.7 as a `PackageDownload`, so it runs in CI;
+`Committed_keep_list_equals_the_public_types_of_the_winmd` also fails when `winui2-keep-list.txt` goes stale):
 
 * `MetadataLoadContext` loads `Microsoft.UI.Xaml.winmd` directly (core assembly = the runtime's `System.Private.CoreLib`)
   and enumerates 626 types (public and non-public, including `ABI`-style helpers) without error. The winmd references
@@ -43,7 +44,7 @@ Checked out locally under `samples/` for the census; CI's recursive checkout lea
 
 | Path | Repository | Pinned commit | Notes |
 |---|---|---|---|
-| `samples/Windows-universal-samples` | microsoft/Windows-universal-samples | `4eb2fcb499c5bc549e918920cfd2b64396a650d9` (main) | 245 UWP C# projects counted (the `archived/` folder is excluded as stale) |
+| `samples/Windows-universal-samples` | microsoft/Windows-universal-samples | `4eb2fcb499c5bc549e918920cfd2b64396a650d9` (main) | 244 UWP C# projects counted (the stale `archived/` folder and the `SharedContent/Templates` project template are excluded) |
 | `samples/Xaml-Controls-Gallery` | microsoft/Xaml-Controls-Gallery (the repository now redirects to microsoft/WinUI-Gallery), branch `winui2` | `820a8e971adbf88ee587b805a9c9d5bc29c01a73` (2023-10-18) | the UWP + WinUI 2 era of the gallery: one classic project `WinUIGallery.csproj` (`AppUIBasics`, 151 C# files, 124 XAML files, `TargetPlatformVersion` 10.0.18362) |
 | `samples/Windows-appsample-customers-orders-database` | microsoft/Windows-appsample-customers-orders-database | `40894c4f8659a958e2a23fdd1c3f0bf51a21b0b8` (2022-04-20) | **not master**: master was migrated to WinUI 3 on 2022-04-28; this is the last UWP commit. `Contoso.App` (UWP, WCT `DataGrid`, WinUI 2, EF Core Sqlite, Microsoft.Graph) |
 
@@ -65,30 +66,37 @@ the WinUI 2 projection + the .NET runtime. The XAML compiler's output is stood i
 
 Headline (hand-written code), from `census.md`:
 
-* 247 UWP projects, 1,622 C# files, 1,053 XAML files.
-* 1,907 distinct framework types (UWP XAML, WinRT projection, WinUI 2) and 7,015 members used.
+* 246 UWP projects, 1,614 unique C# files, 1,035 unique XAML files.
+* 1,923 distinct framework types (UWP XAML, WinRT projection, WinUI 2) and 7,118 members used.
 * 332 distinct `Windows.UI.Xaml*` types are used; 287 (86 %) have a same-named `Microsoft.UI.Xaml*` type in Windows App SDK 2.7.0,
-  45 do not. Those 45 account for 228 of 8,909 uses (2.6 %). The top ones are `WindowVisibilityChangedEventHandler`,
+  45 do not. Those 45 account for 215 of 8,788 uses (2.4 %). The top ones are `WindowVisibilityChangedEventHandler`,
   `MediaElementState`, `MediaElement`, `CaptureElement`, `AudioCategory`, `Controls.Maps.*`, `WebView`, `InkToolbar`.
 * XAML: 187 distinct `Windows.UI.Xaml*` element types (236 element types in all, the rest being WinUI 2 `Microsoft.UI.Xaml*` types), 16 without a WinUI 3
-  counterpart; `StaticResource` (3,324 uses), `ThemeResource` (1,749), `Binding` (390) and `x:Bind` (964, in 56 projects).
+  counterpart; `StaticResource` (3,253 uses), `ThemeResource` (1,590), `Binding` (388) and `x:Bind` (962, in 20 projects).
 * The most used framework members: `Page.OnNavigatedTo`, `TextBlock.Text`, `CoreDispatcherPriority.Normal`,
-  `CoreDispatcher.RunAsync` (111 projects), `Control.IsEnabled`, `DependencyObject.Dispatcher`, `Window.Current`.
+  `CoreDispatcher.RunAsync` (108 projects), `Control.IsEnabled`, `DependencyObject.Dispatcher`, `Window.Current`.
   The UWP-specific `Window.Current` and `CoreDispatcher` are therefore a required part of the layer, not a
-  corner: 76 and 111 projects.
-* Namespaces outside the planned surface by projects: `Windows.Storage` 115 (partly covered by `Gtk4.WinUI.Foundation`),
-  `Windows.Storage.Streams` 72, `Windows.System` 48, `Windows.ApplicationModel.Background` 43,
-  `Windows.Devices.Enumeration` 41, `Windows.Globalization` 35, `Windows.Storage.Pickers` 34, `Windows.Devices.Sensors` 27.
+  corner: 71 and 108 projects, counted over each sample's own code; the shared harness of the Windows-universal-samples
+  (`SharedContent/cs/App.xaml.cs`, which every sample's `App` uses to set `Window.Current.Content`) is one more project, so the real
+  figure for `Window.Current` is larger than 71.
+* Namespaces outside the planned surface by projects (the namespaces `Gtk4.WinUI.Foundation` and the shared `Windows.*` files
+  already implement, such as `Windows.Storage`, `Windows.Storage.Streams`, `Windows.System` and `Windows.Storage.Pickers`, are in scope
+  and not listed): `Windows.ApplicationModel.Background` 43, `Windows.Devices.Enumeration` 42, `Windows.Devices.Sensors` 27,
+  `Windows.Media.MediaProperties` 21, `Windows.Data.Xml.Dom` 20, `Windows.Security.Cryptography` 20, `Windows.Media.Capture` 18.
+
+Project properties are evaluated before the items are read (`$(SharedContentDir)`, `GetDirectoryNameOfFileAbove`), so the shared
+harness (`App.xaml.cs`, `MainPage.xaml(.cs)`, `Styles.xaml`, `DeviceHelpers.cs`) is compiled into each sample and binds. A file outside a
+project's directory is counted once, under the pseudo-project `<source>/(shared files)`, not once per sample.
 
 Known limits of the census (also in the tool README): no source generators run; the XAML glue declares named fields only
 (no `x:Bind` or `x:Load` members); third-party types and `WindowsRuntimeSystemExtensions` (`AsTask`, `AsAsyncAction`) do not
-bind, so 5,500 compile errors remain (`CS0103` 2,550, `CS1061` 1,818, `CS0246` 691, `CS0117` 609); members are counted by name.
+bind, so 1,072 compile errors remain in 48 projects (`CS0246` 579, `CS0103` 359, `CS0234` 58, `CS0115` 32, `CS1061` 28); members are counted by name.
 The corpus is first-party Microsoft samples: it is a good measure of the platform surface and a poor measure of line-of-business
 usage patterns.
 
 ### Third-party UWP binaries
 
-Of the 247 projects (dependency in the project file, packages.config or project.json, or the namespace used in C# or XAML):
+Of the 246 projects (dependency in the project file, packages.config or project.json, or the namespace used in C# or XAML):
 
 | Family | Projects |
 |---|---|
@@ -96,7 +104,8 @@ Of the 247 projects (dependency in the project file, packages.config or project.
 | WinUI 2 (`Microsoft.UI.Xaml`) | 2 (the XAML Controls Gallery and Contoso) |
 | SharpDX | 2 |
 | Windows Community Toolkit (`Microsoft.Toolkit.Uwp*`) | 1 (Contoso: `DataGrid`) |
-| EF Core, Microsoft.Graph, XAML Behaviors, ColorCode.UWP, NotificationsExtensions | 1 to 2 each |
+| NotificationsExtensions | 2 |
+| EF Core, Microsoft.Graph, XAML Behaviors, ColorCode.UWP | 1 each |
 | CommunityToolkit.*, Telerik | 0 |
 
 Read this as a lower bound: Microsoft's own samples avoid third-party controls. The two projects that are closest to a real

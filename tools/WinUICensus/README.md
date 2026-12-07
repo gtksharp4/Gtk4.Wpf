@@ -72,6 +72,9 @@ commands), [unsupported-apis.md](../../docs/winui/unsupported-apis.md) and
 `packages.config` and `project.json`) and compiles the C# with Roslyn against `Microsoft.Windows.UI.Xaml.dll`,
 `Microsoft.Windows.SDK.NET.dll`, `WinRT.Runtime.dll` and the WinUI 2 `Microsoft.UI.Xaml.Projection.dll`. A generated partial
 class per `x:Class` stands in for the XAML compiler (`InitializeComponent`, one field per `x:Name`).
+Project properties are expanded (`$(SharedContentDir)`, `GetDirectoryNameOfFileAbove`) so shared harness files bind; a file
+outside a project's directory is counted once, under `<source>/(shared files)`. The run stops with exit code 2 when the UWP
+or the Windows App SDK metadata is missing.
 
 ```powershell
 # the corpus is the samples/ submodules; check them out first (git submodule update --init --checkout samples/<name>)

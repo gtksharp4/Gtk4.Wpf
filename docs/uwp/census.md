@@ -9,206 +9,209 @@ Symbols only generated code touches (XAML compiler and WinRT plumbing) are liste
 
 Classic UWP projects (`TargetPlatformIdentifier=UAP`) compiled from their explicit Compile items against
 the reference metadata; XAML compiler output and third-party binaries are absent, so some errors are expected.
+A file outside a project's directory (the SharedContent harness) is compiled into every project that includes it so
+it binds, but counted once, under the pseudo-project `<source>/(shared files)`; file counts are over unique files, and
+the per-project counts are those of each sample's own code (the harness' App and MainPage count as one project).
 
 | Source | Revision | UWP projects | C# files | XAML files | Projects with errors | Errors |
 |---|---|---|---|---|---|---|
-| https://github.com/microsoft/Windows-universal-samples | `4eb2fcb499c5bc549e918920cfd2b64396a650d9` | 245 | 1450 | 919 | 178 | 5503 |
+| https://github.com/microsoft/Windows-universal-samples | `4eb2fcb499c5bc549e918920cfd2b64396a650d9` | 244 | 1442 | 901 | 46 | 772 |
 | https://github.com/microsoft/Xaml-Controls-Gallery (branch winui2) | `820a8e971adbf88ee587b805a9c9d5bc29c01a73` | 1 | 151 | 124 | 1 | 182 |
 | https://github.com/microsoft/Windows-appsample-customers-orders-database (last UWP commit; master is WinUI 3) | `40894c4f8659a958e2a23fdd1c3f0bf51a21b0b8` | 1 | 21 | 10 | 1 | 118 |
 
 Most frequent compiler errors (they measure what the census could not bind):
 
-* CS0103: 2550
-* CS1061: 1818
-* CS0246: 691
-* CS0117: 609
-* CS0234: 84
-* CS0115: 33
+* CS0246: 579
+* CS0103: 359
+* CS0234: 58
+* CS0115: 32
+* CS1061: 28
 * CS0165: 6
-* CS0759: 4
+* CS0104: 3
+* CS0123: 3
 
 Per-project rows are in census.json.
 
 Headline (hand-written code):
 
-* 247 UWP projects, 1622 C# files, 1053 XAML files.
-* 1907 framework types and 7015 members used.
-* 332 distinct Windows.UI.Xaml* types, 287 with a same-named Microsoft.UI.Xaml* type in Windows App SDK 2.7.0, 45 without (228 of 8909 uses).
+* 246 UWP projects, 1614 C# files, 1035 XAML files.
+* 1923 framework types and 7118 members used.
+* 332 distinct Windows.UI.Xaml* types, 287 with a same-named Microsoft.UI.Xaml* type in Windows App SDK 2.7.0, 45 without (215 of 8788 uses).
 * 187 distinct Windows.UI.Xaml* XAML element types, 16 without a WinUI 3 counterpart.
 
-## Top 100 types used by hand-written code (1907 distinct, 1956 with generated code)
+## Top 100 types used by hand-written code (1923 distinct, 1972 with generated code)
 
 | # | Name | Kind | Projects | Uses | gen |
 |---|---|---|---|---|---|
-| 1 | `Windows.UI.Xaml.Controls.Page` | class | 216 | 1104 | 0 |
-| 2 | `Windows.UI.Xaml.RoutedEventArgs` | class | 199 | 1685 | 0 |
-| 3 | `Windows.UI.Xaml.Navigation.NavigationEventArgs` | class | 167 | 679 | 0 |
-| 4 | `Windows.UI.Core.CoreDispatcherPriority` | enum | 115 | 561 | 0 |
-| 5 | `Windows.UI.Xaml.Visibility` | enum | 84 | 700 | 0 |
-| 6 | `Windows.UI.Xaml.Window` | class | 76 | 387 | 0 |
-| 7 | `Windows.Storage.StorageFile` | class | 67 | 259 | 0 |
+| 1 | `Windows.UI.Xaml.Controls.Page` | class | 214 | 1087 | 0 |
+| 2 | `Windows.UI.Xaml.RoutedEventArgs` | class | 197 | 1665 | 0 |
+| 3 | `Windows.UI.Xaml.Navigation.NavigationEventArgs` | class | 165 | 676 | 0 |
+| 4 | `Windows.UI.Core.CoreDispatcherPriority` | enum | 111 | 558 | 0 |
+| 5 | `Windows.UI.Xaml.Visibility` | enum | 82 | 682 | 0 |
+| 6 | `Windows.UI.Xaml.Window` | class | 71 | 365 | 0 |
+| 7 | `Windows.Storage.StorageFile` | class | 66 | 258 | 0 |
 | 8 | `Windows.Storage.ApplicationData` | class | 64 | 269 | 0 |
-| 9 | `Windows.UI.Xaml.Controls.SelectionChangedEventArgs` | class | 49 | 128 | 0 |
-| 10 | `Windows.UI.Xaml.Application` | class | 42 | 92 | 0 |
-| 11 | `Windows.UI.Colors` | class | 38 | 543 | 0 |
-| 12 | `Windows.Devices.Enumeration.DeviceInformation` | class | 38 | 241 | 0 |
-| 13 | `Windows.UI.Xaml.Navigation.NavigatingCancelEventArgs` | class | 38 | 78 | 0 |
-| 14 | `Windows.ApplicationModel.SuspendingEventArgs` | class | 38 | 50 | 0 |
-| 15 | `Windows.UI.Xaml.Controls.Frame` | class | 36 | 278 | 35 |
-| 16 | `Windows.System.Launcher` | class | 36 | 61 | 0 |
-| 17 | `Windows.Storage.StorageFolder` | class | 34 | 80 | 0 |
-| 18 | `Windows.ApplicationModel.Activation.LaunchActivatedEventArgs` | class | 33 | 48 | 0 |
-| 19 | `Windows.UI.Xaml.Media.SolidColorBrush` | class | 32 | 243 | 5 |
-| 20 | `Windows.Storage.Pickers.FileOpenPicker` | class | 32 | 108 | 0 |
-| 21 | `Windows.Foundation.TypedEventHandler<TSender, TResult>` | delegate | 31 | 158 | 0 |
-| 22 | `Windows.UI.Xaml.Navigation.NavigationFailedEventArgs` | class | 29 | 29 | 0 |
-| 23 | `Windows.Storage.CreationCollisionOption` | enum | 28 | 63 | 0 |
-| 24 | `Windows.UI.Xaml.Media.Imaging.BitmapImage` | class | 27 | 98 | 1 |
-| 25 | `Windows.UI.Xaml.FrameworkElement` | class | 27 | 74 | 0 |
-| 26 | `Windows.Storage.Streams.IBuffer` | interface | 26 | 110 | 0 |
-| 27 | `Windows.Storage.Pickers.PickerLocationId` | enum | 26 | 59 | 0 |
-| 28 | `Windows.Foundation.Rect` | struct | 25 | 85 | 0 |
+| 9 | `Windows.UI.Xaml.Controls.SelectionChangedEventArgs` | class | 46 | 126 | 0 |
+| 10 | `Windows.Devices.Enumeration.DeviceInformation` | class | 39 | 243 | 0 |
+| 11 | `Windows.UI.Xaml.Application` | class | 39 | 89 | 0 |
+| 12 | `Windows.UI.Xaml.Navigation.NavigatingCancelEventArgs` | class | 38 | 78 | 0 |
+| 13 | `Windows.ApplicationModel.SuspendingEventArgs` | class | 38 | 50 | 0 |
+| 14 | `Windows.UI.Colors` | class | 37 | 538 | 0 |
+| 15 | `Windows.Storage.StorageFolder` | class | 34 | 80 | 0 |
+| 16 | `Windows.UI.Xaml.Controls.Frame` | class | 33 | 438 | 216 |
+| 17 | `Windows.System.Launcher` | class | 33 | 58 | 0 |
+| 18 | `Windows.Foundation.TypedEventHandler<TSender, TResult>` | delegate | 31 | 158 | 0 |
+| 19 | `Windows.Storage.Pickers.FileOpenPicker` | class | 31 | 106 | 0 |
+| 20 | `Windows.UI.Xaml.Media.SolidColorBrush` | class | 30 | 247 | 5 |
+| 21 | `Windows.ApplicationModel.Activation.LaunchActivatedEventArgs` | class | 30 | 42 | 0 |
+| 22 | `Windows.Storage.CreationCollisionOption` | enum | 28 | 63 | 0 |
+| 23 | `Windows.UI.Xaml.Media.Imaging.BitmapImage` | class | 27 | 98 | 1 |
+| 24 | `Windows.UI.Xaml.FrameworkElement` | class | 27 | 74 | 0 |
+| 25 | `Windows.Storage.Streams.IBuffer` | interface | 26 | 110 | 0 |
+| 26 | `Windows.UI.Xaml.Navigation.NavigationFailedEventArgs` | class | 26 | 26 | 0 |
+| 27 | `Windows.Foundation.Rect` | struct | 25 | 85 | 0 |
+| 28 | `Windows.Storage.Pickers.PickerLocationId` | enum | 25 | 58 | 0 |
 | 29 | `Windows.Storage.Streams.DataWriter` | class | 24 | 79 | 0 |
 | 30 | `Windows.ApplicationModel.Background.IBackgroundTaskInstance` | interface | 24 | 63 | 0 |
-| 31 | `Windows.Storage.FileAccessMode` | enum | 24 | 48 | 0 |
-| 32 | `Windows.UI.Xaml.Controls.HyperlinkButton` | class | 24 | 63 | 34 |
-| 33 | `Windows.UI.Xaml.UIElement` | class | 23 | 120 | 0 |
-| 34 | `Windows.ApplicationModel.Background.BackgroundTaskRegistration` | class | 23 | 84 | 0 |
-| 35 | `Windows.ApplicationModel.Background.IBackgroundTask` | interface | 23 | 34 | 0 |
-| 36 | `Windows.UI.Core.VisibilityChangedEventArgs` | class | 23 | 33 | 0 |
-| 37 | `Windows.UI.Xaml.Controls.Button` | class | 22 | 1094 | 963 |
-| 38 | `Windows.Foundation.Point` | struct | 22 | 85 | 0 |
-| 39 | `Windows.UI.Xaml.Controls.ListBox` | class | 22 | 106 | 62 |
-| 40 | `Windows.UI.Xaml.Data.IValueConverter` | interface | 22 | 43 | 0 |
-| 41 | `Windows.ApplicationModel.Background.BackgroundTaskBuilder` | class | 22 | 39 | 0 |
-| 42 | `Windows.Globalization.ApplicationLanguages` | class | 22 | 34 | 0 |
-| 43 | `Windows.UI.Xaml.Controls.TextBlock` | class | 21 | 1228 | 1163 |
-| 44 | `Windows.UI.Xaml.DispatcherTimer` | class | 21 | 60 | 0 |
-| 45 | `Windows.Storage.Streams.DataReader` | class | 20 | 65 | 0 |
-| 46 | `Windows.Security.Cryptography.CryptographicBuffer` | class | 20 | 57 | 0 |
-| 47 | `Windows.UI.Core.CoreDispatcher` | class | 20 | 52 | 0 |
-| 48 | `Windows.ApplicationModel.Package` | class | 20 | 36 | 0 |
-| 49 | `Windows.ApplicationModel.Activation.ApplicationExecutionState` | enum | 20 | 25 | 0 |
-| 50 | `Windows.Devices.Enumeration.DeviceWatcher` | class | 18 | 158 | 0 |
-| 51 | `Windows.UI.Color` | struct | 18 | 100 | 0 |
-| 52 | `Windows.Storage.FileIO` | class | 18 | 45 | 0 |
-| 53 | `Windows.Storage.Streams.IRandomAccessStream` | interface | 18 | 37 | 0 |
-| 54 | `Windows.Data.Xml.Dom.XmlDocument` | class | 17 | 92 | 0 |
-| 55 | `Windows.Foundation.Size` | struct | 17 | 90 | 0 |
-| 56 | `Windows.ApplicationModel.Background.BackgroundTaskCompletedEventArgs` | class | 17 | 30 | 0 |
-| 57 | `Windows.UI.Xaml.DependencyProperty` | class | 16 | 175 | 0 |
-| 58 | `Windows.UI.Xaml.Controls.ComboBoxItem` | class | 16 | 163 | 55 |
-| 59 | `Windows.UI.Xaml.Controls.UserControl` | class | 16 | 103 | 6 |
+| 31 | `Windows.UI.Xaml.UIElement` | class | 23 | 120 | 0 |
+| 32 | `Windows.ApplicationModel.Background.BackgroundTaskRegistration` | class | 23 | 84 | 0 |
+| 33 | `Windows.Storage.FileAccessMode` | enum | 23 | 47 | 0 |
+| 34 | `Windows.ApplicationModel.Background.IBackgroundTask` | interface | 23 | 34 | 0 |
+| 35 | `Windows.UI.Core.VisibilityChangedEventArgs` | class | 23 | 33 | 0 |
+| 36 | `Windows.UI.Xaml.Controls.Button` | class | 22 | 1094 | 963 |
+| 37 | `Windows.Foundation.Point` | struct | 22 | 85 | 0 |
+| 38 | `Windows.UI.Xaml.Controls.TextBlock` | class | 22 | 2135 | 2068 |
+| 39 | `Windows.UI.Xaml.Data.IValueConverter` | interface | 22 | 43 | 0 |
+| 40 | `Windows.ApplicationModel.Background.BackgroundTaskBuilder` | class | 22 | 39 | 0 |
+| 41 | `Windows.UI.Xaml.DispatcherTimer` | class | 21 | 60 | 0 |
+| 42 | `Windows.UI.Core.CoreDispatcher` | class | 21 | 54 | 0 |
+| 43 | `Windows.UI.Xaml.Controls.HyperlinkButton` | class | 21 | 241 | 215 |
+| 44 | `Windows.Storage.Streams.DataReader` | class | 20 | 65 | 0 |
+| 45 | `Windows.Security.Cryptography.CryptographicBuffer` | class | 20 | 57 | 0 |
+| 46 | `Windows.ApplicationModel.Package` | class | 20 | 36 | 0 |
+| 47 | `Windows.Devices.Enumeration.DeviceWatcher` | class | 19 | 163 | 0 |
+| 48 | `Windows.UI.Color` | struct | 19 | 112 | 0 |
+| 49 | `Windows.UI.Xaml.Controls.ListBox` | class | 19 | 283 | 245 |
+| 50 | `Windows.Globalization.ApplicationLanguages` | class | 19 | 28 | 0 |
+| 51 | `Windows.Storage.FileIO` | class | 18 | 45 | 0 |
+| 52 | `Windows.Storage.Streams.IRandomAccessStream` | interface | 18 | 37 | 0 |
+| 53 | `Windows.UI.Xaml.DependencyProperty` | class | 17 | 177 | 0 |
+| 54 | `Windows.UI.Xaml.Controls.UserControl` | class | 17 | 104 | 6 |
+| 55 | `Windows.Data.Xml.Dom.XmlDocument` | class | 17 | 92 | 0 |
+| 56 | `Windows.Foundation.Size` | struct | 17 | 90 | 0 |
+| 57 | `Windows.ApplicationModel.Background.BackgroundTaskCompletedEventArgs` | class | 17 | 30 | 0 |
+| 58 | `Windows.ApplicationModel.Activation.ApplicationExecutionState` | enum | 17 | 22 | 0 |
+| 59 | `Windows.UI.Xaml.Controls.ComboBoxItem` | class | 16 | 163 | 55 |
 | 60 | `Windows.Media.Capture.MediaCapture` | class | 16 | 68 | 0 |
-| 61 | `Windows.ApplicationModel.Background.BackgroundTaskCancellationReason` | enum | 16 | 24 | 0 |
-| 62 | `Windows.ApplicationModel.Background.IBackgroundTaskRegistration` | interface | 15 | 65 | 0 |
-| 63 | `Windows.Devices.Enumeration.DeviceInformationUpdate` | class | 15 | 44 | 0 |
-| 64 | `Windows.Storage.Streams.InMemoryRandomAccessStream` | class | 15 | 30 | 0 |
-| 65 | `Windows.Graphics.Imaging.BitmapDecoder` | class | 15 | 29 | 0 |
-| 66 | `Windows.ApplicationModel.Background.BackgroundExecutionManager` | class | 15 | 22 | 0 |
-| 67 | `Windows.UI.ViewManagement.ApplicationView` | class | 14 | 73 | 0 |
-| 68 | `Windows.UI.Notifications.ToastNotificationManager` | class | 14 | 64 | 0 |
-| 69 | `Windows.Foundation.Metadata.ApiInformation` | class | 14 | 63 | 0 |
-| 70 | `Windows.Graphics.Display.DisplayInformation` | class | 14 | 51 | 0 |
-| 71 | `Windows.UI.Notifications.ToastNotification` | class | 14 | 34 | 0 |
-| 72 | `Windows.Media.Capture.MediaCaptureInitializationSettings` | class | 14 | 27 | 0 |
-| 73 | `Windows.Storage.Pickers.PickerViewMode` | enum | 14 | 26 | 0 |
-| 74 | `Windows.Graphics.Imaging.BitmapPixelFormat` | enum | 14 | 22 | 0 |
+| 61 | `Windows.Devices.Enumeration.DeviceInformationUpdate` | class | 16 | 46 | 0 |
+| 62 | `Windows.ApplicationModel.Background.BackgroundTaskCancellationReason` | enum | 16 | 24 | 0 |
+| 63 | `Windows.ApplicationModel.Background.IBackgroundTaskRegistration` | interface | 15 | 65 | 0 |
+| 64 | `Windows.Graphics.Imaging.BitmapPixelFormat` | enum | 15 | 30 | 0 |
+| 65 | `Windows.Storage.Streams.InMemoryRandomAccessStream` | class | 15 | 30 | 0 |
+| 66 | `Windows.Graphics.Imaging.BitmapDecoder` | class | 15 | 29 | 0 |
+| 67 | `Windows.ApplicationModel.Background.BackgroundExecutionManager` | class | 15 | 22 | 0 |
+| 68 | `Windows.UI.ViewManagement.ApplicationView` | class | 14 | 73 | 0 |
+| 69 | `Windows.UI.Notifications.ToastNotificationManager` | class | 14 | 64 | 0 |
+| 70 | `Windows.Foundation.Metadata.ApiInformation` | class | 14 | 63 | 0 |
+| 71 | `Windows.Graphics.Display.DisplayInformation` | class | 14 | 51 | 0 |
+| 72 | `Windows.UI.Notifications.ToastNotification` | class | 14 | 34 | 0 |
+| 73 | `Windows.Media.Capture.MediaCaptureInitializationSettings` | class | 14 | 27 | 0 |
+| 74 | `Windows.Storage.Pickers.PickerViewMode` | enum | 14 | 26 | 0 |
 | 75 | `Windows.UI.Popups.MessageDialog` | class | 13 | 122 | 0 |
 | 76 | `Windows.System.VirtualKey` | enum | 13 | 90 | 0 |
 | 77 | `Windows.ApplicationModel.Core.CoreApplication` | class | 13 | 89 | 0 |
-| 78 | `Windows.UI.Core.CoreWindow` | class | 13 | 44 | 0 |
+| 78 | `Windows.UI.Xaml.DependencyObject` | class | 13 | 40 | 0 |
 | 79 | `Windows.ApplicationModel.Activation.IActivatedEventArgs` | interface | 13 | 22 | 0 |
 | 80 | `Windows.UI.Xaml.Media.GeneralTransform` | class | 13 | 18 | 0 |
 | 81 | `Windows.UI.Xaml.Controls.Grid` | class | 12 | 706 | 628 |
-| 82 | `Windows.UI.Xaml.Thickness` | struct | 12 | 50 | 0 |
-| 83 | `Windows.Media.Capture.MediaStreamType` | enum | 12 | 46 | 0 |
-| 84 | `Windows.UI.Xaml.DependencyObject` | class | 12 | 39 | 0 |
-| 85 | `Windows.UI.Xaml.Controls.ComboBox` | class | 12 | 195 | 166 |
-| 86 | `Windows.ApplicationModel.Background.BackgroundTaskDeferral` | class | 12 | 14 | 0 |
-| 87 | `Windows.UI.Xaml.Navigation.NavigationCacheMode` | enum | 12 | 14 | 0 |
-| 88 | `Windows.UI.Xaml.Controls.Symbol` | enum | 11 | 79 | 0 |
-| 89 | `Windows.UI.Xaml.PropertyMetadata` | class | 11 | 65 | 0 |
-| 90 | `Windows.ApplicationModel.Background.BackgroundAccessStatus` | enum | 11 | 53 | 0 |
-| 91 | `Windows.Storage.StorageLibrary` | class | 11 | 24 | 0 |
-| 92 | `Windows.ApplicationModel.Background.BackgroundTaskCompletedEventHandler` | delegate | 11 | 22 | 0 |
-| 93 | `Windows.Security.Cryptography.BinaryStringEncoding` | enum | 11 | 21 | 0 |
-| 94 | `Windows.ApplicationModel.Activation.ActivationKind` | enum | 11 | 15 | 0 |
-| 95 | `Windows.Storage.KnownLibraryId` | enum | 11 | 15 | 0 |
-| 96 | `Windows.Graphics.Imaging.BitmapAlphaMode` | enum | 11 | 13 | 0 |
-| 97 | `Windows.UI.Core.WindowSizeChangedEventArgs` | class | 11 | 12 | 0 |
-| 98 | `Windows.Graphics.Display.DisplayOrientations` | enum | 10 | 90 | 0 |
-| 99 | `Windows.Globalization.Language` | class | 10 | 68 | 0 |
+| 82 | `Windows.UI.Xaml.PropertyMetadata` | class | 12 | 66 | 0 |
+| 83 | `Windows.UI.Xaml.Thickness` | struct | 12 | 50 | 0 |
+| 84 | `Windows.Media.Capture.MediaStreamType` | enum | 12 | 46 | 0 |
+| 85 | `Windows.UI.Core.CoreWindow` | class | 12 | 43 | 0 |
+| 86 | `Windows.UI.Xaml.Controls.ComboBox` | class | 12 | 197 | 168 |
+| 87 | `Windows.Graphics.Imaging.BitmapAlphaMode` | enum | 12 | 17 | 0 |
+| 88 | `Windows.ApplicationModel.Background.BackgroundTaskDeferral` | class | 12 | 14 | 0 |
+| 89 | `Windows.UI.Xaml.Navigation.NavigationCacheMode` | enum | 12 | 14 | 0 |
+| 90 | `Windows.UI.Xaml.Controls.Symbol` | enum | 11 | 79 | 0 |
+| 91 | `Windows.Globalization.Language` | class | 11 | 69 | 0 |
+| 92 | `Windows.ApplicationModel.Background.BackgroundAccessStatus` | enum | 11 | 53 | 0 |
+| 93 | `Windows.Storage.StorageLibrary` | class | 11 | 24 | 0 |
+| 94 | `Windows.ApplicationModel.Background.BackgroundTaskCompletedEventHandler` | delegate | 11 | 22 | 0 |
+| 95 | `Windows.Security.Cryptography.BinaryStringEncoding` | enum | 11 | 21 | 0 |
+| 96 | `Windows.ApplicationModel.Activation.ActivationKind` | enum | 11 | 15 | 0 |
+| 97 | `Windows.Storage.KnownLibraryId` | enum | 11 | 15 | 0 |
+| 98 | `Windows.UI.Core.WindowSizeChangedEventArgs` | class | 11 | 12 | 0 |
+| 99 | `Windows.Graphics.Display.DisplayOrientations` | enum | 10 | 90 | 0 |
 | 100 | `Windows.UI.Core.DispatchedHandler` | delegate | 10 | 66 | 0 |
 
-## Top 200 members used by hand-written code (7015 distinct, 7015 with generated code)
+## Top 200 members used by hand-written code (7118 distinct, 7118 with generated code)
 
 | # | Name | Kind | Projects | Uses | gen |
 |---|---|---|---|---|---|
-| 1 | `Windows.UI.Xaml.Controls.Page.OnNavigatedTo` | method (override) | 156 | 498 | 0 |
-| 2 | `Windows.UI.Xaml.Controls.TextBlock.Text` | property | 125 | 1184 | 0 |
-| 3 | `Windows.UI.Core.CoreDispatcherPriority.Normal` | field | 112 | 523 | 0 |
-| 4 | `Windows.UI.Core.CoreDispatcher.RunAsync` | method | 111 | 536 | 0 |
+| 1 | `Windows.UI.Xaml.Controls.Page.OnNavigatedTo` | method (override) | 154 | 495 | 0 |
+| 2 | `Windows.UI.Xaml.Controls.TextBlock.Text` | property | 124 | 1180 | 0 |
+| 3 | `Windows.UI.Core.CoreDispatcher.RunAsync` | method | 108 | 540 | 0 |
+| 4 | `Windows.UI.Core.CoreDispatcherPriority.Normal` | field | 108 | 518 | 0 |
 | 5 | `Windows.UI.Xaml.Controls.Control.IsEnabled` | property | 98 | 1372 | 0 |
-| 6 | `Windows.UI.Xaml.DependencyObject.Dispatcher` | property | 94 | 453 | 0 |
+| 6 | `Windows.UI.Xaml.DependencyObject.Dispatcher` | property | 94 | 462 | 0 |
 | 7 | `Windows.UI.Xaml.Controls.TextBox.Text` | property | 82 | 698 | 0 |
-| 8 | `Windows.UI.Xaml.Visibility.Visible` | field | 81 | 340 | 0 |
-| 9 | `Windows.UI.Xaml.Visibility.Collapsed` | field | 80 | 346 | 0 |
-| 10 | `Windows.UI.Xaml.UIElement.Visibility` | property | 79 | 597 | 0 |
-| 11 | `Windows.UI.Xaml.Controls.ContentControl.Content` | property | 79 | 314 | 0 |
-| 12 | `Windows.UI.Xaml.Window.Current` | property | 76 | 386 | 0 |
+| 8 | `Windows.UI.Xaml.Visibility.Visible` | field | 79 | 331 | 0 |
+| 9 | `Windows.UI.Xaml.UIElement.Visibility` | property | 78 | 590 | 0 |
+| 10 | `Windows.UI.Xaml.Visibility.Collapsed` | field | 78 | 337 | 0 |
+| 11 | `Windows.UI.Xaml.Controls.ContentControl.Content` | property | 76 | 311 | 0 |
+| 12 | `Windows.UI.Xaml.Window.Current` | property | 71 | 364 | 0 |
 | 13 | `Windows.UI.Xaml.Controls.Page.OnNavigatedFrom` | method (override) | 70 | 210 | 0 |
 | 14 | `Windows.Storage.ApplicationData.Current` | property | 64 | 267 | 0 |
-| 15 | `Windows.UI.Xaml.Controls.Primitives.Selector.SelectedItem` | property | 61 | 213 | 0 |
-| 16 | `Windows.UI.Xaml.Controls.Primitives.Selector.SelectedIndex` | property | 54 | 195 | 0 |
+| 15 | `Windows.UI.Xaml.Controls.Primitives.Selector.SelectedItem` | property | 59 | 210 | 0 |
+| 16 | `Windows.UI.Xaml.Controls.Primitives.Selector.SelectedIndex` | property | 59 | 208 | 0 |
 | 17 | `Windows.UI.Xaml.Controls.Primitives.ToggleButton.IsChecked` | property | 51 | 339 | 0 |
-| 18 | `Windows.UI.Xaml.Controls.ItemsControl.ItemsSource` | property | 51 | 152 | 0 |
-| 19 | `Windows.UI.Xaml.Controls.Frame.Navigate` | method | 46 | 176 | 0 |
+| 18 | `Windows.UI.Xaml.Controls.ItemsControl.ItemsSource` | property | 50 | 151 | 0 |
+| 19 | `Windows.UI.Xaml.Controls.Frame.Navigate` | method | 44 | 176 | 0 |
 | 20 | `Windows.Storage.ApplicationDataContainer.Values` | property | 43 | 258 | 0 |
-| 21 | `Windows.UI.Xaml.FrameworkElement.Tag` | property | 43 | 160 | 0 |
-| 22 | `Windows.Storage.ApplicationData.LocalSettings` | property | 42 | 182 | 0 |
-| 23 | `Windows.Foundation.Rect.Width` | property | 41 | 97 | 0 |
-| 24 | `Windows.UI.Xaml.Controls.Page.OnNavigatingFrom` | method (override) | 38 | 109 | 0 |
+| 21 | `Windows.Storage.ApplicationData.LocalSettings` | property | 42 | 182 | 0 |
+| 22 | `Windows.UI.Xaml.FrameworkElement.Tag` | property | 40 | 157 | 0 |
+| 23 | `Windows.UI.Xaml.Controls.Page.OnNavigatingFrom` | method (override) | 38 | 109 | 0 |
+| 24 | `Windows.Foundation.Rect.Width` | property | 38 | 91 | 0 |
 | 25 | `Windows.UI.Xaml.Documents.Run.Text` | property | 37 | 135 | 0 |
-| 26 | `Windows.UI.Xaml.Window.Activate` | method | 36 | 62 | 0 |
-| 27 | `Windows.Devices.Enumeration.DeviceInformation.Id` | property | 35 | 150 | 0 |
-| 28 | `Windows.System.Launcher.LaunchUriAsync` | method | 35 | 51 | 0 |
-| 29 | `Windows.UI.Xaml.Window.Content` | property | 33 | 124 | 0 |
-| 30 | `Windows.UI.Xaml.Media.SolidColorBrush..ctor` | constructor | 32 | 210 | 0 |
-| 31 | `Windows.Storage.Pickers.FileOpenPicker.FileTypeFilter` | property | 32 | 102 | 0 |
-| 32 | `Windows.Storage.Pickers.FileOpenPicker..ctor` | constructor | 32 | 60 | 0 |
-| 33 | `Windows.UI.Xaml.Controls.ItemsControl.Items` | property | 31 | 239 | 0 |
-| 34 | `Windows.UI.Xaml.Controls.Frame..ctor` | constructor | 31 | 60 | 0 |
-| 35 | `Windows.ApplicationModel.SuspendingDeferral.Complete` | method | 31 | 35 | 0 |
-| 36 | `Windows.ApplicationModel.SuspendingEventArgs.SuspendingOperation` | property | 31 | 34 | 0 |
-| 37 | `Windows.ApplicationModel.SuspendingOperation.GetDeferral` | method | 31 | 34 | 0 |
-| 38 | `Windows.UI.Xaml.FrameworkElement.ActualHeight` | property | 30 | 73 | 0 |
-| 39 | `Windows.Storage.Pickers.FileOpenPicker.PickSingleFileAsync` | method | 30 | 54 | 0 |
-| 40 | `Windows.UI.Xaml.Application.OnLaunched` | method (override) | 30 | 30 | 0 |
-| 41 | `Windows.UI.Colors.Red` | property | 29 | 54 | 0 |
-| 42 | `Windows.UI.Xaml.Navigation.NavigationFailedEventArgs.SourcePageType` | property | 29 | 29 | 0 |
-| 43 | `Windows.UI.Xaml.Window.Bounds` | property | 28 | 49 | 0 |
-| 44 | `Windows.UI.Xaml.Controls.Frame.NavigationFailed` | event | 28 | 33 | 0 |
-| 45 | `Windows.Storage.ApplicationData.LocalFolder` | property | 27 | 62 | 0 |
-| 46 | `Windows.UI.Xaml.Media.Imaging.BitmapImage..ctor` | constructor | 27 | 56 | 0 |
-| 47 | `Windows.ApplicationModel.Activation.LaunchActivatedEventArgs.Arguments` | property | 27 | 34 | 0 |
-| 48 | `Windows.UI.Xaml.FrameworkElement.ActualWidth` | property | 26 | 70 | 0 |
-| 49 | `Windows.UI.Xaml.Application.Suspending` | event | 26 | 36 | 0 |
-| 50 | `Windows.UI.Xaml.Controls.ItemCollection.Add` | method | 25 | 107 | 0 |
-| 51 | `Windows.Storage.StorageFolder.CreateFileAsync` | method | 25 | 53 | 0 |
-| 52 | `Windows.UI.Colors.Green` | property | 25 | 51 | 0 |
-| 53 | `Windows.Storage.Streams.DataWriter..ctor` | constructor | 24 | 48 | 0 |
-| 54 | `Windows.Storage.Pickers.FileOpenPicker.SuggestedStartLocation` | property | 24 | 45 | 0 |
-| 55 | `Windows.UI.Xaml.FrameworkElement.DataContext` | property | 23 | 61 | 0 |
-| 56 | `Windows.UI.Xaml.Navigation.NavigationEventArgs.Parameter` | property | 23 | 59 | 0 |
-| 57 | `Windows.Storage.StorageFile.OpenAsync` | method | 23 | 47 | 0 |
+| 26 | `Windows.UI.Xaml.Application.Suspending` | event | 37 | 65 | 0 |
+| 27 | `Windows.Devices.Enumeration.DeviceInformation.Id` | property | 36 | 151 | 0 |
+| 28 | `Windows.UI.Xaml.Window.Activate` | method | 33 | 59 | 0 |
+| 29 | `Windows.UI.Xaml.Controls.ItemsControl.Items` | property | 32 | 243 | 0 |
+| 30 | `Windows.System.Launcher.LaunchUriAsync` | method | 32 | 48 | 0 |
+| 31 | `Windows.UI.Xaml.Application.Current` | property | 31 | 133 | 0 |
+| 32 | `Windows.Storage.Pickers.FileOpenPicker.FileTypeFilter` | property | 31 | 97 | 0 |
+| 33 | `Windows.Storage.Pickers.FileOpenPicker..ctor` | constructor | 31 | 59 | 0 |
+| 34 | `Windows.ApplicationModel.SuspendingDeferral.Complete` | method | 31 | 35 | 0 |
+| 35 | `Windows.ApplicationModel.SuspendingEventArgs.SuspendingOperation` | property | 31 | 34 | 0 |
+| 36 | `Windows.ApplicationModel.SuspendingOperation.GetDeferral` | method | 31 | 34 | 0 |
+| 37 | `Windows.UI.Xaml.Media.SolidColorBrush..ctor` | constructor | 30 | 205 | 0 |
+| 38 | `Windows.UI.Xaml.Window.Content` | property | 30 | 112 | 0 |
+| 39 | `Windows.UI.Xaml.FrameworkElement.ActualHeight` | property | 30 | 73 | 0 |
+| 40 | `Windows.Storage.Pickers.FileOpenPicker.PickSingleFileAsync` | method | 29 | 53 | 0 |
+| 41 | `Windows.UI.Xaml.Controls.Frame..ctor` | constructor | 28 | 54 | 0 |
+| 42 | `Windows.Storage.ApplicationData.LocalFolder` | property | 27 | 62 | 0 |
+| 43 | `Windows.UI.Xaml.Media.Imaging.BitmapImage..ctor` | constructor | 27 | 56 | 0 |
+| 44 | `Windows.UI.Colors.Red` | property | 27 | 52 | 0 |
+| 45 | `Windows.UI.Xaml.Application.OnLaunched` | method (override) | 27 | 27 | 0 |
+| 46 | `Windows.UI.Xaml.FrameworkElement.ActualWidth` | property | 26 | 70 | 0 |
+| 47 | `Windows.UI.Xaml.Navigation.NavigationFailedEventArgs.SourcePageType` | property | 26 | 26 | 0 |
+| 48 | `Windows.UI.Xaml.Controls.ItemCollection.Add` | method | 25 | 107 | 0 |
+| 49 | `Windows.Storage.StorageFolder.CreateFileAsync` | method | 25 | 53 | 0 |
+| 50 | `Windows.UI.Xaml.Window.Bounds` | property | 25 | 43 | 0 |
+| 51 | `Windows.UI.Xaml.Controls.Frame.NavigationFailed` | event | 25 | 27 | 0 |
+| 52 | `Windows.Storage.Streams.DataWriter..ctor` | constructor | 24 | 48 | 0 |
+| 53 | `Windows.ApplicationModel.Activation.LaunchActivatedEventArgs.Arguments` | property | 24 | 31 | 0 |
+| 54 | `Windows.UI.Xaml.FrameworkElement.DataContext` | property | 23 | 61 | 0 |
+| 55 | `Windows.UI.Xaml.Navigation.NavigationEventArgs.Parameter` | property | 23 | 59 | 0 |
+| 56 | `Windows.UI.Colors.Green` | property | 23 | 48 | 0 |
+| 57 | `Windows.Storage.Pickers.FileOpenPicker.SuggestedStartLocation` | property | 23 | 44 | 0 |
 | 58 | `Windows.ApplicationModel.Background.IBackgroundTask.Run` | method (implements) | 23 | 31 | 0 |
 | 59 | `Windows.Storage.StorageFile.Name` | property | 22 | 99 | 0 |
-| 60 | `Windows.UI.Xaml.Data.IValueConverter.Convert` | method (implements) | 22 | 35 | 0 |
-| 61 | `Windows.UI.Xaml.Data.IValueConverter.ConvertBack` | method (implements) | 22 | 35 | 0 |
-| 62 | `Windows.UI.Core.VisibilityChangedEventArgs.Visible` | property | 22 | 33 | 0 |
-| 63 | `Windows.Devices.Enumeration.DeviceInformation.FindAllAsync` | method | 22 | 32 | 0 |
-| 64 | `Windows.Globalization.ApplicationLanguages.Languages` | property | 22 | 31 | 0 |
+| 60 | `Windows.Storage.StorageFile.OpenAsync` | method | 22 | 46 | 0 |
+| 61 | `Windows.UI.Xaml.Data.IValueConverter.Convert` | method (implements) | 22 | 35 | 0 |
+| 62 | `Windows.UI.Xaml.Data.IValueConverter.ConvertBack` | method (implements) | 22 | 35 | 0 |
+| 63 | `Windows.UI.Core.VisibilityChangedEventArgs.Visible` | property | 22 | 33 | 0 |
+| 64 | `Windows.Devices.Enumeration.DeviceInformation.FindAllAsync` | method | 22 | 32 | 0 |
 | 65 | `Windows.ApplicationModel.Background.BackgroundTaskBuilder.Register` | method | 22 | 29 | 0 |
 | 66 | `Windows.ApplicationModel.Background.BackgroundTaskBuilder.SetTrigger` | method | 22 | 29 | 0 |
 | 67 | `Windows.ApplicationModel.Background.BackgroundTaskBuilder..ctor` | constructor | 22 | 28 | 0 |
@@ -222,174 +225,174 @@ Headline (hand-written code):
 | 75 | `Windows.UI.Xaml.DispatcherTimer..ctor` | constructor | 21 | 29 | 0 |
 | 76 | `Windows.ApplicationModel.Background.BackgroundTaskBuilder.Name` | property | 21 | 28 | 0 |
 | 77 | `Windows.UI.Xaml.Controls.Page.Frame` | property | 20 | 98 | 0 |
-| 78 | `Windows.UI.Xaml.Application.Current` | property | 20 | 84 | 0 |
-| 79 | `Windows.UI.Xaml.FrameworkElement.Width` | property | 20 | 70 | 0 |
-| 80 | `Windows.UI.Xaml.DispatcherTimer.Stop` | method | 20 | 58 | 0 |
-| 81 | `Windows.ApplicationModel.Package.Current` | property | 20 | 33 | 0 |
-| 82 | `Windows.ApplicationModel.Background.BackgroundTaskBuilder.TaskEntryPoint` | property | 20 | 26 | 0 |
-| 83 | `Windows.UI.Xaml.FrameworkElement.Language` | property | 20 | 25 | 0 |
-| 84 | `Windows.UI.Xaml.Controls.Border.Background` | property | 19 | 75 | 0 |
-| 85 | `Windows.Foundation.Rect.Height` | property | 19 | 52 | 0 |
+| 78 | `Windows.UI.Xaml.FrameworkElement.Width` | property | 20 | 70 | 0 |
+| 79 | `Windows.UI.Xaml.DispatcherTimer.Stop` | method | 20 | 58 | 0 |
+| 80 | `Windows.ApplicationModel.Package.Current` | property | 20 | 33 | 0 |
+| 81 | `Windows.ApplicationModel.Background.BackgroundTaskBuilder.TaskEntryPoint` | property | 20 | 26 | 0 |
+| 82 | `Windows.UI.Xaml.DependencyObject.SetValue` | method | 19 | 107 | 0 |
+| 83 | `Windows.Foundation.Rect.Height` | property | 19 | 52 | 0 |
+| 84 | `Windows.UI.Xaml.Controls.Image.Source` | property | 19 | 45 | 0 |
+| 85 | `Windows.Devices.Enumeration.DeviceInformation.CreateWatcher` | method | 19 | 40 | 0 |
 | 86 | `Windows.Foundation.Point..ctor` | constructor | 19 | 39 | 0 |
-| 87 | `Windows.Foundation.Rect..ctor` | constructor | 19 | 28 | 0 |
-| 88 | `Windows.ApplicationModel.Background.IBackgroundTaskInstance.TriggerDetails` | property | 19 | 23 | 0 |
-| 89 | `Windows.ApplicationModel.Activation.ApplicationExecutionState.Terminated` | field | 19 | 19 | 0 |
-| 90 | `Windows.UI.Xaml.DependencyObject.SetValue` | method | 18 | 106 | 0 |
-| 91 | `Windows.UI.Xaml.Window.VisibilityChanged` | event | 18 | 71 | 0 |
-| 92 | `Windows.UI.Xaml.Controls.SplitView.IsPaneOpen` | property | 18 | 57 | 0 |
-| 93 | `Windows.UI.Xaml.Controls.Image.Source` | property | 18 | 43 | 0 |
-| 94 | `Windows.Devices.Enumeration.DeviceInformation.CreateWatcher` | method | 18 | 39 | 0 |
-| 95 | `Windows.Devices.Enumeration.DeviceWatcher.Added` | event | 18 | 35 | 0 |
-| 96 | `Windows.Devices.Enumeration.DeviceWatcher.Start` | method | 18 | 27 | 0 |
-| 97 | `Windows.Storage.StorageFile.GetFileFromApplicationUriAsync` | method | 18 | 25 | 0 |
-| 98 | `Windows.Storage.Streams.DataWriter.StoreAsync` | method | 18 | 22 | 0 |
-| 99 | `Windows.ApplicationModel.Activation.LaunchActivatedEventArgs.PreviousExecutionState` | property | 18 | 20 | 0 |
-| 100 | `Windows.UI.Xaml.Controls.ToggleSwitch.IsOn` | property | 17 | 79 | 0 |
-| 101 | `Windows.UI.Xaml.Controls.ItemCollection.Clear` | method | 17 | 60 | 0 |
-| 102 | `Windows.UI.Xaml.Controls.UIElementCollection.Add` | method | 17 | 48 | 0 |
-| 103 | `Windows.Storage.FileAccessMode.Read` | field | 17 | 34 | 0 |
-| 104 | `System.WindowsRuntimeSystemExtensions.AsTask` | method | 16 | 67 | 0 |
-| 105 | `Windows.UI.Xaml.Controls.Primitives.Selector.SelectedValue` | property | 16 | 56 | 0 |
-| 106 | `Windows.UI.Xaml.FrameworkElement.Height` | property | 16 | 55 | 0 |
-| 107 | `Windows.UI.Core.CoreWindow.Dispatcher` | property | 16 | 43 | 0 |
+| 87 | `Windows.Devices.Enumeration.DeviceWatcher.Added` | event | 19 | 36 | 0 |
+| 88 | `Windows.Devices.Enumeration.DeviceWatcher.Start` | method | 19 | 28 | 0 |
+| 89 | `Windows.Foundation.Rect..ctor` | constructor | 19 | 28 | 0 |
+| 90 | `Windows.Globalization.ApplicationLanguages.Languages` | property | 19 | 25 | 0 |
+| 91 | `Windows.ApplicationModel.Background.IBackgroundTaskInstance.TriggerDetails` | property | 19 | 23 | 0 |
+| 92 | `Windows.UI.Xaml.Controls.Border.Background` | property | 18 | 73 | 0 |
+| 93 | `Windows.UI.Xaml.Window.VisibilityChanged` | event | 18 | 71 | 0 |
+| 94 | `Windows.UI.Xaml.Controls.ItemCollection.Clear` | method | 18 | 61 | 0 |
+| 95 | `Windows.Storage.StorageFile.GetFileFromApplicationUriAsync` | method | 18 | 25 | 0 |
+| 96 | `Windows.Storage.Streams.DataWriter.StoreAsync` | method | 18 | 22 | 0 |
+| 97 | `Windows.UI.Xaml.Controls.ToggleSwitch.IsOn` | property | 17 | 79 | 0 |
+| 98 | `System.WindowsRuntimeSystemExtensions.AsTask` | method | 17 | 68 | 0 |
+| 99 | `Windows.UI.Xaml.FrameworkElement.Height` | property | 17 | 56 | 0 |
+| 100 | `Windows.UI.Xaml.Controls.SplitView.IsPaneOpen` | property | 17 | 54 | 0 |
+| 101 | `Windows.UI.Xaml.Controls.UIElementCollection.Add` | method | 17 | 48 | 0 |
+| 102 | `Windows.UI.Xaml.Application.Resuming` | event | 17 | 41 | 0 |
+| 103 | `Windows.Devices.Enumeration.DeviceWatcher.Stop` | method | 17 | 26 | 0 |
+| 104 | `Windows.UI.Xaml.FrameworkElement.Language` | property | 17 | 19 | 0 |
+| 105 | `Windows.UI.Xaml.DependencyObject.GetValue` | method | 16 | 89 | 0 |
+| 106 | `Windows.UI.Xaml.Controls.Primitives.Selector.SelectedValue` | property | 16 | 56 | 0 |
+| 107 | `Windows.Storage.FileAccessMode.Read` | field | 16 | 33 | 0 |
 | 108 | `Windows.Storage.StorageFile.Path` | property | 16 | 33 | 0 |
 | 109 | `Windows.Storage.StorageFolder.GetFileAsync` | method | 16 | 30 | 0 |
-| 110 | `Windows.Devices.Enumeration.DeviceWatcher.Stop` | method | 16 | 25 | 0 |
+| 110 | `Windows.Devices.Enumeration.DeviceWatcher.Removed` | event | 16 | 29 | 0 |
 | 111 | `Windows.Media.Capture.MediaCapture..ctor` | constructor | 16 | 21 | 0 |
 | 112 | `Windows.Media.Capture.MediaCapture.InitializeAsync` | method | 16 | 21 | 0 |
 | 113 | `Windows.ApplicationModel.Background.IBackgroundTaskInstance.Canceled` | event | 16 | 17 | 0 |
-| 114 | `Windows.Foundation.Size.Width` | property | 15 | 107 | 0 |
-| 115 | `Windows.UI.Xaml.DependencyObject.GetValue` | method | 15 | 88 | 0 |
+| 114 | `Windows.ApplicationModel.Activation.ApplicationExecutionState.Terminated` | field | 16 | 16 | 0 |
+| 115 | `Windows.Foundation.Size.Width` | property | 15 | 107 | 0 |
 | 116 | `Windows.Foundation.Point.Y` | property | 15 | 78 | 0 |
 | 117 | `Windows.Foundation.Point.X` | property | 15 | 75 | 0 |
-| 118 | `Windows.Storage.Streams.DataWriter.WriteString` | method | 15 | 29 | 0 |
-| 119 | `Windows.Devices.Enumeration.DeviceWatcher.Removed` | event | 15 | 28 | 0 |
+| 118 | `Windows.UI.Core.CoreWindow.Dispatcher` | property | 15 | 36 | 0 |
+| 119 | `Windows.Storage.Streams.DataWriter.WriteString` | method | 15 | 29 | 0 |
 | 120 | `Windows.ApplicationModel.Background.IBackgroundTaskRegistration.Unregister` | method | 15 | 24 | 0 |
 | 121 | `Windows.Storage.Streams.InMemoryRandomAccessStream..ctor` | constructor | 15 | 23 | 0 |
 | 122 | `Windows.ApplicationModel.Background.BackgroundExecutionManager.RequestAccessAsync` | method | 15 | 20 | 0 |
 | 123 | `Windows.UI.Xaml.UIElement.TransformToVisual` | method | 15 | 20 | 0 |
-| 124 | `Windows.Graphics.Imaging.BitmapDecoder.CreateAsync` | method | 15 | 17 | 0 |
-| 125 | `Windows.Foundation.Size.Height` | property | 14 | 90 | 0 |
-| 126 | `Windows.UI.ViewManagement.ApplicationView.GetForCurrentView` | method | 14 | 58 | 0 |
-| 127 | `Windows.Devices.Enumeration.DeviceInformation.Name` | property | 14 | 44 | 0 |
-| 128 | `Windows.Devices.Enumeration.DeviceInformationUpdate.Id` | property | 14 | 35 | 0 |
-| 129 | `Windows.Storage.Streams.DataReader.ReadString` | method | 14 | 26 | 0 |
-| 130 | `Windows.ApplicationModel.Background.BackgroundTaskDeferral.Complete` | method | 14 | 25 | 0 |
-| 131 | `Windows.Storage.Streams.DataReader.LoadAsync` | method | 14 | 23 | 0 |
-| 132 | `Windows.Media.Capture.MediaCaptureInitializationSettings..ctor` | constructor | 14 | 19 | 0 |
-| 133 | `Windows.ApplicationModel.Package.InstalledLocation` | property | 14 | 18 | 0 |
-| 134 | `Windows.Graphics.Display.DisplayInformation.GetForCurrentView` | method | 14 | 17 | 0 |
-| 135 | `Windows.Storage.Streams.DataReader..ctor` | constructor | 14 | 17 | 0 |
-| 136 | `Windows.UI.Notifications.ToastNotification..ctor` | constructor | 14 | 17 | 0 |
-| 137 | `Windows.ApplicationModel.Background.IBackgroundTaskInstance.GetDeferral` | method | 14 | 16 | 0 |
-| 138 | `Windows.UI.Popups.MessageDialog.ShowAsync` | method | 13 | 108 | 0 |
-| 139 | `Windows.UI.Popups.MessageDialog..ctor` | constructor | 13 | 107 | 0 |
-| 140 | `Windows.Media.Capture.MediaCapture.VideoDeviceController` | property | 13 | 70 | 0 |
-| 141 | `Windows.Foundation.Size..ctor` | constructor | 13 | 36 | 0 |
-| 142 | `Windows.UI.Xaml.Controls.Frame.GoBack` | method | 13 | 28 | 0 |
-| 143 | `Windows.Storage.Pickers.FileOpenPicker.ViewMode` | property | 13 | 25 | 0 |
-| 144 | `Windows.Storage.FileIO.ReadTextAsync` | method | 13 | 19 | 0 |
-| 145 | `Windows.Storage.Pickers.PickerLocationId.PicturesLibrary` | field | 13 | 18 | 0 |
-| 146 | `Windows.Devices.Enumeration.DeviceWatcher.EnumerationCompleted` | event | 13 | 16 | 0 |
-| 147 | `Windows.UI.Notifications.ToastNotificationManager.CreateToastNotifier` | method | 13 | 14 | 0 |
-| 148 | `Windows.UI.Notifications.ToastNotifier.Show` | method | 13 | 14 | 0 |
-| 149 | `Windows.UI.Xaml.DependencyProperty.Register` | method | 12 | 66 | 0 |
-| 150 | `Windows.Media.Capture.MediaStreamType.VideoPreview` | field | 12 | 33 | 0 |
-| 151 | `Windows.Storage.Streams.DataWriter.DetachBuffer` | method | 12 | 24 | 0 |
-| 152 | `Windows.UI.Xaml.Controls.CaptureElement.Source` | property | 12 | 24 | 0 |
-| 153 | `Windows.Storage.CreationCollisionOption.GenerateUniqueName` | field | 12 | 23 | 0 |
-| 154 | `Windows.Storage.Pickers.PickerViewMode.Thumbnail` | field | 12 | 21 | 0 |
-| 155 | `Windows.Data.Xml.Dom.IXmlNode.AppendChild` | method | 12 | 20 | 0 |
-| 156 | `Windows.Storage.CreationCollisionOption.ReplaceExisting` | field | 12 | 20 | 0 |
-| 157 | `Windows.UI.Xaml.Media.GeneralTransform.TransformPoint` | method | 12 | 16 | 0 |
-| 158 | `Windows.Media.Capture.MediaCapture.StopPreviewAsync` | method | 12 | 14 | 0 |
-| 159 | `Windows.UI.Xaml.Controls.Page.NavigationCacheMode` | property | 12 | 14 | 0 |
-| 160 | `Windows.Media.Capture.MediaCapture.Dispose` | method | 12 | 13 | 0 |
-| 161 | `Windows.Media.Capture.MediaCapture.StartPreviewAsync` | method | 12 | 13 | 0 |
-| 162 | `Windows.UI.Xaml.PropertyMetadata..ctor` | constructor | 11 | 65 | 0 |
-| 163 | `Windows.Devices.Enumeration.DeviceInformation.EnclosureLocation` | property | 11 | 45 | 0 |
-| 164 | `Windows.Storage.Streams.IBuffer.Length` | property | 11 | 42 | 0 |
-| 165 | `Windows.UI.Xaml.Thickness..ctor` | constructor | 11 | 34 | 0 |
-| 166 | `Windows.Data.Xml.Dom.XmlDocument..ctor` | constructor | 11 | 33 | 0 |
-| 167 | `Windows.UI.Colors.Blue` | property | 11 | 33 | 0 |
-| 168 | `Windows.Foundation.Rect.X` | property | 11 | 31 | 0 |
-| 169 | `Windows.Foundation.Rect.Y` | property | 11 | 30 | 0 |
-| 170 | `Windows.UI.Xaml.UIElement.RenderTransform` | property | 11 | 28 | 0 |
-| 171 | `Windows.Foundation.Metadata.ApiInformation.IsTypePresent` | method | 11 | 25 | 0 |
-| 172 | `Windows.UI.Xaml.Window.SizeChanged` | event | 11 | 24 | 0 |
-| 173 | `Windows.Security.Cryptography.BinaryStringEncoding.Utf8` | field | 11 | 21 | 0 |
-| 174 | `Windows.UI.Xaml.Application.Resuming` | event | 11 | 21 | 0 |
-| 175 | `Windows.Media.Capture.MediaCapture.Failed` | event | 11 | 19 | 0 |
-| 176 | `Windows.Devices.Enumeration.DeviceInformation.Properties` | property | 11 | 18 | 0 |
-| 177 | `Windows.UI.Core.CoreDispatcher.HasThreadAccess` | property | 11 | 17 | 0 |
-| 178 | `Windows.ApplicationModel.Background.BackgroundAccessStatus.AllowedSubjectToSystemPolicy` | field | 11 | 16 | 0 |
-| 179 | `Windows.ApplicationModel.Background.BackgroundAccessStatus.AlwaysAllowed` | field | 11 | 16 | 0 |
-| 180 | `Windows.Media.Devices.VideoDeviceController.GetMediaStreamProperties` | method | 11 | 16 | 0 |
-| 181 | `Windows.Storage.KnownLibraryId.Pictures` | field | 11 | 15 | 0 |
-| 182 | `Windows.Storage.StorageLibrary.GetLibraryAsync` | method | 11 | 15 | 0 |
-| 183 | `Windows.ApplicationModel.Activation.IActivatedEventArgs.Kind` | property | 11 | 14 | 0 |
-| 184 | `Windows.Graphics.Imaging.BitmapPixelFormat.Bgra8` | field | 11 | 14 | 0 |
-| 185 | `Windows.UI.Xaml.Controls.Primitives.ButtonBase.Click` | event | 10 | 64 | 0 |
-| 186 | `Windows.UI.Xaml.FrameworkElement.Margin` | property | 10 | 47 | 0 |
-| 187 | `Windows.Devices.Enumeration.DeviceWatcher.Status` | property | 10 | 44 | 0 |
-| 188 | `Windows.UI.Color.FromArgb` | method | 10 | 41 | 0 |
-| 189 | `Windows.ApplicationModel.Background.IBackgroundTaskRegistration.Completed` | event | 10 | 38 | 0 |
-| 190 | `Windows.UI.Xaml.Controls.ItemCollection.Count` | property | 10 | 37 | 0 |
-| 191 | `Windows.UI.Xaml.FrameworkElement.FindName` | method | 10 | 36 | 0 |
-| 192 | `Windows.ApplicationModel.Background.IBackgroundTaskInstance.Task` | property | 10 | 34 | 0 |
-| 193 | `Windows.Graphics.Display.DisplayOrientations.Portrait` | field | 10 | 32 | 0 |
-| 194 | `Windows.Data.Xml.Dom.XmlDocument.LoadXml` | method | 10 | 31 | 0 |
-| 195 | `Windows.UI.Colors.White` | property | 10 | 31 | 0 |
-| 196 | `Windows.UI.Core.SystemNavigationManager.GetForCurrentView` | method | 10 | 30 | 0 |
-| 197 | `Windows.Devices.Enumeration.EnclosureLocation.Panel` | property | 10 | 29 | 0 |
-| 198 | `Windows.UI.Xaml.FrameworkElement.Loaded` | event | 10 | 28 | 0 |
-| 199 | `Windows.Media.MediaProperties.VideoEncodingProperties.Width` | property | 10 | 24 | 0 |
-| 200 | `Windows.UI.Core.SystemNavigationManager.AppViewBackButtonVisibility` | property | 10 | 23 | 0 |
+| 124 | `Windows.ApplicationModel.Activation.LaunchActivatedEventArgs.PreviousExecutionState` | property | 15 | 17 | 0 |
+| 125 | `Windows.Graphics.Imaging.BitmapDecoder.CreateAsync` | method | 15 | 17 | 0 |
+| 126 | `Windows.Foundation.Size.Height` | property | 14 | 90 | 0 |
+| 127 | `Windows.UI.ViewManagement.ApplicationView.GetForCurrentView` | method | 14 | 58 | 0 |
+| 128 | `Windows.Devices.Enumeration.DeviceInformation.Name` | property | 14 | 44 | 0 |
+| 129 | `Windows.Devices.Enumeration.DeviceInformationUpdate.Id` | property | 14 | 35 | 0 |
+| 130 | `Windows.Storage.Streams.DataReader.ReadString` | method | 14 | 26 | 0 |
+| 131 | `Windows.ApplicationModel.Background.BackgroundTaskDeferral.Complete` | method | 14 | 25 | 0 |
+| 132 | `Windows.Storage.Streams.DataReader.LoadAsync` | method | 14 | 23 | 0 |
+| 133 | `Windows.Media.Capture.MediaCaptureInitializationSettings..ctor` | constructor | 14 | 19 | 0 |
+| 134 | `Windows.ApplicationModel.Package.InstalledLocation` | property | 14 | 18 | 0 |
+| 135 | `Windows.Devices.Enumeration.DeviceWatcher.EnumerationCompleted` | event | 14 | 17 | 0 |
+| 136 | `Windows.Graphics.Display.DisplayInformation.GetForCurrentView` | method | 14 | 17 | 0 |
+| 137 | `Windows.Storage.Streams.DataReader..ctor` | constructor | 14 | 17 | 0 |
+| 138 | `Windows.UI.Notifications.ToastNotification..ctor` | constructor | 14 | 17 | 0 |
+| 139 | `Windows.ApplicationModel.Background.IBackgroundTaskInstance.GetDeferral` | method | 14 | 16 | 0 |
+| 140 | `Windows.UI.Popups.MessageDialog.ShowAsync` | method | 13 | 108 | 0 |
+| 141 | `Windows.UI.Popups.MessageDialog..ctor` | constructor | 13 | 107 | 0 |
+| 142 | `Windows.Media.Capture.MediaCapture.VideoDeviceController` | property | 13 | 70 | 0 |
+| 143 | `Windows.UI.Xaml.DependencyProperty.Register` | method | 13 | 67 | 0 |
+| 144 | `Windows.Foundation.Size..ctor` | constructor | 13 | 36 | 0 |
+| 145 | `Windows.UI.Xaml.Controls.Frame.GoBack` | method | 13 | 28 | 0 |
+| 146 | `Windows.Storage.Pickers.FileOpenPicker.ViewMode` | property | 13 | 25 | 0 |
+| 147 | `Windows.Storage.FileIO.ReadTextAsync` | method | 13 | 19 | 0 |
+| 148 | `Windows.Storage.Pickers.PickerLocationId.PicturesLibrary` | field | 13 | 18 | 0 |
+| 149 | `Windows.UI.Notifications.ToastNotificationManager.CreateToastNotifier` | method | 13 | 14 | 0 |
+| 150 | `Windows.UI.Notifications.ToastNotifier.Show` | method | 13 | 14 | 0 |
+| 151 | `Windows.UI.Xaml.PropertyMetadata..ctor` | constructor | 12 | 66 | 0 |
+| 152 | `Windows.Media.Capture.MediaStreamType.VideoPreview` | field | 12 | 33 | 0 |
+| 153 | `Windows.Storage.Streams.DataWriter.DetachBuffer` | method | 12 | 24 | 0 |
+| 154 | `Windows.UI.Xaml.Controls.CaptureElement.Source` | property | 12 | 24 | 0 |
+| 155 | `Windows.Storage.CreationCollisionOption.GenerateUniqueName` | field | 12 | 23 | 0 |
+| 156 | `Windows.Storage.Pickers.PickerViewMode.Thumbnail` | field | 12 | 21 | 0 |
+| 157 | `Windows.Data.Xml.Dom.IXmlNode.AppendChild` | method | 12 | 20 | 0 |
+| 158 | `Windows.Storage.CreationCollisionOption.ReplaceExisting` | field | 12 | 20 | 0 |
+| 159 | `Windows.Graphics.Imaging.BitmapPixelFormat.Bgra8` | field | 12 | 18 | 0 |
+| 160 | `Windows.UI.Xaml.Media.GeneralTransform.TransformPoint` | method | 12 | 16 | 0 |
+| 161 | `Windows.Media.Capture.MediaCapture.StopPreviewAsync` | method | 12 | 14 | 0 |
+| 162 | `Windows.UI.Xaml.Controls.Page.NavigationCacheMode` | property | 12 | 14 | 0 |
+| 163 | `Windows.Media.Capture.MediaCapture.Dispose` | method | 12 | 13 | 0 |
+| 164 | `Windows.Media.Capture.MediaCapture.StartPreviewAsync` | method | 12 | 13 | 0 |
+| 165 | `Windows.UI.Color.FromArgb` | method | 11 | 50 | 0 |
+| 166 | `Windows.Devices.Enumeration.DeviceInformation.EnclosureLocation` | property | 11 | 45 | 0 |
+| 167 | `Windows.Storage.Streams.IBuffer.Length` | property | 11 | 42 | 0 |
+| 168 | `Windows.UI.Xaml.Controls.ItemCollection.Count` | property | 11 | 38 | 0 |
+| 169 | `Windows.UI.Xaml.Thickness..ctor` | constructor | 11 | 34 | 0 |
+| 170 | `Windows.Data.Xml.Dom.XmlDocument..ctor` | constructor | 11 | 33 | 0 |
+| 171 | `Windows.UI.Colors.Blue` | property | 11 | 33 | 0 |
+| 172 | `Windows.Foundation.Rect.X` | property | 11 | 31 | 0 |
+| 173 | `Windows.Foundation.Rect.Y` | property | 11 | 30 | 0 |
+| 174 | `Windows.UI.Xaml.UIElement.RenderTransform` | property | 11 | 28 | 0 |
+| 175 | `Windows.Foundation.Metadata.ApiInformation.IsTypePresent` | method | 11 | 25 | 0 |
+| 176 | `Windows.Media.MediaProperties.VideoEncodingProperties.Width` | property | 11 | 25 | 0 |
+| 177 | `Windows.UI.Xaml.Window.SizeChanged` | event | 11 | 24 | 0 |
+| 178 | `Windows.Media.MediaProperties.VideoEncodingProperties.Height` | property | 11 | 22 | 0 |
+| 179 | `Windows.Security.Cryptography.BinaryStringEncoding.Utf8` | field | 11 | 21 | 0 |
+| 180 | `Windows.Media.Capture.MediaCapture.Failed` | event | 11 | 19 | 0 |
+| 181 | `Windows.Devices.Enumeration.DeviceInformation.Properties` | property | 11 | 18 | 0 |
+| 182 | `Windows.ApplicationModel.Background.BackgroundAccessStatus.AllowedSubjectToSystemPolicy` | field | 11 | 16 | 0 |
+| 183 | `Windows.ApplicationModel.Background.BackgroundAccessStatus.AlwaysAllowed` | field | 11 | 16 | 0 |
+| 184 | `Windows.Media.Devices.VideoDeviceController.GetMediaStreamProperties` | method | 11 | 16 | 0 |
+| 185 | `Windows.Storage.KnownLibraryId.Pictures` | field | 11 | 15 | 0 |
+| 186 | `Windows.Storage.StorageLibrary.GetLibraryAsync` | method | 11 | 15 | 0 |
+| 187 | `Windows.UI.Xaml.Application.OnActivated` | method (override) | 11 | 15 | 0 |
+| 188 | `Windows.ApplicationModel.Activation.IActivatedEventArgs.Kind` | property | 11 | 14 | 0 |
+| 189 | `Windows.UI.Xaml.Controls.Primitives.ButtonBase.Click` | event | 10 | 64 | 0 |
+| 190 | `Windows.UI.Xaml.FrameworkElement.Margin` | property | 10 | 47 | 0 |
+| 191 | `Windows.Devices.Enumeration.DeviceWatcher.Status` | property | 10 | 44 | 0 |
+| 192 | `Windows.ApplicationModel.Background.IBackgroundTaskRegistration.Completed` | event | 10 | 38 | 0 |
+| 193 | `Windows.UI.Xaml.FrameworkElement.FindName` | method | 10 | 37 | 0 |
+| 194 | `Windows.ApplicationModel.Background.IBackgroundTaskInstance.Task` | property | 10 | 34 | 0 |
+| 195 | `Windows.Graphics.Display.DisplayOrientations.Portrait` | field | 10 | 32 | 0 |
+| 196 | `Windows.Data.Xml.Dom.XmlDocument.LoadXml` | method | 10 | 31 | 0 |
+| 197 | `Windows.UI.Colors.White` | property | 10 | 31 | 0 |
+| 198 | `Windows.UI.Core.SystemNavigationManager.GetForCurrentView` | method | 10 | 30 | 0 |
+| 199 | `Windows.Devices.Enumeration.EnclosureLocation.Panel` | property | 10 | 29 | 0 |
+| 200 | `Windows.UI.Xaml.FrameworkElement.Loaded` | event | 10 | 28 | 0 |
 
-### Windows.UI.Xaml* types used by hand-written code with no same-named WinUI 3 type (kind of the UWP-only surface) (45 distinct)
+### Windows.UI.Xaml* types used by hand-written code with no same-named WinUI 3 type (the UWP-only surface) (45 distinct)
 
 | # | Name | Kind | Projects | Uses | gen |
 |---|---|---|---|---|---|
 | 1 | `Windows.UI.Xaml.WindowVisibilityChangedEventHandler` | delegate | 10 | 42 | 0 |
-| 2 | `Windows.UI.Xaml.Media.MediaElementState` | enum | 7 | 13 | 0 |
+| 2 | `Windows.UI.Xaml.Media.MediaElementState` | enum | 6 | 12 | 0 |
 | 3 | `Windows.UI.Xaml.Controls.MediaElement` | class | 4 | 46 | 32 |
 | 4 | `Windows.UI.Xaml.Controls.CaptureElement` | class | 3 | 18 | 14 |
-| 5 | `Windows.UI.Xaml.Media.AudioCategory` | enum | 2 | 22 | 0 |
-| 6 | `Windows.UI.Xaml.Controls.WebViewNavigationCompletedEventArgs` | class | 2 | 3 | 0 |
-| 7 | `Windows.UI.Xaml.Media.AudioDeviceType` | enum | 2 | 2 | 0 |
-| 8 | `Windows.UI.Xaml.Controls.Maps.MapElement` | class | 1 | 11 | 0 |
-| 9 | `Windows.UI.Xaml.Controls.Maps.MapIcon` | class | 1 | 11 | 0 |
-| 10 | `Windows.UI.Xaml.Controls.Maps.MapStyleSheet` | class | 1 | 11 | 0 |
-| 11 | `Windows.UI.Xaml.Controls.Maps.MapElementsLayer` | class | 1 | 10 | 0 |
-| 12 | `Windows.UI.Xaml.Controls.WebView` | class | 1 | 25 | 16 |
-| 13 | `Windows.UI.Xaml.Controls.InkToolbar` | class | 1 | 16 | 8 |
-| 14 | `Windows.UI.Xaml.Controls.Maps.MapStyleSheetEntryStates` | class | 1 | 7 | 0 |
-| 15 | `Windows.UI.Xaml.Controls.InkToolbarStencilButton` | class | 1 | 6 | 0 |
-| 16 | `Windows.UI.Xaml.Controls.Maps.MapStyle` | enum | 1 | 6 | 0 |
-| 17 | `Windows.UI.Xaml.Controls.Maps.MapLayer` | class | 1 | 4 | 0 |
-| 18 | `Windows.UI.Xaml.Controls.InkToolbarMenuKind` | enum | 1 | 3 | 0 |
-| 19 | `Windows.UI.Xaml.Controls.Maps.MapControl` | class | 1 | 13 | 11 |
-| 20 | `Windows.UI.Xaml.Controls.InkToolbarIsStencilButtonCheckedChangedEventArgs` | class | 1 | 2 | 0 |
-| 21 | `Windows.UI.Xaml.Controls.InkToolbarStencilKind` | enum | 1 | 2 | 0 |
-| 22 | `Windows.UI.Xaml.Controls.Maps.HttpMapTileDataSource` | class | 1 | 2 | 0 |
-| 23 | `Windows.UI.Xaml.Controls.Maps.MapBillboard` | class | 1 | 2 | 0 |
-| 24 | `Windows.UI.Xaml.Controls.Maps.MapElement3D` | class | 1 | 2 | 0 |
-| 25 | `Windows.UI.Xaml.Controls.Maps.MapModel3D` | class | 1 | 2 | 0 |
-| 26 | `Windows.UI.Xaml.Controls.Maps.MapPolygon` | class | 1 | 2 | 0 |
-| 27 | `Windows.UI.Xaml.Controls.Maps.MapPolyline` | class | 1 | 2 | 0 |
-| 28 | `Windows.UI.Xaml.Controls.Maps.MapProjection` | enum | 1 | 2 | 0 |
-| 29 | `Windows.UI.Xaml.Controls.Maps.MapScene` | class | 1 | 2 | 0 |
-| 30 | `Windows.UI.Xaml.Controls.Maps.MapTileSource` | class | 1 | 2 | 0 |
-| 31 | `Windows.UI.Xaml.Controls.Maps.StreetsidePanorama` | class | 1 | 2 | 0 |
-| 32 | `Windows.UI.Xaml.Controls.WebViewNavigationStartingEventArgs` | class | 1 | 2 | 0 |
-| 33 | `Windows.UI.Xaml.Controls.WebViewUnviewableContentIdentifiedEventArgs` | class | 1 | 2 | 0 |
-| 34 | `Windows.UI.Xaml.Controls.InkCanvas` | class | 1 | 19 | 18 |
-| 35 | `Windows.UI.Xaml.Controls.InkToolbarCustomPen` | class | 1 | 1 | 0 |
-| 36 | `Windows.UI.Xaml.Controls.Maps.MapAnimationKind` | enum | 1 | 1 | 0 |
-| 37 | `Windows.UI.Xaml.Controls.Maps.MapElementCollisionBehavior` | enum | 1 | 1 | 0 |
-| 38 | `Windows.UI.Xaml.Controls.Maps.MapInputEventArgs` | class | 1 | 1 | 0 |
-| 39 | `Windows.UI.Xaml.Controls.Maps.MapModel3DShadingOption` | enum | 1 | 1 | 0 |
-| 40 | `Windows.UI.Xaml.Controls.Maps.MapTileUriRequestedEventArgs` | class | 1 | 1 | 0 |
+| 5 | `Windows.UI.Xaml.Controls.WebViewNavigationCompletedEventArgs` | class | 2 | 3 | 0 |
+| 6 | `Windows.UI.Xaml.Controls.Maps.MapElement` | class | 1 | 11 | 0 |
+| 7 | `Windows.UI.Xaml.Controls.Maps.MapIcon` | class | 1 | 11 | 0 |
+| 8 | `Windows.UI.Xaml.Controls.Maps.MapStyleSheet` | class | 1 | 11 | 0 |
+| 9 | `Windows.UI.Xaml.Media.AudioCategory` | enum | 1 | 11 | 0 |
+| 10 | `Windows.UI.Xaml.Controls.Maps.MapElementsLayer` | class | 1 | 10 | 0 |
+| 11 | `Windows.UI.Xaml.Controls.WebView` | class | 1 | 25 | 16 |
+| 12 | `Windows.UI.Xaml.Controls.InkToolbar` | class | 1 | 16 | 8 |
+| 13 | `Windows.UI.Xaml.Controls.Maps.MapStyleSheetEntryStates` | class | 1 | 7 | 0 |
+| 14 | `Windows.UI.Xaml.Controls.InkToolbarStencilButton` | class | 1 | 6 | 0 |
+| 15 | `Windows.UI.Xaml.Controls.Maps.MapStyle` | enum | 1 | 6 | 0 |
+| 16 | `Windows.UI.Xaml.Controls.Maps.MapLayer` | class | 1 | 4 | 0 |
+| 17 | `Windows.UI.Xaml.Controls.InkToolbarMenuKind` | enum | 1 | 3 | 0 |
+| 18 | `Windows.UI.Xaml.Controls.Maps.MapControl` | class | 1 | 13 | 11 |
+| 19 | `Windows.UI.Xaml.Controls.InkToolbarIsStencilButtonCheckedChangedEventArgs` | class | 1 | 2 | 0 |
+| 20 | `Windows.UI.Xaml.Controls.InkToolbarStencilKind` | enum | 1 | 2 | 0 |
+| 21 | `Windows.UI.Xaml.Controls.Maps.HttpMapTileDataSource` | class | 1 | 2 | 0 |
+| 22 | `Windows.UI.Xaml.Controls.Maps.MapBillboard` | class | 1 | 2 | 0 |
+| 23 | `Windows.UI.Xaml.Controls.Maps.MapElement3D` | class | 1 | 2 | 0 |
+| 24 | `Windows.UI.Xaml.Controls.Maps.MapModel3D` | class | 1 | 2 | 0 |
+| 25 | `Windows.UI.Xaml.Controls.Maps.MapPolygon` | class | 1 | 2 | 0 |
+| 26 | `Windows.UI.Xaml.Controls.Maps.MapPolyline` | class | 1 | 2 | 0 |
+| 27 | `Windows.UI.Xaml.Controls.Maps.MapProjection` | enum | 1 | 2 | 0 |
+| 28 | `Windows.UI.Xaml.Controls.Maps.MapScene` | class | 1 | 2 | 0 |
+| 29 | `Windows.UI.Xaml.Controls.Maps.MapTileSource` | class | 1 | 2 | 0 |
+| 30 | `Windows.UI.Xaml.Controls.Maps.StreetsidePanorama` | class | 1 | 2 | 0 |
+| 31 | `Windows.UI.Xaml.Controls.WebViewNavigationStartingEventArgs` | class | 1 | 2 | 0 |
+| 32 | `Windows.UI.Xaml.Controls.WebViewUnviewableContentIdentifiedEventArgs` | class | 1 | 2 | 0 |
+| 33 | `Windows.UI.Xaml.Controls.InkCanvas` | class | 1 | 19 | 18 |
+| 34 | `Windows.UI.Xaml.Controls.InkToolbarCustomPen` | class | 1 | 1 | 0 |
+| 35 | `Windows.UI.Xaml.Controls.Maps.MapAnimationKind` | enum | 1 | 1 | 0 |
+| 36 | `Windows.UI.Xaml.Controls.Maps.MapElementCollisionBehavior` | enum | 1 | 1 | 0 |
+| 37 | `Windows.UI.Xaml.Controls.Maps.MapInputEventArgs` | class | 1 | 1 | 0 |
+| 38 | `Windows.UI.Xaml.Controls.Maps.MapModel3DShadingOption` | enum | 1 | 1 | 0 |
+| 39 | `Windows.UI.Xaml.Controls.Maps.MapTileUriRequestedEventArgs` | class | 1 | 1 | 0 |
+| 40 | `Windows.UI.Xaml.Controls.Maps.StreetsideExperience` | class | 1 | 1 | 0 |
 
 ### Types the project was built against that are not in the 10.0.26100.87 metadata (older or experimental SDKs, or other assemblies) (0 distinct)
 
@@ -400,8 +403,8 @@ Headline (hand-written code):
 
 | # | Name | Kind | Projects | Uses | gen |
 |---|---|---|---|---|---|
-| 1 | `Windows.UI.Xaml.VisualStateGroup` | class | 0 | 23 | 23 |
-| 2 | `Windows.UI.Xaml.Controls.SplitView` | class | 0 | 19 | 19 |
+| 1 | `Windows.UI.Xaml.Controls.SplitView` | class | 0 | 200 | 200 |
+| 2 | `Windows.UI.Xaml.VisualStateGroup` | class | 0 | 23 | 23 |
 | 3 | `Windows.UI.Xaml.Data.CollectionViewSource` | class | 0 | 15 | 15 |
 | 4 | `Windows.UI.Xaml.Controls.ProgressRing` | class | 0 | 11 | 11 |
 | 5 | `Windows.UI.Xaml.Controls.ColumnDefinition` | class | 0 | 10 | 10 |
@@ -433,162 +436,162 @@ Headline (hand-written code):
 
 ## XAML
 
-1053 files scanned, 0 failed to parse.
+1035 files scanned, 0 failed to parse.
 
 ### Element types (resolved against Windows.UI.Xaml and WinUI 2) (236 distinct)
 
 | # | Name | Kind | Projects | Uses | gen |
 |---|---|---|---|---|---|
-| 1 | `Windows.UI.Xaml.Controls.StackPanel` | element | 213 | 2401 | 0 |
-| 2 | `Windows.UI.Xaml.Controls.Page` | element | 213 | 887 | 0 |
-| 3 | `Windows.UI.Xaml.Controls.TextBlock` | element | 212 | 4376 | 0 |
-| 4 | `Windows.UI.Xaml.Controls.Button` | element | 195 | 1439 | 0 |
-| 5 | `Windows.UI.Xaml.Controls.Grid` | element | 190 | 1774 | 0 |
-| 6 | `Windows.UI.Xaml.Controls.RowDefinition` | element | 163 | 2503 | 0 |
-| 7 | `Windows.UI.Xaml.Controls.ScrollViewer` | element | 161 | 597 | 0 |
-| 8 | `Windows.UI.Xaml.Controls.TextBox` | element | 90 | 449 | 0 |
-| 9 | `Windows.UI.Xaml.Controls.ColumnDefinition` | element | 84 | 752 | 0 |
-| 10 | `Windows.UI.Xaml.Controls.Border` | element | 71 | 287 | 0 |
-| 11 | `Windows.UI.Xaml.Setter` | element | 66 | 1650 | 0 |
-| 12 | `Windows.UI.Xaml.DataTemplate` | element | 63 | 192 | 0 |
-| 13 | `Windows.UI.Xaml.Controls.Image` | element | 61 | 208 | 0 |
-| 14 | `Windows.UI.Xaml.Style` | element | 57 | 361 | 0 |
-| 15 | `Windows.UI.Xaml.VisualState` | element | 55 | 757 | 0 |
-| 16 | `Windows.UI.Xaml.Documents.Run` | element | 55 | 281 | 0 |
-| 17 | `Windows.UI.Xaml.VisualStateGroup` | element | 55 | 281 | 0 |
-| 18 | `Windows.UI.Xaml.Controls.ComboBox` | element | 51 | 176 | 0 |
-| 19 | `Windows.UI.Xaml.Controls.CheckBox` | element | 47 | 181 | 0 |
-| 20 | `Windows.UI.Xaml.Controls.ListBox` | element | 39 | 64 | 0 |
-| 21 | `Windows.UI.Xaml.Documents.LineBreak` | element | 37 | 277 | 0 |
-| 22 | `Windows.UI.Xaml.Controls.ListView` | element | 35 | 93 | 0 |
-| 23 | `Windows.UI.Xaml.Controls.RadioButton` | element | 30 | 201 | 0 |
-| 24 | `Windows.UI.Xaml.Shapes.Rectangle` | element | 30 | 190 | 0 |
-| 25 | `Windows.UI.Xaml.Controls.HyperlinkButton` | element | 27 | 83 | 0 |
-| 26 | `Windows.UI.Xaml.Application` | element | 27 | 27 | 0 |
-| 27 | `Windows.UI.Xaml.Controls.SymbolIcon` | element | 24 | 103 | 0 |
-| 28 | `Windows.UI.Xaml.AdaptiveTrigger` | element | 24 | 101 | 0 |
-| 29 | `Windows.UI.Xaml.Controls.RelativePanel` | element | 24 | 65 | 0 |
-| 30 | `Windows.UI.Xaml.Controls.ComboBoxItem` | element | 23 | 286 | 0 |
-| 31 | `Windows.UI.Xaml.Controls.FontIcon` | element | 23 | 65 | 0 |
-| 32 | `Windows.UI.Xaml.Controls.ControlTemplate` | element | 21 | 53 | 0 |
-| 33 | `Windows.UI.Xaml.Media.Animation.Storyboard` | element | 20 | 268 | 0 |
-| 34 | `Windows.UI.Xaml.Controls.Slider` | element | 20 | 98 | 0 |
-| 35 | `Windows.UI.Xaml.ResourceDictionary` | element | 20 | 89 | 0 |
-| 36 | `Windows.UI.Xaml.Controls.ToggleSwitch` | element | 20 | 63 | 0 |
-| 37 | `Windows.UI.Xaml.Controls.ContentPresenter` | element | 20 | 41 | 0 |
-| 38 | `Windows.UI.Xaml.Controls.Frame` | element | 20 | 35 | 0 |
-| 39 | `Windows.UI.Xaml.Controls.UserControl` | element | 19 | 107 | 0 |
-| 40 | `Windows.UI.Xaml.Media.SolidColorBrush` | element | 19 | 101 | 0 |
-| 41 | `Windows.UI.Xaml.Controls.Primitives.ToggleButton` | element | 19 | 30 | 0 |
-| 42 | `Windows.UI.Xaml.Controls.SplitView` | element | 19 | 19 | 0 |
-| 43 | `Windows.UI.Xaml.Media.Animation.DiscreteObjectKeyFrame` | element | 17 | 421 | 0 |
-| 44 | `Windows.UI.Xaml.Media.Animation.ObjectAnimationUsingKeyFrames` | element | 17 | 419 | 0 |
-| 45 | `Windows.UI.Xaml.Media.Animation.DoubleAnimation` | element | 16 | 105 | 0 |
-| 46 | `Windows.UI.Xaml.Controls.ItemsPanelTemplate` | element | 16 | 28 | 0 |
-| 47 | `Windows.UI.Xaml.Controls.MediaElement` | element | 13 | 36 | 0 |
-| 48 | `Windows.UI.Xaml.Controls.Canvas` | element | 13 | 26 | 0 |
-| 49 | `Windows.UI.Xaml.Controls.VariableSizedWrapGrid` | element | 12 | 27 | 0 |
-| 50 | `Windows.UI.Xaml.Controls.CaptureElement` | element | 12 | 14 | 0 |
-| 51 | `Windows.UI.Xaml.Controls.AppBarButton` | element | 11 | 169 | 0 |
-| 52 | `Windows.UI.Xaml.Media.Animation.TransitionCollection` | element | 11 | 24 | 0 |
-| 53 | `Windows.UI.Xaml.Shapes.Ellipse` | element | 10 | 31 | 0 |
-| 54 | `Windows.UI.Xaml.Controls.CommandBar` | element | 10 | 28 | 0 |
-| 55 | `Windows.UI.Xaml.Controls.GridView` | element | 10 | 24 | 0 |
-| 56 | `Windows.UI.Xaml.Controls.ProgressRing` | element | 10 | 13 | 0 |
-| 57 | `Windows.UI.Xaml.Controls.ItemsPresenter` | element | 10 | 10 | 0 |
-| 58 | `Windows.UI.Xaml.Documents.Hyperlink` | element | 9 | 40 | 0 |
-| 59 | `Windows.UI.Xaml.Controls.MediaPlayerElement` | element | 9 | 31 | 0 |
-| 60 | `Windows.UI.Xaml.Data.CollectionViewSource` | element | 9 | 15 | 0 |
+| 1 | `Windows.UI.Xaml.Controls.TextBlock` | element | 93 | 4342 | 0 |
+| 2 | `Windows.UI.Xaml.Controls.StackPanel` | element | 92 | 2354 | 0 |
+| 3 | `Windows.UI.Xaml.Controls.Page` | element | 92 | 875 | 0 |
+| 4 | `Windows.UI.Xaml.Controls.Grid` | element | 88 | 1741 | 0 |
+| 5 | `Windows.UI.Xaml.Controls.Button` | element | 86 | 1428 | 0 |
+| 6 | `Windows.UI.Xaml.Controls.RowDefinition` | element | 84 | 2467 | 0 |
+| 7 | `Windows.UI.Xaml.Controls.ScrollViewer` | element | 66 | 583 | 0 |
+| 8 | `Windows.UI.Xaml.Controls.ColumnDefinition` | element | 49 | 752 | 0 |
+| 9 | `Windows.UI.Xaml.Controls.Border` | element | 48 | 277 | 0 |
+| 10 | `Windows.UI.Xaml.Controls.TextBox` | element | 47 | 449 | 0 |
+| 11 | `Windows.UI.Xaml.Setter` | element | 36 | 1480 | 0 |
+| 12 | `Windows.UI.Xaml.VisualState` | element | 36 | 652 | 0 |
+| 13 | `Windows.UI.Xaml.VisualStateGroup` | element | 36 | 254 | 0 |
+| 14 | `Windows.UI.Xaml.DataTemplate` | element | 36 | 190 | 0 |
+| 15 | `Windows.UI.Xaml.Style` | element | 32 | 320 | 0 |
+| 16 | `Windows.UI.Xaml.Controls.Image` | element | 31 | 204 | 0 |
+| 17 | `Windows.UI.Xaml.Controls.ListBox` | element | 24 | 63 | 0 |
+| 18 | `Windows.UI.Xaml.Documents.Run` | element | 23 | 281 | 0 |
+| 19 | `Windows.UI.Xaml.Controls.ListView` | element | 21 | 93 | 0 |
+| 20 | `Windows.UI.Xaml.Controls.HyperlinkButton` | element | 21 | 79 | 0 |
+| 21 | `Windows.UI.Xaml.Controls.ComboBox` | element | 19 | 177 | 0 |
+| 22 | `Windows.UI.Xaml.Controls.RelativePanel` | element | 19 | 61 | 0 |
+| 23 | `Windows.UI.Xaml.Controls.RadioButton` | element | 18 | 201 | 0 |
+| 24 | `Windows.UI.Xaml.AdaptiveTrigger` | element | 18 | 101 | 0 |
+| 25 | `Windows.UI.Xaml.Documents.LineBreak` | element | 17 | 257 | 0 |
+| 26 | `Windows.UI.Xaml.Controls.CheckBox` | element | 17 | 181 | 0 |
+| 27 | `Windows.UI.Xaml.Shapes.Rectangle` | element | 17 | 172 | 0 |
+| 28 | `Windows.UI.Xaml.Controls.FontIcon` | element | 16 | 63 | 0 |
+| 29 | `Windows.UI.Xaml.Application` | element | 16 | 24 | 0 |
+| 30 | `Windows.UI.Xaml.Controls.UserControl` | element | 15 | 107 | 0 |
+| 31 | `Windows.UI.Xaml.ResourceDictionary` | element | 15 | 80 | 0 |
+| 32 | `Windows.UI.Xaml.Controls.Frame` | element | 15 | 33 | 0 |
+| 33 | `Windows.UI.Xaml.Controls.Primitives.ToggleButton` | element | 15 | 28 | 0 |
+| 34 | `Windows.UI.Xaml.Controls.SplitView` | element | 15 | 17 | 0 |
+| 35 | `Windows.UI.Xaml.Controls.ControlTemplate` | element | 13 | 41 | 0 |
+| 36 | `Windows.UI.Xaml.Media.Animation.Storyboard` | element | 12 | 193 | 0 |
+| 37 | `Windows.UI.Xaml.Controls.ContentPresenter` | element | 12 | 32 | 0 |
+| 38 | `Windows.UI.Xaml.Media.SolidColorBrush` | element | 11 | 107 | 0 |
+| 39 | `Windows.UI.Xaml.Controls.SymbolIcon` | element | 11 | 103 | 0 |
+| 40 | `Windows.UI.Xaml.Controls.ToggleSwitch` | element | 11 | 63 | 0 |
+| 41 | `Windows.UI.Xaml.Controls.ItemsPanelTemplate` | element | 11 | 25 | 0 |
+| 42 | `Windows.UI.Xaml.Media.Animation.DiscreteObjectKeyFrame` | element | 10 | 313 | 0 |
+| 43 | `Windows.UI.Xaml.Media.Animation.ObjectAnimationUsingKeyFrames` | element | 10 | 311 | 0 |
+| 44 | `Windows.UI.Xaml.Controls.ComboBoxItem` | element | 9 | 291 | 0 |
+| 45 | `Windows.UI.Xaml.Media.Animation.DoubleAnimation` | element | 9 | 69 | 0 |
+| 46 | `Windows.UI.Xaml.Controls.AppBarButton` | element | 8 | 169 | 0 |
+| 47 | `Windows.UI.Xaml.Controls.Slider` | element | 8 | 98 | 0 |
+| 48 | `Windows.UI.Xaml.Controls.ProgressRing` | element | 8 | 13 | 0 |
+| 49 | `Windows.UI.Xaml.Controls.MediaElement` | element | 7 | 35 | 0 |
+| 50 | `Windows.UI.Xaml.Controls.MediaPlayerElement` | element | 7 | 31 | 0 |
+| 51 | `Windows.UI.Xaml.Controls.CommandBar` | element | 7 | 28 | 0 |
+| 52 | `Windows.UI.Xaml.Controls.GridView` | element | 7 | 24 | 0 |
+| 53 | `Windows.UI.Xaml.Media.Animation.TransitionCollection` | element | 7 | 24 | 0 |
+| 54 | `Windows.UI.Xaml.Data.CollectionViewSource` | element | 7 | 15 | 0 |
+| 55 | `Windows.UI.Xaml.Controls.ItemsPresenter` | element | 7 | 7 | 0 |
+| 56 | `Windows.UI.Xaml.Documents.Paragraph` | element | 6 | 298 | 0 |
+| 57 | `Windows.UI.Xaml.Controls.RichTextBlock` | element | 6 | 95 | 0 |
+| 58 | `Windows.UI.Xaml.Documents.Hyperlink` | element | 6 | 40 | 0 |
+| 59 | `Windows.UI.Xaml.Documents.Bold` | element | 6 | 31 | 0 |
+| 60 | `Windows.UI.Xaml.Controls.Canvas` | element | 6 | 26 | 0 |
 
 ### Properties, attached properties and events set in markup (739 distinct)
 
 | # | Name | Kind | Projects | Uses | gen |
 |---|---|---|---|---|---|
-| 1 | `Windows.UI.Xaml.FrameworkElement.Margin` | property | 212 | 5055 | 0 |
-| 2 | `Windows.UI.Xaml.FrameworkElement.Style` | property | 208 | 3038 | 0 |
-| 3 | `Windows.UI.Xaml.Controls.TextBlock.TextWrapping` | property | 203 | 1790 | 0 |
-| 4 | `Windows.UI.Xaml.Controls.Primitives.ButtonBase.Click` | event | 191 | 1504 | 0 |
-| 5 | `Windows.UI.Xaml.Controls.TextBlock.Text` | property | 189 | 2648 | 0 |
-| 6 | `Windows.UI.Xaml.Controls.ContentControl.Content` | property | 187 | 1844 | 0 |
-| 7 | `Windows.UI.Xaml.Controls.Panel.Background` | property | 167 | 857 | 0 |
-| 8 | `Windows.UI.Xaml.Controls.Grid.Row` | attached | 163 | 2762 | 0 |
-| 9 | `Windows.UI.Xaml.Controls.Grid.RowDefinitions` | property | 163 | 886 | 0 |
-| 10 | `Windows.UI.Xaml.Controls.RowDefinition.Height` | property | 161 | 2408 | 0 |
-| 11 | `Windows.UI.Xaml.FrameworkElement.HorizontalAlignment` | property | 161 | 2159 | 0 |
-| 12 | `Windows.UI.Xaml.FrameworkElement.VerticalAlignment` | property | 152 | 1369 | 0 |
-| 13 | `Windows.UI.Xaml.Controls.StackPanel.Orientation` | property | 152 | 1074 | 0 |
-| 14 | `Windows.UI.Xaml.Controls.ScrollViewer.VerticalScrollBarVisibility` | property | 111 | 411 | 0 |
-| 15 | `Windows.UI.Xaml.Controls.ScrollViewer.VerticalScrollMode` | property | 103 | 375 | 0 |
-| 16 | `Windows.UI.Xaml.FrameworkElement.Width` | property | 100 | 835 | 0 |
-| 17 | `Windows.UI.Xaml.UIElement.Visibility` | property | 93 | 456 | 0 |
-| 18 | `Windows.UI.Xaml.FrameworkElement.Height` | property | 89 | 568 | 0 |
-| 19 | `Windows.UI.Xaml.Controls.Grid.Column` | attached | 87 | 1307 | 0 |
-| 20 | `Windows.UI.Xaml.Controls.Grid.ColumnDefinitions` | property | 84 | 326 | 0 |
-| 21 | `Windows.UI.Xaml.Controls.ColumnDefinition.Width` | property | 79 | 656 | 0 |
-| 22 | `Windows.UI.Xaml.FrameworkElement.Resources` | property | 71 | 220 | 0 |
-| 23 | `Windows.UI.Xaml.Controls.Control.IsEnabled` | property | 68 | 303 | 0 |
-| 24 | `Windows.UI.Xaml.Setter.Value` | property | 66 | 1650 | 0 |
-| 25 | `Windows.UI.Xaml.Controls.Control.Background` | property | 64 | 194 | 0 |
-| 26 | `Windows.UI.Xaml.Controls.ItemsControl.ItemTemplate` | property | 59 | 157 | 0 |
-| 27 | `Windows.UI.Xaml.Style.TargetType` | property | 57 | 361 | 0 |
-| 28 | `Windows.UI.Xaml.Setter.Property` | property | 56 | 1149 | 0 |
-| 29 | `Windows.UI.Xaml.Controls.Border.Background` | property | 56 | 145 | 0 |
-| 30 | `Windows.UI.Xaml.VisualStateManager.VisualStateGroups` | attached | 55 | 200 | 0 |
-| 31 | `Windows.UI.Xaml.Controls.TextBox.Text` | property | 53 | 227 | 0 |
-| 32 | `Windows.UI.Xaml.Controls.Primitives.Selector.SelectionChanged` | event | 51 | 125 | 0 |
-| 33 | `Windows.UI.Xaml.Controls.Image.Source` | property | 50 | 178 | 0 |
-| 34 | `Windows.UI.Xaml.Controls.Control.Padding` | property | 50 | 120 | 0 |
-| 35 | `Windows.UI.Xaml.FrameworkElement.Name` | property | 48 | 386 | 0 |
-| 36 | `Windows.UI.Xaml.Controls.Image.Stretch` | property | 48 | 124 | 0 |
-| 37 | `Windows.UI.Xaml.Controls.Primitives.ToggleButton.IsChecked` | property | 39 | 125 | 0 |
-| 38 | `Windows.UI.Xaml.FrameworkElement.MaxWidth` | property | 36 | 107 | 0 |
-| 39 | `Windows.UI.Xaml.FrameworkElement.Tag` | property | 33 | 198 | 0 |
-| 40 | `Windows.UI.Xaml.Controls.Grid.ColumnSpan` | attached | 33 | 179 | 0 |
-| 41 | `Windows.UI.Xaml.Controls.Border.BorderThickness` | property | 33 | 103 | 0 |
-| 42 | `Windows.UI.Xaml.Controls.ItemsControl.ItemsSource` | property | 33 | 83 | 0 |
-| 43 | `Windows.UI.Xaml.Controls.Border.BorderBrush` | property | 32 | 94 | 0 |
-| 44 | `Windows.UI.Xaml.Setter.Target` | property | 31 | 501 | 0 |
-| 45 | `Windows.UI.Xaml.VisualState.Setters` | property | 31 | 135 | 0 |
-| 46 | `Windows.UI.Xaml.FrameworkElement.MaxHeight` | property | 30 | 55 | 0 |
-| 47 | `Windows.UI.Xaml.Shapes.Shape.Fill` | property | 29 | 193 | 0 |
-| 48 | `Windows.UI.Xaml.Controls.TextBlock.FontWeight` | property | 28 | 111 | 0 |
-| 49 | `Windows.UI.Xaml.Controls.Control.FontSize` | property | 28 | 86 | 0 |
-| 50 | `Windows.UI.Xaml.Controls.ScrollViewer.HorizontalScrollBarVisibility` | property | 27 | 62 | 0 |
-| 51 | `Windows.UI.Xaml.FrameworkElement.MinWidth` | property | 26 | 160 | 0 |
-| 52 | `Windows.UI.Xaml.Automation.AutomationProperties.Name` | attached | 25 | 237 | 0 |
-| 53 | `Windows.UI.Xaml.VisualState.StateTriggers` | property | 25 | 112 | 0 |
-| 54 | `Windows.UI.Xaml.Style.BasedOn` | property | 25 | 107 | 0 |
-| 55 | `Windows.UI.Xaml.Controls.TextBox.TextWrapping` | property | 25 | 81 | 0 |
-| 56 | `Windows.UI.Xaml.Documents.Run.Text` | property | 24 | 121 | 0 |
-| 57 | `Windows.UI.Xaml.Controls.TextBlock.FontSize` | property | 24 | 106 | 0 |
-| 58 | `Windows.UI.Xaml.Controls.SymbolIcon.Symbol` | property | 24 | 102 | 0 |
-| 59 | `Windows.UI.Xaml.AdaptiveTrigger.MinWindowWidth` | property | 24 | 101 | 0 |
-| 60 | `Windows.UI.Xaml.Controls.TextBlock.Foreground` | property | 23 | 83 | 0 |
+| 1 | `Windows.UI.Xaml.FrameworkElement.Margin` | property | 93 | 4970 | 0 |
+| 2 | `Windows.UI.Xaml.FrameworkElement.Style` | property | 91 | 3003 | 0 |
+| 3 | `Windows.UI.Xaml.Controls.TextBlock.TextWrapping` | property | 88 | 1772 | 0 |
+| 4 | `Windows.UI.Xaml.Controls.ContentControl.Content` | property | 86 | 1832 | 0 |
+| 5 | `Windows.UI.Xaml.Controls.TextBlock.Text` | property | 85 | 2627 | 0 |
+| 6 | `Windows.UI.Xaml.Controls.Primitives.ButtonBase.Click` | event | 85 | 1487 | 0 |
+| 7 | `Windows.UI.Xaml.Controls.RowDefinition.Height` | property | 84 | 2372 | 0 |
+| 8 | `Windows.UI.Xaml.Controls.Grid.RowDefinitions` | property | 84 | 873 | 0 |
+| 9 | `Windows.UI.Xaml.Controls.Grid.Row` | attached | 83 | 2726 | 0 |
+| 10 | `Windows.UI.Xaml.FrameworkElement.HorizontalAlignment` | property | 79 | 2139 | 0 |
+| 11 | `Windows.UI.Xaml.FrameworkElement.VerticalAlignment` | property | 79 | 1352 | 0 |
+| 12 | `Windows.UI.Xaml.Controls.Panel.Background` | property | 79 | 822 | 0 |
+| 13 | `Windows.UI.Xaml.Controls.StackPanel.Orientation` | property | 77 | 1046 | 0 |
+| 14 | `Windows.UI.Xaml.Controls.ScrollViewer.VerticalScrollBarVisibility` | property | 58 | 397 | 0 |
+| 15 | `Windows.UI.Xaml.UIElement.Visibility` | property | 55 | 455 | 0 |
+| 16 | `Windows.UI.Xaml.Controls.ScrollViewer.VerticalScrollMode` | property | 53 | 361 | 0 |
+| 17 | `Windows.UI.Xaml.Controls.Grid.Column` | attached | 51 | 1307 | 0 |
+| 18 | `Windows.UI.Xaml.FrameworkElement.Width` | property | 51 | 829 | 0 |
+| 19 | `Windows.UI.Xaml.FrameworkElement.Height` | property | 49 | 566 | 0 |
+| 20 | `Windows.UI.Xaml.Controls.Grid.ColumnDefinitions` | property | 49 | 326 | 0 |
+| 21 | `Windows.UI.Xaml.Controls.ColumnDefinition.Width` | property | 46 | 656 | 0 |
+| 22 | `Windows.UI.Xaml.Controls.Border.Background` | property | 42 | 137 | 0 |
+| 23 | `Windows.UI.Xaml.FrameworkElement.Resources` | property | 39 | 221 | 0 |
+| 24 | `Windows.UI.Xaml.Setter.Value` | property | 36 | 1480 | 0 |
+| 25 | `Windows.UI.Xaml.Controls.Control.IsEnabled` | property | 36 | 303 | 0 |
+| 26 | `Windows.UI.Xaml.VisualStateManager.VisualStateGroups` | attached | 36 | 188 | 0 |
+| 27 | `Windows.UI.Xaml.Controls.ItemsControl.ItemTemplate` | property | 34 | 155 | 0 |
+| 28 | `Windows.UI.Xaml.Setter.Property` | property | 32 | 979 | 0 |
+| 29 | `Windows.UI.Xaml.Style.TargetType` | property | 32 | 320 | 0 |
+| 30 | `Windows.UI.Xaml.Controls.Primitives.Selector.SelectionChanged` | event | 30 | 124 | 0 |
+| 31 | `Windows.UI.Xaml.Controls.Image.Source` | property | 29 | 174 | 0 |
+| 32 | `Windows.UI.Xaml.Controls.TextBox.Text` | property | 28 | 227 | 0 |
+| 33 | `Windows.UI.Xaml.Controls.Image.Stretch` | property | 26 | 120 | 0 |
+| 34 | `Windows.UI.Xaml.Controls.Control.Background` | property | 25 | 192 | 0 |
+| 35 | `Windows.UI.Xaml.Controls.Grid.ColumnSpan` | attached | 24 | 179 | 0 |
+| 36 | `Windows.UI.Xaml.FrameworkElement.Tag` | property | 22 | 194 | 0 |
+| 37 | `Windows.UI.Xaml.Setter.Target` | property | 21 | 501 | 0 |
+| 38 | `Windows.UI.Xaml.VisualState.Setters` | property | 21 | 135 | 0 |
+| 39 | `Windows.UI.Xaml.Controls.Control.Padding` | property | 21 | 117 | 0 |
+| 40 | `Windows.UI.Xaml.Controls.Primitives.ToggleButton.IsChecked` | property | 20 | 125 | 0 |
+| 41 | `Windows.UI.Xaml.FrameworkElement.MinWidth` | property | 19 | 160 | 0 |
+| 42 | `Windows.UI.Xaml.VisualState.StateTriggers` | property | 19 | 112 | 0 |
+| 43 | `Windows.UI.Xaml.Controls.TextBlock.FontWeight` | property | 19 | 109 | 0 |
+| 44 | `Windows.UI.Xaml.Controls.Control.FontSize` | property | 19 | 82 | 0 |
+| 45 | `Windows.UI.Xaml.FrameworkElement.MaxWidth` | property | 18 | 105 | 0 |
+| 46 | `Windows.UI.Xaml.AdaptiveTrigger.MinWindowWidth` | property | 18 | 101 | 0 |
+| 47 | `Windows.UI.Xaml.Controls.ItemsControl.ItemsSource` | property | 18 | 83 | 0 |
+| 48 | `Windows.UI.Xaml.FrameworkElement.Name` | property | 17 | 386 | 0 |
+| 49 | `Windows.UI.Xaml.Automation.AutomationProperties.Name` | attached | 17 | 233 | 0 |
+| 50 | `Windows.UI.Xaml.Controls.Border.BorderThickness` | property | 17 | 97 | 0 |
+| 51 | `Windows.UI.Xaml.Controls.RelativePanel.Below` | attached | 17 | 57 | 0 |
+| 52 | `Windows.UI.Xaml.Controls.Border.BorderBrush` | property | 16 | 88 | 0 |
+| 53 | `Windows.UI.Xaml.Controls.FontIcon.Glyph` | property | 16 | 63 | 0 |
+| 54 | `Windows.UI.Xaml.Controls.ScrollViewer.HorizontalScrollBarVisibility` | property | 16 | 60 | 0 |
+| 55 | `Windows.UI.Xaml.Shapes.Shape.Fill` | property | 15 | 181 | 0 |
+| 56 | `Windows.UI.Xaml.Controls.TextBlock.FontSize` | property | 15 | 106 | 0 |
+| 57 | `Windows.UI.Xaml.Controls.TextBlock.Foreground` | property | 15 | 83 | 0 |
+| 58 | `Windows.UI.Xaml.FrameworkElement.MaxHeight` | property | 15 | 53 | 0 |
+| 59 | `Windows.UI.Xaml.Controls.Control.Foreground` | property | 15 | 30 | 0 |
+| 60 | `Windows.UI.Xaml.Controls.SplitView.IsPaneOpen` | property | 15 | 17 | 0 |
 
 ### Markup extensions (6 distinct)
 
 | # | Name | Kind | Projects | Uses | gen |
 |---|---|---|---|---|---|
-| 1 | `StaticResource` | extension | 211 | 3324 | 0 |
-| 2 | `ThemeResource` | extension | 190 | 1749 | 0 |
-| 3 | `Binding` | extension | 63 | 390 | 0 |
-| 4 | `x:Bind` | extension | 56 | 964 | 0 |
-| 5 | `TemplateBinding` | extension | 18 | 324 | 0 |
+| 1 | `StaticResource` | extension | 90 | 3253 | 0 |
+| 2 | `ThemeResource` | extension | 81 | 1590 | 0 |
+| 3 | `Binding` | extension | 39 | 388 | 0 |
+| 4 | `x:Bind` | extension | 20 | 962 | 0 |
+| 5 | `TemplateBinding` | extension | 12 | 222 | 0 |
 | 6 | `x:Null` | extension | 2 | 7 | 0 |
 
 ### x: directives (13 distinct)
 
 | # | Name | Kind | Projects | Uses | gen |
 |---|---|---|---|---|---|
-| 1 | `x:Class` | attribute | 215 | 1042 | 0 |
-| 2 | `x:Name` | attribute | 208 | 6461 | 0 |
-| 3 | `x:Key` | attribute | 59 | 518 | 0 |
-| 4 | `x:DataType` | attribute | 22 | 107 | 0 |
+| 1 | `x:Class` | attribute | 93 | 1024 | 0 |
+| 2 | `x:Name` | attribute | 91 | 6240 | 0 |
+| 3 | `x:Key` | attribute | 34 | 482 | 0 |
+| 4 | `x:DataType` | attribute | 7 | 105 | 0 |
 | 5 | `x:String` | element | 5 | 313 | 0 |
-| 6 | `x:DeferLoadStrategy` | attribute | 5 | 9 | 0 |
+| 6 | `x:DeferLoadStrategy` | attribute | 4 | 9 | 0 |
 | 7 | `x:Phase` | attribute | 3 | 15 | 0 |
-| 8 | `x:Uid` | attribute | 3 | 14 | 0 |
-| 9 | `x:Double` | element | 2 | 16 | 0 |
+| 8 | `x:Double` | element | 2 | 16 | 0 |
+| 9 | `x:Uid` | attribute | 2 | 14 | 0 |
 | 10 | `x:Int32` | element | 1 | 9 | 0 |
 | 11 | `x:FieldModifier` | attribute | 1 | 2 | 0 |
 | 12 | `x:DefaultBindMode` | attribute | 1 | 1 | 0 |
@@ -598,66 +601,66 @@ Headline (hand-written code):
 
 | # | Name | Kind | Projects | Uses | gen |
 |---|---|---|---|---|---|
-| 1 | `ApplicationPageBackgroundThemeBrush` | framework | 188 | 834 | 0 |
-| 2 | `SystemControlBackgroundChromeMediumBrush` | framework | 17 | 32 | 0 |
-| 3 | `ApplicationForegroundThemeBrush` | framework | 14 | 16 | 0 |
-| 4 | `ContentControlThemeFontFamily` | framework | 11 | 15 | 0 |
-| 5 | `ControlContentThemeFontSize` | framework | 10 | 14 | 0 |
-| 6 | `SystemControlForegroundBaseHighBrush` | framework | 9 | 15 | 0 |
-| 7 | `BodyTextBlockStyle` | framework | 8 | 39 | 0 |
-| 8 | `ListBoxItemSelectedForegroundThemeBrush` | framework | 7 | 28 | 0 |
-| 9 | `SystemControlDisabledBaseLowBrush` | framework | 7 | 27 | 0 |
-| 10 | `ListBoxItemSelectedBackgroundThemeBrush` | framework | 7 | 21 | 0 |
-| 11 | `TitleTextBlockStyle` | framework | 7 | 18 | 0 |
-| 12 | `SystemControlForegroundBaseMediumBrush` | framework | 7 | 17 | 0 |
-| 13 | `FocusVisualBlackStrokeThemeBrush` | framework | 7 | 10 | 0 |
-| 14 | `FocusVisualWhiteStrokeThemeBrush` | framework | 7 | 10 | 0 |
-| 15 | `ListBoxBorderThemeThickness` | framework | 7 | 7 | 0 |
-| 16 | `ListBoxForegroundThemeBrush` | framework | 7 | 7 | 0 |
-| 17 | `ListBoxItemDisabledForegroundThemeBrush` | framework | 7 | 7 | 0 |
-| 18 | `ListBoxItemPointerOverBackgroundThemeBrush` | framework | 7 | 7 | 0 |
-| 19 | `ListBoxItemPointerOverForegroundThemeBrush` | framework | 7 | 7 | 0 |
-| 20 | `ListBoxItemPressedBackgroundThemeBrush` | framework | 7 | 7 | 0 |
-| 21 | `ListBoxItemPressedForegroundThemeBrush` | framework | 7 | 7 | 0 |
-| 22 | `ListBoxItemSelectedDisabledBackgroundThemeBrush` | framework | 7 | 7 | 0 |
-| 23 | `ListBoxItemSelectedDisabledForegroundThemeBrush` | framework | 7 | 7 | 0 |
-| 24 | `ListBoxItemSelectedPointerOverBackgroundThemeBrush` | framework | 7 | 7 | 0 |
-| 25 | `SystemControlForegroundAccentBrush` | framework | 6 | 23 | 0 |
-| 26 | `SystemControlHighlightListLowBrush` | framework | 5 | 21 | 0 |
-| 27 | `SystemControlHighlightAltBaseHighBrush` | framework | 5 | 18 | 0 |
-| 28 | `SystemControlHighlightListMediumBrush` | framework | 5 | 17 | 0 |
-| 29 | `SubtitleTextBlockStyle` | framework | 5 | 16 | 0 |
-| 30 | `HeaderTextBlockStyle` | framework | 4 | 4 | 0 |
-| 31 | `ListViewItemDisabledThemeOpacity` | framework | 4 | 4 | 0 |
-| 32 | `SystemControlBackgroundChromeWhiteBrush` | framework | 3 | 17 | 0 |
-| 33 | `BaseTextBlockStyle` | framework | 3 | 16 | 0 |
-| 34 | `SymbolThemeFontFamily` | framework | 3 | 6 | 0 |
-| 35 | `SystemChromeMediumColor` | framework | 3 | 6 | 0 |
-| 36 | `ToggleButtonDisabledForegroundThemeBrush` | framework | 3 | 6 | 0 |
-| 37 | `SystemControlBackgroundBaseMediumBrush` | framework | 3 | 5 | 0 |
-| 38 | `ToggleButtonBackgroundThemeBrush` | framework | 3 | 3 | 0 |
-| 39 | `ToggleButtonBorderThemeBrush` | framework | 3 | 3 | 0 |
-| 40 | `ToggleButtonBorderThemeThickness` | framework | 3 | 3 | 0 |
-| 41 | `ToggleButtonCheckedDisabledForegroundThemeBrush` | framework | 3 | 3 | 0 |
-| 42 | `ToggleButtonForegroundThemeBrush` | framework | 3 | 3 | 0 |
-| 43 | `ToggleButtonPressedForegroundThemeBrush` | framework | 3 | 3 | 0 |
-| 44 | `SystemAccentColor` | unresolved | 2 | 21 | 0 |
-| 45 | `CaptionTextBlockStyle` | framework | 2 | 18 | 0 |
-| 46 | `SystemControlForegroundBaseMediumLowBrush` | framework | 2 | 18 | 0 |
-| 47 | `SliderTrackThemeHeight` | framework | 2 | 15 | 0 |
-| 48 | `InkToolbarButtonHeight` | framework | 2 | 13 | 0 |
-| 49 | `SliderOutsideTickBarThemeHeight` | framework | 2 | 12 | 0 |
-| 50 | `SystemControlBackgroundAccentBrush` | framework | 2 | 7 | 0 |
-| 51 | `SystemControlHighlightChromeAltLowBrush` | framework | 2 | 7 | 0 |
-| 52 | `MTCMediaButtonHeight` | framework | 2 | 6 | 0 |
-| 53 | `InkToolbarButtonWidth` | framework | 2 | 5 | 0 |
-| 54 | `SystemColorButtonTextColor` | unresolved | 2 | 5 | 0 |
-| 55 | `SystemColorWindowColor` | unresolved | 2 | 5 | 0 |
-| 56 | `SystemControlHighlightAccentBrush` | framework | 2 | 5 | 0 |
-| 57 | `CardStrokeColorDefaultBrush` | unresolved | 2 | 4 | 0 |
-| 58 | `InkToolbarButtonForegroundThemeBrush` | framework | 2 | 4 | 0 |
-| 59 | `SystemControlHighlightBaseMediumBrush` | framework | 2 | 4 | 0 |
-| 60 | `ToggleButtonCheckedPressedBackgroundThemeBrush` | framework | 2 | 4 | 0 |
+| 1 | `ApplicationPageBackgroundThemeBrush` | framework | 79 | 811 | 0 |
+| 2 | `SystemControlBackgroundChromeMediumBrush` | framework | 12 | 30 | 0 |
+| 3 | `ApplicationForegroundThemeBrush` | framework | 11 | 14 | 0 |
+| 4 | `ContentControlThemeFontFamily` | framework | 7 | 12 | 0 |
+| 5 | `BodyTextBlockStyle` | framework | 6 | 39 | 0 |
+| 6 | `ControlContentThemeFontSize` | framework | 6 | 11 | 0 |
+| 7 | `TitleTextBlockStyle` | framework | 5 | 18 | 0 |
+| 8 | `SubtitleTextBlockStyle` | framework | 5 | 16 | 0 |
+| 9 | `ListBoxItemSelectedForegroundThemeBrush` | framework | 4 | 16 | 0 |
+| 10 | `ListBoxItemSelectedBackgroundThemeBrush` | framework | 4 | 12 | 0 |
+| 11 | `SystemControlForegroundBaseHighBrush` | framework | 4 | 12 | 0 |
+| 12 | `FocusVisualBlackStrokeThemeBrush` | framework | 4 | 7 | 0 |
+| 13 | `FocusVisualWhiteStrokeThemeBrush` | framework | 4 | 7 | 0 |
+| 14 | `HeaderTextBlockStyle` | framework | 4 | 4 | 0 |
+| 15 | `ListBoxBorderThemeThickness` | framework | 4 | 4 | 0 |
+| 16 | `ListBoxForegroundThemeBrush` | framework | 4 | 4 | 0 |
+| 17 | `ListBoxItemDisabledForegroundThemeBrush` | framework | 4 | 4 | 0 |
+| 18 | `ListBoxItemPointerOverBackgroundThemeBrush` | framework | 4 | 4 | 0 |
+| 19 | `ListBoxItemPointerOverForegroundThemeBrush` | framework | 4 | 4 | 0 |
+| 20 | `ListBoxItemPressedBackgroundThemeBrush` | framework | 4 | 4 | 0 |
+| 21 | `ListBoxItemPressedForegroundThemeBrush` | framework | 4 | 4 | 0 |
+| 22 | `ListBoxItemSelectedDisabledBackgroundThemeBrush` | framework | 4 | 4 | 0 |
+| 23 | `ListBoxItemSelectedDisabledForegroundThemeBrush` | framework | 4 | 4 | 0 |
+| 24 | `ListBoxItemSelectedPointerOverBackgroundThemeBrush` | framework | 4 | 4 | 0 |
+| 25 | `SymbolThemeFontFamily` | framework | 3 | 6 | 0 |
+| 26 | `SystemChromeMediumColor` | framework | 3 | 6 | 0 |
+| 27 | `ToggleButtonDisabledForegroundThemeBrush` | framework | 3 | 6 | 0 |
+| 28 | `SystemControlBackgroundBaseMediumBrush` | framework | 3 | 5 | 0 |
+| 29 | `ToggleButtonBackgroundThemeBrush` | framework | 3 | 3 | 0 |
+| 30 | `ToggleButtonBorderThemeBrush` | framework | 3 | 3 | 0 |
+| 31 | `ToggleButtonBorderThemeThickness` | framework | 3 | 3 | 0 |
+| 32 | `ToggleButtonCheckedDisabledForegroundThemeBrush` | framework | 3 | 3 | 0 |
+| 33 | `ToggleButtonForegroundThemeBrush` | framework | 3 | 3 | 0 |
+| 34 | `ToggleButtonPressedForegroundThemeBrush` | framework | 3 | 3 | 0 |
+| 35 | `SystemAccentColor` | unresolved | 2 | 21 | 0 |
+| 36 | `SystemControlDisabledBaseLowBrush` | framework | 2 | 21 | 0 |
+| 37 | `CaptionTextBlockStyle` | framework | 2 | 18 | 0 |
+| 38 | `SystemControlForegroundBaseMediumLowBrush` | framework | 2 | 18 | 0 |
+| 39 | `SystemControlBackgroundChromeWhiteBrush` | framework | 2 | 17 | 0 |
+| 40 | `BaseTextBlockStyle` | framework | 2 | 16 | 0 |
+| 41 | `SliderTrackThemeHeight` | framework | 2 | 15 | 0 |
+| 42 | `InkToolbarButtonHeight` | framework | 2 | 13 | 0 |
+| 43 | `SliderOutsideTickBarThemeHeight` | framework | 2 | 12 | 0 |
+| 44 | `SystemControlForegroundAccentBrush` | framework | 2 | 11 | 0 |
+| 45 | `SystemControlForegroundBaseMediumBrush` | framework | 2 | 11 | 0 |
+| 46 | `SystemControlBackgroundAccentBrush` | framework | 2 | 7 | 0 |
+| 47 | `SystemControlHighlightChromeAltLowBrush` | framework | 2 | 7 | 0 |
+| 48 | `MTCMediaButtonHeight` | framework | 2 | 6 | 0 |
+| 49 | `InkToolbarButtonWidth` | framework | 2 | 5 | 0 |
+| 50 | `SystemColorButtonTextColor` | unresolved | 2 | 5 | 0 |
+| 51 | `SystemColorWindowColor` | unresolved | 2 | 5 | 0 |
+| 52 | `SystemControlHighlightAccentBrush` | framework | 2 | 5 | 0 |
+| 53 | `CardStrokeColorDefaultBrush` | unresolved | 2 | 4 | 0 |
+| 54 | `InkToolbarButtonForegroundThemeBrush` | framework | 2 | 4 | 0 |
+| 55 | `SystemControlHighlightBaseMediumBrush` | framework | 2 | 4 | 0 |
+| 56 | `ToggleButtonCheckedPressedBackgroundThemeBrush` | framework | 2 | 4 | 0 |
+| 57 | `InkToolbarButtonBackgroundThemeBrush` | framework | 2 | 3 | 0 |
+| 58 | `MTCHorizontalVolumeSliderWidth` | framework | 2 | 3 | 0 |
+| 59 | `MTCMediaButtonWidth` | framework | 2 | 3 | 0 |
+| 60 | `MTCMediaFontFamily` | framework | 2 | 3 | 0 |
 
 Theme keys by origin: app 13, framework 139, unresolved 22
 
@@ -666,20 +669,20 @@ Theme keys by origin: app 13, framework 139, unresolved 22
 | # | Name | Kind | Projects | Uses | gen |
 |---|---|---|---|---|---|
 | 1 | `SDKTemplate.ScenarioBindingConverter` | custom | 10 | 10 | 0 |
-| 2 | `PlaybackManager.PlaybackControl` | custom | 2 | 20 | 0 |
-| 3 | `SDKTemplate.Logging.LogView` | custom | 2 | 11 | 0 |
-| 4 | `AppUIBasics.ControlExample` | custom | 1 | 236 | 0 |
-| 5 | `AppUIBasics.ControlExample.Xaml` | custom-member | 1 | 177 | 0 |
-| 6 | `AppUIBasics.ControlExampleSubstitution` | custom | 1 | 152 | 0 |
-| 7 | `Notifications.Controls.InstructionControl` | custom | 1 | 111 | 0 |
-| 8 | `AppUIBasics.ControlExample.Example` | custom-member | 1 | 106 | 0 |
-| 9 | `AppUIBasics.ControlExample.Options` | custom-member | 1 | 75 | 0 |
-| 10 | `AppUIBasics.ControlExample.Substitutions` | custom-member | 1 | 60 | 0 |
-| 11 | `Notifications.Controls.StepsControl` | custom | 1 | 43 | 0 |
-| 12 | `Notifications.Controls.PopToastControl` | custom | 1 | 29 | 0 |
-| 13 | `AppUIBasics.ControlExample.CSharp` | custom-member | 1 | 18 | 0 |
-| 14 | `AppUIBasics.ControlExample.Output` | custom-member | 1 | 11 | 0 |
-| 15 | `Microsoft.Toolkit.Uwp.UI.Controls.DataGridTextColumn` | custom | 1 | 11 | 0 |
+| 2 | `SDKTemplate.Logging.LogView` | custom | 2 | 11 | 0 |
+| 3 | `AppUIBasics.ControlExample` | custom | 1 | 236 | 0 |
+| 4 | `AppUIBasics.ControlExample.Xaml` | custom-member | 1 | 177 | 0 |
+| 5 | `AppUIBasics.ControlExampleSubstitution` | custom | 1 | 152 | 0 |
+| 6 | `Notifications.Controls.InstructionControl` | custom | 1 | 111 | 0 |
+| 7 | `AppUIBasics.ControlExample.Example` | custom-member | 1 | 106 | 0 |
+| 8 | `AppUIBasics.ControlExample.Options` | custom-member | 1 | 75 | 0 |
+| 9 | `AppUIBasics.ControlExample.Substitutions` | custom-member | 1 | 60 | 0 |
+| 10 | `Notifications.Controls.StepsControl` | custom | 1 | 43 | 0 |
+| 11 | `Notifications.Controls.PopToastControl` | custom | 1 | 29 | 0 |
+| 12 | `AppUIBasics.ControlExample.CSharp` | custom-member | 1 | 18 | 0 |
+| 13 | `AppUIBasics.ControlExample.Output` | custom-member | 1 | 11 | 0 |
+| 14 | `Microsoft.Toolkit.Uwp.UI.Controls.DataGridTextColumn` | custom | 1 | 11 | 0 |
+| 15 | `PlaybackManager.PlaybackControl` | custom | 1 | 10 | 0 |
 | 16 | `SDKTemplate.SharePage` | custom | 1 | 10 | 0 |
 | 17 | `AppUIBasics.ItemsPageBase` | custom | 1 | 9 | 0 |
 | 18 | `Microsoft.Toolkit.Uwp.UI.Controls.DataGridTemplateColumn` | custom | 1 | 8 | 0 |
@@ -698,68 +701,48 @@ Theme keys by origin: app 13, framework 139, unresolved 22
 
 ## Windows.* namespaces outside the planned UWP surface
 
-Namespaces other than Windows.Foundation(.Collections), Windows.ApplicationModel(.Activation), Windows.UI(.Text), Windows.Graphics and Windows.UI.Xaml*, Core, Input, Composition, ViewManagement.
+Namespaces that neither the phase-1 contract, the XAML framework (Windows.UI.Xaml*, Core, Input, Composition, ViewManagement) nor the shared Gtk4.WinUI.Foundation / Windows.* files of Gtk4.WinUI.Xaml implement.
 Count = uses of types and members in that namespace.
 
 | Namespace | Projects | Uses |
 |---|---|---|
-| Windows.Storage | 115 | 2576 |
-| Windows.Storage.Streams | 72 | 1019 |
-| Windows.System | 48 | 515 |
 | Windows.ApplicationModel.Background | 43 | 1325 |
-| Windows.Devices.Enumeration | 41 | 1857 |
-| Windows.Globalization | 35 | 460 |
-| Windows.Storage.Pickers | 34 | 699 |
+| Windows.Devices.Enumeration | 42 | 1874 |
 | Windows.Devices.Sensors | 27 | 1227 |
-| Windows.UI.Popups | 25 | 523 |
+| Windows.Media.MediaProperties | 21 | 376 |
 | Windows.Data.Xml.Dom | 20 | 499 |
-| Windows.Graphics.Imaging | 20 | 473 |
-| Windows.Media.MediaProperties | 20 | 342 |
 | Windows.Security.Cryptography | 20 | 156 |
 | Windows.Media.Capture | 18 | 648 |
-| Windows.Media | 18 | 425 |
-| Windows.Foundation.Metadata | 18 | 136 |
-| Windows.Storage.FileProperties | 17 | 303 |
+| Windows.Media | 17 | 385 |
 | Windows.UI.Notifications | 16 | 483 |
 | Windows.Graphics.Display | 15 | 306 |
-| Windows.Media.Core | 14 | 477 |
 | Windows.Media.Devices | 14 | 221 |
-| Windows.ApplicationModel.Core | 13 | 285 |
+| Windows.Data.Json | 13 | 272 |
 | Windows.Security.Credentials | 11 | 300 |
-| Windows.Data.Json | 11 | 220 |
 | Windows.Networking.Sockets | 10 | 441 |
-| Windows.Storage.Search | 9 | 172 |
+| Windows.Web.Http | 9 | 440 |
 | Windows.Networking | 9 | 60 |
-| Windows.Media.Playback | 8 | 896 |
-| Windows.ApplicationModel.DataTransfer | 8 | 611 |
-| Windows.Web.Http | 8 | 403 |
-| Windows.System.Threading | 8 | 42 |
 | Windows.System.Display | 8 | 40 |
 | Windows.Devices.PointOfService | 7 | 693 |
 | Windows.Globalization.DateTimeFormatting | 7 | 274 |
 | Windows.Networking.Connectivity | 7 | 213 |
-| Windows.Devices.Geolocation | 6 | 504 |
-| Windows.UI.StartScreen | 5 | 412 |
-| Windows.ApplicationModel.Contacts | 5 | 343 |
 | Windows.Networking.NetworkOperators | 5 | 329 |
 | Windows.Devices.Bluetooth | 5 | 97 |
-| Windows.Devices.Input | 5 | 66 |
 | Windows.Storage.AccessCache | 5 | 61 |
 | Windows.Web | 5 | 49 |
-| Windows.Storage.Provider | 4 | 121 |
+| Windows.Web.Http.Headers | 5 | 37 |
+| Windows.Web.Http.Filters | 4 | 130 |
 | Windows.ApplicationModel.AppService | 4 | 103 |
 | Windows.Security.Cryptography.Certificates | 4 | 86 |
 | Windows.Data.Text | 4 | 71 |
-| Windows.Web.Http.Headers | 4 | 33 |
-| Windows.ApplicationModel.Resources | 4 | 25 |
 | Windows.Devices.Bluetooth.Background | 4 | 22 |
 | Windows.Networking.BackgroundTransfer | 3 | 359 |
-| Windows.Globalization.NumberFormatting | 3 | 325 |
 | Windows.ApplicationModel.Resources.Core | 3 | 301 |
+| Windows.Media.Streaming.Adaptive | 3 | 281 |
 | Windows.Devices.SmartCards | 3 | 271 |
 | Windows.Devices.WiFi | 3 | 166 |
+| Windows.Media.Capture.Frames | 3 | 157 |
 | Windows.Media.Casting | 3 | 130 |
-| Windows.Web.Http.Filters | 3 | 125 |
 | Windows.Devices.Sms | 3 | 70 |
 | Windows.Media.Transcoding | 3 | 63 |
 | Windows.Media.Ocr | 3 | 55 |
@@ -771,7 +754,6 @@ Count = uses of types and members in that namespace.
 | Windows.System.UserProfile | 3 | 20 |
 | Windows.Media.SpeechRecognition | 2 | 681 |
 | Windows.Devices.Bluetooth.GenericAttributeProfile | 2 | 410 |
-| Windows.Media.Streaming.Adaptive | 2 | 207 |
 | Windows.UI.ApplicationSettings | 2 | 198 |
 | Windows.Devices.Usb | 2 | 183 |
 | Windows.Graphics.Holographic | 2 | 177 |
@@ -779,7 +761,6 @@ Count = uses of types and members in that namespace.
 | Windows.Security.Authentication.Web.Core | 2 | 162 |
 | Windows.Security.EnterpriseData | 2 | 143 |
 | Windows.Devices.WiFiDirect | 2 | 139 |
-| Windows.Media.Capture.Frames | 2 | 129 |
 | Windows.Media.Protection | 2 | 129 |
 | Windows.Devices.SerialCommunication | 2 | 120 |
 | Windows.UI.Text.Core | 2 | 119 |
@@ -800,14 +781,12 @@ Count = uses of types and members in that namespace.
 | Windows.Devices.Midi | 1 | 318 |
 | Windows.Devices.WiFiDirect.Services | 1 | 221 |
 | Windows.Services.Store | 1 | 195 |
-| Windows.Graphics.Printing | 1 | 194 |
 | Windows.Graphics.Printing3D | 1 | 175 |
 | Windows.Foundation.Diagnostics | 1 | 168 |
 | Windows.System.RemoteSystems | 1 | 148 |
 | Windows.Media.Import | 1 | 139 |
 | Windows.Devices.Bluetooth.Advertisement | 1 | 122 |
 | Windows.Devices.Lights.Effects | 1 | 114 |
-| Windows.Graphics.Printing.OptionDetails | 1 | 98 |
 | Windows.Devices.PointOfService.Provider | 1 | 96 |
 | Windows.ApplicationModel.ExtendedExecution | 1 | 89 |
 | Windows.Devices.Haptics | 1 | 82 |
@@ -850,35 +829,45 @@ Count = uses of types and members in that namespace.
 ## Third-party binaries
 
 Projects that reference a family in their project file, packages.config or project.json (dependency) or name
-its namespaces in a using directive or a XAML `using:` / `clr-namespace:` prefix (source), of 247 projects.
+its namespaces in a using directive or a XAML `using:` / `clr-namespace:` prefix (source), of 246 projects.
 
 | Family | Projects | Kind |
 |---|---|---|
 | Win2D | 3 | source,dependency |
 | WinUI 2 (Microsoft.UI.Xaml) | 2 | source,dependency |
+| SharpDX | 2 | source,dependency |
+| NotificationsExtensions | 2 | source,dependency |
 | Windows Community Toolkit (Microsoft.Toolkit.Uwp*) | 1 | source,dependency |
+| ColorCode | 1 | source,dependency |
 | EF Core | 1 | source,dependency |
+| Microsoft.Graph | 1 | source,dependency |
 | XAML Behaviors | 1 | source |
 
-### Third-party namespaces named in source (15 distinct)
+### Third-party namespaces named in source (21 distinct)
 
 | # | Name | Kind | Projects | Uses | gen |
 |---|---|---|---|---|---|
-| 1 | `Microsoft.UI.Xaml.Controls` | namespace | 2 | 19 | 0 |
-| 2 | `Microsoft.Toolkit.Uwp.UI.Controls` | namespace | 1 | 7 | 0 |
-| 3 | `Microsoft.Toolkit.Uwp` | namespace | 1 | 5 | 0 |
-| 4 | `Microsoft.UI.Xaml.Controls.VirtualizingLayout` | namespace | 1 | 2 | 0 |
-| 5 | `Microsoft.UI.Xaml.Controls.VirtualizingLayoutContext` | namespace | 1 | 2 | 0 |
-| 6 | `Microsoft.EntityFrameworkCore` | namespace | 1 | 1 | 0 |
-| 7 | `Microsoft.Graphics.Canvas` | namespace | 1 | 1 | 0 |
-| 8 | `Microsoft.Graphics.Canvas.Effects` | namespace | 1 | 1 | 0 |
-| 9 | `Microsoft.Graphics.Canvas.Geometry` | namespace | 1 | 1 | 0 |
-| 10 | `Microsoft.Toolkit.Uwp.UI.Controls.DataGrid` | namespace | 1 | 1 | 0 |
-| 11 | `Microsoft.Toolkit.Uwp.UI.Controls.DataGridTemplateColumn` | namespace | 1 | 1 | 0 |
-| 12 | `Microsoft.UI.Xaml` | namespace | 1 | 1 | 0 |
-| 13 | `Microsoft.UI.Xaml.Controls.LayoutContext` | namespace | 1 | 1 | 0 |
-| 14 | `Microsoft.UI.Xaml.Controls.Primitives` | namespace | 1 | 1 | 0 |
-| 15 | `Microsoft.Xaml.Interactivity` | namespace | 1 | 1 | 0 |
+| 1 | `SharpDX.Direct3D11` | namespace | 2 | 4 | 0 |
+| 2 | `NotificationsExtensions` | namespace | 2 | 3 | 0 |
+| 3 | `NotificationsExtensions.Badges` | namespace | 2 | 3 | 0 |
+| 4 | `NotificationsExtensions.Tiles` | namespace | 2 | 3 | 0 |
+| 5 | `SharpDX.Direct3D` | namespace | 2 | 2 | 0 |
+| 6 | `SharpDX.Mathematics.Interop` | namespace | 2 | 2 | 0 |
+| 7 | `Microsoft.UI.Xaml.Controls` | namespace | 1 | 14 | 0 |
+| 8 | `Microsoft.Toolkit.Uwp.UI.Controls` | namespace | 1 | 7 | 0 |
+| 9 | `Microsoft.Toolkit.Uwp` | namespace | 1 | 5 | 0 |
+| 10 | `ColorCode` | namespace | 1 | 2 | 0 |
+| 11 | `ColorCode.Common` | namespace | 1 | 1 | 0 |
+| 12 | `Microsoft.EntityFrameworkCore` | namespace | 1 | 1 | 0 |
+| 13 | `Microsoft.Graph` | namespace | 1 | 1 | 0 |
+| 14 | `Microsoft.Graphics.Canvas` | namespace | 1 | 1 | 0 |
+| 15 | `Microsoft.Graphics.Canvas.Effects` | namespace | 1 | 1 | 0 |
+| 16 | `Microsoft.Graphics.Canvas.Geometry` | namespace | 1 | 1 | 0 |
+| 17 | `Microsoft.Toolkit.Uwp.UI.Controls.DataGrid` | namespace | 1 | 1 | 0 |
+| 18 | `Microsoft.Toolkit.Uwp.UI.Controls.DataGridTemplateColumn` | namespace | 1 | 1 | 0 |
+| 19 | `Microsoft.UI.Xaml` | namespace | 1 | 1 | 0 |
+| 20 | `Microsoft.UI.Xaml.Controls.Primitives` | namespace | 1 | 1 | 0 |
+| 21 | `Microsoft.Xaml.Interactivity` | namespace | 1 | 1 | 0 |
 
 ### Referenced packages and assemblies (excluding the platform) (13 distinct)
 

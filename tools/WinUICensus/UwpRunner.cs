@@ -1,3 +1,5 @@
+using Microsoft.CodeAnalysis;
+
 namespace WinUICensus;
 
 /// <summary>The UWP mode of the census: classic projects compiled from their project files.</summary>
@@ -36,8 +38,22 @@ public static class UwpRunner
 		var xaml = new XamlCensus(index);
 		var thirdParty = new ThirdPartyCensus();
 		var records = new List<ProjectRecord>();
+		var winUi3 = WinUITypeIndex.LocateSdkDirectories(nuget, manifest.WinUi3Version);
+		using var winUi3Index = winUi3.Count > 0 ? WinUITypeIndex.Create(winUi3) : null;
+		if (winUi3Index?.Find("Microsoft.UI.Xaml.Window") == null)
+		{
+			Console.Error.WriteLine("Windows App SDK " + manifest.WinUi3Version + " metadata not found under " + nuget
+				+ "; the same-name map would be empty");
+			return 2;
+		}
+
 		foreach (var entry in manifest.Projects.Where(p => only.Count == 0 || only.Contains(p.Name)))
 		{
+			// A file shared by several projects of one corpus entry (SharedContent) is compiled into each project so
+			// it binds, but counted once, under the pseudo-project "<entry>/(shared files)" so that the per-project
+			// counts are those of each sample's own code.
+			var sharedName = entry.Name + "/(shared files)";
+			var counted = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 			foreach (var csproj in Discover(entry, root))
 			{
 				UwpProject project;
@@ -56,8 +72,9 @@ public static class UwpRunner
 					continue;
 				}
 
-				var name = entry.Name + "/" + Path.GetRelativePath(Path.Combine(root, entry.Dir),
-					Path.GetDirectoryName(csproj)!).Replace((char)92, '/') + "/" + Path.GetFileNameWithoutExtension(csproj);
+				var relative = Path.GetRelativePath(Path.Combine(root, entry.Dir), Path.GetDirectoryName(csproj)!)
+					.Replace('\\', '/');
+				var name = entry.Name + "/" + relative + "/" + Path.GetFileNameWithoutExtension(csproj);
 				var record = new ProjectRecord
 				{
 					Name = name,
@@ -68,21 +85,35 @@ public static class UwpRunner
 				};
 				records.Add(record);
 				var before = xaml.Files;
-				foreach (var file in project.XamlFiles.Where(File.Exists))
+				var projectDir = Path.GetDirectoryName(project.Path)!;
+				bool Inside(string file) => file.StartsWith(projectDir, StringComparison.OrdinalIgnoreCase);
+				foreach (var file in project.XamlFiles.Where(f => File.Exists(f) && counted.Add(f)))
 				{
-					xaml.AddFile(name, file);
+					xaml.AddFile(Inside(file) ? name : sharedName, file);
 				}
 
 				record.XamlFiles = xaml.Files - before;
 				var loaded = builder.Build(project, UwpXamlGlue.Generate(project, index));
 				record.CompilationLoaded = true;
-				record.SourceFiles = project.CompileFiles.Count(File.Exists);
+				var compiled = project.CompileFiles.ToHashSet(StringComparer.OrdinalIgnoreCase);
+				var mine = project.CompileFiles.Where(f => File.Exists(f) && counted.Add(f))
+					.ToHashSet(StringComparer.OrdinalIgnoreCase);
+				record.SourceFiles = mine.Count;
+				bool Own(SyntaxTree t) => !compiled.Contains(t.FilePath) || (mine.Contains(t.FilePath) && Inside(t.FilePath));
+				bool Shared(SyntaxTree t) => mine.Contains(t.FilePath) && !Inside(t.FilePath);
 				record.CompileErrors = loaded.ErrorCount;
 				record.CompileErrorIds = loaded.ErrorIds;
-				api.AddCompilation(name, loaded.Compilation);
-				thirdParty.AddCompilation(name, loaded.Compilation);
+				api.AddCompilation(name, loaded.Compilation, Own);
+				thirdParty.AddCompilation(name, loaded.Compilation, Own);
+				if (mine.Any(f => !Inside(f)))
+				{
+					api.AddCompilation(sharedName, loaded.Compilation, Shared);
+					thirdParty.AddCompilation(sharedName, loaded.Compilation, Shared);
+				}
+
 				thirdParty.AddDependencies(name, project.Dependencies);
-				Console.WriteLine($"[{name}] {loaded.SourceFiles} files, {loaded.ErrorCount} compile errors, {record.XamlFiles} xaml");
+				Console.WriteLine($"[{name}] {loaded.SourceFiles} files ({record.SourceFiles} counted), "
+					+ $"{loaded.ErrorCount} compile errors, {record.XamlFiles} xaml");
 				if (Environment.GetEnvironmentVariable("CENSUS_SHOW_ERRORS") == "1")
 				{
 					loaded.SampleErrors.ForEach(e => Console.WriteLine("    " + e));
@@ -95,21 +126,16 @@ public static class UwpRunner
 			type.NotInSdkMetadata = index.Find(type.Name) == null;
 		}
 
-		var winUi3 = WinUITypeIndex.LocateSdkDirectories(nuget, manifest.WinUi3Version);
-		if (winUi3.Count > 0)
+		foreach (var type in api.Types.All.Where(t => t.Name.StartsWith("Windows.UI.Xaml", StringComparison.Ordinal)))
 		{
-			using var winUi3Index = WinUITypeIndex.Create(winUi3);
-			foreach (var type in api.Types.All.Where(t => t.Name.StartsWith("Windows.UI.Xaml", StringComparison.Ordinal)))
-			{
-				var name = type.Name;
-				var tick = name.IndexOf('<');
-				type.NoWinUICounterpart = winUi3Index.Find("Microsoft.UI" + (tick > 0 ? name.Substring(10, tick - 10) : name.Substring(10))) == null;
-			}
+			var name = type.Name;
+			var end = name.IndexOf('<') is var tick and > 0 ? tick : name.Length;
+			type.NoWinUICounterpart = winUi3Index.Find("Microsoft.UI" + name.Substring(10, end - 10)) == null;
+		}
 
-			foreach (var type in xaml.Elements.All.Where(t => t.Name.StartsWith("Windows.UI.Xaml", StringComparison.Ordinal)))
-			{
-				type.NoWinUICounterpart = winUi3Index.Find("Microsoft.UI" + type.Name.Substring(10)) == null;
-			}
+		foreach (var type in xaml.Elements.All.Where(t => t.Name.StartsWith("Windows.UI.Xaml", StringComparison.Ordinal)))
+		{
+			type.NoWinUICounterpart = winUi3Index.Find("Microsoft.UI" + type.Name.Substring(10)) == null;
 		}
 
 		foreach (var custom in xaml.CustomElements.All)
@@ -145,7 +171,7 @@ public static class UwpRunner
 
 		return Directory.Exists(dir)
 			? Directory.EnumerateFiles(dir, "*.csproj", SearchOption.AllDirectories)
-				.Where(f => !entry.Exclude.Any(x => Path.GetRelativePath(dir, f).Replace((char)92, '/')
+				.Where(f => !entry.Exclude.Any(x => Path.GetRelativePath(dir, f).Replace('\\', '/')
 					.StartsWith(x, StringComparison.OrdinalIgnoreCase)))
 				.OrderBy(f => f, StringComparer.OrdinalIgnoreCase)
 			: Array.Empty<string>();

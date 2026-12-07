@@ -10,7 +10,11 @@ public sealed class ThirdPartyCensus
 	static readonly (string Prefix, string Family)[] _families =
 	{
 		("Microsoft.Toolkit.Uwp", "Windows Community Toolkit (Microsoft.Toolkit.Uwp*)"),
-		("Microsoft.Toolkit", "Windows Community Toolkit (Microsoft.Toolkit.Uwp*)"),
+		("Microsoft.Toolkit", "Microsoft.Toolkit (non-UWP: Mvvm, Parsers, ...)"),
+		("SharpDX", "SharpDX"),
+		("Microsoft.Graph", "Microsoft.Graph"),
+		("ColorCode", "ColorCode"),
+		("NotificationsExtensions", "NotificationsExtensions"),
 		("CommunityToolkit", "CommunityToolkit"),
 		("Win2D", "Win2D"),
 		("Microsoft.Graphics.Canvas", "Win2D"),
@@ -87,13 +91,15 @@ public sealed class ThirdPartyCensus
 	}
 
 	/// <summary>Counts the using directives (and qualified names) of a compilation that name third-party namespaces.</summary>
-	public void AddCompilation(string project, Compilation compilation)
+	public void AddCompilation(string project, Compilation compilation, Func<SyntaxTree, bool>? include = null)
 	{
-		foreach (var tree in compilation.SyntaxTrees)
+		foreach (var tree in compilation.SyntaxTrees.Where(t => include == null || include(t)))
 		{
 			foreach (var directive in tree.GetRoot().DescendantNodes().OfType<UsingDirectiveSyntax>())
 			{
-				var name = directive.Name?.ToString();
+				// Aliases and using static name a type, not a namespace.
+				var name = directive.Alias == null && directive.StaticKeyword.IsKind(Microsoft.CodeAnalysis.CSharp.SyntaxKind.None)
+					? directive.Name?.ToString() : null;
 				if (name != null)
 				{
 					AddNamespace(project, name);

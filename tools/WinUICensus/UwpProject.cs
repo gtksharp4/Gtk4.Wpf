@@ -54,20 +54,21 @@ public sealed class UwpProject
 			}
 		}
 
-		project.AddItems(root, dir);
+		var properties = ReadProperties(root, dir);
+		project.AddItems(root, dir, properties);
 		foreach (var import in root.Descendants().Where(e => e.Name.LocalName == "Import"))
 		{
 			var path = import.Attribute("Project")?.Value;
 			if (path != null && path.EndsWith(".projitems", StringComparison.OrdinalIgnoreCase))
 			{
 				var full = System.IO.Path.GetFullPath(System.IO.Path.Combine(dir,
-					path.Replace("$(MSBuildThisFileDirectory)", "").Replace((char)92, '/')));
+					Expand(path, dir, properties).Replace('\\', '/')));
 				if (File.Exists(full))
 				{
 					var items = XDocument.Load(full).Root;
 					if (items != null)
 					{
-						project.AddItems(items, System.IO.Path.GetDirectoryName(full)!);
+						project.AddItems(items, System.IO.Path.GetDirectoryName(full)!, properties);
 					}
 				}
 			}
@@ -84,7 +85,7 @@ public sealed class UwpProject
 		return project;
 	}
 
-	void AddItems(XElement root, string dir)
+	void AddItems(XElement root, string dir, Dictionary<string, string> properties)
 	{
 		foreach (var item in root.Descendants())
 		{
@@ -97,10 +98,10 @@ public sealed class UwpProject
 			switch (item.Name.LocalName)
 			{
 				case "Compile":
-					AddFiles(CompileFiles, dir, include, ".cs");
+					AddFiles(CompileFiles, dir, include, ".cs", properties);
 					break;
 				case "Page" or "ApplicationDefinition":
-					AddFiles(XamlFiles, dir, include, ".xaml");
+					AddFiles(XamlFiles, dir, include, ".xaml", properties);
 					break;
 				case "PackageReference":
 					Dependencies.Add(include);
@@ -114,23 +115,29 @@ public sealed class UwpProject
 		}
 	}
 
-	static void AddFiles(List<string> target, string dir, string include, string extension)
+	static void AddFiles(List<string> target, string dir, string include, string extension,
+		Dictionary<string, string> properties)
 	{
 		foreach (var part in include.Split(';', StringSplitOptions.RemoveEmptyEntries))
 		{
-			var path = part.Replace("$(MSBuildThisFileDirectory)", "").Replace((char)92, '/');
+			var path = Expand(part, dir, properties).Replace('\\', '/');
 			if (path.Contains('$'))
 			{
 				continue;
 			}
 
+			if (System.IO.Path.IsPathRooted(path))
+			{
+				path = RelativeTo(dir, path);
+			}
+
 			IEnumerable<string> matches;
 			if (path.Contains('*'))
 			{
-				var star = path.IndexOf((char)42);
-				var slash = path.LastIndexOf((char)47, star);
+				var star = path.IndexOf('*');
+				var slash = path.LastIndexOf('/', star);
 				var folder = System.IO.Path.GetFullPath(System.IO.Path.Combine(dir, slash >= 0 ? path.Substring(0, slash) : ""));
-				var pattern = new Regex("^" + Regex.Escape(path.Replace((char)92, '/')).Replace(@"\*\*/", "(.*/)?")
+				var pattern = new Regex("^" + Regex.Escape(path.Replace('\\', '/')).Replace(@"\*\*/", "(.*/)?")
 					.Replace(@"\*\*", ".*").Replace(@"\*", "[^/]*") + "$", RegexOptions.IgnoreCase);
 				matches = Directory.Exists(folder)
 					? Directory.EnumerateFiles(folder, "*" + extension, SearchOption.AllDirectories)
@@ -152,12 +159,75 @@ public sealed class UwpProject
 		}
 	}
 
+	/// <summary>The project's own unconditional properties; later definitions win and earlier ones are expanded.</summary>
+	static Dictionary<string, string> ReadProperties(XElement root, string dir)
+	{
+		var properties = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+		foreach (var group in root.Elements().Where(e => e.Name.LocalName == "PropertyGroup"
+			&& e.Attribute("Condition") == null))
+		{
+			foreach (var property in group.Elements().Where(e => e.Attribute("Condition") == null))
+			{
+				var value = Expand(property.Value.Trim(), dir, properties);
+				if (value.Length > 0)
+				{
+					properties[property.Name.LocalName] = value;
+				}
+			}
+		}
+
+		return properties;
+	}
+
+	/// <summary>
+	/// Expands $(MSBuildThisFileDirectory), $(MSBuildProjectDirectory), the project's properties and
+	/// $([MSBuild]::GetDirectoryNameOfFileAbove(dir, file)). References that stay unknown are left in place.
+	/// </summary>
+	static string Expand(string text, string dir, Dictionary<string, string> properties)
+	{
+		for (var pass = 0; pass < 5 && text.Contains('$'); pass++)
+		{
+			var before = text;
+			text = text.Replace("$(MSBuildThisFileDirectory)", dir + "/").Replace("$(MSBuildProjectDirectory)", dir);
+			text = _fileAbove.Replace(text, m => FileAbove(m.Groups[1].Value, m.Groups[2].Value) ?? m.Value);
+			text = _reference.Replace(text, m => properties.TryGetValue(m.Groups[1].Value, out var v) ? v : m.Value);
+			if (text == before)
+			{
+				break;
+			}
+		}
+
+		return text;
+	}
+
+	static readonly Regex _fileAbove = new(
+		@"\$\(\[MSBuild\]::GetDirectoryNameOfFileAbove\(([^,()]+),\s*([^()]+)\)\)", RegexOptions.Compiled);
+
+	static readonly Regex _reference = new(@"\$\(([A-Za-z_][A-Za-z0-9_]*)\)", RegexOptions.Compiled);
+
+	static string? FileAbove(string start, string file)
+	{
+		var directory = start.Trim().Replace('\\', '/').TrimEnd('/');
+		while (!string.IsNullOrEmpty(directory))
+		{
+			if (File.Exists(System.IO.Path.Combine(directory, file.Trim())))
+			{
+				return directory;
+			}
+
+			directory = System.IO.Path.GetDirectoryName(directory)?.Replace('\\', '/');
+		}
+
+		return null;
+	}
+
+
 	static string RelativeTo(string dir, string file) =>
-		System.IO.Path.GetRelativePath(dir, file).Replace((char)92, '/');
+		System.IO.Path.GetRelativePath(dir, file).Replace('\\', '/');
 
 	static bool IsBuildOutput(string file)
 	{
-		var f = file.Replace((char)92, '/');
+		var f = file.Replace('\\', '/');
 		return f.Contains("/obj/", StringComparison.OrdinalIgnoreCase)
 			|| f.Contains("/bin/", StringComparison.OrdinalIgnoreCase);
 	}
