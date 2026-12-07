@@ -59,7 +59,7 @@ public sealed class XamlControlsResources : ResourceDictionary
 	/// Does nothing beyond checking its argument: reveal lights belong to the removed Reveal focus style, and the
 	/// layer's controls have no hover light to attach.
 	/// </summary>
-	public void EnsureRevealLights(UIElement element)
+	public static void EnsureRevealLights(UIElement element)
 	{
 		if (element == null) throw new global::System.ArgumentNullException(nameof(element));
 	}

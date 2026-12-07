@@ -90,7 +90,7 @@ public partial class ImageSource : DependencyObject
 	}
 }
 
-public class SystemBackdrop : DependencyObject
+public partial class SystemBackdrop : DependencyObject
 {
 	protected SystemBackdrop()
 	{

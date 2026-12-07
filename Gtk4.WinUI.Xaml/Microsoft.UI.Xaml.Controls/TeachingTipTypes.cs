@@ -43,7 +43,7 @@ public enum TeachingTipHeroContentPlacementMode
 /// The arguments of TeachingTip.Closing. GetDeferral is not available: Windows.Foundation.Deferral is not part of the
 /// foundation assembly yet.
 /// </summary>
-public sealed class TeachingTipClosingEventArgs
+public sealed partial class TeachingTipClosingEventArgs
 {
 	internal TeachingTipClosingEventArgs(TeachingTipCloseReason reason)
 	{

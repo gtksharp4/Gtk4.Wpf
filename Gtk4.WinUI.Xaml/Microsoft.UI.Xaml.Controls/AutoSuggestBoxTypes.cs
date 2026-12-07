@@ -13,7 +13,15 @@ public sealed class AutoSuggestBoxTextChangedEventArgs : DependencyObject
 	{
 	}
 
-	public AutoSuggestionBoxTextChangeReason Reason { get; set; }
+	public static DependencyProperty ReasonProperty { get; } = DependencyProperty.Register(
+		nameof(Reason), typeof(AutoSuggestionBoxTextChangeReason), typeof(AutoSuggestBoxTextChangedEventArgs),
+		new PropertyMetadata(AutoSuggestionBoxTextChangeReason.UserInput));
+
+	public AutoSuggestionBoxTextChangeReason Reason
+	{
+		get => (AutoSuggestionBoxTextChangeReason)GetValue(ReasonProperty);
+		set => SetValue(ReasonProperty, value);
+	}
 
 	internal AutoSuggestBox? Owner { get; set; }
 

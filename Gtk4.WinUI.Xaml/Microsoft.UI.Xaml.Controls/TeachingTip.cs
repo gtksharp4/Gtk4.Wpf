@@ -52,6 +52,7 @@ public partial class TeachingTip : ContentControl
 	TeachingTipCloseReason _reason = TeachingTipCloseReason.Programmatic;
 	bool _shown;
 	bool _closingByUs;
+	bool _closeApproved;
 	bool _reverting;
 
 	public TeachingTip()
@@ -382,9 +383,20 @@ public partial class TeachingTip : ContentControl
 
 	bool Cancelled(TeachingTipCloseReason reason)
 	{
+		if (_closeApproved)
+			return false;
 		var args = new TeachingTipClosingEventArgs(reason);
 		_closing?.Invoke(this, args);
-		return args.Cancel;
+		args.Raised(() =>
+		{
+			if (args.Cancel)
+				return;
+			// The deferrals are complete and Closing did not cancel: close now, without asking again.
+			_closeApproved = true;
+			try { RequestClose(reason); }
+			finally { _closeApproved = false; }
+		});
+		return args.Cancel || args.IsDeferred;
 	}
 
 	/// <summary>A close button or code asks to close: IsOpen goes false unless Closing cancels.</summary>

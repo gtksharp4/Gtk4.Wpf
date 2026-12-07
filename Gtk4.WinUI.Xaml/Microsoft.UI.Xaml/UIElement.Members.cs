@@ -89,7 +89,7 @@ public partial class UIElement
 	/// Direct manipulation (touch panning on the compositor thread) does not exist on the GTK engine: nothing starts,
 	/// so this is false. The manipulation events of the element still work from pointer input.
 	/// </summary>
-	public bool TryStartDirectManipulation(Pointer value)
+	public static bool TryStartDirectManipulation(Pointer value)
 	{
 		if (value == null) throw new ArgumentNullException(nameof(value));
 		return false;
@@ -101,7 +101,7 @@ public partial class UIElement
 	/// <summary>
 	/// Accepted and ignored: a scroll port is told about direct manipulations, which the layer does not start.
 	/// </summary>
-	public void RegisterAsScrollPort(UIElement element)
+	public static void RegisterAsScrollPort(UIElement element)
 	{
 		if (element == null) throw new ArgumentNullException(nameof(element));
 	}
