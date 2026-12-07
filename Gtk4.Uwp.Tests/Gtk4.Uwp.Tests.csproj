@@ -23,6 +23,7 @@
 
   <ItemGroup>
     <ProjectReference Include="../Gtk4.Uwp.Xaml/Gtk4.Uwp.Xaml.csproj" />
+    <ProjectReference Include="../Gtk4.Uwp.WinUI2/Gtk4.Uwp.WinUI2.csproj" />
     <!-- The tests reach the WPF peers through InternalsVisibleTo, so they compile against the engine. -->
     <ProjectReference Include="../Gtk4.WindowsBase/Gtk4.WindowsBase.csproj" />
     <ProjectReference Include="../Gtk4.PresentationFramework/Gtk4.PresentationFramework.csproj" />

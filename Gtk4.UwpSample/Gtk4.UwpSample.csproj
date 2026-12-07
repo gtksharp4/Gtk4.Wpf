@@ -58,6 +58,7 @@
   <ItemGroup>
     <ProjectReference Include="..\Gtk4.WinUI.Foundation\Gtk4.WinUI.Foundation.csproj" />
     <ProjectReference Include="..\Gtk4.Uwp.Xaml\Gtk4.Uwp.Xaml.csproj" />
+    <ProjectReference Include="..\Gtk4.Uwp.WinUI2\Gtk4.Uwp.WinUI2.csproj" />
     <!-- Build-order only: the markup-compiler task assembly must exist before CoreCompile. -->
     <ProjectReference Include="..\Gtk4.MarkupCompiler\Gtk4.MarkupCompiler.csproj"
                       ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" PrivateAssets="all" />
