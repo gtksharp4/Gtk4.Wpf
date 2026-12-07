@@ -16,7 +16,7 @@ namespace Windows.UI.Xaml.Controls;
 /// <c>Markers</c> raise <c>MarkerReached</c> while playing (polled every 100 ms, so a marker fires up to one tick
 /// late). <c>PosterSource</c>, <c>IsFullWindow</c>, <c>PlaybackRate</c>, <c>DefaultPlaybackRate</c>, <c>Balance</c>,
 /// <c>AutoPlay</c> after the source opened, and the audio-stream, stereo 3D, effects, PlayTo, casting and protection
-/// members do not exist or are stored only. The players are created when first needed.
+/// members do not exist or are stored only. The player is created when a source is set or playback is requested; leaving the tree stops it.
 /// </summary>
 public sealed partial class MediaElement : FrameworkElement
 {
@@ -36,6 +36,7 @@ public sealed partial class MediaElement : FrameworkElement
 	public MediaElement()
 	{
 		_markerTimer.Tick += (s, e) => PollMarkers();
+		Unloaded += (s, e) => Release();
 	}
 
 	public static DependencyProperty AreTransportControlsEnabledProperty { get; } = DependencyProperty.Register(
@@ -225,7 +226,8 @@ public sealed partial class MediaElement : FrameworkElement
 		{
 			if (_player != null)
 				return _player;
-			_player = new Player { AutoPlay = AutoPlay, Volume = Volume, IsMuted = IsMuted, IsLoopingEnabled = IsLooping };
+			_player = new Player { AutoPlay = AutoPlay, Volume = Volume, IsMuted = IsMuted,
+				IsLoopingEnabled = IsLooping };
 			_player.Engine.Stretch = (Wpf.Media.Stretch)(int)Stretch;
 			_player.CurrentStateChanged += (s, e) => OnStateChanged();
 			_player.MediaOpened += (s, e) =>
@@ -246,18 +248,26 @@ public sealed partial class MediaElement : FrameworkElement
 		base.ApplyToPeer(dp, value);
 		if (dp == SourceProperty)
 			Playback.SetUriSource((Uri?)value!);
-		else if (dp == VolumeProperty)
-			Playback.Volume = (double)value!;
-		else if (dp == IsMutedProperty)
-			Playback.IsMuted = (bool)value!;
-		else if (dp == IsLoopingProperty)
-			Playback.IsLoopingEnabled = (bool)value!;
-		else if (dp == AutoPlayProperty)
-			Playback.AutoPlay = (bool)value!;
+		else if (dp == VolumeProperty && _player != null)
+			_player.Volume = (double)value!;
+		else if (dp == IsMutedProperty && _player != null)
+			_player.IsMuted = (bool)value!;
+		else if (dp == IsLoopingProperty && _player != null)
+			_player.IsLoopingEnabled = (bool)value!;
+		else if (dp == AutoPlayProperty && _player != null)
+			_player.AutoPlay = (bool)value!;
 		else if (dp == StretchProperty && _player != null)
 			_player.Engine.Stretch = (Wpf.Media.Stretch)(int)(Stretch)value!;
 		else if (dp == AreTransportControlsEnabledProperty || dp == TransportControlsProperty)
 			UpdateTransport(dp, value);
+	}
+
+	// An element that leaves the tree stops playing and releases its marker timer, as the media of a UWP element does.
+	void Release()
+	{
+		_markerTimer.Stop();
+		_player?.Stop();
+		_lastPosition = TimeSpan.Zero;
 	}
 
 	void OnStateChanged()

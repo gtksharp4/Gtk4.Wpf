@@ -637,4 +637,3 @@ public partial class MediaTransportControls : Control
 			Show();
 	}
 }
-

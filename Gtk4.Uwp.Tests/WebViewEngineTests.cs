@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Runtime.InteropServices;
 using System.Threading.Tasks;
 using System.Windows.Controls.Web.Engines;
 using Gtk4.WinUI.Tests;
@@ -11,12 +10,30 @@ using Xunit;
 namespace Gtk4.Uwp.Tests;
 
 /// <summary>
-/// The UWP <c>WebView</c> on the real Linux engine (WebKitGTK 6.0). Skipped where WebKitGTK is missing, unless
-/// <c>GTK4_REQUIRE_WEBVIEW=1</c> (set by the Linux CI script), which turns the skip into a failure. The Windows and
-/// macOS engines are covered by the WinUI <c>WebView2</c> suites that share them.
+/// The UWP <c>WebView</c> on the real engine (Edge on Windows, WebKitGTK on Linux). Skipped where it is missing, unless
+/// <c>GTK4_REQUIRE_WEBVIEW</c> is set (the CI scripts set it), which turns the skip into a failure. The engines render
+/// inside the test toplevel, no browser window opens.
 /// </summary>
 public sealed class WebViewEngineTests : GtkTestBase
 {
+	static readonly string RunRoot = System.IO.Path.Combine(
+		System.IO.Path.GetTempPath(), "gtk4-uwp-wv-tests-" + Environment.ProcessId);
+
+	static WebViewEngineTests()
+	{
+		Environment.SetEnvironmentVariable("WEBVIEW2_USER_DATA_FOLDER", System.IO.Path.Combine(RunRoot, "profile"));
+		AppDomain.CurrentDomain.ProcessExit += (s, e) =>
+		{
+			try
+			{
+				System.IO.Directory.Delete(RunRoot, true);
+			}
+			catch (Exception ex) when (ex is System.IO.IOException || ex is UnauthorizedAccessException)
+			{
+			}
+		};
+	}
+
 	sealed class Page : IDisposable
 	{
 		public Page()
@@ -50,20 +67,12 @@ public sealed class WebViewEngineTests : GtkTestBase
 
 	static Page Open()
 	{
-		string? reason = null;
-		if (!RuntimeInformation.IsOSPlatform(OSPlatform.Linux))
-			reason = "The WebKitGTK engine runs on Linux only.";
-		else
+		var probe = WebViewEngines.Probe();
+		if (!probe.IsAvailable)
 		{
-			var probe = WebViewEngines.Probe();
-			if (!probe.IsAvailable)
-				reason = probe.Reason;
-		}
-		if (reason != null)
-		{
-			Assert.False(Environment.GetEnvironmentVariable("GTK4_REQUIRE_WEBVIEW") == "1" && RuntimeInformation
-				.IsOSPlatform(OSPlatform.Linux), reason + " (GTK4_REQUIRE_WEBVIEW is set, so this is a failure.)");
-			Assert.Skip(reason);
+			Assert.False(!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("GTK4_REQUIRE_WEBVIEW")),
+				probe.Reason + " (GTK4_REQUIRE_WEBVIEW is set, so this is a failure.)");
+			Assert.Skip(probe.Reason);
 		}
 		return new Page();
 	}
@@ -77,7 +86,8 @@ public sealed class WebViewEngineTests : GtkTestBase
 			var events = new List<string>();
 			page.Web.NavigationStarting += (s, e) => events.Add("starting");
 			page.Web.DOMContentLoaded += (s, e) => events.Add("dom");
-			Assert.True(page.Load(() => page.Web.NavigateToString("<html><head><title>Hello</title></head><body>x</body></html>")));
+			Assert.True(page.Load(() => page.Web.NavigateToString(
+				"<html><head><title>Hello</title></head><body>x</body></html>")));
 			Assert.Contains("starting", events);
 			Assert.True(Pump(() => page.Web.DocumentTitle == "Hello"));
 			var result = page.Web.InvokeScriptAsync("eval", new[] { "1 + 2" }).AsTask();
@@ -99,7 +109,8 @@ public sealed class WebViewEngineTests : GtkTestBase
 		{
 			using var page = Open();
 			Assert.True(page.Load(() => page.Web.NavigateToString(
-				"<script>function add(a, b) { return Number(a) + Number(b); } var app = { name: function (n) { return 'hi ' + n; } };</script>")));
+				"<script>function add(a, b) { return Number(a) + Number(b); } " +
+				"var app = { name: function (n) { return 'hi ' + n; } };</script>")));
 			var sum = page.Web.InvokeScriptAsync("add", new[] { "2", "40" }).AsTask();
 			Assert.True(Pump(() => sum.IsCompleted, 20000));
 			Assert.Equal("42", sum.Result);
@@ -137,7 +148,8 @@ public sealed class WebViewEngineTests : GtkTestBase
 			try
 			{
 				string file = System.IO.Path.Combine(dir, "n.html");
-				System.IO.File.WriteAllText(file, "<html><body><script>window.external.notify('file page');</script></body></html>");
+				System.IO.File.WriteAllText(file,
+					"<html><body><script>window.external.notify('file page');</script></body></html>");
 				var values = new List<string>();
 				page.Web.ScriptNotify += (s, e) => values.Add(e.Value);
 				Assert.True(page.Load(() => page.Web.Navigate(new Uri(file))));

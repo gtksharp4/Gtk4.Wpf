@@ -11,7 +11,7 @@ using Xunit;
 
 namespace Gtk4.Uwp.Tests;
 
-/// <summary>The UWP WebView over the engine seam, with a fake engine (the real engines are in <c>WebViewEngineTests</c>).</summary>
+/// <summary>The UWP WebView over the engine seam, with a fake engine (real engines: <c>WebViewEngineTests</c>).</summary>
 public sealed class WebViewTests : GtkTestBase
 {
 	sealed class FakeScope : IDisposable
@@ -48,7 +48,8 @@ public sealed class WebViewTests : GtkTestBase
 			Assert.Equal(WebViewExecutionMode.SameThread, web.ExecutionMode);
 			Assert.Equal(global::Windows.UI.Color.FromArgb(255, 255, 255, 255), web.DefaultBackgroundColor);
 			Assert.Empty(web.AllowedScriptNotifyUris);
-			Assert.Equal(WebViewExecutionMode.SeparateProcess, new WebView(WebViewExecutionMode.SeparateProcess).ExecutionMode);
+			Assert.Equal(WebViewExecutionMode.SeparateProcess,
+				new WebView(WebViewExecutionMode.SeparateProcess).ExecutionMode);
 		});
 	}
 
@@ -97,6 +98,34 @@ public sealed class WebViewTests : GtkTestBase
 			cancel = false;
 			web.Source = new Uri("https://example.test/ok");
 			Assert.True(Pump(() => completed == 1));
+		});
+	}
+
+	[Fact]
+	public void Leaving_the_tree_disposes_the_engine_and_the_next_navigation_creates_another()
+	{
+		Run(() =>
+		{
+			using var scope = new FakeScope();
+			var window = Windows.UI.Xaml.Window.Current;
+			window.NoActivate = true;
+			var web = new WebView();
+			window.Content = web;
+			window.Activate();
+			Assert.True(Pump(() => web.Peer.IsLoaded));
+			bool done = false;
+			web.NavigationCompleted += (s, e) => done = true;
+			web.NavigateToString("<p>a</p>");
+			Assert.True(Pump(() => done));
+			var first = scope.Engine;
+			window.Content = null!;
+			Assert.True(Pump(() => first.Disposed));
+			Assert.Null(web.Engine);
+			done = false;
+			web.NavigateToString("<p>b</p>");
+			Assert.True(Pump(() => done));
+			Assert.NotSame(first, scope.Engine);
+			window.Close();
 		});
 	}
 

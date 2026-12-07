@@ -70,6 +70,10 @@ public sealed class MediaElementTests : GtkTestBase
 			var media = new MediaElement();
 			int changes = 0;
 			media.VolumeChanged += (s, e) => changes++;
+			media.AutoPlay = false;
+			Assert.Equal(0, changes);
+			media.Source = new Uri(
+				System.IO.Path.Combine(System.IO.Path.GetTempPath(), "gtk4uwp-none-" + Guid.NewGuid() + ".mp4"));
 			media.Volume = 0.25;
 			media.IsMuted = true;
 			media.IsLooping = true;

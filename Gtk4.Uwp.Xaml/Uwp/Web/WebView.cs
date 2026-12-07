@@ -25,7 +25,8 @@ namespace Windows.UI.Xaml.Controls;
 /// <c>NavigateToLocalStreamUri</c> and <c>BuildLocalStreamUri</c> (the engines cannot serve a resolver's stream),
 /// the synchronous <c>InvokeScript</c> (it would block the UI thread the engines run on), <c>AddWebAllowedObject</c>,
 /// <c>NavigateWithHttpRequestMessage</c>, the capture and data-transfer members, permission, new-window and
-/// unviewable-content requests, and the frame events. <c>ExecutionMode</c> is stored.
+/// unviewable-content requests, and the frame events. <c>ExecutionMode</c> is stored. The engine is disposed when the
+/// view leaves the tree and recreated by the next navigation.
 /// </para>
 /// </summary>
 public sealed class WebView : FrameworkElement
@@ -69,6 +70,20 @@ public sealed class WebView : FrameworkElement
 	public WebView(WebViewExecutionMode executionMode)
 	{
 		ExecutionMode = executionMode;
+		Unloaded += (s, e) => ReleaseEngine();
+	}
+
+	// UWP has no Close: the native browser is released when the view leaves the tree (a window closing included) and
+	// started again by the next navigation. The page and its history are lost.
+	void ReleaseEngine()
+	{
+		var engine = _engine;
+		if (engine == null || _initializing)
+			return;
+		_engine = null;
+		_ready = false;
+		Host.Attach(null);
+		engine.Dispose();
 	}
 
 	public static DependencyProperty CanGoBackProperty { get; } = DependencyProperty.Register(
@@ -218,7 +233,9 @@ public sealed class WebView : FrameworkElement
 		try
 		{
 			string json = await engine.ExecuteScriptAsync(script).ConfigureAwait(true);
-			string text = json.Length > 0 && json[0] == '"' ? JsonSerializer.Deserialize<string>(json) ?? string.Empty : string.Empty;
+			string text = json.Length > 0 && json[0] == '"'
+				? JsonSerializer.Deserialize<string>(json) ?? string.Empty
+				: string.Empty;
 			if (text.StartsWith("E", StringComparison.Ordinal))
 				completion.SetException(new InvalidOperationException(text.Substring(1)));
 			else
@@ -334,7 +351,8 @@ public sealed class WebView : FrameworkElement
 				_canceled.Add(e.NavigationId);
 			}
 		};
-		engine.ContentLoading += (s, e) => _contentLoading?.Invoke(this, new WebViewContentLoadingEventArgs(ToUri(engine.Source)));
+		engine.ContentLoading += (s, e) =>
+			_contentLoading?.Invoke(this, new WebViewContentLoadingEventArgs(ToUri(engine.Source)));
 		engine.DomContentLoaded += (s, e) =>
 			_domContentLoaded?.Invoke(this, new WebViewDOMContentLoadedEventArgs(ToUri(engine.Source)));
 		engine.NavigationCompleted += (s, e) => OnCompleted(engine, e);
@@ -396,7 +414,8 @@ public sealed class WebView : FrameworkElement
 		if (caller == null || caller.Scheme == "about" || caller.Scheme == "data" || caller.Scheme == "file"
 			|| caller.Scheme == "ms-appx-web" || caller.Scheme == "ms-appx")
 			return true;
-		return AllowedScriptNotifyUris.Any(u => u != null && string.Equals(u.Scheme, caller.Scheme, StringComparison.OrdinalIgnoreCase)
+		return AllowedScriptNotifyUris.Any(u => u != null
+			&& string.Equals(u.Scheme, caller.Scheme, StringComparison.OrdinalIgnoreCase)
 			&& string.Equals(u.Host, caller.Host, StringComparison.OrdinalIgnoreCase) && u.Port == caller.Port);
 	}
 
@@ -431,7 +450,9 @@ public sealed class WebView : FrameworkElement
 		if (e.IsSuccess)
 			return WebErrorStatus.Unknown;
 		if (e.WebErrorStatus == 0)
-			return Enum.IsDefined(typeof(WebErrorStatus), e.HttpStatusCode) ? (WebErrorStatus)e.HttpStatusCode : WebErrorStatus.Unknown;
+			return Enum.IsDefined(typeof(WebErrorStatus), e.HttpStatusCode)
+				? (WebErrorStatus)e.HttpStatusCode
+				: WebErrorStatus.Unknown;
 		return e.WebErrorStatus switch
 		{
 			>= 1 and <= 11 => (WebErrorStatus)e.WebErrorStatus,

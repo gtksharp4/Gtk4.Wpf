@@ -17,7 +17,7 @@ public enum RevealBrushState
 /// </summary>
 public class RevealBrush : XamlCompositionBrushBase
 {
-	internal RevealBrush()
+	protected RevealBrush()
 	{
 	}
 
