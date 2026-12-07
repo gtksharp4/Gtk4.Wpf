@@ -152,6 +152,10 @@ namespace Gtk4.MarkupCompiler.WinUI
 
 			string EmitValueElement(XElement e, Type expected)
 			{
+				// <StaticResource ResourceKey="..."/> as a typed property value: converted to the property type.
+				if (expected != null && (e.Name.LocalName == "StaticResource" || e.Name.LocalName == "ThemeResource")
+					&& !IsCustomNamespace(e.Name.NamespaceName) && (string)e.Attribute("ResourceKey") is string resourceKey)
+					return ValueExpr("{" + e.Name.LocalName + " " + resourceKey + "}", expected, e);
 				string fq = ExtensionElementType(e);
 				return fq != null ? EmitExtensionElement(e, fq, expected) : EmitObject(e);
 			}

@@ -299,6 +299,10 @@ namespace Gtk4.MarkupCompiler.WinUI
 				if (e.Name.NamespaceName == XamlNs) return EmitXamlLiteral(e);
 				string extensionType = ExtensionElementType(e);
 				if (extensionType != null) return EmitExtensionElement(e, extensionType, null);
+				// <StaticResource ResourceKey="..."/> as an element: the same as the {StaticResource} attribute form.
+				if ((e.Name.LocalName == "StaticResource" || e.Name.LocalName == "ThemeResource")
+					&& !IsCustomNamespace(e.Name.NamespaceName) && (string)e.Attribute("ResourceKey") is string resourceKey)
+					return ValueExpr("{" + e.Name.LocalName + " " + resourceKey + "}", typeof(object), e);
 				string fq = ResolveType(e.Name, e);
 				if (TryEmitEnumElement(e, fq, out string enumExpression)) return enumExpression;
 				if (TryEmitValueTextElement(e, fq, out string valueExpression)) return valueExpression;
@@ -391,6 +395,11 @@ namespace Gtk4.MarkupCompiler.WinUI
 					Type pt = _r.GetAttachedSetterType(owner, prop);
 					if (pt == null)
 						throw Err(e, "'" + local + "' is not an attached property: " + owner + ".Set" + prop + " was not found.");
+					if (IsXBind(value, e))
+					{
+						EmitXBindProperty(e, v, owner, prop, value, owner);
+						return;
+					}
 					Emit(G(owner) + ".Set" + prop + "(" + v + ", " + ValueExpr(value, pt, e) + ");");
 					return;
 				}
