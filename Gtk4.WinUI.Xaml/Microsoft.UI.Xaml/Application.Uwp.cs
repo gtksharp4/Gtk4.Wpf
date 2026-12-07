@@ -225,6 +225,15 @@ public partial class Application
 			| global::System.Reflection.BindingFlags.NonPublic | global::System.Reflection.BindingFlags.Public)
 			?.DeclaringType != typeof(Application);
 
+	/// <summary>Test seam: the previous execution state a hosted launch reports (the UI driver relaunches an app).</summary>
+	internal static ApplicationExecutionState HostedPreviousExecutionState { get; set; }
+
+	partial void ActivateHosted(ref bool handled)
+	{
+		handled = true;
+		OnLaunched(new LaunchActivatedEventArgs(string.Empty, HostedPreviousExecutionState, "App"));
+	}
+
 	partial void NotifyUnhandledError(Exception exception, bool handled) =>
 		CoreApplication.RaiseUnhandledError(exception, handled);
 }

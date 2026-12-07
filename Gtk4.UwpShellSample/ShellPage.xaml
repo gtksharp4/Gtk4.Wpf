@@ -1,0 +1,17 @@
+<Page
+    x:Class="ShellApp.ShellPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <NavigationView x:Name="NavView"
+                    PaneDisplayMode="Left"
+                    IsBackButtonVisible="Collapsed"
+                    IsSettingsVisible="True"
+                    SelectionChanged="OnSelectionChanged">
+        <NavigationView.MenuItems>
+            <NavigationViewItem x:Name="HomeItem" Content="Home" Tag="Home" />
+            <NavigationViewItem x:Name="ItemsItem" Content="Items" Tag="Items" />
+        </NavigationView.MenuItems>
+        <Frame x:Name="NavFrame" />
+    </NavigationView>
+</Page>

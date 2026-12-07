@@ -1,0 +1,16 @@
+<Page
+    x:Class="ShellApp.Views.SettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <StackPanel Margin="24" Spacing="8">
+        <TextBlock Text="Theme" FontSize="20" />
+        <RadioButton x:Name="LightRadio" Content="Light" GroupName="ThemeGroup" Checked="OnThemeChecked" Tag="Light" />
+        <RadioButton x:Name="DarkRadio" Content="Dark" GroupName="ThemeGroup" Checked="OnThemeChecked" Tag="Dark" />
+        <RadioButton x:Name="DefaultRadio" Content="Use system setting" GroupName="ThemeGroup" Checked="OnThemeChecked" Tag="Default" />
+        <TextBlock Text="About" FontSize="20" Margin="0,16,0,0" />
+        <TextBlock x:Name="AboutName" />
+        <TextBlock x:Name="AboutVersion" />
+        <TextBlock x:Name="AboutPublisher" />
+    </StackPanel>
+</Page>
