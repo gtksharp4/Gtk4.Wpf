@@ -88,8 +88,10 @@ public sealed class GtkDeferredHandle
 		get => _element != null;
 		set
 		{
-			if (value) Load();
-			else Unload();
+			// A bound x:Load nested in a deferred element is applied while that element is built, before its placeholder
+			// has a parent; the binding update that follows the outer realization loads it.
+			if (!value) Unload();
+			else if (_placeholder.Parent != null) Load();
 		}
 	}
 

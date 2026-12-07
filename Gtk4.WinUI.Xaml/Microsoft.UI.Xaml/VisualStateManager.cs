@@ -231,7 +231,7 @@ public sealed class VisualState : DependencyObject
 			return PropertyPathResolver.Resolve(obj, text);
 		if (!PropertyPathResolver.SplitTarget(text, out var name, out var path))
 			return null;
-		return FrameworkElement.FindNameIn(root, name) is DependencyObject element
+		return FrameworkElement.FindNameRealizing(root, name) is DependencyObject element
 			? PropertyPathResolver.Resolve(element, path) : null;
 	}
 }

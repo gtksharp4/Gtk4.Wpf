@@ -160,4 +160,79 @@ namespace GenApp
 			Assert.Same(row1, ((Grid)page.Content).Children.Last());
 		});
 	}
+
+	[Fact]
+	public void A_visual_state_setter_or_storyboard_targeting_a_deferred_element_realizes_it()
+	{
+		const string xaml = @"
+<Grid>
+	<VisualStateManager.VisualStateGroups>
+		<VisualStateGroup x:Name=""Layout"">
+			<VisualState x:Name=""Narrow""/>
+			<VisualState x:Name=""Wide"">
+				<VisualState.Setters>
+					<Setter Target=""Off.Text"" Value=""wide""/>
+				</VisualState.Setters>
+				<Storyboard>
+					<ObjectAnimationUsingKeyFrames Storyboard.TargetName=""Lazy"" Storyboard.TargetProperty=""Tag"">
+						<DiscreteObjectKeyFrame KeyTime=""0"" Value=""animated""/>
+					</ObjectAnimationUsingKeyFrames>
+				</Storyboard>
+			</VisualState>
+		</VisualStateGroup>
+	</VisualStateManager.VisualStateGroups>
+	<TextBlock x:Name=""Off"" x:Load=""False"" Text=""off""/>
+	<Border x:Name=""Lazy"" x:DeferLoadStrategy=""Lazy""/>
+</Grid>";
+		var type = GeneratedPage.Build(GeneratedPage.Xaml(xaml), Code);
+		Run(() =>
+		{
+			var page = (Page)Activator.CreateInstance(type)!;
+			Assert.Null(Field<TextBlock>(page, "Off"));
+			Assert.Null(Field<Border>(page, "Lazy"));
+
+			Assert.True(VisualStateManager.GoToState(page, "Wide", false));
+
+			var off = Field<TextBlock>(page, "Off");
+			Assert.NotNull(off);
+			Assert.Equal("wide", off!.Text);
+			Assert.Same(off, ((Grid)page.Content).Children[0]);
+			var lazy = Field<Border>(page, "Lazy");
+			Assert.NotNull(lazy);
+			Assert.Same(lazy, ((Grid)page.Content).Children[1]);
+		});
+	}
+
+	[Fact]
+	public void A_bound_x_Load_inside_a_deferred_element_realizes_when_the_outer_element_does()
+	{
+		const string xaml = @"
+<StackPanel>
+	<StackPanel x:Name=""Outer"" x:Load=""False"">
+		<TextBlock x:Name=""Nested"" x:Load=""{x:Bind ShowIt}"" Text=""nested""/>
+	</StackPanel>
+</StackPanel>";
+		const string code = @"
+using Microsoft.UI.Xaml.Controls;
+namespace GenApp
+{
+	public partial class Sample : Page
+	{
+		public bool ShowIt { get; set; } = true;
+		public Sample() { InitializeComponent(); }
+	}
+}";
+		var type = GeneratedPage.Build(GeneratedPage.Xaml(xaml), code);
+		Run(() =>
+		{
+			var page = (Page)Activator.CreateInstance(type)!;
+			Assert.Null(Field<TextBlock>(page, "Nested"));
+
+			var outer = Assert.IsType<StackPanel>(page.FindName("Outer"));
+
+			var nested = Field<TextBlock>(page, "Nested");
+			Assert.NotNull(nested);
+			Assert.Same(nested, Assert.Single(outer.Children));
+		});
+	}
 }

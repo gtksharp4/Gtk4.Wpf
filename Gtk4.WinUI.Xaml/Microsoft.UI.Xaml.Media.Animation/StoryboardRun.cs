@@ -81,12 +81,12 @@ sealed class StoryboardRun
 	DependencyObject? FindNamed(string name)
 	{
 		if (_storyboard.NameScopeRoot != null)
-			return FrameworkElement.FindNameIn(_storyboard.NameScopeRoot, name) as DependencyObject;
+			return FrameworkElement.FindNameRealizing(_storyboard.NameScopeRoot, name) as DependencyObject;
 		for (var scope = _storyboard.NameScopeStart; scope != null; scope = scope.ParentCore as FrameworkElement)
-			if (FrameworkElement.FindNameIn(scope, name) is DependencyObject nearest)
+			if (FrameworkElement.FindNameRealizing(scope, name) is DependencyObject nearest)
 				return nearest;
 		foreach (var window in WindowRegistry.Live())
-			if (window.Content is { } content && FrameworkElement.FindNameIn(content, name) is DependencyObject found)
+			if (window.Content is { } content && FrameworkElement.FindNameRealizing(content, name) is DependencyObject found)
 				return found;
 		return null;
 	}
