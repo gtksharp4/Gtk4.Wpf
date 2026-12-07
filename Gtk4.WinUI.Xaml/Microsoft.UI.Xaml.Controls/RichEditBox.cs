@@ -48,6 +48,7 @@ public partial class RichEditBox : Control
 		_box.SelectionChanged += (s, e) => _selectionChanged?.Invoke(this, new RoutedEventArgs { OriginalSource = this });
 		HookSelectionChanging();
 		HookClipboard();
+		InitMembers();
 		ContentHost.Set(this, (global::System.Windows.Controls.ContentControl)Peer, _root);
 		HorizontalAlignment = HorizontalAlignment.Stretch;
 	}
@@ -183,6 +184,7 @@ public partial class RichEditBox : Control
 	internal override void ApplyToPeer(DependencyProperty dp, object? value)
 	{
 		base.ApplyToPeer(dp, value);
+		ApplyMembersToEditor(dp, value);
 		if (dp == AcceptsReturnProperty) _box.AcceptsReturn = (bool)value!;
 		else if (dp == IsReadOnlyProperty) _box.IsReadOnly = (bool)value!;
 		else if (dp == MaxLengthProperty) _box.MaxLength = (int)value!;

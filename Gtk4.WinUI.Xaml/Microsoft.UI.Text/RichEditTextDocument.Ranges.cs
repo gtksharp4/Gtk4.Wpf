@@ -25,6 +25,17 @@ public sealed partial class RichEditTextDocument
 
 		public TextFormatStore Formats => _owner.Formats;
 
+		public ITextHost? Host => _owner._host;
+
+		public (int Start, int End) SelectionBounds
+		{
+			get
+			{
+				var selection = _owner.Selection;
+				return (selection.StartPosition, selection.EndPosition);
+			}
+		}
+
 		public string Text
 		{
 			get => (_owner._get() ?? string.Empty).Replace("\r\n", "\n").Replace('\r', '\n');
@@ -45,7 +56,7 @@ public sealed partial class RichEditTextDocument
 	/// moved to its end, and an end before the start moves the start with it.
 	/// </summary>
 	public ITextRange GetRange(int startPosition, int endPosition) =>
-		new TextRange(StoryOf, startPosition, endPosition);
+		new RichEditTextRange(new TextRange(StoryOf, startPosition, endPosition));
 
 	/// <summary>The selection of the box (see <see cref="ITextSelection"/>).</summary>
 	public ITextSelection Selection => _selection ??= new TextSelection(
