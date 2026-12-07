@@ -311,3 +311,8 @@ These are estimates, not measurements; the phase 0 census should replace them.
 3. Move the `Windows.*` types out of `Gtk4.WinUI.Xaml` into `Gtk4.WinRT.Platform` (WinUI suites green).
 4. Run the classic Blank App template through a minimal converter path to size the non-SDK rewrite.
 5. Review this plan, and settle the architecture decision before the shared-source split touches WinUI.
+
+## Follow-ups
+
+- Real `x:DeferLoadStrategy`/`x:Load` deferral: a `FindName`/`UnloadObject` hook in `Gtk4.Uwp.Xaml`, after which the markup
+  generator can emit a deferred element detached or collapsed until it is realized (today it is created eagerly and visible).

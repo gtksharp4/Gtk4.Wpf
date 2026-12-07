@@ -44,8 +44,8 @@ fails when the table drifts from it. The table is `WinUIXamlCodeGenerator.UwpCon
 
 `x:DeferLoadStrategy="Lazy"` and `x:Load="False"` mean the same: the element is not created until `FindName`,
 `UnloadObject` or a binding realizes it. The layer has no deferred realization, so the element is **created eagerly**
-and the named field is non-null from the start; the build logs a note per element. Apps normally also set
-`Visibility="Collapsed"` on a deferred element, which still holds. `x:Load="True"` is a no-op. `x:Load="{x:Bind ...}"`
+and the named field is non-null from the start; the build logs a note per element. A deferred element is therefore visible from the first frame unless its own `Visibility` hides it
+(real deferral needs a `FindName`/`UnloadObject` hook in `Gtk4.Uwp.Xaml`, a follow-up). `x:Load="True"` is a no-op. `x:Load="{x:Bind ...}"`
 and any other `x:DeferLoadStrategy` value are build errors.
 
 ## Mismatched framework hints

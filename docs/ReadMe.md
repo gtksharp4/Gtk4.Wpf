@@ -41,3 +41,4 @@ The repository front page is [`../ReadMe.md`](../ReadMe.md). This is the index o
 ## UWP layer (planned)
 
 - [`plans/uwp-on-gtk4.md`](plans/uwp-on-gtk4.md): the plan for running unmodified UWP (`Windows.UI.Xaml`) apps, sharing the WinUI sources.
+- [`uwp/markup-compiler.md`](uwp/markup-compiler.md): `Gtk4Framework=Uwp` (XAML root, conditional XAML contract table, `x:DeferLoadStrategy`/`x:Load`, GF004).

@@ -112,7 +112,7 @@ namespace Gtk4.MarkupCompiler
 					continue;
 				}
 				// Shared code switches between UWP and WinUI or WPF with #if, so only unconditional usings count.
-				if (UsesNamespace(text, "Windows.UI.Xaml", topLevelOnly: true))
+				if (UsesNamespace(text, "Windows.UI.Xaml", topLevelOnly: true, allowSdkNamespaces: winui))
 				{
 					Log.LogError(null, "GF004", null, path, 0, 0, 0, 0,
 						"This code uses Windows.UI.Xaml but the XAML is compiled as " + (winui ? "WinUI" : "WPF")
@@ -130,10 +130,12 @@ namespace Gtk4.MarkupCompiler
 			return true;
 		}
 
-		static bool UsesNamespace(string source, string ns, bool topLevelOnly)
+		// allowSdkNamespaces: Interop, Data and Markup also exist in Microsoft.Windows.SDK.NET.dll (WinUI 3 apps use it).
+		static bool UsesNamespace(string source, string ns, bool topLevelOnly, bool allowSdkNamespaces = false)
 		{
 			var usingLine = new System.Text.RegularExpressions.Regex(
-				@"^\s*using\s+" + System.Text.RegularExpressions.Regex.Escape(ns) + @"\b");
+				@"^\s*using\s+" + System.Text.RegularExpressions.Regex.Escape(ns)
+				+ (allowSdkNamespaces ? @"(?!\.(Interop|Data|Markup)\s*;)" : "") + @"\b");
 			int depth = 0;
 			foreach (string line in source.Split('\n'))
 			{

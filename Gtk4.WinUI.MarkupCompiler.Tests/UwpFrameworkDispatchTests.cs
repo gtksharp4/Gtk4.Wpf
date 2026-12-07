@@ -122,6 +122,16 @@ public class UwpFrameworkDispatchTests : IDisposable
 	}
 
 	[Fact]
+	public void SDK_defined_Windows_UI_Xaml_namespaces_in_a_WinUI_build_are_not_GF004()
+	{
+		string cs = Write("MainPage.xaml.cs", "using Windows.UI.Xaml.Interop;\nnamespace A { partial class MainPage {} }");
+		var task = Task("WinUI", new[] { Item(Write("MainPage.xaml", PageXaml), "Page") }, new[] { cs });
+
+		task.Execute();
+		Assert.DoesNotContain(_engine.Errors, e => e.Code == "GF004");
+	}
+
+	[Fact]
 	public void A_conditional_UWP_using_in_a_WinUI_build_is_shared_code_not_an_error()
 	{
 		string cs = Write("MainPage.xaml.cs",
