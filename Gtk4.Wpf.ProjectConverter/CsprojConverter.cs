@@ -113,7 +113,17 @@ internal static partial class CsprojConverter
 		if (framework == ProjectFramework.WinUI)
 			result = TransformWinUI(content, out changed);
 		else if (framework == ProjectFramework.Uwp)
-			result = TransformUwp(content, out changed, warnings, Path.GetDirectoryName(csprojPath));
+		{
+			var local = new List<string>();
+			result = TransformUwp(content, out changed, local, Path.GetDirectoryName(csprojPath), csprojPath);
+			const string tool = "Gtk4.Wpf.ProjectConverter : ";
+			foreach (var line in local)
+			{
+				warnings?.Add(line.StartsWith(tool, StringComparison.Ordinal)
+					? csprojPath + " : " + line.Substring(tool.Length)
+					: line);
+			}
+		}
 		else
 			result = Transform(content, out changed);
 		if (changed)

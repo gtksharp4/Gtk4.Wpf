@@ -153,21 +153,82 @@ public sealed class CsprojConverterUwpTests : IDisposable
 	}
 
 	[Fact]
-	public void A_classic_project_without_a_Gtk4_Uwp_reference_is_warned_about_and_one_with_it_is_not()
+	public void A_converted_project_without_a_Gtk4_Uwp_reference_is_warned_about_with_its_path_and_one_with_it_is_not()
 	{
+		var path = Path.GetFullPath(Write("A/A.csproj", Fixture("ClassicBlankApp.csproj.pristine")));
 		var warnings = new List<string>();
-		Convert(Fixture("ClassicBlankApp.csproj.pristine"), out _, warnings);
-		Assert.Contains(warnings, w => w.Contains("warning GTK4UWP104"));
+		CsprojConverter.TryConvertFile(path, ProjectFramework.Uwp, warnings);
+		Assert.Contains(warnings, w => w.StartsWith(path + " : warning GTK4UWP104", StringComparison.Ordinal));
+		Assert.All(warnings, w => Assert.StartsWith(path + " : warning ", w));
 
 		var withPackage = Fixture("ClassicBlankApp.csproj.pristine").Replace("</Project>",
 			"  <ItemGroup>\n    <PackageReference Include=\"Gtk4.Uwp\">\n      <Version>1.0.0</Version>\n"
 			+ "    </PackageReference>\n  </ItemGroup>\n</Project>");
+		var other = Write("B/B.csproj", withPackage);
 		warnings.Clear();
-		var result = Convert(withPackage, out _, warnings);
+		CsprojConverter.TryConvertFile(other, ProjectFramework.Uwp, warnings);
 
 		Assert.DoesNotContain(warnings, w => w.Contains("GTK4UWP104"));
+		var result = File.ReadAllText(other);
 		Assert.Contains("<PackageReference Include=\"Gtk4.Uwp\">", result);
 		Assert.Contains("<Version>1.0.0</Version>", result);
+	}
+
+	[Fact]
+	public void A_classic_sibling_receives_a_client_version_written_as_a_child_element_without_a_missing_package_warning()
+	{
+		var client = Write("App/App.csproj", Fixture("ClassicBlankApp.csproj.pristine").Replace("</Project>",
+			"  <ItemGroup>\n    <PackageReference Include=\"Gtk4.Uwp\">\n      <Version>1.0.0.26340</Version>\n"
+			+ "    </PackageReference>\n    <ProjectReference Include=\"..\\Lib\\Lib.csproj\" />\n  </ItemGroup>\n</Project>"));
+		var lib = Write("Lib/Lib.csproj", Fixture("ClassicBlankApp.csproj.pristine").Replace("AppContainerExe", "Library"));
+		var warnings = new List<string>();
+
+		Assert.True(CsprojConverter.TryConvertFile(client, ProjectFramework.Uwp, warnings));
+
+		Assert.Contains("<PackageReference Include=\"Gtk4.Uwp\" Version=\"1.0.0.26340\" />", File.ReadAllText(lib));
+		Assert.DoesNotContain(warnings, w => w.Contains("GTK4UWP104"));
+	}
+
+	[Fact]
+	public void Choose_ImportGroup_UsingTask_and_ItemDefinitionGroup_are_kept_and_reported()
+	{
+		var classic = Fixture("ClassicBlankApp.csproj.pristine").Replace("</Project>",
+			"  <Choose>\n    <When Condition=\"'$(Foo)' == '1'\">\n      <ItemGroup>\n        <Compile Include=\"Foo.cs\" />\n"
+			+ "      </ItemGroup>\n    </When>\n  </Choose>\n"
+			+ "  <ImportGroup Condition=\"Exists('x.props')\">\n    <Import Project=\"x.props\" />\n"
+			+ "    <Import Project=\"$(MSBuildExtensionsPath)\\Microsoft\\WindowsXaml\\Microsoft.Windows.UI.Xaml.CSharp.targets\" />\n"
+			+ "  </ImportGroup>\n"
+			+ "  <UsingTask TaskName=\"MyTask\" AssemblyFile=\"my.dll\" />\n"
+			+ "  <ItemDefinitionGroup>\n    <Compile>\n      <Foo>bar</Foo>\n    </Compile>\n  </ItemDefinitionGroup>\n</Project>");
+		var warnings = new List<string>();
+
+		var result = Convert(classic, out _, warnings);
+
+		Assert.Contains("<Compile Include=\"Foo.cs\" />", result);
+		Assert.Contains("<Import Project=\"x.props\" />", result);
+		Assert.DoesNotContain("Microsoft.Windows.UI.Xaml.CSharp.targets", result);
+		Assert.Contains("<UsingTask TaskName=\"MyTask\" AssemblyFile=\"my.dll\" />", result);
+		Assert.Contains("<ItemDefinitionGroup>", result);
+		foreach (var element in new[] { "Choose", "ImportGroup", "UsingTask", "ItemDefinitionGroup" })
+			Assert.Contains(warnings, w => w.Contains("GTK4UWP105") && w.Contains(element));
+	}
+
+	[Fact]
+	public void A_property_that_differs_between_the_platforms_of_a_configuration_is_kept_and_reported()
+	{
+		var pristine = Fixture("ClassicBlankApp.csproj.pristine");
+		var x64 = pristine.IndexOf("'Debug|x64'", StringComparison.Ordinal);
+		var define = pristine.IndexOf("DEBUG;TRACE;NETFX_CORE;WINDOWS_UWP", x64, StringComparison.Ordinal);
+		var classic = pristine.Remove(define, "DEBUG;TRACE;NETFX_CORE;WINDOWS_UWP".Length)
+			.Insert(define, "DEBUG;TRACE;NETFX_CORE;WINDOWS_UWP;X64ONLY");
+		Assert.Contains("X64ONLY", classic);
+		var warnings = new List<string>();
+
+		var result = Convert(classic, out _, warnings);
+
+		Assert.Contains("X64ONLY", result);
+		Assert.Contains("'$(Configuration)|$(Platform)' == 'Debug|x64'", result);
+		Assert.Contains(warnings, w => w.Contains("GTK4UWP106") && w.Contains("DefineConstants"));
 	}
 
 	[Fact]

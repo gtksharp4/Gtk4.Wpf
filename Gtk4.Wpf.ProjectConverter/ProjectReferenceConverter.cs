@@ -41,7 +41,8 @@ internal static class ProjectReferenceConverter
 		RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
 	static readonly Regex _uwpPackageVersion = new(
-		@"<PackageReference\b[^>]*\sInclude\s*=\s*""Gtk4.Uwp""[^>]*?\sVersion\s*=\s*""(?<v>[^""$]+)""",
+		@"<PackageReference\b[^>]*\sInclude\s*=\s*""Gtk4.Uwp""(?:[^>]*?\sVersion\s*=\s*""(?<v>[^""$]+)"""
+		+ @"|[^>]*>\s*<Version>\s*(?<v>[^<$]+?)\s*</Version>)",
 		RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
 	static readonly Regex _hasUwpPackage = new(
@@ -73,14 +74,16 @@ internal static class ProjectReferenceConverter
 		// A refused sibling must not leave the client half converted: check the whole tree before writing.
 		if (framework == ProjectFramework.Uwp)
 			Preflight(full, new HashSet<string>(StringComparer.OrdinalIgnoreCase));
-		return Convert(full, new HashSet<string>(StringComparer.OrdinalIgnoreCase), null, framework, warnings);
+		var changed = Convert(full, new HashSet<string>(StringComparer.OrdinalIgnoreCase), null, framework, warnings);
+		ReportMissingPackage(full, framework, warnings);
+		return changed;
 	}
 
 	static void Preflight(string path, HashSet<string> visited)
 	{
 		if (!visited.Add(path)) return;
 		var text = File.ReadAllText(path);
-		if (CsprojConverter.UwpRefusal(text, Path.GetDirectoryName(path)) is { } refusal)
+		if (CsprojConverter.UwpRefusal(text, Path.GetDirectoryName(path), path) is { } refusal)
 			throw new ConversionRefusedException(refusal);
 		foreach (Match reference in _projectReference.Matches(text))
 		{
@@ -117,6 +120,7 @@ internal static class ProjectReferenceConverter
 			if (!siblingPattern.IsMatch(File.ReadAllText(sibling))) continue;
 			changed |= Convert(sibling, visited, packageVersion, framework, warnings);
 			changed |= AddPackageReference(sibling, packageVersion, framework);
+			ReportMissingPackage(sibling, framework, warnings);
 		}
 		return changed;
 	}
@@ -128,6 +132,14 @@ internal static class ProjectReferenceConverter
 		var relative = include.Replace('\\', '/');
 		var full = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(fromProject)!, relative));
 		return full.EndsWith(".csproj", StringComparison.OrdinalIgnoreCase) && File.Exists(full) ? full : null;
+	}
+
+	// After the sibling step, so a library that just received the client's reference is not reported.
+	static void ReportMissingPackage(string path, ProjectFramework framework, IList<string>? warnings)
+	{
+		if (framework != ProjectFramework.Uwp || warnings == null || _hasUwpPackage.IsMatch(File.ReadAllText(path))) return;
+		warnings.Add(path + " : warning GTK4UWP104: the project has no PackageReference to Gtk4.Uwp; it cannot build "
+			+ "until you add one.");
 	}
 
 	static bool AddPackageReference(string path, string? version, ProjectFramework framework)

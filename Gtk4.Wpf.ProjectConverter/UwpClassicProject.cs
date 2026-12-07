@@ -77,7 +77,7 @@ internal static class UwpClassicProject
 				StringComparison.OrdinalIgnoreCase)));
 
 	/// <summary>The refusal text, or null when Uwp mode may convert the project.</summary>
-	internal static string? Refusal(string content, string? projectDirectory)
+	internal static string? Refusal(string content, string? projectDirectory, string? projectPath = null)
 	{
 		var document = TryParse(content);
 		if (document?.Root is not { } root || root.Name.LocalName != "Project") return null;
@@ -93,7 +93,7 @@ internal static class UwpClassicProject
 
 		if (!LegacyProjectDetector.IsLegacy(content)) return null;
 		if (!IsUwp(elements))
-			return LegacyProjectDetector.Message("the project") + " (Uwp mode converts UWP projects only.)";
+			return LegacyProjectDetector.Message(projectPath ?? "the project") + " (Uwp mode converts UWP projects only.)";
 		if (Present("project.json") || Present("project.lock.json"))
 			return "Gtk4.Uwp cannot convert this project: it is a project.json-era UWP project (project.json is present). "
 				+ "Open it in Visual Studio 2017 or later, let it migrate project.json to PackageReference "
@@ -119,6 +119,7 @@ internal static class UwpClassicProject
 		var generalProperties = new List<XElement>();
 		var configurations = new List<(string Name, List<XElement> Properties)>();
 		var otherGroups = new List<XElement>();
+		var keptElements = new List<XElement>();
 		var itemGroups = new List<XElement>();
 		var imports = new List<XElement>();
 		var targets = new List<XElement>();
@@ -149,9 +150,22 @@ internal static class UwpClassicProject
 						entry = configurations.Count - 1;
 					}
 
-					// The platform groups of one configuration repeat the same values; the first one wins.
-					if (!configurations[entry].Properties.Any(p => p.Name.LocalName == name))
+					// The platform groups of one configuration normally repeat the same values; the first one is kept
+					// for the merged group. A diverging value is kept under its original condition and reported.
+					var existing = configurations[entry].Properties.FirstOrDefault(p => p.Name.LocalName == name);
+					if (existing == null)
 						configurations[entry].Properties.Add(Strip(property));
+					else if (existing.Value.Trim() != property.Value.Trim())
+					{
+						warnings?.Add(Warning("GTK4UWP106", "property '" + name + "' differs between the platforms of the "
+							+ cfg + " configuration ('" + existing.Value.Trim() + "' and '" + property.Value.Trim()
+							+ "'); the first value applies to all platforms and the other was kept under its original "
+							+ "'$(Configuration)|$(Platform)' condition."));
+						var diverging = otherGroups.FirstOrDefault(g => g.Attribute("Condition")?.Value == condition);
+						if (diverging == null)
+							otherGroups.Add(diverging = new XElement("PropertyGroup", new XAttribute("Condition", condition!)));
+						diverging.Add(Strip(property));
+					}
 				}
 				else
 				{
@@ -186,10 +200,18 @@ internal static class UwpClassicProject
 				+ "' was kept as written; review it, it was written for the UWP build."));
 		}
 
-		if (!root.Descendants().Any(e => e.Name.LocalName == "PackageReference"
-			&& (e.Attribute("Include")?.Value ?? "").Trim().Equals("Gtk4.Uwp", StringComparison.OrdinalIgnoreCase)))
-			warnings?.Add(Warning("GTK4UWP104", "the project has no PackageReference to Gtk4.Uwp; the converted project cannot "
-				+ "build until you add one."));
+		// Elements with no SDK-style counterpart that still carry build logic are kept as written.
+		foreach (var element in root.Elements().Where(e => e.Name.LocalName is "Choose" or "ImportGroup"
+			or "UsingTask" or "ItemDefinitionGroup"))
+		{
+			var copy = Strip(element);
+			foreach (var import in copy.Descendants("Import").ToList())
+				if (_droppedImport.IsMatch(import.Attribute("Project")?.Value ?? "")) import.Remove();
+			if (copy.Name.LocalName == "ImportGroup" && !copy.HasElements) continue;
+			keptElements.Add(copy);
+			warnings?.Add(Warning("GTK4UWP105", "the " + element.Name.LocalName + " element was kept as written; review "
+				+ "it, it was written for the UWP build."));
+		}
 
 		var main = new XElement("PropertyGroup",
 			new XElement("TargetFramework", "net10.0"),
@@ -206,6 +228,7 @@ internal static class UwpClassicProject
 					new XAttribute("Condition", "'$(Configuration)' == '" + name + "'"), properties));
 		foreach (var group in otherGroups) project.Add(group);
 		foreach (var group in itemGroups) project.Add(group);
+		foreach (var element in keptElements) project.Add(element);
 		foreach (var target in targets) project.Add(target);
 
 		var settings = new XmlWriterSettings

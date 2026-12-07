@@ -25,30 +25,32 @@ internal static partial class CsprojConverter
 
 	// Packages of the UWP toolchain and of WinUI 2: the layer replaces all of them.
 	internal static readonly Regex _uwpToolingPackageId = new(
-		@"^(?:Microsoft\.NETCore\.UniversalWindowsPlatform|Microsoft\.UI\.Xaml|Microsoft\.Windows\.SDK\.BuildTools(?:\..+)?"
-		+ @"|Microsoft\.Windows\.CsWinRT|Microsoft\.Windows\.SDK\.NET\.Ref|Microsoft\.NETCore\.UniversalWindowsPlatform\..+)$",
+		@"^(?:Microsoft\.NETCore\.UniversalWindowsPlatform|Microsoft\.UI\.Xaml"
+		+ @"|Microsoft\.Windows\.SDK\.BuildTools(?:\..+)?"
+		+ @"|Microsoft\.Windows\.CsWinRT|Microsoft\.Windows\.SDK\.NET\.Ref"
+		+ @"|Microsoft\.NETCore\.UniversalWindowsPlatform\..+)$",
 		RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
 	// Binary UWP libraries compiled against Windows.winmd: they cannot run on the layer, so they are reported.
 	static readonly Regex _uwpOnlyLibraryPackageId = new(
-		@"^(?:Microsoft\.Toolkit\.Uwp(?:\..+)?|CommunityToolkit\.Uwp(?:\..+)?|Win2D\.uwp|Telerik\.UI\.for\.UniversalWindowsPlatform"
+		@"^(?:Microsoft\.Toolkit\.Uwp(?:\..+)?|CommunityToolkit\.Uwp(?:\..+)?|Win2D\.uwp"
+		+ @"|Telerik\.UI\.for\.UniversalWindowsPlatform"
 		+ @"|Microsoft\.Xaml\.Behaviors\.Uwp\.Managed|Syncfusion\.[A-Za-z.]*\.UWP|Microsoft\.Advertising\.XAML"
 		+ @"|Microsoft\.Services\.Store\.Engagement|UWPCommunityToolkit|MvvmLight\.Uwp|Prism\.Uwp)$",
 		RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
-	static readonly Regex _uwpSdkProject = new(
-		@"<UseUwp>\s*true\s*</UseUwp>", RegexOptions.Compiled | RegexOptions.IgnoreCase);
-
 	/// <summary>The refusal text when Uwp mode must not touch the project, or null.</summary>
-	internal static string? UwpRefusal(string content, string? projectDirectory)
-		=> UwpClassicProject.Refusal(content, projectDirectory);
+	internal static string? UwpRefusal(string content, string? projectDirectory, string? projectPath = null)
+		=> UwpClassicProject.Refusal(content, projectDirectory, projectPath);
 
 	/// <summary>Applies the Uwp conversion rules to project-file text.</summary>
-	/// <exception cref="ConversionRefusedException">A project.json, packages.config, Visual Basic or non-UWP legacy project.</exception>
+	/// <exception cref="ConversionRefusedException">
+	/// A project.json, packages.config, Visual Basic or non-UWP legacy project.
+	/// </exception>
 	internal static string TransformUwp(string content, out bool changed, IList<string>? warnings = null,
-		string? projectDirectory = null)
+		string? projectDirectory = null, string? projectPath = null)
 	{
-		if (UwpClassicProject.Refusal(content, projectDirectory) is { } refusal)
+		if (UwpClassicProject.Refusal(content, projectDirectory, projectPath) is { } refusal)
 			throw new ConversionRefusedException(refusal);
 
 		var result = UwpClassicProject.IsClassicUwp(content)
