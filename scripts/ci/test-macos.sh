@@ -39,6 +39,10 @@ dotnet pack Gtk4.Wpf/Gtk4.Wpf.csproj -c Debug --no-build
 echo "== pack Gtk4.WinUI =="
 dotnet pack Gtk4.WinUI/Gtk4.WinUI.csproj -c Debug --no-build
 
+# Gtk4UwpPackedNuspecTests inspects the UWP drop-in package, packed the same way.
+echo "== pack Gtk4.Uwp =="
+dotnet pack Gtk4.Uwp/Gtk4.Uwp.csproj -c Debug --no-build
+
 echo "== Wpf.ProjectConverter unit tests =="
 run_annotated "macOS ProjectConverter.Tests" \
 	dotnet test Gtk4.Wpf.ProjectConverter.Tests -c Debug --no-build --logger trx

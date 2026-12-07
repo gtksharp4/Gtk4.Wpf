@@ -53,6 +53,11 @@ Write-Host '== pack Gtk4.WinUI =='
 dotnet pack Gtk4.WinUI/Gtk4.WinUI.csproj -c Debug --no-build
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
+# Gtk4UwpPackedNuspecTests inspects the UWP drop-in package, packed the same way.
+Write-Host '== pack Gtk4.Uwp =='
+dotnet pack Gtk4.Uwp/Gtk4.Uwp.csproj -c Debug --no-build
+if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
 Write-Host '== Wpf.ProjectConverter unit tests =='
 dotnet test Gtk4.Wpf.ProjectConverter.Tests -c Debug --no-build --logger trx
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
@@ -112,12 +117,12 @@ if ($LASTEXITCODE) { exit $LASTEXITCODE }
 # GTK. They restore from the repo Packages feed, so the dependency packages are packed
 # first; every dotnet child runs with node reuse off and a bounded wait, so orphaned MSBuild nodes cannot hang it.
 Write-Host "== pack the drop-in dependencies =="
-foreach ($proj in "Gtk4.WindowsBase", "Gtk4.PresentationFramework", "Gtk4.MarkupCompiler", "Gtk4.WinUI.Foundation", "Gtk4.WinUI.Xaml") {
+foreach ($proj in "Gtk4.WindowsBase", "Gtk4.PresentationFramework", "Gtk4.MarkupCompiler", "Gtk4.WinUI.Foundation", "Gtk4.WinUI.Xaml", "Gtk4.Uwp.Xaml") {
 	dotnet pack "$proj/$proj.csproj" -c Debug --no-build
 	if ($LASTEXITCODE) { exit $LASTEXITCODE }
 }
 
-Write-Host "== Integration tests (WinUI and WPF drop-in conversion, build and run) =="
+Write-Host "== Integration tests (WinUI, UWP and WPF drop-in conversion, build and run) =="
 # Both drop-in tests run (the WPF one builds the sample through BuildRunner, which scrubs the MSBUILD*/VSTEST*
 # variables of the test host: they caused MSB4216 in the markup compiler task host).
 dotnet test Gtk4.Integration.Tests -c Debug --no-build --logger trx --filter "FullyQualifiedName~ConversionBuildAndRunTests"

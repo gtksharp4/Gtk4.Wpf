@@ -51,13 +51,17 @@ dotnet pack Gtk4.Wpf/Gtk4.Wpf.csproj -c Debug --no-build
 # below restores Gtk4.WinUI from this feed, so its dependency packages are packed too (a multi-targeted project
 # packs from its own outer pack; --no-build reuses the build above).
 echo "== pack the Gtk4.WinUI dependencies =="
-for proj in Gtk4.WindowsBase Gtk4.PresentationFramework Gtk4.MarkupCompiler Gtk4.WinUI.Foundation Gtk4.WinUI.Xaml; do
+for proj in Gtk4.WindowsBase Gtk4.PresentationFramework Gtk4.MarkupCompiler Gtk4.WinUI.Foundation Gtk4.WinUI.Xaml Gtk4.Uwp.Xaml; do
   dotnet pack "$proj/$proj.csproj" -c Debug --no-build
 done
 
 # Gtk4WinUIPackedNuspecTests inspects the WinUI drop-in package, packed the same way.
 echo "== pack Gtk4.WinUI =="
 dotnet pack Gtk4.WinUI/Gtk4.WinUI.csproj -c Debug --no-build
+
+# Gtk4UwpPackedNuspecTests inspects the UWP drop-in package, packed the same way.
+echo "== pack Gtk4.Uwp =="
+dotnet pack Gtk4.Uwp/Gtk4.Uwp.csproj -c Debug --no-build
 
 echo "== Wpf.ProjectConverter unit tests =="
 run_annotated "Linux ProjectConverter.Tests" \
@@ -197,5 +201,9 @@ run_annotated "Linux WinUICensus.Tests" dotnet test tools/WinUICensus.Tests -c D
 # wait (the script times its first build), and a non-zero exit (4 = converted by hand only) fails the job.
 echo "== WinUI drop-in end-to-end gate =="
 WINUI_GATE_NUGET_CACHE="${NUGET_PACKAGES:-$HOME/.nuget/packages}" bash scripts/winui/hello-gate-linux.sh || failed=1
+
+# The same gate for the UWP layer: the Blank App (.NET 9 style project) gets Gtk4.Uwp, converts, builds and runs.
+echo "== UWP drop-in end-to-end gate =="
+UWP_GATE_NUGET_CACHE="${NUGET_PACKAGES:-$HOME/.nuget/packages}" bash scripts/uwp/hello-gate-linux.sh || failed=1
 
 exit "$failed"
