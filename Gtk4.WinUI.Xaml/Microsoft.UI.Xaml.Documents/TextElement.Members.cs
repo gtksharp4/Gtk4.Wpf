@@ -64,8 +64,14 @@ public partial class TextElement
 	/// <summary>The x:Name of the element; the markup sets it.</summary>
 	public string Name { get; internal set; } = string.Empty;
 
-	/// <summary>The XamlRoot of the text control the element is in, or null while it is in none.</summary>
-	public XamlRoot XamlRoot => TextTree.HostOf(this)?.XamlRoot!;
+	/// <summary>The XamlRoot of the text control the element is in; while it is in none, the value that was set (or null).</summary>
+	public XamlRoot XamlRoot
+	{
+		get => TextTree.HostOf(this)?.XamlRoot ?? _xamlRootOverride!;
+		set => _xamlRootOverride = value;
+	}
+
+	XamlRoot? _xamlRootOverride;
 
 	/// <summary>Finds a named element in the namescope of the text control the element is in.</summary>
 	public object FindName(string name)

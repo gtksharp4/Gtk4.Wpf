@@ -38,6 +38,8 @@ public sealed class RichEditTextRange : ITextRange, IEquatable<RichEditTextRange
 
 	public bool CanPaste(int format) => _inner.CanPaste(format);
 
+	public void ChangeCase(LetterCase value) => _inner.ChangeCase(value);
+
 	public void Collapse(bool value) => _inner.Collapse(value);
 
 	public void Copy() => _inner.Copy();

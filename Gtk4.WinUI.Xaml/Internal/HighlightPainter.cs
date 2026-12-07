@@ -103,15 +103,19 @@ sealed class HighlightPainter
 			run.Foreground = highlighter.Foreground.ToWpf();
 	}
 
+	// Copies only the values the source sets itself, so the parts keep inheriting the block's font and brush.
 	static void CopyStyle(WpfD.Run from, WpfD.Run to)
 	{
-		to.FontFamily = from.FontFamily;
-		to.FontSize = from.FontSize;
-		to.FontStyle = from.FontStyle;
-		to.FontWeight = from.FontWeight;
-		to.Foreground = from.Foreground;
-		to.Background = from.Background;
+		var locals = from.GetLocalValueEnumerator();
+		while (locals.MoveNext())
+		{
+			var entry = locals.Current;
+			if (!ReferenceEquals(entry.Property, WpfD.Run.TextProperty))
+				to.SetValue(entry.Property, entry.Value);
+		}
 		to.TextDecorations = from.TextDecorations;
 		to.PangoSpanExtras = from.PangoSpanExtras;
+		if (from.ExplicitFlowDirection is global::System.Windows.FlowDirection flow)
+			to.FlowDirection = flow;
 	}
 }

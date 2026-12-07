@@ -276,7 +276,10 @@ Implemented types whose behaviour has a documented gap:
   Ctrl+Shift+Z are handled in PreviewKeyDown and a `Text` set from code clears the history), `CharacterCasing`,
   `GetRectFromCharacterIndex`, `SelectionHighlightColor` and `SelectionHighlightColorWhenNotFocused` on `TextBox` and
   `RichEditBox` (a CSS provider on the GTK text child), `Language` and `Run.FlowDirection`, `PasswordBox.SelectAll`, and the
-  `RichEditTextRange` / `RichEditTextDocument` members (clipboard, `GetPoint`, `GetRect`, `GetRangeFromPoint`, undo).
+  `RichEditTextRange` / `RichEditTextDocument` members (clipboard, `GetPoint`, `GetRect`, `GetRangeFromPoint`, undo, `ChangeCase`).
+  Two GTK limits: the position of a character in a single-line box is estimated when the text is scrolled (GTK does not
+  expose the scroll offset; the caret is taken as at the right edge), and a multi-line box loses its selection when a
+  single-line entry takes the focus (GTK, seen in the pixel tests), so no unfocused selection is left to colour then.
 - Stored only (no engine behaviour to drive): `IsColorFontEnabled`, `IsTextScaleFactorEnabled` (the layer has no text scale
   factor), `SelectionFlyout`, `SelectionHighlightColor` on `TextBlock`, `RichTextBlock` and `PasswordBox` (their selection is a
   model or has no colour hook), `IsSpellCheckEnabled`, `IsTextPredictionEnabled`, `PreventKeyboardDisplayOnProgrammaticFocus`,
@@ -288,9 +291,11 @@ Implemented types whose behaviour has a documented gap:
   `GetLinguisticAlternativesAsync` returns an empty list (no spell checker).
 - Not implemented: `TextBlock.GetAlphaMask`, `RichEditTextRange.Link`, `Gravity`, `FormattedText`, `InsertImage`,
   `TextConstants` (its values are not in the metadata), `TextElement` access keys and key tips (the access key machinery is for
-  `UIElement`), the focus members of `Hyperlink` (`Focus`, `FocusState`, `GotFocus`, `LostFocus`,
-  `IsTabStop`, `TabIndex`, `XYFocus*`, `ElementSoundMode`), and `TextHighlighterBase` (the real `TextHighlighter` derives from
-  `Object` in the projection).
+  `UIElement`), and the focus members of `Hyperlink` (`Focus`, `FocusState`, `GotFocus`, `LostFocus`,
+  `IsTabStop`, `TabIndex`, `XYFocus*`, `ElementSoundMode`).
+- `TextHighlighterBase` is an empty `DependencyObject` subclass (the real `TextHighlighter` derives from `Object` in the
+  projection). The `XamlRoot` setter of `TextElement` is used only while the element is in no text control.
+- `ChangeCase` of a range maps the text to lower or upper case (invariant culture); `LetterCase` has no toggle value.
 - `LineStackingStrategy`, `TextLineBounds` and `OpticalMarginAlignment` (on `TextBlock`, `RichTextBlock` and, for the first,
   `Block`): stored. A GTK label has no line-box or side-bearing control, so lines keep their natural boxes.
 - `Hyperlink.UnderlineStyle`: stored; the GTK label draws the underline of a link itself.

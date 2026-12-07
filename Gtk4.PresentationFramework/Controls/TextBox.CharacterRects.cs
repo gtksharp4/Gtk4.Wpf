@@ -27,7 +27,7 @@ public partial class TextBox
 			using var layout = _entry.CreatePangoLayout(text);
 			var pos = layout.IndexToPos(Encoding.UTF8.GetByteCount(text.Substring(0, index)));
 			layout.GetPixelSize(out _, out int height);
-			var origin = TextOrigin(height);
+			var origin = TextOrigin(layout, height, text);
 			double left = origin.X + pos.X / (double)PangoScaleUnits;
 			double width = pos.Width / (double)PangoScaleUnits;
 			if (width < 0) { left += width; width = -width; }
@@ -66,7 +66,7 @@ public partial class TextBox
 		{
 			using var layout = _entry.CreatePangoLayout(text);
 			layout.GetPixelSize(out _, out int height);
-			var origin = TextOrigin(height);
+			var origin = TextOrigin(layout, height, text);
 			layout.XyToIndex((int)Math.Round((point.X - origin.X) * PangoScaleUnits),
 				(int)Math.Round((point.Y - origin.Y) * PangoScaleUnits), out int byteIndex, out int trailing);
 			int chars = Encoding.UTF8.GetCharCount(Encoding.UTF8.GetBytes(text), 0, Math.Min(byteIndex, Encoding.UTF8.GetByteCount(text)));
@@ -95,14 +95,27 @@ public partial class TextBox
 		return true;
 	}
 
-	// The top left of the layout of a single-line entry: its GtkText child, with the line centred vertically.
-	Point TextOrigin(int layoutHeight)
+	// The top left of the layout of a single-line entry: its GtkText child, with the line centred vertically. A line
+	// narrower than the child is placed by the entry's alignment. A wider one is scrolled by GTK to keep the caret in
+	// view and GTK does not expose that offset, so it is estimated: the caret at the right edge, or none when it fits.
+	Point TextOrigin(Pango.Layout layout, int layoutHeight, string text)
 	{
 		for (var child = _entry!.FirstChild; child != null; child = child.NextSibling)
 		{
 			if (child.CssName != "text") continue;
-			if (child.ComputeBounds(_entry, out var bounds))
-				return new Point(bounds.X, bounds.Y + Math.Max(0, (bounds.Height - layoutHeight) / 2));
+			if (!child.ComputeBounds(_entry, out var bounds)) break;
+			layout.GetPixelSize(out int layoutWidth, out _);
+			double dx;
+			if (layoutWidth <= bounds.Width)
+				dx = (bounds.Width - layoutWidth) * Convert.ToDouble(_entry.Alignment);
+			else
+			{
+				int caret = Math.Min(Math.Max(_entry.Position, 0), CodePointCount(text, text.Length));
+				int byteIndex = Encoding.UTF8.GetByteCount(text.Substring(0, CharIndexOfCodePoints(text, caret)));
+				double caretX = layout.IndexToPos(byteIndex).X / (double)PangoScaleUnits;
+				dx = -Math.Min(Math.Max(0, caretX - bounds.Width), layoutWidth - bounds.Width);
+			}
+			return new Point(bounds.X + dx, bounds.Y + Math.Max(0, (bounds.Height - layoutHeight) / 2));
 		}
 		return new Point(0, 0);
 	}

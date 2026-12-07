@@ -45,7 +45,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.UI.Xaml.Controls.Tabular` | 0 | 0 | 18 |
 | `Microsoft.UI.Xaml.CustomAttributes` | 8 | 0 | 0 |
 | `Microsoft.UI.Xaml.Data` | 26 | 0 | 0 |
-| `Microsoft.UI.Xaml.Documents` | 22 | 0 | 0 |
+| `Microsoft.UI.Xaml.Documents` | 23 | 0 | 0 |
 | `Microsoft.UI.Xaml.Hosting` | 9 | 0 | 0 |
 | `Microsoft.UI.Xaml.Input` | 61 | 0 | 0 |
 | `Microsoft.UI.Xaml.Interop` | 4 | 0 | 0 |
@@ -126,7 +126,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.UI.StartScreen` | 4 | 0 | 0 |
 | `Windows.UI.Text` | 4 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 1 | 0 | 0 |
-| **Total** | 2045 | 2 | 89 |
+| **Total** | 2046 | 2 | 89 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -1649,6 +1649,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Span` | class | implemented |  |
 | `TextElement` | class | implemented |  |
 | `TextHighlighter` | class | implemented |  |
+| `TextHighlighterBase` | class | implemented |  |
 | `TextPointer` | class | implemented |  |
 | `TextRange` | struct | implemented |  |
 | `Typography` | class | implemented |  |

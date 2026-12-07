@@ -88,7 +88,12 @@ public sealed partial class TextBlock : FrameworkElement
 			if (_highlightsApplied) RefreshHighlights();
 			OnContentChanged();
 		}
-		else if (dp == FontSizeProperty) peer.FontSize = (double)value!;
+		else if (dp == FontSizeProperty)
+		{
+			peer.FontSize = (double)value!;
+			if (Inlines.Count > 0)
+				SyncFromInlines(); // the character spacing of the inlines is a part of the font size
+		}
 		else if (dp == ForegroundProperty) ApplyForeground(peer);
 		else if (dp == FontWeightProperty) peer.FontWeight = ((FontWeight)value!).ToWpf();
 		else if (dp == TextWrappingProperty) peer.TextWrapping = ((TextWrapping)value!).ToWpf();

@@ -20,7 +20,7 @@ public class TextAppearanceMembersTests : GtkTestBase
 		var window = new Window { NoActivate = true, Content = panel };
 		window.Activate();
 		Assert.True(Pump(() => content.Peer.Widget.IsMapped && content.Peer.Widget.Width > 0), "not laid out");
-		Pump(() => false, 200);
+		TextSettle.Until(() => (content.Peer.Widget.Width, content.Peer.Widget.Height));
 		return window;
 	}
 

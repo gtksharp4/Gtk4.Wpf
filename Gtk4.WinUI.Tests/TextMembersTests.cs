@@ -21,7 +21,7 @@ public class TextMembersTests : GtkTestBase
 		var window = new Window { NoActivate = true, Content = content };
 		window.Activate();
 		Assert.True(Pump(() => content.Peer.Widget.IsMapped && content.Peer.Widget.Width > 0), "not laid out");
-		Pump(() => false, 300);
+		TextSettle.Until(() => (content.Peer.Widget.Width, content.Peer.Widget.Height));
 		return window;
 	}
 
@@ -227,8 +227,8 @@ public class TextSelectionPixelTests : GtkTestBase
 		var pixels = WidgetPixels.Capture(window.Peer.Widget);
 		Assert.True(box.Peer.Widget.ComputeBounds(window.Peer.Widget, out var bounds), "no bounds");
 		int count = 0;
-		for (int y = (int)bounds.Y; y < (int)(bounds.Y + bounds.Height); y++)
-			for (int x = (int)bounds.X; x < (int)(bounds.X + bounds.Width); x++)
+		for (int y = (int)bounds.Y; y < Math.Min(pixels.Height, (int)(bounds.Y + bounds.Height)); y++)
+			for (int x = (int)bounds.X; x < Math.Min(pixels.Width, (int)(bounds.X + bounds.Width)); x++)
 			{
 				var p = pixels.At(x, y);
 				if (Math.Abs(p.R - r) <= 2 && Math.Abs(p.G - g) <= 2 && Math.Abs(p.B - b) <= 2)
@@ -241,10 +241,17 @@ public class TextSelectionPixelTests : GtkTestBase
 		new SolidColorBrush(Windows.UI.Color.FromArgb(255, r, g, b));
 
 	// Two boxes in a window; the first has all its text selected and the focus is in the first or the second.
-	static (TextBox Box, Window Window) Setup(bool focused, Action<TextBox> style)
+	static (TextBox Box, Window Window) Setup(bool focused, Action<TextBox> style, bool multiLine = false)
 	{
-		var box = new TextBox { Text = "WWWWWWWWWWWW", Width = 300, HorizontalAlignment = HorizontalAlignment.Left };
-		var other = new TextBox { Text = "other", Width = 300, HorizontalAlignment = HorizontalAlignment.Left };
+		var box = new TextBox
+		{
+			Text = "WWWWWWWWWWWW", Width = 300, HorizontalAlignment = HorizontalAlignment.Left, AcceptsReturn = multiLine,
+		};
+		// A single-line GTK entry that takes the focus selects its text, and that clears the selection of a text view.
+		var other = new TextBox
+		{
+			Text = "other", Width = 300, HorizontalAlignment = HorizontalAlignment.Left, AcceptsReturn = multiLine,
+		};
 		style(box);
 		var panel = new StackPanel();
 		panel.Children.Add(box);
@@ -253,12 +260,34 @@ public class TextSelectionPixelTests : GtkTestBase
 		window.Activate();
 		Assert.True(Pump(() => box.Peer.Widget.IsMapped && box.Peer.Widget.Width > 0), "not laid out");
 		box.Focus(FocusState.Programmatic);
+		Assert.True(Pump(() => box.FocusState != FocusState.Unfocused), "the box did not get the focus");
 		box.SelectAll();
-		Pump(() => false, 300);
 		if (!focused)
+		{
 			other.Focus(FocusState.Programmatic);
-		Pump(() => false, 400);
+			Assert.True(Pump(() => other.FocusState != FocusState.Unfocused && box.FocusState == FocusState.Unfocused),
+				"the focus did not move");
+		}
+		TextSettle.Until(() => Signature(box, window));
 		return (box, window);
+	}
+
+	// A hash of the pixels of the box: it stops changing when the selection and focus drawing have settled.
+	static int Signature(TextBox box, Window window)
+	{
+		var pixels = WidgetPixels.Capture(window.Peer.Widget);
+		if (!box.Peer.Widget.ComputeBounds(window.Peer.Widget, out var bounds))
+			return 0;
+		var hash = new HashCode();
+		for (int y = (int)bounds.Y; y < Math.Min(pixels.Height, (int)(bounds.Y + bounds.Height)); y += 2)
+			for (int x = (int)bounds.X; x < Math.Min(pixels.Width, (int)(bounds.X + bounds.Width)); x += 2)
+			{
+				var p = pixels.At(x, y);
+				hash.Add(p.R);
+				hash.Add(p.G);
+				hash.Add(p.B);
+			}
+		return hash.ToHashCode();
 	}
 
 	[Fact]
@@ -293,6 +322,68 @@ public class TextSelectionPixelTests : GtkTestBase
 		});
 	}
 
+
+	[Fact]
+	public void SelectionHighlightColorWhenNotFocused_paints_the_selection_of_a_multi_line_box_without_focus()
+	{
+		Run(() =>
+		{
+			var (box, window) = Setup(false, b =>
+			{
+				b.SelectionHighlightColorWhenNotFocused = Brush(0, 0, 255);
+				b.SelectionHighlightColor = Brush(255, 0, 0);
+			}, multiLine: true);
+			Assert.True(Count(box, window, 0, 0, 255) > 500, "the unfocused selection colour is not drawn");
+			Assert.Equal(0, Count(box, window, 255, 0, 0));
+			window.Close();
+		});
+	}
+
+
+	[Fact]
+	public void RichEditBox_paints_its_unfocused_selection_in_SelectionHighlightColorWhenNotFocused()
+	{
+		Run(() =>
+		{
+			var rich = new RichEditBox
+			{
+				Width = 300, HorizontalAlignment = HorizontalAlignment.Left,
+				SelectionHighlightColorWhenNotFocused = Brush(0, 0, 255), SelectionHighlightColor = Brush(255, 0, 0),
+			};
+			rich.Document.SetText(Microsoft.UI.Text.TextSetOptions.None, "WWWWWWWWWWWW");
+			var other = new TextBox { Text = "other", AcceptsReturn = true, Width = 300, HorizontalAlignment = HorizontalAlignment.Left };
+			var panel = new StackPanel();
+			panel.Children.Add(rich);
+			panel.Children.Add(other);
+			var window = new Window { NoActivate = true, Content = panel };
+			window.Activate();
+			Assert.True(Pump(() => rich.Editor.Peer.Widget.IsMapped && rich.Editor.Peer.Widget.Width > 0), "not laid out");
+			rich.Focus(FocusState.Programmatic);
+			Assert.True(Pump(() => rich.FocusState != FocusState.Unfocused), "the editor did not get the focus");
+			rich.Document.Selection.SetRange(0, 12);
+			other.Focus(FocusState.Programmatic);
+			Assert.True(Pump(() => other.FocusState != FocusState.Unfocused && rich.FocusState == FocusState.Unfocused));
+			TextSettle.Until(() => Signature(rich.Editor, window));
+			Assert.True(Count(rich.Editor, window, 0, 0, 255) > 500, "the unfocused selection colour is not drawn");
+			Assert.Equal(0, Count(rich.Editor, window, 255, 0, 0));
+			window.Close();
+		});
+	}
+	[Fact]
+	public void SelectionHighlightColor_paints_the_selection_of_a_multi_line_box_with_focus()
+	{
+		Run(() =>
+		{
+			var (box, window) = Setup(true, b =>
+			{
+				b.SelectionHighlightColorWhenNotFocused = Brush(0, 0, 255);
+				b.SelectionHighlightColor = Brush(255, 0, 0);
+			}, multiLine: true);
+			Assert.True(Count(box, window, 255, 0, 0) > 500, "the focused selection colour is not drawn");
+			Assert.Equal(0, Count(box, window, 0, 0, 255));
+			window.Close();
+		});
+	}
 	[Fact]
 	public void Setting_only_the_focused_colour_leaves_the_unfocused_selection_to_the_theme()
 	{
@@ -312,7 +403,8 @@ public class TextSelectionPixelTests : GtkTestBase
 			var (box, window) = Setup(true, b => b.SelectionHighlightColor = Brush(255, 0, 0));
 			Assert.True(Count(box, window, 255, 0, 0) > 500);
 			box.SelectionHighlightColor = null!;
-			Pump(() => false, 400);
+			Assert.True(Pump(() => ((WpfC.TextBox)box.Peer).SelectionColorsCss.Css.Length == 0), "colours still set");
+			TextSettle.Until(() => Signature(box, window));
 			Assert.Equal(0, Count(box, window, 255, 0, 0));
 			window.Close();
 		});

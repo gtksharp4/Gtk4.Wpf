@@ -28,7 +28,7 @@ public class RichEditRangeMembersTests : GtkTestBase
 		var window = new Window { NoActivate = true, Content = box };
 		window.Activate();
 		Assert.True(Pump(() => box.Editor.Peer.Widget.IsMapped && box.Editor.Peer.Widget.Width > 0), "not laid out");
-		Pump(() => false, 400);
+		TextSettle.Until(() => (box.Editor.Peer.Widget.Width, box.Editor.Peer.Widget.Height));
 		return window;
 	}
 

@@ -195,3 +195,20 @@ partial class TextRange
 		Set(start, end);
 	}
 }
+
+partial class TextRange
+{
+	/// <summary>Changes the letters of the range to lower or upper case (invariant culture), as one undo step.</summary>
+	public void ChangeCase(LetterCase value)
+	{
+		if (Length == 0 || (_story.Host?.IsReadOnly ?? false))
+			return;
+		string slice = Story.Substring(Start, Length);
+		string changed = value == LetterCase.Upper ? slice.ToUpperInvariant() : slice.ToLowerInvariant();
+		if (changed == slice)
+			return;
+		int start = Start, end = End;
+		Replace(start, end, changed);
+		Set(start, end);
+	}
+}

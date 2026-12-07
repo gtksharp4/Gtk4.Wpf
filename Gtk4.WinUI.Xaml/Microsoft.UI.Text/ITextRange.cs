@@ -27,6 +27,8 @@ public interface ITextRange
 
 	bool CanPaste(int format);
 
+	void ChangeCase(LetterCase value);
+
 	void Collapse(bool value);
 
 	void Copy();
