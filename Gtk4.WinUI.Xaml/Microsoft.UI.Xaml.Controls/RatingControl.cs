@@ -80,10 +80,10 @@ public class RatingItemFontInfo : RatingItemInfo
 /// <summary>
 /// A row of stars: tap one to set <see cref="Value"/> (1 to MaxRating), tap the current value again to clear it
 /// (when <see cref="IsClearEnabled"/>). Value -1 means no rating. Items are text glyphs (a star by default, or the
-/// <see cref="RatingItemFontInfo"/> in <see cref="ItemInfo"/>); image items are not drawn. A fractional
+/// <see cref="RatingItemFontInfo"/> in <see cref="ItemInfo"/>), or the images of a <see cref="RatingItemImageInfo"/>. A fractional
 /// PlaceholderValue is rounded to whole items.
 /// </summary>
-public class RatingControl : Control
+public partial class RatingControl : Control
 {
 	const string FilledStar = "\u2605";
 	const string EmptyStar = "\u2606";
@@ -92,6 +92,8 @@ public class RatingControl : Control
 	readonly StackPanel _outer = new StackPanel { Orientation = Orientation.Horizontal };
 	readonly TextBlock _caption = new TextBlock { VerticalAlignment = VerticalAlignment.Center };
 	readonly List<TextBlock> _items = new List<TextBlock>();
+	readonly List<Image> _images = new List<Image>();
+	RatingItemImageInfo? _hookedInfo;
 	TypedEventHandler<RatingControl, object>? _valueChanged;
 	int _hover = -1;
 	bool _coercing;
@@ -217,7 +219,12 @@ public class RatingControl : Control
 			}
 			Update();
 		}
-		else if (dp == PlaceholderValueProperty || dp == IsReadOnlyProperty || dp == ItemInfoProperty
+		else if (dp == ItemInfoProperty)
+		{
+			HookInfo();
+			Update();
+		}
+		else if (dp == PlaceholderValueProperty || dp == IsReadOnlyProperty
 			|| dp == IsEnabledProperty)
 			Update();
 		else if (dp == CaptionProperty)
@@ -248,15 +255,24 @@ public class RatingControl : Control
 	{
 		_row.Children.Clear();
 		_items.Clear();
+		_images.Clear();
 		for (int i = 1; i <= MaxRating; i++)
 		{
 			int index = i;
 			var glyph = new TextBlock { FontSize = 24, Margin = new Thickness(2, 0, 2, 0) };
-			glyph.Tapped += (s, e) => OnItemTapped(index);
-			glyph.PointerEntered += (s, e) => { _hover = index; Update(); };
-			glyph.PointerExited += (s, e) => { _hover = -1; Update(); };
+			var image = new Image { Height = 24, Margin = new Thickness(2, 0, 2, 0), Visibility = Visibility.Collapsed };
+			foreach (var part in new FrameworkElement[] { glyph, image })
+			{
+				part.Tapped += (s, e) => OnItemTapped(index);
+				part.PointerEntered += (s, e) => { _hover = index; Update(); };
+				part.PointerExited += (s, e) => { _hover = -1; Update(); };
+			}
 			_items.Add(glyph);
-			_row.Children.Add(glyph);
+			_images.Add(image);
+			var host = new Grid();
+			host.Children.Add(glyph);
+			host.Children.Add(image);
+			_row.Children.Add(host);
 		}
 		Update();
 	}
@@ -310,7 +326,7 @@ public class RatingControl : Control
 		e.Handled = true;
 	}
 
-	void Update()
+	void UpdateGlyphs()
 	{
 		var info = ItemInfo as RatingItemFontInfo;
 		string set = Pick(info?.Glyph, FilledStar);

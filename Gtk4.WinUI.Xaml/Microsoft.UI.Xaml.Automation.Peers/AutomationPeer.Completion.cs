@@ -113,10 +113,15 @@ public partial class ItemsControlAutomationPeer : Provider.IItemContainerProvide
 	{
 		var list = (ItemsControl)Owner;
 		var peers = new List<AutomationPeer>();
-		foreach (var item in list.Items)
-			if (item != null)
-				peers.Add(CreateItemAutomationPeer(item));
-		return PeerItemContainer.Find(peers, p => (p as ItemAutomationPeer)?.Item, startAfter,
+		for (int i = 0; i < list.Items.Count; i++)
+		{
+			if (list.Items[i] == null)
+				continue;
+			var item = CreateItemAutomationPeer(list.Items[i]);
+			FoundIndex.Set(item, i);
+			peers.Add(item);
+		}
+		return PeerItemContainer.Find(peers, p => FoundIndex.Of(p, list), startAfter,
 			automationProperty, value)!;
 	}
 }
@@ -128,4 +133,10 @@ public partial class ListViewBaseAutomationPeer : Provider.IDropTargetProvider
 
 	/// <summary>Empty, as <see cref="DropEffect"/>.</summary>
 	public string[] DropEffects => Array.Empty<string>();
+}
+
+public partial class ItemsControlAutomationPeer
+{
+	protected override object? GetPatternCore(PatternInterface patternInterface) =>
+		patternInterface == PatternInterface.ItemContainer ? this : base.GetPatternCore(patternInterface);
 }

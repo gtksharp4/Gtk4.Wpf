@@ -78,3 +78,17 @@ static class PeerItemContainer
 		return Equals(actual, value);
 	}
 }
+
+/// <summary>The position in its list of an item peer that a search made, so that equal items stay apart.</summary>
+static class FoundIndex
+{
+	static readonly global::System.Runtime.CompilerServices.ConditionalWeakTable<AutomationPeer, object> _index =
+		new global::System.Runtime.CompilerServices.ConditionalWeakTable<AutomationPeer, object>();
+
+	public static void Set(AutomationPeer peer, int index) => _index.AddOrUpdate(peer, index);
+
+	/// <summary>The recorded position, else the first position of the item in the list.</summary>
+	public static int Of(AutomationPeer peer, ItemsControl list) =>
+		_index.TryGetValue(peer, out var index) ? (int)index
+			: peer is ItemAutomationPeer item ? list.Items.IndexOf(item.Item) : -1;
+}
