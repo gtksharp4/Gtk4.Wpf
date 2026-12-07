@@ -52,7 +52,7 @@ a rule is missing from the table below.
 | `Windows.Globalization` | `Language` (tag, display and native names, ISO 639-2 `AbbreviatedName`, `Script`, `LayoutDirection`), `ApplicationLanguages` (`Languages`, `ManifestLanguages`, in-memory `PrimaryLanguageOverride`, which also starts the `ResourceLoader` lookup), `CalendarIdentifiers`, `ClockIdentifiers`, `DayOfWeek` |
 | `Windows.ApplicationModel.Core` | `AppRestartFailureReason` |
 | `Windows.Globalization.NumberFormatting` | `INumberFormatter`, `INumberFormatter2`, `INumberParser`, `DecimalFormatter` |
-| `Windows.UI.Core` | `CorePhysicalKeyStatus`, `CoreInputDeviceTypes`, `CoreVirtualKeyStates` |
+| `Windows.UI.Core` | `CorePhysicalKeyStatus`, `CoreInputDeviceTypes`, `CoreVirtualKeyStates`, `CoreCursor`, `CoreCursorType` |
 | `Windows.Graphics.Printing`, `Windows.Graphics.Printing.OptionDetails`, `Microsoft.UI.Xaml.Printing` | `PrintManager` (`ShowPrintUIAsync` opens the GTK print dialog; `PrintManagerInterop`), `PrintTask`, `PrintTaskOptions`, `PrintTaskOptionDetails` with custom item-list, toggle and text options and the page range option, `PrintDocument` with `Paginate` and `AddPages`; a page prints as the raster of its element through `Gtk.PrintOperation`. No print preview |
 | `Microsoft.Windows.AppNotifications`, `Microsoft.Windows.AppNotifications.Builder` | `AppNotificationBuilder` (toast XML), `AppNotificationManager` over `GNotification` where it reaches a desktop (Linux, macOS: title and body only); none on Windows, where `IsSupported()` is false and `Setting` is `Unsupported` |
 | `Microsoft.Windows.BadgeNotifications` | `BadgeNotificationManager` records the badge; nothing is drawn |
@@ -64,7 +64,7 @@ a rule is missing from the table below.
 | `Windows.System.Threading` | `ThreadPool.RunAsync` with a real priority queue (High before Normal before Low), `WorkItemHandler`, cancellation before the start and through the status; `TimeSliced` is accepted and has no effect |
 | `Windows.Globalization.NumberFormatting` (rounders) | `IncrementNumberRounder`, `SignificantDigitsNumberRounder`, `RoundingAlgorithm` (all eleven algorithms, rounded as decimals), `DecimalFormatter.NumberRounder` |
 | `Windows.ApplicationModel.DataTransfer` (HTML) | `HtmlFormatHelper.CreateHtmlFormat` and `GetStaticFragment` (clipboard HTML 1.0, UTF-8 byte offsets) |
-| `Windows.UI.ViewManagement`, `Windows.Devices.Input` | `AccessibilitySettings` (`HighContrast` from the GTK theme name or the contrast preference, `HighContrastChanged`), `KeyboardCapabilities`, `MouseCapabilities`, `TouchCapabilities` from the GDK seat (button count and wheels are assumed for a mouse, as GDK does not report them) |
+| `Windows.UI.ViewManagement`, `Windows.Devices.Input` | `AccessibilitySettings` (`HighContrast` from the GTK theme name or the contrast preference, `HighContrastChanged`), `KeyboardCapabilities`, `MouseCapabilities`, `TouchCapabilities` from the GDK seat (button count and wheels are assumed for a mouse, as GDK does not report them), `PenDevice` |
 | `Windows.Devices.Geolocation`, `Windows.ApplicationModel.Contacts` | `Geopoint`, `BasicGeoposition`, `IGeoshape` (values only, no locator); `Contact` (names, notes and pictures; `PersonPicture.Contact` gives the initials when `Initials` and `DisplayName` give none) |
 | `WinRT` | `CastExtensions.As<T>` (a managed cast; no COM) |
 | `Windows.UI.StartScreen` | `JumpList` and `JumpListItem`: `IsSupported()` is false; `SaveAsync` and `LoadCurrentAsync` keep the list in memory for the process |
