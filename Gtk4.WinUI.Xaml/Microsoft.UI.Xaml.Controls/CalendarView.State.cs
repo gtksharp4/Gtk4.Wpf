@@ -64,6 +64,8 @@ public partial class CalendarView
 
 	Brush ResolveForeground(CellState s)
 	{
+		if (s.Selected && (s.Blackout || s.Disabled) && SelectedDisabledForeground != null)
+			return SelectedDisabledForeground;
 		Brush disabled = Pick(DisabledForeground, BlackoutForeground) ?? Theme("TextFillColorDisabledBrush");
 		if (s.Blackout)
 			return (s.Today ? TodayBlackoutForeground : null) ?? BlackoutForeground ?? disabled;
@@ -190,8 +192,7 @@ public partial class CalendarView
 		};
 		frame.Background = ResolveBackground(s);
 		var radius = CalendarItemCornerRadius;
-		if (radius != new CornerRadius(20))
-			frame.CornerRadius = radius;
+		frame.CornerRadius = radius == new CornerRadius(20) ? new CornerRadius(4) : radius;
 		var (brush, thickness) = ResolveBorder(s);
 		frame.BorderBrush = brush;
 		frame.BorderThickness = thickness;

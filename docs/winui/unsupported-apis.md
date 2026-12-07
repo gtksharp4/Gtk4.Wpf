@@ -499,8 +499,10 @@ driver and a UI Automation client sees them through the bridge). Gaps:
 - `ScrollViewer`: `IsDeferredScrollingEnabled` (a thumb drag always moves the content at once),
   `IsHorizontalRailEnabled`/`IsVerticalRailEnabled` (GTK has no touch rails),
   `CanContentRenderOutsideBounds` (the viewer always clips) and `ReduceViewportForCoreInputViewOcclusions` (no input
-  pane) are stored only. `IsScrollInertiaEnabled` drives the kinetic scrolling of the GTK scrolled window.
-  `IsHorizontalScrollChainingEnabled`/`IsVerticalScrollChainingEnabled` set to false keep a wheel scroll that the viewer
+  pane) are stored only. The attached options act only when set on the `ScrollViewer` itself, not on an `ItemsControl`
+  that hosts one internally. `IsScrollInertiaEnabled` drives the kinetic scrolling of the GTK scrolled window.
+  `IsHorizontalScrollChainingEnabled`/`IsVerticalScrollChainingEnabled` set to false keep (best effort; only the predicate
+  is unit-tested, no real wheel event is injected) a wheel scroll that the viewer
   cannot use (it is at the end of an enabled axis) from moving the parent viewer. `BringIntoViewOnFocusChange` scrolls a
   keyboard-focused element of the content into view. `DirectManipulationStarted` is raised when the view starts to move
   (wheel, thumb, programmatic) and `DirectManipulationCompleted` after 150 ms without movement. `TopHeader`, `LeftHeader`

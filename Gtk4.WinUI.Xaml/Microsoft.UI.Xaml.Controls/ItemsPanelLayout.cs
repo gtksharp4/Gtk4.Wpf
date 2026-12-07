@@ -16,6 +16,7 @@ sealed class ItemsPanelLayout
 	readonly Panel _panel;
 	readonly Func<Orientation> _orientation;
 	WpfC.ScrollViewer? _scroller;
+	ScrollViewer? _owner;
 	PanelScrollingDirection _direction;
 
 	public ItemsPanelLayout(Panel panel, Func<Orientation> orientation)
@@ -37,7 +38,10 @@ sealed class ItemsPanelLayout
 		Detach();
 		for (var node = _panel as FrameworkElement; node != null && _scroller == null;
 			node = node.ParentCore as FrameworkElement)
+		{
 			_scroller = node.Peer as WpfC.ScrollViewer;
+			_owner = _scroller != null ? node as ScrollViewer : null;
+		}
 		if (_scroller != null)
 			_scroller.ScrollChanged += OnScrolled;
 	}
@@ -47,6 +51,7 @@ sealed class ItemsPanelLayout
 		if (_scroller != null)
 			_scroller.ScrollChanged -= OnScrolled;
 		_scroller = null;
+		_owner = null;
 		_direction = PanelScrollingDirection.None;
 	}
 
@@ -67,7 +72,8 @@ sealed class ItemsPanelLayout
 			return (-1, -1);
 		bool vertical = _orientation() == Orientation.Vertical;
 		double from = double.NegativeInfinity, to = double.PositiveInfinity;
-		if (_scroller != null && _scroller.Content is Wpf.FrameworkElement content && content.HasBackingWidget
+		if (_scroller != null && (_owner?.ContentPeerForBounds ?? _scroller.Content) is Wpf.FrameworkElement content
+			&& content.HasBackingWidget
 			&& _panel.Peer.Widget.ComputeBounds(content.Widget, out var origin))
 		{
 			double offset = vertical ? _scroller.VerticalOffset : _scroller.HorizontalOffset;

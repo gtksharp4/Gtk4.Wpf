@@ -57,7 +57,7 @@ public class CalendarViewStylingTests : GtkTestBase
 	{
 		for (int attempt = 0; ; attempt++)
 		{
-			Pump(() => false, 300);
+			Pump(() => false, 50);
 			var pixels = WidgetPixels.Capture(window.Peer.Widget);
 			Assert.True(item.Peer.Widget.ComputeBounds(window.Peer.Widget, out var bounds), "no bounds");
 			int x = (int)Math.Round(bounds.X), y = (int)Math.Round(bounds.Y);
@@ -114,15 +114,15 @@ public class CalendarViewStylingTests : GtkTestBase
 			try
 			{
 				var item = Plain(c);
-				Assert.True(Near(Red, Fill(window, item)), "normal");
+				Assert.True(Pump(() => Near(Red, Fill(window, item))), "normal");
 				item.Peer.SimulateMouseEnterForTest();
-				Assert.True(Near(Green, Fill(window, item)), "hover");
+				Assert.True(Pump(() => Near(Green, Fill(window, item))), "hover");
 				Down(item);
-				Assert.True(Near(Blue, Fill(window, item)), "pressed");
+				Assert.True(Pump(() => Near(Blue, Fill(window, item))), "pressed");
 				Up(item);
-				Assert.True(Near(Green, Fill(window, item)), "hover again");
+				Assert.True(Pump(() => Near(Green, Fill(window, item))), "hover again");
 				item.Peer.SimulateMouseLeaveForTest();
-				Assert.True(Near(Red, Fill(window, item)), "left");
+				Assert.True(Pump(() => Near(Red, Fill(window, item))), "left");
 			}
 			finally { window.Close(); }
 		});
@@ -142,11 +142,11 @@ public class CalendarViewStylingTests : GtkTestBase
 			try
 			{
 				var item = Today(c);
-				Assert.True(Near(Red, Fill(window, item)), "today");
+				Assert.True(Pump(() => Near(Red, Fill(window, item))), "today");
 				item.Peer.SimulateMouseEnterForTest();
-				Assert.True(Near(Green, Fill(window, item)), "today hover");
+				Assert.True(Pump(() => Near(Green, Fill(window, item))), "today hover");
 				Down(item);
-				Assert.True(Near(Blue, Fill(window, item)), "today pressed");
+				Assert.True(Pump(() => Near(Blue, Fill(window, item))), "today pressed");
 				Up(item);
 				item.Peer.SimulateMouseLeaveForTest();
 			}
@@ -170,18 +170,18 @@ public class CalendarViewStylingTests : GtkTestBase
 			{
 				var item = Plain(c);
 				item.IsBlackout = true;
-				Assert.True(Near(Yellow, Fill(window, item)), "blackout");
+				Assert.True(Pump(() => Near(Yellow, Fill(window, item))), "blackout");
 				item.Peer.SimulateMouseEnterForTest();
-				Assert.True(Near(Yellow, Fill(window, item)), "a blackout day has no hover");
+				Assert.True(Pump(() => Near(Yellow, Fill(window, item))), "a blackout day has no hover");
 				item.Peer.SimulateMouseLeaveForTest();
 				var today = Today(c);
 				today.IsBlackout = true;
-				Assert.True(Near(Green, Fill(window, today)), "today blackout");
+				Assert.True(Pump(() => Near(Green, Fill(window, today))), "today blackout");
 				c.MaxDate = D(DateTime.Today.AddDays(-1));
 				c.SetDisplayDate(D(DateTime.Today));
 				Assert.True(Pump(() => c.DayItems.Count > 0));
 				var after = c.DayItems.First(i => i.Date.Date == DateTime.Today.AddDays(1));
-				Assert.True(Near(Magenta, Fill(window, after)), "disabled (after MaxDate)");
+				Assert.True(Pump(() => Near(Magenta, Fill(window, after))), "disabled (after MaxDate)");
 			}
 			finally { window.Close(); }
 		});
@@ -196,7 +196,7 @@ public class CalendarViewStylingTests : GtkTestBase
 			try
 			{
 				var outside = c.DayItems.First(i => i.Date.Date.Month != DateTime.Today.Month);
-				Assert.True(Near(Magenta, Fill(window, outside)));
+				Assert.True(Pump(() => Near(Magenta, Fill(window, outside))));
 				c.IsOutOfScopeEnabled = false;
 				Assert.False(Near(Magenta, Fill(window, c.DayItems.First(i => i.Date.Date.Month != DateTime.Today.Month))));
 			}
@@ -219,11 +219,11 @@ public class CalendarViewStylingTests : GtkTestBase
 			{
 				var item = Plain(c);
 				c.SelectedDates.Add(item.Date);
-				Assert.True(Near(Red, Edge(window, item)), "selected");
+				Assert.True(Pump(() => Near(Red, Edge(window, item))), "selected");
 				item.Peer.SimulateMouseEnterForTest();
-				Assert.True(Near(Green, Edge(window, item)), "selected hover");
+				Assert.True(Pump(() => Near(Green, Edge(window, item))), "selected hover");
 				Down(item);
-				Assert.True(Near(Blue, Edge(window, item)), "selected pressed");
+				Assert.True(Pump(() => Near(Blue, Edge(window, item))), "selected pressed");
 				Up(item);
 				item.Peer.SimulateMouseLeaveForTest();
 			}
@@ -246,11 +246,11 @@ public class CalendarViewStylingTests : GtkTestBase
 			try
 			{
 				var item = Plain(c);
-				Assert.True(Near(Red, Sample(window, item, 2, 20)), "border");
+				Assert.True(Pump(() => Near(Red, Sample(window, item, 2, 20))), "border");
 				item.Peer.SimulateMouseEnterForTest();
-				Assert.True(Near(Green, Sample(window, item, 2, 20)), "hover border");
+				Assert.True(Pump(() => Near(Green, Sample(window, item, 2, 20))), "hover border");
 				Down(item);
-				Assert.True(Near(Blue, Sample(window, item, 2, 20)), "pressed border");
+				Assert.True(Pump(() => Near(Blue, Sample(window, item, 2, 20))), "pressed border");
 				Up(item);
 				item.Peer.SimulateMouseLeaveForTest();
 			}
@@ -269,7 +269,34 @@ public class CalendarViewStylingTests : GtkTestBase
 				var item = Plain(c);
 				Assert.False(Near(Red, Sample(window, item, 2, 2)), "round: the corner is empty");
 				c.CalendarItemCornerRadius = new CornerRadius(0);
-				Assert.True(Near(Red, Sample(window, item, 2, 2)), "square: the corner is filled");
+				Assert.True(Pump(() => Near(Red, Sample(window, item, 2, 2))), "square: the corner is filled");
+			}
+			finally { window.Close(); }
+		});
+	}
+
+	[Fact]
+	public void SelectedDisabledForeground_colours_a_selected_day_outside_the_range()
+	{
+		Run(() =>
+		{
+			var (window, c) = Show(v =>
+			{
+				v.SelectedDisabledForeground = B(Green);
+				v.DisabledForeground = B(Red);
+			});
+			try
+			{
+				var date = Plain(c).Date;
+				c.SelectedDates.Add(date);
+				// A selected date outside the range stays selected and shows disabled.
+				c.MaxDate = D(date.Date.AddDays(-1));
+				c.SetDisplayDate(D(DateTime.Today));
+				Assert.True(Pump(() => c.DayItems.Any(i => i.Date == date)));
+				var label = c.DayItems.First(i => i.Date == date).Label;
+				Assert.True(Pump(() => ((SolidColorBrush)label.Foreground).Color == Green), "selected disabled");
+				c.SelectedDisabledForeground = null!;
+				Assert.True(Pump(() => ((SolidColorBrush)label.Foreground).Color == Red), "falls back");
 			}
 			finally { window.Close(); }
 		});
@@ -324,7 +351,7 @@ public class CalendarViewStylingTests : GtkTestBase
 				item.IsBlackout = true;
 				Assert.Equal(Visibility.Visible, item.Strike.Visibility);
 				// The line is 18 wide, centred (x 11..29), on the middle row; the number is in the middle.
-				Assert.True(AnyMagenta(window, item, 26, 26, 18, 21), "the strikethrough");
+				Assert.True(Pump(() => AnyMagenta(window, item, 26, 26, 18, 21)), "the strikethrough");
 			}
 			finally { window.Close(); }
 		});
@@ -342,7 +369,7 @@ public class CalendarViewStylingTests : GtkTestBase
 				Assert.Equal(Visibility.Collapsed, item.Inner.Visibility);
 				c.SelectedDates.Add(item.Date);
 				Assert.Equal(Visibility.Visible, item.Inner.Visibility);
-				Assert.True(AnyMagenta(window, item, 3, 7, 20, 20), "inner ring");
+				Assert.True(Pump(() => AnyMagenta(window, item, 3, 7, 20, 20)), "inner ring");
 			}
 			finally { window.Close(); }
 		});
@@ -417,9 +444,9 @@ public class CalendarViewStylingTests : GtkTestBase
 				Assert.Equal(12, c.Cells.Count);
 				Assert.All(c.Cells, cell => Assert.Equal(18, cell.Label.FontSize));
 				var cell = c.Cells[3].Frame;
-				Assert.True(Near(Red, Sample(window, cell, 4, 24)), "cell");
+				Assert.True(Pump(() => Near(Red, Sample(window, cell, 4, 24))), "cell");
 				cell.Peer.SimulateMouseEnterForTest();
-				Assert.True(Near(Green, Sample(window, cell, 4, 24)), "cell hover");
+				Assert.True(Pump(() => Near(Green, Sample(window, cell, 4, 24))), "cell hover");
 				cell.Peer.SimulateMouseLeaveForTest();
 				var january = (Grid)c.Cells[0].Frame.Child;
 				Assert.Equal(Visibility.Visible, ((TextBlock)january.Children[1]).Visibility);

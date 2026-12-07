@@ -147,6 +147,50 @@ public class ScrollViewerMembersTests : GtkTestBase
 	}
 
 	[Fact]
+	public void BringIntoView_measures_below_a_top_header_not_from_the_wrapper()
+	{
+		Run(() =>
+		{
+			var (viewer, buttons, h) = ShowButtons(top: 20);
+			using var _ = h;
+			// Content y 80..120, viewport 80 (100 minus the header): the minimal scroll is 40.
+			buttons[2].Focus(FocusState.Programmatic);
+			Assert.True(LayoutHarness.Pump(() => Math.Abs(viewer.VerticalOffset - 40) < 1),
+				$"offset {viewer.VerticalOffset}");
+		});
+	}
+
+	[Fact]
+	public void BringIntoView_scrolls_back_for_a_target_under_the_top_header()
+	{
+		Run(() =>
+		{
+			var (viewer, buttons, h) = ShowButtons(top: 20);
+			using var _ = h;
+			viewer.ScrollToVerticalOffset(100);
+			Assert.True(LayoutHarness.Pump(() => Math.Abs(viewer.VerticalOffset - 100) < 1), "not scrolled");
+			// Content y 80..120 is above the visible range that starts at 100.
+			buttons[2].Focus(FocusState.Programmatic);
+			Assert.True(LayoutHarness.Pump(() => Math.Abs(viewer.VerticalOffset - 80) < 1),
+				$"offset {viewer.VerticalOffset}");
+		});
+	}
+
+	static (ScrollViewer Viewer, List<Button> Buttons, LayoutHarness Host) ShowButtons(double top)
+	{
+		var stack = new StackPanel();
+		var buttons = new List<Button>();
+		for (int i = 0; i < 12; i++)
+		{
+			var b = new Button { Content = "B" + i, Height = 40 };
+			buttons.Add(b);
+			stack.Children.Add(b);
+		}
+		var (viewer, host) = Show(stack, 200, 100, v => v.TopHeader = new Border { Height = top });
+		Assert.True(LayoutHarness.Pump(() => viewer.ExtentHeight >= 400 && viewer.ViewportHeight < 90), "no extent");
+		return (viewer, buttons, host);
+	}
+	[Fact]
 	public void IsScrollInertiaEnabled_drives_the_kinetic_scrolling_of_the_window()
 	{
 		Run(() =>
@@ -206,7 +250,7 @@ public class ScrollViewerMembersTests : GtkTestBase
 	// The colour the window shows at (x, y) of the viewer, once it is rendered.
 	static (byte R, byte G, byte B) At(LayoutHarness host, ScrollViewer viewer, int x, int y)
 	{
-		LayoutHarness.Pump(() => false, 300);
+		LayoutHarness.Pump(() => false, 50);
 		var pixels = WidgetPixels.Capture(host.Window.Peer.Widget);
 		Assert.True(viewer.Peer.Widget.ComputeBounds(host.Window.Peer.Widget, out var origin), "no bounds");
 		var p = pixels.At((int)Math.Round(origin.X) + x, (int)Math.Round(origin.Y) + y);
@@ -248,20 +292,22 @@ public class ScrollViewerMembersTests : GtkTestBase
 			Assert.Equal(600, viewer.ExtentWidth, 1);
 			Assert.Equal(130, viewer.ViewportHeight, 1);
 			Assert.Equal(170, viewer.ViewportWidth, 1);
-			Assert.True(Is(At(h, viewer, 10, 10), 230, 230, 0), "corner");
-			Assert.True(Is(At(h, viewer, 50, 10), 255, 255, 255), "top header lead");
-			Assert.True(Is(At(h, viewer, 10, 50), 255, 255, 255), "left header lead");
-			Assert.True(Is(At(h, viewer, 50, 50), 255, 255, 255), "content square");
-			Assert.True(Is(At(h, viewer, 100, 100), 0, 0, 220), "content");
+			Assert.True(LayoutHarness.Pump(() => Is(At(h, viewer, 10, 10), 230, 230, 0)), "corner");
+			Assert.True(LayoutHarness.Pump(() => Is(At(h, viewer, 50, 10), 255, 255, 255)), "top header lead");
+			Assert.True(LayoutHarness.Pump(() => Is(At(h, viewer, 10, 50), 255, 255, 255)), "left header lead");
+			Assert.True(LayoutHarness.Pump(() => Is(At(h, viewer, 50, 50), 255, 255, 255)), "content square");
+			Assert.True(LayoutHarness.Pump(() => Is(At(h, viewer, 100, 100), 0, 0, 220)), "content");
 			viewer.ScrollToVerticalOffset(300);
 			viewer.ScrollToHorizontalOffset(200);
 			Assert.True(LayoutHarness.Pump(() => viewer.VerticalOffset == 300 && viewer.HorizontalOffset == 200));
-			Assert.True(Is(At(h, viewer, 10, 10), 230, 230, 0), "the corner stays");
+			Assert.True(LayoutHarness.Pump(() => Is(At(h, viewer, 10, 10), 230, 230, 0)), "the corner stays");
 			// Top header: only the horizontal scroll moves it (past the white lead), its row stays on screen.
-			Assert.True(Is(At(h, viewer, 50, 10), 220, 0, 0), "top header scrolled horizontally, kept vertically");
+			Assert.True(LayoutHarness.Pump(() => Is(At(h, viewer, 50, 10), 220, 0, 0)),
+				"top header scrolled horizontally, kept vertically");
 			// Left header: only the vertical scroll moves it, its column stays.
-			Assert.True(Is(At(h, viewer, 10, 50), 0, 180, 0), "left header scrolled vertically, kept horizontally");
-			Assert.True(Is(At(h, viewer, 50, 50), 0, 0, 220), "content scrolled both ways");
+			Assert.True(LayoutHarness.Pump(() => Is(At(h, viewer, 10, 50), 0, 180, 0)),
+				"left header scrolled vertically, kept horizontally");
+			Assert.True(LayoutHarness.Pump(() => Is(At(h, viewer, 50, 50), 0, 0, 220)), "content scrolled both ways");
 			Assert.Same(viewer, top.Parent);
 			Assert.Same(viewer, corner.Parent);
 		});

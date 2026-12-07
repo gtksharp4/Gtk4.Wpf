@@ -17,6 +17,9 @@ public sealed partial class ScrollViewer
 	readonly List<UIElement> _headers = new List<UIElement>();
 	WpfC.Grid? _wrapper;
 	Wpf.UIElement? _contentPeer;
+
+	/// <summary>The real content peer: the scroller content is the header wrapper while headers show.</summary>
+	internal Wpf.FrameworkElement? ContentPeerForBounds => (_contentPeer ?? Scroller.Content) as Wpf.FrameworkElement;
 	WpfC.Border? _spacer;
 	double _topHeaderHeight, _leftHeaderWidth;
 	WpfC.Border? _topHost, _leftHost, _cornerHost;
