@@ -38,7 +38,14 @@ The repository front page is [`../ReadMe.md`](../ReadMe.md). This is the index o
 - [`../tools/WinUICensus/README.md`](../tools/WinUICensus/README.md): the census tool.
 - [`../tools/WinUIReferenceCapture/README.md`](../tools/WinUIReferenceCapture/README.md): the reference capture tool.
 
-## UWP layer (planned)
+## UWP layer
 
-- [`plans/uwp-on-gtk4.md`](plans/uwp-on-gtk4.md): the plan for running unmodified UWP (`Windows.UI.Xaml`) apps, sharing the WinUI sources.
+- [`plans/uwp-on-gtk4.md`](plans/uwp-on-gtk4.md): the plan for running unmodified UWP (`Windows.UI.Xaml`) apps, sharing the WinUI sources, with its living progress log.
+- [`../Gtk4.Uwp/ReadMe.md`](../Gtk4.Uwp/ReadMe.md): the `Gtk4.Uwp` drop-in package.
+- [`uwp/phase0.md`](uwp/phase0.md): pinned versions, corpus, census method and the WinUI 2 findings.
+- [`uwp/census.md`](uwp/census.md) and [`uwp/census.json`](uwp/census.json): the API usage census of the UWP corpus (ranked types and members).
+- [`uwp/winui2-keep-list.txt`](uwp/winui2-keep-list.txt): the WinUI 2 types the corpus uses.
+- [`uwp/support-matrix.md`](uwp/support-matrix.md): generated, per type implemented / partial / unsupported against the real UWP metadata.
+- [`uwp/known-differences.txt`](uwp/known-differences.txt): the accepted differences between `Gtk4.Uwp.Xaml` and the real projection.
+- [`uwp/unsupported-apis.md`](uwp/unsupported-apis.md): what is not implemented, the `GTK4UWP001` scan and the census gate list.
 - [`uwp/markup-compiler.md`](uwp/markup-compiler.md): `Gtk4Framework=Uwp` (XAML root, conditional XAML contract table, `x:DeferLoadStrategy`/`x:Load`, GF004).

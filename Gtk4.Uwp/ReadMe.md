@@ -17,3 +17,20 @@ own.
 
 Plan and progress: [docs/plans/uwp-on-gtk4.md](../docs/plans/uwp-on-gtk4.md). Limits of this version:
 [docs/uwp/unsupported-apis.md](../docs/uwp/unsupported-apis.md) and [docs/uwp/support-matrix.md](../docs/uwp/support-matrix.md).
+
+## Project shapes
+
+| Shape | First build | Notes |
+|---|---|---|
+| SDK-style UWP (`UseUwp`, `net9.0-windows10.0.x`) | `dotnet build`: the package converts the project and stops with the re-run message | Linux and macOS need `-p:EnableWindowsTargeting=true` on this first build |
+| Classic UWP (non-SDK, `TargetPlatformIdentifier=UAP`) | Visual Studio's `MSBuild.exe -restore` (`dotnet build` cannot evaluate the project: it imports the Windows XAML targets of Visual Studio) | Or run the packed converter by hand: `dotnet <package>/tools/Gtk4.Wpf.ProjectConverter.dll --convert-project App.csproj --framework Uwp` |
+
+Either way the second build is a plain `dotnet build` of a `net10.0` project. A classic project's restore of the UWP
+packages is slow and its paths are long (keep the project folder and the package cache path short).
+
+## In this repository
+
+- `Gtk4.UwpSample`: the classic Blank App (App, MainPage, assets, manifest, resources) with a greeting in `MainPage`,
+  compiled through the layer (its project is the converter's output for the classic Blank App project). `UwpConversionBuildAndRunTests` (Gtk4.Integration.Tests) takes the same sources, adds
+  this package to the converter fixtures' two project files (classic and .NET 9 style), converts, builds and runs
+  them with `GTK4_WINUI_SMOKE=1`; `scripts/uwp/hello-gate-linux.sh` does the .NET 9 style one in a Linux container.
