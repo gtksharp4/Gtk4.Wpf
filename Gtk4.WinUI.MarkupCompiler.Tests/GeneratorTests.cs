@@ -261,7 +261,7 @@ public class GeneratorTests
 		string code = Page("<StackPanel><StackPanel.Resources><SolidColorBrush x:Key=\"B\" Color=\"Red\"/></StackPanel.Resources>"
 			+ "<Button Background=\"{StaticResource B}\"/></StackPanel>");
 		Assert.Contains("__e1.Resources[\"B\"] = ", code);
-		Assert.Matches(@"\(global::Microsoft\.UI\.Xaml\.Media\.Brush\)__GFStaticResource\(""B"", __e\d+, __e1, this\)", code);
+		Assert.Matches(@"\(global::Microsoft\.UI\.Xaml\.Media\.Brush\)__GFBrush\(__GFStaticResource\(""B"", __e\d+, __e1, this\)\)", code);
 		Assert.Contains("static object __GFStaticResource(string key, params object[] scopes)", code);
 		Assert.Contains("Cannot find a Resource with the Name/Key", code);
 		AssertCompiles(code, "namespace TestApp { partial class Sample { public Sample() { InitializeComponent(); } } }");

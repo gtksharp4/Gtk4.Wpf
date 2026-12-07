@@ -256,6 +256,10 @@ namespace Gtk4.MarkupCompiler.WinUI
 					"\tif (appResources != null && appResources.TryGetValue(key, out object fromApp)) return fromApp;",
 					"\tthrow new global::" + Ui + ".Markup.XamlParseException(\"Cannot find a Resource with the Name/Key \" + key);",
 					"}",
+					"static object __GFBrush(object value)",
+					"{",
+					"\treturn value is global::Windows.UI.Color color ? new global::" + Ui + ".Media.SolidColorBrush(color) : value;",
+					"}",
 				};
 				foreach (string l in lines) sb.Append(ind).Append('\t').Append(l).Append('\n');
 			}
@@ -505,6 +509,9 @@ namespace Gtk4.MarkupCompiler.WinUI
 						for (int i = _scopes.Count - 1; i >= 0; i--) args.Add(_scopes[i]);
 						string call = "__GFStaticResource(" + string.Join(", ", args) + ")";
 						Type unwrapped = WinUIValues.Unwrap(type);
+						// A Color resource is accepted where a Brush is expected, as the XAML parser does.
+						if (unwrapped != null && unwrapped.FullName == Ui + ".Media.Brush")
+							call = "__GFBrush(" + call + ")";
 						return unwrapped == null || unwrapped.FullName == "System.Object" ? call : "(" + WinUIValues.Global(type) + ")" + call;
 					case "CustomResource":
 						return CustomResourceExpr(me, type, ctx);
