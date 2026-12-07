@@ -122,8 +122,9 @@ Markup extensions: `StaticResource` 721 uses in 16 projects, `ThemeResource` 106
 **`x:Bind` 831 in 6**, `Binding` 80 in 5. `x:` directives: `x:Name` (20 projects), `x:Class` (20), `x:Key` (12),
 `x:DataType` (3, with `x:Bind`), `x:FieldModifier` (2), `x:Load` (2), `x:DeferLoadStrategy` (2), `x:Phase` (1),
 `x:DefaultBindMode` (1), `x:Uid` (1). `x:Bind`, `x:Load` and `x:Phase` were build errors in phase 1 by contract; `x:Bind` (as a markup extension on a property
-or event) is implemented since, `x:Phase`, `x:DefaultBindMode` and `x:DataType` are accepted, and the attribute forms
-`x:Bind`, `x:Load` and `x:DeferLoadStrategy` are still build errors (`WinUIXamlCodeGenerator`).
+or event) is implemented since, `x:Phase`, `x:DefaultBindMode` and `x:DataType` are accepted, and `x:Load` and
+`x:DeferLoadStrategy="Lazy"` defer the element (placeholder, `FindName`, bound `x:Load`; see
+[`../uwp/markup-compiler.md`](../uwp/markup-compiler.md)). Any other value of the two attributes is a build error.
 
 `ThemeResource` keys: 289 distinct; 236 are defined by `Microsoft.WinUI`'s `generic.xaml`, 43 by the apps, 10 unresolved
 (`SystemColorHighlightColor` and similar system colours).
