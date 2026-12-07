@@ -9,9 +9,9 @@ namespace Windows.Data.Xml.Dom;
 /// <summary>The attributes of an element, by name or position.</summary>
 public sealed class XmlNamedNodeMap : IReadOnlyList<IXmlNode>
 {
-	readonly SysXml.XmlAttributeCollection _map;
+	readonly SysXml.XmlNamedNodeMap _map;
 
-	internal XmlNamedNodeMap(SysXml.XmlAttributeCollection map)
+	internal XmlNamedNodeMap(SysXml.XmlNamedNodeMap map)
 	{
 		_map = map;
 	}
@@ -21,9 +21,9 @@ public sealed class XmlNamedNodeMap : IReadOnlyList<IXmlNode>
 	public uint Length => (uint)_map.Count;
 
 	[IndexerName("ReadOnlyListItem")]
-	public IXmlNode this[int index] => XmlDom.Wrap(_map[index])!;
+	public IXmlNode this[int index] => XmlDom.Wrap(_map.Item(index))!;
 
-	public IXmlNode Item(uint index) => XmlDom.Wrap(index < _map.Count ? _map[(int)index] : null)!;
+	public IXmlNode Item(uint index) => XmlDom.Wrap(index < _map.Count ? _map.Item((int)index) : null)!;
 
 	public IXmlNode GetNamedItem(string name) => XmlDom.Wrap(_map.GetNamedItem(name))!;
 
@@ -42,7 +42,7 @@ public sealed class XmlNamedNodeMap : IReadOnlyList<IXmlNode>
 	public IEnumerator<IXmlNode> GetEnumerator()
 	{
 		for (int i = 0; i < _map.Count; i++)
-			yield return XmlDom.Wrap(_map[i])!;
+			yield return XmlDom.Wrap(_map.Item(i))!;
 	}
 
 	IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();

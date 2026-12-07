@@ -58,9 +58,21 @@ static class XmlDom
 			case SysXml.XmlNodeType.DocumentFragment:
 				wrapper = new XmlDocumentFragment(node);
 				break;
+			case SysXml.XmlNodeType.DocumentType:
+				wrapper = new XmlDocumentType(node);
+				break;
+			case SysXml.XmlNodeType.Entity:
+				wrapper = new DtdEntity(node);
+				break;
+			case SysXml.XmlNodeType.Notation:
+				wrapper = new DtdNotation(node);
+				break;
+			case SysXml.XmlNodeType.EntityReference:
+				wrapper = new XmlEntityReference(node);
+				break;
 			default:
 				throw new NotSupportedException(
-					"The node kind " + node.NodeType + " (document type, entity, notation) is not supported.");
+					"The node kind " + node.NodeType + " is not supported.");
 		}
 		return (IXmlNode)_wrappers.GetValue(node, _ => wrapper);
 	}
@@ -87,6 +99,14 @@ static class XmlDom
 				return d.Node;
 			case XmlDocumentFragment f:
 				return f.Node;
+			case XmlDocumentType t:
+				return t.Node;
+			case DtdEntity en:
+				return en.Node;
+			case DtdNotation no:
+				return no.Node;
+			case XmlEntityReference r:
+				return r.Node;
 			default:
 				throw new ArgumentException("The node is not one of this layer's DOM nodes.", nameof(node));
 		}
@@ -200,7 +220,9 @@ static class XmlDom
 		loaded.Load(reader);
 		document.RemoveAll();
 		foreach (SysXml.XmlNode child in loaded.ChildNodes)
-			document.AppendChild(document.ImportNode(child, true));
+			document.AppendChild(child is SysXml.XmlDocumentType type
+				? document.CreateDocumentType(type.Name, type.PublicId, type.SystemId, type.InternalSubset)
+				: document.ImportNode(child, true));
 	}
 
 	static SysXml.XmlReaderSettings ReaderSettings(XmlLoadSettings? settings)
@@ -208,9 +230,10 @@ static class XmlDom
 		settings ??= new XmlLoadSettings();
 		return new SysXml.XmlReaderSettings
 		{
-			DtdProcessing = settings.ProhibitDtd ? SysXml.DtdProcessing.Prohibit : SysXml.DtdProcessing.Ignore,
+			DtdProcessing = settings.ProhibitDtd ? SysXml.DtdProcessing.Prohibit : SysXml.DtdProcessing.Parse,
 			XmlResolver = null,
 			IgnoreWhitespace = !settings.ElementContentWhiteSpace,
+			MaxCharactersFromEntities = 10_000_000,
 		};
 	}
 }

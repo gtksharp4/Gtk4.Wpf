@@ -90,7 +90,7 @@ public sealed class ServicesCryptoJsonTests
 		Assert.Equal("fallback", o.GetNamedString("missing", "fallback"));
 		Assert.Equal(7, o.GetNamedNumber("name", 7));
 		Assert.True(o.ContainsKey("o"));
-		Assert.Throws<System.Collections.Generic.KeyNotFoundException>(() => o.GetNamedString("missing"));
+		Assert.ThrowsAny<System.Collections.Generic.KeyNotFoundException>(() => o.GetNamedString("missing"));
 		Assert.Throws<InvalidOperationException>(() => o.GetNamedNumber("name"));
 	}
 
@@ -120,7 +120,7 @@ public sealed class ServicesCryptoJsonTests
 	public void Invalid_json_does_not_parse(string text)
 	{
 		Assert.False(JsonObject.TryParse(text, out _) && JsonArray.TryParse(text, out _));
-		Assert.Throws<ArgumentException>(() => JsonValue.Parse(text));
+		Assert.ThrowsAny<ArgumentException>(() => JsonValue.Parse(text));
 	}
 
 	[Fact]

@@ -309,7 +309,7 @@ public sealed class JsonObject : IJsonValue, IDictionary<string, IJsonValue>
 	public override string ToString() => Stringify();
 
 	IJsonValue Named(string name) =>
-		_items.TryGetValue(name, out var v) ? v : throw new KeyNotFoundException("There is no member '" + name + "'.");
+		_items.TryGetValue(name, out var v) ? v : throw new JsonValueNotFoundException(name);
 }
 
 static class JsonWriter
@@ -575,16 +575,16 @@ sealed class JsonParser
 		if (Peek() == '-')
 			_pos++;
 		if (!char.IsDigit(Peek()))
-			throw Error();
+			throw NumberError();
 		if (_text[_pos] == '0' && _pos + 1 < _text.Length && char.IsDigit(_text[_pos + 1]))
-			throw Error();
+			throw NumberError();
 		while (char.IsDigit(Peek()))
 			_pos++;
 		if (Peek() == '.')
 		{
 			_pos++;
 			if (!char.IsDigit(Peek()))
-				throw Error();
+				throw NumberError();
 			while (char.IsDigit(Peek()))
 				_pos++;
 		}
@@ -594,7 +594,7 @@ sealed class JsonParser
 			if (Peek() == '+' || Peek() == '-')
 				_pos++;
 			if (!char.IsDigit(Peek()))
-				throw Error();
+				throw NumberError();
 			while (char.IsDigit(Peek()))
 				_pos++;
 		}
@@ -619,5 +619,9 @@ sealed class JsonParser
 			_pos++;
 	}
 
-	ArgumentException Error() => new ArgumentException("The text is not valid JSON (near position " + _pos + ").");
+	ArgumentException Error() => new JsonParseException(
+		"The text is not valid JSON (near position " + _pos + ").", JsonError.InvalidJsonString);
+
+	ArgumentException NumberError() => new JsonParseException(
+		"The text is not a valid JSON number (near position " + _pos + ").", JsonError.InvalidJsonNumber);
 }

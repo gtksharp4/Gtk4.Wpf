@@ -139,6 +139,14 @@ public sealed class XmlDocument : IXmlNode
 
 	public XmlCDataSection CreateCDataSection(string data) => (XmlCDataSection)XmlDom.Wrap(Doc.CreateCDataSection(data))!;
 
+	public XmlEntityReference CreateEntityReference(string name) =>
+		(XmlEntityReference)XmlDom.Wrap(Doc.CreateEntityReference(name))!;
+
+	/// <summary>The document type declaration, or null when the document has none.</summary>
+	public XmlDocumentType Doctype => (XmlDocumentType)XmlDom.Wrap(Doc.DocumentType);
+
+	public XmlDomImplementation Implementation => new XmlDomImplementation();
+
 	public XmlAttribute CreateAttributeNS(object namespaceUri, string qualifiedName) =>
 		(XmlAttribute)XmlDom.Wrap(Doc.CreateAttribute(qualifiedName, XmlDom.NamespaceArgument(namespaceUri)))!;
 
