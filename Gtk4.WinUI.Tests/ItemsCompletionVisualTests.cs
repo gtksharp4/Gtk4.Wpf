@@ -266,6 +266,7 @@ public class ItemsCompletionVisualTests : GtkTestBase
 			var usage = (AttributeUsageAttribute)Attribute.GetCustomAttribute(
 				typeof(InputPropertyAttribute), typeof(AttributeUsageAttribute))!;
 			Assert.Equal(AttributeTargets.Field, usage.ValidOn);
+			Assert.NotNull(RefreshVisualizer.InfoProviderProperty);
 		});
 	}
 
