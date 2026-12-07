@@ -62,14 +62,16 @@ converter as a .NET tool, on any OS and without Visual Studio:
 dotnet new tool-manifest
 dotnet tool install Gtk4.ProjectConverter
 dotnet tool run gtk4-convert --framework Uwp App.csproj    # exit code 10: rewritten
+dotnet add App.csproj package Gtk4.Uwp                     # the converter does not add it to this project
 dotnet build
 ```
 
 (Visual Studio's `MSBuild.exe -restore` also works: the package converts on that first build.) The converter turns the
-project into an SDK-style `net10.0` project, adds the package reference, and keeps `Content`, `Page`, `Compile` items
+project into an SDK-style `net10.0` project and keeps `Content`, `Page`, `Compile` items
 and the manifest. See [`Gtk4.Wpf.ProjectConverter/ReadMe.md`](../Gtk4.Wpf.ProjectConverter/ReadMe.md) for the exit
 codes. A project that uses `packages.config` is refused (exit code 20, nothing is modified): migrate it to
-`PackageReference` first.
+`PackageReference` first. Without the `Gtk4.Uwp` reference the build warns with `GTK4UWP104`; the converter adds the
+reference only to sibling projects that the main project references.
 
 ### What the package does at build time
 
@@ -153,9 +155,9 @@ layer and where it runs; a dash means it is not wired.
 | GTK 4 in CI | gvsbuild 4.22 | Ubuntu 24.04 `libgtk-4-1` (4.14), Xvfb | Homebrew `gtk4`, Quartz |
 | CI job gates the build | yes | yes | no (`continue-on-error`) |
 | `Gtk4.Uwp.Conformance.Tests` (API against the real metadata, no GTK) | run | run | run |
-| `Gtk4.Uwp.Tests` (real GTK widgets: `Window.Current`, dispatcher, `Frame`, lifecycle, WinUI 2) | run | run | wired, not run by the author |
-| `Gtk4.Uwp.Testing.Tests` (UI driver over the automation tree) | run | run | wired, not run by the author |
-| Drop-in gate: add `Gtk4.Uwp` to the Blank App, convert, build, run | `UwpConversionBuildAndRunTests` (both project shapes, run on demand, not by the CI script) | `scripts/uwp/hello-gate-linux.sh` in Docker (.NET 9 shape, and the classic shape through `gtk4-convert`) | not run |
+| `Gtk4.Uwp.Tests` (real GTK widgets: `Window.Current`, dispatcher, `Frame`, lifecycle, WinUI 2) | run | run | run in CI, not gating (`continue-on-error`) |
+| `Gtk4.Uwp.Testing.Tests` (UI driver over the automation tree) | run | run | run in CI, not gating (`continue-on-error`) |
+| Drop-in gate: add `Gtk4.Uwp` to the Blank App, convert, build, run | `UwpConversionBuildAndRunTests` in the Windows CI job (.NET 9 shape, and the classic shape through `gtk4-convert`; the Visual Studio MSBuild classic case skips without it) | `scripts/uwp/hello-gate-linux.sh` in Docker, in the Linux CI job (.NET 9 shape, and the classic shape through `gtk4-convert`) | not run |
 | Corpus measurement (`scripts/uwp/measure-corpus.*`) | yes | yes | not run |
 | Pixel comparison against real UWP | none ([`uwp/fidelity.md`](uwp/fidelity.md)) | none | none |
 

@@ -96,7 +96,7 @@ dotnet test Gtk4.PresentationFramework.Tests --no-build
 The suites marked "no GTK" need no GTK runtime or display (the converter suite needs an SDK on PATH). `PresentationFramework.Tests`
 drives real GTK 4 widgets. `Integration.Tests` needs the packages already packed in the repo `Packages/` feed and
 the native GTK runtime; its window detection is Windows-only. Windows CI packs them and runs only
-`WinUIConversionBuildAndRunTests` and `WpfConversionBuildAndRunTests` (both fail instead of skipping under
+`WinUIConversionBuildAndRunTests`, `UwpConversionBuildAndRunTests` and `WpfConversionBuildAndRunTests` (the WinUI and WPF ones fail instead of skipping under
 `XF_GTK_REQUIRE_NATIVE=1`; the build goes through `BuildRunner`, which scrubs the `MSBUILD*`/`VSTEST*` variables of the test
 host, the cause of MSB4216 in the MarkupCompileTask host). Linux CI runs the WinUI drop-in gate
 as `scripts/winui/hello-gate-linux.sh` in Docker.
