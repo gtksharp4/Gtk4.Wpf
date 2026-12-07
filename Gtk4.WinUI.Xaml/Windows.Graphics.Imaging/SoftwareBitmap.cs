@@ -4,9 +4,8 @@ namespace Windows.Graphics.Imaging;
 
 /// <summary>
 /// An uncompressed bitmap in memory. Bgra8, Rgba8 and Gray8 are supported; the other pixel formats throw
-/// <see cref="NotSupportedException"/>. The members that need <c>IBuffer</c>, <c>BitmapBuffer</c> or a Direct3D
-/// surface (<c>CreateCopyFromBuffer</c>, <c>CopyFromBuffer</c>, <c>LockBuffer</c>,
-/// <c>CreateCopyFromSurfaceAsync</c>) are not provided.
+/// <see cref="NotSupportedException"/>. The members that need <c>BitmapBuffer</c> or a Direct3D surface
+/// (<c>LockBuffer</c>, <c>CreateCopyFromSurfaceAsync</c>) are not provided.
 /// </summary>
 public sealed partial class SoftwareBitmap : IDisposable
 {

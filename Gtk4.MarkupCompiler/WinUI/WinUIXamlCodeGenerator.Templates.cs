@@ -41,7 +41,8 @@ namespace Gtk4.MarkupCompiler.WinUI
 				{
 					if (a.IsNamespaceDeclaration || Ignored(a.Name)) continue;
 					bool xaml = a.Name.NamespaceName == XamlNs;
-					if (xaml && (a.Name.LocalName == "Key" || a.Name.LocalName == "DataType" || a.Name.LocalName == "Uid")) continue;
+					if (xaml && (a.Name.LocalName == "Key" || a.Name.LocalName == "DataType" || a.Name.LocalName == "Uid"
+						|| a.Name.LocalName == "Name")) continue;
 					throw Err(e, "The attribute '" + a.Name.LocalName + "' is not supported on a template.");
 				}
 				var content = e.Elements().Where(c => !Ignored(c.Name)).ToList();
@@ -65,7 +66,17 @@ namespace Gtk4.MarkupCompiler.WinUI
 				_usesTemplate = true;
 				string scopes = _scopes.Count == 0 ? "null" : "new object[] { " + string.Join(", ", _scopes) + " }";
 				string create = fq == DataTemplateFq ? "CreateDataTemplate" : "CreateItemsPanelTemplate";
-				return TemplateRuntime + "." + create + "(__tp => new " + cls + "(" + _pageExpr + ", " + scopes + ").Build())";
+				string factory = TemplateRuntime + "." + create + "(__tp => new " + cls + "(" + _pageExpr + ", " + scopes
+					+ ").Build())";
+				string name = ((string)e.Attribute(XName.Get("Name", XamlNs)))?.Trim();
+				if (name == null || InTemplate) return factory;
+				// x:Name on a template declares a field of the page that holds it, like on any other element.
+				if (!_names.Add(name)) throw Err(e, "The name '" + name + "' is already used in this XAML file.");
+				string holder = "__e" + (++_counter);
+				Emit("var " + holder + " = " + factory + ";");
+				_fields.Add(new[] { "", G(fq), name });
+				Emit("this." + name + " = " + holder + ";");
+				return holder;
 			}
 
 			// The nested class that builds the content tree of one template.
@@ -78,7 +89,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 				_rootFq = rootFq;
 				string expr = EmitObject(_root);
 				_out.Pop();
-				if (!_r.DerivesFrom(rootFq, Ui + ".FrameworkElement"))
+				if (!IsOpaque(rootFq) && !_r.DerivesFrom(rootFq, Ui + ".FrameworkElement"))
 					throw Err(_root, "The root of a template must be a FrameworkElement, not '" + rootFq + "'.");
 				if (_usesXBind && dataType == null)
 					throw Err(_root, "{x:Bind} inside a template needs x:DataType on the template.");

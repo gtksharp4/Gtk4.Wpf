@@ -679,9 +679,12 @@ namespace Gtk4.MarkupCompiler.WinUI
 				int dot = local.IndexOf('.');
 				string ownerFq = ResolveType(XName.Get(local.Substring(0, dot), c.Name.NamespaceName), c);
 				string prop = local.Substring(dot + 1);
-				bool attached = ownerFq != fq && !_r.DerivesFrom(fq, ownerFq);
-				Type pt = attached ? null : _r.FindPropertyType(fq, prop);
-				bool opaque = !attached && IsOpaque(fq);
+				// A property element of a base type on a project-declared type (whose bases the generator cannot see) is
+				// taken as inherited when the named base type has such a property; the C# compiler checks the rest.
+				Type inherited = ownerFq != fq && IsOpaque(fq) ? _r.FindPropertyType(ownerFq, prop) : null;
+				bool attached = ownerFq != fq && !_r.DerivesFrom(fq, ownerFq) && inherited == null;
+				Type pt = attached ? null : _r.FindPropertyType(fq, prop) ?? inherited;
+				bool opaque = !attached && pt == null && IsOpaque(fq);
 				if (pt == null && !attached && !opaque)
 					throw Err(c, "The property '" + prop + "' was not found on '" + fq + "'.");
 
@@ -702,6 +705,11 @@ namespace Gtk4.MarkupCompiler.WinUI
 				if (last.Trim().Length > 0) items.Add(new Item { Text = last });
 				if (items.Count == 0) return;
 				if (items.Count == 1 && items[0].Text != null) items[0].Text = items[0].Text.Trim();
+				// Element text is literal: a brace there (JSON, say) does not start a markup extension.
+				foreach (Item i in items)
+					if (i.Text != null && i.Text.TrimStart().StartsWith("{", StringComparison.Ordinal)
+						&& !i.Text.TrimStart().StartsWith("{}", StringComparison.Ordinal))
+						i.Text = "{}" + i.Text.TrimStart();
 				if (opaque)
 				{
 					EmitOpaquePropertyElement(c, v, fq, prop, items);
@@ -726,8 +734,9 @@ namespace Gtk4.MarkupCompiler.WinUI
 					foreach (Item i in items) AddKeyed(c, v + "." + prop, i);
 					return;
 				}
-				bool isCollection = _r.CollectionItemType(fq, prop) != null;
-				AddContent(c, v, fq, prop, isCollection, items);
+				string member = inherited != null && _r.FindPropertyType(fq, prop) == null ? ownerFq : fq;
+				bool isCollection = _r.CollectionItemType(member, prop) != null;
+				AddContent(c, v, member, prop, isCollection, items);
 			}
 		}
 	}
