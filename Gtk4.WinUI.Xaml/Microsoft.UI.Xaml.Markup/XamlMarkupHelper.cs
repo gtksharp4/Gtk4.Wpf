@@ -15,8 +15,8 @@ public sealed class XamlMarkupHelper
 	/// <summary>
 	/// Removes <paramref name="element"/> from the element tree it is in, so that it can be released. The element is
 	/// taken out of its parent's children, content or child slot; an element with no parent is left as it is.
-	/// Unlike WinUI the element cannot be realized again by <c>FindName</c>: the layer creates every element at load
-	/// (<c>x:Load</c> is ignored), so there is no deferred definition to realize from.
+	/// An element realized from an <c>x:Load="False"</c> / <c>x:DeferLoadStrategy="Lazy"</c> definition is replaced
+	/// by its placeholder instead (its field is cleared), and <c>FindName</c> realizes it again.
 	/// </summary>
 	/// <exception cref="ArgumentNullException"><paramref name="element"/> is <see langword="null"/>.</exception>
 	/// <exception cref="ArgumentException"><paramref name="element"/> is not a <see cref="FrameworkElement"/>.</exception>
@@ -26,9 +26,23 @@ public sealed class XamlMarkupHelper
 		if (element == null) throw new ArgumentNullException(nameof(element));
 		if (element is not FrameworkElement fe)
 			throw new ArgumentException("Only an element can be unloaded.", nameof(element));
-		var parent = fe.Parent;
-		if (parent == null)
+		if (GtkDeferredRuntime.TryUnload(fe))
 			return;
+		if (fe.Parent == null)
+			return;
+		if (!TryReplace(fe, null))
+			throw new InvalidOperationException("The parent of the element does not hold it in a property or collection.");
+	}
+
+	/// <summary>
+	/// Puts <paramref name="replacement"/> where <paramref name="element"/> is held by its parent (the same property
+	/// or index), or removes the element when <paramref name="replacement"/> is null. False when no slot was found.
+	/// </summary>
+	internal static bool TryReplace(FrameworkElement element, FrameworkElement? replacement)
+	{
+		var parent = element.Parent;
+		if (parent == null)
+			return false;
 		const BindingFlags flags = BindingFlags.Public | BindingFlags.Instance;
 		foreach (var property in parent.GetType().GetProperties(flags))
 		{
@@ -37,24 +51,39 @@ public sealed class XamlMarkupHelper
 			object? value;
 			try { value = property.GetValue(parent); }
 			catch (TargetInvocationException) { continue; }
-			if (ReferenceEquals(value, fe) && property.CanWrite)
+			if (ReferenceEquals(value, element) && property.CanWrite)
 			{
-				property.SetValue(parent, null);
-				return;
+				property.SetValue(parent, replacement);
+				return true;
 			}
-			if (value is IList list && !(value is string) && list.Contains(fe) && !list.IsReadOnly)
+			if (value is IList list && !(value is string) && list.Contains(element) && !list.IsReadOnly)
 			{
-				list.Remove(fe);
-				return;
+				int index = list.IndexOf(element);
+				list.RemoveAt(index);
+				if (replacement != null)
+					list.Insert(index, replacement);
+				return true;
 			}
 			if (value != null && value.GetType().GetInterface("System.Collections.Generic.ICollection`1") is { } generic
-				&& generic.GetGenericArguments()[0].IsInstanceOfType(fe)
-				&& (bool)generic.GetMethod("Contains")!.Invoke(value, new object[] { fe })!)
+				&& generic.GetGenericArguments()[0].IsInstanceOfType(element)
+				&& (bool)generic.GetMethod("Contains")!.Invoke(value, new object[] { element })!)
 			{
-				generic.GetMethod("Remove")!.Invoke(value, new object[] { fe });
-				return;
+				var indexed = value.GetType().GetInterface("System.Collections.Generic.IList`1");
+				int at = indexed == null ? -1 : (int)indexed.GetMethod("IndexOf")!.Invoke(value, new object[] { element })!;
+				if (at >= 0)
+				{
+					indexed!.GetMethod("RemoveAt")!.Invoke(value, new object[] { at });
+					if (replacement != null)
+						indexed.GetMethod("Insert")!.Invoke(value, new object[] { at, replacement });
+					return true;
+				}
+
+				generic.GetMethod("Remove")!.Invoke(value, new object[] { element });
+				if (replacement != null)
+					generic.GetMethod("Add")!.Invoke(value, new object[] { replacement });
+				return true;
 			}
 		}
-		throw new InvalidOperationException("The parent of the element does not hold it in a property or collection.");
+		return false;
 	}
 }

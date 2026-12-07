@@ -355,8 +355,6 @@ public class GeneratorTests
 	// ---- unsupported features ----
 
 	[Theory]
-	[InlineData("<Button x:Load=\"False\"/>", "x:Load")]
-	[InlineData("<Button x:DeferLoadStrategy=\"Lazy\"/>", "x:DeferLoadStrategy")]
 	[InlineData("<Button x:Bind=\"Foo\"/>", "x:Bind")]
 	public void Unsupported_load_and_attribute_bind_features_are_errors(string body, string what)
 	{

@@ -50,7 +50,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.UI.Xaml.Hosting` | 9 | 0 | 0 |
 | `Microsoft.UI.Xaml.Input` | 61 | 0 | 0 |
 | `Microsoft.UI.Xaml.Interop` | 4 | 0 | 0 |
-| `Microsoft.UI.Xaml.Markup` | 25 | 0 | 0 |
+| `Microsoft.UI.Xaml.Markup` | 27 | 0 | 0 |
 | `Microsoft.UI.Xaml.Media` | 77 | 0 | 0 |
 | `Microsoft.UI.Xaml.Media.Animation` | 95 | 0 | 0 |
 | `Microsoft.UI.Xaml.Media.Imaging` | 16 | 0 | 0 |
@@ -128,7 +128,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.UI.StartScreen` | 4 | 0 | 0 |
 | `Windows.UI.Text` | 4 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 1 | 0 | 0 |
-| **Total** | 2083 | 2 | 89 |
+| **Total** | 2085 | 2 | 89 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -1774,6 +1774,8 @@ plus every type the layer implements. A real type no corpus project uses is not 
 |---|---|---|---|
 | `ContentPropertyAttribute` | class | implemented |  |
 | `FullXamlMetadataProviderAttribute` | class | implemented |  |
+| `GtkDeferredHandle` | class | implemented |  |
+| `GtkDeferredRuntime` | class | implemented |  |
 | `GtkMarkupExtensionRuntime` | class | implemented |  |
 | `GtkTemplateRuntime` | class | implemented |  |
 | `IComponentConnector` | interface | implemented |  |

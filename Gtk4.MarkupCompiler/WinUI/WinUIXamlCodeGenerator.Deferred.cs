@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Xml.Linq;
 
 namespace Gtk4.MarkupCompiler.WinUI
@@ -7,37 +8,101 @@ namespace Gtk4.MarkupCompiler.WinUI
 	{
 		sealed partial class Session
 		{
+			const string DeferredRealizedMarker = "/*__GFDEFER*/";
+			readonly HashSet<XElement> _deferring = new HashSet<XElement>();
+
+			string DeferredRuntime => Xaml + "Markup.GtkDeferredRuntime";
+
 			/// <summary>
-			/// UWP <c>x:DeferLoadStrategy="Lazy"</c> and <c>x:Load="False"</c> (the same thing). They are accepted, and the
-			/// element is created eagerly: the layer has no deferred realization (<c>FindName</c> /
-			/// <c>UnloadObject</c>), so a deferred element exists from the start and the named field is not null. Apps
-			/// that defer an element hide it with <c>Visibility</c> as well, which still holds. A note says so at build time.
+			/// <c>x:Load="False"</c>, <c>x:Load="{x:Bind ...}"</c> and <c>x:DeferLoadStrategy="Lazy"</c> (the same thing): the
+			/// element is not created at load. A collapsed placeholder with its name keeps the slot; <c>FindName</c>, a
+			/// bound <c>x:Load</c> or the realized-state switch builds the element from a factory (which also assigns the
+			/// x:Name field) and puts it in the slot, <c>UnloadObject</c> puts the placeholder back and clears the field.
+			/// The root, an element inside an inline template and a non-element are created eagerly, with a build note.
 			/// </summary>
-			bool TryAcceptDeferredLoad(XElement e, string local, string value)
+			bool TryEmitDeferred(XElement e, string fq, out string expression)
 			{
-				string text = value.Trim();
-				if (local == "DeferLoadStrategy")
+				expression = null;
+				string load = (string)e.Attribute(XName.Get("Load", XamlNs));
+				string strategy = (string)e.Attribute(XName.Get("DeferLoadStrategy", XamlNs));
+				if (load == null && strategy == null) return false;
+
+				bool defer = false;
+				bool bound = false;
+				string what = null;
+				if (strategy != null)
 				{
-					if (!text.Equals("Lazy", StringComparison.OrdinalIgnoreCase))
-						throw Err(e, "x:DeferLoadStrategy accepts only \"Lazy\", not \"" + value + "\".");
-					NoteDeferred(e, "x:DeferLoadStrategy=\"Lazy\"");
-					return true;
+					if (!strategy.Trim().Equals("Lazy", StringComparison.OrdinalIgnoreCase))
+						throw Err(e, "x:DeferLoadStrategy accepts only \"Lazy\", not \"" + strategy + "\".");
+					defer = true;
+					what = "x:DeferLoadStrategy=\"Lazy\"";
 				}
-				if (text.Equals("True", StringComparison.OrdinalIgnoreCase)) return true;
-				if (text.Equals("False", StringComparison.OrdinalIgnoreCase))
+				if (load != null)
 				{
-					NoteDeferred(e, "x:Load=\"False\"");
-					return true;
+					string text = load.Trim();
+					if (IsXBind(text, e)) { defer = true; bound = true; what = "x:Load=\"{x:Bind}\""; }
+					else if (text.Equals("True", StringComparison.OrdinalIgnoreCase)) { }
+					else if (text.Equals("False", StringComparison.OrdinalIgnoreCase)) { defer = true; what = "x:Load=\"False\""; }
+					else throw Err(e, "x:Load accepts True, False or {x:Bind}, not \"" + load + "\".");
 				}
-				return false;
+				if (!defer) return false;
+
+				if (_deferring.Contains(e)) return false;
+				if (InTemplate || ReferenceEquals(e, _root) || !_r.DerivesFrom(fq, Ui + ".FrameworkElement"))
+				{
+					if (bound) throw Err(e, "x:Load can be bound only on a named element that is not the root or in a template.");
+					NoteDeferred(e, what);
+					return false;
+				}
+
+				string name = ((string)e.Attribute(XName.Get("Name", XamlNs)) ?? (string)e.Attribute("Name"))?.Trim();
+				if (string.IsNullOrEmpty(name))
+					throw Err(e, what + " needs an x:Name: the name is how FindName and the field reach the element.");
+
+				string handle = null;
+				if (bound)
+				{
+					XBindExtension x = ParseXBind(e, load);
+					foreach (KeyValuePair<string, string> n in x.Named)
+						if (n.Key == "Mode" && n.Value.Trim() == "TwoWay")
+							throw Err(e, "x:Load is one-way: a TwoWay binding is not valid.");
+				}
+
+				_deferring.Add(e);
+				var lines = new List<string>();
+				_out.Push(lines);
+				string built;
+				try { built = EmitObject(e); }
+				finally
+				{
+					_out.Pop();
+					_deferring.Remove(e);
+				}
+
+				string id = "__d" + (++_counter);
+				var body = new List<string>(lines) { "return " + built + ";" };
+				Emit("var " + id + " = " + DeferredRuntime + ".CreatePlaceholder(" + WinUIValues.Literal(name)
+					+ ", () => {");
+				foreach (string line in body) Emit("\t" + line);
+				Emit("}, () => this." + name + " = null, () => { " + DeferredRealizedMarker + " });");
+
+				if (bound)
+				{
+					handle = "__h" + (++_counter);
+					Emit("var " + handle + " = " + DeferredRuntime + ".HandleOf(" + id + ");");
+					_opaque.Add(Xaml + "Markup.GtkDeferredHandle");
+					EmitXBindProperty(e, handle, Xaml + "Markup.GtkDeferredHandle", "IsLoaded", load);
+				}
+				expression = id;
+				return true;
 			}
 
 			void NoteDeferred(XElement e, string what)
 			{
 				var li = (System.Xml.IXmlLineInfo)e;
 				string where = li != null && li.HasLineInfo() ? " (line " + li.LineNumber + ")" : "";
-				_g._messages.Add(what + " on <" + e.Name.LocalName + ">" + where + " is created eagerly; the element is "
-					+ "not deferred.");
+				_g._messages.Add(what + " on <" + e.Name.LocalName + ">" + where + " is created eagerly: the root, an element in "
+					+ "a template and a non-element cannot be deferred.");
 			}
 		}
 	}

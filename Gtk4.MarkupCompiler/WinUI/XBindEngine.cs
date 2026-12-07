@@ -181,6 +181,7 @@ sealed class __GFBindings
 	{
 		entry.Owner = this;
 		_entries.Add(entry);
+		if (Tracking) entry.Apply();
 	}
 
 	public void Initialize()

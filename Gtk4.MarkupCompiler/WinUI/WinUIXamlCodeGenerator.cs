@@ -296,6 +296,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 				if (IsTemplateType(fq)) return EmitTemplate(e, fq);
 				if (!IsOpaque(fq) && !_r.IsInstantiable(fq))
 					throw Err(e, "The type '" + fq + "' cannot be created in XAML: it has no public parameterless constructor.");
+				if (TryEmitDeferred(e, fq, out string deferred)) return deferred;
 				string id = "__e" + (++_counter);
 				bool scope = HasResources(fq);
 				if (scope) _scopes.Add(id);
@@ -356,8 +357,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 						case "Uid": return;
 						case "Phase": case "DefaultBindMode": case "DataType": return;
 						case "Load": case "DeferLoadStrategy":
-							if (_g.Uwp && TryAcceptDeferredLoad(e, local, value)) return;
-							goto case "Bind";
+							return; // validated and emitted by TryEmitDeferred
 						case "Bind":
 							throw Err(e, "x:" + local + " is not supported yet; use {x:Bind} as a markup extension on a "
 								+ "property or event attribute, and avoid x:Load / x:DeferLoadStrategy.");
