@@ -44,7 +44,12 @@ namespace Gtk4.Uwp.BuildTasks
 			if (hasHidden)
 				map.AddHidden(File.ReadAllLines(HiddenMembersFile));
 			var rewriter = new SourceRewriter(map);
-			var renames = RenamesFile.Length > 0 && File.Exists(RenamesFile) ? LoadRenames(RenamesFile) : null;
+			if (RenamesFile.Length > 0 && !File.Exists(RenamesFile))
+			{
+				Log.LogError("RenamesFile not found: " + RenamesFile);
+				return false;
+			}
+			var renames = RenamesFile.Length > 0 ? LoadRenames(RenamesFile) : null;
 			DateTime mapTime = File.GetLastWriteTimeUtc(MapFile);
 			if (hasHidden && File.GetLastWriteTimeUtc(HiddenMembersFile) > mapTime)
 				mapTime = File.GetLastWriteTimeUtc(HiddenMembersFile);
@@ -76,7 +81,7 @@ namespace Gtk4.Uwp.BuildTasks
 					// Deterministic: UTF-8 with BOM (so non-ASCII literals compile as written), LF endings kept as read.
 					File.WriteAllText(target, Rename(rewriter.Rewrite(text, source), renames), new UTF8Encoding(true));
 					for (int k = 0; k < rewriter.Relocated.Count; k++)
-						File.WriteAllText(Path.Combine(folder, stem + ".reloc" + (k + 1) + ".cs"), rewriter.Relocated[k], new UTF8Encoding(true));
+						File.WriteAllText(Path.Combine(folder, stem + ".reloc" + (k + 1) + ".cs"), Rename(rewriter.Relocated[k], renames), new UTF8Encoding(true));
 					written++;
 				}
 				results.Add(new TaskItem(target));

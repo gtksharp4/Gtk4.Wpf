@@ -137,7 +137,9 @@ run_annotated "macOS Uwp.Tests" run_uwp_tests || uwp_rc=$?
 echo "== Uwp.Testing tests (UI driver, thread-0 runner over Quartz) =="
 UWP_UI_DLL="Gtk4.Uwp.Testing.Tests/bin/Debug/net10.0/Gtk4.Uwp.Testing.Tests.dll"
 run_uwp_ui_tests() {
-	DYLD_FALLBACK_LIBRARY_PATH="$GTK_PREFIX/lib:/usr/local/lib:/usr/lib:/lib" \n		XF_GTK_MAC_RUNNER=1 XF_GTK_REQUIRE_NATIVE=1 \n		dotnet exec "$UWP_UI_DLL" -verbose
+	DYLD_FALLBACK_LIBRARY_PATH="$GTK_PREFIX/lib:/usr/local/lib:/usr/lib:/lib" \
+		XF_GTK_MAC_RUNNER=1 XF_GTK_REQUIRE_NATIVE=1 \
+		dotnet exec "$UWP_UI_DLL" -verbose
 }
 uwp_ui_rc=0
 run_annotated "macOS Uwp.Testing.Tests" run_uwp_ui_tests || uwp_ui_rc=$?

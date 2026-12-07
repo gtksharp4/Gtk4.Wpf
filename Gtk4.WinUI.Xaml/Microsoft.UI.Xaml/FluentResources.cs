@@ -128,9 +128,11 @@ static partial class FluentResources
 		table["TitleLargeTextBlockFontSize"] = 40.0;
 		table["DisplayTextBlockFontSize"] = 68.0;
 		// Legacy system resources (UWP generic.xaml) that sample styles still read.
+#if GTK4_UWP
 		table["SplitViewCompactPaneThemeLength"] = 48.0;
 		table["ListBoxBorderThemeThickness"] = new Thickness(1);
 		table["ListViewItemDisabledThemeOpacity"] = 0.55;
+#endif
 		return table;
 	}
 }
