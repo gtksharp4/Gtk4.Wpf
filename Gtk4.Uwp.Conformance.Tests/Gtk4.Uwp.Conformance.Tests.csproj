@@ -40,6 +40,7 @@
     <ProjectReference Include="..\Gtk4.WindowsBase\Gtk4.WindowsBase.csproj" />
     <!-- Read as metadata only; no GTK code runs. The WinUI assembly is the source of the namespace map. -->
     <ProjectReference Include="..\Gtk4.WinUI.Xaml\Gtk4.WinUI.Xaml.csproj" />
+    <ProjectReference Include="../Gtk4.Uwp.Xaml/Gtk4.Uwp.Xaml.csproj" />
     <ProjectReference Include="..\tools\Gtk4.Uwp.BuildTasks\Gtk4.Uwp.BuildTasks.csproj" />
   </ItemGroup>
 

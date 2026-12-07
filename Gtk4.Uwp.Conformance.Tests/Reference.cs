@@ -44,6 +44,27 @@ sealed class Reference : IDisposable
 	public Assembly LoadOur(string name) =>
 		Our.LoadFromAssemblyPath(Path.Combine(AppContext.BaseDirectory, name + ".dll"));
 
+	/// <summary>Namespaces of Gtk4.WinUI.Foundation that the UWP surface shares (the app model types).</summary>
+	static readonly string[] SharedNamespaces =
+	{
+		"Windows.ApplicationModel", "Windows.ApplicationModel.Activation", "Windows.UI.Core",
+	};
+
+	IReadOnlyList<Assembly>? _ourAssemblies;
+
+	/// <summary>
+	/// The surface of the UWP layer: every public type of Gtk4.Uwp.Xaml, plus the Gtk4.WinUI.Foundation types of the
+	/// app model namespaces it re-exports (Windows.* names are one code base for both layers).
+	/// </summary>
+	public IEnumerable<Type> OurTypes()
+	{
+		_ourAssemblies ??= new[] { "Gtk4.Uwp.Xaml", "Gtk4.WinUI.Foundation" }.Select(LoadOur).ToList();
+		var xaml = _ourAssemblies[0].GetExportedTypes();
+		var shared = _ourAssemblies[1].GetExportedTypes()
+			.Where(t => t.Namespace != null && SharedNamespaces.Contains(t.Namespace) && FindReal(t.FullName!) != null);
+		return xaml.Concat(shared).OrderBy(t => t.FullName, StringComparer.Ordinal);
+	}
+
 	public Type? FindReal(string fullName)
 	{
 		if (_realTypes.TryGetValue(fullName, out var cached))
