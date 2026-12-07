@@ -243,12 +243,20 @@ public class WindowFrameGtkTests : WpfGtkTestBase
 		try
 		{
 			var bar = (Gtk.HeaderBar)((Gtk.Window)win.Widget).Titlebar!;
-			bar.SetStateFlags(Gtk.StateFlags.Backdrop, false);
-			GtkPump.For(300);
-			var (data, stride, _, _) = Capture(bar);
-			// #999999 at full coverage over #F3F3F3, where the active glyph is near black.
-			Assert.InRange(Grey(data, stride, 233, 10), 0x90, 0xA8);
-			Assert.InRange(Grey(data, stride, 277, 11), 0x90, 0xB0);
+			// Activating the window clears the backdrop state of its children, and on Windows the activation can land
+			// after the window is mapped (later under load): assert the state again on every look until the frame
+			// that follows it has been drawn, instead of trusting one fixed pause.
+			int first = 0, second = 0;
+			Assert.True(GtkPump.Until(() =>
+			{
+				bar.SetStateFlags(Gtk.StateFlags.Backdrop, false);
+				GtkPump.For(100);
+				var (data, stride, _, _) = Capture(bar);
+				// #999999 at full coverage over #F3F3F3, where the active glyph is near black.
+				first = Grey(data, stride, 233, 10);
+				second = Grey(data, stride, 277, 11);
+				return first is >= 0x90 and <= 0xA8 && second is >= 0x90 and <= 0xB0;
+			}, 5000), $"the inactive glyphs stayed {first:X2}/{second:X2}");
 		}
 		finally { win.Close(); }
 	});
