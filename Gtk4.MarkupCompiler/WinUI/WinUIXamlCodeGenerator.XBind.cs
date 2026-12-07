@@ -275,11 +275,22 @@ namespace Gtk4.MarkupCompiler.WinUI
 					+ "); };");
 			}
 
+			static string ScopeMarker(string marker, string line, string replacement) =>
+				System.Text.RegularExpressions.Regex.Replace(line,
+					System.Text.RegularExpressions.Regex.Escape(marker) + @":(__s\d+)\*/", replacement);
+
 			void FinishXBind(List<string> body)
 			{
 				if (!_usesXBind) return;
 				for (int i = 0; i < body.Count; i++)
-					body[i] = body[i].Replace(DeferredRealizedMarker, "this.Bindings.Update();");
+				{
+					string line = body[i];
+					if (line.IndexOf("/*__GF", StringComparison.Ordinal) < 0) continue;
+					line = ScopeMarker(ScopeNewMarker, line, "var $1 = this.Bindings.NewScope();");
+					line = ScopeMarker(ScopeEnterMarker, line, "using (this.Bindings.Enter($1))");
+					line = ScopeMarker(ScopeReleaseMarker, line, "this.Bindings.Release($1);");
+					body[i] = ScopeMarker(DeferredRealizedMarker, line, "this.Bindings.Realize($1);");
+				}
 				body.Insert(0, "this.Bindings = new __GFBindings();");
 				if (_r.IsEvent(_rootFq, "Loaded"))
 					body.Add("this.Loaded += (__s, __a) => this.Bindings.Update();");

@@ -4,7 +4,7 @@ namespace Gtk4.Wpf.ProjectConverter;
 static class Program
 {
 	const string Usage = "Usage: Gtk4.Wpf.ProjectConverter --convert-project <path.csproj> [--framework WPF|WinUI|Uwp]";
-	const string ToolUsage = "Usage: gtk4-convert [--framework Wpf|WinUI|Uwp] <path.csproj>  (exit 0 already converted, 10 converted, 20 refused, 1 bad arguments)";
+	const string ToolUsage = "Usage: gtk4-convert [--framework WPF|WinUI|Uwp] <path.csproj>  (exit 0 already converted, 10 converted, 20 refused, 1 bad arguments)";
 
 	/// <summary>
 	/// <para>Usage: <c>dotnet Gtk4.Wpf.ProjectConverter.dll --convert-project &lt;path.csproj&gt; [--framework WPF|WinUI|Uwp]</c>
@@ -79,7 +79,7 @@ static class Program
 			return converted ? 10 : 0;
 		}
 
-		// The tool form: gtk4-convert [--framework Wpf|WinUI|Uwp] <project> (the same conversion and exit codes).
+		// The tool form: gtk4-convert [--framework WPF|WinUI|Uwp] <project> (the same conversion and exit codes).
 		if (args.Length > 0 && (args[0] == "-h" || args[0] == "--help")) { Console.WriteLine(ToolUsage); return 0; }
 		if (args.Length > 0 && !args[0].StartsWith("--", StringComparison.Ordinal)
 			|| args.Length > 0 && string.Equals(args[0], "--framework", StringComparison.Ordinal))
@@ -93,7 +93,7 @@ static class Program
 	}
 
 	/// <summary>
-	/// <c>gtk4-convert [--framework Wpf|WinUI|Uwp] &lt;project&gt;</c>: rewrites the project like the package targets do
+	/// <c>gtk4-convert [--framework WPF|WinUI|Uwp] &lt;project&gt;</c>: rewrites the project like the package targets do
 	/// (WPF is the default). Exit codes as <c>--convert-project</c>; <c>--help</c> prints the usage and returns 0.
 	/// </summary>
 	static int RunToolForm(string[] args)

@@ -211,7 +211,9 @@ namespace Gtk4.MarkupCompiler.WinUI
 				foreach (string line in body)
 					sb.Append(ind).Append("\t\t").Append(line).Append('\n');
 				sb.Append(ind).Append("\t}\n");
+				if (_usesXBind) sb.Append("#pragma warning disable 0169, 0414, 0649\n");
 				AppendXBindMembers(sb, ind);
+				if (_usesXBind) sb.Append("#pragma warning restore 0169, 0414, 0649\n");
 				if (_usesStaticResource) AppendResourceHelper(sb, ind);
 				if (_usesCustomResource) AppendCustomResourceHelper(sb, ind);
 				AppendTemplateMembers(sb, ind);

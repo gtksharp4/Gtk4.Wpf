@@ -8,8 +8,13 @@ namespace Gtk4.MarkupCompiler.WinUI
 	{
 		sealed partial class Session
 		{
-			const string DeferredRealizedMarker = "/*__GFDEFER*/";
+			const string DeferredRealizedMarker = "/*__GFDEFER";
 			readonly HashSet<XElement> _deferring = new HashSet<XElement>();
+			const string ScopeNewMarker = "/*__GFSCOPENEW";
+			const string ScopeEnterMarker = "/*__GFSCOPEENTER";
+			const string ScopeReleaseMarker = "/*__GFSCOPEREL";
+			// The names declared inside each deferred element being generated (nested ones add to every open list).
+			readonly List<List<string>> _deferNames = new List<List<string>>();
 
 			string DeferredRuntime => Xaml + "Markup.GtkDeferredRuntime";
 
@@ -69,6 +74,8 @@ namespace Gtk4.MarkupCompiler.WinUI
 				}
 
 				_deferring.Add(e);
+				var names = new List<string>();
+				_deferNames.Add(names);
 				var lines = new List<string>();
 				_out.Push(lines);
 				string built;
@@ -77,14 +84,23 @@ namespace Gtk4.MarkupCompiler.WinUI
 				{
 					_out.Pop();
 					_deferring.Remove(e);
+					_deferNames.Remove(names);
 				}
 
 				string id = "__d" + (++_counter);
+				string scope = "__s" + _counter;
 				var body = new List<string>(lines) { "return " + built + ";" };
+				// The scope owns the x:Bind entries created while the element is built: they are released with it.
+				Emit(ScopeNewMarker + ":" + scope + "*/");
 				Emit("var " + id + " = " + DeferredRuntime + ".CreatePlaceholder(" + WinUIValues.Literal(name)
 					+ ", () => {");
-				foreach (string line in body) Emit("\t" + line);
-				Emit("}, () => this." + name + " = null, () => { " + DeferredRealizedMarker + " });");
+				Emit("\t" + ScopeEnterMarker + ":" + scope + "*/ {");
+				foreach (string line in body) Emit("\t\t" + line);
+				Emit("\t}");
+				var clear = new System.Text.StringBuilder(ScopeReleaseMarker + ":" + scope + "*/ ");
+				foreach (string n in new SortedSet<string>(names, StringComparer.Ordinal) { name })
+					clear.Append("this.").Append(n).Append(" = null; ");
+				Emit("}, () => { " + clear + "}, () => { " + DeferredRealizedMarker + ":" + scope + "*/ });");
 
 				if (bound)
 				{

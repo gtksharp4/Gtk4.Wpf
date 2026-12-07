@@ -53,6 +53,19 @@ with the same name keeps its slot (same property or index in the parent) and the
   mode is OneTime, `TwoWay` is a build error. The binding is an entry of the page's compiled binding engine.
 - `XamlMarkupHelper.UnloadObject(element)` puts the placeholder back and sets the field to `null`; `FindName` builds a
   new element afterwards. Unloading a non-deferred element removes it from its parent, as before.
+- Bindings follow the element. The `{x:Bind}` entries created while the element is built belong to a scope of the page's
+  binding engine: realizing applies only those entries (not the whole page, so OneTime bindings elsewhere are not
+  evaluated again), and unloading releases them, so load/unload cycles do not grow the engine. Entries outside the
+  element that read it (for example `{x:Bind Panel.Visibility}`) are not refreshed on realization; call
+  `Bindings.Update()`. Real WinUI saves the value computed at the normal time and applies it on realization; this layer
+  evaluates the element's entries when it is realized (documented difference, only visible for OneTime bindings
+  whose source changed in between).
+- `{Binding ElementName=...}` bindings (also outside the element) re-resolve when a deferred element is realized or
+  unloaded.
+- Unloading sets the field of the element and the fields of its named descendants (and of deferred elements realized
+  inside it) to null, as the documentation says UnloadObject releases the references the generated code holds for
+  `x:Name` and `x:Bind`.
+- `UnloadObject` on a placeholder (an element that is not realized) does nothing; `FindName` still realizes it.
 - `x:Load="True"` is a no-op; any other value, and any `x:DeferLoadStrategy` value but `Lazy`, is a build error.
 
 The root element, an element inside an inline template and a non-`FrameworkElement` are not deferred: they are created

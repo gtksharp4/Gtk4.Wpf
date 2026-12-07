@@ -34,7 +34,8 @@ namespace TestApp
 		Assert.Contains("GtkDeferredRuntime.CreatePlaceholder(\"Lazy\"", code);
 		Assert.Contains("this.Lazy = __e", code);
 		Assert.Contains("this.Inner = __e", code);
-		Assert.Contains("() => this.Lazy = null", code);
+		Assert.Contains("this.Inner = null;", code);
+		Assert.Contains("this.Lazy = null;", code);
 	}
 
 	[Fact]
@@ -43,7 +44,7 @@ namespace TestApp
 		string code = Compiles("<StackPanel><TextBlock x:Name=\"Maybe\" x:Load=\"{x:Bind ShowIt, Mode=OneWay}\" Text=\"{x:Bind Caption, Mode=OneWay}\"/></StackPanel>");
 
 		Assert.Contains("GtkDeferredRuntime.HandleOf(", code);
-		Assert.Contains("this.Bindings.Update();", code);
+		Assert.Contains("this.Bindings.Realize(", code);
 	}
 
 	[Fact]
@@ -57,5 +58,25 @@ namespace TestApp
 		gen.SetReferencePaths(RealPaths);
 		gen.Generate(xaml, out _, "Test.xaml", "TestApp");
 		Assert.Contains("eagerly", Assert.Single(gen.Messages.ToList()));
+	}
+
+	[Fact]
+	public void The_x_Bind_entries_of_a_deferred_element_are_built_in_a_scope_released_on_unload()
+	{
+		string code = Compiles("<StackPanel><TextBlock x:Name=\"Maybe\" x:Load=\"False\" Text=\"{x:Bind Caption, Mode=OneWay}\"/></StackPanel>");
+
+		Assert.Contains("this.Bindings.NewScope()", code);
+		Assert.Contains("using (this.Bindings.Enter(", code);
+		Assert.Contains("this.Bindings.Release(", code);
+		Assert.Contains("this.Bindings.Realize(", code);
+		Assert.DoesNotContain("this.Bindings.Update();", code.Replace("this.Loaded += (__s, __a) => this.Bindings.Update();", ""));
+	}
+
+	[Fact]
+	public void A_page_without_x_Bind_keeps_a_deferred_element_compilable_without_scopes()
+	{
+		string code = Compiles("<StackPanel><TextBlock x:Name=\"Maybe\" x:Load=\"False\"/></StackPanel>");
+
+		Assert.DoesNotContain("this.Bindings", code);
 	}
 }

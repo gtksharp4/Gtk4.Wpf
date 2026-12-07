@@ -748,7 +748,7 @@ See also: [support-matrix.md](support-matrix.md) (per-type status), [census.md](
 - `PointerRoutedEventArgs.IsGenerated` is always false: the layer raises pointer events from real input only.
 - `TeachingTipClosingEventArgs.GetDeferral`: the tip stays open until every deferral completed, then closes unless
   `Cancel` was set.
-- Not implemented: `DeferTree` (no `x:Load`), `Image`/`Shape.GetAlphaMask` and `GetAsCastingSource` (no matching
+- Not implemented: `DeferTree` (the deferred definition is kept by the generated code, see `GtkDeferredRuntime`), `Image`/`Shape.GetAlphaMask` and `GetAsCastingSource` (no matching
   composition brush or casting source), `Dispatcher` and `CoreWindow` members (the legacy types are absent).
   `Shape.GeometryTransform` (the shape peer has no geometry transform hook).
 - Also stored only: `FlyoutBase.ShouldConstrainToRootBounds`, `OverlayInputPassThroughElement`,

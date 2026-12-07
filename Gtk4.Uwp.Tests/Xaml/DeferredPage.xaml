@@ -1,0 +1,17 @@
+<Page
+    x:Class="Gtk4.Uwp.Tests.Xaml.DeferredPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <StackPanel>
+        <TextBlock x:Name="Always" Text="{x:Bind Vm.Caption, Mode=OneWay}" />
+        <TextBlock x:Name="OnceOnly" Text="{x:Bind Vm.Caption}" />
+        <Grid x:Name="Panel" x:Load="{x:Bind Vm.Show, Mode=OneWay}">
+            <TextBlock x:Name="Inner" Text="{x:Bind Vm.Caption, Mode=OneWay}" />
+            <TextBlock x:Name="Nested" x:Load="False" Text="{x:Bind Vm.Caption, Mode=OneWay}" />
+        </Grid>
+        <TextBlock x:Name="Lazy" x:Load="False" Text="lazy" />
+        <TextBlock x:Name="Mirror" Text="{Binding Text, ElementName=Lazy}" />
+        <TextBlock x:Name="InnerMirror" Text="{Binding Text, ElementName=Inner}" />
+    </StackPanel>
+</Page>
