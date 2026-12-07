@@ -57,14 +57,21 @@ is always true.
 ## CoreApplication
 
 `Id` (always `App`), `Properties`, `MainView`, `Views`, `GetCurrentView()`, `CreateNewView()`, `Exit()`,
-`EnablePrelaunch` (no effect) and the events `Suspending`, `Resuming`, `EnteredBackground`, `LeavingBackground`,
+`EnablePrelaunch` (no effect), `Run(IFrameworkViewSource)` and the events `Suspending`, `Resuming`, `EnteredBackground`, `LeavingBackground`,
 `BackgroundActivated`, `Exiting`, `UnhandledErrorDetected`. `CoreApplicationView` has `CoreWindow`, `Dispatcher`,
 `DispatcherQueue`, `IsMain`, `IsHosted` and `IsComponent` (both false), `Properties` and `Activated`. Not implemented:
-`CoreApplication.Run`, `IFrameworkView`, `RequestRestartAsync`, the use counts, `CoreApplicationViewTitleBar`
+`RequestRestartAsync`, the use counts, `CoreApplicationViewTitleBar`
 (`CoreApplicationView.TitleBar`, with the shell work) and `HostedViewClosing`.
 
 `UnhandledErrorDetected` is raised after `Application.UnhandledException` ran, with `UnhandledError.Handled` telling
 whether it handled the error; `Propagate()` rethrows an unhandled one.
+
+`CoreApplication.Run(IFrameworkViewSource)` is for apps that have a `CoreWindow` and no XAML application. It starts the
+GTK loop on the calling thread, creates the view with `CreateView()` and calls `Initialize(mainView)`,
+`SetWindow(coreWindow)`, `Load("")`, `Run()` and `Uninitialize()` from the first activation (the provider's `Run`
+normally activates the window and calls `CoreWindow.Dispatcher.ProcessEvents(ProcessUntilQuit)`). Closing the window
+ends that `ProcessEvents` loop, as the end of a view's thread does; a provider whose `Run` returns ends the app.
+`RunWithActivationFactories` is not provided. Tests: `ManifestActivationTests`.
 
 ## Lifecycle
 
@@ -85,9 +92,14 @@ Minimising a window also raises `VisibilityChanged(false)` on it, and `Window.Vi
 - **Launch** (`OnLaunched`): `LaunchActivatedEventArgs.Arguments` is the command line joined with spaces, `TileId` is
   `App`, `PrelaunchActivated` is false.
 - **Protocol** (`OnActivated` with `ProtocolActivatedEventArgs`): a single argument that is a URI with a scheme of its
-  own (not a path, not `file`). The layer does not read the manifest, so any scheme counts as registered.
-- **File** (`OnFileActivated` with `FileActivatedEventArgs`, verb `open`): all arguments are existing files.
+  own (not a path, not `file`). The scheme must be declared by a `uap:Protocol` extension of the `Package.appxmanifest`
+  next to the app (copied by the package, read by `Package.Current`); an undeclared scheme is a launch
+  (`OnLaunched`, the URI as `Arguments`), as UWP would never have routed it to the app. Without a manifest every scheme counts.
+- **File** (`OnFileActivated` with `FileActivatedEventArgs`, verb `open`): all arguments are existing files, and with a
+  manifest every extension is one of its `uap:FileType` entries (`.*` allows any, matching is case-insensitive); one
+  undeclared file makes the whole command line a launch.
 - `OnActivated` and `OnFileActivated` do nothing unless overridden, as in UWP: the app must create its window there.
+  An app that does not override the handler gets a launch even for a declared scheme or type, so it always has a window.
 - `CoreApplicationView.Activated` is raised before the override runs.
 - `OnBackgroundActivated` and `CoreApplication.BackgroundActivated` are never raised: there is no background task host,
   so `BackgroundTaskBuilder` registrations are not run (`Windows.ApplicationModel.Background` only carries the types).
@@ -105,3 +117,9 @@ writes `Running` when it starts and its end state when it ends.
 An app that restores its state when `PreviousExecutionState` is `Terminated` restores only after a session end, as
 in UWP, not after a normal close. `Suspended` and `Running` are never
 reported.
+
+Mapping of the other states to UWP: `Running`, `Suspended` and `ClosedByUser` as a previous state need a process that
+outlives its last window; the layer ends the process at the last window, so a later start sees `ClosedByUser` for a
+normal close and `Terminated` after a session end (the two states UWP apps act on). `Resuming` stays unraised on
+purpose: the layer has no suspended state to come back from (minimising raises `EnteredBackground` and
+`LeavingBackground`, not `Suspending`), and raising it without one would make apps reload state they never dropped.

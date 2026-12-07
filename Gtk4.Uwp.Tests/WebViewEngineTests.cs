@@ -103,6 +103,52 @@ public sealed class WebViewEngineTests : GtkTestBase
 	}
 
 	[Fact]
+	public void NavigateToLocalStreamUri_loads_the_page_and_its_script_through_the_resolver()
+	{
+		Run(() =>
+		{
+			using var page = Open();
+			var resolver = new WebViewLocalStreamTests.Resolver(new Dictionary<string, string>
+			{
+				["/app/index.html"] = "<html><head><title>start</title><script src=\"js/set.js\"></script></head>"
+					+ "<body>local</body></html>",
+				["/app/js/set.js"] = "document.title = 'from resolver';",
+			});
+			var entry = page.Web.BuildLocalStreamUri("app", "app/index.html");
+			Assert.True(page.Load(() => page.Web.NavigateToLocalStreamUri(entry, resolver)));
+			Assert.True(Pump(() => page.Web.DocumentTitle == "from resolver"),
+				$"The title is '{page.Web.DocumentTitle}'.");
+			Assert.Equal(entry, page.Web.Source);
+			var text = page.Web.InvokeScriptAsync("eval", new[] { "document.body.textContent" }).AsTask();
+			Assert.True(Pump(() => text.IsCompleted, 20000));
+			Assert.Equal("local", text.Result);
+		});
+	}
+
+	[Fact]
+	public void An_allowed_object_is_callable_from_the_page_as_a_promise()
+	{
+		Run(() =>
+		{
+			using var page = Open();
+			page.Web.AddWebAllowedObject("calc", new WebViewLocalStreamTests.Calculator());
+			Assert.True(page.Load(() => page.Web.NavigateToString("<html><body>x</body></html>")));
+			var result = page.Web.InvokeScriptAsync("eval", new[]
+			{
+				"window.calc.add(2, 40).then(function (v) { document.title = 'sum ' + v; }); 'sent'",
+			}).AsTask();
+			Assert.True(Pump(() => result.IsCompleted, 20000));
+			Assert.True(Pump(() => page.Web.DocumentTitle == "sum 42", 20000), $"Title '{page.Web.DocumentTitle}'.");
+			var failure = page.Web.InvokeScriptAsync("eval", new[]
+			{
+				"window.calc.fail().catch(function (e) { document.title = 'err ' + e.message; }); 'sent'",
+			}).AsTask();
+			Assert.True(Pump(() => failure.IsCompleted, 20000));
+			Assert.True(Pump(() => page.Web.DocumentTitle == "err nope", 20000), $"Title '{page.Web.DocumentTitle}'.");
+		});
+	}
+
+	[Fact]
 	public void InvokeScriptAsync_calls_a_page_function_and_a_script_error_faults()
 	{
 		Run(() =>
