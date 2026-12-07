@@ -29,6 +29,8 @@ apt-get install -y -qq --no-install-recommends git libgtk-4-1 libgl1-mesa-dri li
 git clone -q /in/repo.bundle /work/repo
 cd /work/repo
 git checkout -q "$SHA"
+# SourceLink needs an http(s) remote.
+git remote set-url origin https://example.invalid/repo.git
 dotnet build Gtk4.Uwp.Testing.Tests -c Debug -p:GeneratePackageOnBuild=false -p:EnableWindowsTargeting=true 2>&1 | tail -n 5
 GDK_BACKEND=x11 XF_GTK_REQUIRE_NATIVE=1 GSETTINGS_BACKEND=memory \
   xvfb-run -a --server-args="-screen 0 1280x1024x24" \
