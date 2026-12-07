@@ -216,10 +216,13 @@ public sealed class CoreDispatcher
 			CurrentPriority = priority;
 			try
 			{
-				if (view == null || view.IsMain)
+				// The thread's own dispatcher is the main view's: its callbacks see the main window.
+				var scope = view?.Window ?? Windows.UI.Xaml.Window.Main;
+				if (scope == null || scope.IsClosed)
 					action();
 				else
-					view.RunScoped(action);
+					using (scope.EnterScope())
+						action();
 			}
 			finally
 			{

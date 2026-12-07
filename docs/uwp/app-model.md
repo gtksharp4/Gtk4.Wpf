@@ -93,15 +93,15 @@ Minimising a window also raises `VisibilityChanged(false)` on it, and `Window.Vi
   so `BackgroundTaskBuilder` registrations are not run (`Windows.ApplicationModel.Background` only carries the types).
 - `Application.RequiresPointerMode` is stored and has no effect (no mouse emulation for gamepads).
 
-`PreviousExecutionState` comes from a one-word marker in the app's local folder (`execution-state.txt`): the run
+`PreviousExecutionState` comes from a one-word marker in a layer-private folder next to LocalState (`Gtk4/execution-state.txt`): the run
 writes `Running` when it starts and its end state when it ends.
 
 | Previous run | `PreviousExecutionState` |
 |---|---|
 | none, or it never wrote its end state (a crash, a kill), or it ended with an unhandled exception | `NotRunning` |
-| ended by the last window closing or the session ending (a suspension that ended the process) | `Terminated` |
-| ended by `Application.Exit()` | `ClosedByUser` |
+| ended by the last window closing or `Application.Exit()` | `ClosedByUser` |
+| ended by the session ending (SIGTERM, SIGHUP), after `Suspending` | `Terminated` |
 
-An app that restores its state when `PreviousExecutionState` is `Terminated` therefore restores after a normal window
-close, which is the desktop behaviour of a suspended-then-terminated UWP app. `Suspended` and `Running` are never
+An app that restores its state when `PreviousExecutionState` is `Terminated` restores only after a session end, as
+in UWP, not after a normal close. `Suspended` and `Running` are never
 reported.

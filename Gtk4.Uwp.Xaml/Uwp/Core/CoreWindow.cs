@@ -92,7 +92,7 @@ public sealed class InputEnabledEventArgs
 public sealed partial class CoreWindow
 {
 	readonly Windows.UI.Xaml.Window _window;
-	CoreCursor? _cursor;
+	CoreCursor _cursor = new CoreCursor(CoreCursorType.Arrow, 0);
 	bool _inputEnabled = true;
 	CoreWindowActivationMode _activationMode = CoreWindowActivationMode.None;
 	TypedEventHandler<CoreWindow, InputEnabledEventArgs>? _inputEnabledChanged;
@@ -129,7 +129,7 @@ public sealed partial class CoreWindow
 	/// <summary>The cursor shown over the window content; null leaves each element to its own cursor.</summary>
 	public CoreCursor PointerCursor
 	{
-		get => _cursor!;
+		get => _cursor;
 		set
 		{
 			_cursor = value;

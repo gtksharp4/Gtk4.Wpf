@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Runtime.InteropServices;
+using System.Threading;
 using System.Windows.Threading;
 
 namespace Windows.UI.Xaml;
@@ -11,8 +12,11 @@ namespace Windows.UI.Xaml;
 /// </summary>
 static class SessionEndWatcher
 {
+	static int _signalled;
+
 	public static IDisposable Start(Application app)
 	{
+		_signalled = 0;
 		var ui = Dispatcher.CurrentDispatcher;
 		var registrations = new List<PosixSignalRegistration>();
 		foreach (var signal in new[] { PosixSignal.SIGTERM, PosixSignal.SIGHUP })
@@ -21,6 +25,8 @@ static class SessionEndWatcher
 			{
 				registrations.Add(PosixSignalRegistration.Create(signal, context =>
 				{
+					if (Interlocked.Exchange(ref _signalled, 1) != 0)
+						return; // a repeated signal ends the process as usual
 					context.Cancel = true;
 					ui.BeginInvoke(new Action(app.EndSession));
 				}));

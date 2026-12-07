@@ -222,7 +222,7 @@ public sealed class AppModelTests : GtkTestBase
 		{
 			var (window, _) = Host();
 			var core = window.CoreWindow;
-			Assert.Null(core.PointerCursor);
+			Assert.Equal(CoreCursorType.Arrow, core.PointerCursor.Type);
 			core.PointerCursor = new CoreCursor(CoreCursorType.Hand, 0);
 			Assert.Equal(CoreCursorType.Hand, core.PointerCursor.Type);
 			Assert.Same(WpfInput.Cursors.Hand, window.Peer.Cursor);
@@ -445,6 +445,51 @@ public sealed class AppModelTests : GtkTestBase
 	}
 
 	[Fact]
+	public void The_main_view_dispatcher_runs_callbacks_in_the_main_window_even_after_a_secondary_one_was_activated()
+	{
+		Run(() =>
+		{
+			var main = Window.Current;
+			main.NoActivate = true;
+			var mainView = CoreApplication.MainView;
+			var view = CoreApplication.CreateNewView();
+			view.Window.BecomeForeground();
+			Assert.NotSame(main, Window.Current);
+			Window? inside = null;
+			var done = mainView.Dispatcher.RunAsync(CoreDispatcherPriority.Normal, () => inside = Window.Current);
+			Assert.True(Pump(() => inside != null));
+			Assert.Same(main, inside);
+			Assert.Same(mainView.Dispatcher, main.Dispatcher);
+			Assert.Equal(CoreCursorType.Arrow, main.CoreWindow.PointerCursor.Type);
+			view.CoreWindow.Close();
+			main.Close();
+		});
+	}
+
+	[Fact]
+	public void A_file_argument_is_a_plain_launch_when_the_app_does_not_override_OnFileActivated()
+	{
+		Run(() =>
+		{
+			string file = Path.Combine(Path.GetTempPath(), "gtk4-uwp-plain-" + Environment.ProcessId + ".txt");
+			File.WriteAllText(file, "x");
+			Application.CommandLineOverride = new[] { file };
+			try
+			{
+				BlankApp? app = null;
+				Application.Start(p => app = new BlankApp { Launched = a => Window.Current.Close() });
+				Assert.NotNull(app!.LaunchArgs);
+				Assert.Equal(file, app.LaunchArgs!.Arguments);
+			}
+			finally
+			{
+				Application.CommandLineOverride = null;
+				File.Delete(file);
+			}
+		});
+	}
+
+	[Fact]
 	public void ApplicationViewSwitcher_shows_the_window_of_a_view_and_rejects_unknown_ids()
 	{
 		Run(() =>
@@ -633,7 +678,7 @@ public sealed class AppModelTests : GtkTestBase
 			});
 
 			Launch(a => Window.Current.Close());
-			Assert.Equal("Terminated", File.ReadAllText(TestState.Marker));
+			Assert.Equal("ClosedByUser", File.ReadAllText(TestState.Marker));
 			Launch(a => a.Exit());
 			Assert.Equal("ClosedByUser", File.ReadAllText(TestState.Marker));
 			Launch(a => Window.Current.Close());
@@ -644,7 +689,7 @@ public sealed class AppModelTests : GtkTestBase
 			Assert.Equal("NotRunning", File.ReadAllText(TestState.Marker));
 			Assert.Equal(new[]
 			{
-				ApplicationExecutionState.NotRunning, ApplicationExecutionState.Terminated,
+				ApplicationExecutionState.NotRunning, ApplicationExecutionState.ClosedByUser,
 				ApplicationExecutionState.ClosedByUser, ApplicationExecutionState.NotRunning,
 				ApplicationExecutionState.ClosedByUser,
 			}, seen);

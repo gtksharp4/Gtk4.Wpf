@@ -17,7 +17,7 @@ public partial class Application
 	EnteredBackgroundEventHandler? _enteredBackground;
 	LeavingBackgroundEventHandler? _leavingBackground;
 	bool _inBackground;
-	bool _suspendedExit;
+	bool _sessionEnded;
 	ApplicationExecutionState _previousState;
 	global::System.Threading.Timer? _suspendTimer;
 	IDisposable? _signals;
@@ -90,7 +90,6 @@ public partial class Application
 	{
 		if (_exiting)
 			return true;
-		_suspendedExit = true;
 		return BeginSuspend();
 	}
 
@@ -125,7 +124,7 @@ public partial class Application
 	{
 		if (_exiting)
 			return;
-		_suspendedExit = true;
+		_sessionEnded = true;
 		if (BeginSuspend())
 			Exit();
 	}
@@ -161,7 +160,7 @@ public partial class Application
 	{
 		CoreApplication.Reset();
 		_inBackground = false;
-		_suspendedExit = false;
+		_sessionEnded = false;
 		_previousState = ExecutionStateStore.Begin();
 		_signals = SessionEndWatcher.Start(this);
 	}
@@ -175,15 +174,16 @@ public partial class Application
 		CoreApplication.RaiseExiting();
 		ExecutionStateStore.End(_failure != null
 			? ApplicationExecutionState.NotRunning
-			: _suspendedExit ? ApplicationExecutionState.Terminated : ApplicationExecutionState.ClosedByUser);
+			: _sessionEnded ? ApplicationExecutionState.Terminated : ApplicationExecutionState.ClosedByUser);
 		CoreApplication.Reset();
 	}
 
 	/// <summary>
 	/// Activates the app from its command line: a lone URI with a scheme is a protocol activation
 	/// (<see cref="OnActivated"/>), arguments that all name existing files a file activation
-	/// (<see cref="OnFileActivated"/>), anything else a launch (<see cref="OnLaunched"/>). The layer does not read the
-	/// manifest, so any scheme is taken as registered.
+	/// (<see cref="OnFileActivated"/>), each only when the app overrides the handler, anything else a launch
+	/// (<see cref="OnLaunched"/>). The layer does not read the
+	/// manifest.
 	/// </summary>
 	partial void ActivateCore(string arguments, ref bool handled)
 	{
@@ -193,14 +193,14 @@ public partial class Application
 		var previous = _previousState;
 		switch (ActivationArguments.Classify(command, out var uri, out var files))
 		{
-			case ActivationKind.Protocol:
+			case ActivationKind.Protocol when Overrides("OnActivated"):
 			{
 				var protocol = new ProtocolActivatedEventArgs(uri!, previous);
 				view.RaiseActivated(protocol);
 				OnActivated(protocol);
 				break;
 			}
-			case ActivationKind.File:
+			case ActivationKind.File when Overrides("OnFileActivated"):
 			{
 				var file = new FileActivatedEventArgs(files!, "open", previous);
 				view.RaiseActivated(file);
@@ -217,6 +217,13 @@ public partial class Application
 			}
 		}
 	}
+
+	// The manifest is not read: an app is protocol- or file-activated only when it overrides the handler, otherwise
+	// the command line is a plain launch (UWP only activates what the manifest declares).
+	bool Overrides(string method) =>
+		GetType().GetMethod(method, global::System.Reflection.BindingFlags.Instance
+			| global::System.Reflection.BindingFlags.NonPublic | global::System.Reflection.BindingFlags.Public)
+			?.DeclaringType != typeof(Application);
 
 	partial void NotifyUnhandledError(Exception exception, bool handled) =>
 		CoreApplication.RaiseUnhandledError(exception, handled);

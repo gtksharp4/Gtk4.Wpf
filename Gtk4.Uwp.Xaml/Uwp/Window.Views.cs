@@ -47,7 +47,7 @@ public sealed partial class Window
 
 	// A window of a secondary view becomes the one Current answers with when the user activates it; activating the
 	// main window gives the answer back to it.
-	void BecomeForeground() => _foreground = View is { IsMain: false } ? this : null;
+	internal void BecomeForeground() => _foreground = View is { IsMain: false } ? this : null;
 
 	sealed class ViewScope : IDisposable
 	{
