@@ -7,9 +7,31 @@ namespace Microsoft.UI.Xaml.Media.Imaging;
 
 public partial class BitmapSource
 {
-	public int PixelHeight { get; internal set; }
+	int _pixelHeight;
 
-	public int PixelWidth { get; internal set; }
+	int _pixelWidth;
+
+	public int PixelHeight
+	{
+		get => _pixelHeight;
+		internal set
+		{
+			int old = _pixelHeight;
+			_pixelHeight = value;
+			RaiseComputedChanged(PixelHeightProperty, old, value);
+		}
+	}
+
+	public int PixelWidth
+	{
+		get => _pixelWidth;
+		internal set
+		{
+			int old = _pixelWidth;
+			_pixelWidth = value;
+			RaiseComputedChanged(PixelWidthProperty, old, value);
+		}
+	}
 }
 
 public sealed partial class BitmapImage

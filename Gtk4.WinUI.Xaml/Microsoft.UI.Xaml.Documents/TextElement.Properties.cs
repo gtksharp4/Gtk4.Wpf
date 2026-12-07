@@ -71,5 +71,6 @@ public partial class TextElement
 		if (peer is WpfD.Inline inline && HasLocalValue(TextDecorationsProperty))
 			inline.TextDecorations = TextDecorations.ToWpf();
 		TypographyBridge.Apply(this, peer);
+		ApplyMembersTo(peer);
 	}
 }

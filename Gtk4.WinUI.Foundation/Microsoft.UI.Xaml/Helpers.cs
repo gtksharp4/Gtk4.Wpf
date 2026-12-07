@@ -30,6 +30,8 @@ public sealed class RectHelper
 
 	public static bool GetIsEmpty(Rect target) => target.IsEmpty;
 
+	public static bool Equals(Rect target, Rect value) => target.Equals(value);
+
 	public static float GetBottom(Rect target) => (float)target.Bottom;
 
 	public static float GetLeft(Rect target) => (float)target.Left;
@@ -71,4 +73,6 @@ public sealed class SizeHelper
 	public static Size FromDimensions(float width, float height) => new Size(width, height);
 
 	public static bool GetIsEmpty(Size target) => target.IsEmpty;
+
+	public static bool Equals(Size target, Size value) => target.Equals(value);
 }

@@ -18,6 +18,7 @@ public sealed class TimelineCollection : IList<Timeline>
 
 	public bool IsReadOnly => false;
 
+	[global::System.Runtime.CompilerServices.IndexerName("ListItem")]
 	public Timeline this[int index]
 	{
 		get => _items[index];
@@ -59,6 +60,7 @@ public sealed class ObjectKeyFrameCollection : IList<ObjectKeyFrame>
 
 	public bool IsReadOnly => false;
 
+	[global::System.Runtime.CompilerServices.IndexerName("ListItem")]
 	public ObjectKeyFrame this[int index]
 	{
 		get => _items[index];
@@ -100,6 +102,7 @@ public sealed class DoubleKeyFrameCollection : IList<DoubleKeyFrame>
 
 	public bool IsReadOnly => false;
 
+	[global::System.Runtime.CompilerServices.IndexerName("ListItem")]
 	public DoubleKeyFrame this[int index]
 	{
 		get => _items[index];
@@ -141,6 +144,7 @@ public sealed class ColorKeyFrameCollection : IList<ColorKeyFrame>
 
 	public bool IsReadOnly => false;
 
+	[global::System.Runtime.CompilerServices.IndexerName("ListItem")]
 	public ColorKeyFrame this[int index]
 	{
 		get => _items[index];

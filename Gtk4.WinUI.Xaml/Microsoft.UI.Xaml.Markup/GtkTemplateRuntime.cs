@@ -38,6 +38,7 @@ public static class GtkTemplateRuntime
 		switch (target)
 		{
 			case FrameworkElement element: element.Name = name; break;
+			case Microsoft.UI.Xaml.Documents.TextElement textElement: textElement.Name = name; break;
 			case VisualState state: state.NameCore = name; break;
 			case VisualStateGroup group: group.NameCore = name; break;
 		}

@@ -99,17 +99,38 @@ public class CalendarViewDayItem : Control
 		Height = 3, Width = 18, VerticalAlignment = VerticalAlignment.Bottom, HorizontalAlignment = HorizontalAlignment.Center,
 		Margin = new Thickness(0, 0, 0, 3),
 	};
+	internal readonly TextBlock MonthLabel = new TextBlock { Visibility = Visibility.Collapsed };
+	internal readonly Border Strike = new Border
+	{
+		Height = 1, Width = 18, VerticalAlignment = VerticalAlignment.Center,
+		HorizontalAlignment = HorizontalAlignment.Center, Visibility = Visibility.Collapsed, IsHitTestVisible = false,
+	};
+	internal readonly Border Inner = new Border
+	{
+		Margin = new Thickness(3), BorderThickness = new Thickness(1), Visibility = Visibility.Collapsed,
+		IsHitTestVisible = false,
+	};
 	readonly Grid _stack = new Grid();
 	IReadOnlyList<Color> _densityColors = Array.Empty<Color>();
 
 	public CalendarViewDayItem()
 	{
+		_stack.Children.Add(Inner);
 		_stack.Children.Add(Label);
+		_stack.Children.Add(MonthLabel);
+		_stack.Children.Add(Strike);
 		_stack.Children.Add(Density);
 		Frame.Child = _stack;
 		ContentHost.Set(this, (global::System.Windows.Controls.ContentControl)Peer, Frame);
 		Width = 40;
 		Height = 40;
+		PointerEntered += (s, e) => { HoverState = true; StateChanged?.Invoke(); };
+		PointerExited += (s, e) => { HoverState = false; PressedState = false; StateChanged?.Invoke(); };
+		PointerPressed += (s, e) => { PressedState = true; StateChanged?.Invoke(); };
+		PointerReleased += (s, e) => { PressedState = false; StateChanged?.Invoke(); };
+		PointerCanceled += (s, e) => { PressedState = false; StateChanged?.Invoke(); };
+		GotFocus += (s, e) => { KeyboardFocused = FocusState == FocusState.Keyboard; StateChanged?.Invoke(); };
+		LostFocus += (s, e) => { KeyboardFocused = false; StateChanged?.Invoke(); };
 	}
 
 	public static DependencyProperty DateProperty { get; } = DependencyProperty.Register(
@@ -136,6 +157,17 @@ public class CalendarViewDayItem : Control
 	internal IReadOnlyList<Color> DensityColors => _densityColors;
 
 	internal Action? Changed { get; set; }
+
+	internal Action? StateChanged { get; set; }
+
+	internal bool HoverState { get; private set; }
+
+	internal bool PressedState { get; private set; }
+
+	internal bool KeyboardFocused { get; private set; }
+
+	/// <summary>True while the style of the item came from CalendarViewDayItemStyle.</summary>
+	internal bool AppliedFromCalendar { get; set; }
 
 	internal void SetDate(DateTimeOffset date) => SetValue(DateProperty, date);
 

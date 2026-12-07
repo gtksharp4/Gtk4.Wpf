@@ -365,6 +365,7 @@ public sealed class TransformCollection : IList<Transform>
 
 	public bool IsReadOnly => false;
 
+	[global::System.Runtime.CompilerServices.IndexerName("ListItem")]
 	public Transform this[int index]
 	{
 		get => _items[index];

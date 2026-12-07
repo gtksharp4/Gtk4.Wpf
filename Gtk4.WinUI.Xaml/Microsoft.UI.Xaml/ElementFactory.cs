@@ -36,10 +36,10 @@ public class ElementFactoryRecycleArgs
 /// </summary>
 public partial class DataTemplate : IElementFactory
 {
-	UIElement IElementFactory.GetElement(ElementFactoryGetArgs args) =>
+	public UIElement GetElement(ElementFactoryGetArgs args) =>
 		ItemElements.FromTemplate(this, args.Data);
 
-	void IElementFactory.RecycleElement(ElementFactoryRecycleArgs args)
+	public void RecycleElement(ElementFactoryRecycleArgs args)
 	{
 	}
 }

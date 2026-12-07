@@ -118,7 +118,7 @@ public class GridViewHeaderItem : ListViewBaseHeaderItem
 /// panel with the containers of the group's items. Its <c>Content</c> is the group object; the header and the panel are
 /// built by the items control, so the control's own presentation of the content is not used.
 /// </summary>
-public class GroupItem : ContentControl
+public partial class GroupItem : ContentControl
 {
 	StackPanel? _host;
 

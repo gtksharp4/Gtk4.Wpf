@@ -375,9 +375,23 @@ public class ObjectKeyFrame : DependencyObject
 	{
 	}
 
-	public KeyTime KeyTime { get; set; }
+	public static DependencyProperty KeyTimeProperty { get; } = DependencyProperty.Register(
+		nameof(KeyTime), typeof(KeyTime), typeof(ObjectKeyFrame), new PropertyMetadata(default(KeyTime)));
 
-	public object Value { get; set; } = null!;
+	public static DependencyProperty ValueProperty { get; } = DependencyProperty.Register(
+		nameof(Value), typeof(object), typeof(ObjectKeyFrame), new PropertyMetadata(null!));
+
+	public KeyTime KeyTime
+	{
+		get => (KeyTime)GetValue(KeyTimeProperty);
+		set => SetValue(KeyTimeProperty, value);
+	}
+
+	public object Value
+	{
+		get => (object)GetValue(ValueProperty);
+		set => SetValue(ValueProperty, value);
+	}
 }
 
 public sealed class DiscreteObjectKeyFrame : ObjectKeyFrame
@@ -430,9 +444,23 @@ public class DoubleKeyFrame : DependencyObject
 	{
 	}
 
-	public KeyTime KeyTime { get; set; }
+	public static DependencyProperty KeyTimeProperty { get; } = DependencyProperty.Register(
+		nameof(KeyTime), typeof(KeyTime), typeof(DoubleKeyFrame), new PropertyMetadata(default(KeyTime)));
 
-	public double Value { get; set; }
+	public static DependencyProperty ValueProperty { get; } = DependencyProperty.Register(
+		nameof(Value), typeof(double), typeof(DoubleKeyFrame), new PropertyMetadata(0.0));
+
+	public KeyTime KeyTime
+	{
+		get => (KeyTime)GetValue(KeyTimeProperty);
+		set => SetValue(KeyTimeProperty, value);
+	}
+
+	public double Value
+	{
+		get => (double)GetValue(ValueProperty);
+		set => SetValue(ValueProperty, value);
+	}
 
 	/// <summary>The value at <paramref name="progress"/> (0 to 1) of the segment that ends in this frame.</summary>
 	internal virtual double Interpolate(double from, double progress) => Timeline.Lerp(from, Value, progress);
@@ -509,12 +537,20 @@ public sealed class SplineDoubleKeyFrame : DoubleKeyFrame
 {
 	public SplineDoubleKeyFrame()
 	{
+		KeySpline = new KeySpline();
 	}
 
-	public KeySpline KeySpline { get; set; } = new KeySpline();
+	public static DependencyProperty KeySplineProperty { get; } = DependencyProperty.Register(
+		nameof(KeySpline), typeof(KeySpline), typeof(SplineDoubleKeyFrame), new PropertyMetadata(null!));
+
+	public KeySpline KeySpline
+	{
+		get => (KeySpline)GetValue(KeySplineProperty);
+		set => SetValue(KeySplineProperty, value);
+	}
 
 	internal override double Interpolate(double from, double progress) =>
-		Timeline.Lerp(from, Value, KeySpline.Solve(progress));
+		Timeline.Lerp(from, Value, (KeySpline ?? new KeySpline()).Solve(progress));
 }
 
 [Markup.ContentProperty(Name = "KeyFrames")]
@@ -567,9 +603,23 @@ public class ColorKeyFrame : DependencyObject
 	{
 	}
 
-	public KeyTime KeyTime { get; set; }
+	public static DependencyProperty KeyTimeProperty { get; } = DependencyProperty.Register(
+		nameof(KeyTime), typeof(KeyTime), typeof(ColorKeyFrame), new PropertyMetadata(default(KeyTime)));
 
-	public GColor Value { get; set; }
+	public static DependencyProperty ValueProperty { get; } = DependencyProperty.Register(
+		nameof(Value), typeof(GColor), typeof(ColorKeyFrame), new PropertyMetadata(default(GColor)));
+
+	public KeyTime KeyTime
+	{
+		get => (KeyTime)GetValue(KeyTimeProperty);
+		set => SetValue(KeyTimeProperty, value);
+	}
+
+	public GColor Value
+	{
+		get => (GColor)GetValue(ValueProperty);
+		set => SetValue(ValueProperty, value);
+	}
 
 	internal virtual GColor Interpolate(GColor from, double progress) => Timeline.Lerp(from, Value, progress);
 }

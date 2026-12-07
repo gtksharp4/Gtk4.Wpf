@@ -12,6 +12,11 @@ public enum PreviewPageCountType
 
 public sealed class AddPagesEventArgs
 {
+	public AddPagesEventArgs()
+	{
+		PrintTaskOptions = null!;
+	}
+
 	internal AddPagesEventArgs(PrintTaskOptions options)
 	{
 		PrintTaskOptions = options;
@@ -22,6 +27,10 @@ public sealed class AddPagesEventArgs
 
 public sealed class GetPreviewPageEventArgs
 {
+	public GetPreviewPageEventArgs()
+	{
+	}
+
 	internal GetPreviewPageEventArgs(int pageNumber)
 	{
 		PageNumber = pageNumber;
@@ -32,6 +41,11 @@ public sealed class GetPreviewPageEventArgs
 
 public sealed class PaginateEventArgs
 {
+	public PaginateEventArgs()
+	{
+		PrintTaskOptions = null!;
+	}
+
 	internal PaginateEventArgs(PrintTaskOptions options, int currentPreviewPageNumber)
 	{
 		PrintTaskOptions = options;

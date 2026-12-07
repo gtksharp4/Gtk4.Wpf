@@ -49,7 +49,7 @@ public class Inline : TextElement
 }
 
 [Markup.ContentProperty(Name = "Text")]
-public sealed class Run : Inline
+public sealed partial class Run : Inline
 {
 	string _text = string.Empty;
 

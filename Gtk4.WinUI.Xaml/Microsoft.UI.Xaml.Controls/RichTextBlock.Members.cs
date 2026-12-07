@@ -47,7 +47,7 @@ public sealed partial class RichTextBlock
 /// The overflow target of a RichTextBlock. It never receives text (HasOverflowContent and IsTextTrimmed stay false), so
 /// it occupies only its own Padding.
 /// </summary>
-public sealed class RichTextBlockOverflow : FrameworkElement
+public sealed partial class RichTextBlockOverflow : FrameworkElement
 {
 	public RichTextBlockOverflow()
 	{

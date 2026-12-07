@@ -56,7 +56,9 @@ sealed class AnimatedVisualHost
 		object? diagnostics = null;
 		try
 		{
-			created = source.TryCreateAnimatedVisual(Hosting.CompositorSource.Shared, out diagnostics!);
+			created = source is IAnimatedVisualSource3 animated
+				? animated.TryCreateAnimatedVisual(Hosting.CompositorSource.Shared, out diagnostics!, true)
+				: source.TryCreateAnimatedVisual(Hosting.CompositorSource.Shared, out diagnostics!);
 		}
 		catch (Exception)
 		{

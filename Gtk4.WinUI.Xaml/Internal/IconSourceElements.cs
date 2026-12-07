@@ -13,7 +13,8 @@ static class IconSourceElements
 			SymbolIconSource symbol => new SymbolIcon(symbol.Symbol),
 			FontIconSource font => new FontIcon
 			{
-				Glyph = font.Glyph, FontFamily = font.FontFamily, FontSize = font.FontSize,
+				Glyph = font.Glyph, FontFamily = font.FontFamily, FontSize = font.FontSize, FontStyle = font.FontStyle,
+				FontWeight = font.FontWeight,
 			},
 			ImageIconSource image => new Image { Source = image.ImageSource, Width = 16, Height = 16 },
 			PathIconSource path => new PathIcon { Data = path.Data },

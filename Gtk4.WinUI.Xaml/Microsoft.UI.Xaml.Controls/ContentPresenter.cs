@@ -102,6 +102,7 @@ public partial class ContentPresenter : FrameworkElement
 	{
 		base.ApplyToPeer(dp, value);
 		ApplyTextToPeer(dp, value);
+		ApplyMembersToPeer(dp, value);
 		var peer = (WpfC.ContentControl)Peer;
 		if (dp == ContentProperty || IsContentTemplateProperty(dp)) PresentContent(Content);
 		if (dp == ContentProperty)

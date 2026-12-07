@@ -42,6 +42,7 @@ public sealed partial class ScrollViewer : ContentControl
 		ApplyVisibility();
 		HookAnchoring();
 		HookSnapPoints();
+		HookMembers();
 	}
 
 	public static DependencyProperty HorizontalScrollBarVisibilityProperty { get; } =
@@ -88,13 +89,15 @@ public sealed partial class ScrollViewer : ContentControl
 
 	public double VerticalOffset => VerticalDisabled ? 0 : Scroller.VerticalOffset;
 
-	public double ExtentWidth => HorizontalDisabled ? Scroller.ViewportWidth : Scroller.ExtentWidth;
+	public double ExtentWidth =>
+		(HorizontalDisabled ? Scroller.ViewportWidth : Scroller.ExtentWidth) - LeftHeaderWidth;
 
-	public double ExtentHeight => VerticalDisabled ? Scroller.ViewportHeight : Scroller.ExtentHeight;
+	public double ExtentHeight =>
+		(VerticalDisabled ? Scroller.ViewportHeight : Scroller.ExtentHeight) - TopHeaderHeight;
 
-	public double ViewportWidth => Scroller.ViewportWidth;
+	public double ViewportWidth => Scroller.ViewportWidth - LeftHeaderWidth;
 
-	public double ViewportHeight => Scroller.ViewportHeight;
+	public double ViewportHeight => Scroller.ViewportHeight - TopHeaderHeight;
 
 	public double ScrollableWidth => HorizontalDisabled ? 0 : Scroller.ScrollableWidth;
 

@@ -13,7 +13,7 @@ public enum BackgroundSizing
 }
 
 [Markup.ContentProperty(Name = "Child")]
-public sealed class Border : FrameworkElement
+public sealed partial class Border : FrameworkElement
 {
 	UIElement? _child;
 
@@ -89,6 +89,7 @@ public sealed class Border : FrameworkElement
 			_child = value;
 			((WpfC.Border)Peer).Child = value?.Peer;
 			ChildHost.Attach(this, value);
+			Media.Animation.ThemeTransitionPlayer.OnChildSet(this, value, ChildTransitions);
 		}
 	}
 

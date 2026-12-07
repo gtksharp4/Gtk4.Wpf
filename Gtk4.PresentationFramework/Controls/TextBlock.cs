@@ -146,6 +146,7 @@ public partial class TextBlock : FrameworkElement
 		    !r.HasLocalFormat && LocalFamily(r) == null &&
 		    (r.TextDecorations == null || r.TextDecorations.Count == 0) &&
 		    (blockDec == null || blockDec.Count == 0) &&
+		    _spanExtras.Length == 0 &&
 		    typographyFeatures.Length == 0 && Documents.TypographyPango.BuildFontFeatures(r).Length == 0)
 		{
 			_label.UseMarkup = false;
@@ -169,6 +170,12 @@ public partial class TextBlock : FrameworkElement
 
 	string DirectionMark()
 	{
+		if (_detectDirection) return string.Empty;
+		return DirectionMarkOfFlow();
+	}
+
+	string DirectionMarkOfFlow()
+	{
 		if (FlowDirection == FlowDirection.RightToLeft) return Documents.BidiMarks.Rlm.ToString();
 		return ReadLocalValue(FlowDirectionProperty) != DependencyProperty.UnsetValue
 			? Documents.BidiMarks.Lrm.ToString() : string.Empty;
@@ -189,6 +196,6 @@ public partial class TextBlock : FrameworkElement
 			AppendInline(sb, inline);
 		string inner = sb.ToString();
 		string withDecorations = Documents.TextDecorationMarkup.WrapWithDecorations(TextDecorations, inner, ownUnderline);
-		return Documents.TypographyPango.WrapWithFontFeatures(this, withDecorations);
+		return WrapWithSpanExtras(Documents.TypographyPango.WrapWithFontFeatures(this, withDecorations));
 	}
 }

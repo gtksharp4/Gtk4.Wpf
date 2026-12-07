@@ -94,14 +94,16 @@ public sealed partial class RichEditTextDocument
 		stream.Flush();
 	}
 
-	/// <summary>Undo groups are not modelled: this does nothing.</summary>
+	/// <summary>Starts an undo group: until EndUndoGroup, the edits are undone together.</summary>
 	public void BeginUndoGroup()
 	{
+		_host?.BeginUndoGroup();
 	}
 
-	/// <summary>Undo groups are not modelled: this does nothing.</summary>
+	/// <summary>Ends the undo group started by BeginUndoGroup.</summary>
 	public void EndUndoGroup()
 	{
+		_host?.EndUndoGroup();
 	}
 
 	static string ToRtf(string text)

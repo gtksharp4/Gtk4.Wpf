@@ -126,6 +126,7 @@ public sealed class SetterBaseCollection : IList<SetterBase>
 
 	public bool IsReadOnly => IsSealed;
 
+	[global::System.Runtime.CompilerServices.IndexerName("ListItem")]
 	public SetterBase this[int index]
 	{
 		get => _items[index];

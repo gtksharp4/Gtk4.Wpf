@@ -17,7 +17,7 @@ namespace Microsoft.UI.Xaml.Controls;
 /// Leaving the tree unloads the visual and entering it again recreates it. The "Progress" of a visual's own
 /// <c>AnimationController</c> can be bound to <c>_.Progress</c> with an expression animation. <see cref="AnimationOptimization"/> is stored only.
 /// </summary>
-public class AnimatedVisualPlayer : FrameworkElement
+public partial class AnimatedVisualPlayer : FrameworkElement
 {
 	readonly AnimatedVisualHost _host;
 	UIElement? _fallback;
@@ -177,6 +177,7 @@ public class AnimatedVisualPlayer : FrameworkElement
 	void LoadSource()
 	{
 		_unloaded = false;
+		HookDynamicSource();
 		bool loaded = _host.Load(Source);
 		SetValue(IsAnimatedVisualLoadedProperty, loaded);
 		SetValue(DiagnosticsProperty, _host.Diagnostics!);
