@@ -143,13 +143,13 @@ namespace Gtk4.MarkupCompiler.WinUI
 				catch (XamlCodeGeneratorException ex) { throw Err(e, ex.Message); }
 			}
 
-			void EmitXBindProperty(XElement e, string v, string fq, string prop, string text)
+			void EmitXBindProperty(XElement e, string v, string fq, string prop, string text, string attached = null)
 			{
 				XBindExtension x = ParseXBind(e, text);
-				bool opaque = IsOpaque(fq);
-				Type pt = opaque ? null : _r.FindPropertyType(fq, prop);
+				bool opaque = attached == null && IsOpaque(fq);
+				Type pt = attached != null ? _r.GetAttachedSetterType(attached, prop) : opaque ? null : _r.FindPropertyType(fq, prop);
 				if (!opaque && pt == null) throw Err(e, "The property '" + prop + "' was not found on '" + fq + "'.");
-				if (!opaque && !_r.IsWritable(fq, prop))
+				if (attached == null && !opaque && !_r.IsWritable(fq, prop))
 					throw Err(e, "The property '" + prop + "' of '" + fq + "' is read-only and cannot be bound.");
 
 				string mode = CurrentDefaultBindMode();
@@ -183,8 +183,8 @@ namespace Gtk4.MarkupCompiler.WinUI
 				var translator = new XBindPathTranslator(t => TypeOf(t, e), ErrFor(e)) { Root = _xbindRoot };
 				string path = translator.Translate(x.Path ?? "");
 				string id = "__b" + (++_counter);
-				string dpRef = G(fq) + "." + prop + "Property";
-				bool hasDp = !opaque && _r.HasStaticMember(fq, prop + "Property");
+				string dpRef = G(attached ?? fq) + "." + prop + "Property";
+				bool hasDp = !opaque && _r.HasStaticMember(attached ?? fq, prop + "Property");
 				bool twoWayTarget = modeValue == 2 && (hasDp || opaque);
 
 				var init = new List<string> { "Mode = " + modeValue, "Get = () => (object)" + path };
@@ -206,8 +206,14 @@ namespace Gtk4.MarkupCompiler.WinUI
 				}
 				_usesXBind = true;
 				Emit("var " + id + " = new __GFBindings.Entry { " + string.Join(", ", init) + " };");
-				string target = v + "." + prop;
-				Emit(id + ".Write = (__v, __s) => " + id + ".Assign(() => " + target + ", __x => " + target + " = __x, __v, __s);");
+				string read = v + "." + prop;
+				string writeTo = read + " = __x";
+				if (attached != null)
+				{
+					read = G(attached) + ".Get" + prop + "(" + v + ")";
+					writeTo = G(attached) + ".Set" + prop + "(" + v + ", __x)";
+				}
+				Emit(id + ".Write = (__v, __s) => " + id + ".Assign(() => " + read + ", __x => " + writeTo + ", __v, __s);");
 				if (modeValue == 2)
 				{
 					if (!twoWayTarget)

@@ -85,7 +85,8 @@ public class ResourceDictionary : DependencyObject, IDictionary<object, object>
 			if (rd.Lookup(key, out value, depth + 1))
 				return true;
 		}
-		if (depth == 0 && UseFluentFallback && FluentResources.TryGet(key, ThemeResources.LookupTheme, out value))
+		if (depth == 0 && UseFluentFallback && (FluentResources.TryGet(key, ThemeResources.LookupTheme, out value)
+			|| (key is string name && FluentControlResources.TryGetBuiltIn(name, ThemeResources.LookupTheme, out value))))
 			return true;
 		value = null!;
 		return false;

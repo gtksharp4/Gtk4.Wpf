@@ -40,6 +40,19 @@ static partial class FluentResources
 
 	static Color Argb(uint v) => Color.FromArgb((byte)(v >> 24), (byte)(v >> 16), (byte)(v >> 8), (byte)v);
 
+	// The system colors (UISettings): defined in every theme, the base of the HighContrast references.
+	static readonly (string Key, uint Light, uint Dark)[] SystemColors =
+	{
+		("SystemColorWindowColor", 0xFFFFFFFF, 0xFF000000),
+		("SystemColorWindowTextColor", 0xFF000000, 0xFFFFFFFF),
+		("SystemColorButtonFaceColor", 0xFFF0F0F0, 0xFF202020),
+		("SystemColorButtonTextColor", 0xFF000000, 0xFFFFFFFF),
+		("SystemColorHighlightColor", 0xFF0078D7, 0xFF0078D7),
+		("SystemColorHighlightTextColor", 0xFFFFFFFF, 0xFFFFFFFF),
+		("SystemColorGrayTextColor", 0xFF6D6D6D, 0xFF9A9A9A),
+		("SystemColorHotlightColor", 0xFF0066CC, 0xFF4CC2FF),
+	};
+
 	static readonly (string Key, uint Argb)[] Accents =
 	{
 		("SystemAccentColor", 0xFF0078D4),
@@ -90,16 +103,18 @@ static partial class FluentResources
 		lock (Gate)
 		{
 			if (light)
-				return _light ??= Build(LightEntries, DefaultEntries);
-			return _dark ??= Build(DefaultEntries, null);
+				return _light ??= Build(LightEntries, DefaultEntries, true);
+			return _dark ??= Build(DefaultEntries, null, false);
 		}
 	}
 
-	static Dictionary<string, object> Build(Entry[] entries, Entry[]? fallback)
+	static Dictionary<string, object> Build(Entry[] entries, Entry[]? fallback, bool light)
 	{
 		var table = new Dictionary<string, object>(StringComparer.Ordinal);
 		foreach (var accent in Accents)
 			table[accent.Key] = Argb(accent.Argb);
+		foreach (var system in SystemColors)
+			table[system.Key] = Argb(light ? system.Light : system.Dark);
 		var all = new List<Entry>();
 		// The base entries first: a theme dictionary overrides them.
 		if (fallback != null) all.AddRange(fallback);

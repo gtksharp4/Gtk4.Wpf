@@ -92,7 +92,8 @@ static class CorpusSample
 
 	/// <summary>Generates and compiles the given XAML pages (item type Page) plus code files; returns the assembly.</summary>
 	public static Assembly Compile(string dir, string rootNamespace, IEnumerable<string> xamlFiles,
-		IEnumerable<string> codeFiles, bool jsonSourceGenerator = false, IEnumerable<string>? applicationFiles = null)
+		IEnumerable<string> codeFiles, bool jsonSourceGenerator = false, IEnumerable<string>? applicationFiles = null,
+		IEnumerable<string>? extraReferences = null, string? emitPath = null)
 	{
 		// Not TestContext.Current: the first caller may be the GTK thread, whose context belongs to the fixture.
 		var ct = System.Threading.CancellationToken.None;
@@ -102,7 +103,8 @@ static class CorpusSample
 			generator.SetReferencePaths(new[]
 			{
 				typeof(Windows.UI.Xaml.Controls.Page).Assembly.Location, typeof(DependencyObject).Assembly.Location,
-			});
+				typeof(Microsoft.UI.Xaml.Controls.XamlControlsResources).Assembly.Location,
+			}.Concat(extraReferences ?? Array.Empty<string>()).ToArray());
 			var xamlList = xamlFiles.ToList();
 			generator.PrepareProject(xamlList.Concat(applicationFiles ?? Array.Empty<string>()).Select(x => Path.Combine(dir, x)), dir);
 			foreach (string xaml in xamlList)
@@ -138,7 +140,7 @@ static class CorpusSample
 		trees.AddRange(sources.Select(s => CSharpSyntaxTree.ParseText(s, cancellationToken: ct)));
 		var references = ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator)
 			.Where(p => !Path.GetFileName(p).StartsWith("Microsoft.CodeAnalysis", StringComparison.Ordinal))
-			.Select(p => (MetadataReference)MetadataReference.CreateFromFile(p));
+			.Concat(extraReferences ?? Array.Empty<string>()).Select(p => (MetadataReference)MetadataReference.CreateFromFile(p));
 		var compilation = CSharpCompilation.Create("Corpus" + Guid.NewGuid().ToString("N"), trees, references,
 			new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary,
 				nullableContextOptions: NullableContextOptions.Disable));
@@ -149,6 +151,8 @@ static class CorpusSample
 		Assert.True(result.Success, string.Join(Environment.NewLine,
 			result.Diagnostics.Where(d => d.Severity == DiagnosticSeverity.Error)));
 		stream.Position = 0;
+		if (emitPath != null)
+			File.WriteAllBytes(emitPath, stream.ToArray());
 		return AssemblyLoadContext.Default.LoadFromStream(stream);
 	}
 
