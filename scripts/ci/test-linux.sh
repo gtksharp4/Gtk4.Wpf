@@ -51,7 +51,7 @@ dotnet pack Gtk4.Wpf/Gtk4.Wpf.csproj -c Debug --no-build
 # below restores Gtk4.WinUI from this feed, so its dependency packages are packed too (a multi-targeted project
 # packs from its own outer pack; --no-build reuses the build above).
 echo "== pack the Gtk4.WinUI dependencies =="
-for proj in Gtk4.WindowsBase Gtk4.PresentationFramework Gtk4.MarkupCompiler Gtk4.WinUI.Foundation Gtk4.WinUI.Xaml Gtk4.Uwp.Xaml; do
+for proj in Gtk4.WindowsBase Gtk4.PresentationFramework Gtk4.MarkupCompiler Gtk4.WinUI.Foundation Gtk4.WinUI.Xaml Gtk4.Uwp.Xaml Gtk4.Uwp.WinUI2 Gtk4.Wpf.ProjectConverter; do
   dotnet pack "$proj/$proj.csproj" -c Debug --no-build
 done
 

@@ -7,7 +7,7 @@
 # It runs in mcr.microsoft.com/dotnet/sdk:10.0-noble with libgtk-4-1 and GDK_BACKEND=x11, and consumes the
 # packages already built into the repository feed (Packages/): build them first on any OS with
 #   dotnet pack on Gtk4.WindowsBase, Gtk4.PresentationFramework, Gtk4.MarkupCompiler, Gtk4.WinUI.Foundation,
-#   Gtk4.Uwp.Xaml and Gtk4.Uwp (a multi-targeted project packs only from its own outer build, hence the explicit list).
+#   Gtk4.Uwp.Xaml, Gtk4.Uwp.WinUI2, Gtk4.Wpf.ProjectConverter (the tool) and Gtk4.Uwp (a multi-targeted project packs only from its own outer build, hence the explicit list).
 #
 # Steps inside the container:
 #   1. Assemble the project from /sample (Gtk4.UwpSample) and /fixture (the .NET 9 style project) and add the

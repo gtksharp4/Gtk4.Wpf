@@ -122,7 +122,7 @@ if ($LASTEXITCODE) { exit $LASTEXITCODE }
 # GTK. They restore from the repo Packages feed, so the dependency packages are packed
 # first; every dotnet child runs with node reuse off and a bounded wait, so orphaned MSBuild nodes cannot hang it.
 Write-Host "== pack the drop-in dependencies =="
-foreach ($proj in "Gtk4.WindowsBase", "Gtk4.PresentationFramework", "Gtk4.MarkupCompiler", "Gtk4.WinUI.Foundation", "Gtk4.WinUI.Xaml", "Gtk4.Uwp.Xaml") {
+foreach ($proj in "Gtk4.WindowsBase", "Gtk4.PresentationFramework", "Gtk4.MarkupCompiler", "Gtk4.WinUI.Foundation", "Gtk4.WinUI.Xaml", "Gtk4.Uwp.Xaml", "Gtk4.Uwp.WinUI2", "Gtk4.Wpf.ProjectConverter") {
 	dotnet pack "$proj/$proj.csproj" -c Debug --no-build
 	if ($LASTEXITCODE) { exit $LASTEXITCODE }
 }
