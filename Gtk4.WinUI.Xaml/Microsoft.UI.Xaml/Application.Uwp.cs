@@ -52,3 +52,16 @@ public partial class Application
 		return false;
 	}
 }
+
+public partial class Application
+{
+	/// <summary>Never called: the layer starts the app through <see cref="OnLaunched"/> only (no activation by file, protocol or share).</summary>
+	protected virtual void OnActivated(global::Windows.ApplicationModel.Activation.IActivatedEventArgs args)
+	{
+	}
+
+	/// <summary>Never called: the layer has no file type associations, see <see cref="OnActivated"/>.</summary>
+	protected virtual void OnFileActivated(global::Windows.ApplicationModel.Activation.FileActivatedEventArgs args)
+	{
+	}
+}

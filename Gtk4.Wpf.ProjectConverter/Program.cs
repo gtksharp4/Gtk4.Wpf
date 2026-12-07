@@ -94,8 +94,17 @@ static class Program
 			return 1;
 		}
 
-		var severity = args.Length >= 4 && args[2] == "--severity" ? args[3] : "warning";
-		return UnsupportedWinRtScanner.Run(Path.GetFullPath(args[1].Trim('"')), severity, Console.Out);
+		var severity = "warning";
+		var profile = UnsupportedWinRtScanner.WinUIProfile;
+		for (var i = 2; i + 1 < args.Length; i += 2)
+		{
+			if (args[i] == "--severity")
+				severity = args[i + 1];
+			else if (args[i] == "--framework" && string.Equals(args[i + 1], "Uwp", StringComparison.OrdinalIgnoreCase))
+				profile = UnsupportedWinRtScanner.UwpProfile;
+		}
+
+		return UnsupportedWinRtScanner.Run(Path.GetFullPath(args[1].Trim('"')), severity, Console.Out, profile);
 	}
 
 	static bool TryParseFramework(string value, out ProjectFramework framework)
