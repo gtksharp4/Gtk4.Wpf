@@ -121,6 +121,13 @@ public class PipsPager : Control
 	public static DependencyProperty SelectedPipStyleProperty { get; } = DependencyProperty.Register(
 		nameof(SelectedPipStyle), typeof(Style), typeof(PipsPager), new PropertyMetadata(null!));
 
+#if GTK4_UWP
+	// WinUI 2 has no wrap mode.
+	bool Wraps => false;
+#else
+	bool Wraps => WrapMode == PipsPagerWrapMode.Wrap;
+#endif
+
 	public static DependencyProperty WrapModeProperty { get; } = DependencyProperty.Register(
 		nameof(WrapMode), typeof(PipsPagerWrapMode), typeof(PipsPager), new PropertyMetadata(PipsPagerWrapMode.None));
 
@@ -256,7 +263,11 @@ public class PipsPager : Control
 			_previous.Content = horizontal ? "\u2039" : "\u25B4";
 			_next.Content = horizontal ? "\u203A" : "\u25BE";
 		}
-		else if (dp == WrapModeProperty || dp == PreviousButtonVisibilityProperty
+		else if (
+#if !GTK4_UWP
+			dp == WrapModeProperty ||
+#endif
+			dp == PreviousButtonVisibilityProperty
 			|| dp == NextButtonVisibilityProperty || dp == IsEnabledProperty)
 			UpdateButtons();
 		else if (dp == PreviousButtonStyleProperty)
@@ -302,7 +313,7 @@ public class PipsPager : Control
 			return;
 		int pages = NumberOfPages;
 		int target = SelectedPageIndex + direction;
-		if (WrapMode == PipsPagerWrapMode.Wrap && pages > 0)
+		if (Wraps && pages > 0)
 			target = (target % pages + pages) % pages;
 		if (target < 0 || (pages > 0 && target >= pages))
 			return;
@@ -382,7 +393,7 @@ public class PipsPager : Control
 	void UpdateButtons()
 	{
 		int pages = NumberOfPages;
-		bool wrap = WrapMode == PipsPagerWrapMode.Wrap && pages > 1;
+		bool wrap = Wraps && pages > 1;
 		_previous.IsEnabled = IsEnabled && (SelectedPageIndex > 0 || wrap);
 		_next.IsEnabled = IsEnabled && (pages < 0 || SelectedPageIndex < pages - 1 || wrap);
 		Show(_previous, PreviousButtonVisibility, !wrap && SelectedPageIndex <= 0);

@@ -40,7 +40,7 @@ public sealed class ConformanceTests : IClassFixture<SurfaceFixture>
 		var problems = new List<string>();
 		// Generated-code entry points (GtkGeneratedHook) have no counterpart: the real framework loads XAML itself.
 		foreach (var type in _context.OurTypes().Where(t => !IsGeneratedHook(t)))
-			Check(type, problems);
+			Check(type, _context.FindReal, problems);
 		KnownDifferences.Verify("surface", problems);
 	}
 
@@ -57,10 +57,11 @@ public sealed class ConformanceTests : IClassFixture<SurfaceFixture>
 		foreach (var ns in wanted) Assert.Contains(ns, have);
 	}
 
-	void Check(Type ours, List<string> problems)
+	/// <summary>Checks one of our types against the real one that <paramref name="findReal"/> finds by full name.</summary>
+	internal static void Check(Type ours, Func<string, Type?> findReal, List<string> problems)
 	{
 		string name = ours.FullName!;
-		var real = _context.FindReal(name);
+		var real = findReal(name);
 		if (real == null)
 		{
 			problems.Add(name + ": no such type in the real projection");

@@ -13,10 +13,17 @@ namespace Gtk4.Uwp.BuildTasks
 	public sealed class SourceRewriter
 	{
 		readonly NamespaceMap _map;
+		readonly bool _noRelocation;
 
 		public SourceRewriter(NamespaceMap map)
 		{
 			_map = map;
+		}
+
+		SourceRewriter(NamespaceMap map, bool noRelocation)
+		{
+			_map = map;
+			_noRelocation = noRelocation;
 		}
 
 		/// <summary>The number of names rewritten by the last call.</summary>
@@ -192,7 +199,7 @@ namespace Gtk4.Uwp.BuildTasks
 						bool relocate = false;
 						bool declared = TryFindDeclaration(source, i, keyword, out string name, out int declEnd, out int headerEnd);
 						if (declared
-							&& ((relocate = nsEnd > 0 && _map.TryGetRelocation(ns + "." + name, out relocationTarget))
+							&& ((relocate = nsEnd > 0 && !_noRelocation && _map.TryGetRelocation(ns + "." + name, out relocationTarget))
 								|| _map.IsWinUIOnly(ns + "." + name)
 								|| (_map.DropNames.Count > 0 && MentionsAny(source, source.IndexOf(name, i + keyword.Length, StringComparison.Ordinal) + name.Length, headerEnd, _map.DropNames))))
 						{
@@ -312,7 +319,7 @@ namespace Gtk4.Uwp.BuildTasks
 					{
 						sb.Append(';');
 						foreach (var extra in pendingUsings)
-							sb.Append(" using ").Append(extra).Append(';');
+							sb.Append(" using ").Append(Qualify(extra)).Append(';');
 						pendingUsings = null;
 						boundaryOut = sb.Length;
 						i++;
@@ -483,7 +490,7 @@ namespace Gtk4.Uwp.BuildTasks
 				return null;
 			var text = new StringBuilder();
 			foreach (string target in targets)
-				text.Append(" using ").Append(target).Append(';');
+				text.Append(" using ").Append(Qualify(target)).Append(';');
 			return text.ToString();
 		}
 
@@ -500,7 +507,30 @@ namespace Gtk4.Uwp.BuildTasks
 				int dot = parent.LastIndexOf('.');
 				parent = dot < 0 ? "" : parent.Substring(0, dot);
 			}
-			AppendBlank(synth, source, nsEnd, declStart);
+			if (target == "Microsoft.UI.Xaml" || target.StartsWith("Microsoft.UI.Xaml.", StringComparison.Ordinal))
+			{
+				string slice = source.Substring(declStart, declEnd - declStart);
+				foreach (string segment in _map.RelativeSegments)
+				{
+					if (System.Text.RegularExpressions.Regex.IsMatch(slice, @"(?<![\w.])" + segment + @"\."))
+						synth.Append(" using ").Append(segment).Append(" = global::").Append(_map.MapName("Microsoft.UI.Xaml." + segment)).Append(';');
+				}
+			}
+			foreach (string shadow in _map.ShadowTypes)
+			{
+				int sdot = shadow.LastIndexOf('.');
+				string? mappedShadow = _map.MapName(shadow);
+				if (mappedShadow != null && !_map.IsWinUIOnly(shadow) && mappedShadow != shadow && target.StartsWith(shadow.Substring(0, sdot) + ".", StringComparison.Ordinal))
+					synth.Append(" using ").Append(shadow.Substring(sdot + 1)).Append(" = global::").Append(mappedShadow).Append(';');
+			}
+			foreach (string twin in _map.TwinKeepTypes)
+			{
+				// A kept type shares its simple name with the in-box type of the namespace imported next to it.
+				string aliasTarget = _map.MapName(twin) ?? twin;
+				if (aliasTarget.Substring(0, aliasTarget.LastIndexOf('.')) != target)
+					synth.Append(" using ").Append(twin.Substring(twin.LastIndexOf('.') + 1)).Append(" = global::").Append(aliasTarget).Append(';');
+			}
+			AppendBlankKeeping(synth, source, nsEnd, declStart, OpeningDirectives(source, nsEnd, declStart, declEnd));
 			synth.Append(source, declStart, declEnd - declStart);
 			if (source[nsEnd - 1] == '{')
 			{
@@ -513,7 +543,110 @@ namespace Gtk4.Uwp.BuildTasks
 			{
 				AppendBlank(synth, source, declEnd, source.Length);
 			}
-			return new SourceRewriter(_map).Rewrite(synth.ToString(), path);
+			return new SourceRewriter(_map, true).Rewrite(synth.ToString(), path);
+		}
+
+		// The #if lines (line start indexes in [from, declStart)) whose #else/#endif lie inside the declaration slice.
+		static HashSet<int> OpeningDirectives(string s, int from, int declStart, int declEnd)
+		{
+			var result = new HashSet<int>();
+			int depth = 0;
+			int outer = 0;
+			bool elseSeen = false;
+			int pos = declStart;
+			while (pos < declEnd)
+			{
+				int eol = s.IndexOf('\n', pos);
+				if (eol < 0 || eol > declEnd)
+					eol = declEnd;
+				string d = DirectiveOf(s, pos, eol);
+				if (d == "if")
+					depth++;
+				else if (d == "endif")
+				{
+					if (depth > 0)
+						depth--;
+					else
+						outer++;
+				}
+				else if ((d == "else" || d == "elif") && depth == 0)
+					elseSeen = true;
+				pos = eol + 1;
+			}
+			if (elseSeen && outer == 0)
+				outer = 1;
+			if (outer == 0)
+				return result;
+			// Walk the lines before the declaration upwards, matching #endif with #if.
+			var starts = new List<int>();
+			for (int p = from; p < declStart;)
+			{
+				starts.Add(p);
+				int eol = s.IndexOf('\n', p);
+				if (eol < 0)
+					break;
+				p = eol + 1;
+			}
+			int skip = 0;
+			for (int k = starts.Count - 1; k >= 0 && outer > 0; k--)
+			{
+				int eol = s.IndexOf('\n', starts[k]);
+				string d = DirectiveOf(s, starts[k], eol < 0 ? s.Length : eol);
+				if (d == "endif")
+					skip++;
+				else if (d == "if")
+				{
+					if (skip > 0)
+						skip--;
+					else
+					{
+						result.Add(starts[k]);
+						outer--;
+					}
+				}
+			}
+			return result;
+		}
+
+		static string DirectiveOf(string s, int from, int to)
+		{
+			int p = from;
+			while (p < to && (s[p] == ' ' || s[p] == '	'))
+				p++;
+			if (p >= to || s[p] != '#')
+				return "";
+			p++;
+			while (p < to && s[p] == ' ')
+				p++;
+			int e = p;
+			while (e < to && char.IsLetter(s[e]))
+				e++;
+			return s.Substring(p, e - p);
+		}
+
+		// Blank lines (line numbers stay), except the listed directive lines, which are copied.
+		static void AppendBlankKeeping(StringBuilder sb, string s, int from, int to, HashSet<int> keep)
+		{
+			if (keep.Count == 0)
+			{
+				AppendBlank(sb, s, from, to);
+				return;
+			}
+			for (int p = from; p < to;)
+			{
+				int eol = s.IndexOf('\n', p);
+				if (eol < 0 || eol >= to)
+				{
+					// The last line ends at the declaration slice, which starts with its line break.
+					if (keep.Contains(p))
+						sb.Append(s, p, to - p);
+					break;
+				}
+				if (keep.Contains(p))
+					sb.Append(s, p, eol - p);
+				sb.Append('\n');
+				p = eol + 1;
+			}
 		}
 
 		static void AppendBlank(StringBuilder sb, string s, int from, int to)
@@ -522,6 +655,8 @@ namespace Gtk4.Uwp.BuildTasks
 				if (s[k] == '\n')
 					sb.Append('\n');
 		}
+
+		string Qualify(string name) => _map.KeepMode && name.StartsWith("Windows.", StringComparison.Ordinal) ? "global::" + name : name;
 
 		static readonly string[] TypeKeywords = { "class", "struct", "enum", "interface", "delegate", "record" };
 
@@ -858,12 +993,21 @@ namespace Gtk4.Uwp.BuildTasks
 				lastWord = "";
 				return end;
 			}
+			if (lastWord == "namespace" && _map.KeepMode)
+			{
+				// WinUI 2 mode: the kept types are declared in their own Microsoft.UI.Xaml namespaces.
+				sb.Append(prefix).Append(chain);
+				lastWord = chain.IndexOf('.') < 0 ? chain : "";
+				return end;
+			}
 			if (prefix.Length == 0 && chain.StartsWith("System.", StringComparison.Ordinal) && lastWord != "namespace" && lastWord != "using")
 			{
 				// Inside a Windows.* namespace a bare System.X would bind to Windows.System; keep it the BCL.
 				prefix = "global::";
 			}
 			string? mapped = prefix.Length == 0 && chain.IndexOf('.') < 0 ? null : _map.MapName(chain);
+			if (mapped != null && prefix.Length == 0 && _map.KeepMode && mapped.StartsWith("Windows.", StringComparison.Ordinal))
+				prefix = "global::";
 			if (mapped != null)
 			{
 				Rewrites++;

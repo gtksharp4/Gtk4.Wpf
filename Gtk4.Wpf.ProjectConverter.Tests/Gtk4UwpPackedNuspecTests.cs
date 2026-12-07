@@ -50,7 +50,7 @@ public class Gtk4UwpPackedNuspecTests
 		Assert.Equal(3, groups.Count);
 
 		var net10 = groups.Single(g => ((string)g.Attribute("targetFramework")!).Contains("10.0"));
-		Assert.Equal(new[] { "Gtk4.MarkupCompiler", "Gtk4.Uwp.Xaml", "Gtk4.WinUI.Foundation" },
+		Assert.Equal(new[] { "Gtk4.MarkupCompiler", "Gtk4.Uwp.WinUI2", "Gtk4.Uwp.Xaml", "Gtk4.WinUI.Foundation" },
 			net10.Elements().Select(e => (string)e.Attribute("id")!).OrderBy(i => i, StringComparer.Ordinal).ToArray());
 		foreach (var g in groups.Where(g => !((string)g.Attribute("targetFramework")!).Contains("10.0")))
 			Assert.Empty(g.Elements());

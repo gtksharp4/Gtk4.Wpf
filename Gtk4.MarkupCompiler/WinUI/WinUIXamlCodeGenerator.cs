@@ -52,10 +52,10 @@ namespace Gtk4.MarkupCompiler.WinUI
 		public IReadOnlyList<string> Messages => _messages;
 
 		/// <summary>Supplies the reference assemblies the generator reflects over.</summary>
-		public void SetReferencePaths(IReadOnlyList<string> paths)
+		public void SetReferencePaths(IReadOnlyList<string> paths, IReadOnlyList<string> resolveOnlyPaths = null)
 		{
 			_resolver?.Dispose();
-			_resolver = new DpSymbolResolver(paths);
+			_resolver = new DpSymbolResolver(paths, resolveOnlyPaths);
 		}
 
 		/// <inheritdoc />

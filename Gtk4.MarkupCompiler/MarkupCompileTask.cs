@@ -28,6 +28,12 @@ namespace Gtk4.MarkupCompiler
 		public ITaskItem[] ReferencePaths { get; set; }
 
 		/// <summary>
+		/// Runtime-only assemblies (<c>@(ReferenceCopyLocalPaths)</c>): never reflected over up front, but loaded when a
+		/// reference needs one of them (the engine assemblies behind the types of a package).
+		/// </summary>
+		public ITaskItem[] ResolveOnlyPaths { get; set; }
+
+		/// <summary>
 		/// The UI framework of the XAML: empty or <c>WPF</c> for the WPF generator, <c>WinUI</c> for the WinUI front end
 		/// (case-insensitive); anything else is error GF002.
 		/// </summary>
@@ -203,10 +209,14 @@ namespace Gtk4.MarkupCompiler
 				var paths = new List<string>(ReferencePaths.Length);
 				foreach (ITaskItem item in ReferencePaths)
 					paths.Add(item.ItemSpec);
-				if (winui) winuiGenerator.SetReferencePaths(paths);
+				var resolveOnly = new List<string>();
+				if (ResolveOnlyPaths != null)
+					foreach (ITaskItem item in ResolveOnlyPaths)
+						resolveOnly.Add(item.ItemSpec);
+				if (winui) winuiGenerator.SetReferencePaths(paths, resolveOnly);
 				else
 				{
-					generator.SetReferencePaths(paths);
+					generator.SetReferencePaths(paths, resolveOnly);
 					generator.SetXmlnsDefinitionSource(new AssemblyXmlnsDefinitionSource(paths));
 				}
 			}

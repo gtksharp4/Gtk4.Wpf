@@ -13,6 +13,22 @@ namespace Microsoft.UI.Xaml.Controls;
 /// </summary>
 public partial class ItemsRepeater
 {
+#if GTK4_UWP
+	// Item transitions are WinUI 3 only: WinUI 2 has no ItemTransitionProvider.
+	NotifyCollectionChangedAction? _trackingChange;
+
+	void NoteAdded(UIElement element)
+	{
+	}
+
+	void NoteRemoved(UIElement element)
+	{
+	}
+
+	void AfterArrange()
+	{
+	}
+#else
 	readonly Dictionary<UIElement, Rect> _lastBounds = new Dictionary<UIElement, Rect>();
 	readonly List<(UIElement Element, ItemCollectionTransitionOperation Operation, ItemCollectionTransitionTriggers Triggers, Rect Old)>
 		_pendingChanges =
@@ -94,4 +110,5 @@ public partial class ItemsRepeater
 				element, ItemCollectionTransitionOperation.Move, ItemCollectionTransitionTriggers.LayoutTransition, old, now));
 		provider.Flush();
 	}
+#endif
 }

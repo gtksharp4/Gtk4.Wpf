@@ -24,10 +24,10 @@ public class UnsupportedWinRtScannerUwpTests
 	}
 
 	[Fact]
-	public void A_uwp_only_rule_reports_maps_and_winui2()
+	public void A_uwp_only_rule_reports_maps_and_not_winui2()
 	{
 		Assert.Single(Scan("using Windows.UI.Xaml.Controls.Maps;\n"));
-		Assert.Single(Scan("using Microsoft.UI.Xaml.Controls;\n"));
+		Assert.Empty(Scan("using Microsoft.UI.Xaml.Controls;\n"));
 	}
 
 	[Fact]

@@ -115,7 +115,9 @@ public class VirtualizingLayoutContext : LayoutContext
 
 	public int RecommendedAnchorIndex => RecommendedAnchorIndexCore;
 
+#if !GTK4_UWP_WINUI2
 	public Rect VisibleRect => VisibleRectCore();
+#endif
 
 	public object GetItemAt(int index) => GetItemAtCore(index);
 
@@ -139,7 +141,9 @@ public class VirtualizingLayoutContext : LayoutContext
 	{
 	}
 
+#if !GTK4_UWP_WINUI2
 	protected virtual Rect VisibleRectCore() => new Rect(0, 0, double.PositiveInfinity, double.PositiveInfinity);
+#endif
 
 	protected virtual Point LayoutOriginCore { get; set; }
 

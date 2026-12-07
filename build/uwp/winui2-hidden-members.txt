@@ -1,0 +1,5 @@
+# Members of the shared WinUI sources that the real WinUI 2 type (Microsoft.UI.Xaml 2.8.7) does not have:
+# Gtk4.Uwp.WinUI2 declares them internal. Full names, one member per line. Every entry must still match a member:
+# Gtk4.Uwp.Conformance.Tests checks the surface against the WinUI 2 projection.
+Microsoft.UI.Xaml.Controls.TabView.CanTearOutTabs
+Microsoft.UI.Xaml.Controls.TabView.CanTearOutTabsProperty

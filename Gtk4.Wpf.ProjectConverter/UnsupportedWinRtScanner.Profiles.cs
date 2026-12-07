@@ -61,7 +61,6 @@ static partial class UnsupportedWinRtScanner
 		("Windows.ApplicationModel.Core", "only CoreApplication, its views and events exist; IFrameworkView, CoreApplication.Run, restart and use counts are not implemented"),
 		("Windows.UI.Xaml.Controls.Maps", "MapControl and the map types are not implemented"),
 		("Windows.UI.Xaml.Core.Direct", "the direct XAML API is not implemented"),
-		("Microsoft.UI.Xaml", "WinUI 2 (the Microsoft.UI.Xaml NuGet package) is not part of Gtk4.Uwp in this version; its package reference is removed by the conversion"),
 		("Microsoft.Toolkit.Uwp", "the Windows Community Toolkit for UWP binds the real Windows.UI.Xaml; its package is removed by the conversion"),
 		("Microsoft.Xaml.Interactivity", "the UWP XAML Behaviors package binds the real Windows.UI.Xaml; its package is removed by the conversion"),
 		("Microsoft.Xaml.Interactions", "the UWP XAML Behaviors package binds the real Windows.UI.Xaml; its package is removed by the conversion"),

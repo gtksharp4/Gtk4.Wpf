@@ -13,7 +13,7 @@ static partial class NativeProviders
 	/// <summary>The nearest ancestor of <paramref name="element"/> of type <typeparamref name="T"/>, or <c>null</c>.</summary>
 	public static T? AncestorOf<T>(DependencyObject element) where T : class
 	{
-		for (var node = Media.VisualTreeHelper.GetParent(element); node != null; node = Media.VisualTreeHelper.GetParent(node))
+		for (var node = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetParent(element); node != null; node = Microsoft.UI.Xaml.Media.VisualTreeHelper.GetParent(node))
 			if (node is T found)
 				return found;
 		return null;
