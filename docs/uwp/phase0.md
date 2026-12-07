@@ -54,7 +54,7 @@ The Blank App was the first integration target and runs through the gate in the 
 
 - **No `dotnet new` template exists for UWP.** `dotnet new list` offers WinUI 3 templates only; `dotnet new search uwp`
   finds third-party packages (Uno, Xamarin.Forms and hobby templates), none of them Microsoft's Blank App, so none is a
-  pristine fixture. Both UWP shapes (classic, and the .NET 9 `UseUwp` one) come from Visual Studio's "Blank App" item
+  pristine fixture. Both UWP shapes (classic, and the .NET 9 `UseUwp` one) come from Visual Studio's "Blank App" project
   template, not from the SDK.
 - **The classic template ships with Visual Studio's "Universal Windows Platform development" workload**, which is not
   installed on the build machine; Template Studio is a Visual Studio extension from its marketplace.
