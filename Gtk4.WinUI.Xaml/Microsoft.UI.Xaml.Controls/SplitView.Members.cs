@@ -11,6 +11,8 @@ public partial class SplitView
 {
 	readonly Border _dismissLayer = new Border { Visibility = Visibility.Collapsed };
 
+	internal UIElement DismissLayer => _dismissLayer;
+
 	public static DependencyProperty LightDismissOverlayModeProperty { get; } = DependencyProperty.Register(
 		nameof(LightDismissOverlayMode), typeof(LightDismissOverlayMode), typeof(SplitView),
 		new PropertyMetadata(LightDismissOverlayMode.Auto));

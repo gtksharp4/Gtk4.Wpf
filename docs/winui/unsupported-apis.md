@@ -604,3 +604,9 @@ See also: [support-matrix.md](support-matrix.md) (per-type status), [census.md](
   `Cancel` was set.
 - Not implemented: `DeferTree` (no `x:Load`), `Image`/`Shape.GetAlphaMask` and `GetAsCastingSource` (no matching
   composition brush or casting source), `Dispatcher` and `CoreWindow` members (the legacy types are absent).
+  `Shape.GeometryTransform` (the shape peer has no geometry transform hook).
+- Also stored only: `FlyoutBase.ShouldConstrainToRootBounds`, `OverlayInputPassThroughElement`,
+  `AreOpenCloseAnimationsEnabled` and `SystemBackdrop`; `Popup.SystemBackdrop`; `Slider.ThumbToolTipValueConverter`
+  (no thumb tooltip is shown); `XamlControlsResources.UseCompactResources`; `Control.DefaultStyleResourceUri`;
+  `Control.IsTemplateFocusTarget` (the GTK focus ring is drawn on the control, and `Focus` focuses the control);
+  `Brush.Transform`, which reaches the painter for `ImageBrush` only.

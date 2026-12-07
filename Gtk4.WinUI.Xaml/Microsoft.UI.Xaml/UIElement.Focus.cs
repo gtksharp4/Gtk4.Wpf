@@ -69,8 +69,6 @@ public partial class UIElement
 	{
 		if (value == FocusState.Unfocused || this is not Controls.Control)
 			return false;
-		if (this is Controls.Control owner && owner.TemplateFocusTarget() is { } target && !ReferenceEquals(target, this))
-			return target.Focus(value);
 		Hook(InputHook.Focus);
 		_requestedFocusState = value;
 		if (Peer.Focus())

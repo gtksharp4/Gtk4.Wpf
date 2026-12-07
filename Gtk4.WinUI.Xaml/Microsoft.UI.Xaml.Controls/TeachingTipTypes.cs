@@ -40,8 +40,8 @@ public enum TeachingTipHeroContentPlacementMode
 }
 
 /// <summary>
-/// The arguments of TeachingTip.Closing. GetDeferral is not available: Windows.Foundation.Deferral is not part of the
-/// foundation assembly yet.
+/// The arguments of TeachingTip.Closing. The tip stays open until every deferral from GetDeferral completes, then
+/// closes unless Cancel was set.
 /// </summary>
 public sealed partial class TeachingTipClosingEventArgs
 {

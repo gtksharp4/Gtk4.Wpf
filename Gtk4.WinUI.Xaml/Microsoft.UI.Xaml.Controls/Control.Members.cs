@@ -127,32 +127,6 @@ public partial class Control
 	static DependencyObject Required(DependencyObject element) =>
 		element ?? throw new ArgumentNullException(nameof(element));
 
-	/// <summary>
-	/// The element of the template marked with <see cref="SetIsTemplateFocusTarget"/> that takes the focus a call to
-	/// <c>Focus</c> on the control asks for, or null when the template marks none.
-	/// </summary>
-	internal UIElement? TemplateFocusTarget()
-	{
-		var children = TemplateChildren;
-		if (children == null)
-			return null;
-		foreach (var child in children)
-			if (FindTarget(child) is { } found)
-				return found;
-		return null;
-	}
-
-	static UIElement? FindTarget(DependencyObject node)
-	{
-		if (node is FrameworkElement element && GetIsTemplateFocusTarget(element))
-			return element;
-		if (node is UIElement ui)
-			foreach (var child in ui.LogicalChildren)
-				if (FindTarget(child) is { } found)
-					return found;
-		return null;
-	}
-
 	void ApplyMembersToPeer(DependencyProperty dp, object? value)
 	{
 		if (dp == FontStyleProperty) ((WpfC.Control)Peer).FontStyle = ((FontStyle)value!).ToWpf();

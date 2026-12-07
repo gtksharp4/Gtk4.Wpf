@@ -8,7 +8,7 @@ namespace Microsoft.UI.Xaml.Controls;
 /// </summary>
 public partial class Slider
 {
-	bool _userMovedValue;
+	double? _userSnapped;
 
 	public static DependencyProperty HeaderTemplateProperty { get; } = DependencyProperty.Register(
 		nameof(HeaderTemplate), typeof(DataTemplate), typeof(Slider), new PropertyMetadata(null!));
@@ -43,18 +43,19 @@ public partial class Slider
 		set => SetValue(ThumbToolTipValueConverterProperty, value);
 	}
 
-	void NoteUserValue(double raw)
+	/// <summary>Records what the user moved the thumb to (<paramref name="raw"/>) and the value it snaps to.</summary>
+	void NoteUserValue(double raw, double snapped)
 	{
-		_userMovedValue = true;
+		_userSnapped = snapped;
 		IntermediateValue = global::System.Math.Max(Minimum, global::System.Math.Min(Maximum, raw));
 	}
 
 	protected override void OnValueChanged(double oldValue, double newValue)
 	{
 		base.OnValueChanged(oldValue, newValue);
-		if (_userMovedValue)
-			_userMovedValue = false;
-		else
+		// A change to the value the user's move snapped to keeps the raw IntermediateValue; any other change syncs it.
+		if (_userSnapped != newValue)
 			IntermediateValue = newValue;
+		_userSnapped = null;
 	}
 }
