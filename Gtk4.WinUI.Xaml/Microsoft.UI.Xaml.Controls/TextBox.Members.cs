@@ -311,6 +311,19 @@ public partial class TextBox
 
 	internal bool ScrollToCharacter(int index) => ((WpfC.TextBox)Peer).ScrollToCharacter(index);
 
+	/// <summary>Sets the text as an edit of the document: a step of the history, not a new history.</summary>
+	internal void SetTextRecorded(string text)
+	{
+		text ??= string.Empty;
+		if (text == Text)
+			return;
+		_history.Record(Text, text, false);
+		_recordingUserChange = true;
+		try { Text = text; }
+		finally { _recordingUserChange = false; }
+		UpdateUndoState();
+	}
+
 	internal TextUndoHistory History => _history;
 
 	internal void UndoStateChanged() => UpdateUndoState();

@@ -36,7 +36,7 @@ public partial class RichEditBox : Control
 
 	public RichEditBox()
 	{
-		_document = new RichEditTextDocument(() => _box.Text, text => _box.Text = text);
+		_document = new RichEditTextDocument(() => _box.Text, text => _box.SetTextRecorded(text));
 		_document.AttachSelection(() => (_box.SelectionStart, _box.SelectionLength), (s, l) => _box.Select(s, l));
 		_header.Margin = new Thickness(0, 0, 0, 4);
 		_root.Children.Add(_header);

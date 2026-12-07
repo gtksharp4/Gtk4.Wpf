@@ -44,7 +44,7 @@ sealed class TextUndoHistory
 	}
 
 	/// <summary>Records that the text changed from <paramref name="before"/> to <paramref name="after"/>.</summary>
-	public void Record(string before, string after)
+	public void Record(string before, string after, bool mayMergeTyping = true)
 	{
 		if (Limit == 0 || before == after)
 			return;
@@ -55,8 +55,10 @@ sealed class TextUndoHistory
 				return;
 			_groupRecorded = true;
 		}
-		else if (ContinuesTyping(before, after))
+		else if (mayMergeTyping && ContinuesTyping(before, after))
 			return;
+		if (!mayMergeTyping)
+			_typingEnd = -1;
 		_undo.Add(before);
 		while (_undo.Count > Limit)
 			_undo.RemoveAt(0);
