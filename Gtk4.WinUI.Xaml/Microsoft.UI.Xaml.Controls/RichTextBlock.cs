@@ -20,6 +20,7 @@ public sealed partial class RichTextBlock : FrameworkElement
 			(i, block) => { if (block is Paragraph p) p.Host = Sync; Sync(); },
 			(i, block) => { if (block is Paragraph p) p.Host = null; Sync(); });
 		ApplyForeground();
+		InitTextMembers();
 	}
 
 	public static DependencyProperty FontFamilyProperty { get; } = DependencyProperty.Register(
@@ -130,6 +131,7 @@ public sealed partial class RichTextBlock : FrameworkElement
 	{
 		base.ApplyToPeer(dp, value);
 		ApplyMemberToPeer(dp, value);
+		ApplyTextMembersToPeer(dp, value);
 		var peer = (WpfC.TextBlock)Peer;
 		if (dp == FontFamilyProperty) peer.FontFamily = ((FontFamily)value!).ToWpf();
 		else if (dp == FontSizeProperty) peer.FontSize = (double)value!;

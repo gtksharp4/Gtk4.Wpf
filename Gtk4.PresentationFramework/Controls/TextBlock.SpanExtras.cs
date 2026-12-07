@@ -23,6 +23,31 @@ public partial class TextBlock
 		}
 	}
 
+	bool _detectDirection;
+
+	/// <summary>True leaves the direction of the text to its first strong character, whatever the flow direction.</summary>
+	internal bool DetectDirectionFromContent
+	{
+		get => _detectDirection;
+		set
+		{
+			if (_detectDirection == value)
+				return;
+			_detectDirection = value;
+			ApplyToLabel();
+		}
+	}
+
+	/// <summary>The y of the baseline of the first line, from the top of the block; false before the block has a label.</summary>
+	internal bool TryGetFirstBaseline(out double baseline)
+	{
+		baseline = 0;
+		if (_label == null) return false;
+		LayoutOrigin(out _, out double top);
+		baseline = top + _label.Layout.Baseline / 1024.0;
+		return true;
+	}
+
 	string WrapWithSpanExtras(string content) =>
 		_spanExtras.Length == 0 ? content : "<span " + _spanExtras + ">" + content + "</span>";
 }

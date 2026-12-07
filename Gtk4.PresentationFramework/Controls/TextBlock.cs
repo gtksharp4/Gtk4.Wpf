@@ -170,6 +170,12 @@ public partial class TextBlock : FrameworkElement
 
 	string DirectionMark()
 	{
+		if (_detectDirection) return string.Empty;
+		return DirectionMarkOfFlow();
+	}
+
+	string DirectionMarkOfFlow()
+	{
 		if (FlowDirection == FlowDirection.RightToLeft) return Documents.BidiMarks.Rlm.ToString();
 		return ReadLocalValue(FlowDirectionProperty) != DependencyProperty.UnsetValue
 			? Documents.BidiMarks.Lrm.ToString() : string.Empty;
