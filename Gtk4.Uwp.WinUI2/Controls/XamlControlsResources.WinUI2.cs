@@ -5,7 +5,7 @@ namespace Microsoft.UI.Xaml.Controls
 
 	/// <summary>
 	/// The version of the WinUI 2 styles. The layer has one set of Fluent styles; Version1 and WinUI_2dot5 switch the
-	/// corner radius resources to square corners (the pre-rounding look). Other old-style differences are not modelled.
+	/// corner radius resources to the pre-2.6 radii (ControlCornerRadius 2, OverlayCornerRadius 4). Other old-style differences are not modelled.
 	/// </summary>
 	public sealed partial class XamlControlsResources
 	{
@@ -29,7 +29,7 @@ namespace Microsoft.UI.Xaml.Controls
 			set => SetValue(VersionProperty, value);
 		}
 
-		void RefreshStyles() => UseSquareCorners =
+		void RefreshStyles() => UseVersion1Corners =
 			ControlsResourcesVersion == ControlsResourcesVersion.Version1 || Version == StylesVersion.WinUI_2dot5;
 	}
 }

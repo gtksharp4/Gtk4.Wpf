@@ -175,20 +175,37 @@ public sealed class WinUI2Tests : GtkTestBase
 	}
 
 	[Fact]
-	public void The_old_style_versions_select_square_corners()
+	public void The_old_style_versions_select_the_smaller_corner_radii()
 	{
 		Run(() =>
 		{
 			var resources = new Muxc.XamlControlsResources();
 			Assert.False(resources.ContainsKey("ControlCornerRadius"));
 			resources.Version = Muxc.StylesVersion.WinUI_2dot5;
-			Assert.Equal(new CornerRadius(0), Res(resources, "ControlCornerRadius"));
+			Assert.Equal(new CornerRadius(2), Res(resources, "ControlCornerRadius"));
 			resources.Version = Muxc.StylesVersion.Latest;
 			Assert.False(resources.ContainsKey("ControlCornerRadius"));
 			resources.ControlsResourcesVersion = Muxc.ControlsResourcesVersion.Version1;
-			Assert.Equal(new CornerRadius(0), Res(resources, "OverlayCornerRadius"));
+			Assert.Equal(new CornerRadius(4), Res(resources, "OverlayCornerRadius"));
 			resources.ControlsResourcesVersion = Muxc.ControlsResourcesVersion.Version2;
 			Assert.False(resources.ContainsKey("OverlayCornerRadius"));
+		});
+	}
+
+	[Fact]
+	public void An_app_key_survives_toggling_the_variants()
+	{
+		Run(() =>
+		{
+			var resources = new Muxc.XamlControlsResources();
+			var own = new CornerRadius(7);
+			resources["ControlCornerRadius"] = own;
+			resources.Version = Muxc.StylesVersion.WinUI_2dot5;
+			resources.UseCompactResources = true;
+			Assert.Equal(own, Res(resources, "ControlCornerRadius"));
+			resources.Version = Muxc.StylesVersion.Latest;
+			resources.UseCompactResources = false;
+			Assert.Equal(own, Res(resources, "ControlCornerRadius"));
 		});
 	}
 

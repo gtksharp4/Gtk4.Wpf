@@ -28,7 +28,7 @@ The `Gtk4.Uwp` package references it; a `Microsoft.UI.Xaml` `PackageReference` i
 
 - `XamlControlsResources.UseCompactResources` writes compact values (smaller vertical padding of the button family,
   `CheckBoxHeight` 24) into the dictionary; `Version` (`StylesVersion.WinUI_2dot5`) and `ControlsResourcesVersion.Version1`
-  write square `ControlCornerRadius` / `OverlayCornerRadius`. Both are the layer's own approximations: the real compact and
+  write the pre-2.6 `ControlCornerRadius` 2 / `OverlayCornerRadius` 4 (Version2: 4 and 8). An app key of the same name is never replaced or removed. Both are the layer's own approximations: the real compact and
   pre-2.6 resource sets are not reproduced, only the controls the layer styles read these keys, and a control resolves them
   when its style is applied, so the dictionary has to be merged before the content that uses it is created.
 - `BackdropMaterial.ApplyToRootOrPageBackground` sets the control's `Background` to the opaque `SolidBackgroundFillColorBase`

@@ -9,9 +9,9 @@ using Xunit;
 namespace Gtk4.Uwp.Tests.Samples;
 
 /// <summary>
-/// The ControlPages of Xaml-Controls-Gallery (branch winui2) compiled in process with the gallery's own ControlExample,
-/// SampleCodePresenter and helpers, and shown. Per-page status: docs/uwp/winui2.md. Only the pieces that need packages
-/// outside the layer are harness stand-ins (see <see cref="Stubs"/>).
+/// The ControlPages of Xaml-Controls-Gallery (branch winui2) compiled in process unmodified and shown. ControlExample, PageHeader, NavigationRootPage,
+/// ItemPage, DeviceFamilyTrigger and App are harness stand-ins (see <see cref="Stubs"/>); SampleCodePresenter is not
+/// compiled. Per-page status: docs/uwp/winui2.md.
 /// </summary>
 public class WinUI2GalleryTests : GtkTestBase
 {
@@ -129,6 +129,10 @@ namespace AppUIBasics
 		string dir = CorpusSample.Directory(Root);
 		string temp = Path.Combine(Path.GetTempPath(), "w2gallery-" + Guid.NewGuid().ToString("N"));
 		Directory.CreateDirectory(temp);
+		AppDomain.CurrentDomain.ProcessExit += (_, _) =>
+		{
+			try { Directory.Delete(temp, true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+		};
 		string stubs = Path.Combine(temp, "Stubs.cs");
 		string support = Path.Combine(temp, "Support.dll");
 		File.WriteAllText(stubs, Stubs);

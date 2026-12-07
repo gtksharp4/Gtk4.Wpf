@@ -65,23 +65,23 @@ public sealed partial class XamlControlsResources : ResourceDictionary
 		("CheckBoxHeight", 24.0),
 	};
 
-	internal static readonly (string Key, object Value)[] SquareOverrides =
+	internal static readonly (string Key, object Value)[] Version1CornerOverrides =
 	{
-		("ControlCornerRadius", new CornerRadius(0)),
-		("OverlayCornerRadius", new CornerRadius(0)),
+		("ControlCornerRadius", new CornerRadius(2)),
+		("OverlayCornerRadius", new CornerRadius(4)),
 	};
 
-	bool _squareCorners;
+	bool _version1Corners;
 
-	/// <summary>The square-cornered variant the older WinUI 2 style versions select.</summary>
-	internal bool UseSquareCorners
+	/// <summary>The smaller corner radii (2 and 4) of the pre-2.6 WinUI 2 style versions.</summary>
+	internal bool UseVersion1Corners
 	{
-		get => _squareCorners;
+		get => _version1Corners;
 		set
 		{
-			if (_squareCorners == value)
+			if (_version1Corners == value)
 				return;
-			_squareCorners = value;
+			_version1Corners = value;
 			RefreshVariant();
 		}
 	}
@@ -89,13 +89,16 @@ public sealed partial class XamlControlsResources : ResourceDictionary
 	void RefreshVariant()
 	{
 		ApplyOverrides(CompactOverrides, UseCompactResources);
-		ApplyOverrides(SquareOverrides, _squareCorners);
+		ApplyOverrides(Version1CornerOverrides, _version1Corners);
 	}
 
 	void ApplyOverrides((string Key, object Value)[] overrides, bool on)
 	{
 		foreach (var (key, value) in overrides)
 		{
+			// Only entries this class wrote (the same boxed instance) are replaced or removed; an app key wins.
+			if (ContainsKey(key) && !ReferenceEquals(this[key], value))
+				continue;
 			if (on)
 				this[key] = value;
 			else

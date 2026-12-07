@@ -41,6 +41,7 @@ static partial class FluentResources
 	static Color Argb(uint v) => Color.FromArgb((byte)(v >> 24), (byte)(v >> 16), (byte)(v >> 8), (byte)v);
 
 	// The system colors (UISettings): defined in every theme, the base of the HighContrast references.
+	// The Dark column is an approximation: UWP system colours come from UISettings, not from RequestedTheme.
 	static readonly (string Key, uint Light, uint Dark)[] SystemColors =
 	{
 		("SystemColorWindowColor", 0xFFFFFFFF, 0xFF000000),
