@@ -48,7 +48,7 @@ regenerate it with `GTK4_UPDATE_UWP_IMPLEMENTED_TYPES=1 dotnet test Gtk4.Uwp.Con
 | `Windows.Storage` libraries | `StorageLibrary.GetLibraryAsync` gives the (shared) library of the mapped user folder (Documents, Pictures, Music, Videos; XDG on Linux), which is its save folder and cannot be removed; `RequestAddFolderAsync` shows the folder picker and adds the folder to `Folders` for the life of the process (not persisted, nothing outside the process sees it; `DefinitionChanged` is raised); `RequestRemoveFolderAsync` removes it without a consent dialog; `ChangeTracker` has the full API but does not watch the file system, so batches are empty; `GetLibraryForUserAsync` is not implemented |
 | Media capture, camera, audio graphs, media playback beyond `MediaPlayerElement` | not implemented |
 | Contacts, email, appointments, chat, calls, store, user activities | not implemented |
-| `Windows.ApplicationModel.Core` (`IFrameworkView`, `CoreApplication.Run`, restart, use counts) | not implemented (`CoreApplication`, its views and its events are, see [app-model.md](app-model.md)) |
+| `Windows.ApplicationModel.Core` (restart, use counts) | not implemented (`CoreApplication` with `Run` and `IFrameworkView`, its views and its events are, see [app-model.md](app-model.md)) |
 | `Windows.UI.ViewManagement` (`InputPane`, `ApplicationViewSwitcher` size preferences) | `ApplicationView`, `UISettings` and the title bars are implemented, see [shell.md](shell.md); the rest is not |
 | `CoreWindow` touch hit testing, automation provider, resize events | not implemented (the key and pointer events are, see [app-model.md](app-model.md)) |
 | Maps, ink, Direct2D / Win2D, Windows Community Toolkit for UWP | not implemented (packages are removed by the conversion) |

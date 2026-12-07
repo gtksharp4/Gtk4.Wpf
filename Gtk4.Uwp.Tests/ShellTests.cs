@@ -149,6 +149,39 @@ public sealed class ShellTests : GtkTestBase, IDisposable
 	}
 
 	[Fact]
+	public void TryResizeView_shrinks_a_shown_window()
+	{
+		Run(() =>
+		{
+			ApplicationView.PreferredLaunchWindowingMode = ApplicationViewWindowingMode.PreferredLaunchViewSize;
+			ApplicationView.PreferredLaunchViewSize = new Size(600, 500);
+			var window = Show();
+			ApplicationView.PreferredLaunchWindowingMode = ApplicationViewWindowingMode.Auto;
+			try
+			{
+				var view = ApplicationView.GetForCurrentView();
+				Assert.True(Pump(() => Math.Abs(window.Bounds.Width - 600) < 1 && Math.Abs(window.Bounds.Height - 500) < 1),
+					$"Opened at {window.Bounds.Width}x{window.Bounds.Height}.");
+				Assert.True(view.TryResizeView(new Size(420, 340)));
+				Assert.True(Pump(() => Math.Abs(window.Bounds.Width - 420) < 1 && Math.Abs(window.Bounds.Height - 340) < 1),
+					$"The window is {window.Bounds.Width}x{window.Bounds.Height}.");
+				// A request above the preferred minimum is honoured; one below it settles at the minimum.
+				view.SetPreferredMinSize(new Size(300, 250));
+				Assert.True(view.TryResizeView(new Size(330, 270)));
+				Assert.True(Pump(() => Math.Abs(window.Bounds.Width - 330) < 1 && Math.Abs(window.Bounds.Height - 270) < 1),
+					$"The window is {window.Bounds.Width}x{window.Bounds.Height}.");
+				Assert.True(view.TryResizeView(new Size(200, 150)));
+				Assert.True(Pump(() => Math.Abs(window.Bounds.Width - 300) < 1 && Math.Abs(window.Bounds.Height - 250) < 1),
+					$"The window is {window.Bounds.Width}x{window.Bounds.Height}.");
+			}
+			finally
+			{
+				window.Close();
+			}
+		});
+	}
+
+	[Fact]
 	public void Full_screen_mode_is_requested_and_left()
 	{
 		Run(() =>
