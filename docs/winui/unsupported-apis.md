@@ -123,24 +123,11 @@ Differences from Windows that apps can see:
 | `Windows.Security.DataProtection` | user data protection is not implemented |
 | `Windows.Security.Cryptography.Certificates` | certificates are not implemented; use System.Security.Cryptography.X509Certificates |
 | `Windows.Security.Cryptography.DataProtection` | DataProtectionProvider is not implemented; use System.Security.Cryptography |
-| `Windows.Security.Cryptography.Core.SymmetricKeyAlgorithmProvider` | symmetric keys are not implemented; use System.Security.Cryptography |
-| `Windows.Security.Cryptography.Core.SymmetricAlgorithmNames` | symmetric keys are not implemented; use System.Security.Cryptography |
-| `Windows.Security.Cryptography.Core.AsymmetricKeyAlgorithmProvider` | asymmetric keys are not implemented; use System.Security.Cryptography |
-| `Windows.Security.Cryptography.Core.AsymmetricAlgorithmNames` | asymmetric keys are not implemented; use System.Security.Cryptography |
-| `Windows.Security.Cryptography.Core.KeyDerivationAlgorithmProvider` | key derivation is not implemented; use System.Security.Cryptography |
-| `Windows.Security.Cryptography.Core.KeyDerivationAlgorithmNames` | key derivation is not implemented; use System.Security.Cryptography |
-| `Windows.Security.Cryptography.Core.KeyDerivationParameters` | key derivation is not implemented; use System.Security.Cryptography |
 | `Windows.Web` | WinRT web and HTTP clients are not implemented; use System.Net.Http |
 | `Windows.Data.Html` | HtmlUtilities is not implemented |
-| `Windows.Data.Json.JsonError` | JsonError is not implemented |
 | `Windows.Data.Pdf` | PDF rendering is not implemented |
 | `Windows.Data.Text` | WinRT text segmentation and the Unicode character helpers are not implemented |
 | `Windows.Data.Xml.Xsl` | XsltProcessor is not implemented; use System.Xml.Xsl |
-| `Windows.Data.Xml.Dom.XmlDocumentType` | document types and DTD entities are not implemented; use System.Xml |
-| `Windows.Data.Xml.Dom.DtdEntity` | document types and DTD entities are not implemented; use System.Xml |
-| `Windows.Data.Xml.Dom.DtdNotation` | document types and DTD entities are not implemented; use System.Xml |
-| `Windows.Data.Xml.Dom.XmlEntityReference` | entity references are not implemented; use System.Xml |
-| `Windows.Data.Xml.Dom.XmlDomImplementation` | XmlDomImplementation is not implemented; use System.Xml |
 | `Windows.Globalization` | WinRT globalization types other than `Language`, `ApplicationLanguages`, the identifiers, `DayOfWeek` and the number formatters of `NumberFormatting` are not implemented; use System.Globalization |
 | `Windows.Gaming` | gaming and gamepad APIs are not implemented |
 | `Windows.Services` | Windows services (maps, store) are not implemented |
