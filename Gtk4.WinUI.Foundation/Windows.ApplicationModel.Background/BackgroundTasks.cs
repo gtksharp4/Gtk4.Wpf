@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Gtk4.WinUI.Internal;
+using global::Windows.ApplicationModel.Activation;
 using global::Windows.Foundation;
 
 namespace Windows.ApplicationModel.Background;
@@ -130,15 +131,6 @@ public sealed class BackgroundTaskProgressEventArgs
 	public uint Progress { get; }
 }
 
-public sealed class BackgroundActivatedEventArgs
-{
-	internal BackgroundActivatedEventArgs(IBackgroundTaskInstance taskInstance)
-	{
-		TaskInstance = taskInstance;
-	}
-
-	public IBackgroundTaskInstance TaskInstance { get; }
-}
 
 /// <summary>
 /// A named set of background task registrations. Registrations exist only where the system hosts background tasks,

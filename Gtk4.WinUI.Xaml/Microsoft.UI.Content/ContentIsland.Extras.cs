@@ -1,11 +1,11 @@
-using Microsoft.UI.Composition;
+using WindowsComposition = global::Windows.UI.Composition;
 
 namespace Microsoft.UI.Content;
 
 public partial class ContentIsland
 {
 	bool _hitTestVisibleWhenTransparent;
-	CompositionBrush? _systemBackdrop;
+	WindowsComposition.CompositionBrush? _systemBackdrop;
 
 	/// <summary>
 	/// Whether pointer input reaches the island where its content is transparent. Kept and read back: the layer hit tests
@@ -19,10 +19,10 @@ public partial class ContentIsland
 	}
 
 	/// <summary>
-	/// The brush behind the island's content. Kept and read back: the layer has no system backdrop material to draw
+	/// The system brush behind the island's content. The layer cannot make a system brush and has no system backdrop material to draw
 	/// behind a Composition island (a window's backdrop is <c>Window.SystemBackdrop</c>, a flat colour).
 	/// </summary>
-	public CompositionBrush SystemBackdrop
+	public WindowsComposition.CompositionBrush SystemBackdrop
 	{
 		get => _systemBackdrop!;
 		set => _systemBackdrop = value;
