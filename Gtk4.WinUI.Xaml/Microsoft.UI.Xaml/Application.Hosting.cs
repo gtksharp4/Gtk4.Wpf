@@ -26,7 +26,8 @@ public partial class Application
 			var app = create();
 			if (!ReferenceEquals(app, _current))
 				throw new InvalidOperationException("The factory did not create the Application.");
-			dispatcher.BeginInvoke(() => app.Guard(() => app.OnLaunched(new LaunchActivatedEventArgs(string.Empty))));
+			app.OnHostedStarting();
+			dispatcher.BeginInvoke(() => app.Guard(app.LaunchHosted));
 			return app;
 		}
 		catch
@@ -35,6 +36,22 @@ public partial class Application
 			throw;
 		}
 	}
+
+	void LaunchHosted()
+	{
+		bool handled = false;
+		ActivateHosted(ref handled);
+		if (!handled)
+			OnLaunched(new LaunchActivatedEventArgs(string.Empty));
+	}
+
+	// The UWP layer activates through the same lifecycle as Run (previous execution state, view activation).
+	partial void ActivateHosted(ref bool handled);
+
+	// The UWP layer starts and ends a run's state (execution state marker, core application) as Run does.
+	partial void OnHostedStarting();
+
+	partial void OnHostedEnded();
 
 	/// <summary>The windows the application has shown, in order.</summary>
 	internal IReadOnlyList<Window> HostedWindows => _windows;
@@ -48,6 +65,7 @@ public partial class Application
 		try
 		{
 			Exit();
+			OnHostedEnded();
 		}
 		finally
 		{

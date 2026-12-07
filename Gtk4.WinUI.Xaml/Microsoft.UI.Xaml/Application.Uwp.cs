@@ -18,6 +18,7 @@ public partial class Application
 	LeavingBackgroundEventHandler? _leavingBackground;
 	bool _inBackground;
 	bool _sessionEnded;
+	bool _runEnded;
 	ApplicationExecutionState _previousState;
 	global::System.Threading.Timer? _suspendTimer;
 	IDisposable? _signals;
@@ -161,10 +162,7 @@ public partial class Application
 
 	partial void OnRunStarting()
 	{
-		CoreApplication.Reset();
-		_inBackground = false;
-		_sessionEnded = false;
-		_previousState = ExecutionStateStore.Begin();
+		BeginRun();
 		_signals = SessionEndWatcher.Start(this);
 	}
 
@@ -172,9 +170,32 @@ public partial class Application
 	{
 		_signals?.Dispose();
 		_signals = null;
+		CoreApplication.RaiseExiting();
+		EndRun();
+	}
+
+	// The hosted run (the UI test driver) has the same state as Run, minus the signal watcher.
+	partial void OnHostedStarting() => BeginRun();
+
+	partial void OnHostedEnded() => EndRun();
+
+	void BeginRun()
+	{
+		CoreApplication.Reset();
+		_inBackground = false;
+		_sessionEnded = false;
+		_runEnded = false;
+		_previousState = ExecutionStateStore.Begin();
+	}
+
+	// Records how the run ended, once: a hosted run is exited by the app and again when the host ends it.
+	void EndRun()
+	{
+		if (_runEnded)
+			return;
+		_runEnded = true;
 		_suspendTimer?.Dispose();
 		_suspendTimer = null;
-		CoreApplication.RaiseExiting();
 		ExecutionStateStore.End(_failure != null
 			? ApplicationExecutionState.NotRunning
 			: _sessionEnded ? ApplicationExecutionState.Terminated : ApplicationExecutionState.ClosedByUser);
@@ -235,6 +256,14 @@ public partial class Application
 		GetType().GetMethod(method, global::System.Reflection.BindingFlags.Instance
 			| global::System.Reflection.BindingFlags.NonPublic | global::System.Reflection.BindingFlags.Public)
 			?.DeclaringType != typeof(Application);
+
+	partial void ActivateHosted(ref bool handled)
+	{
+		handled = true;
+		var launch = new LaunchActivatedEventArgs(string.Empty, _previousState, "App");
+		CoreApplication.MainView.RaiseActivated(launch);
+		OnLaunched(launch);
+	}
 
 	partial void NotifyUnhandledError(Exception exception, bool handled) =>
 		CoreApplication.RaiseUnhandledError(exception, handled);
