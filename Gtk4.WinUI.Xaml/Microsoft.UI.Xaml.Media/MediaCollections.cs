@@ -26,6 +26,7 @@ public sealed class PathFigureCollection : global::System.Collections.Generic.IL
 
 	public bool IsReadOnly => false;
 
+	[global::System.Runtime.CompilerServices.IndexerName("ListItem")]
 	public PathFigure this[int index]
 	{
 		get => _list[index];
@@ -76,6 +77,7 @@ public sealed class PathSegmentCollection : global::System.Collections.Generic.I
 
 	public bool IsReadOnly => false;
 
+	[global::System.Runtime.CompilerServices.IndexerName("ListItem")]
 	public PathSegment this[int index]
 	{
 		get => _list[index];
@@ -126,6 +128,7 @@ public sealed class GeometryCollection : global::System.Collections.Generic.ILis
 
 	public bool IsReadOnly => false;
 
+	[global::System.Runtime.CompilerServices.IndexerName("ListItem")]
 	public Geometry this[int index]
 	{
 		get => _list[index];
@@ -176,6 +179,7 @@ public sealed class BrushCollection : global::System.Collections.Generic.IList<B
 
 	public bool IsReadOnly => false;
 
+	[global::System.Runtime.CompilerServices.IndexerName("ListItem")]
 	public Brush this[int index]
 	{
 		get => _list[index];

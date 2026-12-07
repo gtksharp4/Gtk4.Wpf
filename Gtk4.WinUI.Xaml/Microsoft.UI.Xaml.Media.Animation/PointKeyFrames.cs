@@ -107,6 +107,7 @@ public sealed class PointKeyFrameCollection : IList<PointKeyFrame>
 
 	public bool IsReadOnly => false;
 
+	[global::System.Runtime.CompilerServices.IndexerName("ListItem")]
 	public PointKeyFrame this[int index]
 	{
 		get => _items[index];

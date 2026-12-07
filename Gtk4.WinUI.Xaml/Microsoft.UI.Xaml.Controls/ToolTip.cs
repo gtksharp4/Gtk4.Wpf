@@ -127,6 +127,8 @@ public partial class ToolTip : ContentControl
 		_card = card;
 		card.Measure(new Wpf.Size(double.PositiveInfinity, double.PositiveInfinity));
 		var rect = window.RectInOverlay(anchor.Peer, null);
+		if (PlacementRect is { } area)
+			rect = new Wpf.Rect(rect.X + area.X, rect.Y + area.Y, area.Width, area.Height);
 		FlyoutPlacementMode mode;
 		switch (Placement)
 		{

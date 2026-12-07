@@ -40,6 +40,8 @@ public partial class DependencyObject
 		if (!dp.IsValid(value))
 			throw new ArgumentException(
 				$"Cannot assign a {value?.GetType().Name ?? "null"} to {dp}, which is a {dp.PropertyType.Name}.");
+		if (TryGetComputed(dp, out _))
+			throw new ArgumentException($"{dp} is read-only.");
 		object? old = Effective(dp);
 		(_local ??= new Dictionary<DependencyProperty, object?>())[dp] = value;
 		// The effective value: a held overlay (a visual state, a storyboard) stays on top of the new local value.
@@ -70,6 +72,7 @@ public partial class DependencyObject
 		if (callback == null) throw new ArgumentNullException(nameof(callback));
 		long token = ++_nextToken;
 		(_watches ??= new List<Watch>()).Add(new Watch(token, dp, callback));
+		OnWatchRegistered(dp);
 		return token;
 	}
 
@@ -84,7 +87,27 @@ public partial class DependencyObject
 	{
 	}
 
-	object? Effective(DependencyProperty dp) => TryGetOverlay(dp, out var overlay) ? overlay : BaseValue(dp);
+	object? Effective(DependencyProperty dp) =>
+		TryGetComputed(dp, out var computed) ? computed : TryGetOverlay(dp, out var overlay) ? overlay : BaseValue(dp);
+
+	/// <summary>
+	/// A read-only property whose value the element computes from its engine state (ActualWidth, FocusState): true
+	/// with the live value. Such a property cannot be set; <see cref="RaiseComputedChanged"/> tells watchers.
+	/// </summary>
+	internal virtual bool TryGetComputed(DependencyProperty dp, out object? value)
+	{
+		value = null;
+		return false;
+	}
+
+	/// <summary>A watcher was added for <paramref name="dp"/>: a computed property starts watching its source here.</summary>
+	internal virtual void OnWatchRegistered(DependencyProperty dp)
+	{
+	}
+
+	/// <summary>Raises the property-changed callbacks of a computed property whose value moved.</summary>
+	internal void RaiseComputedChanged(DependencyProperty dp, object? oldValue, object? newValue) =>
+		Changed(dp, oldValue, newValue);
 
 	/// <summary>The value below the animation overlay: local, then style, then the default.</summary>
 	object? BaseValue(DependencyProperty dp)

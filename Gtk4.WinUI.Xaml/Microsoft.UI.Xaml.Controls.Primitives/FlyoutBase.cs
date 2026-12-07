@@ -11,7 +11,7 @@ namespace Microsoft.UI.Xaml.Controls.Primitives;
 /// A transient surface shown next to an element. It is drawn in the window's overlay area (not a separate OS
 /// window), so it never leaves the window bounds. A press outside it dismisses it.
 /// </summary>
-public class FlyoutBase : DependencyObject
+public partial class FlyoutBase : DependencyObject
 {
 	const double Gap = 4;
 
@@ -228,7 +228,8 @@ public class FlyoutBase : DependencyObject
 			: WpfMedia.Brushes.Transparent;
 		_surface = new OverlaySurface(window, layer, Hide);
 		_surface.Show(card, at);
-		_surface.EnsureFocusInside();
+		if (AllowFocusOnInteraction)
+			_surface.EnsureFocusInside();
 		_keyHandler = OnWindowKeyDown;
 		window.Peer.AddHandler(Wpf.UIElement.KeyDownEvent, _keyHandler);
 		_surface.Follow(place);

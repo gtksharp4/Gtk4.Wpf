@@ -131,6 +131,7 @@ public partial class Control : FrameworkElement
 			ApplyLookAfter(dp);
 			return;
 		}
+		ApplyMembersToPeer(dp, value);
 		if (Peer is not WpfC.Control peer)
 			return;
 		if (dp == ForegroundProperty) peer.Foreground = ((Brush?)value).ToWpf();

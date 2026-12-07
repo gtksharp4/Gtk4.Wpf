@@ -69,6 +69,8 @@ public partial class UIElement
 	{
 		if (value == FocusState.Unfocused || this is not Controls.Control)
 			return false;
+		if (this is Controls.Control owner && owner.TemplateFocusTarget() is { } target && !ReferenceEquals(target, this))
+			return target.Focus(value);
 		Hook(InputHook.Focus);
 		_requestedFocusState = value;
 		if (Peer.Focus())
@@ -89,6 +91,7 @@ public partial class UIElement
 		var args = new RoutedEventArgs { OriginalSource = OriginalOf(e.OriginalSource) };
 		ClassGotFocus(args);
 		_gotFocus?.Invoke(this, args);
+		NotifyFocusStateChanged();
 	}
 
 	void OnPeerLostFocus(object sender, Wpf.RoutedEventArgs e)
@@ -98,6 +101,7 @@ public partial class UIElement
 		var args = new RoutedEventArgs { OriginalSource = OriginalOf(e.OriginalSource) };
 		ClassLostFocus(args);
 		_lostFocus?.Invoke(this, args);
+		NotifyFocusStateChanged();
 	}
 
 	/// <summary>Whether keyboard focus can be given to this element by tabbing.</summary>

@@ -2,7 +2,7 @@ using Microsoft.UI.Xaml.Media;
 
 namespace Microsoft.UI.Xaml.Controls;
 
-public class IconSource : DependencyObject
+public partial class IconSource : DependencyObject
 {
 	internal IconSource()
 	{
@@ -42,5 +42,25 @@ public sealed class XamlControlsResources : ResourceDictionary
 		FluentResources.Populate(this);
 	}
 
-	public bool UseCompactResources { get; set; }
+	public static DependencyProperty UseCompactResourcesProperty { get; } = DependencyProperty.Register(
+		nameof(UseCompactResources), typeof(bool), typeof(XamlControlsResources), new PropertyMetadata(false));
+
+	/// <summary>
+	/// Stored and bindable like WinUI's: the layer's built-in Fluent resources have one density, so a value does
+	/// not switch to compact sizes.
+	/// </summary>
+	public bool UseCompactResources
+	{
+		get => (bool)GetValue(UseCompactResourcesProperty);
+		set => SetValue(UseCompactResourcesProperty, value);
+	}
+
+	/// <summary>
+	/// Does nothing beyond checking its argument: reveal lights belong to the removed Reveal focus style, and the
+	/// layer's controls have no hover light to attach.
+	/// </summary>
+	public void EnsureRevealLights(UIElement element)
+	{
+		if (element == null) throw new global::System.ArgumentNullException(nameof(element));
+	}
 }

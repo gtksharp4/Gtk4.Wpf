@@ -28,8 +28,9 @@ public sealed class SplitViewPaneClosingEventArgs
 }
 
 /// <summary>
-/// A pane beside (Inline) or over (Overlay) the content, with a compact strip in the Compact modes. The light-dismiss
-/// overlay and the template settings are not implemented.
+/// A pane beside (Inline) or over (Overlay) the content, with a compact strip in the Compact modes. A press on the
+/// content while an overlay pane is open closes the pane (light dismiss; the smoke layer shows for
+/// LightDismissOverlayMode On).
 /// </summary>
 [Markup.ContentProperty(Name = "Content")]
 public partial class SplitView : Control
@@ -50,6 +51,7 @@ public partial class SplitView : Control
 		_grid.ColumnDefinitions.Add(_left);
 		_grid.ColumnDefinitions.Add(_right);
 		_grid.Children.Add(_contentHost);
+		AddDismissLayer();
 		_grid.Children.Add(_paneHost);
 		ContentHost.Set(this, (global::System.Windows.Controls.ContentControl)Peer, _grid);
 		Update();
@@ -166,6 +168,7 @@ public partial class SplitView : Control
 	internal override void ApplyToPeer(DependencyProperty dp, object? value)
 	{
 		base.ApplyToPeer(dp, value);
+		ApplyDismissMode(dp);
 		if (dp == PaneProperty) _paneHost.Child = (UIElement)value!;
 		else if (dp == ContentProperty) _contentHost.Child = (UIElement)value!;
 		else if (dp == IsPaneOpenProperty) OnIsPaneOpenChanged((bool)value!);
@@ -223,5 +226,6 @@ public partial class SplitView : Control
 		Grid.SetColumn(_contentHost, contentBeside ? (left ? 1 : 0) : 0);
 		Grid.SetColumnSpan(_contentHost, contentBeside ? 1 : 2);
 		_paneHost.Background = PaneBackground ?? FluentBrush.Get(this, "NavigationViewExpandedPaneBackground");
+		UpdateDismissLayer();
 	}
 }

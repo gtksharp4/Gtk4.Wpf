@@ -51,6 +51,7 @@ public sealed class TriggerCollection : IList<TriggerBase>
 
 	public bool IsReadOnly => false;
 
+	[global::System.Runtime.CompilerServices.IndexerName("ListItem")]
 	public TriggerBase this[int index]
 	{
 		get => _items[index];
@@ -124,6 +125,7 @@ public sealed class TriggerActionCollection : IList<TriggerAction>
 
 	public bool IsReadOnly => false;
 
+	[global::System.Runtime.CompilerServices.IndexerName("ListItem")]
 	public TriggerAction this[int index]
 	{
 		get => _items[index];

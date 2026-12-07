@@ -6,7 +6,7 @@ using WpfP = System.Windows.Controls.Primitives;
 
 namespace Microsoft.UI.Xaml.Controls;
 
-public class Slider : RangeBase
+public partial class Slider : RangeBase
 {
 	public Slider()
 	{
@@ -106,6 +106,7 @@ public class Slider : RangeBase
 	/// <summary>A value the user moves the thumb to snaps to the step, as the WinUI slider does.</summary>
 	internal override double AdjustUserValue(double value)
 	{
+		NoteUserValue(value);
 		double step = StepFrequency;
 		if (SnapsTo != SliderSnapsTo.StepValues || !(step > 0))
 			return value;

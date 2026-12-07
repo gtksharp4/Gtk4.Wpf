@@ -2,7 +2,7 @@ using Microsoft.UI.Xaml.Navigation;
 
 namespace Microsoft.UI.Xaml.Controls;
 
-public class Page : UserControl
+public partial class Page : UserControl
 {
 	public Page()
 	{

@@ -26,6 +26,7 @@ static partial class FluentButtonsStyles
 				Name = "HeaderContentPresenter", Margin = new Thickness(0, 0, 0, 6), Visibility = Visibility.Collapsed,
 			};
 			Bind(header, ContentPresenter.ContentProperty, "Header");
+			Bind(header, ContentPresenter.ContentTemplateProperty, "HeaderTemplate");
 			ThemeBind(header, ContentPresenter.ForegroundProperty, "ToggleSwitchHeaderForeground");
 			root.Children.Add(header);
 
@@ -78,6 +79,7 @@ static partial class FluentButtonsStyles
 					HorizontalAlignment = HorizontalAlignment.Left, Margin = new Thickness(52, 0, 0, 0),
 				};
 				Bind(content, ContentPresenter.ContentProperty, path);
+				Bind(content, ContentPresenter.ContentTemplateProperty, path + "Template");
 				Bind(content, ContentPresenter.ForegroundProperty, "Foreground");
 				area.Children.Add(content);
 			}
