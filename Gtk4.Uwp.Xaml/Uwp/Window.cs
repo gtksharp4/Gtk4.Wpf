@@ -164,7 +164,7 @@ public sealed partial class Window
 	{
 		if (_closed)
 			return;
-		_peer.Close();
+		CloseByApp();
 	}
 
 

@@ -31,7 +31,7 @@ public sealed class CoreApplicationViewTitleBar
 
 	public bool IsVisible => !_window.ApplicationView.IsFullScreenMode;
 
-	public double SystemOverlayLeftInset => 0;
+	public double SystemOverlayLeftInset => _window.BackButtonInset;
 
 	/// <summary>The width the caption buttons take at the right edge while the view extends into the title bar.</summary>
 	public double SystemOverlayRightInset => _window.CaptionButtonsInset;

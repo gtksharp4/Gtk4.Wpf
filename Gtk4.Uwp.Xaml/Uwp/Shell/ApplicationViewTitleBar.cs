@@ -5,7 +5,7 @@ namespace Windows.UI.ViewManagement;
 /// <summary>
 /// The title bar colours of a view. The window's GTK header bar takes the background and foreground (active and
 /// inactive) and the caption button backgrounds; the foreground of a caption button is a fixed glyph image and is
-/// stored only. A colour of null is the default. The colours do not apply while the view extends into the title bar.
+/// stored only. A colour of null is the default. While the view extends into the title bar the caption buttons draw the button colours.
 /// </summary>
 public sealed class ApplicationViewTitleBar
 {

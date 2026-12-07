@@ -34,6 +34,12 @@ public sealed partial class Window
 	WpfShell.WindowChrome? _chrome;
 	string? _shellClass;
 	Gtk.CssProvider? _colorProvider;
+	bool _sizeRequestPending;
+	bool _appInitiatedClose;
+	bool _backVisible;
+	bool _backEnabled;
+	bool _fullscreenWired;
+	WpfC.Button? _backCaption;
 
 	internal ApplicationView ApplicationView => _applicationView ??= new ApplicationView(this);
 
@@ -47,10 +53,15 @@ public sealed partial class Window
 	{
 		_peer.SizeChanged += (s, e) =>
 		{
+			ReleaseSizeRequest();
 			_applicationView?.RaiseVisibleBoundsChanged();
 			_coreTitleBar?.RaiseLayoutMetricsChanged();
 		};
-		_peer.Closed += (s, e) => _applicationView?.RaiseConsolidated(true);
+		_peer.Closed += (s, e) =>
+		{
+			RemoveColorProvider();
+			_applicationView?.RaiseConsolidated(!_appInitiatedClose);
+		};
 		ApplyManifestIcon();
 		ApplyTitle();
 	}
@@ -86,6 +97,7 @@ public sealed partial class Window
 		if (_launchApplied)
 			return;
 		_launchApplied = true;
+		WireFullscreen();
 		switch (ApplicationView.PreferredLaunchWindowingMode)
 		{
 			case ApplicationViewWindowingMode.PreferredLaunchViewSize:
@@ -94,6 +106,7 @@ public sealed partial class Window
 				{
 					_peer.Width = size.Width;
 					_peer.Height = size.Height;
+					_sizeRequestPending = true;
 				}
 				break;
 			case ApplicationViewWindowingMode.FullScreen:
@@ -117,30 +130,73 @@ public sealed partial class Window
 		_coreTitleBar?.RaiseIsVisibleChanged();
 	}
 
+	void WireFullscreen()
+	{
+		if (_fullscreenWired || _peer.Widget is not Gtk.Window window)
+			return;
+		_fullscreenWired = true;
+		window.AddNotification("fullscreened", (o, a) =>
+		{
+			bool on = window.Fullscreened;
+			if (ApplicationView.IsFullScreenMode == on)
+				return;
+			ApplicationView.SyncFullScreen(on);
+			_coreTitleBar?.RaiseIsVisibleChanged();
+		});
+	}
+
 	internal bool ResizeView(Size size)
 	{
 		if (_peer.WindowState == Wpf.WindowState.Maximized)
 			return false;
 		_peer.Width = size.Width;
 		_peer.Height = size.Height;
-		// The GTK 4 Windows backend resizes a mapped window only for a size request plus a default size.
+		// The GTK 4 Windows backend resizes a mapped window only for a size request plus a default size. The request
+		// is a minimum, so it is put back to the preferred minimum once the window has the new size.
 		if (_peer.Widget is Gtk.Window window)
 		{
 			int w = (int)size.Width - Wpf.Window.FrameWidth, h = (int)size.Height - Wpf.Window.FrameHeight;
 			window.SetDefaultSize(w, h);
 			window.SetSizeRequest(w, h);
+			_sizeRequestPending = true;
+			ReleaseSizeRequest();
 		}
 		return true;
+	}
+
+	// Sets the size request back to the preferred minimum once the window has reached the requested size.
+	void ReleaseSizeRequest()
+	{
+		if (!_sizeRequestPending || _peer.Widget is not Gtk.Window window)
+			return;
+		window.GetSizeRequest(out int reqW, out int reqH);
+		if (reqW > 0 && Math.Abs(_peer.ActualWidth - Wpf.Window.FrameWidth - reqW) > 1
+			|| reqH > 0 && Math.Abs(_peer.ActualHeight - Wpf.Window.FrameHeight - reqH) > 1)
+			return;
+		_sizeRequestPending = false;
+		ApplyMinRequest(window);
+	}
+
+	void ApplyMinRequest(Gtk.Window window)
+	{
+		int w = _peer.MinWidth > 0 ? Math.Max(1, (int)_peer.MinWidth - Wpf.Window.FrameWidth) : -1;
+		int h = _peer.MinHeight > 0 ? Math.Max(1, (int)_peer.MinHeight - Wpf.Window.FrameHeight) : -1;
+		window.SetSizeRequest(w, h);
 	}
 
 	internal void SetMinSize(Size size)
 	{
 		_peer.MinWidth = Math.Max(0, size.Width);
 		_peer.MinHeight = Math.Max(0, size.Height);
+		if (!_sizeRequestPending && _peer.Widget is Gtk.Window window)
+			ApplyMinRequest(window);
 	}
 
 	internal void ApplyBackButton(bool visible, bool enabled)
 	{
+		_backVisible = visible;
+		_backEnabled = enabled;
+		UpdateBackCaption();
 		_ = _peer.Widget; // the header bar exists once the toplevel does
 		_peer.SetBackButton(visible, enabled, NavigationManager.RaiseBackRequested);
 	}
@@ -161,7 +217,35 @@ public sealed partial class Window
 		_colorProvider.LoadFromData(bar.ToCss(_shellClass));
 		// Above the caption's own style (priority 800).
 		Gtk.StyleContext.AddProviderForDisplay(display, _colorProvider, 850);
+		if (_extends)
+			RefreshCaption();
 	}
+
+	void RemoveColorProvider()
+	{
+		if (_colorProvider != null && Gdk.Display.Default is { } display)
+			Gtk.StyleContext.RemoveProviderForDisplay(display, _colorProvider);
+		_colorProvider = null;
+	}
+
+	internal void CloseByApp()
+	{
+		_appInitiatedClose = true;
+		_peer.Close();
+	}
+
+	// While the view extends into the title bar the header bar is gone: the back button moves into the host.
+	void UpdateBackCaption()
+	{
+		if (_backCaption == null)
+			return;
+		_backCaption.Visibility = _extends && _backVisible ? Wpf.Visibility.Visible : Wpf.Visibility.Collapsed;
+		_backCaption.IsEnabled = _backEnabled;
+		_coreTitleBar?.RaiseLayoutMetricsChanged();
+	}
+
+	/// <summary>The width the system back button takes at the left edge while the view extends into the title bar.</summary>
+	internal int BackButtonInset => _extends && _backVisible ? (int)CaptionButtonWidth + 2 : 0;
 
 	internal bool ExtendsContentIntoTitleBar
 	{
@@ -173,6 +257,7 @@ public sealed partial class Window
 			_extends = value;
 			AttachContent();
 			RefreshCaption();
+			UpdateBackCaption();
 			_coreTitleBar?.RaiseLayoutMetricsChanged();
 		}
 	}
@@ -194,11 +279,23 @@ public sealed partial class Window
 	public void SetTitleBar(UIElement value)
 	{
 		if (_titleBar != null)
+		{
 			_titleBar.Peer.SizeChanged -= OnTitleBarSizeChanged;
+			_titleBar.Peer.LayoutUpdated -= OnTitleBarLayoutUpdated;
+		}
 		_titleBar = value;
 		if (_titleBar != null)
+		{
 			_titleBar.Peer.SizeChanged += OnTitleBarSizeChanged;
+			_titleBar.Peer.LayoutUpdated += OnTitleBarLayoutUpdated;
+		}
 		RefreshCaption();
+	}
+
+	void OnTitleBarLayoutUpdated(object? sender, EventArgs e)
+	{
+		if (_extends && _titleBar != null)
+			MarkInteractive(_titleBar);
 	}
 
 	void OnTitleBarSizeChanged(object sender, Wpf.SizeChangedEventArgs e)
@@ -219,6 +316,7 @@ public sealed partial class Window
 			if (content != null)
 				_host.Children.Add(content);
 			_host.Children.Add(_captionButtons!);
+			_host.Children.Add(_backCaption!);
 			SetHostedContent(_host);
 		}
 		else
@@ -239,6 +337,10 @@ public sealed partial class Window
 		_captionButtons.Children.Add(minimize);
 		_captionButtons.Children.Add(_maximizeButton);
 		_captionButtons.Children.Add(close);
+		_backCaption = CaptionButton("←", () => NavigationManager.RaiseBackRequested());
+		_backCaption.HorizontalAlignment = Wpf.HorizontalAlignment.Left;
+		_backCaption.VerticalAlignment = Wpf.VerticalAlignment.Top;
+		_backCaption.Visibility = Wpf.Visibility.Collapsed;
 		_peer.StateChanged += (s, e) =>
 			_maximizeButton.Content = _peer.WindowState == Wpf.WindowState.Maximized ? "❐" : "□";
 		return new WpfC.Grid();
@@ -283,7 +385,11 @@ public sealed partial class Window
 		else
 			_chrome.CaptionHeight = Math.Max(1, height);
 		var bar = ApplicationView.TitleBar;
-		foreach (WpfC.Button button in _captionButtons!.Children)
+		var buttons = new global::System.Collections.Generic.List<WpfC.Button>();
+		foreach (WpfC.Button b in _captionButtons!.Children)
+			buttons.Add(b);
+		buttons.Add(_backCaption!);
+		foreach (var button in buttons)
 		{
 			button.Height = Math.Max(1, height);
 			button.Background = bar.ButtonBackgroundColor is { } bg ? new WpfMedia.SolidColorBrush(ToWpf(bg))
@@ -300,11 +406,12 @@ public sealed partial class Window
 	static WpfMedia.Color ToWpf(global::Windows.UI.Color c) => WpfMedia.Color.FromArgb(c.A, c.R, c.G, c.B);
 
 	// Controls inside the title bar (a search box, buttons) keep their input instead of dragging the window.
-	static void MarkInteractive(UIElement element)
+	static void MarkInteractive(UIElement element, bool root = true)
 	{
-		WpfShell.WindowChrome.SetIsHitTestVisibleInChrome(element.Peer, element is Control);
+		if (!root)
+			WpfShell.WindowChrome.SetIsHitTestVisibleInChrome(element.Peer, element is Control);
 		foreach (var child in element.LogicalChildren)
 			if (child is UIElement e)
-				MarkInteractive(e);
+				MarkInteractive(e, false);
 	}
 }

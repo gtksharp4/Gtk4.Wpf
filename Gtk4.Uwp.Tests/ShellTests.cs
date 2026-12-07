@@ -212,8 +212,8 @@ public sealed class ShellTests : GtkTestBase, IDisposable
 			view.Consolidated += (s, e) => args = e;
 			window.Close();
 			Assert.NotNull(args);
-			Assert.True(args!.IsUserInitiated);
-			Assert.False(args.IsAppInitiated);
+			Assert.True(args!.IsAppInitiated);
+			Assert.False(args.IsUserInitiated);
 		});
 	}
 
@@ -378,5 +378,159 @@ public sealed class ShellTests : GtkTestBase, IDisposable
 			Assert.Null(failure);
 			Assert.Equal(1, raised);
 		});
+	}
+
+	[Fact]
+	public void A_close_by_the_user_is_user_initiated()
+	{
+		Run(() =>
+		{
+			var window = Show();
+			ApplicationViewConsolidatedEventArgs? args = null;
+			ApplicationView.GetForCurrentView().Consolidated += (s, e) => args = e;
+			window.Peer.Close();
+			Assert.NotNull(args);
+			Assert.True(args!.IsUserInitiated);
+			Assert.False(args.IsAppInitiated);
+		});
+	}
+
+	[Fact]
+	public void A_resize_does_not_pin_the_window_as_a_minimum()
+	{
+		Run(() =>
+		{
+			ApplicationView.PreferredLaunchWindowingMode = ApplicationViewWindowingMode.PreferredLaunchViewSize;
+			ApplicationView.PreferredLaunchViewSize = new Size(400, 300);
+			var window = Show();
+			ApplicationView.PreferredLaunchWindowingMode = ApplicationViewWindowingMode.Auto;
+			try
+			{
+				var view = ApplicationView.GetForCurrentView();
+				view.SetPreferredMinSize(new Size(200, 150));
+				Assert.True(view.TryResizeView(new Size(520, 420)));
+				Assert.True(Pump(() => Math.Abs(window.Bounds.Width - 520) < 1), $"W {window.Bounds.Width}x{window.Bounds.Height}");
+				var gtk = (Gtk.Window)window.Peer.Widget!;
+				gtk.GetSizeRequest(out int w, out int h);
+				Assert.Equal(200 - System.Windows.Window.FrameWidth, w);
+				Assert.Equal(150 - System.Windows.Window.FrameHeight, h);
+				Assert.True(view.TryResizeView(new Size(560, 440)));
+				Assert.True(Pump(() => Math.Abs(window.Bounds.Width - 560) < 1 && Math.Abs(window.Bounds.Height - 440) < 1),
+					$"The window is {window.Bounds.Width}x{window.Bounds.Height}.");
+				gtk.GetSizeRequest(out w, out h);
+				Assert.Equal(200 - System.Windows.Window.FrameWidth, w);
+			}
+			finally
+			{
+				window.Close();
+			}
+		});
+	}
+
+	[Fact]
+	public void Button_colours_set_after_extending_reach_the_caption_buttons()
+	{
+		Run(() =>
+		{
+			var window = Show();
+			try
+			{
+				var core = window.CoreTitleBar;
+				core.ExtendViewIntoTitleBar = true;
+				var bar = ApplicationView.GetForCurrentView().TitleBar;
+				bar.ButtonBackgroundColor = Colors.Red;
+				bar.ButtonForegroundColor = Colors.Blue;
+				var host = (System.Windows.Controls.Grid)window.Peer.Content!;
+				var buttons = (System.Windows.Controls.StackPanel)host.Children[host.Children.Count - 2];
+				var first = (System.Windows.Controls.Button)buttons.Children[0];
+				Assert.Equal(System.Windows.Media.Colors.Red, ((System.Windows.Media.SolidColorBrush)first.Background!).Color);
+				Assert.Equal(System.Windows.Media.Colors.Blue, ((System.Windows.Media.SolidColorBrush)first.Foreground!).Color);
+			}
+			finally
+			{
+				window.Close();
+			}
+		});
+	}
+
+	[Fact]
+	public void The_back_button_stays_reachable_while_the_view_extends_into_the_title_bar()
+	{
+		Run(() =>
+		{
+			var window = Show();
+			try
+			{
+				var core = window.CoreTitleBar;
+				var manager = SystemNavigationManager.GetForCurrentView();
+				int requested = 0, metrics = 0;
+				manager.BackRequested += (s, e) => requested++;
+				core.ExtendViewIntoTitleBar = true;
+				Assert.Equal(0, core.SystemOverlayLeftInset);
+				core.LayoutMetricsChanged += (s, e) => metrics++;
+				manager.AppViewBackButtonVisibility = AppViewBackButtonVisibility.Visible;
+				Assert.True(core.SystemOverlayLeftInset > 0);
+				Assert.True(metrics > 0);
+				var host = (System.Windows.Controls.Grid)window.Peer.Content!;
+				var back = (System.Windows.Controls.Button)host.Children[host.Children.Count - 1];
+				Assert.Equal(System.Windows.Visibility.Visible, back.Visibility);
+				back.AutomationClick();
+				Assert.Equal(1, requested);
+				manager.AppViewBackButtonVisibility = AppViewBackButtonVisibility.Collapsed;
+				Assert.Equal(0, core.SystemOverlayLeftInset);
+			}
+			finally
+			{
+				window.Close();
+			}
+		});
+	}
+
+	[Fact]
+	public void The_title_and_icon_come_from_the_manifest_when_the_app_sets_none()
+	{
+		var dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "uwp-manifest-" + Guid.NewGuid().ToString("N"));
+		System.IO.Directory.CreateDirectory(System.IO.Path.Combine(dir, "Assets"));
+		System.IO.File.WriteAllBytes(System.IO.Path.Combine(dir, "Assets", "Logo.scale-200.png"), Convert.FromBase64String(
+			"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=="));
+		System.IO.File.WriteAllText(System.IO.Path.Combine(dir, "Package.appxmanifest"),
+			"<Package xmlns=\"http://schemas.microsoft.com/appx/manifest/foundation/windows10\">" +
+			"<Identity Name=\"Demo.App\" Publisher=\"CN=Demo\" Version=\"1.2.3.0\" />" +
+			"<Properties><DisplayName>Demo Title</DisplayName><PublisherDisplayName>Demo</PublisherDisplayName>" +
+			"<Logo>Assets/Logo.png</Logo></Properties><Applications><Application Id=\"App\">" +
+			"<VisualElements DisplayName=\"Demo Title\" Description=\"A demo\" Square44x44Logo=\"Assets/Logo.png\" />" +
+			"</Application></Applications></Package>");
+		var identity = new Windows.ApplicationModel.AppIdentity("Demo.App", "CN=Demo", new Version(1, 2, 3, 0), "Demo Title", "Demo")
+		{
+			Manifest = Windows.ApplicationModel.AppManifest.Load(dir),
+		};
+		Windows.ApplicationModel.AppIdentity.Override(identity);
+		try
+		{
+			Run(() =>
+			{
+				var window = Show();
+				try
+				{
+					Assert.Equal("Demo Title", window.Peer.Title);
+					Assert.NotNull(window.Peer.Icon);
+					Assert.Equal("Demo Title", Windows.ApplicationModel.Package.Current.DisplayName);
+					var view = ApplicationView.GetForCurrentView();
+					view.Title = "Mine";
+					Assert.Equal("Mine", window.Peer.Title);
+					view.Title = string.Empty;
+					Assert.Equal("Demo Title", window.Peer.Title);
+				}
+				finally
+				{
+					window.Close();
+				}
+			});
+		}
+		finally
+		{
+			Windows.ApplicationModel.AppIdentity.Override(null);
+			try { System.IO.Directory.Delete(dir, true); } catch (Exception) { }
+		}
 	}
 }
