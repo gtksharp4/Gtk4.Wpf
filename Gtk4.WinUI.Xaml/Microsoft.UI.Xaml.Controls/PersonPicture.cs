@@ -150,7 +150,11 @@ public partial class PersonPicture : Control
 		set => SetValue(ProfilePictureProperty, value);
 	}
 
+#if !GTK4_UWP
 	public PersonPictureTemplateSettings TemplateSettings => _settings;
+#endif
+
+	internal string ActualInitialsInternal { get; private set; } = string.Empty;
 
 	internal override IEnumerable<DependencyObject> LogicalChildren => new DependencyObject[] { _root };
 
@@ -204,7 +208,10 @@ public partial class PersonPicture : Control
 		double size = global::System.Math.Min(_root.Width, _root.Height);
 		string initials = ResolveInitials();
 		string shown = IsGroup ? GroupGlyph : initials.Length > 0 ? initials : PersonGlyph;
+#if !GTK4_UWP
 		_settings.ActualInitials = IsGroup ? string.Empty : initials;
+#endif
+		ActualInitialsInternal = IsGroup ? string.Empty : initials;
 		var foreground = Foreground ?? FluentBrush.Get(this, "TextFillColorPrimaryBrush");
 		_circle.Fill = Background ?? FluentBrush.Get(this, "ControlStrongFillColorDefaultBrush");
 		_text.Text = shown;
@@ -214,7 +221,9 @@ public partial class PersonPicture : Control
 		_text.FontSize = global::System.Math.Max(8, size * (glyph ? 0.4 : 0.38));
 		var picture = ProfilePicture;
 		_picture.Source = picture;
+#if !GTK4_UWP
 		_settings.ActualImageBrush = picture == null ? null! : new ImageBrush { ImageSource = picture };
+#endif
 		_pictureHost.Visibility = picture == null ? Visibility.Collapsed : Visibility.Visible;
 		_pictureHost.CornerRadius = new CornerRadius(size / 2);
 		_text.Visibility = picture == null ? Visibility.Visible : Visibility.Collapsed;

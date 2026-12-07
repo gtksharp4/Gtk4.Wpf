@@ -7,6 +7,7 @@ internal enum ProjectFramework
 {
 	Wpf,
 	WinUI,
+	Uwp,
 }
 
 /// <summary>

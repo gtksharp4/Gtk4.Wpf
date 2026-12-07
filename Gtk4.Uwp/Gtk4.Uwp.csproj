@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project Sdk="Microsoft.NET.Sdk">
+	<!--
+	  Meta-package: ships no compiled code of its own. Add one PackageReference to an unmodified UWP app to run it
+	  on GTK 4. It:
+	    1. Pulls in Gtk4.Uwp.Xaml (Windows.UI.Xaml on the engine), the shared Gtk4.WinUI.Foundation (Windows.Foundation,
+	       Windows.Storage, ...) and the markup compiler (net10.0 only, see below). It never references Gtk4.WinUI.Xaml:
+	       both XAML assemblies declare the Windows.* types of the shared sources, so an app takes one of them.
+	    2. Packs Gtk4.Uwp.props/.targets into build/ and buildTransitive/ (NuGet imports build/$(PackageId).props|.targets).
+	    3. Packs the Gtk4.Wpf.ProjectConverter tool into tools/, which Gtk4.Uwp.targets runs in Uwp mode to rewrite the
+	       consumer .csproj (a classic UWP project becomes SDK-style net10.0, UWP and MSIX opt-ins and packages removed).
+	-->
+	<PropertyGroup>
+		<PackageId>Gtk4.Uwp</PackageId>
+		<Description>Meta-package: add one PackageReference to run an existing UWP app on GTK 4 without editing controls, XAML, usings or namespaces. The package rewrites the consumer .csproj and pulls in the Gtk4.Uwp compatibility layer.</Description>
+		<GeneratePackageOnBuild>True</GeneratePackageOnBuild>
+		<PackageOutputPath>$(XFPackageOutputPath)</PackageOutputPath>
+		<!-- See Gtk4.Wpf.csproj: restore never runs the targets that set the version. -->
+		<Version>$(VersionPrefix).$(VersionSuffix)</Version>
+		<TargetFrameworks>netstandard2.0;net8.0;net10.0</TargetFrameworks>
+		<IsPackable>true</IsPackable>
+		<EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+		<IncludeBuildOutput>false</IncludeBuildOutput>
+		<IncludeSymbols>False</IncludeSymbols>
+	</PropertyGroup>
+
+	<!--
+	  The dependencies sit in the net10.0 group only. An unconverted UWP app (uap10.0.x, or net9.0-windows10.0.x) restores
+	  through the empty netstandard2.0 or net8.0 group, so its first restore succeeds without pulling the net10.0 layer
+	  and the converter can run. After conversion the app targets net10.0 and restores the real dependencies.
+	-->
+	<ItemGroup>
+		<ProjectReference Include="..\Gtk4.WinUI.Foundation\Gtk4.WinUI.Foundation.csproj" Condition="'$(TargetFramework)' == 'net10.0'" />
+		<ProjectReference Include="..\Gtk4.Uwp.Xaml\Gtk4.Uwp.Xaml.csproj" Condition="'$(TargetFramework)' == 'net10.0'" />
+		<ProjectReference Include="..\Gtk4.MarkupCompiler\Gtk4.MarkupCompiler.csproj" Condition="'$(TargetFramework)' == 'net10.0'" />
+		<!-- Build-order dependency only; see Gtk4.Wpf.csproj. -->
+		<ProjectReference Include="..\Gtk4.Wpf.ProjectConverter\Gtk4.Wpf.ProjectConverter.csproj" ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" PrivateAssets="all" Condition="'$(TargetFramework)' == 'net10.0'" />
+	</ItemGroup>
+
+	<ItemGroup>
+		<!-- Empty placeholders: NU5128 wants a lib/ folder per dependency-group TFM. -->
+		<None Include="_._" Pack="true" PackagePath="lib/net10.0/_._" />
+		<None Include="_._" Pack="true" PackagePath="lib/net8.0/_._" />
+		<None Include="_._" Pack="true" PackagePath="lib/netstandard2.0/_._" />
+		<None Include="Gtk4.Uwp.props" Pack="true" PackagePath="build/;buildTransitive/" />
+		<None Include="Gtk4.Uwp.targets" Pack="true" PackagePath="build/;buildTransitive/" />
+		<None Include="../Gtk4.Wpf.ProjectConverter/$(BaseOutputPath)$(Configuration)/net10.0/**" Pack="true" PackagePath="tools/" />
+	</ItemGroup>
+</Project>

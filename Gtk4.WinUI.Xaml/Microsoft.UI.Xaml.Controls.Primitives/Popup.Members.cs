@@ -9,8 +9,10 @@ public sealed partial class Popup
 	public static DependencyProperty ChildTransitionsProperty { get; } = DependencyProperty.Register(
 		nameof(ChildTransitions), typeof(TransitionCollection), typeof(Popup), new PropertyMetadata(null!));
 
+#if !GTK4_UWP
 	public static DependencyProperty SystemBackdropProperty { get; } = DependencyProperty.Register(
 		nameof(SystemBackdrop), typeof(SystemBackdrop), typeof(Popup), new PropertyMetadata(null!));
+#endif
 
 	/// <summary>The transitions that play on <see cref="Child"/> each time the popup opens.</summary>
 	public TransitionCollection ChildTransitions
@@ -19,12 +21,14 @@ public sealed partial class Popup
 		set => SetValue(ChildTransitionsProperty, value);
 	}
 
+#if !GTK4_UWP
 	/// <summary>Stored: a popup has no composition backdrop on GTK; the child keeps its own background.</summary>
 	public SystemBackdrop SystemBackdrop
 	{
 		get => (SystemBackdrop)GetValue(SystemBackdropProperty);
 		set => SetValue(SystemBackdropProperty, value);
 	}
+#endif
 
 	void PlayChildTransitions()
 	{

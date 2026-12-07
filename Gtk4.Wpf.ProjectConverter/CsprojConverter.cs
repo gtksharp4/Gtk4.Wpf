@@ -96,19 +96,36 @@ internal static partial class CsprojConverter
 	/// </summary>
 	/// <param name="csprojPath">Absolute path to the <c>.csproj</c>.</param>
 	/// <returns><see langword="true"/> when the file was rewritten.</returns>
-	internal static bool TryConvertFile(string csprojPath, ProjectFramework framework = ProjectFramework.Wpf)
-		=> ProjectReferenceConverter.ConvertTree(csprojPath, framework);
+	internal static bool TryConvertFile(string csprojPath, ProjectFramework framework = ProjectFramework.Wpf,
+		IList<string>? warnings = null)
+		=> ProjectReferenceConverter.ConvertTree(csprojPath, framework, warnings);
 
 	/// <summary>Converts only the given project file (no referenced projects), preserving its BOM state.</summary>
-	internal static bool TryConvertSingle(string csprojPath, ProjectFramework framework = ProjectFramework.Wpf)
+	internal static bool TryConvertSingle(string csprojPath, ProjectFramework framework = ProjectFramework.Wpf,
+		IList<string>? warnings = null)
 	{
 		var bytes = File.ReadAllBytes(csprojPath);
 		var hadBom = bytes.Length >= 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF;
 
 		var content = File.ReadAllText(csprojPath);
-		var result = framework == ProjectFramework.WinUI
-			? TransformWinUI(content, out var changed)
-			: Transform(content, out changed);
+		string result;
+		bool changed;
+		if (framework == ProjectFramework.WinUI)
+			result = TransformWinUI(content, out changed);
+		else if (framework == ProjectFramework.Uwp)
+		{
+			var local = new List<string>();
+			result = TransformUwp(content, out changed, local, Path.GetDirectoryName(csprojPath), csprojPath);
+			const string tool = "Gtk4.Wpf.ProjectConverter : ";
+			foreach (var line in local)
+			{
+				warnings?.Add(line.StartsWith(tool, StringComparison.Ordinal)
+					? csprojPath + " : " + line.Substring(tool.Length)
+					: line);
+			}
+		}
+		else
+			result = Transform(content, out changed);
 		if (changed)
 			File.WriteAllText(csprojPath, result, new UTF8Encoding(encoderShouldEmitUTF8Identifier: hadBom));
 

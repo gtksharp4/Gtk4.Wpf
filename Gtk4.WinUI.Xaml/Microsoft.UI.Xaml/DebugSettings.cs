@@ -88,6 +88,8 @@ public sealed class DebugSettings
 	{
 		if (IsXamlResourceReferenceTracingEnabled)
 			global::System.Diagnostics.Debug.WriteLine(message);
+#if !GTK4_UWP
 		XamlResourceReferenceFailed?.Invoke(this, new XamlResourceReferenceFailedEventArgs(message));
+#endif
 	}
 }

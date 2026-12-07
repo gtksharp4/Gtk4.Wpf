@@ -33,8 +33,10 @@ public partial class FlyoutBase
 	public static DependencyProperty ShouldConstrainToRootBoundsProperty { get; } = DependencyProperty.Register(
 		nameof(ShouldConstrainToRootBounds), typeof(bool), typeof(FlyoutBase), new PropertyMetadata(true));
 
+#if !GTK4_UWP
 	public static DependencyProperty SystemBackdropProperty { get; } = DependencyProperty.Register(
 		nameof(SystemBackdrop), typeof(SystemBackdrop), typeof(FlyoutBase), new PropertyMetadata(null!));
+#endif
 
 	/// <summary>
 	/// Whether the flyout takes keyboard focus when it opens as a light-dismiss overlay (the default). False leaves the
@@ -101,12 +103,14 @@ public partial class FlyoutBase
 	/// <summary>Always true: see <see cref="ShouldConstrainToRootBounds"/>.</summary>
 	public bool IsConstrainedToRootBounds => true;
 
+#if !GTK4_UWP
 	/// <summary>Stored: the flyout surface keeps its theme fill; a flyout has no composition backdrop on GTK.</summary>
 	public SystemBackdrop SystemBackdrop
 	{
 		get => (SystemBackdrop)GetValue(SystemBackdropProperty);
 		set => SetValue(SystemBackdropProperty, value);
 	}
+#endif
 
 	/// <summary>
 	/// Runs the first enabled keyboard accelerator in the content of the open flyout that matches the key and

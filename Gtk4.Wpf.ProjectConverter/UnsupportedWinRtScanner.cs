@@ -7,7 +7,7 @@ namespace Gtk4.Wpf.ProjectConverter;
 /// front instead of failing with a bare "namespace does not exist". The list is documented in
 /// <c>docs/winui/unsupported-apis.md</c>; each rule is a namespace or a type, matched as a prefix on name segments.
 /// </summary>
-static class UnsupportedWinRtScanner
+static partial class UnsupportedWinRtScanner
 {
 	public const string Code = "GTK4WINUI001";
 
@@ -324,10 +324,12 @@ static class UnsupportedWinRtScanner
 	public sealed record Finding(string File, int Line, int Column, string Name, string Rule, string Reason);
 
 	/// <summary>The rule that covers <paramref name="name"/>, or null when it is not known to be unsupported.</summary>
-	internal static (string Prefix, string Reason)? Match(string name)
+	internal static (string Prefix, string Reason)? Match(string name) => Match(name, WinUIProfile);
+
+	internal static (string Prefix, string Reason)? Match(string name, Profile profile)
 	{
 		(string Prefix, string Reason)? best = null;
-		foreach (var rule in Rules)
+		foreach (var rule in profile.Rules)
 		{
 			var covered = name.Length == rule.Prefix.Length
 				? name == rule.Prefix
@@ -335,15 +337,16 @@ static class UnsupportedWinRtScanner
 			if (covered && (best == null || rule.Prefix.Length > best.Value.Prefix.Length))
 				best = rule;
 		}
-		if (best != null && (Array.IndexOf(PartialNamespaces, name) >= 0 || ImplementedTypes.Any(t => name == t
+		if (best != null && (profile.IsImplementedNamespace(name) || profile.ImplementedTypes.Any(t => name == t
 			|| name.StartsWith(t + ".", StringComparison.Ordinal))))
 			return null;
 		return best;
 	}
 
 	/// <summary>Scans C# source text, reporting each unsupported reference once per line.</summary>
-	public static IEnumerable<Finding> ScanSource(string file, string text)
+	public static IEnumerable<Finding> ScanSource(string file, string text, Profile? profile = null)
 	{
+		profile ??= WinUIProfile;
 		var lines = text.Split('\n');
 		var inBlockComment = false;
 		for (var i = 0; i < lines.Length; i++)
@@ -356,7 +359,7 @@ static class UnsupportedWinRtScanner
 				: _qualified.Matches(line).Select(m => m.Groups["name"]).ToArray();
 			foreach (var group in candidates)
 			{
-				var rule = Match(group.Value);
+				var rule = Match(group.Value, profile);
 				if (rule == null || !reported.Add(rule.Value.Prefix))
 					continue;
 				yield return new Finding(file, i + 1, group.Index + 1, group.Value, rule.Value.Prefix, rule.Value.Reason);
@@ -365,7 +368,7 @@ static class UnsupportedWinRtScanner
 	}
 
 	/// <summary>Scans every .cs file under the project directory, skipping build output and hidden folders.</summary>
-	public static IReadOnlyList<Finding> ScanProject(string projectFile)
+	public static IReadOnlyList<Finding> ScanProject(string projectFile, Profile? profile = null)
 	{
 		var root = Path.GetDirectoryName(Path.GetFullPath(projectFile))!;
 		var findings = new List<Finding>();
@@ -374,7 +377,7 @@ static class UnsupportedWinRtScanner
 			var relative = Path.GetRelativePath(root, file);
 			if (IsBuildOutput(relative))
 				continue;
-			findings.AddRange(ScanSource(file, File.ReadAllText(file)));
+			findings.AddRange(ScanSource(file, File.ReadAllText(file), profile));
 		}
 		return findings;
 	}
@@ -383,15 +386,17 @@ static class UnsupportedWinRtScanner
 	/// Prints MSBuild-format diagnostics for <paramref name="projectFile"/> and returns the exit code: 0, or 1 when
 	/// <paramref name="severity"/> is "error" and something was found.
 	/// </summary>
-	public static int Run(string projectFile, string severity, TextWriter output)
+	public static int Run(string projectFile, string severity, TextWriter output, Profile? profile = null)
 	{
 		if (string.Equals(severity, "none", StringComparison.OrdinalIgnoreCase))
 			return 0;
+		profile ??= WinUIProfile;
 		var kind = string.Equals(severity, "error", StringComparison.OrdinalIgnoreCase) ? "error" : "warning";
-		var findings = ScanProject(projectFile);
+		var findings = ScanProject(projectFile, profile);
 		foreach (var f in findings)
 			output.WriteLine(
-				$"{f.File}({f.Line},{f.Column}): {kind} {Code}: '{f.Name}' is not supported by Gtk4.WinUI: {f.Reason}. See {DocPath}.");
+				$"{f.File}({f.Line},{f.Column}): {kind} {profile.Code}: '{f.Name}' is not supported by {profile.Product}: "
+				+ $"{f.Reason}. See {profile.DocPath}.");
 		return kind == "error" && findings.Count > 0 ? 1 : 0;
 	}
 

@@ -8,7 +8,6 @@ namespace Gtk4.MarkupCompiler.WinUI
 	/// <summary>Turns an attribute string into a C# expression of a property's type.</summary>
 	static class WinUIValues
 	{
-		internal const string Xaml = "global::Microsoft.UI.Xaml.";
 
 		internal static string Literal(string s)
 		{
@@ -68,6 +67,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 		/// </summary>
 		internal static string Convert(string text, Type type, DpSymbolResolver resolver, Func<string, Exception> error)
 		{
+			string xaml = "global::" + resolver.Ui + ".";
 			type = Unwrap(type);
 			string full = type?.FullName;
 			if (full == null || full == "System.Object" || full == "System.String") return Literal(text);
@@ -92,11 +92,14 @@ namespace Gtk4.MarkupCompiler.WinUI
 						throw error("'" + text + "' is not an integer.");
 					return l.ToString(CultureInfo.InvariantCulture);
 				case "Microsoft.UI.Xaml.Thickness":
-					return Four("Thickness", text, error);
+				case "Windows.UI.Xaml.Thickness":
+					return Four(xaml, "Thickness", text, error);
 				case "Microsoft.UI.Xaml.CornerRadius":
-					return Four("CornerRadius", text, error, twoAllowed: false);
+				case "Windows.UI.Xaml.CornerRadius":
+					return Four(xaml, "CornerRadius", text, error, twoAllowed: false);
 				case "Microsoft.UI.Xaml.GridLength":
-					return GridLength(text, error);
+				case "Windows.UI.Xaml.GridLength":
+					return GridLength(xaml, text, error);
 			}
 
 			if (type.IsEnum)
@@ -115,11 +118,11 @@ namespace Gtk4.MarkupCompiler.WinUI
 			}
 
 			string gt = Global(type);
-			return "(" + gt + ")" + Xaml + "Markup.XamlBindingHelper.ConvertValue(typeof(" + gt + "), "
+			return "(" + gt + ")" + xaml + "Markup.XamlBindingHelper.ConvertValue(typeof(" + gt + "), "
 				+ Literal(text) + ")";
 		}
 
-		static string Four(string type, string text, Func<string, Exception> error,
+		static string Four(string xaml, string type, string text, Func<string, Exception> error,
 			bool twoAllowed = true)
 		{
 			string[] p = Parts(text);
@@ -130,19 +133,19 @@ namespace Gtk4.MarkupCompiler.WinUI
 			else if (n.Length == 2 && twoAllowed) args = n[0] + ", " + n[1] + ", " + n[0] + ", " + n[1];
 			else if (n.Length == 4) args = string.Join(", ", n);
 			else throw error("'" + text + "' is not a valid " + type + ".");
-			return "new " + Xaml + type + "(" + args + ")";
+			return "new " + xaml + type + "(" + args + ")";
 		}
 
-		static string GridLength(string text, Func<string, Exception> error)
+		static string GridLength(string xaml, string text, Func<string, Exception> error)
 		{
 			string t = text.Trim();
-			if (t.Equals("Auto", StringComparison.OrdinalIgnoreCase)) return Xaml + "GridLength.Auto";
+			if (t.Equals("Auto", StringComparison.OrdinalIgnoreCase)) return xaml + "GridLength.Auto";
 			if (t.EndsWith("*", StringComparison.Ordinal))
 			{
 				string factor = t.Length == 1 ? "1" : Number(t.Substring(0, t.Length - 1), false, error);
-				return "new " + Xaml + "GridLength(" + factor + ", " + Xaml + "GridUnitType.Star)";
+				return "new " + xaml + "GridLength(" + factor + ", " + xaml + "GridUnitType.Star)";
 			}
-			return "new " + Xaml + "GridLength(" + Number(t, false, error) + ")";
+			return "new " + xaml + "GridLength(" + Number(t, false, error) + ")";
 		}
 	}
 }

@@ -13,7 +13,7 @@ namespace Microsoft.UI.Xaml
 namespace Microsoft.UI.Xaml.Markup
 {
 	/// <summary>The base of a custom markup extension: <c>{local:MyExtension Arg=1}</c> calls <see cref="ProvideValue()"/>.</summary>
-	public class MarkupExtension
+	public partial class MarkupExtension
 	{
 		public MarkupExtension()
 		{

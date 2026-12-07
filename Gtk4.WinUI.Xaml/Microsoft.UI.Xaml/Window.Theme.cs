@@ -12,9 +12,12 @@ public partial class Window
 	// stands in for a SystemBackdrop; it is also the root text inherits its Foreground from.
 	internal void ApplyThemeBackground()
 	{
+#if !GTK4_UWP
 		if (_backdrop != null)
 			_peer.Background = Media.BackdropFallback.BrushFor(_backdrop)!;
-		else if (FluentResources.TryGet("SolidBackgroundFillColorBaseBrush", ThemeResources.AppTheme, out var brush))
+		else
+#endif
+		if (FluentResources.TryGet("SolidBackgroundFillColorBaseBrush", ThemeResources.AppTheme, out var brush))
 			_peer.Background = ((Media.Brush)brush).ToWpf();
 		_peer.Foreground = ThemeResources.TextBrush(ThemeResources.AppTheme)!;
 	}

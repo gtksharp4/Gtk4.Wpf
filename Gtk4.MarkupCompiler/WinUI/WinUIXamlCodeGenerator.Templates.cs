@@ -14,9 +14,9 @@ namespace Gtk4.MarkupCompiler.WinUI
 		// assembly; the real public surface has no way to attach a factory).
 		sealed partial class Session
 		{
-			const string DataTemplateFq = Ui + ".DataTemplate";
-			const string ItemsPanelTemplateFq = Ui + ".Controls.ItemsPanelTemplate";
-			const string TemplateRuntime = "global::Microsoft.UI.Xaml.Markup.GtkTemplateRuntime";
+			string DataTemplateFq => Ui + ".DataTemplate";
+			string ItemsPanelTemplateFq => Ui + ".Controls.ItemsPanelTemplate";
+			string TemplateRuntime => Xaml + "Markup.GtkTemplateRuntime";
 
 			// The C# expression of the page instance (the object whose handlers and resources a template reaches).
 			string _pageExpr = "this";
@@ -33,7 +33,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 			bool _usesTemplate;
 			readonly List<List<string>> _nestedTemplates = new List<List<string>>();
 
-			static bool IsTemplateType(string fq) => fq == DataTemplateFq || fq == ItemsPanelTemplateFq;
+			bool IsTemplateType(string fq) => fq == DataTemplateFq || fq == ItemsPanelTemplateFq;
 
 			string EmitTemplate(XElement e, string fq)
 			{
@@ -89,7 +89,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 				lines.Add("sealed class " + _class);
 				lines.Add("{");
 				lines.Add("\treadonly " + _ownerType + " __owner;");
-				lines.Add("\tglobal::Microsoft.UI.Xaml.FrameworkElement __rootElement;");
+				lines.Add("\tglobal::" + Ui + ".FrameworkElement __rootElement;");
 				if (dataType != null)
 				{
 					lines.Add("\t" + dataType + " __item { get { return __rootElement != null && __rootElement.DataContext is "
@@ -104,7 +104,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 				}
 				lines.Add("\treadonly object[] __outerScopes;");
 				lines.Add("\tpublic " + _class + "(" + _ownerType + " owner, object[] scopes) { __owner = owner; __outerScopes = scopes; }");
-				lines.Add("\tpublic global::Microsoft.UI.Xaml.FrameworkElement Build()");
+				lines.Add("\tpublic global::" + Ui + ".FrameworkElement Build()");
 				lines.Add("\t{");
 				if (_usesXBind)
 					lines.Add("\t\tthis.Bindings = new __GFBindings();");

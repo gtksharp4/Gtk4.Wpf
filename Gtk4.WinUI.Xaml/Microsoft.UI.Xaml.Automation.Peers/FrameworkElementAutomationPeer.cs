@@ -70,7 +70,9 @@ public partial class FrameworkElementAutomationPeer : AutomationPeer
 		Slider s => PeerText.Of(s.Header),
 		ToggleSwitch s => PeerText.Of(s.Header),
 		ComboBox c => PeerText.Of(c.Header),
+#if !GTK4_UWP
 		Expander e => PeerText.Of(e.Header),
+#endif
 		ButtonBase b => PeerText.Of(b.Content),
 		SelectorItem i => PeerText.Of(i.Content),
 		NavigationViewItemBase n => PeerText.Of(n.Content),

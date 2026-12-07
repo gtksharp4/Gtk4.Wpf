@@ -12,6 +12,10 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <EmbeddedResource Include="UwpImplementedTypes.txt" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="Gtk4.Wpf.ProjectConverter.Tests" Key="$(Gtk4FormsPublicKey)" />
   </ItemGroup>
 

@@ -67,7 +67,11 @@ sealed class StateTriggerHost
 		var window = FindWindow();
 		if (window != null)
 		{
+#if GTK4_UWP
+			WindowSizeChangedEventHandler handler =
+#else
 			global::Windows.Foundation.TypedEventHandler<object, WindowSizeChangedEventArgs> handler =
+#endif
 				(s, e) => PushWindowSize(e.Size.Width, e.Size.Height);
 			window.SizeChanged += handler;
 			_detachWindow = () => window.SizeChanged -= handler;

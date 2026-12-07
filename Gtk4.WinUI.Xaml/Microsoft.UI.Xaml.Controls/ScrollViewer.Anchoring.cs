@@ -150,7 +150,11 @@ public sealed partial class ScrollViewer : IScrollAnchorProvider
 	{
 		if (_anchorCandidates.Count > 0 || _anchorRequested != null)
 			return true;
+#if GTK4_UWP
+		_hasRepeaters ??= false;
+#else
 		_hasRepeaters ??= Content is UIElement content && ItemsRepeaterScrollHost.Repeaters(content).Any();
+#endif
 		return _hasRepeaters.Value;
 	}
 
@@ -220,9 +224,11 @@ public sealed partial class ScrollViewer : IScrollAnchorProvider
 	IList<UIElement> AnchorCandidates()
 	{
 		var candidates = new List<UIElement>(_anchorCandidates);
+#if !GTK4_UWP
 		if (Content is UIElement content)
 			foreach (var repeater in ItemsRepeaterScrollHost.Repeaters(content))
 				candidates.AddRange(repeater.RealizedElements);
+#endif
 		return candidates;
 	}
 

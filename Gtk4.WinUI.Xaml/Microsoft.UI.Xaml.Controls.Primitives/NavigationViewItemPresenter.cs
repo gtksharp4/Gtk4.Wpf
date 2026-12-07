@@ -10,13 +10,17 @@ public class NavigationViewItemPresenter : ContentControl
 {
 	const double DefaultCompactPaneLength = 48;
 
+#if !GTK4_UWP
 	readonly NavigationViewItemPresenterTemplateSettings _templateSettings =
 		new NavigationViewItemPresenterTemplateSettings();
+#endif
 
 	public NavigationViewItemPresenter()
 	{
 		UpdateCompactPaneLength(DefaultCompactPaneLength);
+#if !GTK4_UWP
 		SetValue(TemplateSettingsProperty, _templateSettings);
+#endif
 		Loaded += (s, e) => FollowNavigationView();
 		Unloaded += (s, e) => StopFollowing();
 	}
@@ -72,7 +76,9 @@ public class NavigationViewItemPresenter : ContentControl
 	/// <summary>Sets the icon column widths from the compact pane length of the owning navigation view.</summary>
 	internal void UpdateCompactPaneLength(double compactPaneLength)
 	{
+#if !GTK4_UWP
 		_templateSettings.IconWidth = compactPaneLength;
 		_templateSettings.SmallerIconWidth = global::System.Math.Max(0, compactPaneLength - 8);
+#endif
 	}
 }

@@ -22,9 +22,13 @@ public static class GtkMarkupExtensionRuntime
 		object? value = extension;
 		if (extension is MarkupExtension markup)
 		{
+#if GTK4_UWP
+			value = markup.ProvideValueUwp();
+#else
 			var targetProperty = declaringType == null || property == null
 				? null : new ProvideValueTargetProperty(declaringType, property, valueType);
 			value = markup.ProvideValueCore(new ServiceProvider(target, targetProperty, root));
+#endif
 		}
 		return Convert(value, valueType);
 	}

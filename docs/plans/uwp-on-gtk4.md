@@ -1,6 +1,6 @@
 # Plan: extend Gtk4.Wpf to run unmodified UWP applications
 
-Status: proposal, nothing implemented. The figures under "Measured starting point" were measured on 2026-12-06 from the
+Status: phase 1 implemented in wave 1 (see "Progress (living)" at the end); phases 2 onwards are proposals. The figures under "Measured starting point" were measured on 2026-12-06 from the
 reference packages in the NuGet cache. Claims about UWP behaviour beyond that metadata come from knowledge of the
 platform and are marked "verify" where phase 0 must confirm them.
 
@@ -134,6 +134,10 @@ Front ends:
   - `Microsoft.NETCore.UniversalWindowsPlatform`, the .NET Native properties and `ProjectTypeGuids` are dropped;
   - `Microsoft.UI.Xaml` 2.x maps to `Gtk4.Uwp.WinUI2`;
   - known UWP-only packages are reported, not silently dropped.
+  - Asset copying: the classic rewrite adds `CopyToOutputDirectory=PreserveNewest` to `Content` items, but the SDK-style
+    path leaves `Content`/`Assets` as written (a plain `Microsoft.NET.Sdk` project does not copy them). The `Gtk4.Uwp`
+    package targets (a later lane) must copy `Content` items and `Assets**` for both shapes; until then a converted
+    .NET 9 UWP app does not find its assets next to the executable.
 
 Rejected alternatives:
 - **Fork `Gtk4.WinUI.Xaml`:** it doubles the maintenance of 582 files, and the two would diverge.
@@ -311,3 +315,61 @@ These are estimates, not measurements; the phase 0 census should replace them.
 3. Move the `Windows.*` types out of `Gtk4.WinUI.Xaml` into `Gtk4.WinRT.Platform` (WinUI suites green).
 4. Run the classic Blank App template through a minimal converter path to size the non-SDK rewrite.
 5. Review this plan, and settle the architecture decision before the shared-source split touches WinUI.
+
+## Follow-ups
+
+- Real `x:DeferLoadStrategy`/`x:Load` deferral: a `FindName`/`UnloadObject` hook in `Gtk4.Uwp.Xaml`, after which the markup
+  generator can emit a deferred element detached or collapsed until it is realized (today it is created eagerly and visible).
+
+## Progress (living)
+
+### Wave 1: phase 0 and phase 1 (2026-12-07)
+
+Four lanes ran in parallel and were merged into `uwp/wave1`, which an integration step then finished.
+
+| Lane | What it did |
+|---|---|
+| `p0-census` | `tools/WinUICensus --framework Uwp` (classic project reader, XAML glue, third-party binary census), the census [`docs/uwp/census.md`](../uwp/census.md) / [`census.json`](../uwp/census.json), the WinUI 2 keep list, [`phase0.md`](../uwp/phase0.md), the corpus submodules (Windows-universal-samples, the orders-database app, the Xaml Controls Gallery `winui2` branch). Reference captures were deferred. |
+| `p1-core` | The namespace map generated from the real metadata, the token-based source rewriter and the `MapSourcesTask` MSBuild task (`tools/Gtk4.Uwp.BuildTasks`, `build/uwp/`), `Gtk4.Uwp.Xaml` compiled from the shared sources with the UWP `Window`, `CoreDispatcher`, `CoreWindow`, `Application.Suspending`, `Gtk4.Uwp.Conformance.Tests` (conformance, sealedness, purity, package independence, generated support matrix, known differences) and `Gtk4.Uwp.Tests` (real-GTK smoke tests). |
+| `p1-markup` | `Gtk4Framework=Uwp` as an option set of the WinUI front end (`Windows.UI.Xaml` names, UWP `Main`, WinUI 2 by namespace, contract table for conditional XAML, `x:DeferLoadStrategy`/`x:Load`, GF004 hint), tested against the real UWP reference metadata ([`uwp/markup-compiler.md`](../uwp/markup-compiler.md)). |
+| `p1-converter` | `--framework Uwp` of the project converter for SDK-style and classic projects (rewrite to SDK style, UWP-only package warnings `GTK4UWP101..106`, refusal of `project.json` / `packages.config`, sibling conversion) with the two Blank App fixtures. |
+| integration | The `Gtk4.Uwp` package (props, targets, converter run, `Content`/`.resw` copy, `GTK4UWP001` scan with a UWP profile and the generated implemented-type list), the census gate and `unsupported-apis.md`, `Gtk4.UwpSample`, `UwpConversionBuildAndRunTests`, `scripts/uwp/hello-gate-linux.sh`, solution, filter and CI wiring, docs. |
+
+**Deviation from the plan.** The plan moves the `Windows.*` types into a `Gtk4.WinRT.Platform` assembly. Wave 1 did not:
+the `Windows.*` types (Foundation, Storage, ApplicationModel, UI.Core ...) are compiled into **both** `Gtk4.WinUI.Xaml` and
+`Gtk4.Uwp.Xaml` from the same sources. An app references one of them, so the two copies never meet, and no WinUI
+surface moved. `Gtk4.Uwp` never references `Gtk4.WinUI.Xaml` (`PackageIndependenceTests`). The move is still the clean
+end state if a project ever needs both layers at once.
+
+**Measured at the end of wave 1.**
+
+- Support matrix (`docs/uwp/support-matrix.md`, 1,425 real types in scope): 965 implemented, 110 partial, 350 unsupported
+  (the unsupported ones are mostly `Windows.UI.Xaml.Controls.Maps`, `Windows.ApplicationModel.Activation` contract types
+  and `Windows.UI.Core` animation and preview types).
+- Census (hand-written code): 246 UWP projects, 1,614 C# files, 1,035 XAML files, 1,923 framework types and 7,118
+  members used; 332 distinct `Windows.UI.Xaml*` types, 287 of them with a WinUI 3 twin. The census gate has 35
+  listed gaps (types and members), each with a reason in [`unsupported-apis.md`](../uwp/unsupported-apis.md).
+- Conformance: 9 accepted known differences ([`known-differences.txt`](../uwp/known-differences.txt)).
+- Gate: the Blank App (App, MainPage, assets, manifest, `.resw`) converts, builds and shows its page through
+  `Window.Current` on Windows (SDK-style .NET 9 shape with `dotnet build`; classic shape under Visual Studio's MSBuild)
+  and on Linux (.NET 9 shape in a container under Xvfb).
+
+**Open gaps for wave 2**
+
+1. **Classic projects and `dotnet build`.** A classic UWP project cannot be evaluated by `dotnet build` (it imports the
+   Visual Studio Windows XAML targets), so the first build needs Visual Studio's MSBuild or the converter by hand; on Linux
+   and macOS the classic shape needs the converter by hand. The converter could be offered as a `dotnet tool`.
+2. **`CoreWindow` input** (`KeyDown`, `PointerPressed`, `GetKeyState`), `CoreApplication`/`CreateNewView`,
+   `ApplicationView`, `DisplayInformation`, `Application.OnBackgroundActivated`/`RequiresPointerMode`: listed in the census gate.
+3. **Services with no GTK equivalent yet:** background tasks, toast notifications, media capture, `DataWriter`,
+   `CryptographicBuffer`, the WinRT XML DOM, known libraries.
+4. **WinUI 2** (`Microsoft.UI.Xaml` 2.x: `NavigationView`, `TabView`, `InfoBar`, `NumberBox`, `XamlControlsResources`): the
+   keep list exists, the package mapping (`Gtk4.Uwp.WinUI2`) does not.
+5. **Third-party UWP packages** (Community Toolkit, Win2D, behaviors) are reported and removed by the conversion, not
+   replaced.
+6. **Reference captures** of the corpus from a real UWP build, and the pixel ratchet for UWP; the default-style licence
+   question of the plan (risk 5) is unchanged.
+7. **Real `x:DeferLoadStrategy`/`x:Load` deferral** (elements are created eagerly today), and the `Gtk4.WinRT.Platform`
+   split, if it is wanted.
+8. The census and the corpus compile with errors (`census.md`: 772 in the samples); the corpus pages are not yet compiled
+   in process by `Gtk4.Uwp.Tests` as the WinUI Gallery pages are.

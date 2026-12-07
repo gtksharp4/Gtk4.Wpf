@@ -91,8 +91,10 @@ public partial class UIElement
 			}
 			if (element is Controls.ScrollViewer viewer)
 				viewer.Reveal(args);
+#if !GTK4_UWP
 			else if (element is Controls.ScrollView view)
 				view.Reveal(args);
+#endif
 		}
 	}
 }

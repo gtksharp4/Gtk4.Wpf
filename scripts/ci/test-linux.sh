@@ -51,13 +51,17 @@ dotnet pack Gtk4.Wpf/Gtk4.Wpf.csproj -c Debug --no-build
 # below restores Gtk4.WinUI from this feed, so its dependency packages are packed too (a multi-targeted project
 # packs from its own outer pack; --no-build reuses the build above).
 echo "== pack the Gtk4.WinUI dependencies =="
-for proj in Gtk4.WindowsBase Gtk4.PresentationFramework Gtk4.MarkupCompiler Gtk4.WinUI.Foundation Gtk4.WinUI.Xaml; do
+for proj in Gtk4.WindowsBase Gtk4.PresentationFramework Gtk4.MarkupCompiler Gtk4.WinUI.Foundation Gtk4.WinUI.Xaml Gtk4.Uwp.Xaml; do
   dotnet pack "$proj/$proj.csproj" -c Debug --no-build
 done
 
 # Gtk4WinUIPackedNuspecTests inspects the WinUI drop-in package, packed the same way.
 echo "== pack Gtk4.WinUI =="
 dotnet pack Gtk4.WinUI/Gtk4.WinUI.csproj -c Debug --no-build
+
+# Gtk4UwpPackedNuspecTests inspects the UWP drop-in package, packed the same way.
+echo "== pack Gtk4.Uwp =="
+dotnet pack Gtk4.Uwp/Gtk4.Uwp.csproj -c Debug --no-build
 
 echo "== Wpf.ProjectConverter unit tests =="
 run_annotated "Linux ProjectConverter.Tests" \
@@ -71,6 +75,10 @@ run_annotated "Linux WinUI.Foundation.Tests" dotnet test Gtk4.WinUI.Foundation.T
 # The WPF layer public API against the real Microsoft.WindowsDesktop.App.Ref metadata (restores on any OS).
 echo "== Wpf.Conformance tests =="
 run_annotated "Linux Wpf.Conformance.Tests" dotnet test Gtk4.Wpf.Conformance.Tests -c Debug --no-build --logger trx || failed=1
+
+# The UWP layer: the source-mapping rewriter, the namespace map and the public API against the real UWP metadata.
+echo "== Uwp.Conformance tests =="
+run_annotated "Linux Uwp.Conformance.Tests" dotnet test Gtk4.Uwp.Conformance.Tests -c Debug --no-build --logger trx || failed=1
 
 echo "== WinUI MarkupCompiler unit tests =="
 run_annotated "Linux WinUI.MarkupCompiler.Tests" dotnet test Gtk4.WinUI.MarkupCompiler.Tests -c Debug --no-build --logger trx || failed=1
@@ -174,6 +182,15 @@ run_winui_ui_tests() {
 }
 run_annotated "Linux WinUI.Testing.Tests" run_winui_ui_tests || failed=1
 
+# The UWP smoke tests on real GTK 4 widgets, under the same Xvfb setup.
+echo "== Uwp tests (real GTK 4 widgets, headless under Xvfb) =="
+run_uwp_tests() {
+  GDK_BACKEND=x11 XF_GTK_REQUIRE_NATIVE=1 GSETTINGS_BACKEND=memory \
+    xvfb-run -a --server-args="-screen 0 1280x1024x24" \
+      dotnet test Gtk4.Uwp.Tests -c Debug --no-build --logger trx
+}
+run_annotated "Linux Uwp.Tests" run_uwp_tests || failed=1
+
 # The WinUI census tool: portable (it compiles a stand-in SDK in memory), no GTK and no display. It is not
 # in the solution, so this builds it.
 echo "== WinUICensus tests =="
@@ -184,5 +201,9 @@ run_annotated "Linux WinUICensus.Tests" dotnet test tools/WinUICensus.Tests -c D
 # wait (the script times its first build), and a non-zero exit (4 = converted by hand only) fails the job.
 echo "== WinUI drop-in end-to-end gate =="
 WINUI_GATE_NUGET_CACHE="${NUGET_PACKAGES:-$HOME/.nuget/packages}" bash scripts/winui/hello-gate-linux.sh || failed=1
+
+# The same gate for the UWP layer: the Blank App (.NET 9 style project) gets Gtk4.Uwp, converts, builds and runs.
+echo "== UWP drop-in end-to-end gate =="
+UWP_GATE_NUGET_CACHE="${NUGET_PACKAGES:-$HOME/.nuget/packages}" bash scripts/uwp/hello-gate-linux.sh || failed=1
 
 exit "$failed"

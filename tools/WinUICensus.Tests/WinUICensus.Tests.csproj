@@ -18,6 +18,11 @@
 	</ItemGroup>
 
 	<ItemGroup>
+		<!-- Metadata only (never compiled against): the WinUI 2 winmd read by WinUI2PackageTests and the keep list. -->
+		<PackageDownload Include="Microsoft.UI.Xaml" Version="[2.8.7]" />
+	</ItemGroup>
+
+	<ItemGroup>
 		<ProjectReference Include="..\WinUICensus\WinUICensus.csproj" />
 		<Using Include="Xunit" />
 	</ItemGroup>

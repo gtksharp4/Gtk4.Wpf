@@ -23,6 +23,11 @@
     <EmbeddedResource Include="Resources/MainWindow.xaml.cs"><LogicalName>MainWindow.xaml.cs</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="Resources/AssemblyInfo.cs"><LogicalName>AssemblyInfo.cs</LogicalName></EmbeddedResource>
     <EmbeddedResource Include="Resources/WinUI/**" LogicalName="WinUI/%(RecursiveDir)%(Filename)%(Extension)" />
+    <!-- The UWP Blank App of Gtk4.UwpSample (sources, assets, manifest) with the converter fixtures' project files. -->
+    <EmbeddedResource Include="Resources/Uwp/App1.csproj" LogicalName="Uwp/App1.csproj" />
+    <EmbeddedResource Include="Resources/UwpNet9/App1.csproj" LogicalName="UwpNet9Project/App1.csproj" />
+    <EmbeddedResource Include="../Gtk4.UwpSample/**" Exclude="../Gtk4.UwpSample/*.csproj;../Gtk4.UwpSample/bin/**;../Gtk4.UwpSample/obj/**;../Gtk4.UwpSample/bin-wsl/**;../Gtk4.UwpSample/obj-wsl/**"
+                      LogicalName="Uwp/%(RecursiveDir)%(Filename)%(Extension)" Link="Resources/UwpSample/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

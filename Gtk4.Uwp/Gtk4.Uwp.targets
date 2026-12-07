@@ -1,0 +1,102 @@
+<Project>
+  <!--
+    Gtk4UwpConvertProject - runs before the first build after the consumer adds this package.
+    A classic (non-SDK) UWP project is rewritten to an SDK-style net10.0 project; an SDK-style UWP project (UseUwp,
+    net9.0-windows10.0.x) collapses its TFM to net10.0. The UWP and MSIX opt-ins (UseUwp, EnableMsixTooling,
+    TargetPlatform*, runtime identifiers) and the UWP tooling packages are removed; OutputType, the manifest and the
+    assets stay. The converter prints what it could not carry over as GTK4UWP101..106 warnings.
+
+    The converter rewrites the consumer .csproj on disk, but this build was already evaluated as a UWP project (the
+    UWP targets are loaded), so it cannot continue. The converter returns exit code 10 when it changed the project;
+    the build stops with an actionable message and the next build evaluates the converted project and compiles
+    against Gtk4.Uwp. Exit 0 = already converted, the build proceeds. Exit 20 = the project was refused and is
+    untouched (project.json, packages.config, Visual Basic or a non-UWP .NET Framework project).
+
+    Skipped during design-time builds and when the consumer sets SkipGtkFormsConvert=true.
+  -->
+  <Target Name="Gtk4UwpConvertProject" BeforeTargets="BeforeBuild"
+          Condition="'$(DesignTimeBuild)' != 'true' and '$(SkipGtkFormsConvert)' != 'true'">
+    <Exec Command='dotnet "$(MSBuildThisFileDirectory)../tools/Gtk4.Wpf.ProjectConverter.dll" --convert-project "$(MSBuildProjectFullPath)" --framework Uwp'
+          ContinueOnError="true">
+      <Output TaskParameter="ExitCode" PropertyName="_Gtk4UwpConvertExitCode" />
+    </Exec>
+    <Error Condition="'$(_Gtk4UwpConvertExitCode)' == '10'"
+           Text="Gtk4.Uwp converted '$(MSBuildProjectName)' from UWP to the Gtk4.Uwp compatibility layer. This build was evaluated as a UWP project; re-run the build to compile the converted project." />
+    <Error Condition="'$(_Gtk4UwpConvertExitCode)' == '20'"
+           Text="Gtk4.Uwp cannot convert '$(MSBuildProjectName)': the project is not a UWP project it can rewrite (project.json, packages.config, Visual Basic, or a non-UWP .NET Framework project; the reason is printed above). The project file was not changed." />
+    <Error Condition="'$(_Gtk4UwpConvertExitCode)' != '0' and '$(_Gtk4UwpConvertExitCode)' != '10' and '$(_Gtk4UwpConvertExitCode)' != '20'"
+           Text="Gtk4.Uwp project conversion failed (converter exit code $(_Gtk4UwpConvertExitCode))." />
+  </Target>
+
+  <!--
+    The Assets of an SDK-style UWP project are <Content> without CopyToOutputDirectory (the packaging tooling that deployed them is gone),
+    yet relative URIs such as "Assets/AppIcon.ico" resolve against the application directory. Copy every project
+    <Content> item to the output, keeping its relative path or Link. Items from NuGet packages, items outside the
+    project without a Link, and items marked CopyToOutputDirectory=Never are left alone. The copies are registered
+    in FileWrites so `dotnet clean` removes them. Opt out with SkipGtkFormsCopyContent=true.
+  -->
+  <Target Name="Gtk4UwpCopyContent" AfterTargets="CopyFilesToOutputDirectory"
+          Condition="'@(Content)' != '' and '$(SkipGtkFormsCopyContent)' != 'true'">
+    <ItemGroup>
+      <_Gtk4UwpContent Include="@(Content)"
+                         Condition="'%(Content.NuGetPackageId)' == '' and '%(Content.CopyToOutputDirectory)' != 'Never' and ('%(Content.Link)' != '' or !$([System.IO.Path]::IsPathRooted('%(Content.Identity)')))" />
+      <_Gtk4UwpContent Rel="$([MSBuild]::ValueOrDefault('%(_Gtk4UwpContent.Link)', '%(_Gtk4UwpContent.RelativeDir)%(_Gtk4UwpContent.Filename)%(_Gtk4UwpContent.Extension)'))" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_Gtk4UwpContent)" DestinationFiles="@(_Gtk4UwpContent->'$(OutDir)%(Rel)')"
+          SkipUnchangedFiles="true" />
+    <ItemGroup>
+      <FileWrites Include="@(_Gtk4UwpContent->'$(OutDir)%(Rel)')" />
+    </ItemGroup>
+  </Target>
+
+  <!--
+    Gtk4UwpCheckUnsupportedApis - reports references to WinRT namespaces the layer does not implement (the list is in
+    docs/uwp/unsupported-apis.md) as GTK4UWP001 diagnostics before the compiler fails on them. Set
+    Gtk4UwpUnsupportedApiSeverity to warning (default), error or none; SkipGtk4UwpUnsupportedApiCheck=true skips it.
+    Skipped during design-time builds.
+  -->
+  <Target Name="Gtk4UwpCheckUnsupportedApis" BeforeTargets="CoreCompile"
+          Condition="'$(DesignTimeBuild)' != 'true' and '$(SkipGtk4UwpUnsupportedApiCheck)' != 'true' and '$(Gtk4UwpUnsupportedApiSeverity)' != 'none'">
+    <PropertyGroup>
+      <_Gtk4UwpApiSeverity Condition="'$(Gtk4UwpUnsupportedApiSeverity)' == ''">warning</_Gtk4UwpApiSeverity>
+      <_Gtk4UwpApiSeverity Condition="'$(Gtk4UwpUnsupportedApiSeverity)' != ''">$(Gtk4UwpUnsupportedApiSeverity)</_Gtk4UwpApiSeverity>
+    </PropertyGroup>
+    <Exec Command='dotnet "$(MSBuildThisFileDirectory)../tools/Gtk4.Wpf.ProjectConverter.dll" --check-unsupported-apis "$(MSBuildProjectFullPath)" --severity $(_Gtk4UwpApiSeverity) --framework Uwp'
+          StandardOutputImportance="low" />
+  </Target>
+
+  <!--
+    x:Uid and ResourceLoader read the .resw files from the application directory (Strings/{language}/Resources.resw).
+    Copy every .resw of the project to the output keeping its relative path. Opt out with SkipGtk4UwpCopyResw=true.
+  -->
+  <Target Name="Gtk4UwpCopyResw" AfterTargets="CopyFilesToOutputDirectory"
+          Condition="'$(SkipGtk4UwpCopyResw)' != 'true'">
+    <ItemGroup>
+      <_Gtk4UwpResw Include="**/*.resw" Exclude="bin/**;obj/**;bin-wsl/**;obj-wsl/**" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_Gtk4UwpResw)" DestinationFiles="@(_Gtk4UwpResw->'$(OutDir)%(RecursiveDir)%(Filename)%(Extension)')"
+          SkipUnchangedFiles="true" />
+    <ItemGroup>
+      <FileWrites Include="@(_Gtk4UwpResw->'$(OutDir)%(RecursiveDir)%(Filename)%(Extension)')" />
+    </ItemGroup>
+  </Target>
+
+  <!--
+    Visual Studio's templates start every C# file with `using System.Runtime.InteropServices.WindowsRuntime;`, which
+    exists on the Windows TFMs and not on net10.0. A namespace that only has to exist is declared by an empty internal
+    class, generated into obj so the unused using compiles; the namespace's real types (WindowsRuntimeMarshal, ...) are
+    not provided. Opt out with SkipGtk4UwpNamespaceShims=true.
+  -->
+  <Target Name="Gtk4UwpNamespaceShims" BeforeTargets="CoreCompile"
+          Condition="'$(SkipGtk4UwpNamespaceShims)' != 'true' and '$(Language)' == 'C#'">
+    <PropertyGroup>
+      <_Gtk4UwpShimFile>$(IntermediateOutputPath)Gtk4.Uwp.NamespaceShims.g.cs</_Gtk4UwpShimFile>
+    </PropertyGroup>
+    <WriteLinesToFile File="$(_Gtk4UwpShimFile)" Overwrite="true" WriteOnlyWhenDifferent="true"
+                      Lines="// &lt;auto-generated /&gt;;namespace System.Runtime.InteropServices.WindowsRuntime { internal static class __Gtk4UwpNamespace { } }" />
+    <ItemGroup>
+      <Compile Include="$(_Gtk4UwpShimFile)" />
+      <FileWrites Include="$(_Gtk4UwpShimFile)" />
+    </ItemGroup>
+  </Target>
+</Project>

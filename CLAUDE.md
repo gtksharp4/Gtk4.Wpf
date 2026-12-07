@@ -20,7 +20,7 @@ Lineage: this started as a fork of `xamarin/Xamarin.Forms` (the GTK leg) and onc
 full Xamarin.Forms→GTK 4 port. That port has been **removed** — the repository is now the WPF-on-GTK layer
 and the WinUI-on-GTK layer built on it. Branch/history notes for the earlier prune live under [`docs/plans/`](docs/plans/).
 
-**Solution:** `Gtk4.Wpf.sln` is the only solution in the tree, with 23 projects (12 product + 11 test, the last being
+**Solution:** `Gtk4.Wpf.sln` is the only solution in the tree, with the product and test projects of the three layers (the last test project being
 `Gtk4.Wpf.Conformance.Tests`) plus the
 WPF-Samples `HelloWorld`; every test project is in the solution (see
 Tests). Project/package names use the `Gtk4.*` prefix; the reimplemented WPF types keep their
@@ -70,7 +70,7 @@ Build-wide settings live in `Directory.Build.props` / `Environment.Build.props`:
 
 ## Tests
 
-Eleven suites, all **xUnit v3 on `net10.0`**, run with `dotnet test`. Counts are test cases from a run (theory rows
+Eleven suites (the two UWP ones are under "UWP layer"), all **xUnit v3 on `net10.0`**, run with `dotnet test`. Counts are test cases from a run (theory rows
 included). `tools/WinUICensus.Tests` (the census tool, not in the solution) also runs in CI:
 
 | Project | Tests | GTK? | Covers |
@@ -230,6 +230,41 @@ Suites: `Gtk4.WinUI.Foundation.Tests`, `Gtk4.WinUI.Tests` (real GTK widgets, sam
 - **WPF `WebBrowser`:** `System.Windows.Controls.WebBrowser` drives the same engines (Photino and CefSharp are gone), in the
   GTK window; its WPF-semantics members and deviations are in [`docs/wpf-webbrowser.md`](docs/wpf-webbrowser.md). Its tests are
   `Gtk4.PresentationFramework.Tests/Controls/WebBrowser*` (the real-engine ones need the engine like the WinUI ones).
+
+## UWP layer
+
+`Gtk4.Uwp` runs an **unmodified UWP app** (`Windows.UI.Xaml.*`, `Windows.UI.Core`, `Window.Current`, classic or
+`UseUwp` project) on the same engine. Plan and living progress log: [`docs/plans/uwp-on-gtk4.md`](docs/plans/uwp-on-gtk4.md);
+the docs are listed in [`docs/ReadMe.md`](docs/ReadMe.md) (section "UWP layer").
+
+| Project | TFM | Role |
+|---|---|---|
+| `Gtk4.Uwp.Xaml` | net10.0 | `Windows.UI.Xaml*` and the `Windows.*` types, **compiled from the sources of `Gtk4.WinUI.Xaml` and `Gtk4.WinUI.Foundation`** after a build-time namespace rewrite (no second copy of the code). |
+| `tools/Gtk4.Uwp.BuildTasks` | netstandard2.0 | The MSBuild task (`MapSourcesTask`) and the token-based source rewriter. Build tool, never shipped. |
+| `Gtk4.Uwp` | package `Gtk4.Uwp` | The one-package drop-in, like `Gtk4.WinUI`: `Gtk4.Uwp.props` defaults `Gtk4Framework=Uwp`; `Gtk4.Uwp.targets` runs the converter (`--framework Uwp`, exit code 10 = rewritten, build again), copies `Content` and `.resw` to the output and scans for `GTK4UWP001`. References `Gtk4.Uwp.Xaml`, `Gtk4.WinUI.Foundation`, the engine and the markup compiler, **never `Gtk4.WinUI.Xaml`** (an app takes one XAML layer). |
+| `Gtk4.UwpSample` | net10.0 | The Blank App (sources of the classic template, project in converted form) compiled through the layer. |
+| `Gtk4.Uwp.Tests`, `Gtk4.Uwp.Conformance.Tests` | net10.0 | Real-GTK smoke tests of the UWP surface (`Window.Current`, `CoreDispatcher`, `Frame`, `Suspending`); the no-GTK conformance, rewriter, census and package-independence suites. |
+
+Rules:
+
+- **Shared-source mapping.** A change to a shared `Gtk4.WinUI.Xaml` file is a change to the UWP layer too. The map
+  (`build/uwp/namespace-map.txt`, generated from the real UWP and WinUI metadata; `GTK4_UPDATE_UWP_NAMESPACE_MAP=1`),
+  the excluded files (`build/uwp/excluded-files.txt`), the hidden members (`build/uwp/hidden-members.txt`) and the
+  targets (`build/uwp/Gtk4.Uwp.Mapping.targets`) say what is rewritten, left out or hidden. A file named `*.WinUI.cs`
+  belongs to the WinUI assembly only, `*.Uwp.cs` to the UWP one. The mapped copies are under `obj/` with `#line`
+  directives to the originals. Write `global::Windows.UI...` as for WinUI.
+- **Conformance.** `Gtk4.Uwp.Conformance.Tests` compares `Gtk4.Uwp.Xaml` with the real `Microsoft.Windows.UI.Xaml` /
+  `Microsoft.Windows.SDK.NET` metadata (`PackageDownload`, never compiled against). Accepted differences:
+  [`docs/uwp/known-differences.txt`](docs/uwp/known-differences.txt), regenerated with `GTK4_UPDATE_UWP_CONFORMANCE=1`. Never invent an API.
+- **Generated files.** The support matrix [`docs/uwp/support-matrix.md`](docs/uwp/support-matrix.md) is checked for staleness
+  (`GTK4_UPDATE_UWP_SUPPORT_MATRIX=1 dotnet test Gtk4.Uwp.Conformance.Tests`); the implemented-type list the converter
+  embeds (`Gtk4.Wpf.ProjectConverter/UwpImplementedTypes.txt`) with `GTK4_UPDATE_UWP_IMPLEMENTED_TYPES=1`.
+- **Census gate.** The top 100 census types ([`docs/uwp/census.md`](docs/uwp/census.md)) and their members with at least 3
+  hand-written uses are implemented or listed in the `census-unsupported` block of
+  [`docs/uwp/unsupported-apis.md`](docs/uwp/unsupported-apis.md) (`CensusCompletenessTests`).
+- **Gate.** `UwpConversionBuildAndRunTests` (Gtk4.Integration.Tests: the Blank App in .NET 9 and classic project shape; the
+  classic one needs Visual Studio's MSBuild for its first build) and `scripts/uwp/hello-gate-linux.sh` (Linux container).
+  The census tool runs with `--framework Uwp`; the WinUI 2 keep list is [`docs/uwp/winui2-keep-list.txt`](docs/uwp/winui2-keep-list.txt).
 
 ## WPF conformance
 

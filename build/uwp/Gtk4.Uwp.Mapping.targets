@@ -1,0 +1,49 @@
+<Project>
+
+  <!--
+    Compiles the sources of Gtk4.WinUI.Xaml, and the Microsoft.UI* part of Gtk4.WinUI.Foundation (DependencyObject,
+    DependencyProperty, Thickness, the dispatcher queue...), into Gtk4.Uwp.Xaml after the build-time name mapping of
+    build/uwp/namespace-map.txt (tools/Gtk4.Uwp.BuildTasks). Files named *.WinUI.cs belong to the WinUI assembly only
+    and *.Uwp.cs to the UWP one. The exclusions of types that do not exist in UWP are in Gtk4.Uwp.Exclude.items.
+    The mapped copies live under obj/ with #line directives pointing at the originals.
+  -->
+  <PropertyGroup>
+    <GtkUwpBinFolder Condition="'$(UseOSSpecificOutputPaths)' == 'true'">bin-wsl</GtkUwpBinFolder>
+    <GtkUwpBinFolder Condition="'$(GtkUwpBinFolder)' == ''">bin</GtkUwpBinFolder>
+    <GtkUwpTasksDir Condition="'$(GtkUwpTasksDir)' == ''">$(MSBuildThisFileDirectory)..\..\tools\Gtk4.Uwp.BuildTasks\$(GtkUwpBinFolder)\$(Configuration)\netstandard2.0\</GtkUwpTasksDir>
+    <GtkUwpSharedRoot Condition="'$(GtkUwpSharedRoot)' == ''">$(MSBuildThisFileDirectory)..\..\Gtk4.WinUI.Xaml\</GtkUwpSharedRoot>
+    <GtkUwpFoundationRoot Condition="'$(GtkUwpFoundationRoot)' == ''">$(MSBuildThisFileDirectory)..\..\Gtk4.WinUI.Foundation\</GtkUwpFoundationRoot>
+    <GtkUwpHiddenFile Condition="'$(GtkUwpHiddenFile)' == ''">$(MSBuildThisFileDirectory)hidden-members.txt</GtkUwpHiddenFile>
+    <GtkUwpMapFile Condition="'$(GtkUwpMapFile)' == ''">$(MSBuildThisFileDirectory)namespace-map.txt</GtkUwpMapFile>
+  </PropertyGroup>
+
+  <UsingTask TaskName="Gtk4.Uwp.BuildTasks.MapSourcesTask" AssemblyFile="$(GtkUwpTasksDir)Gtk4.Uwp.BuildTasks.dll"
+             TaskFactory="TaskHostFactory" />
+
+  <Import Project="Gtk4.Uwp.Exclude.items" />
+
+  <Target Name="GtkUwpMapSources" BeforeTargets="BeforeCompile;CoreCompile" DependsOnTargets="PrepareForBuild;_GtkUwpReadExclusions">
+    <PropertyGroup>
+      <GtkUwpMappedDir Condition="'$(GtkUwpMappedDir)' == ''">$(MSBuildProjectDirectory)/$(IntermediateOutputPath)uwp-mapped/</GtkUwpMappedDir>
+    </PropertyGroup>
+    <ItemGroup>
+      <_GtkUwpShared Include="$(GtkUwpSharedRoot)**\*.cs"
+                     Exclude="$(GtkUwpSharedRoot)obj\**;$(GtkUwpSharedRoot)bin\**;$(GtkUwpSharedRoot)obj-wsl\**;$(GtkUwpSharedRoot)bin-wsl\**;$(GtkUwpSharedRoot)**\*.WinUI.cs;$(GtkUwpSharedRoot)**\*.Uwp.cs;@(GtkUwpExclude)" />
+      <_GtkUwpShared Include="$(GtkUwpSharedRoot)**\*.Uwp.cs" Exclude="$(GtkUwpSharedRoot)obj\**;$(GtkUwpSharedRoot)bin\**;$(GtkUwpSharedRoot)obj-wsl\**;$(GtkUwpSharedRoot)bin-wsl\**" />
+      <_GtkUwpFoundation Include="@(GtkUwpFoundationInclude)" />
+    </ItemGroup>
+    <MapSourcesTask Sources="@(_GtkUwpShared)" MapFile="$(GtkUwpMapFile)" HiddenMembersFile="$(GtkUwpHiddenFile)" SourceRoot="$(GtkUwpSharedRoot)"
+                    OutputDirectory="$(GtkUwpMappedDir)xaml/">
+      <Output TaskParameter="MappedFiles" ItemName="_GtkUwpMapped" />
+    </MapSourcesTask>
+    <MapSourcesTask Sources="@(_GtkUwpFoundation)" MapFile="$(GtkUwpMapFile)" HiddenMembersFile="$(GtkUwpHiddenFile)" SourceRoot="$(GtkUwpFoundationRoot)"
+                    OutputDirectory="$(GtkUwpMappedDir)foundation/">
+      <Output TaskParameter="MappedFiles" ItemName="_GtkUwpMapped" />
+    </MapSourcesTask>
+    <ItemGroup>
+      <Compile Include="@(_GtkUwpMapped)" />
+      <FileWrites Include="@(_GtkUwpMapped)" />
+    </ItemGroup>
+  </Target>
+
+</Project>

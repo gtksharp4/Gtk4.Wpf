@@ -16,7 +16,9 @@ static class IconSourceElements
 				Glyph = font.Glyph, FontFamily = font.FontFamily, FontSize = font.FontSize, FontStyle = font.FontStyle,
 				FontWeight = font.FontWeight,
 			},
+#if !GTK4_UWP
 			ImageIconSource image => new Image { Source = image.ImageSource, Width = 16, Height = 16 },
+#endif
 			PathIconSource path => new PathIcon { Data = path.Data },
 			BitmapIconSource bitmap => new BitmapIcon { UriSource = bitmap.UriSource, Width = 16, Height = 16 },
 			_ => null,

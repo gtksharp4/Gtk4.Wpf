@@ -53,6 +53,11 @@ Write-Host '== pack Gtk4.WinUI =='
 dotnet pack Gtk4.WinUI/Gtk4.WinUI.csproj -c Debug --no-build
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
+# Gtk4UwpPackedNuspecTests inspects the UWP drop-in package, packed the same way.
+Write-Host '== pack Gtk4.Uwp =='
+dotnet pack Gtk4.Uwp/Gtk4.Uwp.csproj -c Debug --no-build
+if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
 Write-Host '== Wpf.ProjectConverter unit tests =='
 dotnet test Gtk4.Wpf.ProjectConverter.Tests -c Debug --no-build --logger trx
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
@@ -66,6 +71,11 @@ if ($LASTEXITCODE) { exit $LASTEXITCODE }
 # The WPF layer public API against the real Microsoft.WindowsDesktop.App.Ref metadata.
 Write-Host '== Wpf.Conformance tests =='
 dotnet test Gtk4.Wpf.Conformance.Tests -c Debug --no-build --logger trx
+if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
+# The UWP layer: the source-mapping rewriter, the namespace map and the public API against the real UWP metadata. No GTK.
+Write-Host '== Uwp.Conformance tests =='
+dotnet test Gtk4.Uwp.Conformance.Tests -c Debug --no-build --logger trx
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
 Write-Host '== WinUI MarkupCompiler unit tests =='
@@ -93,6 +103,11 @@ Write-Host '== WinUI.Testing tests (UI driver over real GTK 4 widgets) =='
 dotnet test Gtk4.WinUI.Testing.Tests -c Debug --no-build --logger trx
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
+# The UWP smoke tests on real GTK 4 widgets, on the same STA GTK thread setup.
+Write-Host '== Uwp tests (real GTK 4 widgets, STA GTK thread) =='
+dotnet test Gtk4.Uwp.Tests -c Debug --no-build --logger trx
+if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
 # The WinUI census tool (portable, no GTK): not in the solution, so this builds it.
 Write-Host "== WinUICensus tests =="
 dotnet test tools/WinUICensus.Tests -c Debug --logger trx
@@ -102,12 +117,12 @@ if ($LASTEXITCODE) { exit $LASTEXITCODE }
 # GTK. They restore from the repo Packages feed, so the dependency packages are packed
 # first; every dotnet child runs with node reuse off and a bounded wait, so orphaned MSBuild nodes cannot hang it.
 Write-Host "== pack the drop-in dependencies =="
-foreach ($proj in "Gtk4.WindowsBase", "Gtk4.PresentationFramework", "Gtk4.MarkupCompiler", "Gtk4.WinUI.Foundation", "Gtk4.WinUI.Xaml") {
+foreach ($proj in "Gtk4.WindowsBase", "Gtk4.PresentationFramework", "Gtk4.MarkupCompiler", "Gtk4.WinUI.Foundation", "Gtk4.WinUI.Xaml", "Gtk4.Uwp.Xaml") {
 	dotnet pack "$proj/$proj.csproj" -c Debug --no-build
 	if ($LASTEXITCODE) { exit $LASTEXITCODE }
 }
 
-Write-Host "== Integration tests (WinUI and WPF drop-in conversion, build and run) =="
+Write-Host "== Integration tests (WinUI, UWP and WPF drop-in conversion, build and run) =="
 # Both drop-in tests run (the WPF one builds the sample through BuildRunner, which scrubs the MSBUILD*/VSTEST*
 # variables of the test host: they caused MSB4216 in the markup compiler task host).
 dotnet test Gtk4.Integration.Tests -c Debug --no-build --logger trx --filter "FullyQualifiedName~ConversionBuildAndRunTests"

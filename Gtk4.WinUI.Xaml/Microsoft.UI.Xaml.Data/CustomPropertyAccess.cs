@@ -20,8 +20,10 @@ static class CustomPropertyAccess
 		ICustomProperty? found = null;
 		if (owner is ICustomPropertyProvider provider)
 			found = indexType == null ? provider.GetCustomProperty(segment.Name!) : provider.GetIndexedProperty(IndexerName, indexType);
+#if !GTK4_UWP
 		else if (owner is IBindableCustomPropertyImplementation implementation)
 			found = indexType == null ? implementation.GetProperty(segment.Name!) : implementation.GetProperty(indexType);
+#endif
 		if (found == null)
 			indexType = null;
 		return found;

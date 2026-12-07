@@ -23,6 +23,9 @@ public sealed class ProjectRecord
 	public Dictionary<string, int> CompileErrorIds { get; set; } = new();
 
 	public int XamlFiles { get; set; }
+
+	/// <summary>UWP mode: package, assembly and project.json dependencies of the project.</summary>
+	public List<string> Dependencies { get; set; } = new();
 }
 
 public sealed class XamlResult
@@ -48,7 +51,15 @@ public sealed class XamlResult
 
 public sealed class CensusResult
 {
+	public string Framework { get; set; } = "WinUI";
+
 	public string SdkVersion { get; set; } = "";
+
+	public string WinUi2Version { get; set; } = "";
+
+	public string WinUi3Version { get; set; } = "";
+
+	public ThirdPartyResult? ThirdParty { get; set; }
 
 	public List<ProjectRecord> Projects { get; set; } = new();
 
@@ -59,4 +70,14 @@ public sealed class CensusResult
 	public List<Usage> OutOfScopeWindowsNamespaces { get; set; } = new();
 
 	public XamlResult Xaml { get; set; } = new();
+}
+
+public sealed class ThirdPartyResult
+{
+	/// <summary>Per family of third-party UWP binaries, the projects that reference or use it.</summary>
+	public List<Usage> Families { get; set; } = new();
+
+	public List<Usage> Packages { get; set; } = new();
+
+	public List<Usage> Namespaces { get; set; } = new();
 }

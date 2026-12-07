@@ -124,7 +124,11 @@ public partial class FrameworkElement
 		FrameworkElement root = this;
 		for (var node = ParentCore; node != null; node = (node as FrameworkElement)?.ParentCore)
 		{
+#if GTK4_UWP
+			if (node is ScrollViewer)
+#else
 			if (node is ScrollViewer or ScrollView)
+#endif
 				viewers.Add((UIElement)node);
 			if (node is FrameworkElement fe)
 				root = fe;
@@ -174,11 +178,13 @@ public partial class FrameworkElement
 					scrollViewer.ViewChanged += viewChanged;
 					_viewportViewers.Add((viewer, () => scrollViewer.ViewChanged -= viewChanged));
 					break;
+#if !GTK4_UWP
 				case ScrollView scrollView:
 					TypedEventHandler<ScrollView, object> changed = (s, e) => UpdateViewport();
 					scrollView.ViewChanged += changed;
 					_viewportViewers.Add((viewer, () => scrollView.ViewChanged -= changed));
 					break;
+#endif
 			}
 		}
 	}
@@ -203,12 +209,14 @@ public partial class FrameworkElement
 					offsetX = sv.HorizontalOffset;
 					offsetY = sv.VerticalOffset;
 					break;
+#if !GTK4_UWP
 				case ScrollView sw:
 					view = new Rect(0, 0, sw.ViewportWidth, sw.ViewportHeight);
 					extent = new Rect(0, 0, sw.ExtentWidth, sw.ExtentHeight);
 					offsetX = sw.HorizontalOffset;
 					offsetY = sw.VerticalOffset;
 					break;
+#endif
 				default:
 					continue;
 			}

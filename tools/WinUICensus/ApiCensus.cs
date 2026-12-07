@@ -6,14 +6,6 @@ namespace WinUICensus;
 /// <summary>Counts uses of WinUI / Windows App SDK / WinRT projection symbols in compiled C# code.</summary>
 public sealed class ApiCensus
 {
-	static readonly HashSet<string> _frameworkAssemblies = new(StringComparer.Ordinal)
-	{
-		"Microsoft.WinUI",
-		"Microsoft.InteractiveExperiences.Projection",
-		"Microsoft.Windows.SDK.NET",
-		"WinRT.Runtime",
-	};
-
 	/// <summary>Windows.* namespaces the phase-1 contract implements; everything else under Windows.* is out of scope.</summary>
 	public static readonly IReadOnlySet<string> Phase1WindowsNamespaces = new HashSet<string>(StringComparer.Ordinal)
 	{
@@ -26,17 +18,20 @@ public sealed class ApiCensus
 		"Windows.Graphics",
 	};
 
+	readonly FrameworkProfile _profile;
 	readonly UsageTable _types = new();
 	readonly UsageTable _members = new();
+
+	public ApiCensus(FrameworkProfile? profile = null)
+	{
+		_profile = profile ?? FrameworkProfile.WinUI;
+	}
 
 	public UsageTable Types => _types;
 
 	public UsageTable Members => _members;
 
-	public static bool IsFrameworkAssembly(string? name) =>
-		name != null && (_frameworkAssemblies.Contains(name)
-			|| (name.StartsWith("Microsoft.Windows.", StringComparison.Ordinal)
-				&& name.EndsWith(".Projection", StringComparison.Ordinal)));
+	public static bool IsFrameworkAssembly(string? name) => FrameworkProfile.WinUI.IsFrameworkAssembly(name);
 
 	public static bool IsGeneratedPath(string path)
 	{
@@ -46,9 +41,10 @@ public sealed class ApiCensus
 			|| p.EndsWith(".g.i.cs", StringComparison.OrdinalIgnoreCase);
 	}
 
-	public void AddCompilation(string project, Compilation compilation)
+	/// <summary>Counts the uses in the compilation's trees; <paramref name="include"/> can leave trees out (already counted).</summary>
+	public void AddCompilation(string project, Compilation compilation, Func<SyntaxTree, bool>? include = null)
 	{
-		foreach (var tree in compilation.SyntaxTrees)
+		foreach (var tree in compilation.SyntaxTrees.Where(t => include == null || include(t)))
 		{
 			var generated = IsGeneratedPath(tree.FilePath);
 			var model = compilation.GetSemanticModel(tree);
@@ -86,7 +82,7 @@ public sealed class ApiCensus
 		}
 
 		var overridden = Overridden(declared);
-		while (overridden != null && !IsFrameworkAssembly(overridden.ContainingAssembly?.Name))
+		while (overridden != null && !_profile.IsFrameworkAssembly(overridden.ContainingAssembly?.Name))
 		{
 			overridden = Overridden(overridden);
 		}
@@ -104,7 +100,7 @@ public sealed class ApiCensus
 
 		foreach (var contract in type.AllInterfaces)
 		{
-			if (!IsFrameworkAssembly(contract.ContainingAssembly?.Name))
+			if (!_profile.IsFrameworkAssembly(contract.ContainingAssembly?.Name))
 			{
 				continue;
 			}
@@ -148,7 +144,7 @@ public sealed class ApiCensus
 
 	void RecordType(string project, INamedTypeSymbol type, bool generated)
 	{
-		if (!IsFrameworkAssembly(type.ContainingAssembly?.Name))
+		if (!_profile.IsFrameworkAssembly(type.ContainingAssembly?.Name))
 		{
 			return;
 		}
@@ -161,7 +157,7 @@ public sealed class ApiCensus
 	void RecordMember(string project, ISymbol member, bool generated, string? role = null)
 	{
 		var type = member.ContainingType;
-		if (type == null || !IsFrameworkAssembly(type.ContainingAssembly?.Name))
+		if (type == null || !_profile.IsFrameworkAssembly(type.ContainingAssembly?.Name))
 		{
 			return;
 		}
@@ -186,7 +182,7 @@ public sealed class ApiCensus
 		foreach (var u in _types.All.Concat(_members.All))
 		{
 			if (!u.Namespace.StartsWith("Windows.", StringComparison.Ordinal)
-				|| Phase1WindowsNamespaces.Contains(u.Namespace))
+				|| Phase1WindowsNamespaces.Contains(u.Namespace) || _profile.IsInScopeNamespace(u.Namespace))
 			{
 				continue;
 			}

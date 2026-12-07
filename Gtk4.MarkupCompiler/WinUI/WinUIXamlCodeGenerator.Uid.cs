@@ -42,8 +42,8 @@ namespace Gtk4.MarkupCompiler.WinUI
 					+ "static void __GFUid<T>(global::System.Func<T> probe, global::System.Action<T> set, string key)\n"
 					+ "{\n"
 					+ "\tif (__gfResources == null) __gfResources = new global::Windows.ApplicationModel.Resources.ResourceLoader();\n"
-					+ "\tstring text = " + WinUIValues.Xaml + "Markup.GtkTemplateRuntime.GetUidString(__gfResources, key);\n"
-					+ "\tif (text.Length > 0) set((T)" + WinUIValues.Xaml + "Markup.XamlBindingHelper.ConvertValue(typeof(T), text));\n"
+					+ "\tstring text = " + Xaml + "Markup.GtkTemplateRuntime.GetUidString(__gfResources, key);\n"
+					+ "\tif (text.Length > 0) set((T)" + Xaml + "Markup.XamlBindingHelper.ConvertValue(typeof(T), text));\n"
 					+ "}";
 		}
 	}

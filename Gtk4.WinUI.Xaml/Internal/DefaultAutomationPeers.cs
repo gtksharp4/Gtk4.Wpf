@@ -39,28 +39,54 @@ static class DefaultAutomationPeers
 		Hub h => new HubAutomationPeer(h),
 		HubSection h => new HubSectionAutomationPeer(h),
 		Image i => new ImageAutomationPeer(i),
+#if !GTK4_UWP
 		InfoBar i => new InfoBarAutomationPeer(i),
+#endif
 		PersonPicture p => new PersonPictureAutomationPeer(p),
 		RatingControl r => new RatingControlAutomationPeer(r),
+#if !GTK4_UWP
 		TeachingTip t => new TeachingTipAutomationPeer(t),
+#endif
 		RichEditBox r => new RichEditBoxAutomationPeer(r),
 		RichTextBlockOverflow r => new RichTextBlockOverflowAutomationPeer(r),
 		RichTextBlock r => new RichTextBlockAutomationPeer(r),
+#if !GTK4_UWP
 		ItemsRepeater r => new RepeaterAutomationPeer(r),
+#endif
+#if !GTK4_UWP
 		ScrollPresenter s => new ScrollPresenterAutomationPeer(s),
+#endif
+#if !GTK4_UWP
 		WebView2 w => new WebView2AutomationPeer(w),
+#endif
+#if !GTK4_UWP
 		AnimatedVisualPlayer a => new AnimatedVisualPlayerAutomationPeer(a),
+#endif
 		MediaPlayerElement m => new MediaPlayerElementAutomationPeer(m),
 		MediaTransportControls m => new MediaTransportControlsAutomationPeer(m),
+#if !GTK4_UWP
 		PipsPager p => new PipsPagerAutomationPeer(p),
+#endif
+#if !GTK4_UWP
 		RadioButtons r => new RadioButtonsAutomationPeer(r),
+#endif
+#if !GTK4_UWP
 		BreadcrumbBarItem b => new BreadcrumbBarItemAutomationPeer(b),
+#endif
+#if !GTK4_UWP
 		SelectorBarItem s => new SelectorBarItemAutomationPeer(s),
+#endif
+#if !GTK4_UWP
 		ItemContainer i => new ItemContainerAutomationPeer(i),
+#endif
+#if !GTK4_UWP
 		ItemsView i => new ItemsViewAutomationPeer(i),
+#endif
 		SemanticZoom s => new SemanticZoomAutomationPeer(s),
 		ToggleMenuFlyoutItem t => new ToggleMenuFlyoutItemAutomationPeer(t),
+#if !GTK4_UWP
 		SplitMenuFlyoutItem s => new SplitMenuFlyoutItemAutomationPeer(s),
+#endif
 		MenuFlyoutItem m => new MenuFlyoutItemAutomationPeer(m),
 		ListBox l => new ListBoxAutomationPeer(l),
 		ListBoxItem l => new ListBoxItemAutomationPeer(l),
@@ -74,13 +100,17 @@ static class DefaultAutomationPeers
 		ToggleButton t => new ToggleButtonAutomationPeer(t),
 		ToggleSwitch s => new ToggleSwitchAutomationPeer(s),
 		PasswordBox p => new PasswordBoxAutomationPeer(p),
+#if !GTK4_UWP
 		NumberBox n => new NumberBoxAutomationPeer(n),
+#endif
 		TextBox t => new TextBoxAutomationPeer(t),
 		TextBlock t => new TextBlockAutomationPeer(t),
 		ColorPickerSlider c => new ColorPickerSliderAutomationPeer(c),
 		Slider s => new SliderAutomationPeer(s),
 		ProgressBar p => new ProgressBarAutomationPeer(p),
+#if !GTK4_UWP
 		Expander e => new ExpanderAutomationPeer(e),
+#endif
 		ScrollViewer s => new ScrollViewerAutomationPeer(s),
 		ComboBox c => new ComboBoxAutomationPeer(c),
 		ComboBoxItem c => new ComboBoxItemAutomationPeer(c),
@@ -88,17 +118,25 @@ static class DefaultAutomationPeers
 		ListView l => new ListViewAutomationPeer(l),
 		GridView g => new GridViewAutomationPeer(g),
 		ListViewBase l => new ListViewBaseAutomationPeer(l),
+#if !GTK4_UWP
 		TabViewItem t => new TabViewItemAutomationPeer(t),
+#endif
+#if !GTK4_UWP
 		TitleBar t => new TitleBarAutomationPeer(t),
+#endif
 		TreeViewItem t => new TreeViewItemAutomationPeer(t),
 		ListViewItem l => new ListViewItemAutomationPeer(l),
 		GridViewItem g => new GridViewItemAutomationPeer(g),
+#if !GTK4_UWP
 		TabView t => new TabViewAutomationPeer(t),
+#endif
 		MenuBarItem m => new MenuBarItemAutomationPeer(m),
 		MenuBar m => new MenuBarAutomationPeer(m),
 		Selector s => new SelectorAutomationPeer(s),
 		NavigationViewItem n => new NavigationViewItemAutomationPeer(n),
+#if !GTK4_UWP
 		NavigationView n => new NavigationViewAutomationPeer(n),
+#endif
 		ItemsControl i => new ItemsControlAutomationPeer(i),
 		_ => null,
 	};
