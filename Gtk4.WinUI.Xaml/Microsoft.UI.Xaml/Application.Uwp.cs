@@ -67,6 +67,9 @@ public partial class Application
 	/// <summary>Test seam: the command line the activation is decided from; null reads the process's own.</summary>
 	internal static string[]? CommandLineOverride { get; set; }
 
+	/// <summary>Test seam: the directory the manifest is read from; null reads the application directory.</summary>
+	internal static string? ManifestDirectoryOverride { get; set; }
+
 	/// <summary>Invoked when the app is activated other than by a plain launch (a protocol or a file type); does nothing.</summary>
 	protected virtual void OnActivated(IActivatedEventArgs args)
 	{
@@ -182,8 +185,8 @@ public partial class Application
 	/// Activates the app from its command line: a lone URI with a scheme is a protocol activation
 	/// (<see cref="OnActivated"/>), arguments that all name existing files a file activation
 	/// (<see cref="OnFileActivated"/>), each only when the app overrides the handler, anything else a launch
-	/// (<see cref="OnLaunched"/>). The layer does not read the
-	/// manifest.
+	/// (<see cref="OnLaunched"/>). With a <c>Package.appxmanifest</c> next to the app, only the schemes and file types it
+	/// declares count as activations.
 	/// </summary>
 	partial void ActivateCore(string arguments, ref bool handled)
 	{
@@ -191,7 +194,7 @@ public partial class Application
 		var view = CoreApplication.MainView;
 		var command = CommandLineOverride ?? Environment.GetCommandLineArgs().Skip(1).ToArray();
 		var previous = _previousState;
-		switch (ActivationArguments.Classify(command, out var uri, out var files))
+		switch (ActivationArguments.Classify(command, LoadManifest(), out var uri, out var files))
 		{
 			case ActivationKind.Protocol when Overrides("OnActivated"):
 			{
@@ -218,8 +221,10 @@ public partial class Application
 		}
 	}
 
-	// The manifest is not read: an app is protocol- or file-activated only when it overrides the handler, otherwise
-	// the command line is a plain launch (UWP only activates what the manifest declares).
+	static AppManifest? LoadManifest() => AppManifest.Load(ManifestDirectoryOverride ?? AppContext.BaseDirectory);
+
+	// Protocols and file types come from the manifest when the app has one; either way an app is protocol- or
+	// file-activated only when it overrides the handler, otherwise the command line is a plain launch.
 	bool Overrides(string method) =>
 		GetType().GetMethod(method, global::System.Reflection.BindingFlags.Instance
 			| global::System.Reflection.BindingFlags.NonPublic | global::System.Reflection.BindingFlags.Public)

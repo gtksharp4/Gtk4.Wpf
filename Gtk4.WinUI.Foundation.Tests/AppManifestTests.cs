@@ -52,6 +52,26 @@ public sealed class AppManifestTests : IDisposable
 	}
 
 	[Fact]
+	public void Load_reads_protocol_schemes_and_file_types_as_lower_case()
+	{
+		File.WriteAllText(Path.Combine(_root, "Package.appxmanifest"), """
+			<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10"
+			         xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10">
+			  <Applications><Application Id="App"><Extensions>
+			    <uap:Extension Category="windows.protocol"><uap:Protocol Name="Contoso-Notes" /></uap:Extension>
+			    <uap:Extension Category="windows.fileTypeAssociation"><uap:FileTypeAssociation Name="n">
+			      <uap:SupportedFileTypes><uap:FileType>.Note</uap:FileType><uap:FileType>md</uap:FileType></uap:SupportedFileTypes>
+			    </uap:FileTypeAssociation></uap:Extension>
+			  </Extensions></Application></Applications>
+			</Package>
+			""");
+		var manifest = AppManifest.Load(_root)!;
+		Assert.Equal(new[] { "contoso-notes" }, manifest.ProtocolSchemes);
+		Assert.Equal(new[] { ".note", ".md" }, manifest.FileTypes);
+		Assert.Empty(AppManifest.Load(Path.Combine(_root, "Assets")) is { } m ? m.ProtocolSchemes : Array.Empty<string>());
+	}
+
+	[Fact]
 	public void Load_is_null_without_a_manifest_or_with_a_malformed_one()
 	{
 		Assert.Null(AppManifest.Load(Path.Combine(_root, "Assets")));

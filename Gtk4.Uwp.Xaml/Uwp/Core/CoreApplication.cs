@@ -164,6 +164,18 @@ public static class CoreApplication
 		}
 	}
 
+	/// <summary>
+	/// Runs an app that has no XAML application, only a <c>CoreWindow</c>: starts the loop on the calling thread and
+	/// calls the provider's Initialize, SetWindow, Load, Run and Uninitialize in turn. Returns when the provider's
+	/// <c>Run</c> returns (the app then ends) or the loop ends.
+	/// </summary>
+	public static void Run(IFrameworkViewSource viewSource)
+	{
+		if (viewSource == null)
+			throw new ArgumentNullException(nameof(viewSource));
+		Windows.UI.Xaml.Application.Start(_ => new FrameworkViewApplication(viewSource));
+	}
+
 	/// <summary>Ends the app without raising <see cref="Suspending"/>, as <c>Application.Exit</c>.</summary>
 	public static void Exit() => Windows.UI.Xaml.Application.Current?.Exit();
 
