@@ -373,6 +373,39 @@ public class ItemsCompletionTests : GtkTestBase
 	}
 
 	[Fact]
+	public void ShowContextMenu_raises_ContextRequested_and_a_handled_request_keeps_the_flyout_closed()
+	{
+		Run(() =>
+		{
+			using var h = new OverlayHarness();
+			var menu = new MenuFlyout();
+			menu.Items.Add(new MenuFlyoutItem { Text = "Copy" });
+			h.Target.ContextFlyout = menu;
+			var seen = new List<string>();
+			bool handle = true;
+			h.Target.ContextRequested += (s, e) =>
+			{
+				seen.Add("target");
+				Assert.Same(h.Target, e.OriginalSource);
+				Assert.False(e.TryGetPosition(h.Target, out _));
+			};
+			h.Root.ContextRequested += (s, e) =>
+			{
+				seen.Add("root");
+				e.Handled = handle;
+			};
+			PeerOf(h.Target).ShowContextMenu();
+			Assert.Equal(new[] { "target", "root" }, seen);
+			Assert.False(menu.IsOpen);
+			handle = false;
+			seen.Clear();
+			PeerOf(h.Target).ShowContextMenu();
+			Assert.Equal(new[] { "target", "root" }, seen);
+			Assert.True(menu.IsOpen);
+		});
+	}
+
+	[Fact]
 	public void RaiseTextEditTextChangedEvent_reaches_listening_clients_and_checks_its_arguments()
 	{
 		Run(() =>

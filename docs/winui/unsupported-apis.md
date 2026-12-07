@@ -247,8 +247,8 @@ The engine's UI Automation tree is the in-process one of `Gtk4.PresentationFrame
   set follow the attached property while it is greater than 0, and the engine's answer (-1) otherwise. `GetCulture` is the
   attached LCID, else the UI culture of the thread.
 - `AutomationProperties.AutomationControlType` replaces the control type of the peer while it is not `Custom`.
-- `AutomationPeer.ShowContextMenu` and `RaiseTextEditTextChangedEvent` are not implemented (there is no engine context-menu
-  request and no text-edit event to raise). `GetElementFromPoint` takes the coordinates `GetPeerFromPoint` takes. The text
+- `AutomationPeer.ShowContextMenu` and `RaiseTextEditTextChangedEvent`: see the peer members below.
+  `GetElementFromPoint` takes the coordinates `GetPeerFromPoint` takes. The text
   pattern is served for `TextBox`, `PasswordBox` is a value only; `TextBlock` and `RichTextBlock` peers have no text pattern.
 - `ElementNotEnabledException` and `ElementNotAvailableException` carry the engine's exception of the same name as inner
   exception when a pattern of the engine's tree throws it, and the other way for a custom provider that throws them.
@@ -499,8 +499,8 @@ driver and a UI Automation client sees them through the bridge). Gaps:
   `IsTopmost` is whether it is open, `IsModal`, `Maximizable` and `Minimizable` are false, `VisualState` is Normal and
   `SetVisualState` accepts any state and changes nothing, `InteractionState` is ReadyForUserInteraction (BlockedByModalWindow
   while disabled) and `WaitForInputIdle` returns true at once (the UI thread that answers is idle).
-- `AutomationPeer.ShowContextMenu` shows the `ContextFlyout` of the peer's element at the element (no `ContextRequested` is
-  raised: that needs a helper on `UIElement` that raises it as the keyboard path does, left to a later round; a peer subclass can override `ShowContextMenuCore`). `AutomationPeer.RaiseTextEditTextChangedEvent` validates its arguments and
+- `AutomationPeer.ShowContextMenu` shows the `ContextFlyout` of the peer's element at the element (`ContextRequested` is
+  raised first, on the element and its ancestors with no position, and a handler that handles it keeps the flyout closed; a peer subclass can override `ShowContextMenuCore`). `AutomationPeer.RaiseTextEditTextChangedEvent` validates its arguments and
   raises the engine's text-changed event, which has no payload, so the change type and the changed data do not reach clients.
 - `ComboBoxItemDataAutomationPeer.ScrollIntoView` does nothing (the drop-down has no scroll position to move).
   `FlipViewItemDataAutomationPeer.ScrollIntoView` flips to the item, as the view shows one item at a time.

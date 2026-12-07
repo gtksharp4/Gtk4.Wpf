@@ -81,6 +81,24 @@ public partial class UIElement
 		return args.Handled;
 	}
 
+	/// <summary>
+	/// Raises ContextRequested for an automation request (<c>AutomationPeer.ShowContextMenu</c>), with no position, on
+	/// this element and its ancestors until a handler handles it; true when one did.
+	/// </summary>
+	internal bool RaiseContextRequestedFromAutomation()
+	{
+		var args = new ContextRequestedEventArgs { OriginalSource = this };
+		for (DependencyObject? node = this; node != null; node = (node as FrameworkElement)?.ParentCore)
+		{
+			if (node is not UIElement element)
+				continue;
+			if (!args.Handled)
+				element._contextRequested?.Invoke(element, args);
+			element.InvokeHandledToo(ContextRequestedEvent, args);
+		}
+		return args.Handled;
+	}
+
 	/// <summary>The point of <paramref name="host"/> (window content coordinates) in this element's coordinates.</summary>
 	internal Point HostToLocal(Point host)
 	{
