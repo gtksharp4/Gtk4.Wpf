@@ -94,8 +94,8 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.ApplicationModel.DataTransfer` | 9 | 0 | 0 |
 | `Windows.ApplicationModel.DataTransfer.DragDrop` | 1 | 0 | 0 |
 | `Windows.ApplicationModel.Resources` | 1 | 0 | 0 |
-| `Windows.Data.Json` | 5 | 0 | 0 |
-| `Windows.Data.Xml.Dom` | 17 | 0 | 0 |
+| `Windows.Data.Json` | 7 | 0 | 0 |
+| `Windows.Data.Xml.Dom` | 22 | 0 | 0 |
 | `Windows.Devices.Geolocation` | 5 | 0 | 0 |
 | `Windows.Devices.Input` | 4 | 0 | 0 |
 | `Windows.Foundation` | 18 | 0 | 0 |
@@ -117,8 +117,8 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.Media.MediaProperties` | 0 | 0 | 1 |
 | `Windows.Media.Playback` | 5 | 0 | 0 |
 | `Windows.Security.Cryptography` | 2 | 0 | 0 |
-| `Windows.Security.Cryptography.Core` | 7 | 0 | 0 |
-| `Windows.Storage` | 22 | 0 | 0 |
+| `Windows.Security.Cryptography.Core` | 19 | 0 | 0 |
+| `Windows.Storage` | 28 | 0 | 0 |
 | `Windows.Storage.Compression` | 3 | 0 | 0 |
 | `Windows.Storage.FileProperties` | 11 | 0 | 0 |
 | `Windows.Storage.Pickers` | 5 | 0 | 0 |
@@ -137,7 +137,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.UI.StartScreen` | 4 | 0 | 0 |
 | `Windows.UI.Text` | 4 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 1 | 0 | 0 |
-| **Total** | 2169 | 2 | 89 |
+| **Total** | 2194 | 2 | 89 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -2475,6 +2475,8 @@ plus every type the layer implements. A real type no corpus project uses is not 
 |---|---|---|---|
 | `IJsonValue` | interface | implemented |  |
 | `JsonArray` | class | implemented |  |
+| `JsonError` | class | implemented |  |
+| `JsonErrorStatus` | enum | implemented |  |
 | `JsonObject` | class | implemented |  |
 | `JsonValue` | class | implemented |  |
 | `JsonValueType` | enum | implemented |  |
@@ -2483,6 +2485,8 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
+| `DtdEntity` | class | implemented |  |
+| `DtdNotation` | class | implemented |  |
 | `IXmlCharacterData` | interface | implemented |  |
 | `IXmlNode` | interface | implemented |  |
 | `IXmlNodeSelector` | interface | implemented |  |
@@ -2494,7 +2498,10 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `XmlComment` | class | implemented |  |
 | `XmlDocument` | class | implemented |  |
 | `XmlDocumentFragment` | class | implemented |  |
+| `XmlDocumentType` | class | implemented |  |
+| `XmlDomImplementation` | class | implemented |  |
 | `XmlElement` | class | implemented |  |
+| `XmlEntityReference` | class | implemented |  |
 | `XmlLoadSettings` | class | implemented |  |
 | `XmlNamedNodeMap` | class | implemented |  |
 | `XmlNodeList` | class | implemented |  |
@@ -2765,13 +2772,25 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
+| `AsymmetricAlgorithmNames` | class | implemented |  |
+| `AsymmetricKeyAlgorithmProvider` | class | implemented |  |
 | `CryptographicEngine` | class | implemented |  |
 | `CryptographicHash` | class | implemented |  |
 | `CryptographicKey` | class | implemented |  |
+| `CryptographicPadding` | enum | implemented |  |
+| `CryptographicPrivateKeyBlobType` | enum | implemented |  |
+| `CryptographicPublicKeyBlobType` | enum | implemented |  |
+| `EccCurveNames` | class | implemented |  |
+| `EncryptedAndAuthenticatedData` | class | implemented |  |
 | `HashAlgorithmNames` | class | implemented |  |
 | `HashAlgorithmProvider` | class | implemented |  |
+| `KeyDerivationAlgorithmNames` | class | implemented |  |
+| `KeyDerivationAlgorithmProvider` | class | implemented |  |
+| `KeyDerivationParameters` | class | implemented |  |
 | `MacAlgorithmNames` | class | implemented |  |
 | `MacAlgorithmProvider` | class | implemented |  |
+| `SymmetricAlgorithmNames` | class | implemented |  |
+| `SymmetricKeyAlgorithmProvider` | class | implemented |  |
 
 ## Windows.Storage
 
@@ -2798,6 +2817,12 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `StorageFolder` | class | implemented |  |
 | `StorageItemTypes` | enum | implemented |  |
 | `StorageLibrary` | class | implemented |  |
+| `StorageLibraryChange` | class | implemented |  |
+| `StorageLibraryChangeReader` | class | implemented |  |
+| `StorageLibraryChangeTracker` | class | implemented |  |
+| `StorageLibraryChangeTrackerOptions` | class | implemented |  |
+| `StorageLibraryChangeType` | enum | implemented |  |
+| `StorageLibraryLastChangeId` | class | implemented |  |
 | `StorageProvider` | class | implemented |  |
 
 ## Windows.Storage.Compression
