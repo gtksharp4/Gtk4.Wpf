@@ -11,7 +11,7 @@ Scope: the public top-level types of `Microsoft.UI.Xaml*` (the `muxc` controls, 
 - **unsupported**: the type does not exist in the layer.
 
 The exact shape of what exists is verified by `WinUI2ConformanceTests`; the accepted differences are in
-[winui2-known-differences.txt](winui2-known-differences.txt).
+`winui2-known-differences.txt` (none at the moment).
 
 ## Summary
 

@@ -20,6 +20,6 @@ The `Gtk4.Uwp` package references it; a `Microsoft.UI.Xaml` `PackageReference` i
 ## Verification
 
 - `Gtk4.Uwp.Conformance.Tests/WinUI2ConformanceTests`: surface, sealedness and the exact public type set against the 2.8.7
-  projection (read with `MetadataLoadContext`, never compiled against); accepted differences in `winui2-known-differences.txt`.
+  projection (read with `MetadataLoadContext`, never compiled against); accepted differences would go in `docs/uwp/winui2-known-differences.txt` (none at the moment, the file does not exist).
 - [winui2-support-matrix.md](winui2-support-matrix.md): generated (`GTK4_UPDATE_UWP_SUPPORT_MATRIX=1 dotnet test Gtk4.Uwp.Conformance.Tests`).
 - `Gtk4.Uwp.Tests/WinUI2Tests`: a page with `NavigationView`, `TabView`, `InfoBar`, `NumberBox` and `XamlControlsResources` renders on GTK.

@@ -63,7 +63,7 @@ sealed class SupportMatrix
 			sb.Append("- **partial**: the type exists; `members` is how many of the real type's declared public members exist.\n");
 			sb.Append("- **unsupported**: the type does not exist in the layer.\n\n");
 			sb.Append("The exact shape of what exists is verified by `WinUI2ConformanceTests`; the accepted differences are in\n");
-			sb.Append("[winui2-known-differences.txt](winui2-known-differences.txt).\n\n");
+			sb.Append("`winui2-known-differences.txt` (none at the moment).\n\n");
 			goto Table;
 		}
 		sb.Append("# UWP support matrix\n\n");
