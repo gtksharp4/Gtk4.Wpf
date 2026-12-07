@@ -7,6 +7,7 @@
     <InternalsVisibleTo Include="Gtk4.WinUI.Foundation" Key="$(Gtk4FormsPublicKey)" />
     <InternalsVisibleTo Include="Gtk4.WinUI.Xaml" Key="$(Gtk4FormsPublicKey)" />
     <InternalsVisibleTo Include="Gtk4.Uwp.Xaml" Key="$(Gtk4FormsPublicKey)" />
+    <InternalsVisibleTo Include="Gtk4.Uwp.WinUI2" Key="$(Gtk4FormsPublicKey)" />
     <InternalsVisibleTo Include="Gtk4.WinUI.Tests" Key="$(Gtk4FormsPublicKey)" />
     <InternalsVisibleTo Include="Gtk4.Uwp.Tests" Key="$(Gtk4FormsPublicKey)" />
   </ItemGroup>

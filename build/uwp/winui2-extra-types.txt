@@ -1,0 +1,7 @@
+# Internal types of the shared WinUI sources that the WinUI 2 types need and that Gtk4.Uwp.Xaml does not compile
+# (they sit beside types without a UWP twin). Full names in the WinUI sources; declared as they are in Gtk4.Uwp.WinUI2.
+Microsoft.UI.Xaml.Controls.AnimatedVisuals.LottieVisualBase
+Microsoft.UI.Xaml.AnimatedVisualHost
+Microsoft.UI.Xaml.Automation.NativeProviders
+Microsoft.UI.Xaml.IconSourceElements
+Microsoft.UI.Xaml.ItemContainers

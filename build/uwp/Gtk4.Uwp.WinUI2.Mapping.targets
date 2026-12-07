@@ -1,0 +1,48 @@
+<Project>
+
+  <!--
+    Compiles, from the sources of Gtk4.WinUI.Xaml, only the declarations of the types of docs/uwp/winui2-keep-list.txt
+    (the public types of the Microsoft.UI.Xaml 2.8.7 winmd). They keep their Microsoft.UI.Xaml.* names and, through the
+    namespace map of build/uwp/namespace-map.txt, derive from and use the Windows.UI.Xaml types of Gtk4.Uwp.Xaml.
+    Everything else of a file is what Gtk4.Uwp.Xaml compiles, so no type is defined twice. The task writes one file
+    per kept declaration (*.reloc*.cs) under obj/.
+  -->
+  <PropertyGroup>
+    <GtkUwpBinFolder Condition="'$(UseOSSpecificOutputPaths)' == 'true'">bin-wsl</GtkUwpBinFolder>
+    <GtkUwpBinFolder Condition="'$(GtkUwpBinFolder)' == ''">bin</GtkUwpBinFolder>
+    <GtkUwpTasksDir Condition="'$(GtkUwpTasksDir)' == ''">$(MSBuildThisFileDirectory)..\..\tools\Gtk4.Uwp.BuildTasks\$(GtkUwpBinFolder)\$(Configuration)\netstandard2.0\</GtkUwpTasksDir>
+    <GtkUwpSharedRoot Condition="'$(GtkUwpSharedRoot)' == ''">$(MSBuildThisFileDirectory)..\..\Gtk4.WinUI.Xaml\</GtkUwpSharedRoot>
+    <GtkUwpFoundationRoot Condition="'$(GtkUwpFoundationRoot)' == ''">$(MSBuildThisFileDirectory)..\..\Gtk4.WinUI.Foundation\</GtkUwpFoundationRoot>
+    <GtkUwpMapFile Condition="'$(GtkUwpMapFile)' == ''">$(MSBuildThisFileDirectory)namespace-map.txt</GtkUwpMapFile>
+    <GtkUwpHiddenFile Condition="'$(GtkUwpHiddenFile)' == ''">$(MSBuildThisFileDirectory)winui2-hidden-members.txt</GtkUwpHiddenFile>
+    <GtkUwpKeepFile Condition="'$(GtkUwpKeepFile)' == ''">$(MSBuildThisFileDirectory)..\..\docs\uwp\winui2-keep-list.txt</GtkUwpKeepFile>
+  </PropertyGroup>
+
+  <UsingTask TaskName="Gtk4.Uwp.BuildTasks.MapSourcesTask" AssemblyFile="$(GtkUwpTasksDir)Gtk4.Uwp.BuildTasks.dll"
+             TaskFactory="TaskHostFactory" />
+
+  <Import Project="Gtk4.Uwp.Exclude.items" />
+
+  <Target Name="GtkUwpMapSources" BeforeTargets="BeforeCompile;CoreCompile" DependsOnTargets="PrepareForBuild">
+    <PropertyGroup>
+      <GtkUwpMappedDir Condition="'$(GtkUwpMappedDir)' == ''">$(MSBuildProjectDirectory)/$(IntermediateOutputPath)uwp-mapped/</GtkUwpMappedDir>
+    </PropertyGroup>
+    <ItemGroup>
+      <_GtkUwpShadow Include="$(GtkUwpFoundationRoot)Microsoft.UI/Colors.cs;$(GtkUwpFoundationRoot)Microsoft.UI/ColorHelper.cs;$(GtkUwpFoundationRoot)Microsoft.UI.Xaml/**/*.cs" />
+      <_GtkUwpShared Include="$(GtkUwpSharedRoot)**\*.cs"
+                     Exclude="$(GtkUwpSharedRoot)obj\**;$(GtkUwpSharedRoot)bin\**;$(GtkUwpSharedRoot)obj-wsl\**;$(GtkUwpSharedRoot)bin-wsl\**;$(GtkUwpSharedRoot)**\*.WinUI.cs;$(GtkUwpSharedRoot)**\*.Uwp.cs;$(GtkUwpSharedRoot)Microsoft.UI.Windowing\**;$(GtkUwpSharedRoot)Microsoft.UI.Content\**;$(GtkUwpSharedRoot)Microsoft.Web.WebView2.Core\**;$(GtkUwpSharedRoot)Microsoft.Windows.Storage.Pickers\**" />
+      <_GtkUwpShared Include="$(GtkUwpSharedRoot)**\*.Uwp.cs" Exclude="$(GtkUwpSharedRoot)obj\**;$(GtkUwpSharedRoot)bin\**;$(GtkUwpSharedRoot)obj-wsl\**;$(GtkUwpSharedRoot)bin-wsl\**" />
+      <!-- The WebView2 control needs the WebView2 runtime types (Microsoft.Web.WebView2.Core), which this layer does not ship for UWP. -->
+      <_GtkUwpShared Remove="$(GtkUwpSharedRoot)Microsoft.UI.Xaml.Controls\WebView2.cs" />
+    </ItemGroup>
+    <MapSourcesTask Sources="@(_GtkUwpShared)" MapFile="$(GtkUwpMapFile)" HiddenMembersFile="$(GtkUwpHiddenFile)" KeepListFile="$(GtkUwpKeepFile)" ExtraTypesFile="$(MSBuildThisFileDirectory)winui2-extra-types.txt" ShadowSources="@(_GtkUwpShadow)"
+                    SourceRoot="$(GtkUwpSharedRoot)" OutputDirectory="$(GtkUwpMappedDir)xaml/">
+      <Output TaskParameter="MappedFiles" ItemName="_GtkUwpMapped" />
+    </MapSourcesTask>
+    <ItemGroup>
+      <Compile Include="@(_GtkUwpMapped)" />
+      <FileWrites Include="@(_GtkUwpMapped)" />
+    </ItemGroup>
+  </Target>
+
+</Project>

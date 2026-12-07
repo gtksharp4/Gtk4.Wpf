@@ -24,6 +24,18 @@ namespace Gtk4.Uwp.BuildTasks
 		/// <summary>Optional list of members the real UWP projection does not have (made internal in the mapped source).</summary>
 		public string HiddenMembersFile { get; set; } = "";
 
+		/// <summary>
+		/// WinUI 2 mode: a list of full type names that keep their Microsoft.UI.Xaml name. Only their declarations are
+		/// written (the rest of the file is what Gtk4.Uwp.Xaml compiles).
+		/// </summary>
+		public string KeepListFile { get; set; } = "";
+
+		/// <summary>WinUI 2 mode: internal types (full names) the kept ones need, declared like them.</summary>
+		public string ExtraTypesFile { get; set; } = "";
+
+		/// <summary>WinUI 2 mode: the Foundation sources whose Microsoft.UI* types shadow mapped names (see NamespaceMap.ShadowTypes).</summary>
+		public ITaskItem[] ShadowSources { get; set; } = Array.Empty<ITaskItem>();
+
 		/// <summary>The directory the relative paths of <see cref="Sources"/> are taken from.</summary>
 		[Required]
 		public string SourceRoot { get; set; } = "";
@@ -40,10 +52,31 @@ namespace Gtk4.Uwp.BuildTasks
 			bool hasHidden = HiddenMembersFile.Length > 0 && File.Exists(HiddenMembersFile);
 			if (hasHidden)
 				map.AddHidden(File.ReadAllLines(HiddenMembersFile));
+			bool keepMode = KeepListFile.Length > 0;
+			if (keepMode)
+			{
+				map.ApplyKeepList(File.ReadAllLines(KeepListFile));
+				if (ExtraTypesFile.Length > 0)
+					map.ApplyExtraTypes(File.ReadAllLines(ExtraTypesFile));
+				map.SetDeclared(Sources.SelectMany(s => DeclarationScan.Scan(File.ReadAllText(s.GetMetadata("FullPath")))));
+				var extras = new List<string>();
+				foreach (var source in Sources)
+				{
+					var decls = DeclarationScan.ScanAccess(File.ReadAllText(source.GetMetadata("FullPath"))).ToList();
+					if (!decls.Any(d => map.IsKeep(d.Key)))
+						continue;
+					// Helpers beside a kept type must name the kept types, not their in-box twins.
+					extras.AddRange(decls.Where(d => !d.Value && !map.IsKeep(d.Key)).Select(d => d.Key));
+				}
+				map.ApplyExtraTypes(extras);
+				map.SetShadow(ShadowSources.SelectMany(s => DeclarationScan.Scan(File.ReadAllText(s.GetMetadata("FullPath")))));
+			}
 			var rewriter = new SourceRewriter(map);
 			DateTime mapTime = File.GetLastWriteTimeUtc(MapFile);
 			if (hasHidden && File.GetLastWriteTimeUtc(HiddenMembersFile) > mapTime)
 				mapTime = File.GetLastWriteTimeUtc(HiddenMembersFile);
+			if (keepMode && File.GetLastWriteTimeUtc(KeepListFile) > mapTime)
+				mapTime = File.GetLastWriteTimeUtc(KeepListFile);
 			DateTime taskTime = File.GetLastWriteTimeUtc(typeof(MapSourcesTask).Assembly.Location);
 			string root = Path.GetFullPath(SourceRoot).TrimEnd(Path.DirectorySeparatorChar, '/') + Path.DirectorySeparatorChar;
 			var results = new List<ITaskItem>();
@@ -73,7 +106,8 @@ namespace Gtk4.Uwp.BuildTasks
 						File.WriteAllText(Path.Combine(folder, stem + ".reloc" + (k + 1) + ".cs"), rewriter.Relocated[k], new UTF8Encoding(true));
 					written++;
 				}
-				results.Add(new TaskItem(target));
+				if (!keepMode)
+					results.Add(new TaskItem(target));
 				foreach (string relocated in Directory.GetFiles(folder, stem + ".reloc*.cs").OrderBy(p => p, StringComparer.Ordinal))
 					results.Add(new TaskItem(relocated));
 			}

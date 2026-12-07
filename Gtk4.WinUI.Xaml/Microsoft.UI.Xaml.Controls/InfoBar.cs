@@ -105,7 +105,7 @@ public partial class InfoBar : Control
 		_grid.Children.Add(_actionHost);
 		_grid.Children.Add(_close);
 		_frame.Child = _grid;
-		Automation.AutomationProperties.SetName(_close, "Close");
+		Microsoft.UI.Xaml.Automation.AutomationProperties.SetName(_close, "Close");
 		_close.Click += (s, e) =>
 		{
 			_closeButtonClick?.Invoke(this, null!);

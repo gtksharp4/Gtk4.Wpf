@@ -8,7 +8,9 @@ public class StackLayout : VirtualizingLayout
 {
 	public StackLayout()
 	{
+#if !GTK4_UWP
 		SetIndexBasedLayoutOrientation(IndexBasedLayoutOrientation.TopToBottom);
+#endif
 	}
 
 	public static DependencyProperty OrientationProperty { get; } = DependencyProperty.Register(
@@ -34,8 +36,10 @@ public class StackLayout : VirtualizingLayout
 	{
 		var layout = (StackLayout)d;
 		if (e.Property == OrientationProperty)
+#if !GTK4_UWP
 			layout.SetIndexBasedLayoutOrientation((Orientation)e.NewValue == Orientation.Vertical
 				? IndexBasedLayoutOrientation.TopToBottom : IndexBasedLayoutOrientation.LeftToRight);
+#endif
 		layout.InvalidateMeasure();
 	}
 

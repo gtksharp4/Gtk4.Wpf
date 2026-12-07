@@ -23,6 +23,95 @@ namespace Gtk4.Uwp.BuildTasks
 
 		readonly HashSet<string> _onlyNamespaces = new HashSet<string>(StringComparer.Ordinal);
 		readonly HashSet<string> _ambiguous = new HashSet<string>(StringComparer.Ordinal);
+		readonly HashSet<string> _keep = new HashSet<string>(StringComparer.Ordinal);
+
+		/// <summary>True when a keep list was applied: only the kept types are relocated, the rest of a file is discarded by the caller.</summary>
+		public bool KeepMode => _keep.Count > 0;
+
+		/// <summary>
+		/// The single-segment namespaces under Microsoft.UI.Xaml (Markup, Data...) that code in a kept namespace may write
+		/// relatively, and that no kept type declares: they would not resolve in the WinUI 2 assembly, so an alias is added.
+		/// </summary>
+		public IReadOnlyList<string> RelativeSegments
+		{
+			get
+			{
+				var result = new List<string>();
+				foreach (string segment in new[] { "Automation", "Controls", "Data", "Documents", "Hosting", "Input", "Interop", "Markup", "Media", "Navigation", "Printing", "Resources", "Shapes" })
+				{
+					result.Add(segment);
+				}
+				return result;
+			}
+		}
+
+		readonly List<string> _twinKeep = new List<string>();
+
+		/// <summary>Kept types that have an in-box UWP type of the same simple name (their name needs an alias), and are declared in the sources.</summary>
+		public IReadOnlyList<string> TwinKeepTypes => _declared == null ? _twinKeep : _twinKeep.Where(_declared.Contains).ToList();
+
+		HashSet<string>? _declared;
+
+		/// <summary>The full names of the types the source files declare (to alias only kept types that exist).</summary>
+		public void SetDeclared(IEnumerable<string> fullNames) => _declared = new HashSet<string>(fullNames, StringComparer.Ordinal);
+
+		/// <summary>True when the source files declare the kept type.</summary>
+		public bool IsDeclared(string fullName) => _declared == null || _declared.Contains(fullName);
+
+		List<string> _shadow = new List<string>();
+
+		/// <summary>Types of the shared Foundation in Microsoft.UI* namespaces: they capture the simple names of the mapped UWP types inside a Microsoft.UI.Xaml.* namespace.</summary>
+		public IReadOnlyList<string> ShadowTypes => _shadow;
+
+		public void SetShadow(IEnumerable<string> fullNames) => _shadow = fullNames.Distinct(StringComparer.Ordinal).OrderBy(n => n, StringComparer.Ordinal).ToList();
+
+		/// <summary>True for a type of the WinUI 2 keep list (it keeps its Microsoft.UI.Xaml name).</summary>
+		public bool IsKeep(string fullName) => _keep.Contains(fullName);
+
+		/// <summary>
+		/// WinUI 2 mode: the listed types (full names, one per line, '#' comments) map to themselves and are declared in their own
+		/// namespace; they are no longer WinUI-only. Call before the map is used.
+		/// </summary>
+		/// <summary>Internal types that the kept ones need and that Gtk4.Uwp.Xaml does not compile: declared like kept types, never aliased.</summary>
+		public void ApplyExtraTypes(IEnumerable<string> lines)
+		{
+			foreach (var raw in lines)
+			{
+				int hash = raw.IndexOf('#');
+				string line = (hash >= 0 ? raw.Substring(0, hash) : raw).Trim();
+				if (line.Length == 0)
+					continue;
+				_keep.Add(line);
+				// A type of Microsoft.UI.Xaml itself would be captured by the Foundation types of that namespace.
+				int dot = line.LastIndexOf('.');
+				_types[line] = line.Substring(0, dot) == "Microsoft.UI.Xaml" ? "Microsoft.UI.Xaml.WinUI2Support." + line.Substring(dot + 1) : line;
+				if (!_twinKeep.Contains(line))
+					_twinKeep.Add(line);
+				if (_types[line] != line)
+					_namespaces["Microsoft.UI.Xaml.WinUI2Support"] = new[] { "Microsoft.UI.Xaml.WinUI2Support" };
+			}
+			_relocations = null;
+		}
+
+		public void ApplyKeepList(IEnumerable<string> lines)
+		{
+			foreach (var raw in lines)
+			{
+				int hash = raw.IndexOf('#');
+				string line = (hash >= 0 ? raw.Substring(0, hash) : raw).Trim();
+				if (line.Length == 0)
+					continue;
+				if (!_only.Contains(line) && !_twinKeep.Contains(line))
+					_twinKeep.Add(line);
+				_keep.Add(line);
+				_types[line] = line;
+				_only.Remove(line);
+			}
+			_dropNames = null;
+			_relocations = null;
+			_redirects = null;
+		}
+
 		HashSet<string>? _dropNames;
 
 		/// <summary>
@@ -183,6 +272,14 @@ namespace Gtk4.Uwp.BuildTasks
 		{
 			targetNamespace = "";
 			int dot = fullName.LastIndexOf('.');
+			if (_keep.Count > 0)
+			{
+				if (dot < 0 || !_keep.Contains(fullName))
+					return false;
+				string declared = _types.TryGetValue(fullName, out string? own) ? own : fullName;
+				targetNamespace = declared.Substring(0, declared.LastIndexOf('.'));
+				return true;
+			}
 			if (dot < 0 || _only.Contains(fullName) || !_types.TryGetValue(fullName, out string? target))
 				return false;
 			string? mappedNs = MapName(fullName.Substring(0, dot));

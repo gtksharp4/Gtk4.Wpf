@@ -29,7 +29,9 @@ public class UniformGridLayout : VirtualizingLayout
 {
 	public UniformGridLayout()
 	{
+#if !GTK4_UWP
 		SetIndexBasedLayoutOrientation(IndexBasedLayoutOrientation.LeftToRight);
+#endif
 	}
 
 	public static DependencyProperty ItemsJustificationProperty { get; } = Register(
@@ -113,8 +115,10 @@ public class UniformGridLayout : VirtualizingLayout
 	{
 		var layout = (UniformGridLayout)d;
 		if (e.Property == OrientationProperty)
+#if !GTK4_UWP
 			layout.SetIndexBasedLayoutOrientation((Orientation)e.NewValue == Orientation.Horizontal
 				? IndexBasedLayoutOrientation.LeftToRight : IndexBasedLayoutOrientation.TopToBottom);
+#endif
 		layout.InvalidateMeasure();
 	}
 
