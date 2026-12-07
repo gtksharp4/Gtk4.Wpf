@@ -35,13 +35,13 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.UI.Windowing` | 18 | 0 | 0 |
 | `Microsoft.UI.Xaml` | 138 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation` | 48 | 0 | 0 |
-| `Microsoft.UI.Xaml.Automation.Peers` | 116 | 0 | 0 |
+| `Microsoft.UI.Xaml.Automation.Peers` | 119 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation.Provider` | 36 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation.Text` | 2 | 0 | 0 |
-| `Microsoft.UI.Xaml.Controls` | 442 | 0 | 30 |
+| `Microsoft.UI.Xaml.Controls` | 451 | 0 | 30 |
 | `Microsoft.UI.Xaml.Controls.AnimatedVisuals` | 7 | 0 | 0 |
 | `Microsoft.UI.Xaml.Controls.Charts` | 0 | 0 | 21 |
-| `Microsoft.UI.Xaml.Controls.Primitives` | 102 | 0 | 0 |
+| `Microsoft.UI.Xaml.Controls.Primitives` | 103 | 0 | 0 |
 | `Microsoft.UI.Xaml.Controls.Tabular` | 0 | 0 | 18 |
 | `Microsoft.UI.Xaml.CustomAttributes` | 8 | 0 | 0 |
 | `Microsoft.UI.Xaml.Data` | 26 | 0 | 0 |
@@ -126,7 +126,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.UI.StartScreen` | 4 | 0 | 0 |
 | `Windows.UI.Text` | 4 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 1 | 0 | 0 |
-| **Total** | 2040 | 2 | 89 |
+| **Total** | 2053 | 2 | 89 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -832,6 +832,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ListViewItemDataAutomationPeer` | class | implemented |  |
 | `LoopingSelectorAutomationPeer` | class | implemented |  |
 | `LoopingSelectorItemAutomationPeer` | class | implemented |  |
+| `LoopingSelectorItemDataAutomationPeer` | class | implemented |  |
 | `MediaPlayerElementAutomationPeer` | class | implemented |  |
 | `MediaTransportControlsAutomationPeer` | class | implemented |  |
 | `MenuBarAutomationPeer` | class | implemented |  |
@@ -884,6 +885,8 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ToggleSplitButtonAutomationPeer` | class | implemented |  |
 | `ToggleSwitchAutomationPeer` | class | implemented |  |
 | `TreeViewItemAutomationPeer` | class | implemented |  |
+| `TreeViewItemDataAutomationPeer` | class | implemented |  |
+| `TreeViewListAutomationPeer` | class | implemented |  |
 | `WebView2AutomationPeer` | class | implemented |  |
 
 ## Microsoft.UI.Xaml.Automation.Provider
@@ -1059,6 +1062,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `GroupItem` | class | implemented |  |
 | `GroupStyle` | class | implemented |  |
 | `GroupStyleSelector` | class | implemented |  |
+| `HasValidationErrorsChangedEventArgs` | class | implemented |  |
 | `Hub` | class | implemented |  |
 | `HubSection` | class | implemented |  |
 | `HubSectionCollection` | class | implemented |  |
@@ -1069,9 +1073,13 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `IAnimatedVisual2` | interface | implemented |  |
 | `IAnimatedVisualSource` | interface | implemented |  |
 | `IAnimatedVisualSource2` | interface | implemented |  |
+| `IAnimatedVisualSource3` | interface | implemented |  |
 | `ICommandBarElement` | interface | implemented |  |
+| `IDynamicAnimatedVisualSource` | interface | implemented |  |
 | `IInsertionPanel` | interface | implemented |  |
+| `IItemContainerMapping` | interface | implemented |  |
 | `IKeyIndexMapping` | interface | implemented |  |
+| `INavigate` | interface | implemented |  |
 | `IScrollAnchorProvider` | interface | implemented |  |
 | `ISemanticZoomInformation` | interface | implemented |  |
 | `IconElement` | class | implemented |  |
@@ -1103,6 +1111,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `InkToolbarPencilButton` | class | unsupported | part of the ink toolbar, which needs an InkCanvas |
 | `InkToolbarTool` | enum | unsupported | part of the ink toolbar, which needs an InkCanvas |
 | `InkToolbarToolButton` | class | unsupported | part of the ink toolbar, which needs an InkCanvas |
+| `InputPropertyAttribute` | class | implemented |  |
 | `IsTextTrimmedChangedEventArgs` | class | implemented |  |
 | `ItemClickEventArgs` | class | implemented |  |
 | `ItemClickEventHandler` | class | implemented |  |
@@ -1242,8 +1251,10 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `RadioMenuFlyoutItem` | class | implemented |  |
 | `RatingControl` | class | implemented |  |
 | `RatingItemFontInfo` | class | implemented |  |
+| `RatingItemImageInfo` | class | implemented |  |
 | `RatingItemInfo` | class | implemented |  |
 | `RefreshContainer` | class | implemented |  |
+| `RefreshInteractionRatioChangedEventArgs` | class | implemented |  |
 | `RefreshPullDirection` | enum | implemented |  |
 | `RefreshRequestedEventArgs` | class | implemented |  |
 | `RefreshStateChangedEventArgs` | class | implemented |  |
@@ -1384,6 +1395,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `TreeViewItem` | class | implemented |  |
 | `TreeViewItemInvokedEventArgs` | class | implemented |  |
 | `TreeViewItemTemplateSettings` | class | implemented |  |
+| `TreeViewList` | class | implemented |  |
 | `TreeViewNode` | class | implemented |  |
 | `TreeViewSelectionChangedEventArgs` | class | implemented |  |
 | `TreeViewSelectionMode` | enum | implemented |  |
@@ -1511,6 +1523,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `LoopingSelectorPanel` | class | implemented |  |
 | `MenuFlyoutItemTemplateSettings` | class | implemented |  |
 | `MenuFlyoutPresenterTemplateSettings` | class | implemented |  |
+| `MonochromaticOverlayPresenter` | class | implemented |  |
 | `NavigationViewItemPresenter` | class | implemented |  |
 | `NavigationViewItemPresenterTemplateSettings` | class | implemented |  |
 | `OrientedVirtualizingPanel` | class | implemented |  |

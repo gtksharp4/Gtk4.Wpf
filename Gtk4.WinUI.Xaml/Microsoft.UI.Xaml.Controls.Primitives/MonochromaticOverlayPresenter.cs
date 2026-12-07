@@ -54,7 +54,8 @@ public class MonochromaticOverlayPresenter : Grid
 	}
 
 	/// <summary>The presenter's background with the silhouette of the source drawn over it.</summary>
-	sealed class OverlayBrush : WpfMedia.Brush
+	// A tile brush so that the engine paints it from the snapshot of the panel (solid and gradient brushes stay on CSS).
+	sealed class OverlayBrush : WpfMedia.TileBrush
 	{
 		readonly WpfMedia.Brush? _background;
 		readonly WpfMedia.VisualBrush _source;

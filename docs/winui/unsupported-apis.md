@@ -357,7 +357,7 @@ Implemented types whose behaviour has a documented gap (the type exists, so it i
   `IsPositionRoundingSuggested` is true while inertia is slower than 100 px/s and after it. `StartAnimation("Position")` on a
   tracker is not blocked (the real one rejects it): use `TryUpdatePositionWithAnimation`. `VisualInteractionSource.CreateFromIVisualElement` is not
   implemented (`IVisualElement` is not in the layer).
-- Primitives (`Microsoft.UI.Xaml.Controls.Primitives`): `ScrollContentPresenter` wraps its content in an inner `ScrollViewer` (bars off; line 16, wheel 48, page = viewport; `ScrollOwner` and `SizesContentToTemplatedParent` are stored) and is not used by the layer's own templates (GTK scrolls natively). `PivotPanel` reports left-edge snap points. `SwapChainPanel` has no DirectX swap chain (a `Grid` with `CompositionScale*`); `SwapChainBackgroundPanel` is a plain `Grid`; `RevealListViewItemPresenter` draws as `ListViewItemPresenter` (no reveal). `AutoSuggestBoxHelper`/`ComboBoxHelper` `KeepInteriorCornersSquare` and `CommandBarFlyoutCommandBarAutomationProperties.ControlType` are stored only. `MapControl` and the `Map*` types stay unsupported (need a map service). `TreeViewList` is not implemented (the layer's `TreeView` is not list-based).
+- Primitives (`Microsoft.UI.Xaml.Controls.Primitives`): `ScrollContentPresenter` wraps its content in an inner `ScrollViewer` (bars off; line 16, wheel 48, page = viewport; `ScrollOwner` and `SizesContentToTemplatedParent` are stored) and is not used by the layer's own templates (GTK scrolls natively). `PivotPanel` reports left-edge snap points. `SwapChainPanel` has no DirectX swap chain (a `Grid` with `CompositionScale*`); `SwapChainBackgroundPanel` is a plain `Grid`; `RevealListViewItemPresenter` draws as `ListViewItemPresenter` (no reveal). `AutoSuggestBoxHelper`/`ComboBoxHelper` `KeepInteriorCornersSquare` and `CommandBarFlyoutCommandBarAutomationProperties.ControlType` are stored only. `MapControl` and the `Map*` types stay unsupported (need a map service). `TreeViewList` is a `ListView` of `TreeViewItem` rows that shows the nodes it is given (content, depth, expansion); it does not insert or remove the descendants of a node that expands, which in WinUI is the work of the `TreeView` view model, and the layer's `TreeView` draws its own rows and does not use it.
    `LoopingSelector`,
   `LoopingSelectorItem`, `LoopingSelectorPanel`, `TickBar`, `CalendarPanel`, `CarouselPanel`, `PivotHeaderPanel`,
   `PivotHeaderItem`, `InfoBarPanel`, `ColorSpectrum`, `ColorPickerSlider` have real layout and input but are approximations of
@@ -458,12 +458,22 @@ The control peers of `Microsoft.UI.Xaml.Automation.Peers` exist for every contro
 driver and a UI Automation client sees them through the bridge). Gaps:
 
 - The item data peers (`ItemAutomationPeer`, `SelectorItemAutomationPeer`, `ListViewItemDataAutomationPeer` and its
-  siblings, `PivotItemDataAutomationPeer`) do not implement `IVirtualizedItemProvider`, `IItemContainerProvider` or
-  `IDropTargetProvider` (not in the layer's `Automation.Provider`), so `Realize` is a public method only, and
-  `ItemsControlAutomationPeer.FindItemByProperty` is left out. `GetChildren` of a list still returns the realized
-  containers' peers, not data peers.
-- `AppBarAutomationPeer` supports ExpandCollapse and Toggle (open is expanded and on) and `Close`; the Window pattern
-  members (`SetVisualState`, `WaitForInputIdle`, `IsModal` and the others) are left out, there being no window of a bar.
+  siblings) take part in `Realize` (the list scrolls the item into view), `PivotItemDataAutomationPeer` and
+  `TreeViewItemDataAutomationPeer` provide `IVirtualizedItemProvider`, and `ItemsControlAutomationPeer`,
+  `LoopingSelectorAutomationPeer` provide `IItemContainerProvider.FindItemByProperty`: it builds the item peers of all
+  items (realized or not) and compares the property of each (name, automation id, class name, control type, help text,
+  item status and type, access and accelerator keys, enabled, offscreen, content and control element, keyboard focus,
+  password, required, orientation); any other property matches nothing, and a null property returns the next item.
+  `ListViewBaseAutomationPeer` provides `IDropTargetProvider` with an empty `DropEffect` and `DropEffects`, because the
+  layer has no drag and drop. `GetChildren` of a list still returns the realized containers' peers, not data peers.
+- `AppBarAutomationPeer` supports ExpandCollapse, Toggle and the Window pattern, and so does `ComboBoxAutomationPeer`
+  (with Value and Selection). Neither control is a window: `Close` collapses the drop-down or closes the bar,
+  `IsTopmost` is whether it is open, `IsModal`, `Maximizable` and `Minimizable` are false, `VisualState` is Normal and
+  `SetVisualState` accepts any state and changes nothing, `InteractionState` is ReadyForUserInteraction (BlockedByModalWindow
+  while disabled) and `WaitForInputIdle` returns true at once (the UI thread that answers is idle).
+- `AutomationPeer.ShowContextMenu` shows the `ContextFlyout` of the peer's element at the element (no `ContextRequested` is
+  raised: it has no pointer position). `AutomationPeer.RaiseTextEditTextChangedEvent` validates its arguments and
+  raises the engine's text-changed event, which has no payload, so the change type and the changed data do not reach clients.
 - `ComboBoxItemDataAutomationPeer.ScrollIntoView` does nothing (the drop-down has no scroll position to move).
   `FlipViewItemDataAutomationPeer.ScrollIntoView` flips to the item, as the view shows one item at a time.
 - `PivotItemAutomationPeer` supports SelectionItem (WinUI gives its page peer no patterns and selects through the data
@@ -473,9 +483,9 @@ driver and a UI Automation client sees them through the bridge). Gaps:
 - `ColorPickerSliderAutomationPeer`, `ColorSpectrumAutomationPeer` (Slider), `LoopingSelectorAutomationPeer` (List:
   Selection is the item in the middle row, Scroll is vertical by item and by screen) and
   `LoopingSelectorItemAutomationPeer` (ListItem: SelectionItem and ScrollItem select the row's item) are the peers of the
-  primitives; the real `IItemContainerProvider` of the column is left out. Not implemented, because the control or the
-  interface behind them is not in the layer: `LoopingSelectorItemDataAutomationPeer` (`IVirtualizedItemProvider`),
-  `TreeViewListAutomationPeer` and `TreeViewItemDataAutomationPeer` (`TreeViewList` is not a type of the layer).
+  primitives; the column's `FindItemByProperty` returns `LoopingSelectorItemDataAutomationPeer`s (ListItem, named by the
+  item's text), whose `Realize` brings the item to the middle row, which selects it (a looping column has no
+  scroll position apart from its selection).
   `MenuFlyoutSubItem` has no peer type in 2.7.0 (checked against the real metadata), so it gets the
   generic element peer; `TitleBar` has `TitleBarAutomationPeer` (type TitleBar).
 - The control types of `AnimatedVisualPlayer` (Image), `PersonPicture` (Image), `PipsPager` (List), `ItemContainer` and
@@ -555,6 +565,34 @@ answers instead of faking success:
 - **`ApplicationModel.Background.BackgroundTaskBuilder`** is not implemented: it registers tasks with the Windows background
   task infrastructure and returns `Windows.ApplicationModel.Background` registration types the layer does not have. Only
   `BackgroundTaskContract` exists.
+
+## Items controls and list members: documented gaps
+
+- `ListViewBase.IsSwipeEnabled`, `ShowsScrollingPlaceholders` and `SetDesiredContainerUpdateDuration` are stored only: the layer
+  has no touch swipe gesture, realizes every container with its content at once (no placeholder phase) and has no
+  container update budget. `IsDragSource()` is always false (no drag and drop of list items). `SelectRange` in a mode
+  that holds one item selects the first item of the range; `SelectRange` and `DeselectRange` go through the same
+  selection change as a tap, so an `ISelectionInfo` source is told.
+- `ListViewBase.IsMultiSelectCheckBoxEnabled` switches the check box of the Multiple mode (the `MultiSelectEnabled`
+  visual state of the item template); the Extended mode shows no check boxes, as WinUI does without touch.
+  `HeaderTransitions` and `FooterTransitions` are the `Transitions` of the header and footer hosts, so they play the
+  theme transitions when the header or footer first loads.
+- `TreeViewList` shows the nodes it is given (see Primitives above); its peers are `TreeViewListAutomationPeer` and
+  `TreeViewItemDataAutomationPeer`. `IItemContainerMapping` is implemented by `ItemsControl` (and so by every list).
+- `RatingItemImageInfo` draws the image of each state; a state without an image shows `Image`, and an unset item without
+  `UnsetImage` shows nothing. Pointer-over and pointer-over-placeholder follow the item under the pointer (the
+  placeholder variant applies when there is no value and a placeholder value is set).
+- `Primitives.MonochromaticOverlayPresenter` draws the silhouette of `SourceElement` (its rendering, stretched over the
+  presenter) in `ReplacementColor`, over the presenter's `Background` and under its children; the colour's alpha scales the
+  source's.
+- `IAnimatedVisualSource3` is asked by `AnimatedVisualPlayer` with `createAnimations` true (the layer has one creation
+  path, see `PlayerAnimationOptimization`); `IDynamicAnimatedVisualSource.AnimatedVisualInvalidated` makes the player
+  create the visual again.
+- `RefreshInteractionRatioChangedEventArgs` and `HasValidationErrorsChangedEventArgs` exist with internal constructors (no
+  public surface of 2.7.0 raises them; the layer has no pull gesture, and `InfoProviderProperty` is an identifier that
+  nothing sets). `InputPropertyAttribute` is the attribute of generated metadata.
+- `AnimatedAcceptVisualSource` is not implemented: it is a Lottie-generated composition whose shapes and key frames are
+  not available here, and a different drawing under the same name would be wrong.
 
 ## Census items not implemented
 
