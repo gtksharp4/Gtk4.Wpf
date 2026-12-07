@@ -28,6 +28,10 @@ namespace ShellApp
 		protected override void OnNavigatedTo(NavigationEventArgs e)
 		{
 			bool restore = e.Parameter is bool b && b;
+			if (!restore)
+			{
+				SessionState.Reset();
+			}
 			if (!(restore && SessionState.Restore(this)))
 			{
 				NavFrame.Navigate(typeof(HomePage));
@@ -75,10 +79,10 @@ namespace ShellApp
 
 		void OnBackRequested(object sender, BackRequestedEventArgs e)
 		{
-			if (NavFrame.CanGoBack)
+			if (!e.Handled && NavFrame.CanGoBack)
 			{
-				NavFrame.GoBack();
 				e.Handled = true;
+				NavFrame.GoBack();
 			}
 		}
 	}

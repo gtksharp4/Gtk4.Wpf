@@ -26,8 +26,8 @@ namespace ShellApp.Views
 
 		protected override void OnNavigatedTo(NavigationEventArgs e)
 		{
-			int pending = SessionState.TakePendingSelection();
-			if (pending != 0)
+			int pending = SessionState.SelectedItemId;
+			if (pending != 0 && pending != SelectedItemId)
 			{
 				SelectedItemId = pending;
 			}
@@ -36,6 +36,7 @@ namespace ShellApp.Views
 		void OnItemSelected(object sender, SelectionChangedEventArgs e)
 		{
 			DetailPane.DataContext = ItemList.SelectedItem;
+			SessionState.SelectedItemId = SelectedItemId;
 		}
 	}
 }

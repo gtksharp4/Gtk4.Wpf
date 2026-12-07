@@ -8,13 +8,14 @@ namespace ShellApp
 		const string NavigationKey = "NavigationState";
 		const string SelectedItemKey = "SelectedItemId";
 
-		static int _pendingSelection;
+		/// <summary>The item the list page has selected, 0 for none; the page keeps it up to date, the page state.</summary>
+		public static int SelectedItemId { get; set; }
 
 		public static void Save(ShellPage shell)
 		{
 			var values = ApplicationData.Current.LocalSettings.Values;
 			values[NavigationKey] = shell.ContentFrame.GetNavigationState();
-			values[SelectedItemKey] = shell.ContentFrame.Content is Views.MasterDetailPage page ? page.SelectedItemId : 0;
+			values[SelectedItemKey] = SelectedItemId;
 		}
 
 		/// <summary>Restores the history into <paramref name="shell"/>; false when nothing was saved.</summary>
@@ -23,19 +24,15 @@ namespace ShellApp
 			var values = ApplicationData.Current.LocalSettings.Values;
 			if (!(values[NavigationKey] is string state))
 			{
+				SelectedItemId = 0;
 				return false;
 			}
-			_pendingSelection = values[SelectedItemKey] is int id ? id : 0;
+			SelectedItemId = values[SelectedItemKey] is int id ? id : 0;
 			shell.ContentFrame.SetNavigationState(state);
 			return true;
 		}
 
-		/// <summary>The item the list page should select once, after a restore.</summary>
-		public static int TakePendingSelection()
-		{
-			int id = _pendingSelection;
-			_pendingSelection = 0;
-			return id;
-		}
+		/// <summary>Forgets the page state: a start that does not restore begins with nothing selected.</summary>
+		public static void Reset() => SelectedItemId = 0;
 	}
 }

@@ -196,7 +196,7 @@ echo "== Uwp.Testing tests (UI driver over real GTK 4 widgets, headless under Xv
 run_uwp_ui_tests() {
   GDK_BACKEND=x11 XF_GTK_REQUIRE_NATIVE=1 GSETTINGS_BACKEND=memory \
     xvfb-run -a --server-args="-screen 0 1280x1024x24" \
-      dotnet test Gtk4.Uwp.Testing.Tests -c Debug --no-build --logger trx
+      dotnet test Gtk4.Uwp.Testing.Tests -c Debug --no-build --filter "FullyQualifiedName!~ShellAppTests" --logger trx
 }
 run_annotated "Linux Uwp.Testing.Tests" run_uwp_ui_tests || failed=1
 

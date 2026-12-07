@@ -1,4 +1,5 @@
 using System;
+using System.IO;
 using System.Linq;
 using Gtk4.Uwp.Testing;
 using ShellApp.Views;
@@ -30,20 +31,18 @@ public class ShellAppTests : UwpUiTest
 
 	static UwpAppHost StartFresh()
 	{
-		ResetState(ApplicationExecutionState.NotRunning);
+		// Each test has its own execution state marker, the file the layer writes when a run ends.
+		ExecutionStateStore.PathOverride = Path.Combine(Path.GetTempPath(), "gtk4-shell-" + Guid.NewGuid().ToString("N"), "state.txt");
+		ResetState();
 		return UwpAppHost.Start(AppType);
 	}
 
-	static void ResetState(ApplicationExecutionState previous)
-	{
-		ApplicationData.Current.LocalSettings.Values.Clear();
-		Application.HostedPreviousExecutionState = previous;
-	}
+	static void ResetState() => ApplicationData.Current.LocalSettings.Values.Clear();
 
 	public override void Dispose()
 	{
 		try { base.Dispose(); }
-		finally { ResetState(ApplicationExecutionState.NotRunning); }
+		finally { ResetState(); }
 	}
 
 	static Frame ContentFrame(UwpAppHost app) =>
@@ -149,7 +148,7 @@ public class ShellAppTests : UwpUiTest
 	public void A_saved_theme_is_applied_when_the_app_starts()
 	{
 		ApplicationData.Current.LocalSettings.Values[ThemeKey] = "Dark";
-		using var second = RestartAfterClosing(ApplicationExecutionState.ClosedByUser);
+		using var second = RestartAfter(close: true);
 		Assert.Equal(ElementTheme.Dark, second.Invoke(() => ((FrameworkElement)second.Window.Content).RequestedTheme));
 	}
 
@@ -174,8 +173,9 @@ public class ShellAppTests : UwpUiTest
 		App.Find(By.AllOf(By.Type<ListViewItem>(), By.Name("Bravo"))).Select();
 		App.WaitUntil(() => App.Find(By.AutomationId("DetailTitle")).Current.Name == "Bravo", description: "the selection");
 
-		using var second = RestartAfterClosing(ApplicationExecutionState.Terminated);
+		using var second = RestartAfter(close: false);
 
+		Assert.Equal("Terminated", RecordedEndState);
 		Assert.Equal(typeof(MasterDetailPage), CurrentPage(second));
 		Assert.Equal(1, second.Invoke(() => ContentFrame(second).BackStackDepth));
 		second.WaitUntil(() => second.Find(By.AutomationId("DetailTitle")).Current.Name == "Bravo",
@@ -186,12 +186,45 @@ public class ShellAppTests : UwpUiTest
 	}
 
 	[UwpUiFact]
+	public void The_selection_of_the_list_page_survives_a_suspension_taken_on_another_page()
+	{
+		Navigate("ItemsItem", typeof(MasterDetailPage));
+		App.Find(By.AllOf(By.Type<ListViewItem>(), By.Name("Delta"))).Select();
+		App.WaitUntil(() => App.Find(By.AutomationId("DetailTitle")).Current.Name == "Delta", description: "the selection");
+		OpenSettings();
+
+		using var second = RestartAfter(close: false);
+
+		Assert.Equal(typeof(SettingsPage), CurrentPage(second));
+		second.Invoke(() => SystemNavigationManager.GetForCurrentView().RaiseBackRequested());
+		second.WaitUntil(() => CurrentPage(second) == typeof(MasterDetailPage), description: "back to the list");
+		second.WaitUntil(() => second.Find(By.AutomationId("DetailTitle")).Current.Name == "Delta",
+			description: "the restored selection");
+	}
+
+	[UwpUiFact]
+	public void A_closed_app_does_not_restore_its_selection()
+	{
+		Navigate("ItemsItem", typeof(MasterDetailPage));
+		App.Find(By.AllOf(By.Type<ListViewItem>(), By.Name("Delta"))).Select();
+		App.WaitUntil(() => App.Find(By.AutomationId("DetailTitle")).Current.Name == "Delta", description: "the selection");
+
+		using var second = RestartAfter(close: true);
+		Assert.Equal("ClosedByUser", RecordedEndState);
+		Assert.Equal(typeof(HomePage), CurrentPage(second));
+		second.Find(By.AutomationId("ItemsItem")).Select();
+		second.WaitUntil(() => CurrentPage(second) == typeof(MasterDetailPage), description: "the list page");
+		Assert.Equal(0, second.Invoke(() => ((MasterDetailPage)ContentFrame(second).Content).SelectedItemId));
+	}
+
+	[UwpUiFact]
 	public void A_relaunch_that_was_not_terminated_starts_on_the_home_page()
 	{
 		Navigate("ItemsItem", typeof(MasterDetailPage));
 
-		using var second = RestartAfterClosing(ApplicationExecutionState.ClosedByUser);
+		using var second = RestartAfter(close: true);
 
+		Assert.Equal("ClosedByUser", RecordedEndState);
 		Assert.Equal(typeof(HomePage), CurrentPage(second));
 		Assert.Equal(0, second.Invoke(() => ContentFrame(second).BackStackDepth));
 	}
@@ -204,7 +237,7 @@ public class ShellAppTests : UwpUiTest
 		App.WaitUntil(() => ApplicationData.Current.LocalSettings.Values[ThemeKey] as string == "Light",
 			description: "the saved theme");
 
-		using var second = RestartAfterClosing(ApplicationExecutionState.Terminated);
+		using var second = RestartAfter(close: false);
 
 		Assert.Equal(typeof(SettingsPage), CurrentPage(second));
 		Assert.Equal(ElementTheme.Light, second.Invoke(() => ((FrameworkElement)second.Window.Content).RequestedTheme));
@@ -226,12 +259,21 @@ public class ShellAppTests : UwpUiTest
 		App.WaitUntil(() => CurrentPage(App) == typeof(SettingsPage), description: "the settings page");
 	}
 
-	// Closes the last window (UWP suspends the app and ends it), then starts the app again as that execution state.
-	UwpAppHost RestartAfterClosing(ApplicationExecutionState previous)
+	string RecordedEndState { get; set; } = "";
+
+	// Ends the app (the last window closed: ClosedByUser, or the session end: Terminated) and starts it again; the
+	// layer records the end state and the next launch reads it as PreviousExecutionState.
+	UwpAppHost RestartAfter(bool close)
 	{
-		App.Invoke(() => App.Window.Close());
+		App.Invoke(() =>
+		{
+			if (close)
+				App.Window.Close();
+			else
+				App.Application.EndSession();
+		});
 		App.Dispose();
-		Application.HostedPreviousExecutionState = previous;
+		RecordedEndState = File.ReadAllText(ExecutionStateStore.PathOverride!);
 		return UwpAppHost.Start(AppType);
 	}
 }
