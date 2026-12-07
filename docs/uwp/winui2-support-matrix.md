@@ -23,9 +23,9 @@ The exact shape of what exists is verified by `WinUI2ConformanceTests`; the acce
 | `Microsoft.UI.Xaml.Controls.AnimatedVisuals` | 7 | 0 | 1 |
 | `Microsoft.UI.Xaml.Controls.Primitives` | 17 | 0 | 0 |
 | `Microsoft.UI.Xaml.CustomAttributes` | 7 | 0 | 0 |
-| `Microsoft.UI.Xaml.Media` | 2 | 1 | 4 |
+| `Microsoft.UI.Xaml.Media` | 3 | 0 | 4 |
 | `Microsoft.UI.Xaml.XamlTypeInfo` | 1 | 0 | 0 |
-| **Total** | 214 | 7 | 10 |
+| **Total** | 215 | 6 | 10 |
 
 ## Microsoft.UI.Xaml
 
@@ -285,7 +285,7 @@ The exact shape of what exists is verified by `WinUI2ConformanceTests`; the acce
 | Type | Kind | Status | Members | Missing |
 |---|---|---|---|---|
 | `AcrylicBackgroundSource` | enum | implemented | 3 of 3 |  |
-| `AcrylicBrush` | class | partial | 11 of 13 | `BackgroundSource`, `BackgroundSourceProperty` |
+| `AcrylicBrush` | class | implemented | 13 of 13 |  |
 | `RadialGradientBrush` | class | implemented | 16 of 16 |  |
 | `RevealBackgroundBrush` | class | unsupported |  |  |
 | `RevealBorderBrush` | class | unsupported |  |  |

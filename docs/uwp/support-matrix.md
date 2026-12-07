@@ -18,7 +18,7 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | Namespace | Implemented | Partial | Unsupported |
 |---|---|---|---|
 | `Windows.ApplicationModel.Activation` | 7 | 6 | 103 |
-| `Windows.UI.Core` | 23 | 2 | 26 |
+| `Windows.UI.Core` | 26 | 2 | 23 |
 | `Windows.UI.Core.AnimationMetrics` | 0 | 0 | 10 |
 | `Windows.UI.Core.Preview` | 0 | 0 | 3 |
 | `Windows.UI.Xaml` | 122 | 5 | 3 |
@@ -26,7 +26,7 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `Windows.UI.Xaml.Automation.Peers` | 96 | 1 | 6 |
 | `Windows.UI.Xaml.Automation.Provider` | 36 | 0 | 0 |
 | `Windows.UI.Xaml.Automation.Text` | 2 | 0 | 0 |
-| `Windows.UI.Xaml.Controls` | 305 | 10 | 69 |
+| `Windows.UI.Xaml.Controls` | 315 | 12 | 57 |
 | `Windows.UI.Xaml.Controls.Maps` | 0 | 0 | 69 |
 | `Windows.UI.Xaml.Controls.Primitives` | 78 | 0 | 1 |
 | `Windows.UI.Xaml.Core.Direct` | 0 | 0 | 6 |
@@ -36,15 +36,15 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `Windows.UI.Xaml.Input` | 60 | 1 | 0 |
 | `Windows.UI.Xaml.Interop` | 4 | 0 | 0 |
 | `Windows.UI.Xaml.Markup` | 17 | 0 | 2 |
-| `Windows.UI.Xaml.Media` | 72 | 1 | 18 |
+| `Windows.UI.Xaml.Media` | 82 | 1 | 8 |
 | `Windows.UI.Xaml.Media.Animation` | 95 | 0 | 0 |
 | `Windows.UI.Xaml.Media.Imaging` | 16 | 0 | 0 |
 | `Windows.UI.Xaml.Media.Media3D` | 4 | 0 | 0 |
-| `Windows.UI.Xaml.Navigation` | 11 | 0 | 1 |
+| `Windows.UI.Xaml.Navigation` | 12 | 0 | 0 |
 | `Windows.UI.Xaml.Printing` | 8 | 0 | 0 |
 | `Windows.UI.Xaml.Resources` | 1 | 0 | 0 |
 | `Windows.UI.Xaml.Shapes` | 6 | 1 | 0 |
-| **Total** | 1060 | 32 | 333 |
+| **Total** | 1084 | 34 | 307 |
 
 ## Windows.ApplicationModel.Activation
 
@@ -172,9 +172,9 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | Type | Kind | Status | Members | Missing |
 |---|---|---|---|---|
 | `AcceleratorKeyEventArgs` | class | implemented | 5 of 5 |  |
-| `AppViewBackButtonVisibility` | enum | unsupported |  |  |
+| `AppViewBackButtonVisibility` | enum | implemented | 4 of 4 |  |
 | `AutomationProviderRequestedEventArgs` | class | unsupported |  |  |
-| `BackRequestedEventArgs` | class | unsupported |  |  |
+| `BackRequestedEventArgs` | class | implemented | 1 of 1 |  |
 | `CharacterReceivedEventArgs` | class | implemented | 3 of 3 |  |
 | `ClosestInteractiveBoundsRequestedEventArgs` | class | unsupported |  |  |
 | `CoreAcceleratorKeyEventType` | enum | implemented | 10 of 10 |  |
@@ -217,7 +217,7 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `InputEnabledEventArgs` | class | implemented | 2 of 2 |  |
 | `KeyEventArgs` | class | partial | 3 of 4 | `DeviceId` |
 | `PointerEventArgs` | class | implemented | 4 of 4 |  |
-| `SystemNavigationManager` | class | unsupported |  |  |
+| `SystemNavigationManager` | class | implemented | 3 of 3 |  |
 | `TouchHitTestingEventArgs` | class | unsupported |  |  |
 | `VisibilityChangedEventArgs` | class | implemented | 2 of 2 |  |
 | `WindowActivatedEventArgs` | class | implemented | 2 of 2 |  |
@@ -714,7 +714,7 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `HubSectionHeaderClickEventHandler` | delegate | implemented | 4 of 4 |  |
 | `HyperlinkButton` | class | implemented | 3 of 3 |  |
 | `ICommandBarElement` | interface | implemented | 1 of 1 |  |
-| `ICommandBarElement2` | interface | unsupported |  |  |
+| `ICommandBarElement2` | interface | implemented | 2 of 2 |  |
 | `IInsertionPanel` | interface | implemented | 1 of 1 |  |
 | `IItemContainerMapping` | interface | implemented | 4 of 4 |  |
 | `INavigate` | interface | implemented | 1 of 1 |  |
@@ -779,7 +779,7 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `ListViewPersistenceHelper` | class | implemented | 2 of 2 |  |
 | `ListViewReorderMode` | enum | implemented | 3 of 3 |  |
 | `ListViewSelectionMode` | enum | implemented | 5 of 5 |  |
-| `MediaElement` | class | unsupported |  |  |
+| `MediaElement` | class | partial | 42 of 100 | `ActualStereo3DVideoPackingMode`, `ActualStereo3DVideoPackingModeProperty`, `AddAudioEffect`, `AddVideoEffect`, `AspectRatioHeight`, `AspectRatioHeightProperty`, `AspectRatioWidth`, `AspectRatioWidthProperty`, `AudioCategory`, `AudioCategoryProperty`, `AudioDeviceType`, `AudioDeviceTypeProperty`, `AudioStreamCount`, `AudioStreamCountProperty`, `AudioStreamIndex`, `AudioStreamIndexProperty`, `Balance`, `BalanceProperty`, `BufferingProgressChanged`, `BufferingProgressProperty`, `CanPauseProperty`, `CanPlayType`, `CanSeekProperty`, `CurrentStateProperty`, `DefaultPlaybackRate`, `DefaultPlaybackRateProperty`, `DownloadProgressChanged`, `DownloadProgressOffsetProperty`, `DownloadProgressProperty`, `GetAsCastingSource`, `GetAudioStreamLanguage`, `IsAudioOnlyProperty`, `IsStereo3DVideo`, `IsStereo3DVideoProperty`, `NaturalDurationProperty`, `NaturalVideoHeightProperty`, `NaturalVideoWidthProperty`, `PartialMediaFailureDetected`, `PlayToPreferredSourceUri`, `PlayToPreferredSourceUriProperty`, `PlayToSource`, `PlayToSourceProperty`, `PlaybackRate`, `PlaybackRateProperty`, `PositionProperty`, `ProtectionManager`, `ProtectionManagerProperty`, `RateChanged`, `RealTimePlayback`, `RealTimePlaybackProperty`, `RemoveAllEffects`, `SeekCompleted`, `SetMediaStreamSource`, `SetPlaybackSource`, `Stereo3DVideoPackingMode`, `Stereo3DVideoPackingModeProperty`, `Stereo3DVideoRenderMode`, `Stereo3DVideoRenderModeProperty` |
 | `MediaPlayerElement` | class | implemented | 17 of 17 |  |
 | `MediaPlayerPresenter` | class | implemented | 7 of 7 |  |
 | `MediaTransportControls` | class | partial | 54 of 62 | `IsCompactOverlayButtonVisible`, `IsCompactOverlayButtonVisibleProperty`, `IsCompactOverlayEnabled`, `IsCompactOverlayEnabledProperty`, `IsFullWindowButtonVisible`, `IsFullWindowButtonVisibleProperty`, `IsFullWindowEnabled`, `IsFullWindowEnabledProperty` |
@@ -811,8 +811,8 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `NavigationViewSelectionFollowsFocus` | enum | implemented | 3 of 3 |  |
 | `NavigationViewShoulderNavigationEnabled` | enum | implemented | 4 of 4 |  |
 | `NavigationViewTemplateSettings` | class | implemented | 15 of 15 |  |
-| `NotifyEventArgs` | class | unsupported |  |  |
-| `NotifyEventHandler` | delegate | unsupported |  |  |
+| `NotifyEventArgs` | class | implemented | 2 of 2 |  |
+| `NotifyEventHandler` | delegate | implemented | 4 of 4 |  |
 | `Orientation` | enum | implemented | 3 of 3 |  |
 | `Page` | class | implemented | 8 of 8 |  |
 | `Panel` | class | implemented | 8 of 8 |  |
@@ -955,17 +955,17 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `VirtualizationMode` | enum | implemented | 3 of 3 |  |
 | `VirtualizingPanel` | class | implemented | 1 of 1 |  |
 | `VirtualizingStackPanel` | class | implemented | 11 of 11 |  |
-| `WebView` | class | unsupported |  |  |
+| `WebView` | class | partial | 30 of 68 | `AddWebAllowedObject`, `AllowedScriptNotifyUrisProperty`, `BuildLocalStreamUri`, `CapturePreviewToStreamAsync`, `CaptureSelectedContentToDataPackageAsync`, `ClearTemporaryWebDataAsync`, `ContainsFullScreenElement`, `ContainsFullScreenElementChanged`, `ContainsFullScreenElementProperty`, `DataTransferPackage`, `DataTransferPackageProperty`, `DeferredPermissionRequestById`, `DeferredPermissionRequests`, `Focus`, `FrameContentLoading`, `FrameDOMContentLoaded`, `FrameNavigationCompleted`, `FrameNavigationStarting`, `InvokeScript`, `LongRunningScriptDetected`, `NavigateToLocalStreamUri`, `NavigateWithHttpRequestMessage`, `NewWindowRequested`, `PermissionRequested`, `SeparateProcessLost`, `Settings`, `UnsafeContentWarningDisplaying`, `UnsupportedUriSchemeIdentified`, `UnviewableContentIdentified`, `WebResourceRequested`, `XYFocusDown`, `XYFocusDownProperty`, `XYFocusLeft`, `XYFocusLeftProperty`, `XYFocusRight`, `XYFocusRightProperty`, `XYFocusUp`, `XYFocusUpProperty` |
 | `WebViewBrush` | class | unsupported |  |  |
-| `WebViewContentLoadingEventArgs` | class | unsupported |  |  |
-| `WebViewDOMContentLoadedEventArgs` | class | unsupported |  |  |
+| `WebViewContentLoadingEventArgs` | class | implemented | 1 of 1 |  |
+| `WebViewDOMContentLoadedEventArgs` | class | implemented | 1 of 1 |  |
 | `WebViewDeferredPermissionRequest` | class | unsupported |  |  |
-| `WebViewExecutionMode` | enum | unsupported |  |  |
+| `WebViewExecutionMode` | enum | implemented | 4 of 4 |  |
 | `WebViewLongRunningScriptDetectedEventArgs` | class | unsupported |  |  |
-| `WebViewNavigationCompletedEventArgs` | class | unsupported |  |  |
-| `WebViewNavigationFailedEventArgs` | class | unsupported |  |  |
-| `WebViewNavigationFailedEventHandler` | delegate | unsupported |  |  |
-| `WebViewNavigationStartingEventArgs` | class | unsupported |  |  |
+| `WebViewNavigationCompletedEventArgs` | class | implemented | 3 of 3 |  |
+| `WebViewNavigationFailedEventArgs` | class | implemented | 2 of 2 |  |
+| `WebViewNavigationFailedEventHandler` | delegate | implemented | 4 of 4 |  |
+| `WebViewNavigationStartingEventArgs` | class | implemented | 2 of 2 |  |
 | `WebViewNewWindowRequestedEventArgs` | class | unsupported |  |  |
 | `WebViewPermissionRequest` | class | unsupported |  |  |
 | `WebViewPermissionRequestedEventArgs` | class | unsupported |  |  |
@@ -1336,8 +1336,8 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 
 | Type | Kind | Status | Members | Missing |
 |---|---|---|---|---|
-| `AcrylicBackgroundSource` | enum | unsupported |  |  |
-| `AcrylicBrush` | class | partial | 11 of 13 | `BackgroundSource`, `BackgroundSourceProperty` |
+| `AcrylicBackgroundSource` | enum | implemented | 3 of 3 |  |
+| `AcrylicBrush` | class | implemented | 13 of 13 |  |
 | `AlignmentX` | enum | implemented | 4 of 4 |  |
 | `AlignmentY` | enum | implemented | 4 of 4 |  |
 | `ArcSegment` | class | implemented | 11 of 11 |  |
@@ -1378,7 +1378,7 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `Matrix3DProjection` | class | implemented | 3 of 3 |  |
 | `MatrixTransform` | class | implemented | 3 of 3 |  |
 | `MediaCanPlayResponse` | enum | unsupported |  |  |
-| `MediaElementState` | enum | unsupported |  |  |
+| `MediaElementState` | enum | implemented | 7 of 7 |  |
 | `MediaTransportControlsThumbnailRequestedEventArgs` | class | implemented | 2 of 2 |  |
 | `PartialMediaFailureDetectedEventArgs` | class | unsupported |  |  |
 | `PathFigure` | class | implemented | 9 of 9 |  |
@@ -1400,10 +1400,10 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `RectangleGeometry` | class | implemented | 3 of 3 |  |
 | `RenderedEventArgs` | class | implemented | 1 of 1 |  |
 | `RenderingEventArgs` | class | implemented | 1 of 1 |  |
-| `RevealBackgroundBrush` | class | unsupported |  |  |
-| `RevealBorderBrush` | class | unsupported |  |  |
-| `RevealBrush` | class | unsupported |  |  |
-| `RevealBrushState` | enum | unsupported |  |  |
+| `RevealBackgroundBrush` | class | implemented | 1 of 1 |  |
+| `RevealBorderBrush` | class | implemented | 1 of 1 |  |
+| `RevealBrush` | class | implemented | 9 of 9 |  |
+| `RevealBrushState` | enum | implemented | 4 of 4 |  |
 | `RotateTransform` | class | implemented | 7 of 7 |  |
 | `ScaleTransform` | class | implemented | 9 of 9 |  |
 | `Shadow` | class | implemented | 0 of 0 |  |
@@ -1416,10 +1416,10 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `SweepDirection` | enum | implemented | 3 of 3 |  |
 | `ThemeShadow` | class | implemented | 2 of 2 |  |
 | `TileBrush` | class | implemented | 6 of 6 |  |
-| `TimelineMarker` | class | unsupported |  |  |
-| `TimelineMarkerCollection` | class | unsupported |  |  |
-| `TimelineMarkerRoutedEventArgs` | class | unsupported |  |  |
-| `TimelineMarkerRoutedEventHandler` | delegate | unsupported |  |  |
+| `TimelineMarker` | class | implemented | 7 of 7 |  |
+| `TimelineMarkerCollection` | class | partial | 12 of 13 | `ListItem` |
+| `TimelineMarkerRoutedEventArgs` | class | implemented | 2 of 2 |  |
+| `TimelineMarkerRoutedEventHandler` | delegate | implemented | 4 of 4 |  |
 | `Transform` | class | implemented | 0 of 0 |  |
 | `TransformCollection` | class | implemented | 13 of 13 |  |
 | `TransformGroup` | class | implemented | 4 of 4 |  |
@@ -1563,7 +1563,7 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | Type | Kind | Status | Members | Missing |
 |---|---|---|---|---|
 | `FrameNavigationOptions` | class | implemented | 3 of 3 |  |
-| `LoadCompletedEventHandler` | delegate | unsupported |  |  |
+| `LoadCompletedEventHandler` | delegate | implemented | 4 of 4 |  |
 | `NavigatedEventHandler` | delegate | implemented | 4 of 4 |  |
 | `NavigatingCancelEventArgs` | class | implemented | 5 of 5 |  |
 | `NavigatingCancelEventHandler` | delegate | implemented | 4 of 4 |  |
