@@ -177,9 +177,62 @@ sealed class __GFBindings
 
 	internal bool Tracking;
 
+	/// <summary>The entries built with one deferred (x:Load) element, released when it is unloaded.</summary>
+	internal sealed class Scope
+	{
+		internal readonly global::System.Collections.Generic.List<Entry> Entries = new global::System.Collections.Generic.List<Entry>();
+		internal readonly global::System.Collections.Generic.List<Scope> Children = new global::System.Collections.Generic.List<Scope>();
+	}
+
+	sealed class ScopeEnter : global::System.IDisposable
+	{
+		readonly __GFBindings _owner;
+		readonly Scope _previous;
+
+		internal ScopeEnter(__GFBindings owner, Scope scope)
+		{
+			_owner = owner;
+			_previous = owner._current;
+			owner._current = scope;
+		}
+
+		public void Dispose() { _owner._current = _previous; }
+	}
+
+	Scope _current;
+
+	internal Scope NewScope()
+	{
+		Scope scope = new Scope();
+		if (_current != null) _current.Children.Add(scope);
+		return scope;
+	}
+
+	internal global::System.IDisposable Enter(Scope scope) { return new ScopeEnter(this, scope); }
+
+	// Applies only the entries built with a realized element, not the whole page.
+	internal void Realize(Scope scope)
+	{
+		foreach (Entry entry in scope.Entries.ToArray()) entry.Apply();
+	}
+
+	// Drops the entries of an unloaded element (and of the deferred elements realized inside it).
+	internal void Release(Scope scope)
+	{
+		foreach (Entry entry in scope.Entries)
+		{
+			entry.Untrack();
+			_entries.Remove(entry);
+		}
+		scope.Entries.Clear();
+		foreach (Scope child in scope.Children) Release(child);
+		scope.Children.Clear();
+	}
+
 	internal void Add(Entry entry)
 	{
 		entry.Owner = this;
+		if (_current != null) _current.Entries.Add(entry);
 		_entries.Add(entry);
 		if (Tracking) entry.Apply();
 	}

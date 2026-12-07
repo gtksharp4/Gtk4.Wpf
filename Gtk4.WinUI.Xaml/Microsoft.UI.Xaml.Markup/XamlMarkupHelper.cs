@@ -28,6 +28,9 @@ public sealed class XamlMarkupHelper
 			throw new ArgumentException("Only an element can be unloaded.", nameof(element));
 		if (GtkDeferredRuntime.TryUnload(fe))
 			return;
+		// A placeholder is already the unloaded state: keep it, so that FindName still finds and realizes it.
+		if (GtkDeferredRuntime.IsPlaceholder(fe))
+			return;
 		if (fe.Parent == null)
 			return;
 		if (!TryReplace(fe, null))

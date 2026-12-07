@@ -29,12 +29,34 @@ public class BindingExpression : BindingExpressionBase
 	bool _dirty;
 	object? _dataItem;
 
+	static readonly List<WeakReference<BindingExpression>> _named = new List<WeakReference<BindingExpression>>();
+
+	/// <summary>
+	/// An element was realized or unloaded (<c>x:Load</c>): the ElementName bindings whose name now finds another
+	/// element resolve again, as they do in WinUI when a deferred element is created.
+	/// </summary>
+	internal static void ReResolveNamed()
+	{
+		for (int i = _named.Count - 1; i >= 0; i--)
+		{
+			if (!_named[i].TryGetTarget(out var expression) || expression._disposed)
+			{
+				_named.RemoveAt(i);
+				continue;
+			}
+			if (!ReferenceEquals(expression.ResolveSource(), expression._dataItem))
+				expression.Refresh();
+		}
+	}
+
 	internal BindingExpression(DependencyObject target, DependencyProperty property, Binding binding)
 	{
 		_target = target;
 		Property = property;
 		_binding = binding;
 		_path = BindingPath.Parse(binding.Path?.Path);
+		if (!string.IsNullOrEmpty(binding.ElementName))
+			_named.Add(new WeakReference<BindingExpression>(this));
 	}
 
 	internal DependencyProperty Property { get; }

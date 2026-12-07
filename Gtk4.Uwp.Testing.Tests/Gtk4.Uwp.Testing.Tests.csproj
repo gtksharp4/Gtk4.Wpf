@@ -22,6 +22,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Compile Include="../Gtk4.Uwp.Tests/WindowLeakCheck.cs" Link="Shared/WindowLeakCheck.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\Gtk4.Uwp.Testing\Gtk4.Uwp.Testing.csproj" />
     <!-- The UWP Blank App compiled through the layer: the end-to-end subject. -->
     <ProjectReference Include="..\Gtk4.UwpSample\Gtk4.UwpSample.csproj" />
