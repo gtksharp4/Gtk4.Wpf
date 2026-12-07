@@ -4,7 +4,7 @@ using WpfInput = System.Windows.Input;
 namespace Microsoft.UI.Input;
 
 /// <summary>The properties of a pointer at one point in time.</summary>
-public sealed class PointerPointProperties
+public sealed partial class PointerPointProperties
 {
 	readonly PointerUpdateKind _kind;
 	readonly int _wheelDelta;
@@ -23,6 +23,16 @@ public sealed class PointerPointProperties
 		_middle = source.MiddleButton == WpfInput.MouseButtonState.Pressed;
 		_x1 = source.XButton1 == WpfInput.MouseButtonState.Pressed;
 		_x2 = source.XButton2 == WpfInput.MouseButtonState.Pressed;
+	}
+
+	internal PointerPointProperties(bool left, bool right, bool middle, bool x1, bool x2)
+	{
+		_kind = PointerUpdateKind.Other;
+		_left = left;
+		_right = right;
+		_middle = middle;
+		_x1 = x1;
+		_x2 = x2;
 	}
 
 	public Rect ContactRect => default;
@@ -69,7 +79,7 @@ public sealed class PointerPointProperties
 }
 
 /// <summary>A pointer sample: the mouse, since GTK input reaches the layer as mouse events.</summary>
-public sealed class PointerPoint
+public sealed partial class PointerPoint
 {
 	internal PointerPoint(Point position, PointerPointProperties properties, bool inContact, uint frameId)
 	{

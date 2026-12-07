@@ -10,17 +10,20 @@ namespace Microsoft.Windows.Storage;
 /// The Windows App SDK app data: the local, local cache, shared local and temporary folders and the local settings.
 /// <see cref="GetDefault"/> shares its folders with <c>Windows.Storage.ApplicationData.Current</c>;
 /// <see cref="GetForUnpackaged"/> keeps them in <c>&lt;local application data&gt;/&lt;publisher&gt;/&lt;product&gt;</c>.
-/// The machine-wide folder does not exist here (<see cref="IsMachinePathSupported"/> is false).
+/// The machine-wide folder does not exist here (<see cref="IsMachinePathSupported"/> is false): <see cref="MachinePath"/>
+/// is empty and <see cref="MachineFolder"/> is null.
 /// </summary>
 public sealed class ApplicationData : IDisposable
 {
 	readonly string _root;
 	readonly string _temp;
+	readonly string _publisherRoot;
 
-	ApplicationData(string root, string temp)
+	ApplicationData(string root, string temp, string? publisherRoot = null)
 	{
 		_root = root;
 		_temp = temp;
+		_publisherRoot = publisherRoot ?? root;
 		LocalSettings = new ApplicationDataContainer(Path.Combine(root, "Settings", "Local"), ApplicationDataLocality.Local);
 	}
 
@@ -45,6 +48,38 @@ public sealed class ApplicationData : IDisposable
 
 	public StorageFolder TemporaryFolder => new StorageFolder(TemporaryPath);
 
+	public StorageFolder MachineFolder => null!;
+
+	/// <summary>
+	/// The publisher cache folder <paramref name="folderName"/>, created on first use: a folder the apps of one publisher
+	/// share. Without a package manifest to declare it, any single-segment name is accepted. For
+	/// <see cref="GetForUnpackaged"/> it is <c>&lt;local application data&gt;/&lt;publisher&gt;/PublisherCache/&lt;name&gt;</c>, so every
+	/// product of that publisher sees it; for <see cref="GetDefault"/> it is under the app data root, as no publisher is known.
+	/// </summary>
+	public string GetPublisherCachePath(string folderName) =>
+		Ensure(Path.Combine(_publisherRoot, "PublisherCache", StoragePaths.RequireName(folderName)));
+
+	public StorageFolder GetPublisherCacheFolder(string folderName) => new StorageFolder(GetPublisherCachePath(folderName));
+
+	/// <summary>Deletes the contents of the publisher cache folder, keeping the folder.</summary>
+	public IAsyncAction ClearPublisherCacheFolderAsync(string folderName)
+	{
+		string path = GetPublisherCachePath(folderName);
+		return Async.Run(() => Empty(path));
+	}
+
+	/// <summary>
+	/// The app data of another package family. The layer has no packages, so the call fails with a
+	/// <see cref="global::System.Runtime.InteropServices.COMException"/> ERROR_NOT_SUPPORTED, as the real one does for a
+	/// family that is not installed.
+	/// </summary>
+	public static ApplicationData GetForPackageFamily(string packageFamilyName)
+	{
+		if (string.IsNullOrEmpty(packageFamilyName))
+			throw new ArgumentException("The package family name is empty.", nameof(packageFamilyName));
+		throw Gtk4.WinUI.Internal.PlatformErrors.NotSupported("App data of a package family");
+	}
+
 	public ApplicationDataContainer LocalSettings { get; }
 
 	public static ApplicationData GetDefault()
@@ -60,7 +95,8 @@ public sealed class ApplicationData : IDisposable
 		string productName = StoragePaths.RequireName(product);
 		string root = Path.Combine(
 			Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), publisherName, productName);
-		return new ApplicationData(root, Path.Combine(root, "TempState"));
+		return new ApplicationData(root, Path.Combine(root, "TempState"),
+			Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), publisherName));
 	}
 
 	public IAsyncAction ClearAsync(ApplicationDataLocality locality) => Async.Run(() => Clear(locality));

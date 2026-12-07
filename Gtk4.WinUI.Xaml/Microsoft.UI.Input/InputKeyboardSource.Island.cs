@@ -97,6 +97,8 @@ public sealed partial class InputKeyboardSource
 	/// <summary>Raises the key events of the sources of <paramref name="window"/>; true when one handled the key.</summary>
 	internal static bool Raise(Window window, WpfInput.KeyEventArgs e, bool up)
 	{
+		if (InputPreTranslateKeyboardSource.Raise(window, e, up))
+			return true;
 		if (!_byWindow.TryGetValue(window, out var sources))
 			return false;
 		var wpfKey = e.SystemKey != WpfInput.Key.None ? e.SystemKey : e.Key;

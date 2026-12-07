@@ -32,6 +32,10 @@ public sealed class PackageSetItem
 	public string PackageFamilyName { get; set; } = string.Empty;
 
 	public Uri PackageUri { get; set; } = null!;
+
+	/// <summary>The processor architectures the package is wanted for; None means every architecture.</summary>
+	public Microsoft.Windows.ApplicationModel.DynamicDependency.PackageDependencyProcessorArchitectures
+		ProcessorArchitectureFilter { get; set; }
 }
 
 public sealed class PackageSetItemRuntimeDisposition

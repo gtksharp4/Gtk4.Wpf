@@ -30,7 +30,7 @@ public sealed partial class AppWindow
 		_presenter.Attach(this, peer);
 	}
 
-	public WindowId Id => new WindowId(_owner == null ? 0UL : unchecked((ulong)_owner.Handle.ToInt64()));
+	public WindowId Id => _owner == null ? _standaloneId : new WindowId(unchecked((ulong)_owner.Handle.ToInt64()));
 
 	public string Title
 	{
@@ -68,9 +68,9 @@ public sealed partial class AppWindow
 
 	public AppWindowTitleBar TitleBar { get; }
 
-	public Microsoft.UI.Dispatching.DispatcherQueue DispatcherQueue => _owner!.DispatcherQueue;
+	public Microsoft.UI.Dispatching.DispatcherQueue DispatcherQueue => _owner?.DispatcherQueue ?? _queue!;
 
-	public WindowId OwnerWindowId => default;
+	public WindowId OwnerWindowId => _ownerId;
 
 	public event TypedEventHandler<AppWindow, AppWindowChangedEventArgs> Changed
 	{
@@ -94,7 +94,7 @@ public sealed partial class AppWindow
 		remove => _destroying -= value;
 	}
 
-	public static AppWindow GetFromWindowId(WindowId windowId) => WindowOf(windowId)?.AppWindow!;
+	public static AppWindow GetFromWindowId(WindowId windowId) => (WindowOf(windowId)?.AppWindow ?? FindStandalone(windowId))!;
 
 	internal static Window? WindowOf(WindowId windowId) => WindowRegistry.Find(windowId.Value);
 
@@ -176,6 +176,12 @@ public sealed partial class AppWindow
 	/// <summary>Closes the window without asking <see cref="Closing"/> handlers to cancel.</summary>
 	public void Destroy()
 	{
+		if (IsStandalone)
+		{
+			_isBeingDestroyed = true;
+			_peer.Close();
+			return;
+		}
 		if (_owner != null)
 			_owner.Destroy();
 		else
