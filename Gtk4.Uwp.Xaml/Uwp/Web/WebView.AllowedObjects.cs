@@ -56,7 +56,10 @@ public sealed partial class WebView
 				string script = AllowedScript(name);
 				try
 				{
-					_allowedScripts[name] = await engine.AddScriptToExecuteOnDocumentCreatedAsync(script).ConfigureAwait(true);
+					string id = await engine.AddScriptToExecuteOnDocumentCreatedAsync(script).ConfigureAwait(true);
+					if (!ReferenceEquals(engine, _engine))
+						return;
+					_allowedScripts[name] = id;
 					if (_ready)
 						_ = engine.ExecuteScriptAsync(script);
 				}

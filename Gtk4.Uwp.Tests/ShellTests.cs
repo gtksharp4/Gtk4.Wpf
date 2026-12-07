@@ -165,10 +165,13 @@ public sealed class ShellTests : GtkTestBase, IDisposable
 				Assert.True(view.TryResizeView(new Size(420, 340)));
 				Assert.True(Pump(() => Math.Abs(window.Bounds.Width - 420) < 1 && Math.Abs(window.Bounds.Height - 340) < 1),
 					$"The window is {window.Bounds.Width}x{window.Bounds.Height}.");
-				// A larger preferred minimum is applied to a smaller window, and a smaller one does not pin it.
+				// A request above the preferred minimum is honoured; one below it settles at the minimum.
 				view.SetPreferredMinSize(new Size(300, 250));
 				Assert.True(view.TryResizeView(new Size(330, 270)));
 				Assert.True(Pump(() => Math.Abs(window.Bounds.Width - 330) < 1 && Math.Abs(window.Bounds.Height - 270) < 1),
+					$"The window is {window.Bounds.Width}x{window.Bounds.Height}.");
+				Assert.True(view.TryResizeView(new Size(200, 150)));
+				Assert.True(Pump(() => Math.Abs(window.Bounds.Width - 300) < 1 && Math.Abs(window.Bounds.Height - 250) < 1),
 					$"The window is {window.Bounds.Width}x{window.Bounds.Height}.");
 			}
 			finally

@@ -199,14 +199,16 @@ public partial class Application
 			case ActivationKind.Protocol when Overrides("OnActivated"):
 			{
 				var protocol = new ProtocolActivatedEventArgs(uri!, previous);
-				view.RaiseActivated(protocol);
+				if (RaisesViewActivated)
+					view.RaiseActivated(protocol);
 				OnActivated(protocol);
 				break;
 			}
 			case ActivationKind.File when Overrides("OnFileActivated"):
 			{
 				var file = new FileActivatedEventArgs(files!, "open", previous);
-				view.RaiseActivated(file);
+				if (RaisesViewActivated)
+					view.RaiseActivated(file);
 				OnFileActivated(file);
 				break;
 			}
@@ -214,12 +216,16 @@ public partial class Application
 			{
 				var launch = new LaunchActivatedEventArgs(
 					CommandLineOverride != null ? string.Join(" ", CommandLineOverride) : arguments, previous, "App");
-				view.RaiseActivated(launch);
+				if (RaisesViewActivated)
+					view.RaiseActivated(launch);
 				OnLaunched(launch);
 				break;
 			}
 		}
 	}
+
+	// False for the CoreApplication.Run host, which raises CoreApplicationView.Activated itself, after Load.
+	internal virtual bool RaisesViewActivated => true;
 
 	static AppManifest? LoadManifest() => AppManifest.Load(ManifestDirectoryOverride ?? AppContext.BaseDirectory);
 

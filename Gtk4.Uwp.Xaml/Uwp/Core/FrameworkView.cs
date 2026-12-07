@@ -37,6 +37,8 @@ sealed class FrameworkViewApplication : Application
 		_source = source;
 	}
 
+	internal override bool RaisesViewActivated => false;
+
 	protected override void OnLaunched(LaunchActivatedEventArgs args)
 	{
 		var view = _source.CreateView() ?? throw new InvalidOperationException("CreateView returned null.");
@@ -47,6 +49,7 @@ sealed class FrameworkViewApplication : Application
 		view.Initialize(main);
 		view.SetWindow(window);
 		view.Load(string.Empty);
+		main.RaiseActivated(args);
 		try
 		{
 			view.Run();

@@ -28,7 +28,8 @@ public sealed partial class WebView
 		RegexOptions.IgnoreCase | RegexOptions.Compiled);
 
 	readonly Dictionary<string, string> _localHosts = new Dictionary<string, string>(StringComparer.Ordinal);
-	readonly List<string> _localFolders = new List<string>();
+	readonly Dictionary<string, string> _localFolders = new Dictionary<string, string>(StringComparer.Ordinal);
+	int _localSequence;
 
 	/// <summary>
 	/// The <c>ms-local-stream</c> URI of the resource <paramref name="relativePath"/> of the content named
@@ -65,6 +66,7 @@ public sealed partial class WebView
 
 	async Task NavigateLocalAsync(Uri source, IUriToStreamResolver resolver)
 	{
+		int sequence = ++_localSequence;
 		string folder = Path.Combine(Path.GetTempPath(), "gtk4-uwp-localstream", Guid.NewGuid().ToString("N"));
 		try
 		{
@@ -77,9 +79,17 @@ public sealed partial class WebView
 			_navigationCompleted?.Invoke(this, new WebViewNavigationCompletedEventArgs(source, false, WebErrorStatus.NotFound));
 			return;
 		}
+		// A newer navigation superseded this one while it was materializing.
+		if (sequence != _localSequence)
+		{
+			TryDelete(folder);
+			return;
+		}
 		string host = LocalVirtualHost(source.Host);
 		_localHosts[host] = source.Host;
-		_localFolders.Add(folder);
+		if (_localFolders.TryGetValue(host, out var previous))
+			TryDelete(previous);
+		_localFolders[host] = folder;
 		string target = "https://" + host + source.AbsolutePath + source.Query;
 		WhenReady(engine =>
 		{
@@ -194,7 +204,7 @@ public sealed partial class WebView
 
 	void ReleaseLocalStreams()
 	{
-		foreach (var folder in _localFolders)
+		foreach (var folder in _localFolders.Values)
 			TryDelete(folder);
 		_localFolders.Clear();
 	}

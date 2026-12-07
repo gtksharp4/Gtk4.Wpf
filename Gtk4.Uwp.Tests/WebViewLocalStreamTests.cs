@@ -26,6 +26,11 @@ public sealed class WebViewLocalStreamTests : GtkTestBase
 
 		public List<string> Requested { get; } = new List<string>();
 
+		// When set, the page at GatedPath is not given until the task completes.
+		public string? GatedPath { get; set; }
+
+		public Task? Gate { get; set; }
+
 		public IAsyncOperation<IInputStream> UriToStreamAsync(Uri uri)
 		{
 			Requested.Add(uri.AbsolutePath);
@@ -37,6 +42,8 @@ public sealed class WebViewLocalStreamTests : GtkTestBase
 			writer.Write(bytes, 0, bytes.Length);
 			writer.Flush();
 			stream.Seek(0);
+			if (Gate != null && uri.AbsolutePath == GatedPath)
+				return Gate.ContinueWith(_ => (IInputStream)stream).AsAsyncOperation();
 			return Task.FromResult<IInputStream>(stream).AsAsyncOperation();
 		}
 	}
@@ -131,6 +138,36 @@ public sealed class WebViewLocalStreamTests : GtkTestBase
 			Assert.Equal(entry, completed[0]);
 			Assert.Equal(entry, web.Source);
 
+		});
+	}
+
+	[Fact]
+	public void Two_back_to_back_navigations_navigate_once_to_the_latest_and_leave_one_folder()
+	{
+		Run(() =>
+		{
+			using var scope = new FakeScope();
+			var web = new WebView();
+			var resolver = new Resolver(new Dictionary<string, string>
+			{
+				["/site/one.html"] = "one",
+				["/site/two.html"] = "two",
+			});
+			var release = new TaskCompletionSource<bool>();
+			resolver.GatedPath = "/site/one.html";
+			resolver.Gate = release.Task;
+			var completed = new List<Uri>();
+			web.NavigationCompleted += (s, e) => completed.Add(e.Uri);
+			web.NavigateToLocalStreamUri(web.BuildLocalStreamUri("site", "site/one.html"), resolver);
+			var latest = web.BuildLocalStreamUri("site", "site/two.html");
+			web.NavigateToLocalStreamUri(latest, resolver);
+			Pump(() => false, 300);
+			release.SetResult(true);
+			Assert.True(Pump(() => completed.Count >= 1), "The navigation did not complete.");
+			Pump(() => false, 300);
+			Assert.Equal(latest, Assert.Single(completed));
+			Assert.Single(scope.Engine.Calls, c => c.StartsWith("Navigate ", StringComparison.Ordinal));
+			Assert.EndsWith("/site/two.html", Assert.Single(scope.Engine.Calls, c => c.StartsWith("Navigate ", StringComparison.Ordinal)));
 		});
 	}
 

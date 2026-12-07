@@ -129,14 +129,25 @@ public sealed class ManifestActivationTests : GtkTestBase
 	{
 		public List<string> Log { get; } = new List<string>();
 
-		public void Initialize(CoreApplicationView applicationView) => Log.Add("Initialize " + applicationView.IsMain);
+		CoreWindow? _window;
+
+		public void Initialize(CoreApplicationView applicationView)
+		{
+			Log.Add("Initialize " + applicationView.IsMain);
+			// As the CoreApp templates do: the window is activated from the view's Activated event.
+			applicationView.Activated += (s, e) =>
+			{
+				Log.Add("Activated");
+				_window!.Activate();
+			};
+		}
 
 		public void SetWindow(CoreWindow window)
 		{
 			Log.Add("SetWindow");
 			_ = window.Dispatcher.RunAsync(CoreDispatcherPriority.Normal, () => Window.Current.Close());
 			Window.Current.NoActivate = true;
-			window.Activate();
+			_window = window;
 		}
 
 		public void Load(string entryPoint) => Log.Add("Load " + entryPoint.Length);
@@ -165,7 +176,7 @@ public sealed class ManifestActivationTests : GtkTestBase
 		{
 			var source = new Source();
 			CoreApplication.Run(source);
-			Assert.Equal(new[] { "Initialize True", "SetWindow", "Load 0", "Run", "Run ended", "Uninitialize" },
+			Assert.Equal(new[] { "Initialize True", "SetWindow", "Load 0", "Activated", "Run", "Run ended", "Uninitialize" },
 				source.Created.Log);
 		});
 	}
