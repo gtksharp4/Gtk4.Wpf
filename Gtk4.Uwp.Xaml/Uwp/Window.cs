@@ -44,6 +44,7 @@ public sealed partial class Window
 		_peer.SizeChanged += OnPeerSizeChanged;
 		_peer.KeyDown += OnPeerKeyDown;
 		HookAccessKeys();
+		InitShell();
 	}
 
 	/// <summary>
@@ -140,12 +141,6 @@ public sealed partial class Window
 		}
 	}
 
-	// The content goes into the window directly (UWP draws no title bar of its own for the view).
-	void AttachContent()
-	{
-		ReleaseHostedContent();
-		SetHostedContent(_content?.Peer);
-	}
 
 
 	public void Activate()
@@ -157,6 +152,7 @@ public sealed partial class Window
 			_registered = true;
 			Application.Current?.RegisterWindow(this);
 		}
+		ApplyLaunchPreferences();
 		if (NoActivate)
 			_peer.ShowActivated = false;
 		_peer.Show();
@@ -171,8 +167,6 @@ public sealed partial class Window
 		_peer.Close();
 	}
 
-	/// <summary>Stored: the layer draws no custom title bar for a UWP view.</summary>
-	public void SetTitleBar(UIElement value) => _titleBar = value;
 
 	void RaiseActivated(CoreWindowActivationState state)
 	{

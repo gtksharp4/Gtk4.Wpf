@@ -31,6 +31,9 @@ sealed class AppIdentity
 		FullName = $"{Name}_{version}_{Architecture}__{PublisherId}";
 	}
 
+	/// <summary>What the package manifest next to the app declared (null when there is none).</summary>
+	public AppManifest? Manifest { get; internal set; }
+
 	public static AppIdentity Current => _override ?? (_default ??= FromAssembly(Assembly.GetEntryAssembly()));
 
 	public string Name { get; }
@@ -72,6 +75,14 @@ sealed class AppIdentity
 
 	static AppIdentity FromAssembly(Assembly? assembly)
 	{
+		var manifest = AppManifest.Load(AppContext.BaseDirectory);
+		var identity = FromAssemblyCore(assembly, manifest);
+		identity.Manifest = manifest;
+		return identity;
+	}
+
+	static AppIdentity FromAssemblyCore(Assembly? assembly, AppManifest? manifest)
+	{
 		var name = assembly?.GetName().Name ?? "Gtk4.WinUI.App";
 		var invalid = Path.GetInvalidFileNameChars();
 		name = new string(name.Select(c => invalid.Contains(c) || c == ' ' ? '_' : c).ToArray());
@@ -80,6 +91,12 @@ sealed class AppIdentity
 			?? assembly?.GetCustomAttribute<AssemblyTitleAttribute>()?.Title ?? name;
 		var version = assembly?.GetName().Version ?? new Version(1, 0, 0, 0);
 		var publisherName = string.IsNullOrEmpty(company) ? "Gtk4.WinUI" : company!;
+		if (manifest != null)
+		{
+			return new AppIdentity(manifest.IdentityName ?? name, manifest.IdentityPublisher ?? "CN=" + publisherName,
+				Normalize(manifest.IdentityVersion ?? version), manifest.DisplayName ?? title,
+				manifest.PublisherDisplayName ?? publisherName);
+		}
 		return new AppIdentity(name, "CN=" + publisherName, Normalize(version), title, publisherName);
 	}
 

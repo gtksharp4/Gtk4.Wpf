@@ -68,11 +68,8 @@ Windows.Data.Xml.Dom.XmlDocument | the WinRT XML DOM is not implemented; use Sys
 Windows.Media.Capture.MediaCapture | camera and microphone capture is not implemented
 Windows.Media.Capture.MediaCaptureInitializationSettings | camera and microphone capture is not implemented
 Windows.Media.Capture.MediaStreamType | camera and microphone capture is not implemented
-Windows.UI.ViewManagement.ApplicationView | the application view (title, size limits, view modes) is not implemented in wave 1
 Windows.UI.Notifications.ToastNotificationManager | toast notifications need the Windows notification platform
 Windows.UI.Notifications.ToastNotification | toast notifications need the Windows notification platform
-Windows.Graphics.Display.DisplayInformation | display information (DPI, orientation) is not implemented in wave 1
-Windows.Graphics.Display.DisplayOrientations | display information (DPI, orientation) is not implemented in wave 1
 Windows.ApplicationModel.Core.CoreApplication | CoreApplication and its views are not implemented; use Window.Current and Application
 Windows.Storage.StorageLibrary | the known libraries (Pictures, Music, Videos) are not implemented
 Windows.Storage.KnownLibraryId | the known libraries (Pictures, Music, Videos) are not implemented
