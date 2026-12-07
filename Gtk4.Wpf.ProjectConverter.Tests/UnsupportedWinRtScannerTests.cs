@@ -59,7 +59,8 @@ public class UnsupportedWinRtScannerTests : IDisposable
 	[Fact]
 	public void The_longest_matching_rule_decides_so_implemented_siblings_are_not_reported()
 	{
-		Assert.Single(Scan("using Windows.Storage.Compression.Compressor;"));
+		Assert.Empty(Scan("using Windows.Storage.Compression.Compressor;"));
+		Assert.Empty(Scan("var m = new Windows.UI.Popups.PopupMenu();"));
 		Assert.Empty(Scan("var s = new Windows.Storage.Streams.InMemoryRandomAccessStream();"));
 		Assert.Single(Scan("using Windows.ApplicationModel.DataTransfer.DataTransferManager;"));
 		Assert.Empty(Scan("using Windows.ApplicationModel.DataTransfer;"));
@@ -188,6 +189,8 @@ public class UnsupportedWinRtScannerTests : IDisposable
 	[InlineData("Windows.Globalization.ApplicationLanguages.PrimaryLanguageOverride = \"fr-FR\";")]
 	[InlineData("var l = new Windows.Globalization.Language(\"de-DE\");")]
 	[InlineData("var f = new Windows.Globalization.NumberFormatting.DecimalFormatter();")]
+	[InlineData("var f = new Windows.Globalization.DateTimeFormatting.DateTimeFormatter(\"month day\");")]
+	[InlineData("var c = Windows.System.UserProfile.GlobalizationPreferences.Currencies;")]
 	public void The_implemented_types_of_a_partly_implemented_namespace_are_not_reported(string source)
 	{
 		Assert.Empty(Scan(source + "\n"));
@@ -196,9 +199,9 @@ public class UnsupportedWinRtScannerTests : IDisposable
 	[Theory]
 	[InlineData("var d = Windows.UI.Core.CoreWindow.GetForCurrentThread();", "Windows.UI.Core")]
 	[InlineData("var c = new Windows.Globalization.Calendar();", "Windows.Globalization")]
+	[InlineData("var p = Windows.System.UserProfile.LockScreen.OriginalImageFile;", "Windows.System.UserProfile")]
 	[InlineData("var r = new Windows.Globalization.NumberFormatting.CurrencyFormatter(\"USD\");", "Windows.Globalization")]
 	[InlineData("Windows.ApplicationModel.Resources.Core.ResourceManager m;", "Windows.ApplicationModel.Resources")]
-	[InlineData("var m = new Windows.UI.Popups.PopupMenu();", "Windows.UI.Popups")]
 	[InlineData("Microsoft.Windows.ApplicationModel.DynamicDependency.PackageDependency.Create(\"x\", default, default);",
 		"Microsoft.Windows.ApplicationModel.DynamicDependency")]
 	[InlineData("Microsoft.Windows.Security.AccessControl.SecurityDescriptorHelpers.GetSddlForAppContainerNames();",

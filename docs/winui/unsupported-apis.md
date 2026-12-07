@@ -60,7 +60,11 @@ a rule is missing from the table below.
 | `Windows.Storage` (thumbnails and image properties) | `StorageFile.GetThumbnailAsync` (a PNG `StorageItemThumbnail`: the image scaled down for PNG, JPEG, GIF, BMP and TIFF files, a generic drawn file icon of type `Icon` for any other file), `StorageItemContentProperties.GetImagePropertiesAsync` (`ImageProperties`: width and height from the file header; title, rating, keywords and date taken kept in the process; no EXIF), `CachedFileManager` and `FileUpdateStatus` (local files complete at once) |
 | `Windows.Storage.Pickers` (`SuggestedSaveFile`) | `FileSavePicker.SuggestedSaveFile` gives the dialog its name and folder |
 | `Microsoft.UI.Windowing` (displays) | `DisplayArea` (`Primary`, `FindAll`, `GetFromPoint`, `GetFromRect`, `GetFromWindowId`, `GetFromDisplayId`, `OuterBounds`; `WorkArea` equals `OuterBounds` and the first monitor is primary, as GTK 4 reports neither; logical pixels; `CreateWatcher` follows the monitor list), `CompactOverlayPresenter` (sizes the window to Small, Medium or Large and restores it; GTK cannot keep it on top) |
-| `Windows.UI.Popups` | `MessageDialog` over `Gtk.AlertDialog` (up to three `UICommand`s, default and cancel index, `InitializeWithWindow`), `UICommand`, `IUICommand` |
+| `Windows.UI.Popups` | `MessageDialog` over `Gtk.AlertDialog` (up to three `UICommand`s, default and cancel index, `InitializeWithWindow`), `UICommand`, `IUICommand`, `UICommandSeparator`, `Placement` and `PopupMenu` (up to six commands as a `MenuFlyout` over the content of the current window at a point or next to a selection; dismissing the menu gives null) |
+| `Windows.Globalization.DateTimeFormatting` | `DateTimeFormatter` (templates and field enums over the .NET culture data of the first language: field order and separators come from the long and short date patterns, so a combination without a culture pattern is joined with spaces; the calendar is always Gregorian, `NumeralSystem` is stored, the time zone abbreviation is the initials of the zone name) and the format enums |
+| `Windows.Storage.Compression` | `Compressor`, `Decompressor`, `CompressAlgorithm`: every algorithm but the null one is Deflate (Xpress fastest, Lzms smallest), in a container of the layer (signature, algorithm byte), so a stream is read back by the `Decompressor` of this layer, not by Windows; the block size is ignored; works over the streams of this layer and `RandomAccessStream.CopyAsync` |
+| `Windows.System.UserProfile` (implemented part) | `GlobalizationPreferences` (languages, region, currency, clock and week start from the current culture; the `TrySet` methods return false) and `UserInformation` (display name is the user name, principal name and domain on a domain-joined machine; first and last name, SIP address and account picture are empty or null; no account picture setters) |
+| `Windows.Storage.Streams` (`RandomAccessStream`) | `CopyAsync` and `CopyAndCloseAsync` between the streams of this layer |
 | `Windows.System.Threading` | `ThreadPool.RunAsync` with a real priority queue (High before Normal before Low), `WorkItemHandler`, cancellation before the start and through the status; `TimeSliced` is accepted and has no effect |
 | `Windows.Globalization.NumberFormatting` (rounders) | `IncrementNumberRounder`, `SignificantDigitsNumberRounder`, `RoundingAlgorithm` (all eleven algorithms, rounded as decimals), `DecimalFormatter.NumberRounder` |
 | `Windows.ApplicationModel.DataTransfer` (HTML) | `HtmlFormatHelper.CreateHtmlFormat` and `GetStaticFragment` (clipboard HTML 1.0, UTF-8 byte offsets) |
@@ -87,7 +91,8 @@ a rule is missing from the table below.
 Some namespaces are implemented in part: `Windows.Graphics.Imaging`, `Windows.Globalization`, `Windows.UI.Core`, `Windows.ApplicationModel.Resources`,
 `Windows.ApplicationModel.Core`, `Microsoft.Windows.ApplicationModel.Resources`, `Microsoft.Windows.AppLifecycle`,
 `Windows.Graphics.Printing`, `Microsoft.Windows.AppNotifications`, `Microsoft.Windows.BadgeNotifications`,
-`Windows.UI.StartScreen`, `Windows.Media.Core`, `Windows.Media.Playback`, `Windows.System.Threading`, `Windows.UI.Popups`,
+`Windows.UI.StartScreen`, `Windows.Media.Core`, `Windows.Media.Playback`, `Windows.System.Threading`, `Windows.System.UserProfile`,
+`Windows.Globalization.DateTimeFormatting`,
 `Windows.ApplicationModel.Contacts`, `Windows.Devices.Geolocation`, `Windows.Devices.Input`, `Windows.Storage.Provider`,
 `Windows.UI.ViewManagement` and
 `Windows.Foundation.Metadata`. The scanner does not report a `using` of such a namespace, nor a use of an implemented
@@ -141,7 +146,7 @@ Differences from Windows that apps can see:
 | `Windows.Data.Xml.Dom.DtdNotation` | document types and DTD entities are not implemented; use System.Xml |
 | `Windows.Data.Xml.Dom.XmlEntityReference` | entity references are not implemented; use System.Xml |
 | `Windows.Data.Xml.Dom.XmlDomImplementation` | XmlDomImplementation is not implemented; use System.Xml |
-| `Windows.Globalization` | WinRT globalization types other than `Language`, `ApplicationLanguages`, the identifiers, `DayOfWeek` and the number formatters of `NumberFormatting` are not implemented; use System.Globalization |
+| `Windows.Globalization` | WinRT globalization types other than `Language`, `ApplicationLanguages`, the identifiers, `DayOfWeek`, the number formatters of `NumberFormatting` and the `DateTimeFormatter` family are not implemented; use System.Globalization |
 | `Windows.Gaming` | gaming and gamepad APIs are not implemented |
 | `Windows.Services` | Windows services (maps, store) are not implemented |
 | `Windows.Perception` | mixed reality APIs are not implemented |
@@ -169,12 +174,11 @@ Differences from Windows that apps can see:
 | `Windows.ApplicationModel.DataTransfer.ShareTarget` | sharing is not implemented |
 | `Windows.ApplicationModel.DataTransfer.DataTransferManager` | the share contract is not implemented |
 | `Windows.Storage.AccessCache` | StorageApplicationPermissions are not implemented: paths stay valid, no token is needed |
-| `Windows.Storage.Compression` | storage compression is not implemented; use System.IO.Compression |
 | `Windows.Storage.Provider` | cloud file providers are not implemented; `FileUpdateStatus` is |
 | `Windows.System.Threading` | `ThreadPoolTimer` and the other timers are not implemented; `ThreadPool` is |
 | `Windows.System.Power` | power state APIs are not implemented |
 | `Windows.System.Profile` | system profile APIs are not implemented |
-| `Windows.System.UserProfile` | user profile APIs are not implemented |
+| `Windows.System.UserProfile` | only `GlobalizationPreferences` and `UserInformation` are implemented; the other user profile APIs are not |
 | `Windows.System.RemoteSystems` | remote systems are not implemented |
 | `Windows.System.Diagnostics` | process diagnostics are not implemented; use System.Diagnostics |
 | `Windows.System.Display` | display requests are not implemented |
@@ -185,7 +189,6 @@ Differences from Windows that apps can see:
 | `Windows.UI.Notifications.ToastNotificationManagerForUser` | per-user notification managers are not implemented; use ToastNotificationManager |
 | `Windows.UI.Notifications.TileFlyoutUpdater` | tile flyouts are not implemented |
 | `Windows.UI.StartScreen` | secondary tiles are not implemented; `JumpList` is, and `JumpList.IsSupported()` is false |
-| `Windows.UI.Popups` | `PopupMenu` and the other pop-up types are not implemented; `MessageDialog` and `UICommand` are |
 | `Windows.UI.Core` | CoreWindow and CoreDispatcher are not implemented (CorePhysicalKeyStatus is); use DispatcherQueue |
 | `Windows.UI.Composition` | the UWP composition layer is not implemented |
 | `Windows.UI.Input` | UWP input types are not implemented; use Microsoft.UI.Input |
