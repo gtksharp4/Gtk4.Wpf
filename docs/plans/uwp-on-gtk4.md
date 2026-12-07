@@ -410,6 +410,15 @@ full gate.
   (`TextScrollingTests`, `WindowFrameGtkTests.An_inactive_caption_draws_the_glyphs_in_grey`) failed in one full
   PresentationFramework run and passed alone.
 
+**Phase gates at the end of wave 2.**
+
+| Phase | Gate | Status | Evidence |
+|---|---|---|---|
+| 2 | Template Studio UWP shell (navigation, settings, suspend/restore) on Windows, Linux and macOS | Not met | No shell app or test exists; `AppModelTests` and `UwpSmokeTests` cover `Suspending`, deferrals and `PreviousExecutionState` as separate units. macOS was not run. |
+| 3 | Census top-100 corpus pages compile and render | Partial | 7 of 29 corpus projects build and run headless; no pixel ratchet ([`fidelity.md`](../uwp/fidelity.md)). |
+| 4 | WinUI 2 Gallery pages of the census top 100 compile and render | Not met | `Gtk4.Uwp.WinUI2` builds and conforms to 2.8.7, but the ControlPages using the gallery's `ControlExample` (Expander, TeachingTip) are not compiled by `GallerySampleTests`; both types exist now and the pages were not re-attempted. |
+| 5 | Testing driver, corpus measurement, article | Partial | `Gtk4.Uwp.Testing` and `measure-corpus` exist; `docs/article-uwp-to-gtk4.md` is not written. |
+
 **Open gaps for wave 3 (phase 6, maturity)**
 
 1. **Pristine Visual Studio templates.** The Blank App fixtures (classic and .NET 9) were run through the gate; the
@@ -435,3 +444,9 @@ full gate.
    rewriter has no dedicated unit tests beyond the end-to-end builds and conformance.
 8. **Third-party UWP packages** (Community Toolkit, Win2D, behaviors) are still reported and removed, not replaced.
 9. The `Gtk4.WinRT.Platform` split remains optional.
+10. **Phase 2 gate:** a Template Studio style UWP shell (navigation, settings, suspend/restore) as a test app, run on
+    Windows, Linux and macOS (macOS has not been run for the UWP layer at all).
+11. **Phase 4 gate:** compile and render the WinUI 2 Gallery `ControlExample` pages (Expander, TeachingTip), now that
+    both types exist; they are the fourth dropped sample test next to the three listed in gap 3.
+12. **Phase 5 article:** write `docs/article-uwp-to-gtk4.md` (walkthrough, platform coverage table) and link it from the
+    docs index.

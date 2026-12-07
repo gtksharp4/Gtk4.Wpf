@@ -11,7 +11,8 @@ namespace Gtk4.Uwp.Tests.Samples;
 /// Xaml-Controls-Gallery (branch winui2) @ 820a8e9, WinUIGallery/SamplePages and ControlPages: pages whose XAML and
 /// code-behind are unmodified, compiled in process (XAML to code through the markup compiler in UWP mode, then Roslyn
 /// against the layer) and shown in a real window. The ControlPages that wrap their examples in the gallery's
-/// ControlExample need WinUI 2 (Expander, TeachingTip) and are not compiled yet (see docs/uwp/samples-coverage.md).
+/// ControlExample use Expander and TeachingTip (Gtk4.Uwp.WinUI2) and are not compiled here yet: not re-attempted since those
+/// types were implemented (open gap 11 of docs/plans/uwp-on-gtk4.md).
 /// </summary>
 public class GallerySampleTests : GtkTestBase
 {
