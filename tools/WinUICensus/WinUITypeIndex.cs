@@ -23,17 +23,23 @@ public sealed class WinUITypeIndex : IDisposable
 	};
 
 	readonly MetadataLoadContext _context;
+	readonly string[] _presentationNamespaces;
 	readonly List<Assembly> _assemblies = new();
 	readonly Dictionary<string, Type?> _cache = new(StringComparer.Ordinal);
 
-	WinUITypeIndex(MetadataLoadContext context)
+	WinUITypeIndex(MetadataLoadContext context, string[] presentationNamespaces)
 	{
 		_context = context;
+		_presentationNamespaces = presentationNamespaces;
 	}
 
 	public string? GenericXamlPath { get; private set; }
 
-	public static WinUITypeIndex Create(IEnumerable<string> directories)
+	/// <summary>Every generic.xaml whose x:Key definitions are framework theme resources.</summary>
+	public List<string> GenericXamlPaths { get; } = new();
+
+	public static WinUITypeIndex Create(IEnumerable<string> directories, FrameworkProfile? profile = null,
+		IEnumerable<string>? extraGenericXaml = null)
 	{
 		var dirs = directories.Where(Directory.Exists).ToList();
 		var files = dirs.SelectMany(d => Directory.GetFiles(d, "*.dll")).ToList();
@@ -41,7 +47,8 @@ public sealed class WinUITypeIndex : IDisposable
 			"*.dll"));
 		var resolver = new PathAssemblyResolver(files.GroupBy(Path.GetFileName, StringComparer.OrdinalIgnoreCase)
 			.Select(g => g.First()));
-		var index = new WinUITypeIndex(new MetadataLoadContext(resolver));
+		var index = new WinUITypeIndex(new MetadataLoadContext(resolver),
+			(profile ?? FrameworkProfile.WinUI).PresentationNamespaces);
 		foreach (var file in dirs.SelectMany(d => Directory.GetFiles(d, "*.dll")))
 		{
 			try
@@ -60,6 +67,15 @@ public sealed class WinUITypeIndex : IDisposable
 			if (File.Exists(generic))
 			{
 				index.GenericXamlPath = generic;
+				index.GenericXamlPaths.Add(generic);
+			}
+		}
+
+		foreach (var extra in extraGenericXaml ?? Array.Empty<string>())
+		{
+			if (File.Exists(extra))
+			{
+				index.GenericXamlPaths.Add(extra);
 			}
 		}
 
@@ -98,7 +114,7 @@ public sealed class WinUITypeIndex : IDisposable
 	/// <summary>Resolves an element name in the default (presentation) xmlns.</summary>
 	public Type? FindPresentation(string name)
 	{
-		foreach (var ns in PresentationNamespaces)
+		foreach (var ns in _presentationNamespaces)
 		{
 			var type = Find(ns + "." + name);
 			if (type != null)

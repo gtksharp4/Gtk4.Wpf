@@ -9,11 +9,14 @@ public static class Program
 		  --only NAME       restrict to one manifest project (repeatable)
 		  --nuget-root DIR  NuGet package cache (default: NUGET_PACKAGES or ~/.nuget/packages)
 		  --sdk-dirs A;B   metadata directories (default: located from the SDK version in the manifest)
+		  --framework F     WinUI (default) or Uwp: classic UWP projects compiled from their project files
+		  --keep-list FILE  Uwp only: write the public types of the WinUI 2 metadata to FILE
 		""";
 
 	public static int Main(string[] args)
 	{
 		string? manifestPath = null, root = null, outDir = null, logs = null, nuget = null, sdkDirs = null;
+		string? framework = null, keepList = null;
 		var build = false;
 		var only = new List<string>();
 		for (var i = 0; i < args.Length; i++)
@@ -29,6 +32,8 @@ public static class Program
 				case "--sdk-dirs": sdkDirs = Next(); break;
 				case "--only": only.Add(Next()); break;
 				case "--build": build = true; break;
+				case "--framework": framework = Next(); break;
+				case "--keep-list": keepList = Path.GetFullPath(Next()); break;
 				default:
 					Console.Error.WriteLine("Unknown argument " + args[i]);
 					Console.Error.WriteLine(Usage);
@@ -49,6 +54,11 @@ public static class Program
 		Directory.CreateDirectory(outDir);
 
 		var manifest = CorpusManifest.Load(manifestPath);
+		if (framework != null && FrameworkProfile.Parse(framework).IsUwp)
+		{
+			return UwpRunner.Run(manifest, root, outDir, nuget, only, sdkDirs, keepList);
+		}
+
 		var dirs = sdkDirs != null
 			? sdkDirs.Split(';', StringSplitOptions.RemoveEmptyEntries).ToList()
 			: WinUITypeIndex.LocateSdkDirectories(nuget, manifest.SdkVersion);

@@ -6,6 +6,9 @@ public sealed class CorpusManifest
 {
 	public string SdkVersion { get; set; } = "";
 
+	/// <summary>UWP mode: the Microsoft.UI.Xaml (WinUI 2) package version.</summary>
+	public string WinUi2Version { get; set; } = "";
+
 	public List<CorpusProject> Projects { get; set; } = new();
 
 	public static CorpusManifest Load(string path)
@@ -34,6 +37,12 @@ public sealed class CorpusProject
 
 	/// <summary>Extra arguments for dotnet build (after the project path).</summary>
 	public List<string> BuildArgs { get; set; } = new();
+
+	/// <summary>UWP mode: <see cref="Dir"/> holds many projects; every *.csproj below it is a candidate.</summary>
+	public bool Discover { get; set; }
+
+	/// <summary>UWP mode: directory prefixes (relative to <see cref="Dir"/>) to skip while discovering.</summary>
+	public List<string> Exclude { get; set; } = new();
 
 	public string ProjectPath(string corpusRoot) => Path.GetFullPath(Path.Combine(corpusRoot, Dir, Project));
 }
