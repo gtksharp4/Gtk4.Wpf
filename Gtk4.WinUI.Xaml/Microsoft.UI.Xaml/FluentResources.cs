@@ -59,7 +59,13 @@ static partial class FluentResources
 			return false;
 		if (Table(theme == ElementTheme.Light).TryGetValue(name, out value!))
 			return true;
-		// The keyed TextBlock and default control styles are system defaults, found without XamlControlsResources.
+		// The keyed text styles, default control styles and legacy templates are system defaults, found without
+		// XamlControlsResources.
+		if (FluentScrollTemplates.TryGet(name, out var template))
+		{
+			value = template;
+			return true;
+		}
 		if (FluentTextStyles.TryGet(name, out var style) || FluentDefaultStyles.TryGet(name, out style))
 		{
 			value = style;
@@ -132,6 +138,19 @@ static partial class FluentResources
 		table["SplitViewCompactPaneThemeLength"] = 48.0;
 		table["ListBoxBorderThemeThickness"] = new Thickness(1);
 		table["ListViewItemDisabledThemeOpacity"] = 0.55;
+		// Approximations of the UWP values that styles copied from older templates read (the menu flyout item padding).
+		table["MenuFlyoutItemPlaceholderThemeThickness"] = new Thickness(28, 0, 0, 0);
+		table["MenuFlyoutItemThemePadding"] = new Thickness(11, 8, 11, 9);
+		table["MenuFlyoutItemThemePaddingNarrow"] = new Thickness(11, 4, 11, 7);
+		table["CheckBoxBorderThemeThickness"] = 2.0;
+		table["CheckBoxCheckedStrokeThickness"] = 2.5;
+		table["PivotPortraitThemePadding"] = new Thickness(19, 38, 0, 0);
+		table["PivotLandscapeThemePadding"] = new Thickness(19, 25, 0, 0);
+		table["PivotNavButtonBorderThemeThickness"] = new Thickness(0);
+		table["PivotNavButtonMargin"] = new Thickness(0);
+		bool lightTheme = ReferenceEquals(entries, LightEntries);
+		table["SystemColorWindowColor"] = Argb(lightTheme ? 0xFFFFFFFF : 0xFF000000);
+		table["SystemColorButtonTextColor"] = Argb(lightTheme ? 0xFF000000 : 0xFFFFFFFF);
 #endif
 		return table;
 	}

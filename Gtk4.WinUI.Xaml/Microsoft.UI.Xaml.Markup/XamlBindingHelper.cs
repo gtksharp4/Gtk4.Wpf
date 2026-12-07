@@ -95,6 +95,10 @@ public sealed partial class XamlBindingHelper
 		if (StylingConverters.TryParse(type, text, out var styling)) return styling!;
 		if (type == typeof(ImageSource) || type == typeof(BitmapImage) || type == typeof(BitmapSource))
 			return new BitmapImage(ResolveImageUri(text));
+		// An icon attribute names a Symbol (Icon="Back"), as the real converter does.
+		if (type == typeof(Microsoft.UI.Xaml.Controls.IconElement)
+			&& Enum.TryParse<Microsoft.UI.Xaml.Controls.Symbol>(text.Trim(), true, out var symbol))
+			return new Microsoft.UI.Xaml.Controls.SymbolIcon(symbol);
 		throw new XamlParseException($"Cannot convert '{text}' to {type.Name}.");
 	}
 
