@@ -230,6 +230,7 @@ public partial class ItemsControl : Control
 		if (e.NewValue != null && owner._items.HasLocalItems)
 			throw new InvalidOperationException("Items must be empty before ItemsSource is set.");
 		owner._items.SetSource(e.NewValue);
+		owner.SyncIsGrouping();
 	}
 
 	static void OnTemplateChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -250,8 +251,12 @@ public partial class ItemsControl : Control
 		var panel = ItemsPanel?.Instantiate(null) as Panel ?? CreateDefaultPanel();
 		bool restructure = _virtualOwner != null || _grouped;
 		if (_panelRoot != null)
+		{
 			_panelRoot.Children.Clear();
+			_panelRoot.SetItemsHost(false);
+		}
 		_panelRoot = panel;
+		panel.SetItemsHost(true);
 		_presenter.SetPanel(panel);
 		if (restructure || panel is VirtualizingPanel || CurrentGroups() != null)
 		{
@@ -273,7 +278,7 @@ public partial class ItemsControl : Control
 		container ??= own ? (DependencyObject)item : GetContainerForItemOverride();
 		if (!prepared)
 			PrepareContainerForItemOverride(container, item);
-		ApplyContainerStyle(container);
+		ApplyContainerStyle(container, item, true);
 		return container;
 	}
 
@@ -336,6 +341,7 @@ public partial class ItemsControl : Control
 		else
 			for (int i = 0; i < _items.Count; i++)
 				InsertContainer(i);
+		SyncIsGrouping();
 	}
 
 	void OnVectorChanged(IObservableVector<object> sender, IVectorChangedEventArgs e)

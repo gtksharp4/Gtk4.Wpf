@@ -10,8 +10,8 @@ namespace Microsoft.UI.Xaml.Controls;
 /// <summary>
 /// A month, year and decade calendar with date selection. Gregorian only: CalendarIdentifier is stored, and the
 /// culture supplies month and day names and the default first day of the week. Day cells are
-/// <see cref="CalendarViewDayItem"/>s; year and decade cells are plain labels. Keyboard navigation, the scrolling
-/// animation and the item-level styling brushes beyond the common ones are not provided.
+/// <see cref="CalendarViewDayItem"/>s; year and decade cells are plain labels. Keyboard navigation and the scrolling
+/// animation are not provided; the item styling properties are in CalendarView.Styling.cs and CalendarView.State.cs.
 /// </summary>
 public partial class CalendarView : Control
 {

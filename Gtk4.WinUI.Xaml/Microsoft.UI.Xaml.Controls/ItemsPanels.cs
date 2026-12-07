@@ -8,6 +8,7 @@ public sealed partial class ItemsStackPanel : Panel
 {
 	public ItemsStackPanel()
 	{
+		HookItemsLayout();
 	}
 
 	public static DependencyProperty OrientationProperty { get; } = DependencyProperty.Register(
@@ -35,12 +36,13 @@ public sealed partial class ItemsStackPanel : Panel
 
 /// <summary>
 /// The panel of a GridView: containers flow along <see cref="Orientation"/> and wrap. ItemWidth and ItemHeight give
-/// every cell a size. MaximumRowsOrColumns is stored only; the group and sticky-header properties are not offered.
+/// every cell a size. MaximumRowsOrColumns is stored only; see ItemsPanelLayout.cs for the cache, visible range and group properties.
 /// </summary>
-public class ItemsWrapGrid : Panel
+public partial class ItemsWrapGrid : Panel
 {
 	public ItemsWrapGrid()
 	{
+		HookItemsLayout();
 		((WpfC.WrapPanel)Peer).Orientation = WpfC.Orientation.Vertical;
 	}
 

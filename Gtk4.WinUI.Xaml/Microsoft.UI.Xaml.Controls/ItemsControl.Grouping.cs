@@ -126,6 +126,7 @@ public partial class ItemsControl
 			var inner = style?.Panel?.Instantiate(null) as Panel ?? CreateDefaultPanel();
 			var groupItem = new GroupItem { Content = group.Group };
 			groupItem.Setup(header, inner);
+			ApplyGroupLayout(groupItem);
 			if (style?.ContainerStyle != null)
 				groupItem.Style = style.ContainerStyle;
 			else if (style?.ContainerStyleSelector?.SelectStyle(group.Group, groupItem) is { } chosen)
