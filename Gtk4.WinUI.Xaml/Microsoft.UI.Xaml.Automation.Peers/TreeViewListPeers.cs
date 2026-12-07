@@ -5,7 +5,7 @@ using Microsoft.UI.Xaml.Controls;
 namespace Microsoft.UI.Xaml.Automation.Peers;
 
 /// <summary>The peer of a <see cref="TreeViewList"/>: a list peer whose item peers are the tree rows by data.</summary>
-#if GTK4_UWP
+#if GTK4_UWP && !GTK4_UWP_WINUI2
 public class TreeViewListAutomationPeer : SelectorAutomationPeer
 #else
 public class TreeViewListAutomationPeer : ListViewAutomationPeer

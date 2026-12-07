@@ -11,6 +11,8 @@
     <NoWarn>$(NoWarn);xUnit1026;xUnit1031;xUnit1051</NoWarn>
     <!-- The real UWP projection the surface is checked against (read as metadata, never compiled against). -->
     <RealSdkNetRefVersion>10.0.26100.87</RealSdkNetRefVersion>
+    <!-- The WinUI 2 library the Gtk4.Uwp.WinUI2 surface is checked against (its .NET projection, read as metadata). -->
+    <RealWinUI2Version>2.8.7</RealWinUI2Version>
   </PropertyGroup>
 
   <ItemGroup>
@@ -22,12 +24,17 @@
 
   <ItemGroup>
     <PackageDownload Include="Microsoft.Windows.SDK.NET.Ref" Version="[$(RealSdkNetRefVersion)]" />
+    <PackageDownload Include="Microsoft.UI.Xaml" Version="[$(RealWinUI2Version)]" />
   </ItemGroup>
 
   <ItemGroup>
     <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
       <_Parameter1>RealSdkDir</_Parameter1>
       <_Parameter2>$(NuGetPackageRoot)microsoft.windows.sdk.net.ref/$(RealSdkNetRefVersion)/lib/net9.0</_Parameter2>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>RealWinUI2Dir</_Parameter1>
+      <_Parameter2>$(NuGetPackageRoot)microsoft.ui.xaml/$(RealWinUI2Version)/lib/net8.0-windows10.0.22621.0</_Parameter2>
     </AssemblyAttribute>
     <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
       <_Parameter1>RepoRoot</_Parameter1>
@@ -41,6 +48,7 @@
     <!-- Read as metadata only; no GTK code runs. The WinUI assembly is the source of the namespace map. -->
     <ProjectReference Include="..\Gtk4.WinUI.Xaml\Gtk4.WinUI.Xaml.csproj" />
     <ProjectReference Include="../Gtk4.Uwp.Xaml/Gtk4.Uwp.Xaml.csproj" />
+    <ProjectReference Include="../Gtk4.Uwp.WinUI2/Gtk4.Uwp.WinUI2.csproj" />
     <ProjectReference Include="..\tools\Gtk4.Uwp.BuildTasks\Gtk4.Uwp.BuildTasks.csproj" />
   </ItemGroup>
 

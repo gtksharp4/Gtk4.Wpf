@@ -17,6 +17,10 @@ sealed class Reference : IDisposable
 
 	readonly Dictionary<string, Type?> _realTypes = new(StringComparer.Ordinal);
 
+	public MetadataLoadContext RealWinUI2 { get; }
+
+	IReadOnlyList<Assembly>? _winui2;
+
 	public Reference()
 	{
 		string runtime = System.Runtime.InteropServices.RuntimeEnvironment.GetRuntimeDirectory();
@@ -30,6 +34,13 @@ sealed class Reference : IDisposable
 		var realFiles = Directory.GetFiles(sdk, "*.dll");
 		Real = new MetadataLoadContext(new PathAssemblyResolver(Distinct(realFiles.Concat(runtimeFiles))));
 		RealAssemblies = realFiles.Select(f => Real.LoadFromAssemblyPath(f)).ToList();
+
+		string winui2 = Metadata("RealWinUI2Dir");
+		if (!Directory.Exists(winui2))
+			throw new DirectoryNotFoundException("The WinUI 2 projection is missing: " + winui2);
+		var winui2Files = Directory.GetFiles(winui2, "Microsoft.UI.Xaml.Projection.dll");
+		RealWinUI2 = new MetadataLoadContext(new PathAssemblyResolver(Distinct(winui2Files.Concat(realFiles).Concat(runtimeFiles))));
+		_winui2 = winui2Files.Select(f => RealWinUI2.LoadFromAssemblyPath(f)).ToList();
 	}
 
 	public static string Metadata(string key) =>
@@ -65,6 +76,17 @@ sealed class Reference : IDisposable
 		return xaml.Concat(shared).OrderBy(t => t.FullName, StringComparer.Ordinal);
 	}
 
+	/// <summary>The public types of Gtk4.Uwp.WinUI2 (Microsoft.UI.Xaml.*).</summary>
+	public IEnumerable<Type> WinUI2Types() =>
+		LoadOur("Gtk4.Uwp.WinUI2").GetExportedTypes().OrderBy(t => t.FullName, StringComparer.Ordinal);
+
+	/// <summary>The public types of the real WinUI 2 projection, nested ones included.</summary>
+	public IEnumerable<Type> RealWinUI2Types() =>
+		_winui2!.SelectMany(a => a.GetExportedTypes()).OrderBy(t => t.FullName, StringComparer.Ordinal);
+
+	public Type? FindRealWinUI2(string fullName) =>
+		_winui2!.Select(a => a.GetType(fullName, false)).FirstOrDefault(t => t != null);
+
 	public Type? FindReal(string fullName)
 	{
 		if (_realTypes.TryGetValue(fullName, out var cached))
@@ -97,5 +119,6 @@ sealed class Reference : IDisposable
 	{
 		Our.Dispose();
 		Real.Dispose();
+		RealWinUI2.Dispose();
 	}
 }
