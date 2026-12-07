@@ -72,6 +72,9 @@ AndroidNative/gradlew.bat
 *.swp
 tools/*
 !tools/mdoc/**/*
+!tools/Gtk4.Uwp.BuildTasks/
+tools/Gtk4.Uwp.BuildTasks/bin/
+tools/Gtk4.Uwp.BuildTasks/obj/
 !tools/WinUICensus/
 !tools/WinUICensus.Tests/
 !tools/WinUIReferenceCapture/

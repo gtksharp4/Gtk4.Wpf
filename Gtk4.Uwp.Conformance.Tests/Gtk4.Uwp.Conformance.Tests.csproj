@@ -1,0 +1,46 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <AssemblyName>Gtk4.Uwp.Conformance.Tests</AssemblyName>
+    <RootNamespace>Gtk4.Uwp.Conformance.Tests</RootNamespace>
+    <IsPackable>false</IsPackable>
+    <LangVersion>latest</LangVersion>
+    <OutputType>Exe</OutputType>
+    <Nullable>enable</Nullable>
+    <NoWarn>$(NoWarn);xUnit1026;xUnit1031;xUnit1051</NoWarn>
+    <!-- The real UWP projection the surface is checked against (read as metadata, never compiled against). -->
+    <RealSdkNetRefVersion>10.0.26100.87</RealSdkNetRefVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+    <PackageReference Include="xunit.v3" Version="3.2.2" />
+    <PackageReference Include="xunit.runner.visualstudio" Version="3.1.5" />
+    <PackageReference Include="System.Reflection.MetadataLoadContext" Version="10.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageDownload Include="Microsoft.Windows.SDK.NET.Ref" Version="[$(RealSdkNetRefVersion)]" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>RealSdkDir</_Parameter1>
+      <_Parameter2>$(NuGetPackageRoot)microsoft.windows.sdk.net.ref/$(RealSdkNetRefVersion)/lib/net9.0</_Parameter2>
+    </AssemblyAttribute>
+    <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+      <_Parameter1>RepoRoot</_Parameter1>
+      <_Parameter2>$(MSBuildThisFileDirectory)..</_Parameter2>
+    </AssemblyAttribute>
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Gtk4.WinUI.Foundation\Gtk4.WinUI.Foundation.csproj" />
+    <ProjectReference Include="..\Gtk4.WindowsBase\Gtk4.WindowsBase.csproj" />
+    <!-- Read as metadata only; no GTK code runs. The WinUI assembly is the source of the namespace map. -->
+    <ProjectReference Include="..\Gtk4.WinUI.Xaml\Gtk4.WinUI.Xaml.csproj" />
+    <ProjectReference Include="..\tools\Gtk4.Uwp.BuildTasks\Gtk4.Uwp.BuildTasks.csproj" />
+  </ItemGroup>
+
+</Project>
