@@ -441,6 +441,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 				else if (NamesThroughHook(fq))
 					Emit(Runtime + ".SetName(" + v + ", " + WinUIValues.Literal(name) + ");");
 				if (isRoot || InTemplate) return;
+				foreach (List<string> open in _deferNames) open.Add(name);
 				string mod = FieldAccess(modifier);
 				_fields.Add(new[] { mod, G(fq), name });
 				Emit("this." + name + " = " + v + ";");
