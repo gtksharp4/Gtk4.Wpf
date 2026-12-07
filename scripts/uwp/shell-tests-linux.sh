@@ -38,4 +38,4 @@ GDK_BACKEND=x11 XF_GTK_REQUIRE_NATIVE=1 GSETTINGS_BACKEND=memory \
 INNER
 
 if command -v cygpath >/dev/null 2>&1; then work_native="$(cygpath -w "$work")"; else work_native="$work"; fi
-MSYS_NO_PATHCONV=1 docker run --rm -e SHA="$branch_sha" -e FILTER="$filter" -v "$work_native:/in:ro" "$image" bash -c "$inner"
+MSYS_NO_PATHCONV=1 docker run --rm --init -e SHA="$branch_sha" -e FILTER="$filter" -v "$work_native:/in:ro" "$image" bash -c "$inner"
