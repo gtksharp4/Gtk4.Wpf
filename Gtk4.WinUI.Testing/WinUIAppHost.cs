@@ -51,12 +51,8 @@ public sealed partial class WinUIAppHost : IDisposable
 			$"{applicationType.Name} showed no window: create and Activate one in OnLaunched.");
 	}
 
-	/// <summary>Starts a plain <see cref="Application"/> and activates the window the factory returns.</summary>
-	public static WinUIAppHost Start(Func<Window> windowFactory)
-	{
-		if (windowFactory == null) throw new ArgumentNullException(nameof(windowFactory));
-		return Launch(() => new HostedApplication(windowFactory), "The window factory showed no window.");
-	}
+	// UWP keeps the window of a thread in Window.Current, so a fresh application must forget the last one.
+	static partial void ResetWindowState();
 
 	static WinUIAppHost Launch(Func<Application> create, string noWindowMessage)
 	{
@@ -64,6 +60,7 @@ public sealed partial class WinUIAppHost : IDisposable
 			throw new InvalidOperationException(reason);
 		return GtkThread.Invoke(() =>
 		{
+			ResetWindowState();
 			bool previous = Window.DefaultNoActivate;
 			Window.DefaultNoActivate = true; // a test run must never take the focus from the user
 			Application? app = null;
@@ -141,16 +138,7 @@ public sealed partial class WinUIAppHost : IDisposable
 				try { GtkThread.WaitForIdle(TimeSpan.FromSeconds(2)); }
 				catch (WaitTimeoutException) { } // a busy app must not block teardown
 			}
-			finally { Window.DefaultNoActivate = _previousNoActivate; }
+			finally { Window.DefaultNoActivate = _previousNoActivate; ResetWindowState(); }
 		});
-	}
-
-	sealed class HostedApplication : Application
-	{
-		readonly Func<Window> _factory;
-
-		internal HostedApplication(Func<Window> factory) => _factory = factory;
-
-		protected override void OnLaunched(LaunchActivatedEventArgs args) => _factory().Activate();
 	}
 }

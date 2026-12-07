@@ -51,6 +51,10 @@ public partial class ContentDialog
 	public IAsyncOperation<ContentDialogResult> ShowAsync(ContentDialogPlacement placement)
 	{
 		var xamlRoot = XamlRoot;
+#if GTK4_UWP
+		// A UWP dialog needs no XamlRoot: it shows in the current view.
+		xamlRoot ??= Microsoft.UI.Xaml.Window.Current?.Content?.XamlRoot;
+#endif
 		if (xamlRoot == null)
 			throw new InvalidOperationException(
 				"The dialog has no XamlRoot: set ContentDialog.XamlRoot (for example to the XamlRoot of an element "

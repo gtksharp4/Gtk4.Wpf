@@ -108,6 +108,11 @@ Write-Host '== Uwp tests (real GTK 4 widgets, STA GTK thread) =='
 dotnet test Gtk4.Uwp.Tests -c Debug --no-build --logger trx
 if ($LASTEXITCODE) { exit $LASTEXITCODE }
 
+# The UWP UI test driver and its UI tests (the Blank App and a catalog page).
+Write-Host '== Uwp.Testing tests (UI driver over real GTK 4 widgets) =='
+dotnet test Gtk4.Uwp.Testing.Tests -c Debug --no-build --logger trx
+if ($LASTEXITCODE) { exit $LASTEXITCODE }
+
 # The WinUI census tool (portable, no GTK): not in the solution, so this builds it.
 Write-Host "== WinUICensus tests =="
 dotnet test tools/WinUICensus.Tests -c Debug --logger trx

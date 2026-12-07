@@ -1,0 +1,8 @@
+# Plain renames applied to the mapped sources of Gtk4.WinUI.Testing (Gtk4.Uwp.Testing compiles them, see
+# Gtk4.Uwp.Testing.csproj). Whole identifiers or dotted names, applied in order after the namespace mapping.
+Gtk4.WinUI.Testing = Gtk4.Uwp.Testing
+WinUIAppHost = UwpAppHost
+WinUIUiCollection = UwpUiCollection
+WinUIUiFactAttribute = UwpUiFactAttribute
+WinUIUiFact = UwpUiFact
+WinUIUiTest = UwpUiTest
