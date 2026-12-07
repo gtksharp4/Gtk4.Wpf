@@ -62,7 +62,10 @@ public partial class Slider : RangeBase
 			? Gtk.Orientation.Vertical
 			: Gtk.Orientation.Horizontal;
 
-		_scale = new Gtk.Scale(gtkOrientation, Minimum, Maximum, SmallChange > 0.0 ? SmallChange : 1.0);
+		_scale = new Gtk.Scale(gtkOrientation, Minimum, Maximum > Minimum ? Maximum : Minimum + 1, SmallChange > 0.0 ? SmallChange : 1.0);
+		// GTK refuses an empty range at construction (no adjustment); an empty range is applied afterwards.
+		if (Maximum <= Minimum)
+			_scale.SetRange(Minimum, Maximum);
 		_updating = true;
 		try { _scale.Value = Value; }
 		finally { _updating = false; }

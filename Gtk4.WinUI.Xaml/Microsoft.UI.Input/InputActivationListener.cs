@@ -52,8 +52,13 @@ public sealed class InputActivationListener : InputObject
 		{
 			if (_window == null || _window.IsClosedWindow || !_window.Visible)
 				return InputActivationState.None;
+#if GTK4_UWP
+			const InputActivationState active = InputActivationState.ActivatedInForeground;
+#else
+			const InputActivationState active = InputActivationState.Activated;
+#endif
 			return _window.Peer.GetValue(global::System.Windows.Window.IsActiveProperty) is true
-				? InputActivationState.Activated : InputActivationState.Deactivated;
+				? active : InputActivationState.Deactivated;
 		}
 	}
 

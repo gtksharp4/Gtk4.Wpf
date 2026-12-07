@@ -36,7 +36,12 @@ public enum InputActivationState
 {
 	None = 0,
 	Deactivated = 1,
+#if GTK4_UWP
+	ActivatedNotForeground = 2,
+	ActivatedInForeground = 3,
+#else
 	Activated = 2,
+#endif
 }
 
 public enum CrossSlidingState

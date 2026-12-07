@@ -534,3 +534,4 @@ Windows.UI.Text.TextSetOptions
 Windows.UI.Text.UnderlineType
 Windows.UI.Text.VerticalCharacterAlignment
 Windows.UI.ViewManagement.AccessibilitySettings
+Windows.Web.WebErrorStatus

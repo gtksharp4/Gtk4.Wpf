@@ -49,7 +49,7 @@ public partial class MediaTransportControls : Control
 	readonly Button _zoom = Make("\u2922");
 	readonly WpfThreading.DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(250) };
 	MediaPlayer? _player;
-	MediaPlayerElement? _owner;
+	FrameworkElement? _owner;
 	bool _updating;
 	bool _failed;
 
@@ -92,8 +92,12 @@ public partial class MediaTransportControls : Control
 		};
 		_zoom.Click += (s, e) =>
 		{
-			if (_owner != null)
-				_owner.Stretch = _owner.Stretch == Stretch.UniformToFill ? Stretch.Uniform : Stretch.UniformToFill;
+			if (_owner is MediaPlayerElement video)
+				video.Stretch = video.Stretch == Stretch.UniformToFill ? Stretch.Uniform : Stretch.UniformToFill;
+#if GTK4_UWP
+			else if (_owner is MediaElement element)
+				element.Stretch = element.Stretch == Stretch.UniformToFill ? Stretch.Uniform : Stretch.UniformToFill;
+#endif
 		};
 		_seek.ValueChanged += (s, e) =>
 		{
@@ -404,7 +408,7 @@ public partial class MediaTransportControls : Control
 	bool Get(DependencyProperty dp) => (bool)GetValue(dp);
 
 	/// <summary>Follows the player of the element; null detaches.</summary>
-	internal void Attach(MediaPlayer? player, MediaPlayerElement? owner)
+	internal void Attach(MediaPlayer? player, FrameworkElement? owner)
 	{
 		if (ReferenceEquals(_player, player) && ReferenceEquals(_owner, owner))
 			return;
@@ -633,3 +637,4 @@ public partial class MediaTransportControls : Control
 			Show();
 	}
 }
+
