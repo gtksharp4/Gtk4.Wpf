@@ -40,6 +40,25 @@ public sealed class XamlCensus
 
 	public int ParseErrors { get; private set; }
 
+	/// <summary>Scans one XAML file (used by the UWP mode, whose project files list their pages).</summary>
+	public void AddFile(string project, string file)
+	{
+		var keys = _appKeys.TryGetValue(project, out var existing) ? existing : _appKeys[project] = new();
+		XDocument doc;
+		try
+		{
+			doc = XDocument.Load(file, LoadOptions.None);
+		}
+		catch (XmlException)
+		{
+			ParseErrors++;
+			return;
+		}
+
+		Files++;
+		AddDocument(project, doc, keys);
+	}
+
 	public void AddProject(string project, string directory)
 	{
 		var keys = _appKeys.TryGetValue(project, out var existing) ? existing : _appKeys[project] = new();
@@ -155,7 +174,7 @@ public sealed class XamlCensus
 	{
 		if (xmlns.StartsWith("using:", StringComparison.Ordinal))
 		{
-			return xmlns.Substring("using:".Length);
+			return xmlns.Substring("using:".Length).Split('?')[0];
 		}
 
 		if (xmlns.StartsWith("clr-namespace:", StringComparison.Ordinal))
@@ -271,9 +290,9 @@ public sealed class XamlCensus
 	public List<Usage> ThemeKeys()
 	{
 		var frameworkKeys = new HashSet<string>(StringComparer.Ordinal);
-		if (_index.GenericXamlPath != null)
+		foreach (var path in _index.GenericXamlPaths)
 		{
-			foreach (Match m in _keyDefinition.Matches(File.ReadAllText(_index.GenericXamlPath)))
+			foreach (Match m in _keyDefinition.Matches(File.ReadAllText(path)))
 			{
 				frameworkKeys.Add(m.Groups[1].Value);
 			}

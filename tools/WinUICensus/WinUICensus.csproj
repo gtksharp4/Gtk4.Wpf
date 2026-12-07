@@ -18,6 +18,7 @@
 
 	<ItemGroup>
 		<None Include="corpus.json" CopyToOutputDirectory="PreserveNewest" />
+		<None Include="corpus-uwp.json" CopyToOutputDirectory="PreserveNewest" />
 	</ItemGroup>
 
 </Project>

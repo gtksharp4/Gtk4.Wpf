@@ -14,3 +14,16 @@
 	path = samples/WindowsAppSDK-Samples
 	url = https://github.com/microsoft/WindowsAppSDK-Samples
 	update = none
+[submodule "samples/Windows-universal-samples"]
+	path = samples/Windows-universal-samples
+	url = https://github.com/microsoft/Windows-universal-samples
+	update = none
+[submodule "samples/Windows-appsample-customers-orders-database"]
+	path = samples/Windows-appsample-customers-orders-database
+	url = https://github.com/microsoft/Windows-appsample-customers-orders-database
+	update = none
+[submodule "samples/Xaml-Controls-Gallery"]
+	path = samples/Xaml-Controls-Gallery
+	url = https://github.com/microsoft/Xaml-Controls-Gallery
+	branch = winui2
+	update = none
