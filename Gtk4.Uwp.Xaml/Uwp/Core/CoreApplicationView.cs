@@ -45,6 +45,9 @@ public sealed class CoreApplicationView
 
 	public CoreWindow CoreWindow => Window.CoreWindow;
 
+	/// <summary>The title bar of the view (see <see cref="CoreApplicationViewTitleBar"/>).</summary>
+	public CoreApplicationViewTitleBar TitleBar => Window.CoreTitleBar;
+
 	/// <summary>Per-view storage for the app; the layer reads nothing from it.</summary>
 	public IPropertySet Properties { get; } = new PropertySet();
 

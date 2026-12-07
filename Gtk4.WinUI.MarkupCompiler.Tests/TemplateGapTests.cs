@@ -61,4 +61,25 @@ public class TemplateGapTests
 		Assert.Contains("\\\"id\\\"", code);
 		AssertCompiles(Types, code);
 	}
+
+	[Fact]
+	public void X_FieldModifier_is_case_insensitive()
+	{
+		string code = Gen(Page("<StackPanel><Button x:Name=\"A\" x:FieldModifier=\"Public\"/>"
+			+ "<Button x:Name=\"B\" x:FieldModifier=\"NotPublic\"/></StackPanel>"));
+
+		Assert.Contains("public global::Microsoft.UI.Xaml.Controls.Button A;", code);
+		Assert.Contains("internal global::Microsoft.UI.Xaml.Controls.Button B;", code);
+		AssertCompiles(Types, code);
+	}
+
+	[Fact]
+	public void X_Bind_of_a_declared_name_is_the_element_where_no_binding_is_possible()
+	{
+		string code = Gen(Page("<StackPanel><TextBlock x:Name=\"Label\"/>"
+			+ "<TextBox AutomationProperties.LabeledBy=\"{x:Bind Label}\"/></StackPanel>"));
+
+		Assert.Contains("this.Label", code);
+		AssertCompiles(Types, code);
+	}
 }

@@ -110,6 +110,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.Graphics.Printing` | 33 | 0 | 0 |
 | `Windows.Graphics.Printing.OptionDetails` | 13 | 0 | 0 |
 | `Windows.Media` | 0 | 0 | 1 |
+| `Windows.Media.AppRecording` | 7 | 0 | 0 |
 | `Windows.Media.Capture` | 0 | 0 | 5 |
 | `Windows.Media.Capture.Frames` | 0 | 0 | 1 |
 | `Windows.Media.Core` | 5 | 1 | 0 |
@@ -136,7 +137,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.UI.StartScreen` | 4 | 0 | 0 |
 | `Windows.UI.Text` | 4 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 1 | 0 | 0 |
-| **Total** | 2162 | 2 | 89 |
+| **Total** | 2169 | 2 | 89 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -2697,6 +2698,18 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
 | `VideoFrame` | class | unsupported |  |
+
+## Windows.Media.AppRecording
+
+| Type | Kind | Status | Missing members or reason |
+|---|---|---|---|
+| `AppRecordingManager` | class | implemented |  |
+| `AppRecordingResult` | class | implemented |  |
+| `AppRecordingSaveScreenshotOption` | enum | implemented |  |
+| `AppRecordingSaveScreenshotResult` | class | implemented |  |
+| `AppRecordingSavedScreenshotInfo` | class | implemented |  |
+| `AppRecordingStatus` | class | implemented |  |
+| `AppRecordingStatusDetails` | class | implemented |  |
 
 ## Windows.Media.Capture
 

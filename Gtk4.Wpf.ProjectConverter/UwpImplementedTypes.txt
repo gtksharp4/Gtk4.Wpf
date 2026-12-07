@@ -210,6 +210,13 @@ Windows.Graphics.Printing.PrintTaskSourceRequestedHandler
 Windows.Graphics.Printing.StandardPrintTaskOptions
 Windows.Graphics.RectInt32
 Windows.Graphics.SizeInt32
+Windows.Media.AppRecording.AppRecordingManager
+Windows.Media.AppRecording.AppRecordingResult
+Windows.Media.AppRecording.AppRecordingSaveScreenshotOption
+Windows.Media.AppRecording.AppRecordingSaveScreenshotResult
+Windows.Media.AppRecording.AppRecordingSavedScreenshotInfo
+Windows.Media.AppRecording.AppRecordingStatus
+Windows.Media.AppRecording.AppRecordingStatusDetails
 Windows.Media.Core.IMediaSource
 Windows.Media.Core.MediaSource
 Windows.Media.Core.MediaSourceError

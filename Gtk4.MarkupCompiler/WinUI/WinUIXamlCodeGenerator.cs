@@ -408,6 +408,14 @@ namespace Gtk4.MarkupCompiler.WinUI
 				SetProperty(e, v, fq, local, value);
 			}
 
+			// x:FieldModifier is case-insensitive in the XAML compiler; NotPublic is the same as internal.
+			static string FieldAccess(string modifier)
+			{
+				if (string.IsNullOrWhiteSpace(modifier)) return "";
+				string text = modifier.Trim().ToLowerInvariant();
+				return (text == "notpublic" ? "internal" : text) + " ";
+			}
+
 			void DeclareName(XElement e, string name, string v, string fq, bool isRoot, string modifier)
 			{
 				name = name.Trim();
@@ -422,7 +430,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 				else if (NamesThroughHook(fq))
 					Emit(Runtime + ".SetName(" + v + ", " + WinUIValues.Literal(name) + ");");
 				if (isRoot || InTemplate) return;
-				string mod = string.IsNullOrWhiteSpace(modifier) ? "" : modifier.Trim() + " ";
+				string mod = FieldAccess(modifier);
 				_fields.Add(new[] { mod, G(fq), name });
 				Emit("this." + name + " = " + v + ";");
 			}
@@ -533,6 +541,10 @@ namespace Gtk4.MarkupCompiler.WinUI
 					case "x:Null":
 						return "null";
 					case "x:Bind":
+						// {x:Bind Name} on a value that is not a binding target (AutomationProperties.LabeledBy, say) is the named
+						// element of the page, once its x:Name was declared.
+						string named = me.Positional.Count == 1 && me.Named.Count == 0 ? me.Positional[0].Trim() : null;
+						if (named != null && !InTemplate && _names.Contains(named)) return "this." + named;
 						throw Err(ctx, "{x:Bind} is only supported directly on a property or event attribute.");
 					case "Binding":
 						throw Err(ctx, "{Binding} can only be set directly on a property of a framework element.");

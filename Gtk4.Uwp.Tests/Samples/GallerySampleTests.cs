@@ -30,6 +30,27 @@ public class GallerySampleTests : GtkTestBase
 			pages.Select(p => p + ".xaml.cs"));
 	});
 
+	static readonly Lazy<Assembly> _examples = new Lazy<Assembly>(() =>
+	{
+		string dir = CorpusSample.Directory(Root);
+		string[] pages =
+		{
+			"Controls/ControlExample", "Controls/SampleCodePresenter", "ControlPages/ExpanderPage",
+			"ControlPages/TeachingTipPage",
+		};
+		return CorpusSample.Compile(dir, "AppUIBasics", pages.Select(p => p + ".xaml"),
+			pages.Select(p => p + ".xaml.cs").Concat(new[] { "Helper/UIHelper.cs" }),
+			extraSources: new[] { ColorCodeStandIn.Source, ColorCodeStandIn.AppSource });
+	});
+
+	[Fact]
+	public void The_ControlExample_pages_of_Expander_and_TeachingTip_compile_and_load()
+	{
+		foreach (string name in new[] { "AppUIBasics.ControlPages.ExpanderPage", "AppUIBasics.ControlPages.TeachingTipPage",
+			"AppUIBasics.ControlExample" })
+			Assert.NotNull(_examples.Value.GetType(name));
+	}
+
 	static T Create<T>(string typeName) where T : class =>
 		(T)Activator.CreateInstance(_pages.Value.GetType(typeName, throwOnError: true)!)!;
 
