@@ -28,6 +28,44 @@ public class DictionarySourceTests
 		+ "</ResourceDictionary></Page.Resources><StackPanel/>");
 
 	[Fact]
+	public void A_referenced_dictionary_with_an_x_Class_is_still_a_registered_class()
+	{
+		string xaml = "<ResourceDictionary x:Class=\"TestApp.Styles\" " + RealFixture.Head + ">"
+			+ "<x:Double x:Key=\"Size\">12</x:Double></ResourceDictionary>";
+		string code = Gen(xaml, "Styles/Styles.xaml");
+		Assert.Contains("class __Dictionary_Styles_Styles_xaml : global::Microsoft.UI.Xaml.ResourceDictionary", code);
+		Assert.Contains("AssemblyMetadata(\"Gtk4.WinUI.ResourceDictionary:Styles/Styles.xaml\"", code);
+		RealFixture.AssertCompiles(code);
+	}
+
+	[Fact]
+	public void An_item_outside_the_project_is_keyed_by_its_Link()
+	{
+		string dir = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "gf-link-" + Guid.NewGuid().ToString("N"));
+		System.IO.Directory.CreateDirectory(System.IO.Path.Combine(dir, "project"));
+		System.IO.Directory.CreateDirectory(System.IO.Path.Combine(dir, "shared"));
+		try
+		{
+			string page = System.IO.Path.Combine(dir, "project", "Page.xaml");
+			string shared = System.IO.Path.Combine(dir, "shared", "Styles.xaml");
+			System.IO.File.WriteAllText(page, Merging("/Styles/Styles.xaml"));
+			System.IO.File.WriteAllText(shared, Dictionary);
+			using var gen = new WinUIXamlCodeGenerator { ItemType = "Page" };
+			gen.SetReferencePaths(RealFixture.RealPaths);
+			gen.LogicalPaths = new Dictionary<string, string> { [shared] = "Styles" + (char)92 + "Styles.xaml" };
+			gen.PrepareProject(new[] { page, shared }, System.IO.Path.Combine(dir, "project"));
+			Assert.Contains("Styles/Styles.xaml", gen.ProjectXamlFiles);
+			Assert.Contains("Styles/Styles.xaml", gen.ReferencedDictionaries);
+			string code = gen.Generate(System.IO.File.ReadAllText(shared), out _, "Styles" + (char)92 + "Styles.xaml", "TestApp");
+			Assert.Contains("__Dictionary_Styles_Styles_xaml", code);
+		}
+		finally
+		{
+			System.IO.Directory.Delete(dir, recursive: true);
+		}
+	}
+
+	[Fact]
 	public void A_dictionary_root_without_a_class_becomes_a_registered_class()
 	{
 		string code = Gen(Dictionary, "Resources/Styles.xaml");
