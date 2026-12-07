@@ -28,6 +28,7 @@ Windows.ApplicationModel.Background.IBackgroundTaskRegistration
 Windows.ApplicationModel.Background.IBackgroundTrigger
 Windows.ApplicationModel.Contacts.Contact
 Windows.ApplicationModel.Core.AppRestartFailureReason
+Windows.ApplicationModel.Core.CoreApplicationViewTitleBar
 Windows.ApplicationModel.DataTransfer.Clipboard
 Windows.ApplicationModel.DataTransfer.ClipboardContentOptions
 Windows.ApplicationModel.DataTransfer.DataPackage
@@ -103,6 +104,9 @@ Windows.Globalization.NumberFormatting.SignificantDigitsNumberRounder
 Windows.Graphics.DirectX.DirectXAlphaMode
 Windows.Graphics.DirectX.DirectXPixelFormat
 Windows.Graphics.DirectX.DirectXPrimitiveTopology
+Windows.Graphics.Display.DisplayInformation
+Windows.Graphics.Display.DisplayOrientations
+Windows.Graphics.Display.ResolutionScale
 Windows.Graphics.Effects.IGraphicsEffect
 Windows.Graphics.Effects.IGraphicsEffectSource
 Windows.Graphics.IGeometrySource2D
@@ -444,6 +448,8 @@ Windows.UI.Composition.Visual
 Windows.UI.Composition.VisualCollection
 Windows.UI.Composition.VisualUnorderedCollection
 Windows.UI.Core.AcceleratorKeyEventArgs
+Windows.UI.Core.AppViewBackButtonVisibility
+Windows.UI.Core.BackRequestedEventArgs
 Windows.UI.Core.CharacterReceivedEventArgs
 Windows.UI.Core.CoreCursor
 Windows.UI.Core.CoreCursorType
@@ -461,6 +467,7 @@ Windows.UI.Core.IdleDispatchedHandler
 Windows.UI.Core.IdleDispatchedHandlerArgs
 Windows.UI.Core.KeyEventArgs
 Windows.UI.Core.PointerEventArgs
+Windows.UI.Core.SystemNavigationManager
 Windows.UI.Core.VisibilityChangedEventArgs
 Windows.UI.Core.WindowActivatedEventArgs
 Windows.UI.Core.WindowSizeChangedEventArgs
@@ -534,3 +541,12 @@ Windows.UI.Text.TextSetOptions
 Windows.UI.Text.UnderlineType
 Windows.UI.Text.VerticalCharacterAlignment
 Windows.UI.ViewManagement.AccessibilitySettings
+Windows.UI.ViewManagement.ApplicationView
+Windows.UI.ViewManagement.ApplicationViewBoundsMode
+Windows.UI.ViewManagement.ApplicationViewConsolidatedEventArgs
+Windows.UI.ViewManagement.ApplicationViewOrientation
+Windows.UI.ViewManagement.ApplicationViewTitleBar
+Windows.UI.ViewManagement.ApplicationViewWindowingMode
+Windows.UI.ViewManagement.UIColorType
+Windows.UI.ViewManagement.UIElementType
+Windows.UI.ViewManagement.UISettings

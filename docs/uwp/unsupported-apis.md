@@ -74,6 +74,7 @@ Windows.ApplicationModel.Core.CoreApplication | CoreApplication and its views ar
 Windows.Storage.StorageLibrary | the known libraries (Pictures, Music, Videos) are not implemented
 Windows.Storage.KnownLibraryId | the known libraries (Pictures, Music, Videos) are not implemented
 Windows.Storage.StorageFile.FolderRelativeId | the folder-relative identifier is not implemented
+Windows.UI.ViewManagement.ApplicationView.GetApplicationViewIdForWindow | needs ICoreWindow, which CoreWindow does not implement here; use ApplicationView.Id
 Windows.UI.Core.CoreWindow.PointerPressed | CoreWindow input events are not implemented in wave 1; use element pointer events
 Windows.UI.Core.CoreWindow.KeyDown | CoreWindow input events are not implemented in wave 1; use element key events
 Windows.UI.Core.CoreWindow.GetKeyState | CoreWindow key state is not implemented in wave 1

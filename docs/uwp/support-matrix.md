@@ -18,7 +18,7 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | Namespace | Implemented | Partial | Unsupported |
 |---|---|---|---|
 | `Windows.ApplicationModel.Activation` | 7 | 6 | 103 |
-| `Windows.UI.Core` | 17 | 4 | 30 |
+| `Windows.UI.Core` | 20 | 4 | 27 |
 | `Windows.UI.Core.AnimationMetrics` | 0 | 0 | 10 |
 | `Windows.UI.Core.Preview` | 0 | 0 | 3 |
 | `Windows.UI.Xaml` | 121 | 6 | 3 |
@@ -44,7 +44,7 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `Windows.UI.Xaml.Printing` | 8 | 0 | 0 |
 | `Windows.UI.Xaml.Resources` | 1 | 0 | 0 |
 | `Windows.UI.Xaml.Shapes` | 6 | 1 | 0 |
-| **Total** | 1053 | 35 | 337 |
+| **Total** | 1056 | 35 | 334 |
 
 ## Windows.ApplicationModel.Activation
 
@@ -172,9 +172,9 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | Type | Kind | Status | Members | Missing |
 |---|---|---|---|---|
 | `AcceleratorKeyEventArgs` | class | partial | 1 of 5 | `DeviceId`, `EventType`, `KeyStatus`, `VirtualKey` |
-| `AppViewBackButtonVisibility` | enum | unsupported |  |  |
+| `AppViewBackButtonVisibility` | enum | implemented | 4 of 4 |  |
 | `AutomationProviderRequestedEventArgs` | class | unsupported |  |  |
-| `BackRequestedEventArgs` | class | unsupported |  |  |
+| `BackRequestedEventArgs` | class | implemented | 1 of 1 |  |
 | `CharacterReceivedEventArgs` | class | partial | 2 of 3 | `KeyStatus` |
 | `ClosestInteractiveBoundsRequestedEventArgs` | class | unsupported |  |  |
 | `CoreAcceleratorKeyEventType` | enum | unsupported |  |  |
@@ -217,7 +217,7 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `InputEnabledEventArgs` | class | unsupported |  |  |
 | `KeyEventArgs` | class | partial | 2 of 4 | `DeviceId`, `KeyStatus` |
 | `PointerEventArgs` | class | implemented | 4 of 4 |  |
-| `SystemNavigationManager` | class | unsupported |  |  |
+| `SystemNavigationManager` | class | implemented | 3 of 3 |  |
 | `TouchHitTestingEventArgs` | class | unsupported |  |  |
 | `VisibilityChangedEventArgs` | class | implemented | 2 of 2 |  |
 | `WindowActivatedEventArgs` | class | implemented | 2 of 2 |  |
