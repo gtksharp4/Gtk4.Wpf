@@ -110,22 +110,6 @@ public sealed class HashAlgorithmProvider
 	}
 }
 
-/// <summary>A key of a MAC provider (key material and algorithm).</summary>
-public sealed class CryptographicKey
-{
-	internal CryptographicKey(string algorithm, byte[] material)
-	{
-		Algorithm = algorithm;
-		Material = material;
-	}
-
-	internal string Algorithm { get; }
-
-	internal byte[] Material { get; }
-
-	public uint KeySize => (uint)(Material.Length * 8);
-}
-
 /// <summary>The HMAC algorithms over System.Security.Cryptography; AES-CMAC is not implemented.</summary>
 public sealed class MacAlgorithmProvider
 {
@@ -149,7 +133,7 @@ public sealed class MacAlgorithmProvider
 	public CryptographicKey CreateKey(IBuffer keyMaterial)
 	{
 		if (keyMaterial == null) throw new ArgumentNullException(nameof(keyMaterial));
-		return new CryptographicKey(AlgorithmName, keyMaterial.ToArray());
+		return new CryptographicKey(AlgorithmName, KeyKind.Mac, keyMaterial.ToArray(), null);
 	}
 
 	public CryptographicHash CreateHash(IBuffer keyMaterial)
@@ -177,23 +161,5 @@ public sealed class MacAlgorithmProvider
 			default:
 				throw new ArgumentException("The MAC algorithm '" + name + "' is not supported.", nameof(name));
 		}
-	}
-}
-
-/// <summary>Signing and verification with a MAC key; encryption, decryption and asymmetric keys are not implemented.</summary>
-public static class CryptographicEngine
-{
-	public static IBuffer Sign(CryptographicKey key, IBuffer data)
-	{
-		if (key == null) throw new ArgumentNullException(nameof(key));
-		if (data == null) throw new ArgumentNullException(nameof(data));
-		using (var mac = MacAlgorithmProvider.Create(key.Algorithm, key.Material))
-			return mac.ComputeHash(data.ToArray()).AsBuffer();
-	}
-
-	public static bool VerifySignature(CryptographicKey key, IBuffer data, IBuffer signature)
-	{
-		if (signature == null) throw new ArgumentNullException(nameof(signature));
-		return CryptographicBuffer.Compare(Sign(key, data), signature);
 	}
 }
