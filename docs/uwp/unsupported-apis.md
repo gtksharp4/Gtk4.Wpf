@@ -45,7 +45,7 @@ regenerate it with `GTK4_UPDATE_UWP_IMPLEMENTED_TYPES=1 dotnet test Gtk4.Uwp.Con
 | `Windows.UI.ViewManagement` (`ApplicationView`, `InputPane`) | not implemented in wave 1 |
 | `CoreWindow` input events (`KeyDown`, `PointerPressed`, `GetKeyState`) | not implemented in wave 1: use element events |
 | Maps, ink, Direct2D / Win2D, Windows Community Toolkit for UWP | not implemented (packages are removed by the conversion) |
-| WinUI 2 (`Microsoft.UI.Xaml` package) | a keep list of controls is tracked in [winui2-keep-list.txt](winui2-keep-list.txt); the package is not part of wave 1 |
+| WinUI 2 (`Microsoft.UI.Xaml` package) | implemented by `Gtk4.Uwp.WinUI2` (see [winui2.md](winui2.md)); `WebView2` and the WinUI 3 only members are not provided |
 
 ## Census gate
 
