@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Windows.ApplicationModel.Core;
 using Windows.Foundation;
 using Windows.UI.Core;
 using Windows.UI.Xaml.Input;
@@ -22,24 +23,31 @@ public sealed partial class Window
 	UIElement? _content;
 	bool _registered;
 	bool _closed;
+	bool _minimized;
 	WindowActivatedEventHandler? _activated;
 	WindowClosedEventHandler? _closedHandlers;
 	WindowSizeChangedEventHandler? _sizeChanged;
 	WindowVisibilityChangedEventHandler? _visibilityChanged;
 	UIElement? _titleBar;
 
-	Window()
+	Window(CoreApplicationView? view = null)
 	{
+		View = view;
 		Handle = WindowRegistry.Register(this, OperatingSystem.IsWindows() ? _peer.EnsureNativeHandle() : IntPtr.Zero);
 		RegisterPeerOwner();
-		Dispatcher = CoreDispatcher.ForCurrentThread();
+		Dispatcher = view?.Dispatcher ?? CoreDispatcher.ForCurrentThread();
 		CoreWindow = new CoreWindow(this);
 		InitTheme();
 		_peer.FontSize = 14; // the XAML default, inherited by the WPF peers (WPF's own is 12)
 		_peer.Closing += OnPeerClosing;
 		_peer.Closed += OnPeerClosed;
-		_peer.Activated += (s, e) => RaiseActivated(CoreWindowActivationState.CodeActivated);
+		_peer.Activated += (s, e) =>
+		{
+			BecomeForeground();
+			RaiseActivated(CoreWindowActivationState.CodeActivated);
+		};
 		_peer.Deactivated += (s, e) => RaiseActivated(CoreWindowActivationState.Deactivated);
+		_peer.StateChanged += OnPeerStateChanged;
 		_peer.IsVisibleChanged += OnPeerVisibleChanged;
 		_peer.SizeChanged += OnPeerSizeChanged;
 		_peer.KeyDown += OnPeerKeyDown;
@@ -54,11 +62,24 @@ public sealed partial class Window
 	{
 		get
 		{
+			if (_scoped != null && !_scoped._closed)
+				return _scoped;
+			if (_foreground != null && !_foreground._closed)
+				return _foreground;
+			return Main!;
+		}
+	}
+
+	/// <summary>The window of the main view on the calling thread, created on first use; null off the UI thread.</summary>
+	internal static Window? Main
+	{
+		get
+		{
 			if (_current != null)
 				return _current;
 			var host = Wpf.Threading.Dispatcher.Host;
 			if (host != null && !ReferenceEquals(host, Wpf.Threading.Dispatcher.CurrentDispatcher))
-				return null!;
+				return null;
 			return _current = new Window();
 		}
 	}
@@ -90,7 +111,7 @@ public sealed partial class Window
 
 	public Rect Bounds => new Rect(0.0, 0.0, Math.Max(0.0, _peer.ActualWidth), Math.Max(0.0, _peer.ActualHeight));
 
-	public bool Visible => _peer.IsVisible;
+	public bool Visible => _peer.IsVisible && !_minimized;
 
 	public event WindowActivatedEventHandler Activated
 	{
@@ -196,6 +217,10 @@ public sealed partial class Window
 			Application.Current?.UnregisterWindow(this);
 		if (ReferenceEquals(_current, this))
 			_current = null;
+		if (ReferenceEquals(_foreground, this))
+			_foreground = null;
+		if (ReferenceEquals(_scoped, this))
+			_scoped = null;
 	}
 
 	void OnPeerVisibleChanged(object sender, Wpf.DependencyPropertyChangedEventArgs e)
@@ -203,6 +228,21 @@ public sealed partial class Window
 		var args = new VisibilityChangedEventArgs(e.NewValue is true);
 		_visibilityChanged?.Invoke(this, args);
 		CoreWindow.RaiseVisibilityChanged(args);
+		Application.Current?.NotifyViewVisibility();
+	}
+
+	// A minimised window is not visible (UWP raises VisibilityChanged for it, and the app enters the background when no
+	// view is visible).
+	void OnPeerStateChanged(object? sender, EventArgs e)
+	{
+		bool minimized = _peer.WindowState == Wpf.WindowState.Minimized;
+		if (minimized == _minimized)
+			return;
+		_minimized = minimized;
+		var args = new VisibilityChangedEventArgs(!minimized);
+		_visibilityChanged?.Invoke(this, args);
+		CoreWindow.RaiseVisibilityChanged(args);
+		Application.Current?.NotifyViewVisibility();
 	}
 
 	void OnPeerSizeChanged(object sender, Wpf.SizeChangedEventArgs e)
