@@ -27,32 +27,32 @@ sealed class AsymmetricSpec
 	{
 		if (name == null) throw new ArgumentNullException(nameof(name));
 		var spec = new AsymmetricSpec { Name = name };
-		if (name == "RSAES_PKCS1_V1_5")
+		if (name == "RSA_PKCS1")
 		{
 			spec.IsRsa = true;
 			spec.Encryption = RSAEncryptionPadding.Pkcs1;
 			return spec;
 		}
-		if (name.StartsWith("RSAES_OAEP_SHA", StringComparison.Ordinal))
+		if (name.StartsWith("RSA_OAEP_SHA", StringComparison.Ordinal))
 		{
 			spec.IsRsa = true;
-			var hash = HashOf(name.Substring("RSAES_OAEP_".Length), name);
+			var hash = HashOf(name.Substring("RSA_OAEP_".Length), name);
 			spec.Encryption = hash == HashAlgorithmName.SHA1 ? RSAEncryptionPadding.OaepSHA1
 				: hash == HashAlgorithmName.SHA256 ? RSAEncryptionPadding.OaepSHA256
 				: hash == HashAlgorithmName.SHA384 ? RSAEncryptionPadding.OaepSHA384 : RSAEncryptionPadding.OaepSHA512;
 			return spec;
 		}
-		if (name.StartsWith("RSASSA_PKCS1_V1_5_", StringComparison.Ordinal))
+		if (name.StartsWith("RSASIGN_PKCS1_", StringComparison.Ordinal))
 		{
 			spec.IsRsa = spec.IsSigning = true;
-			spec.Hash = HashOf(name.Substring("RSASSA_PKCS1_V1_5_".Length), name);
+			spec.Hash = HashOf(name.Substring("RSASIGN_PKCS1_".Length), name);
 			spec.Signature = RSASignaturePadding.Pkcs1;
 			return spec;
 		}
-		if (name.StartsWith("RSASSA_PSS_", StringComparison.Ordinal))
+		if (name.StartsWith("RSASIGN_PSS_", StringComparison.Ordinal))
 		{
 			spec.IsRsa = spec.IsSigning = true;
-			spec.Hash = HashOf(name.Substring("RSASSA_PSS_".Length), name);
+			spec.Hash = HashOf(name.Substring("RSASIGN_PSS_".Length), name);
 			spec.Signature = RSASignaturePadding.Pss;
 			return spec;
 		}

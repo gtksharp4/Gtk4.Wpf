@@ -160,6 +160,8 @@ static class SymmetricCipher
 					throw new ArgumentException("The initialization vector must be " + spec.Block + " bytes.", nameof(iv));
 				cipher.IV = iv;
 			}
+			else if (iv != null && iv.Length != 0)
+				throw new ArgumentException("ECB takes no initialization vector.", nameof(iv));
 			using (var transform = encrypt ? cipher.CreateEncryptor() : cipher.CreateDecryptor())
 				return transform.TransformFinalBlock(data, 0, data.Length);
 		}

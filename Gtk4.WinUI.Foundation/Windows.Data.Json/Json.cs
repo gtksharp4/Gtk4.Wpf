@@ -575,16 +575,16 @@ sealed class JsonParser
 		if (Peek() == '-')
 			_pos++;
 		if (!char.IsDigit(Peek()))
-			throw NumberError();
+			throw Error();
 		if (_text[_pos] == '0' && _pos + 1 < _text.Length && char.IsDigit(_text[_pos + 1]))
-			throw NumberError();
+			throw Error();
 		while (char.IsDigit(Peek()))
 			_pos++;
 		if (Peek() == '.')
 		{
 			_pos++;
 			if (!char.IsDigit(Peek()))
-				throw NumberError();
+				throw Error();
 			while (char.IsDigit(Peek()))
 				_pos++;
 		}
@@ -594,13 +594,13 @@ sealed class JsonParser
 			if (Peek() == '+' || Peek() == '-')
 				_pos++;
 			if (!char.IsDigit(Peek()))
-				throw NumberError();
+				throw Error();
 			while (char.IsDigit(Peek()))
 				_pos++;
 		}
 		if (!double.TryParse(_text.Substring(start, _pos - start), NumberStyles.Float, CultureInfo.InvariantCulture, out var number)
 			|| double.IsInfinity(number))
-			throw Error();
+			throw NumberError();
 		return JsonValue.CreateNumberValue(number);
 	}
 

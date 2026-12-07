@@ -59,31 +59,31 @@ public static class AsymmetricAlgorithmNames
 
 	public static string EcdsaSha512 => "ECDSA_SHA512";
 
-	public static string RsaOaepSha1 => "RSAES_OAEP_SHA1";
+	public static string RsaOaepSha1 => "RSA_OAEP_SHA1";
 
-	public static string RsaOaepSha256 => "RSAES_OAEP_SHA256";
+	public static string RsaOaepSha256 => "RSA_OAEP_SHA256";
 
-	public static string RsaOaepSha384 => "RSAES_OAEP_SHA384";
+	public static string RsaOaepSha384 => "RSA_OAEP_SHA384";
 
-	public static string RsaOaepSha512 => "RSAES_OAEP_SHA512";
+	public static string RsaOaepSha512 => "RSA_OAEP_SHA512";
 
-	public static string RsaPkcs1 => "RSAES_PKCS1_V1_5";
+	public static string RsaPkcs1 => "RSA_PKCS1";
 
-	public static string RsaSignPkcs1Sha1 => "RSASSA_PKCS1_V1_5_SHA1";
+	public static string RsaSignPkcs1Sha1 => "RSASIGN_PKCS1_SHA1";
 
-	public static string RsaSignPkcs1Sha256 => "RSASSA_PKCS1_V1_5_SHA256";
+	public static string RsaSignPkcs1Sha256 => "RSASIGN_PKCS1_SHA256";
 
-	public static string RsaSignPkcs1Sha384 => "RSASSA_PKCS1_V1_5_SHA384";
+	public static string RsaSignPkcs1Sha384 => "RSASIGN_PKCS1_SHA384";
 
-	public static string RsaSignPkcs1Sha512 => "RSASSA_PKCS1_V1_5_SHA512";
+	public static string RsaSignPkcs1Sha512 => "RSASIGN_PKCS1_SHA512";
 
-	public static string RsaSignPssSha1 => "RSASSA_PSS_SHA1";
+	public static string RsaSignPssSha1 => "RSASIGN_PSS_SHA1";
 
-	public static string RsaSignPssSha256 => "RSASSA_PSS_SHA256";
+	public static string RsaSignPssSha256 => "RSASIGN_PSS_SHA256";
 
-	public static string RsaSignPssSha384 => "RSASSA_PSS_SHA384";
+	public static string RsaSignPssSha384 => "RSASIGN_PSS_SHA384";
 
-	public static string RsaSignPssSha512 => "RSASSA_PSS_SHA512";
+	public static string RsaSignPssSha512 => "RSASIGN_PSS_SHA512";
 }
 
 /// <summary>The curve names the layer can create ECDSA keys for (the NIST curves).</summary>

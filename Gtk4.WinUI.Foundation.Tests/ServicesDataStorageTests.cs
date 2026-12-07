@@ -69,8 +69,11 @@ public sealed class ServicesDataStorageTests
 	{
 		var invalid = Assert.ThrowsAny<ArgumentException>(() => JsonObject.Parse("{"));
 		Assert.Equal(JsonErrorStatus.InvalidJsonString, JsonError.GetJsonStatus(invalid.HResult));
-		var number = Assert.ThrowsAny<ArgumentException>(() => JsonValue.Parse("1e"));
+		var number = Assert.ThrowsAny<ArgumentException>(() => JsonValue.Parse("1e999"));
 		Assert.Equal(JsonErrorStatus.InvalidJsonNumber, JsonError.GetJsonStatus(number.HResult));
+		foreach (var bad in new[] { "1e", "1.", "[-x]", "01" })
+			Assert.Equal(JsonErrorStatus.InvalidJsonString,
+				JsonError.GetJsonStatus(Assert.ThrowsAny<ArgumentException>(() => JsonValue.Parse(bad)).HResult));
 		var missing = Assert.ThrowsAny<Exception>(() => JsonObject.Parse("{}").GetNamedString("a"));
 		Assert.Equal(JsonErrorStatus.JsonValueNotFound, JsonError.GetJsonStatus(missing.HResult));
 		Assert.Equal(JsonErrorStatus.Unknown, JsonError.GetJsonStatus(0));

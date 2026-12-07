@@ -189,9 +189,9 @@ public sealed class ServicesCryptoTests
 	}
 
 	[Theory]
-	[InlineData("RSAES_OAEP_SHA1")]
-	[InlineData("RSAES_OAEP_SHA256")]
-	[InlineData("RSAES_PKCS1_V1_5")]
+	[InlineData("RSA_OAEP_SHA1")]
+	[InlineData("RSA_OAEP_SHA256")]
+	[InlineData("RSA_PKCS1")]
 	public void Rsa_encrypts_and_decrypts(string algorithm)
 	{
 		var provider = AsymmetricKeyAlgorithmProvider.OpenAlgorithm(algorithm);
@@ -320,5 +320,55 @@ public sealed class ServicesCryptoTests
 		var hash = HashAlgorithmProvider.OpenAlgorithm(HashAlgorithmNames.Sha256).HashData(Utf8("m"));
 		Assert.True(CryptographicEngine.VerifySignatureWithHashInput(
 			_rsa.Value, hash, await CryptographicEngine.SignHashedDataAsync(_rsa.Value, hash)));
+	}
+
+	[Theory]
+	[InlineData("RsaPkcs1", "RSA_PKCS1")]
+	[InlineData("RsaOaepSha1", "RSA_OAEP_SHA1")]
+	[InlineData("RsaOaepSha256", "RSA_OAEP_SHA256")]
+	[InlineData("RsaOaepSha384", "RSA_OAEP_SHA384")]
+	[InlineData("RsaOaepSha512", "RSA_OAEP_SHA512")]
+	[InlineData("RsaSignPkcs1Sha1", "RSASIGN_PKCS1_SHA1")]
+	[InlineData("RsaSignPkcs1Sha256", "RSASIGN_PKCS1_SHA256")]
+	[InlineData("RsaSignPkcs1Sha384", "RSASIGN_PKCS1_SHA384")]
+	[InlineData("RsaSignPkcs1Sha512", "RSASIGN_PKCS1_SHA512")]
+	[InlineData("RsaSignPssSha1", "RSASIGN_PSS_SHA1")]
+	[InlineData("RsaSignPssSha256", "RSASIGN_PSS_SHA256")]
+	[InlineData("RsaSignPssSha384", "RSASIGN_PSS_SHA384")]
+	[InlineData("RsaSignPssSha512", "RSASIGN_PSS_SHA512")]
+	public void Rsa_algorithm_names_are_the_winrt_strings(string property, string expected)
+	{
+		var actual = (string)typeof(AsymmetricAlgorithmNames).GetProperty(property)!.GetValue(null)!;
+		Assert.Equal(expected, actual);
+		Assert.Equal(expected, AsymmetricKeyAlgorithmProvider.OpenAlgorithm(expected).AlgorithmName);
+	}
+
+	[Fact]
+	public void Ecdsa_private_key_with_curve_parameters_imports()
+	{
+		var provider = AsymmetricKeyAlgorithmProvider.OpenAlgorithm(AsymmetricAlgorithmNames.EcdsaP256Sha256);
+		using (var ec = ECDsa.Create(ECCurve.NamedCurves.nistP256))
+		{
+			var p = ec.ExportParameters(true);
+			// ECPrivateKey { 1, d, [0] prime256v1, [1] public point } inside a PKCS#8 wrapper, as Windows writes it.
+			var oid = "06082a8648ce3d030107";
+			var point = "03420004" + BitConverter.ToString(p.Q.X!).Replace("-", "") + BitConverter.ToString(p.Q.Y!).Replace("-", "");
+			var inner = "020101" + "0420" + BitConverter.ToString(p.D!).Replace("-", "")
+				+ "a00a" + oid + "a144" + point;
+			var ecPrivate = "3077" + inner;
+			var info = "020100" + "301306072a8648ce3d0201" + oid + "0479" + ecPrivate;
+			var blob = Hex("3081" + (info.Length / 2).ToString("x2") + info);
+			var key = provider.ImportKeyPair(blob);
+			var signature = CryptographicEngine.Sign(key, Utf8("msg"));
+			Assert.True(ec.VerifyData(Utf8("msg").ToArray(), signature.ToArray(), HashAlgorithmName.SHA256,
+				DSASignatureFormat.IeeeP1363FixedFieldConcatenation));
+		}
+	}
+
+	[Fact]
+	public void Ecb_rejects_an_initialization_vector()
+	{
+		var key = AesKey(SymmetricAlgorithmNames.AesEcbPkcs7, "000102030405060708090a0b0c0d0e0f");
+		Assert.Throws<ArgumentException>(() => CryptographicEngine.Encrypt(key, Utf8("x"), Hex("00112233445566778899aabbccddeeff")));
 	}
 }

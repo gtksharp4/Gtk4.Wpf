@@ -148,6 +148,9 @@ static class KeyBlobs
 				var inner = new Der(info.ReadOctets()).ReadSequence();
 				inner.ReadInteger();
 				var d = inner.ReadOctets();
+				var parameters = inner.TryReadContext(0);
+				if (parameters != null && CurveBits(new Der(parameters).ReadOid()) != bits)
+					throw new ArgumentException("The EC key parameters name another curve than the algorithm.");
 				var point = inner.TryReadContext(1) ?? throw new NotSupportedException(
 					"A private EC key without its public point is not supported.");
 				var q = new Der(point).ReadBitString();
@@ -174,15 +177,6 @@ static class KeyBlobs
 			default:
 				throw new NotSupportedException("The public key blob type " + type + " is not implemented.");
 		}
-	}
-
-	/// <summary>True when the blob is an RSA (rather than an EC) PKCS#8 or SPKI structure.</summary>
-	public static bool IsRsa(byte[] blob, bool pkcs8)
-	{
-		var outer = new Der(blob).ReadSequence();
-		if (pkcs8)
-			outer.ReadInteger();
-		return outer.ReadSequence().ReadOid() == RsaOid;
 	}
 
 	static ECCurve Curve(int bits) =>
