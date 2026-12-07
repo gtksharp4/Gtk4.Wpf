@@ -54,7 +54,7 @@ public partial class SelectorAutomationPeer : ItemsControlAutomationPeer, ISelec
 	}
 }
 
-public class ListViewBaseAutomationPeer : SelectorAutomationPeer
+public partial class ListViewBaseAutomationPeer : SelectorAutomationPeer
 {
 	public ListViewBaseAutomationPeer(ListViewBase owner) : base(owner)
 	{
@@ -132,7 +132,7 @@ public partial class ComboBoxAutomationPeer : SelectorAutomationPeer, IValueProv
 	public void SetValue(string value) => _value.SetValue(value);
 
 	protected override object? GetPatternCore(PatternInterface patternInterface) =>
-		patternInterface is PatternInterface.Value or PatternInterface.ExpandCollapse
+		patternInterface is PatternInterface.Value or PatternInterface.ExpandCollapse or PatternInterface.Window
 			? this : base.GetPatternCore(patternInterface);
 }
 

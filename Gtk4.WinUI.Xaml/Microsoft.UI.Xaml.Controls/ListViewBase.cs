@@ -243,6 +243,7 @@ public partial class ListViewBase : Selector
 		presenter.HeaderTemplate = owner.HeaderTemplate;
 		presenter.Footer = owner.Footer;
 		presenter.FooterTemplate = owner.FooterTemplate;
+		owner.ApplyHeaderFooterTransitions();
 	}
 
 	sealed class SelectedItemList : IList<object>
