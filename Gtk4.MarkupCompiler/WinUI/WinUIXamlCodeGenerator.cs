@@ -84,6 +84,12 @@ namespace Gtk4.MarkupCompiler.WinUI
 			_currentXamlPath = xamlPath;
 			ApplyConditionalXaml(root);
 			EscapeLeadingSpaceBraces(root);
+			// A dictionary some Source refers to is merged through its generated class even when it carries an x:Class
+			// (the SDK samples' Styles.xaml does): the class is the one named by the Source key.
+			if (!string.IsNullOrWhiteSpace(cls) && ReferencedDictionaries != null && _resolver.HasReferences
+				&& ReferencedDictionaries.Contains(KeyOf(xamlPath))
+				&& _resolver.DerivesFrom(ResolveDictionaryRoot(root), Ui + ".ResourceDictionary"))
+				cls = null;
 			if (string.IsNullOrWhiteSpace(cls)) return GenerateDictionary(root, xamlPath, out className);
 			className = cls.Trim();
 			if (!_resolver.HasReferences)

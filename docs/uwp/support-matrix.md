@@ -668,7 +668,7 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `ContentPresenter` | class | implemented | 54 of 54 |  |
 | `ContextMenuEventArgs` | class | implemented | 3 of 3 |  |
 | `ContextMenuOpeningEventHandler` | delegate | implemented | 4 of 4 |  |
-| `Control` | class | partial | 74 of 77 | `FocusStateProperty`, `UseSystemFocusVisuals`, `UseSystemFocusVisualsProperty` |
+| `Control` | class | partial | 76 of 77 | `FocusStateProperty` |
 | `ControlTemplate` | class | implemented | 2 of 2 |  |
 | `DataTemplateSelector` | class | implemented | 5 of 5 |  |
 | `DatePickedEventArgs` | class | implemented | 3 of 3 |  |

@@ -8,6 +8,8 @@ public partial class Control
 
 	public static new DependencyProperty TabIndexProperty => UIElement.TabIndexProperty;
 
+	public static new DependencyProperty UseSystemFocusVisualsProperty => UIElement.UseSystemFocusVisualsProperty;
+
 	public static new DependencyProperty XYFocusUpProperty => UIElement.XYFocusUpProperty;
 
 	public static new DependencyProperty XYFocusDownProperty => UIElement.XYFocusDownProperty;
@@ -20,6 +22,12 @@ public partial class Control
 	{
 		get => base.IsTabStop;
 		set => base.IsTabStop = value;
+	}
+
+	public new bool UseSystemFocusVisuals
+	{
+		get => base.UseSystemFocusVisuals;
+		set => base.UseSystemFocusVisuals = value;
 	}
 
 	public new int TabIndex

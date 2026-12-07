@@ -40,9 +40,59 @@ static class CorpusSample
 		return "";
 	}
 
+	/// <summary>
+	/// Compiles a whole classic UWP sample project the way its project file lists it: the Compile items, the Page items
+	/// and the ApplicationDefinition. The items are staged at their logical paths (Link), with $(SharedContentDir)
+	/// resolved to the corpus harness, so ms-appx style resource dictionary sources resolve as in a build.
+	/// </summary>
+	public static Assembly CompileProject(string csproj)
+	{
+		string dir = Path.GetDirectoryName(csproj)!;
+		// The harness folder sits next to the LICENSE file at the root of the corpus repository.
+		var top = new DirectoryInfo(dir);
+		while (top != null && !File.Exists(Path.Combine(top.FullName, "LICENSE")))
+			top = top.Parent;
+		string shared = Path.Combine((top ?? throw new DirectoryNotFoundException("No corpus root above " + dir)).FullName, "SharedContent");
+		string stage = Path.Combine(Path.GetTempPath(), "uwp-corpus-" + Guid.NewGuid().ToString("N"));
+		var project = System.Xml.Linq.XDocument.Load(csproj);
+		List<string> Stage(string kind)
+		{
+			var logical = new List<string>();
+			foreach (var item in project.Descendants().Where(e => e.Name.LocalName == kind && e.Attribute("Include") != null))
+			{
+				string include = ((string)item.Attribute("Include")!).Replace("$(SharedContentDir)", shared)
+					.Replace((char)92, Path.DirectorySeparatorChar);
+				string source = Path.GetFullPath(Path.Combine(dir, include));
+				string? link = item.Elements().FirstOrDefault(e => e.Name.LocalName == "Link")?.Value;
+				string relative = link != null ? link.Replace((char)92, Path.DirectorySeparatorChar)
+					: Path.GetRelativePath(dir, source).StartsWith("..") ? Path.GetFileName(source)
+					: Path.GetRelativePath(dir, source);
+				string target = Path.Combine(stage, relative);
+				System.IO.Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+				File.Copy(source, target, overwrite: true);
+				logical.Add(relative);
+			}
+			return logical;
+		}
+		try
+		{
+			string? root = project.Descendants().FirstOrDefault(e => e.Name.LocalName == "RootNamespace")?.Value;
+			var pages = Stage("Page");
+			var apps = Stage("ApplicationDefinition");
+			var code = Stage("Compile").Where(f => f.EndsWith(".cs", StringComparison.OrdinalIgnoreCase));
+			return Compile(stage, root ?? Path.GetFileNameWithoutExtension(csproj), pages, code, applicationFiles: apps);
+		}
+		finally
+		{
+			if (System.IO.Directory.Exists(stage))
+				System.IO.Directory.Delete(stage, recursive: true);
+		}
+	}
+
+
 	/// <summary>Generates and compiles the given XAML pages (item type Page) plus code files; returns the assembly.</summary>
 	public static Assembly Compile(string dir, string rootNamespace, IEnumerable<string> xamlFiles,
-		IEnumerable<string> codeFiles, bool jsonSourceGenerator = false)
+		IEnumerable<string> codeFiles, bool jsonSourceGenerator = false, IEnumerable<string>? applicationFiles = null)
 	{
 		// Not TestContext.Current: the first caller may be the GTK thread, whose context belongs to the fixture.
 		var ct = System.Threading.CancellationToken.None;
@@ -54,7 +104,7 @@ static class CorpusSample
 				typeof(Windows.UI.Xaml.Controls.Page).Assembly.Location, typeof(DependencyObject).Assembly.Location,
 			});
 			var xamlList = xamlFiles.ToList();
-			generator.PrepareProject(xamlList.Select(x => Path.Combine(dir, x)), dir);
+			generator.PrepareProject(xamlList.Concat(applicationFiles ?? Array.Empty<string>()).Select(x => Path.Combine(dir, x)), dir);
 			foreach (string xaml in xamlList)
 			{
 				string path = Path.Combine(dir, xaml);
@@ -62,8 +112,22 @@ static class CorpusSample
 				if (generated != null)
 					sources.Add(generated);
 			}
+			generator.ItemType = "ApplicationDefinition";
+			foreach (string app in applicationFiles ?? Array.Empty<string>())
+			{
+				string path = Path.Combine(dir, app);
+				string? generated = generator.Generate(File.ReadAllText(path), out _, path, rootNamespace);
+				if (generated != null)
+					sources.Add(generated);
+			}
 		}
 		sources.AddRange(codeFiles.Select(f => File.ReadAllText(Path.Combine(dir, f))));
+		if (Environment.GetEnvironmentVariable("UWP_CORPUS_DUMP") is { Length: > 0 } dump)
+		{
+			System.IO.Directory.CreateDirectory(dump);
+			for (int i = 0; i < sources.Count; i++)
+				File.WriteAllText(Path.Combine(dump, i + ".cs"), sources[i]);
+		}
 		var trees = new List<SyntaxTree>
 		{
 			CSharpSyntaxTree.ParseText(GlobalUsings, cancellationToken: ct),
