@@ -13,8 +13,8 @@ namespace Gtk4.MarkupCompiler.WinUI
 	/// </summary>
 	public sealed partial class WinUIXamlCodeGenerator
 	{
-		const string MarkupExtensionBase = Ui + ".Markup.MarkupExtension";
-		const string ExtensionRuntime = "global::Microsoft.UI.Xaml.Markup.GtkMarkupExtensionRuntime";
+		string MarkupExtensionBase => Ui + ".Markup.MarkupExtension";
+		string ExtensionRuntime => Xaml + "Markup.GtkMarkupExtensionRuntime";
 
 		/// <summary>
 		/// The C# sources of the project. Types the project itself declares are unknown to the generator (it reflects
@@ -37,7 +37,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 			// The property the value being generated is assigned to, for ProvideValueTarget; null elsewhere.
 			ExtensionTarget _extensionTarget;
 
-			static bool IsCustomNamespace(string ns) => ns != XamlNs && ns != PresentationNs && MapNamespace(ns) != null;
+			bool IsCustomNamespace(string ns) => ns != XamlNs && ns != PresentationNs && MapNamespace(ns) != null;
 
 			// Whether the project declares a class of this name, and whether it derives from MarkupExtension, through
 			// base classes the project declares or the references contain. A chain that cannot be followed (an alias, a
@@ -133,7 +133,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 						if (!_r.TypeExists(fq)) continue;
 						if (!_r.DerivesFrom(fq, MarkupExtensionBase))
 							throw Err(ctx, "The type '" + fq + "' is not a markup extension: it does not derive from "
-								+ "Microsoft.UI.Xaml.Markup.MarkupExtension.");
+								+ MarkupExtensionBase + ".");
 						return fq;
 					}
 				reflectable = false;
@@ -144,7 +144,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 					{
 						if (derivation == Derivation.No)
 							throw Err(ctx, "The type '" + candidate + "' is not a markup extension: it does not derive "
-								+ "from Microsoft.UI.Xaml.Markup.MarkupExtension.");
+								+ "from " + MarkupExtensionBase + ".");
 						return nss[0] + "." + candidate;
 					}
 				return nss[0] + "." + local;

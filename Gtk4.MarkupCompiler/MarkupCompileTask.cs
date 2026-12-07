@@ -90,8 +90,10 @@ namespace Gtk4.MarkupCompiler
 			return keys;
 		}
 
-		// A WPF-mode build whose code-behind uses WinUI types is a missing Gtk4Framework=WinUI, not a WPF project.
-		bool ReportWinUICodeBehind()
+		// A build whose code-behind uses the namespaces of another XAML framework is a missing Gtk4Framework, not a
+		// project of the framework it was compiled as. WPF (unset): WinUI or UWP code. WinUI: UWP code.
+		// Uwp: nothing to report, because Microsoft.UI.Xaml.Controls is the WinUI 2 library there.
+		bool ReportCodeBehindMismatch(bool winui)
 		{
 			if (CompileFiles == null) return true;
 			string outDir = IOPath.GetFullPath(OutputDirectory)
@@ -99,23 +101,48 @@ namespace Gtk4.MarkupCompiler
 			foreach (ITaskItem file in CompileFiles)
 			{
 				string path = file.ItemSpec;
+				string text;
 				try
 				{
 					if (IOPath.GetFullPath(path).StartsWith(outDir, StringComparison.OrdinalIgnoreCase)) continue;
-					if (!System.Text.RegularExpressions.Regex.IsMatch(File.ReadAllText(path),
-						@"^\s*using\s+Microsoft\.UI\.Xaml\b", System.Text.RegularExpressions.RegexOptions.Multiline))
-						continue;
+					text = File.ReadAllText(path);
 				}
 				catch (Exception e) when (e is IOException || e is UnauthorizedAccessException || e is ArgumentException)
 				{
 					continue;
 				}
-				Log.LogError(null, "GF003", null, path, 0, 0, 0, 0,
-					"This code uses Microsoft.UI.Xaml but the XAML is compiled as WPF. Set Gtk4Framework=WinUI "
-					+ "(the Gtk4.WinUI package does it by default).");
-				return false;
+				// Shared code switches between UWP and WinUI or WPF with #if, so only unconditional usings count.
+				if (UsesNamespace(text, "Windows.UI.Xaml", topLevelOnly: true))
+				{
+					Log.LogError(null, "GF004", null, path, 0, 0, 0, 0,
+						"This code uses Windows.UI.Xaml but the XAML is compiled as " + (winui ? "WinUI" : "WPF")
+						+ ". Set Gtk4Framework=Uwp (the Gtk4.Uwp package does it by default).");
+					return false;
+				}
+				if (!winui && UsesNamespace(text, "Microsoft.UI.Xaml", topLevelOnly: false))
+				{
+					Log.LogError(null, "GF003", null, path, 0, 0, 0, 0,
+						"This code uses Microsoft.UI.Xaml but the XAML is compiled as WPF. Set Gtk4Framework=WinUI "
+						+ "(the Gtk4.WinUI package does it by default), or Gtk4Framework=Uwp for a UWP app that uses WinUI 2.");
+					return false;
+				}
 			}
 			return true;
+		}
+
+		static bool UsesNamespace(string source, string ns, bool topLevelOnly)
+		{
+			var usingLine = new System.Text.RegularExpressions.Regex(
+				@"^\s*using\s+" + System.Text.RegularExpressions.Regex.Escape(ns) + @"\b");
+			int depth = 0;
+			foreach (string line in source.Split('\n'))
+			{
+				string t = line.TrimStart();
+				if (t.StartsWith("#if", StringComparison.Ordinal)) depth++;
+				else if (t.StartsWith("#endif", StringComparison.Ordinal)) depth = Math.Max(0, depth - 1);
+				else if (usingLine.IsMatch(line) && (!topLevelOnly || depth == 0)) return true;
+			}
+			return false;
 		}
 
 		/// <inheritdoc />
@@ -129,16 +156,17 @@ namespace Gtk4.MarkupCompiler
 			}
 
 			string framework = (Framework ?? string.Empty).Trim();
-			bool winui = framework.Equals("WinUI", StringComparison.OrdinalIgnoreCase);
+			bool uwp = framework.Equals("Uwp", StringComparison.OrdinalIgnoreCase);
+			bool winui = uwp || framework.Equals("WinUI", StringComparison.OrdinalIgnoreCase);
 			if (!winui && framework.Length > 0 && !framework.Equals("WPF", StringComparison.OrdinalIgnoreCase))
 			{
 				Log.LogError(null, "GF002", null, null, 0, 0, 0, 0,
-					"Gtk4Framework '{0}' is not supported; use WPF or WinUI.", framework);
+					"Gtk4Framework '{0}' is not supported; use WPF, WinUI or Uwp.", framework);
 				GeneratedFiles = Array.Empty<ITaskItem>();
 				return false;
 			}
 
-			if (!winui && framework.Length == 0 && !ReportWinUICodeBehind())
+			if (!uwp && (framework.Length == 0 || winui) && !ReportCodeBehindMismatch(winui))
 			{
 				GeneratedFiles = Array.Empty<ITaskItem>();
 				return false;
@@ -156,7 +184,7 @@ namespace Gtk4.MarkupCompiler
 				? StringComparer.Ordinal : StringComparer.OrdinalIgnoreCase;
 			var seen = new Dictionary<string, string>(pathComparer);
 			var generator = new XamlCodeGenerator();
-			var winuiGenerator = winui ? new WinUI.WinUIXamlCodeGenerator() : null;
+			var winuiGenerator = winui ? new WinUI.WinUIXamlCodeGenerator { Uwp = uwp } : null;
 			if (CompileFiles != null && !winui)
 				generator.CodeBehindSources = CodeBehindScan.ReadSources(
 					System.Linq.Enumerable.Select(CompileFiles, i => i.ItemSpec), OutputDirectory);

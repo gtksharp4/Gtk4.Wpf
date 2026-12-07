@@ -20,14 +20,25 @@ namespace Gtk4.MarkupCompiler.WinUI
 		const string McNs = "http://schemas.openxmlformats.org/markup-compatibility/2006";
 		const string BlendNs = "http://schemas.microsoft.com/expression/blend/2008";
 		const string XmlNs = "http://www.w3.org/XML/1998/namespace";
-		const string Ui = "Microsoft.UI.Xaml";
+		const string WinUIRoot = "Microsoft.UI.Xaml";
+		const string UwpRoot = "Windows.UI.Xaml";
 
-		static readonly string[] _presentationNamespaces =
+		/// <summary>
+		/// The XAML framework the generator targets: <c>false</c> = WinUI 3 (<c>Microsoft.UI.Xaml</c>), <c>true</c> = UWP
+		/// (<c>Windows.UI.Xaml</c>; WinUI 2 types stay in <c>Microsoft.UI.Xaml.Controls</c> and resolve by namespace).
+		/// </summary>
+		public bool Uwp { get; set; }
+
+		string Ui => Uwp ? UwpRoot : WinUIRoot;
+
+		string Xaml => "global::" + Ui + ".";
+
+		string[] PresentationNamespaces => new[]
 		{
 			Ui, Ui + ".Controls", Ui + ".Controls.Primitives", Ui + ".Media", Ui + ".Media.Imaging",
 			Ui + ".Media.Animation", Ui + ".Media.Media3D", Ui + ".Shapes", Ui + ".Documents", Ui + ".Data", Ui + ".Input",
 			Ui + ".Navigation", Ui + ".Automation",
-			// WinUI's XAML type system also maps Windows.UI.Color into the default namespace (<Color x:Key=...>).
+			// The XAML type system also maps Windows.UI.Color into the default namespace (<Color x:Key=...>).
 			"Windows.UI",
 		};
 
@@ -69,6 +80,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 			}
 			XElement root = doc.Root;
 			string cls = (string)root.Attribute(XName.Get("Class", XamlNs));
+			_resolver.Ui = Ui;
 			_currentXamlPath = xamlPath;
 			ApplyConditionalXaml(root);
 			EscapeLeadingSpaceBraces(root);
@@ -80,9 +92,9 @@ namespace Gtk4.MarkupCompiler.WinUI
 			return new Session(this, root, className).Run();
 		}
 
-		static IReadOnlyList<string> MapNamespace(string uri)
+		IReadOnlyList<string> MapNamespace(string uri)
 		{
-			if (uri == PresentationNs) return _presentationNamespaces;
+			if (uri == PresentationNs) return PresentationNamespaces;
 			if (uri.StartsWith("using:", StringComparison.Ordinal)) return new[] { uri.Substring(6).Trim() };
 			if (uri.StartsWith("clr-namespace:", StringComparison.Ordinal))
 			{
@@ -107,6 +119,18 @@ namespace Gtk4.MarkupCompiler.WinUI
 			int _counter;
 			bool _usesStaticResource;
 			bool _themeNoted;
+
+			string Ui => _g.Ui;
+
+			string Xaml => _g.Xaml;
+
+			string MarkupExtensionBase => _g.MarkupExtensionBase;
+
+			string ExtensionRuntime => _g.ExtensionRuntime;
+
+			string Runtime => _g.Runtime;
+
+			IReadOnlyList<string> MapNamespace(string uri) => _g.MapNamespace(uri);
 
 			internal Session(WinUIXamlCodeGenerator g, XElement root, string cls)
 			{
@@ -190,7 +214,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 				return sb.ToString();
 			}
 
-			static void AppendMain(StringBuilder sb, string ind, string appClass)
+			void AppendMain(StringBuilder sb, string ind, string appClass)
 			{
 				sb.Append("#if !DISABLE_XAML_GENERATED_MAIN\n");
 				sb.Append(ind).Append("public static class Program\n");
@@ -198,12 +222,16 @@ namespace Gtk4.MarkupCompiler.WinUI
 				sb.Append(ind).Append("\t[global::System.STAThread]\n");
 				sb.Append(ind).Append("\tstatic void Main(string[] args)\n");
 				sb.Append(ind).Append("\t{\n");
-				sb.Append(ind).Append("\t\tglobal::Microsoft.UI.Xaml.Application.Start((p) =>\n");
+				sb.Append(ind).Append("\t\tglobal::" + Ui + ".Application.Start((p) =>\n");
 				sb.Append(ind).Append("\t\t{\n");
-				sb.Append(ind).Append("\t\t\tvar context = new global::Microsoft.UI.Dispatching."
-					+ "DispatcherQueueSynchronizationContext(\n");
-				sb.Append(ind).Append("\t\t\t\tglobal::Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread());\n");
-				sb.Append(ind).Append("\t\t\tglobal::System.Threading.SynchronizationContext.SetSynchronizationContext(context);\n");
+				// UWP: the framework installs the dispatcher's synchronization context itself, as the real runtime does.
+				if (!_g.Uwp)
+				{
+					sb.Append(ind).Append("\t\t\tvar context = new global::Microsoft.UI.Dispatching."
+						+ "DispatcherQueueSynchronizationContext(\n");
+					sb.Append(ind).Append("\t\t\t\tglobal::Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread());\n");
+					sb.Append(ind).Append("\t\t\tglobal::System.Threading.SynchronizationContext.SetSynchronizationContext(context);\n");
+				}
 				sb.Append(ind).Append("\t\t\tnew ").Append(appClass).Append("();\n");
 				sb.Append(ind).Append("\t\t});\n");
 				sb.Append(ind).Append("\t}\n");
@@ -211,7 +239,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 				sb.Append("#endif\n");
 			}
 
-			static void AppendResourceHelper(StringBuilder sb, string ind)
+			void AppendResourceHelper(StringBuilder sb, string ind)
 			{
 				string[] lines =
 				{
@@ -219,14 +247,14 @@ namespace Gtk4.MarkupCompiler.WinUI
 					"{",
 					"\tforeach (object scope in scopes)",
 					"\t{",
-					"\t\tglobal::Microsoft.UI.Xaml.ResourceDictionary rd = scope as global::Microsoft.UI.Xaml.ResourceDictionary;",
-					"\t\tif (rd == null && scope is global::Microsoft.UI.Xaml.FrameworkElement fe) rd = fe.Resources;",
-					"\t\tif (rd == null && scope is global::Microsoft.UI.Xaml.Application a) rd = a.Resources;",
+					"\t\tglobal::" + Ui + ".ResourceDictionary rd = scope as global::" + Ui + ".ResourceDictionary;",
+					"\t\tif (rd == null && scope is global::" + Ui + ".FrameworkElement fe) rd = fe.Resources;",
+					"\t\tif (rd == null && scope is global::" + Ui + ".Application a) rd = a.Resources;",
 					"\t\tif (rd != null && rd.TryGetValue(key, out object found)) return found;",
 					"\t}",
-					"\tglobal::Microsoft.UI.Xaml.ResourceDictionary appResources = global::Microsoft.UI.Xaml.Application.Current?.Resources;",
+					"\tglobal::" + Ui + ".ResourceDictionary appResources = global::" + Ui + ".Application.Current?.Resources;",
 					"\tif (appResources != null && appResources.TryGetValue(key, out object fromApp)) return fromApp;",
-					"\tthrow new global::Microsoft.UI.Xaml.Markup.XamlParseException(\"Cannot find a Resource with the Name/Key \" + key);",
+					"\tthrow new global::" + Ui + ".Markup.XamlParseException(\"Cannot find a Resource with the Name/Key \" + key);",
 					"}",
 				};
 				foreach (string l in lines) sb.Append(ind).Append('\t').Append(l).Append('\n');
@@ -327,7 +355,10 @@ namespace Gtk4.MarkupCompiler.WinUI
 						case "Class": case "ClassModifier": case "Key": case "FieldModifier": case "Subclass": return;
 						case "Uid": return;
 						case "Phase": case "DefaultBindMode": case "DataType": return;
-						case "Bind": case "Load": case "DeferLoadStrategy":
+						case "Load": case "DeferLoadStrategy":
+							if (_g.Uwp && TryAcceptDeferredLoad(e, local, value)) return;
+							goto case "Bind";
+						case "Bind":
 							throw Err(e, "x:" + local + " is not supported yet; use {x:Bind} as a markup extension on a "
 								+ "property or event attribute, and avoid x:Load / x:DeferLoadStrategy.");
 					}
@@ -482,7 +513,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 							: me.Named.Where(n => n.Key == "Mode").Select(n => n.Value).FirstOrDefault();
 						if (mode != "Self" && mode != "TemplatedParent")
 							throw Err(ctx, "{RelativeSource " + mode + "} is not supported: WinUI only has Self and TemplatedParent.");
-						return "new " + WinUIValues.Xaml + "Data.RelativeSource { Mode = " + WinUIValues.Xaml
+						return "new " + Xaml + "Data.RelativeSource { Mode = " + Xaml
 							+ "Data.RelativeSourceMode." + mode + " }";
 					case "TemplateBinding":
 						return BindingObject(ctx, me, true);
@@ -507,7 +538,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 				{
 					if (key == "Path")
 					{
-						inits.Add("Path = new " + WinUIValues.Xaml + "PropertyPath(" + WinUIValues.Literal(value) + ")");
+						inits.Add("Path = new " + Xaml + "PropertyPath(" + WinUIValues.Literal(value) + ")");
 						return;
 					}
 					Type pt = _r.FindPropertyType(bindingFq, key);
@@ -519,8 +550,8 @@ namespace Gtk4.MarkupCompiler.WinUI
 				if (me.Positional.Count > 0) Add("Path", me.Positional[0]);
 				foreach (KeyValuePair<string, string> n in me.Named) Add(n.Key, n.Value);
 				string init = inits.Count == 0 ? "()" : " { " + string.Join(", ", inits) + " }";
-				Emit(WinUIValues.Xaml + "Data.BindingOperations.SetBinding(" + v + ", " + G(fq) + "." + prop
-					+ "Property, new " + WinUIValues.Xaml + "Data.Binding" + init + ");");
+				Emit(Xaml + "Data.BindingOperations.SetBinding(" + v + ", " + G(fq) + "." + prop
+					+ "Property, new " + Xaml + "Data.Binding" + init + ");");
 			}
 
 			// ---- content ----
@@ -603,7 +634,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 					Emit(v + "." + prop + ".Add(" + CollectionItem(owner, i, itemType) + ");");
 			}
 
-			static bool IsResourceDictionary(Type t)
+			bool IsResourceDictionary(Type t)
 			{
 				for (; t != null; t = t.BaseType)
 					if (t.FullName == Ui + ".ResourceDictionary") return true;
@@ -624,7 +655,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 				if (i.Element != null) return EmitValueElement(i.Element, itemType);
 				string itemFull = itemType?.FullName;
 				if (itemFull == Ui + ".Documents.Inline")
-					return "new " + WinUIValues.Xaml + "Documents.Run { Text = " + WinUIValues.Literal(i.Text) + " }";
+					return "new " + Xaml + "Documents.Run { Text = " + WinUIValues.Literal(i.Text) + " }";
 				if (itemFull == "System.Object" || itemFull == "System.String") return WinUIValues.Literal(i.Text);
 				throw Err(owner, "Text cannot be added to a collection of '" + itemFull + "'.");
 			}

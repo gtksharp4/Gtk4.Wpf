@@ -28,7 +28,7 @@
   <ItemGroup Condition="'$(EnableDefaultXamlItems)' == 'true' and '$(EnableDefaultItems)' == 'true'
                         and '$(EnableDefaultPageItems)' != 'false'
                         and '$(UseWPF)' != 'true' and '$(UseWindowsForms)' != 'true'
-                        and '$(UseWinUI)' != 'true'">
+                        and '$(UseWinUI)' != 'true' and '$(UseUwp)' != 'true'">
     <ApplicationDefinition Include="App.xaml"
                            Condition="Exists('$(MSBuildProjectDirectory)/App.xaml')" />
     <Page Include="**/*.xaml"

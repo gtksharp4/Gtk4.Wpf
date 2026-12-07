@@ -20,7 +20,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 				foreach (string part in text.Split(','))
 				{
 					string length = WinUIValues.Convert(part.Trim().Length == 0 ? "*" : part, lengthType, _r, ErrFor(e));
-					Emit(v + "." + prop + ".Add(new " + WinUIValues.Xaml + "Controls." + definition + " { " + size + " = "
+					Emit(v + "." + prop + ".Add(new " + Xaml + "Controls." + definition + " { " + size + " = "
 						+ length + " });");
 				}
 				return true;

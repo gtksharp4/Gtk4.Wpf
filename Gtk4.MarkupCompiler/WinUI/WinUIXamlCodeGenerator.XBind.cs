@@ -199,7 +199,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 				if (targetNull != null) init.Add("TargetNull = () => (object)(" + targetNull + ")");
 				if (converter != null)
 				{
-					string call = "((" + WinUIValues.Xaml + "Data.IValueConverter)(" + converter + "))";
+					string call = "((" + Xaml + "Data.IValueConverter)(" + converter + "))";
 					string lang = (language ?? "null") + " ?? global::System.Globalization.CultureInfo.CurrentUICulture.Name";
 					init.Add("Convert = (__v, __t) => " + call + ".Convert(__v, __t, " + parameter + ", " + lang + ")");
 					init.Add("ConvertBack = (__v, __t) => " + call + ".ConvertBack(__v, __t, " + parameter + ", " + lang + ")");
@@ -286,7 +286,7 @@ namespace Gtk4.MarkupCompiler.WinUI
 					foreach (string line in text.Replace("\r\n", "\n").Trim('\n').Split('\n'))
 						sb.Append(ind).Append('\t').Append(line).Append('\n');
 				}
-				if (_usesXBind) Lines(XBindEngine.Source);
+				if (_usesXBind) Lines(XBindEngine.Source.Replace("global::Microsoft.UI.Xaml.", Xaml));
 				if (_usesSet || _usesNameSetter) Lines(SetHelpers());
 				if (_usesUid) Lines(UidHelper());
 				foreach (string[] h in _handlerDefs)
@@ -302,11 +302,11 @@ namespace Gtk4.MarkupCompiler.WinUI
 					+ "{\n"
 					+ "\tif (value == null) { set(default(T)); return; }\n"
 					+ "\tif (value is T) { set((T)value); return; }\n"
-					+ "\tset((T)" + WinUIValues.Xaml + "Markup.XamlBindingHelper.ConvertValue(typeof(T), value));\n"
+					+ "\tset((T)" + Xaml + "Markup.XamlBindingHelper.ConvertValue(typeof(T), value));\n"
 					+ "}\n"
 					+ "static void __GFSetName(object element, string name)\n"
 					+ "{\n"
-					+ "\t" + WinUIValues.Xaml + "FrameworkElement fe = element as " + WinUIValues.Xaml + "FrameworkElement;\n"
+					+ "\t" + Xaml + "FrameworkElement fe = element as " + Xaml + "FrameworkElement;\n"
 					+ "\tif (fe != null) fe.Name = name;\n"
 					+ "}";
 		}
