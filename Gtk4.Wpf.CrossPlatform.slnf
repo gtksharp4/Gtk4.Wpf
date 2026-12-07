@@ -24,7 +24,10 @@
       "Gtk4.WinUISample\\Gtk4.WinUISample.csproj",
       "Gtk4.WinUI.Testing\\Gtk4.WinUI.Testing.csproj",
       "Gtk4.WinUI.Testing.Tests\\Gtk4.WinUI.Testing.Tests.csproj",
-      "Gtk4.Wpf.Conformance.Tests\\Gtk4.Wpf.Conformance.Tests.csproj"
+      "Gtk4.Wpf.Conformance.Tests\\Gtk4.Wpf.Conformance.Tests.csproj",
+      "Gtk4.Uwp.Xaml\\Gtk4.Uwp.Xaml.csproj",
+      "Gtk4.Uwp.Conformance.Tests\\Gtk4.Uwp.Conformance.Tests.csproj",
+      "Gtk4.Uwp.Tests\\Gtk4.Uwp.Tests.csproj"
     ]
   }
 }

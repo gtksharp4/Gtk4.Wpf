@@ -18,8 +18,10 @@ public partial class Window
 		_peer.Deactivated += (s, e) => AccessKeyManager.OnWindowGone(this);
 		_peer.PreviewKeyDown += (s, e) =>
 		{
+#if !GTK4_UWP
 			if (InputKeyboardSource.Raise(this, e, false))
 				e.Handled = true;
+#endif
 			var key = KeyMap.ToVirtualKey(e.SystemKey != WpfInput.Key.None ? e.SystemKey : e.Key);
 			if (!e.Handled && AccessKeyManager.OnKeyDown(
 				this, key, KeyMap.ToModifiers(WpfInput.Keyboard.Modifiers)))
@@ -27,14 +29,18 @@ public partial class Window
 		};
 		_peer.PreviewKeyUp += (s, e) =>
 		{
+#if !GTK4_UWP
 			if (InputKeyboardSource.Raise(this, e, true))
 				e.Handled = true;
+#endif
 			AccessKeyManager.OnKeyUp(this, KeyMap.ToVirtualKey(e.SystemKey != WpfInput.Key.None ? e.SystemKey : e.Key));
 		};
 		_peer.PreviewTextInput += (s, e) =>
 		{
+#if !GTK4_UWP
 			if (InputKeyboardSource.RaiseText(this, e.Text))
 				e.Handled = true;
+#endif
 		};
 		_peer.AddHandler(Wpf.UIElement.PreviewMouseDownEvent,
 			new WpfInput.MouseButtonEventHandler((s, e) => AccessKeyManager.OnPointerDown(this)), true);

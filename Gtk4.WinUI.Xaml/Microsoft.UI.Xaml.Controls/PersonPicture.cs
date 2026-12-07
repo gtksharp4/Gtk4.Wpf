@@ -147,7 +147,11 @@ public partial class PersonPicture : Control
 		set => SetValue(ProfilePictureProperty, value);
 	}
 
+#if !GTK4_UWP
 	public PersonPictureTemplateSettings TemplateSettings => _settings;
+#endif
+
+	internal string ActualInitialsInternal { get; private set; } = string.Empty;
 
 	internal override IEnumerable<DependencyObject> LogicalChildren => new DependencyObject[] { _root };
 
@@ -201,7 +205,10 @@ public partial class PersonPicture : Control
 		double size = global::System.Math.Min(_root.Width, _root.Height);
 		string initials = ResolveInitials();
 		string shown = IsGroup ? GroupGlyph : initials.Length > 0 ? initials : PersonGlyph;
+#if !GTK4_UWP
 		_settings.ActualInitials = IsGroup ? string.Empty : initials;
+#endif
+		ActualInitialsInternal = IsGroup ? string.Empty : initials;
 		var foreground = Foreground ?? FluentBrush.Get(this, "TextFillColorPrimaryBrush");
 		_circle.Fill = Background ?? FluentBrush.Get(this, "ControlStrongFillColorDefaultBrush");
 		_text.Text = shown;

@@ -298,7 +298,9 @@ public partial class NavigationViewItem : NavigationViewItemBase
 		_presenter.Visibility = IsCompactMode ? Visibility.Collapsed : Visibility.Visible;
 		_childPanel.Visibility = IsExpanded && HasChildren && !IsCompactMode ? Visibility.Visible : Visibility.Collapsed;
 		_root.Opacity = IsEnabled ? 1 : 0.4;
+#if !GTK4_UWP
 		UpdateInfoBadge();
+#endif
 	}
 }
 

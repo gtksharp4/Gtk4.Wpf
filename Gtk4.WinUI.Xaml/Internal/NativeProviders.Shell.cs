@@ -37,6 +37,7 @@ static partial class NativeProviders
 		}
 	}
 
+#if !GTK4_UWP
 	public sealed class TabViewSelection : ISelectionProvider
 	{
 		readonly TabView _tabs;
@@ -51,7 +52,9 @@ static partial class NativeProviders
 			new[] { ProviderOf(_tabs.ContainerFromIndex(_tabs.SelectedIndex) as UIElement) }
 				.OfType<IRawElementProviderSimple>().ToArray();
 	}
+#endif
 
+#if !GTK4_UWP
 	/// <summary>SelectionItem of a tab: exactly one tab is selected at a time.</summary>
 	public sealed class TabItemSelection : ISelectionItemProvider
 	{
@@ -89,6 +92,7 @@ static partial class NativeProviders
 		public void RemoveFromSelection() =>
 			throw new InvalidOperationException("A tab view always has a selected tab.");
 	}
+#endif
 
 	public sealed class TreeItemExpand : IExpandCollapseProvider
 	{

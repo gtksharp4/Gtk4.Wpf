@@ -24,7 +24,7 @@ public partial class UIElement
 	}
 }
 
-public partial class UIElement : Microsoft.UI.Composition.IVisualElement, Microsoft.UI.Composition.IVisualElement2
+public partial class UIElement : Microsoft.UI.Composition.IVisualElement
 {
 	/// <summary>The composition visual of the element (the one <c>ElementCompositionPreview.GetElementVisual</c> gives).</summary>
 	public Microsoft.UI.Composition.Visual GetVisualInternal() =>

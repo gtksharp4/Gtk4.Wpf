@@ -52,6 +52,10 @@ run_annotated "macOS WinUI.Foundation.Tests" dotnet test Gtk4.WinUI.Foundation.T
 echo "== Wpf.Conformance tests =="
 run_annotated "macOS Wpf.Conformance.Tests" dotnet test Gtk4.Wpf.Conformance.Tests -c Debug --no-build --logger trx
 
+# The UWP layer: the source-mapping rewriter, the namespace map and the public API against the real UWP metadata.
+echo "== Uwp.Conformance tests =="
+run_annotated "macOS Uwp.Conformance.Tests" dotnet test Gtk4.Uwp.Conformance.Tests -c Debug --no-build --logger trx
+
 echo "== WinUI MarkupCompiler unit tests =="
 run_annotated "macOS WinUI.MarkupCompiler.Tests" dotnet test Gtk4.WinUI.MarkupCompiler.Tests -c Debug --no-build --logger trx
 
@@ -113,4 +117,15 @@ run_winui_ui_tests() {
 }
 winui_ui_rc=0
 run_annotated "macOS WinUI.Testing.Tests" run_winui_ui_tests || winui_ui_rc=$?
-[ "$gtk_rc" -eq 0 ] && [ "$ui_rc" -eq 0 ] && [ "$winui_rc" -eq 0 ] && [ "$winui_ui_rc" -eq 0 ]
+
+# The UWP smoke tests, through the same thread-0 runner (the shared Program.cs of Gtk4.WinUI.Tests).
+echo "== Uwp tests (real GTK 4 widgets, thread-0 runner over Quartz) =="
+UWP_DLL="Gtk4.Uwp.Tests/bin/Debug/net10.0/Gtk4.Uwp.Tests.dll"
+run_uwp_tests() {
+	DYLD_FALLBACK_LIBRARY_PATH="$GTK_PREFIX/lib:/usr/local/lib:/usr/lib:/lib" \
+		XF_GTK_MAC_RUNNER=1 XF_GTK_REQUIRE_NATIVE=1 \
+		dotnet exec "$UWP_DLL" -verbose
+}
+uwp_rc=0
+run_annotated "macOS Uwp.Tests" run_uwp_tests || uwp_rc=$?
+[ "$gtk_rc" -eq 0 ] && [ "$ui_rc" -eq 0 ] && [ "$winui_rc" -eq 0 ] && [ "$winui_ui_rc" -eq 0 ] && [ "$uwp_rc" -eq 0 ]

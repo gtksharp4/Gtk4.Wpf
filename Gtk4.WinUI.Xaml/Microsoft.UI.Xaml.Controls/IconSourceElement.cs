@@ -28,8 +28,10 @@ public class IconSourceElement : IconElement
 		if (dp != IconSourceProperty)
 			return;
 		var source = value as IconSource;
+#if !GTK4_UWP
 		if (source is AnimatedIconSource animated)
 			source = animated.FallbackIconSource;
+#endif
 		var peer = TextPeer;
 		// Back to the glyph defaults, so a previous source leaves nothing behind.
 		peer.FontFamily = new global::System.Windows.Media.FontFamily("Segoe Fluent Icons, Segoe MDL2 Assets");

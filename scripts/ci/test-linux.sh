@@ -72,6 +72,10 @@ run_annotated "Linux WinUI.Foundation.Tests" dotnet test Gtk4.WinUI.Foundation.T
 echo "== Wpf.Conformance tests =="
 run_annotated "Linux Wpf.Conformance.Tests" dotnet test Gtk4.Wpf.Conformance.Tests -c Debug --no-build --logger trx || failed=1
 
+# The UWP layer: the source-mapping rewriter, the namespace map and the public API against the real UWP metadata.
+echo "== Uwp.Conformance tests =="
+run_annotated "Linux Uwp.Conformance.Tests" dotnet test Gtk4.Uwp.Conformance.Tests -c Debug --no-build --logger trx || failed=1
+
 echo "== WinUI MarkupCompiler unit tests =="
 run_annotated "Linux WinUI.MarkupCompiler.Tests" dotnet test Gtk4.WinUI.MarkupCompiler.Tests -c Debug --no-build --logger trx || failed=1
 
@@ -173,6 +177,15 @@ run_winui_ui_tests() {
       dotnet test Gtk4.WinUI.Testing.Tests -c Debug --no-build --logger trx
 }
 run_annotated "Linux WinUI.Testing.Tests" run_winui_ui_tests || failed=1
+
+# The UWP smoke tests on real GTK 4 widgets, under the same Xvfb setup.
+echo "== Uwp tests (real GTK 4 widgets, headless under Xvfb) =="
+run_uwp_tests() {
+  GDK_BACKEND=x11 XF_GTK_REQUIRE_NATIVE=1 GSETTINGS_BACKEND=memory \
+    xvfb-run -a --server-args="-screen 0 1280x1024x24" \
+      dotnet test Gtk4.Uwp.Tests -c Debug --no-build --logger trx
+}
+run_annotated "Linux Uwp.Tests" run_uwp_tests || failed=1
 
 # The WinUI census tool: portable (it compiles a stand-in SDK in memory), no GTK and no display. It is not
 # in the solution, so this builds it.

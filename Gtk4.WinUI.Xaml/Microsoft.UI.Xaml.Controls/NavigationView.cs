@@ -556,17 +556,27 @@ public partial class NavigationView : ContentControl
 			IsPaneOpen = false;
 	}
 
-	internal void OnItemExpanding(NavigationViewItem item) =>
-		_expanding?.Invoke(this, new NavigationViewItemExpandingEventArgs
+	internal void OnItemExpanding(NavigationViewItem item)
+#if GTK4_UWP
+	{
+	}
+#else
+		=> _expanding?.Invoke(this, new NavigationViewItemExpandingEventArgs
 		{
 			ExpandingItem = item.DataItem, ExpandingItemContainer = item,
 		});
+#endif
 
-	internal void OnItemCollapsed(NavigationViewItem item) =>
-		_collapsed?.Invoke(this, new NavigationViewItemCollapsedEventArgs
+	internal void OnItemCollapsed(NavigationViewItem item)
+#if GTK4_UWP
+	{
+	}
+#else
+		=> _collapsed?.Invoke(this, new NavigationViewItemCollapsedEventArgs
 		{
 			CollapsedItem = item.DataItem, CollapsedItemContainer = item,
 		});
+#endif
 
 	/// <summary>A child list changed: re-apply the selection to the new containers.</summary>
 	internal void OnTreeChanged()

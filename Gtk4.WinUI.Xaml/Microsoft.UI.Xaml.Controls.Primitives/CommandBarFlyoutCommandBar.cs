@@ -17,6 +17,7 @@ public class CommandBarFlyoutCommandBar : CommandBar
 	{
 	}
 
+#if !GTK4_UWP
 	public static DependencyProperty SystemBackdropProperty { get; } = DependencyProperty.Register(
 		nameof(SystemBackdrop), typeof(SystemBackdrop), typeof(CommandBarFlyoutCommandBar), new PropertyMetadata(null!));
 
@@ -27,6 +28,7 @@ public class CommandBarFlyoutCommandBar : CommandBar
 		set => SetValue(SystemBackdropProperty, value);
 	}
 
+#endif
 	public CommandBarFlyoutCommandBarTemplateSettings FlyoutTemplateSettings
 	{
 		get

@@ -125,6 +125,7 @@ static partial class NativeProviders
 		}
 	}
 
+#if !GTK4_UWP
 	public sealed class ExpanderExpand : IExpandCollapseProvider
 	{
 		readonly Expander _expander;
@@ -146,6 +147,7 @@ static partial class NativeProviders
 			_expander.IsExpanded = true;
 		}
 	}
+#endif
 
 	public sealed class NavigationItemExpand : IExpandCollapseProvider
 	{
@@ -229,6 +231,7 @@ static partial class NativeProviders
 		}
 	}
 
+#if !GTK4_UWP
 	/// <summary>RangeValue of a number box: its value within Minimum and Maximum; the value is clamped as typed text is.</summary>
 	public sealed class NumberBoxRange : IRangeValueProvider
 	{
@@ -254,6 +257,7 @@ static partial class NativeProviders
 			_box.Value = value;
 		}
 	}
+#endif
 
 	public sealed class ScrollViewerScroll : IScrollProvider
 	{

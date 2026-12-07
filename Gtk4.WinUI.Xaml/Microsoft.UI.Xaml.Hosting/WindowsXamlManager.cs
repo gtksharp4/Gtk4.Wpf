@@ -95,7 +95,9 @@ public sealed class WindowsXamlManager : IDisposable
 		if (_raised)
 			return;
 		_raised = true;
+#if !GTK4_UWP
 		_shutdownCompleted?.Invoke(this, new XamlShutdownCompletedOnThreadEventArgs(deferralSource));
+#endif
 	}
 }
 

@@ -15,6 +15,11 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <!-- *.Uwp.cs files are the UWP assembly's halves of a shared partial (Gtk4.Uwp.Xaml compiles them after mapping). -->
+    <Compile Remove="**/*.Uwp.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
     <InternalsVisibleTo Include="Gtk4.WinUI.Tests" Key="$(Gtk4FormsPublicKey)" />
     <InternalsVisibleTo Include="Gtk4.WinUI.Testing" Key="$(Gtk4FormsPublicKey)" />
     <InternalsVisibleTo Include="Gtk4.WinUI.Testing.Tests" Key="$(Gtk4FormsPublicKey)" />

@@ -191,7 +191,9 @@ public partial class Grid : Panel
 	internal override Wpf.FrameworkElement CreatePeer() => new BorderedGrid();
 }
 
+#if !GTK4_UWP
 [Markup.ContentProperty(Name = "Height")]
+#endif
 public sealed class RowDefinition : DependencyObject
 {
 	public RowDefinition()
@@ -239,7 +241,9 @@ public sealed class RowDefinition : DependencyObject
 	}
 }
 
+#if !GTK4_UWP
 [Markup.ContentProperty(Name = "Width")]
+#endif
 public sealed class ColumnDefinition : DependencyObject
 {
 	public ColumnDefinition()
