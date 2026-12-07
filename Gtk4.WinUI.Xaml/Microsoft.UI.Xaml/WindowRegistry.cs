@@ -27,6 +27,19 @@ static class WindowRegistry
 		}
 	}
 
+	/// <summary>Reserves a handle value for a window that has no XAML <c>Window</c>: <paramref name="native"/>, or a value of its own.</summary>
+	public static IntPtr ReserveHandle(IntPtr native)
+	{
+		lock (_gate)
+		{
+			if (native != IntPtr.Zero)
+				return native;
+			ulong value = _next;
+			_next += 0x10;
+			return new IntPtr(unchecked((long)value));
+		}
+	}
+
 	public static Window? Find(ulong handle)
 	{
 		lock (_gate)

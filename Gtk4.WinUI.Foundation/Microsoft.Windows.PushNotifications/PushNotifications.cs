@@ -1,5 +1,6 @@
 using System;
 using Gtk4.WinUI.Internal;
+using global::Windows.ApplicationModel.Background;
 using global::Windows.Foundation;
 
 namespace Microsoft.Windows.PushNotifications;
@@ -65,18 +66,42 @@ public sealed class PushNotificationCreateChannelResult
 }
 
 /// <summary>
-/// A push notification delivered to the app. The layer has no push service, so it is never raised; only the payload
-/// is modelled (the background task deferral and cancellation of the real type belong to the background task
-/// surface, which this layer does not have).
+/// A push notification delivered to the app. The layer has no push service, so the manager never raises it; the type
+/// still follows the real shape for code that creates the arguments itself (tests, forwarding). A deferral from
+/// <see cref="GetDeferral"/> is how the handler keeps the (background) work alive past the handler's return:
+/// <see cref="IsCompleted"/> turns true once every deferral taken is completed. <see cref="Canceled"/> is raised by
+/// <see cref="Cancel"/>, which the host calls when it ends the task early.
 /// </summary>
 public sealed class PushNotificationReceivedEventArgs
 {
+	int _deferrals;
+	BackgroundTaskCanceledEventHandler? _canceled;
+
 	internal PushNotificationReceivedEventArgs(byte[] payload)
 	{
 		Payload = payload;
 	}
 
 	public byte[] Payload { get; }
+
+	/// <summary>False while a deferral taken from <see cref="GetDeferral"/> is not completed.</summary>
+	internal bool IsCompleted => global::System.Threading.Volatile.Read(ref _deferrals) == 0;
+
+	public event BackgroundTaskCanceledEventHandler Canceled
+	{
+		add => _canceled += value;
+		remove => _canceled -= value;
+	}
+
+	public BackgroundTaskDeferral GetDeferral()
+	{
+		global::System.Threading.Interlocked.Increment(ref _deferrals);
+		return new BackgroundTaskDeferral(() => global::System.Threading.Interlocked.Decrement(ref _deferrals));
+	}
+
+	/// <summary>Tells the handlers of <see cref="Canceled"/> that the host ends the task.</summary>
+	internal void Cancel(IBackgroundTaskInstance instance, BackgroundTaskCancellationReason reason) =>
+		_canceled?.Invoke(instance, reason);
 }
 
 /// <summary>
