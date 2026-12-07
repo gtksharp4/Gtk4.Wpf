@@ -38,6 +38,7 @@ internal sealed class SelectionCss
 		ParseErrors = 0;
 		Css = css;
 		_provider.LoadFromData(css);
+		target.QueueDraw();
 	}
 
 	static string Build(Gdk.RGBA? focused, Gdk.RGBA? inactive)
