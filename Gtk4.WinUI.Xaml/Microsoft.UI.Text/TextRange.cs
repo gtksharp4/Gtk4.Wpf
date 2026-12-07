@@ -9,6 +9,10 @@ interface ITextStory
 	TextFormatStore Formats { get; }
 
 	string Text { get; set; }
+
+	ITextHost? Host { get; }
+
+	(int Start, int End) SelectionBounds { get; }
 }
 
 /// <summary>
@@ -148,7 +152,7 @@ partial class TextRange : ITextRange
 	public bool InRange(ITextRange range) =>
 		range != null && range.StartPosition <= StartPosition && EndPosition <= range.EndPosition;
 
-	public bool InStory(ITextRange range) => range is TextRange other && ReferenceEquals(other._story, _story);
+	public bool InStory(ITextRange range) => RichEditTextRange.Unwrap(range) is TextRange other && ReferenceEquals(other._story, _story);
 
 	public void SetRange(int startPosition, int endPosition) => Set(startPosition, endPosition);
 

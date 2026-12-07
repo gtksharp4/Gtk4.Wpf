@@ -35,6 +35,7 @@ public partial class TextBox
 	{
 		_entry = new RasterEntry { Text = Text };
 		ApplyMaxLength(MaxLength);
+		ApplySelectionColors();
 		ApplyIsReadOnly(IsReadOnly);
 		ApplyTextAlignment();
 		_entry.Changed += OnEntryChanged;
@@ -78,6 +79,8 @@ public partial class TextBox
 		ApplyChrome(_scrolled);
 		ApplyScrollPolicy();
 		_scrolled.Child = _textView;
+		ApplyCaretVisibility();
+		ApplySelectionColors();
 		RaiseFormatViewSynced();
 		return _scrolled;
 	}

@@ -20,6 +20,7 @@ public sealed partial class TextBlock : FrameworkElement
 			(i, inline) => { inline.Owner = null; SyncFromInlines(); });
 		InitText();
 		InitTrimmed();
+		InitMembers();
 	}
 
 	public static DependencyProperty TextProperty { get; } = DependencyProperty.Register(
@@ -74,6 +75,7 @@ public sealed partial class TextBlock : FrameworkElement
 	internal override void ApplyToPeer(DependencyProperty dp, object? value)
 	{
 		base.ApplyToPeer(dp, value);
+		ApplyMembersToPeer(dp, value);
 		var peer = (WpfC.TextBlock)Peer;
 		if (dp == TextProperty)
 		{
@@ -83,9 +85,15 @@ public sealed partial class TextBlock : FrameworkElement
 			string text = (string?)value ?? string.Empty;
 			ReplaceInlines(text);
 			peer.Text = text;
+			if (_highlightsApplied) RefreshHighlights();
 			OnContentChanged();
 		}
-		else if (dp == FontSizeProperty) peer.FontSize = (double)value!;
+		else if (dp == FontSizeProperty)
+		{
+			peer.FontSize = (double)value!;
+			if (Inlines.Count > 0)
+				SyncFromInlines(); // the character spacing of the inlines is a part of the font size
+		}
 		else if (dp == ForegroundProperty) ApplyForeground(peer);
 		else if (dp == FontWeightProperty) peer.FontWeight = ((FontWeight)value!).ToWpf();
 		else if (dp == TextWrappingProperty) peer.TextWrapping = ((TextWrapping)value!).ToWpf();
@@ -122,6 +130,8 @@ public sealed partial class TextBlock : FrameworkElement
 				peer.Inlines.Add(inline.CreatePeerInline());
 			}
 			SetValue(TextProperty, text.ToString());
+			if (_highlighters != null && _highlighters.Count > 0)
+				RefreshHighlights();
 			OnContentChanged();
 		}
 		finally { _syncing = false; }

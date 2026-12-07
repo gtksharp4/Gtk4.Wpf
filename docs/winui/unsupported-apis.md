@@ -266,8 +266,36 @@ Implemented types whose behaviour has a documented gap:
   `GetCharacterRect` is all zero until the control is laid out.
 - `TextBlock` / `RichTextBlock` selection (`Select`, `SelectAll`, `SelectedText`, `SelectionStart`, `SelectionEnd`,
   `SelectionChanged`, `CopySelectionToClipboard`): a model only. The engine draws no selection highlight and the user cannot select
-  the text with the pointer. A change of the text drops the selection. `TextBlock.BaselineOffset`, `GetAlphaMask`,
-  `ContextMenuOpening`, `SelectionHighlightColor` and `SelectionFlyout` are not implemented.
+  the text with the pointer. A change of the text drops the selection. `TextBlock.GetAlphaMask` is not implemented.
+- Text members added by the text lane. Real behaviour: `CharacterSpacing` and `FontStretch` (on `TextBlock`, `RichTextBlock`
+  and `TextElement`: Pango `letter_spacing` and `font_stretch` span attributes; a stretch needs a font that has a face of that
+  width, and the spacing is a part of the font size), `TextReadingOrder` on `TextBlock`/`RichTextBlock` (`DetectFromContent`
+  leaves the direction to the first strong character), `TextBlock.BaselineOffset` and `RichTextBlock.BaselineOffset` (0 until
+  laid out), `TextHighlighters` on `TextBlock`, `IsTextTrimmed(Changed)` and `ContextMenuOpening` on both blocks,
+  `TextBox` undo and redo (`CanUndo`, `CanRedo`, `Undo`, `Redo`, `ClearUndoRedoHistory`; an own history, Ctrl+Z, Ctrl+Y and
+  Ctrl+Shift+Z are handled in PreviewKeyDown and a `Text` set from code clears the history), `CharacterCasing`,
+  `GetRectFromCharacterIndex`, `SelectionHighlightColor` and `SelectionHighlightColorWhenNotFocused` on `TextBox` and
+  `RichEditBox` (a CSS provider on the GTK text child), `Language` and `Run.FlowDirection`, `PasswordBox.SelectAll`, and the
+  `RichEditTextRange` / `RichEditTextDocument` members (clipboard, `GetPoint`, `GetRect`, `GetRangeFromPoint`, undo, `ChangeCase`).
+  Two GTK limits: the position of a character in a single-line box is estimated when the text is scrolled (GTK does not
+  expose the scroll offset; the caret is taken as at the right edge), and a multi-line box loses its selection when a
+  single-line entry takes the focus (GTK, seen in the pixel tests), so no unfocused selection is left to colour then.
+- Stored only (no engine behaviour to drive): `IsColorFontEnabled`, `IsTextScaleFactorEnabled` (the layer has no text scale
+  factor), `SelectionFlyout`, `SelectionHighlightColor` on `TextBlock`, `RichTextBlock` and `PasswordBox` (their selection is a
+  model or has no colour hook), `IsSpellCheckEnabled`, `IsTextPredictionEnabled`, `PreventKeyboardDisplayOnProgrammaticFocus`,
+  `InputScope`, `TextReadingOrder` on `TextBox`, `RichEditBox` and `PasswordBox`, `RichTextBlock.LineHeight` and `TextIndent`,
+  `Block.LineHeight`, `Block.Margin`, `Block.TextAlignment`/`HorizontalTextAlignment`, `TextElement.AllowFocusOnInteraction`,
+  `RichEditTextDocument.DefaultTabStop`, `AlignmentIncludesTrailingWhitespace`, `IgnoreTrailingCharacterSpacing`,
+  `RichEditBox.ClipboardCopyFormat`. `Description` and `HeaderTemplate` of `TextBox`, `RichEditBox` and `PasswordBox` follow
+  the `Header` convention: drawn only by a custom `ControlTemplate`. `ProofingMenuFlyout` is always null and
+  `GetLinguisticAlternativesAsync` returns an empty list (no spell checker).
+- Not implemented: `TextBlock.GetAlphaMask`, `RichEditTextRange.Link`, `Gravity`, `FormattedText`, `InsertImage`,
+  `TextConstants` (its values are not in the metadata), `TextElement` access keys and key tips (the access key machinery is for
+  `UIElement`), and the focus members of `Hyperlink` (`Focus`, `FocusState`, `GotFocus`, `LostFocus`,
+  `IsTabStop`, `TabIndex`, `XYFocus*`, `ElementSoundMode`).
+- `TextHighlighterBase` is an empty `DependencyObject` subclass (the real `TextHighlighter` derives from `Object` in the
+  projection). The `XamlRoot` setter of `TextElement` is used only while the element is in no text control.
+- `ChangeCase` of a range maps the text to lower or upper case (invariant culture); `LetterCase` has no toggle value.
 - `LineStackingStrategy`, `TextLineBounds` and `OpticalMarginAlignment` (on `TextBlock`, `RichTextBlock` and, for the first,
   `Block`): stored. A GTK label has no line-box or side-bearing control, so lines keep their natural boxes.
 - `Hyperlink.UnderlineStyle`: stored; the GTK label draws the underline of a link itself.
