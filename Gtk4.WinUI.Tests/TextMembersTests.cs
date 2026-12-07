@@ -269,9 +269,16 @@ public class TextSelectionPixelTests : GtkTestBase
 			Assert.True(Pump(() => other.FocusState != FocusState.Unfocused && box.FocusState == FocusState.Unfocused),
 				"the focus did not move");
 		}
+		// The selection is drawn in its focused colour only while GTK has the focus in the box, which needs the toplevel
+		// to be active; the WinUI FocusState can be set before that.
+		var focusedBox = focused ? box : other;
+		Assert.True(Pump(() => GtkFocusWithin(focusedBox) && GtkFocusWithin(box) == focused),
+			"GTK did not put the focus in the box (is the window active?)");
 		TextSettle.Until(() => Signature(box, window));
 		return (box, window);
 	}
+
+	static bool GtkFocusWithin(TextBox box) => (box.Peer.Widget.StateFlags & Gtk.StateFlags.FocusWithin) != 0;
 
 	// A hash of the pixels of the box: it stops changing when the selection and focus drawing have settled.
 	static int Signature(TextBox box, Window window)
