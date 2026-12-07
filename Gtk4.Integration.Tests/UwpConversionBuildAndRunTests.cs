@@ -53,10 +53,24 @@ public class UwpConversionBuildAndRunTests
 		Assert.True(File.Exists(Path.Combine(outDir, "Strings", "en-US", "Resources.resw")), "The .resw file was not copied to the output.");
 	}
 
+	[Fact]
+	public void Classic_blank_app_converts_with_the_dotnet_tool_without_Visual_Studio_and_runs_on_Gtk()
+	{
+		if (!OperatingSystem.IsWindows())
+			Assert.Skip("The window of the run is detected on Windows only; scripts/uwp/hello-gate-linux.sh covers Linux.");
+
+		// No Visual Studio MSBuild anywhere in this flow: the converter tool rewrites the classic project, and the
+		// second build is a plain dotnet build.
+		using var ws = UwpWorkspace.Create(classic: true);
+		string outDir = ConvertBuildAndRun(ws, null);
+		Assert.True(File.Exists(Path.Combine(outDir, "Assets", "StoreLogo.png")), "The Content assets were not copied to the output.");
+		Assert.True(File.Exists(Path.Combine(outDir, "Strings", "en-US", "Resources.resw")), "The .resw file was not copied to the output.");
+	}
+
 	static string BuildArguments(UwpWorkspace ws) =>
 		$"build \"{ws.ProjectPath}\" -c Debug -nodeReuse:false -p:UseSharedCompilation=false";
 
-	static string ConvertBuildAndRun(UwpWorkspace ws, (string tool, string args, bool isMsbuild) firstBuild)
+	static string ConvertBuildAndRun(UwpWorkspace ws, (string tool, string args, bool isMsbuild)? firstBuild)
 	{
 		string? packagesDir = PackageFeed.FindPackagesDirectory();
 		if (packagesDir == null)
@@ -71,10 +85,38 @@ public class UwpConversionBuildAndRunTests
 
 		ws.UseGtk4Uwp(packagesDir, version);
 
-		var first = BuildRunner.Run(firstBuild.tool, firstBuild.args, ws.Root, TimeSpan.FromMinutes(15), nugetPackages: ws.PackagesRoot);
-		Assert.NotEqual(0, first.ExitCode);
-		Assert.True(first.Output.Contains("Gtk4.Uwp converted 'App1'"), "The first build did not convert:" + Environment.NewLine + first.Output);
-		Assert.Contains("re-run the build", first.Output);
+		if (firstBuild is null)
+		{
+			string? toolVersion = PackageFeed.LatestVersion(packagesDir, "Gtk4.ProjectConverter");
+			if (toolVersion == null)
+				SkipOrFail("Gtk4.ProjectConverter package not in the Packages folder; build the converter project first.");
+			foreach (string setup in new[]
+			{
+				"new tool-manifest",
+				$"tool install Gtk4.ProjectConverter --version {toolVersion}",
+			})
+			{
+				var step = BuildRunner.Run("dotnet", setup, ws.Root, TimeSpan.FromMinutes(5),
+					nugetPackages: ws.PackagesRoot, dotnetCliHome: ws.CliHome);
+				Assert.True(step.ExitCode == 0, $"dotnet {setup} failed:{Environment.NewLine}{step.Output}");
+			}
+
+			// Exit code 10: the project was rewritten; there is no failed build behind it.
+			var convert = BuildRunner.Run("dotnet", "tool run gtk4-convert --framework Uwp App1.csproj", ws.Root,
+				TimeSpan.FromMinutes(5), nugetPackages: ws.PackagesRoot, dotnetCliHome: ws.CliHome);
+			Assert.True(convert.ExitCode == 10, $"gtk4-convert exited with {convert.ExitCode}:{Environment.NewLine}{convert.Output}");
+			Assert.Contains("Converted:", convert.Output);
+			var again = BuildRunner.Run("dotnet", "tool run gtk4-convert --framework Uwp App1.csproj", ws.Root,
+				TimeSpan.FromMinutes(5), nugetPackages: ws.PackagesRoot, dotnetCliHome: ws.CliHome);
+			Assert.True(again.ExitCode == 0, $"A second gtk4-convert run exited with {again.ExitCode}:{Environment.NewLine}{again.Output}");
+		}
+		else
+		{
+			var first = BuildRunner.Run(firstBuild.Value.tool, firstBuild.Value.args, ws.Root, TimeSpan.FromMinutes(15), nugetPackages: ws.PackagesRoot);
+			Assert.NotEqual(0, first.ExitCode);
+			Assert.True(first.Output.Contains("Gtk4.Uwp converted 'App1'"), "The first build did not convert:" + Environment.NewLine + first.Output);
+			Assert.Contains("re-run the build", first.Output);
+		}
 		string converted = File.ReadAllText(ws.ProjectPath);
 		Assert.Contains("<TargetFramework>net10.0</TargetFramework>", converted);
 		Assert.DoesNotContain("UseUwp", converted);
@@ -128,6 +170,9 @@ sealed class UwpWorkspace : IDisposable
 
 	/// <summary>A short private global-packages folder (the UWP packages have paths near the 260-character limit of .NET Framework).</summary>
 	public string PackagesRoot => Path.Combine(Root, ".n");
+
+	/// <summary>A private DOTNET_CLI_HOME for the local tool steps.</summary>
+	public string CliHome => Path.Combine(Root, ".h");
 
 	UwpWorkspace(string root) => Root = root;
 

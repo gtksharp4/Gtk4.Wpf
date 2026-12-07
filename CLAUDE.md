@@ -263,7 +263,9 @@ Rules:
   hand-written uses are implemented or listed in the `census-unsupported` block of
   [`docs/uwp/unsupported-apis.md`](docs/uwp/unsupported-apis.md) (`CensusCompletenessTests`).
 - **Gate.** `UwpConversionBuildAndRunTests` (Gtk4.Integration.Tests: the Blank App in .NET 9 and classic project shape; the
-  classic one needs Visual Studio's MSBuild for its first build) and `scripts/uwp/hello-gate-linux.sh` (Linux container).
+  classic one needs Visual Studio's MSBuild for its first build, or converts with the `gtk4-convert` .NET tool
+  (`Gtk4.ProjectConverter`, the converter project packed as a tool) without it) and `scripts/uwp/hello-gate-linux.sh`
+  (Linux container; its classic phase converts with the tool).
   The census tool runs with `--framework Uwp`; the WinUI 2 keep list is [`docs/uwp/winui2-keep-list.txt`](docs/uwp/winui2-keep-list.txt).
 
 ## WPF conformance

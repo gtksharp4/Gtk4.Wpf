@@ -22,7 +22,7 @@ The package also:
 
 - defaults `Gtk4Framework=WinUI` (the XAML namespace URI is shared with WPF, so the markup compiler is told which
   framework the XAML is);
-- refuses a legacy (non-SDK-style) project: the converter exits with code 20 and leaves the project untouched;
+- refuses a legacy (non-SDK-style) project: the converter exits with code 20 and leaves the project untouched; The `gtk4-convert` .NET tool (package `Gtk4.ProjectConverter`, `dotnet tool run gtk4-convert --framework WinUI App.csproj`) runs the same rewrite by hand, with the same exit codes.
 - copies the project's `<Content>` items and its `.resw` files to the output (opt out with
   `SkipGtkFormsCopyContent=true` and `SkipGtk4WinUICopyResw=true`);
 - declares the empty `System.Runtime.InteropServices.WindowsRuntime` namespace so the templates' unused using compiles

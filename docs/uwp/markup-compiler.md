@@ -17,7 +17,7 @@ and, for WinUI 2 types, `Gtk4.Uwp.WinUI2` (phases 1 and 4 of the plan).
 | Generated base classes, `Thickness`, `GridLength`, bindings, `ResourceDictionary` | `global::Microsoft.UI.Xaml.*` | `global::Windows.UI.Xaml.*` |
 | `App.xaml` entry point | `Microsoft.UI.Xaml.Application.Start`, with the dispatcher-queue synchronization context installed | `Windows.UI.Xaml.Application.Start((p) => { new App(); })`. The framework installs the synchronization context, as the real runtime does |
 | Conditional XAML | `UniversalApiContract` up to 19, major version only | the table below |
-| `x:DeferLoadStrategy`, `x:Load` | build error | accepted, see below |
+| `x:DeferLoadStrategy`, `x:Load` | build error | deferred, see below |
 | `x:Phase` | accepted, ignored | accepted, ignored (no phased rendering; the whole template renders at once) |
 | `ms-appx:///`, `ms-appdata:///`, relative dictionary `Source` | compiled and merged | identical |
 
@@ -42,11 +42,22 @@ fails when the table drifts from it. The table is `WinUIXamlCodeGenerator.UwpCon
 
 ## `x:DeferLoadStrategy="Lazy"` and `x:Load`
 
-`x:DeferLoadStrategy="Lazy"` and `x:Load="False"` mean the same: the element is not created until `FindName`,
-`UnloadObject` or a binding realizes it. The layer has no deferred realization, so the element is **created eagerly**
-and the named field is non-null from the start; the build logs a note per element. A deferred element is therefore visible from the first frame unless its own `Visibility` hides it
-(real deferral needs a `FindName`/`UnloadObject` hook in `Gtk4.Uwp.Xaml`, a follow-up). `x:Load="True"` is a no-op. `x:Load="{x:Bind ...}"`
-and any other `x:DeferLoadStrategy` value are build errors.
+`x:DeferLoadStrategy="Lazy"`, `x:Load="False"` and `x:Load="{x:Bind ...}"` defer the element, in WinUI and UWP mode
+alike. The element needs an `x:Name` (build error otherwise). It is **not created at load**: a collapsed placeholder
+with the same name keeps its slot (same property or index in the parent) and the named field stays `null`.
+
+- `FindName(name)` on the page (or any ancestor) builds the element and its subtree, assigns the field (and the fields
+  of named descendants), puts it in the slot of the placeholder and refreshes the `{x:Bind}` bindings.
+- `x:Load="{x:Bind Path, Mode=OneWay}"` realizes when the value is true and unloads when it turns false; the default
+  mode is OneTime, `TwoWay` is a build error. The binding is an entry of the page's compiled binding engine.
+- `XamlMarkupHelper.UnloadObject(element)` puts the placeholder back and sets the field to `null`; `FindName` builds a
+  new element afterwards. Unloading a non-deferred element removes it from its parent, as before.
+- `x:Load="True"` is a no-op; any other value, and any `x:DeferLoadStrategy` value but `Lazy`, is a build error.
+
+The root element, an element inside an inline template and a non-`FrameworkElement` are not deferred: they are created
+eagerly and the build logs a note. A deferred element must go where a `FrameworkElement` is accepted (the placeholder is a
+`Border`). The runtime half is the hidden `GtkDeferredRuntime` / `GtkDeferredHandle` (the generated code's entry points,
+exempt from conformance like `GtkTemplateRuntime`).
 
 ## Mismatched framework hints
 

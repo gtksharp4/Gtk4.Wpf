@@ -233,7 +233,8 @@ public partial class FrameworkElement : UIElement
 	public object FindName(string name)
 	{
 		if (name == null) throw new ArgumentNullException(nameof(name));
-		return FindNameIn(this, name)!;
+		var found = FindNameIn(this, name);
+		return (found is FrameworkElement element ? Markup.GtkDeferredRuntime.Realize(element) : found)!;
 	}
 
 	internal static object? FindNameIn(DependencyObject node, string name)

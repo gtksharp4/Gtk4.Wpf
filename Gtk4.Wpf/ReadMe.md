@@ -16,6 +16,8 @@ The package also:
 - copies the project's `<Resource>` files to the output (`SkipGtkFormsCopyResources=true` opts out);
 - refuses a legacy (non-SDK-style) project: the converter exits with code 20 and leaves the project untouched.
 
+To run the rewrite by hand, or on a project the first build cannot evaluate, use the `gtk4-convert` .NET tool (package `Gtk4.ProjectConverter`): `dotnet tool run gtk4-convert --framework Wpf App.csproj` (same exit codes).
+
 `SkipGtkFormsConvert=true` skips the csproj rewrite. GTK 4 is downloaded on the first build on Windows; on Linux
 install the distribution's GTK 4 (`libgtk-4-1`), on macOS `brew install gtk4`.
 
