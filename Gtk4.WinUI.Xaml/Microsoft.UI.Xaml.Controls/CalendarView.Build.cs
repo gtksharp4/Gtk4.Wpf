@@ -20,6 +20,7 @@ public partial class CalendarView
 			_grid.ColumnDefinitions.Clear();
 			_days.Clear();
 			_cells.Clear();
+			_cellMeta.Clear();
 			_display = CalendarDates.FirstOfMonth(CalendarDates.Clamp(_display, Min, Max));
 			switch (DisplayMode)
 			{
@@ -115,6 +116,7 @@ public partial class CalendarView
 				item.SetDate(CalendarDates.At(date));
 				item.Label.Text = date.Day.ToString(CultureInfo.CurrentCulture);
 				item.Changed = () => OnDayBlackoutChanged(item);
+				item.StateChanged = () => RefreshItem(item);
 				item.Tapped += (s, e) => OnDayTapped(item);
 				Grid.SetRow(item, w + 1);
 				Grid.SetColumn(item, c);
@@ -139,26 +141,6 @@ public partial class CalendarView
 	{
 		foreach (var item in _days)
 			RefreshItem(item);
-	}
-
-	void RefreshItem(CalendarViewDayItem item)
-	{
-		var date = item.Date.Date;
-		bool inRange = date >= Min && date <= Max;
-		bool blackout = item.IsBlackout || !inRange;
-		bool today = IsTodayHighlighted && date == DateTime.Today && !blackout;
-		bool selected = _selected.Contains(item.Date);
-		bool outOfScope = IsOutOfScopeEnabled && (date.Month != _display.Month || date.Year != _display.Year);
-		Brush accent = FluentBrush.Get(this, "AccentFillColorDefaultBrush");
-		Brush primary = FluentBrush.Get(this, "TextFillColorPrimaryBrush");
-		item.Frame.Background = today ? TodayBackground ?? accent : CalendarItemBackground ?? FluentBrush.Transparent;
-		item.Label.Foreground = blackout ? BlackoutForeground ?? FluentBrush.Get(this, "TextFillColorDisabledBrush")
-			: today ? TodayForeground ?? FluentBrush.Get(this, "TextOnAccentFillColorPrimaryBrush")
-			: outOfScope ? OutOfScopeForeground ?? FluentBrush.Get(this, "TextFillColorSecondaryBrush")
-			: CalendarItemForeground ?? primary;
-		item.Frame.BorderThickness = selected ? new Thickness(2) : new Thickness(0);
-		item.Frame.BorderBrush = selected ? SelectedBorderBrush ?? (today ? primary : accent) : FluentBrush.Transparent;
-		item.Label.FontWeight = new global::Windows.UI.Text.FontWeight((ushort)(today ? 600 : 400));
 	}
 
 	void OnDayTapped(CalendarViewDayItem item)
@@ -191,6 +173,7 @@ public partial class CalendarView
 			var end = start.AddMonths(1).AddDays(-1);
 			bool today = IsTodayHighlighted && start.Year == DateTime.Today.Year && m == DateTime.Today.Month;
 			AddCell(m - 1, CalendarDates.MonthAbbreviation(m), start, end >= Min && start <= Max, false, today,
+				m == 1 ? start.Year.ToString(CultureInfo.CurrentCulture) : null,
 				() =>
 				{
 					_display = start;
@@ -213,7 +196,8 @@ public partial class CalendarView
 			bool outside = year < decade || year >= decade + 10;
 			bool today = IsTodayHighlighted && year == DateTime.Today.Year;
 			AddCell(i, year.ToString(CultureInfo.CurrentCulture), start, end >= Min && start <= Max,
-				outside && IsOutOfScopeEnabled, today, () =>
+				outside && IsOutOfScopeEnabled, today,
+				year == decade ? decade.ToString(CultureInfo.CurrentCulture) + "s" : null, () =>
 				{
 					_display = new DateTime(year, _display.Month, 1);
 					DisplayMode = CalendarViewDisplayMode.Year;
@@ -229,21 +213,25 @@ public partial class CalendarView
 			_grid.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 	}
 
-	void AddCell(int index, string text, DateTime date, bool enabled, bool outOfScope, bool today, Action activate)
+	// The January cell of a year (decade view: the first year of a decade) can carry a group label.
+	void AddCell(int index, string text, DateTime date, bool enabled, bool outOfScope, bool today, string? groupLabel,
+		Action activate)
 	{
 		var label = new TextBlock
 		{
 			Text = text, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center,
-			Foreground = !enabled ? BlackoutForeground ?? FluentBrush.Get(this, "TextFillColorDisabledBrush")
-				: today ? TodayForeground ?? FluentBrush.Get(this, "TextOnAccentFillColorPrimaryBrush")
-				: outOfScope ? OutOfScopeForeground ?? FluentBrush.Get(this, "TextFillColorSecondaryBrush")
-				: CalendarItemForeground ?? FluentBrush.Get(this, "TextFillColorPrimaryBrush"),
 		};
+		var group = new TextBlock
+		{
+			HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Top,
+			Visibility = Visibility.Collapsed,
+		};
+		var content = new Grid();
+		content.Children.Add(label);
+		content.Children.Add(group);
 		var frame = new Border
 		{
-			Width = 68, Height = 48, Margin = new Thickness(2), CornerRadius = new CornerRadius(4), Child = label,
-			Background = today && enabled ? TodayBackground ?? FluentBrush.Get(this, "AccentFillColorDefaultBrush")
-				: CalendarItemBackground ?? FluentBrush.Transparent,
+			Width = 68, Height = 48, Margin = new Thickness(2), CornerRadius = new CornerRadius(4), Child = content,
 		};
 		Grid.SetRow(frame, index / 4);
 		Grid.SetColumn(frame, index % 4);
@@ -254,5 +242,31 @@ public partial class CalendarView
 		};
 		_grid.Children.Add(frame);
 		_cells.Add((frame, label, date));
+		var meta = new CellMeta { Enabled = enabled, Today = today, OutOfScope = outOfScope, Group = group, GroupLabel = groupLabel };
+		_cellMeta.Add(meta);
+		int position = _cells.Count - 1;
+		frame.PointerEntered += (s, e) => { meta.Hover = true; RefreshCell(meta); };
+		frame.PointerExited += (s, e) => { meta.Hover = false; meta.Pressed = false; RefreshCell(meta); };
+		frame.PointerPressed += (s, e) => { meta.Pressed = true; RefreshCell(meta); };
+		frame.PointerReleased += (s, e) => { meta.Pressed = false; RefreshCell(meta); };
+		frame.PointerCanceled += (s, e) => { meta.Pressed = false; RefreshCell(meta); };
+		RefreshCell(position);
+	}
+
+	sealed class CellMeta
+	{
+		public bool Enabled { get; init; }
+
+		public bool Today { get; init; }
+
+		public bool OutOfScope { get; init; }
+
+		public TextBlock Group { get; init; } = null!;
+
+		public string? GroupLabel { get; init; }
+
+		public bool Hover { get; set; }
+
+		public bool Pressed { get; set; }
 	}
 }
