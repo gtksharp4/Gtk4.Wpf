@@ -667,7 +667,17 @@ public class FluentButtonTemplateTests : GtkTestBase
 			window.Activate();
 			Assert.True(Pump(() => checkedRadio.Peer.Widget.IsMapped && checkedRadio.Peer.Widget.Width > 0), "not laid out");
 			Pump(() => false, 600);
+			// Under load the checked states can still be drawing after the fixed wait: capture once the window is still.
 			var pixels = WidgetPixels.Capture(window.Peer.Widget);
+			TextSettle.Until(() =>
+			{
+				pixels = WidgetPixels.Capture(window.Peer.Widget);
+				var hash = new HashCode();
+				for (int y = 0; y < pixels.Height; y += 2)
+					for (int x = 0; x < pixels.Width; x += 2)
+						hash.Add(pixels.At(x, y));
+				return hash.ToHashCode();
+			});
 			(byte A, byte R, byte G, byte B) At(UIElement part, int dx, int dy)
 			{
 				Assert.True(part.Peer.Widget.ComputeBounds(window.Peer.Widget, out var b), "no bounds");
