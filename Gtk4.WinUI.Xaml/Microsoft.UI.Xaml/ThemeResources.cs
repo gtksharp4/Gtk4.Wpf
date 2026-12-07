@@ -47,6 +47,9 @@ static class ThemeResources
 		}
 	}
 
+	/// <summary>Raised after an application theme change reached the windows (the UWP UISettings follow it).</summary>
+	public static event Action? ApplicationThemeChanged;
+
 	/// <summary>Tells every live window the application theme changed: it restyles and refreshes its content tree.</summary>
 	public static void NotifyApplicationThemeChanged()
 	{
@@ -63,5 +66,6 @@ static class ThemeResources
 			window.ApplyThemeBackground();
 			window.RefreshContentTheme();
 		}
+		ApplicationThemeChanged?.Invoke();
 	}
 }

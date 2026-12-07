@@ -43,7 +43,18 @@ public sealed class Package
 
 	public string PublisherDisplayName => _identity.PublisherDisplayName;
 
-	public string Description => _identity.DisplayName;
+	public string Description => _identity.Manifest?.Description ?? _identity.DisplayName;
+
+	/// <summary>The package logo of the manifest as a file URI, or about:blank when the manifest names none.</summary>
+	public Uri Logo
+	{
+		get
+		{
+			var manifest = _identity.Manifest;
+			var file = manifest?.ResolveAsset(manifest.Logo);
+			return file != null ? new Uri(file) : new Uri("about:blank");
+		}
+	}
 
 	public string InstalledPath => AppContext.BaseDirectory.TrimEnd(IoPath.DirectorySeparatorChar);
 

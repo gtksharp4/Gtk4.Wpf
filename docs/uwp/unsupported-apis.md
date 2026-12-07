@@ -69,8 +69,6 @@ Windows.ApplicationModel.Background.BackgroundAccessStatus | background tasks ne
 Windows.Media.Capture.MediaCapture | camera and microphone capture is not implemented
 Windows.Media.Capture.MediaCaptureInitializationSettings | camera and microphone capture is not implemented
 Windows.Media.Capture.MediaStreamType | camera and microphone capture is not implemented
-Windows.UI.ViewManagement.ApplicationView | the application view (title, size limits, view modes) is not implemented in wave 1
-Windows.Graphics.Display.DisplayInformation | display information (DPI, orientation) is not implemented in wave 1
-Windows.Graphics.Display.DisplayOrientations | display information (DPI, orientation) is not implemented in wave 1
 Windows.Storage.StorageFile.FolderRelativeId | the folder-relative identifier is not implemented
+Windows.UI.ViewManagement.ApplicationView.GetApplicationViewIdForWindow | needs ICoreWindow, which CoreWindow does not implement here; use ApplicationView.Id
 ```

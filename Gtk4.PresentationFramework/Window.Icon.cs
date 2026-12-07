@@ -85,6 +85,8 @@ public partial class Window
 			_headerBar.Remove(_captionTitle!);
 			_headerBar.PackStart(_captionTitle!);
 		}
+		if (_backButton != null)
+			ReorderHeaderStart();
 	}
 
 	Gtk.Image? CreateIconImage()
