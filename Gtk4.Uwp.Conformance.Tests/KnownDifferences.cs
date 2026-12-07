@@ -10,8 +10,8 @@ namespace Gtk4.Uwp.Conformance.Tests;
 /// The accepted differences between the UWP layer and the real UWP projection, one line per difference in
 /// docs/uwp/known-differences.txt: <c>[check] difference ## reason</c>. A new difference fails the test, and so does a
 /// listed one that no longer exists; <see cref="KnownDifferenceReasonTests"/> requires the reason. The reason is kept
-/// </summary>
 /// by GTK4_UPDATE_UWP_CONFORMANCE=1, which rewrites the file (a new line gets none until one is written by hand).
+/// </summary>
 static class KnownDifferences
 {
 	const string ReasonSeparator = " ## ";
