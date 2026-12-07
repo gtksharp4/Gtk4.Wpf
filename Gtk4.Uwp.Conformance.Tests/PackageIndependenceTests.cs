@@ -26,6 +26,14 @@ public sealed class PackageIndependenceTests : IClassFixture<SurfaceFixture>
 	}
 
 	[Fact]
+	public void The_winui2_assembly_does_not_reference_the_winui_assembly()
+	{
+		var references = _context.LoadOur("Gtk4.Uwp.WinUI2").GetReferencedAssemblies().Select(a => a.Name).ToList();
+		Assert.DoesNotContain("Gtk4.WinUI.Xaml", references);
+		Assert.Contains("Gtk4.Uwp.Xaml", references);
+	}
+
+	[Fact]
 	public void No_uwp_product_project_references_a_winui_xaml_project_or_package()
 	{
 		var projects = Directory.GetDirectories(Reference.RepoRoot, "Gtk4.Uwp*")
