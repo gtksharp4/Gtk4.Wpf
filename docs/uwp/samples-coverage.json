@@ -1,0 +1,819 @@
+﻿{
+    "schema":  "gtk4uwp-corpus-measurement/1",
+    "date":  "2026-12-07",
+    "sha":  "48be6664ac73d8592b53ef996e0dcfb70e06bf17",
+    "packageVersion":  "1.0.0.26341",
+    "projects":  29,
+    "converted":  28,
+    "built":  7,
+    "ran":  7,
+    "topMissing":  [
+                       {
+                           "symbol":  "CS0234:Windows.Globalization.DateTimeFormatting",
+                           "projects":  2,
+                           "names":  [
+                                         "WUS-DateTimeFormatting",
+                                         "WUS-XamlMasterDetail"
+                                     ]
+                       },
+                       {
+                           "symbol":  "XAML:WebView",
+                           "projects":  2,
+                           "names":  [
+                                         "WUS-Clipboard",
+                                         "WUS-XamlWebView"
+                                     ]
+                       },
+                       {
+                           "symbol":  "CS0103:KnownLibraryId",
+                           "projects":  1,
+                           "names":  [
+                                         "WUS-XamlDataVirtualization"
+                                     ]
+                       },
+                       {
+                           "symbol":  "CS0103:StorageLibrary",
+                           "projects":  1,
+                           "names":  [
+                                         "WUS-XamlDataVirtualization"
+                                     ]
+                       },
+                       {
+                           "symbol":  "CS0117:SoftwareBitmap.CreateCopyFromBuffer",
+                           "projects":  1,
+                           "names":  [
+                                         "WUS-XamlDragAndDrop"
+                                     ]
+                       },
+                       {
+                           "symbol":  "CS0234:Windows.Storage.Compression",
+                           "projects":  1,
+                           "names":  [
+                                         "WUS-Compression"
+                                     ]
+                       },
+                       {
+                           "symbol":  "CS0234:Windows.System.UserProfile",
+                           "projects":  1,
+                           "names":  [
+                                         "WUS-NumberFormatting"
+                                     ]
+                       },
+                       {
+                           "symbol":  "CS0246:ApplicationView",
+                           "projects":  1,
+                           "names":  [
+                                         "WUS-XamlDeferLoadStrategy"
+                                     ]
+                       },
+                       {
+                           "symbol":  "CS0246:BackRequestedEventArgs",
+                           "projects":  1,
+                           "names":  [
+                                         "WUS-XamlMasterDetail"
+                                     ]
+                       },
+                       {
+                           "symbol":  "CS0246:CompressAlgorithm",
+                           "projects":  1,
+                           "names":  [
+                                         "WUS-Compression"
+                                     ]
+                       },
+                       {
+                           "symbol":  "CS0246:PopupMenu",
+                           "projects":  1,
+                           "names":  [
+                                         "WUS-ContextMenu"
+                                     ]
+                       },
+                       {
+                           "symbol":  "CS0246:StorageLibrary",
+                           "projects":  1,
+                           "names":  [
+                                         "WUS-XamlDataVirtualization"
+                                     ]
+                       },
+                       {
+                           "symbol":  "CS0246:UICommandSeparator",
+                           "projects":  1,
+                           "names":  [
+                                         "WUS-ContextMenu"
+                                     ]
+                       },
+                       {
+                           "symbol":  "CS1061:App.RequiresPointerMode",
+                           "projects":  1,
+                           "names":  [
+                                         "WUS-XamlGamepadNavigation"
+                                     ]
+                       },
+                       {
+                           "symbol":  "CS1061:PointerPoint.PointerDevice",
+                           "projects":  1,
+                           "names":  [
+                                         "WUS-BasicInput"
+                                     ]
+                       },
+                       {
+                           "symbol":  "CS1061:StorageFile.FolderRelativeId",
+                           "projects":  1,
+                           "names":  [
+                                         "WUS-XamlDataVirtualization"
+                                     ]
+                       },
+                       {
+                           "symbol":  "XAML:Commanding.DynamicCommandBar.CommandBar.SecondaryCommands",
+                           "projects":  1,
+                           "names":  [
+                                         "WUS-XamlCommanding"
+                                     ]
+                       },
+                       {
+                           "symbol":  "XAML:SDKTemplate.ChatListView.ListView.ItemsPanel",
+                           "projects":  1,
+                           "names":  [
+                                         "WUS-XamlBottomUpList"
+                                     ]
+                       }
+                   ],
+    "results":  [
+                    {
+                        "name":  "WUS-ApplicationResources",
+                        "corpus":  "Windows-universal-samples",
+                        "project":  "Samples/ApplicationResources/cs/ApplicationResources.csproj",
+                        "converted":  false,
+                        "converterExit":  20,
+                        "built":  false,
+                        "buildExit":  0,
+                        "ran":  "not-run",
+                        "firstError":  "converter exit 20: Gtk4.Uwp cannot convert this project: it uses packages.config. Migrate it to PackageReference (Visual Studio: Manage NuGet Packages, Migrate packages.config to PackageReference), then build again. The",
+                        "errorCounts":  {
+
+                                        },
+                        "unsupportedApiWarnings":  0,
+                        "smoke":  null,
+                        "crash":  null,
+                        "missing":  [
+
+                                    ],
+                        "notes":  [
+
+                                  ]
+                    },
+                    {
+                        "name":  "WUS-BasicInput",
+                        "corpus":  "Windows-universal-samples",
+                        "project":  "Samples/BasicInput/cs/BasicInput.csproj",
+                        "converted":  true,
+                        "converterExit":  10,
+                        "built":  false,
+                        "buildExit":  1,
+                        "ran":  "not-run",
+                        "firstError":  "CS1061: \u0027PointerPoint\u0027 does not contain a definition for \u0027PointerDevice\u0027 and no accessible extension method \u0027PointerDevice\u0027 accepting a first argument of type \u0027PointerPoint\u0027 could be found (are you missing a using directive or an assembly reference?)",
+                        "errorCounts":  {
+                                            "CS1061":  1
+                                        },
+                        "unsupportedApiWarnings":  0,
+                        "smoke":  null,
+                        "crash":  null,
+                        "missing":  [
+                                        "CS1061:PointerPoint.PointerDevice"
+                                    ],
+                        "notes":  [
+
+                                  ]
+                    },
+                    {
+                        "name":  "WUS-Clipboard",
+                        "corpus":  "Windows-universal-samples",
+                        "project":  "Samples/Clipboard/cs/Clipboard.csproj",
+                        "converted":  true,
+                        "converterExit":  10,
+                        "built":  false,
+                        "buildExit":  1,
+                        "ran":  "not-run",
+                        "firstError":  "XAML: The type \u0027WebView\u0027 was not found in Windows.UI.Xaml, Windows.UI.Xaml.Controls, Windows.UI.Xaml.Controls.Primitives, Windows.UI.Xaml.Media, Windows.UI.Xaml.Media.Imaging, Windows.UI.Xaml.Media.Animation, Windows.UI.Xaml.Media.Media3D, Windows.UI.Xaml.Shapes, Windows.UI.Xaml.Documents, Windows.UI.Xaml.Data, Windows.UI.Xaml.Input, Windows.UI.Xaml.Navigation, Windows.UI.Xaml.Automation, Windows.UI. Check the xmlns declaration and the type name. (line 23)",
+                        "errorCounts":  {
+                                            "XAML":  1
+                                        },
+                        "unsupportedApiWarnings":  0,
+                        "smoke":  null,
+                        "crash":  null,
+                        "missing":  [
+                                        "XAML:WebView"
+                                    ],
+                        "notes":  [
+
+                                  ]
+                    },
+                    {
+                        "name":  "WUS-Compression",
+                        "corpus":  "Windows-universal-samples",
+                        "project":  "Samples/Compression/cs/Compression.csproj",
+                        "converted":  true,
+                        "converterExit":  10,
+                        "built":  false,
+                        "buildExit":  1,
+                        "ran":  "not-run",
+                        "firstError":  "CS0234: The type or namespace name \u0027Compression\u0027 does not exist in the namespace \u0027Windows.Storage\u0027 (are you missing an assembly reference?)",
+                        "errorCounts":  {
+                                            "CS0234":  1,
+                                            "CS0246":  1
+                                        },
+                        "unsupportedApiWarnings":  0,
+                        "smoke":  null,
+                        "crash":  null,
+                        "missing":  [
+                                        "CS0234:Windows.Storage.Compression",
+                                        "CS0246:CompressAlgorithm"
+                                    ],
+                        "notes":  [
+
+                                  ]
+                    },
+                    {
+                        "name":  "WUS-ContextMenu",
+                        "corpus":  "Windows-universal-samples",
+                        "project":  "Samples/ContextMenu/cs/ContextMenu.csproj",
+                        "converted":  true,
+                        "converterExit":  10,
+                        "built":  false,
+                        "buildExit":  1,
+                        "ran":  "not-run",
+                        "firstError":  "CS0246: The type or namespace name \u0027PopupMenu\u0027 could not be found (are you missing a using directive or an assembly reference?)",
+                        "errorCounts":  {
+                                            "CS0246":  3
+                                        },
+                        "unsupportedApiWarnings":  0,
+                        "smoke":  null,
+                        "crash":  null,
+                        "missing":  [
+                                        "CS0246:PopupMenu",
+                                        "CS0246:UICommandSeparator"
+                                    ],
+                        "notes":  [
+
+                                  ]
+                    },
+                    {
+                        "name":  "WUS-DateTimeFormatting",
+                        "corpus":  "Windows-universal-samples",
+                        "project":  "Samples/DateTimeFormatting/cs/DateTimeFormatting.csproj",
+                        "converted":  true,
+                        "converterExit":  10,
+                        "built":  false,
+                        "buildExit":  1,
+                        "ran":  "not-run",
+                        "firstError":  "CS0234: The type or namespace name \u0027DateTimeFormatting\u0027 does not exist in the namespace \u0027Windows.Globalization\u0027 (are you missing an assembly reference?)",
+                        "errorCounts":  {
+                                            "CS0234":  6
+                                        },
+                        "unsupportedApiWarnings":  0,
+                        "smoke":  null,
+                        "crash":  null,
+                        "missing":  [
+                                        "CS0234:Windows.Globalization.DateTimeFormatting"
+                                    ],
+                        "notes":  [
+
+                                  ]
+                    },
+                    {
+                        "name":  "WUS-Json",
+                        "corpus":  "Windows-universal-samples",
+                        "project":  "Samples/Json/cs/Json.csproj",
+                        "converted":  true,
+                        "converterExit":  10,
+                        "built":  false,
+                        "buildExit":  1,
+                        "ran":  "not-run",
+                        "firstError":  "XAML: The markup extension \u0027\"id\":\u0027 is not supported. (line 54)",
+                        "errorCounts":  {
+                                            "XAML":  1
+                                        },
+                        "unsupportedApiWarnings":  0,
+                        "smoke":  null,
+                        "crash":  null,
+                        "missing":  [
+
+                                    ],
+                        "notes":  [
+
+                                  ]
+                    },
+                    {
+                        "name":  "WUS-MessageDialog",
+                        "corpus":  "Windows-universal-samples",
+                        "project":  "Samples/MessageDialog/cs/MessageDialogSample.csproj",
+                        "converted":  true,
+                        "converterExit":  10,
+                        "built":  true,
+                        "buildExit":  0,
+                        "ran":  "smoke",
+                        "firstError":  null,
+                        "errorCounts":  {
+
+                                        },
+                        "unsupportedApiWarnings":  0,
+                        "smoke":  "GTK4-WINUI-SMOKE title=\"\" names=Splitter,ScenarioFrame,StatusPanel,StatusLabel,StatusBorder,StatusBlock,SampleTitle,ScenarioControl,FooterPanel,Copyright,LinksPanel,PrivacyLink,HeaderPanel,Hamburger,WindowsLogo,Header texts=Status:||Message dialog C# sample|1) Use custom commands|2) Use default close command|3) Use completed callback|4) Use cancel command|Â© Microsoft Corporation. All rights reserved.|||Universal Windows Platform sample",
+                        "crash":  null,
+                        "missing":  [
+
+                                    ],
+                        "notes":  [
+
+                                  ]
+                    },
+                    {
+                        "name":  "WUS-NumberFormatting",
+                        "corpus":  "Windows-universal-samples",
+                        "project":  "Samples/NumberFormatting/cs/NumberFormatting.csproj",
+                        "converted":  true,
+                        "converterExit":  10,
+                        "built":  false,
+                        "buildExit":  1,
+                        "ran":  "not-run",
+                        "firstError":  "CS0234: The type or namespace name \u0027UserProfile\u0027 does not exist in the namespace \u0027Windows.System\u0027 (are you missing an assembly reference?)",
+                        "errorCounts":  {
+                                            "CS0234":  2
+                                        },
+                        "unsupportedApiWarnings":  0,
+                        "smoke":  null,
+                        "crash":  null,
+                        "missing":  [
+                                        "CS0234:Windows.System.UserProfile"
+                                    ],
+                        "notes":  [
+
+                                  ]
+                    },
+                    {
+                        "name":  "WUS-TouchKeyboardTextInput",
+                        "corpus":  "Windows-universal-samples",
+                        "project":  "Samples/TouchKeyboardTextInput/cs/TouchKeyboardTextInput.csproj",
+                        "converted":  true,
+                        "converterExit":  10,
+                        "built":  true,
+                        "buildExit":  0,
+                        "ran":  "smoke",
+                        "firstError":  null,
+                        "errorCounts":  {
+
+                                        },
+                        "unsupportedApiWarnings":  0,
+                        "smoke":  "GTK4-WINUI-SMOKE title=\"\" names=Splitter,ScenarioFrame,StatusPanel,StatusLabel,StatusBorder,StatusBlock,SampleTitle,ScenarioControl,FooterPanel,Copyright,LinksPanel,PrivacyLink,HeaderPanel,Hamburger,WindowsLogo,Header texts=Status:||TouchKeyboardTextInput|1) Spelling and Text Suggestions|2) Scoped Views|Â© Microsoft Corporation. All rights reserved.|||Universal Windows Platform sample",
+                        "crash":  null,
+                        "missing":  [
+
+                                    ],
+                        "notes":  [
+
+                                  ]
+                    },
+                    {
+                        "name":  "WUS-XamlAnimatedGif",
+                        "corpus":  "Windows-universal-samples",
+                        "project":  "Samples/XamlAnimatedGif/cs/AnimatedGif.csproj",
+                        "converted":  true,
+                        "converterExit":  10,
+                        "built":  true,
+                        "buildExit":  0,
+                        "ran":  "smoke",
+                        "firstError":  null,
+                        "errorCounts":  {
+
+                                        },
+                        "unsupportedApiWarnings":  0,
+                        "smoke":  "GTK4-WINUI-SMOKE title=\"\" names=Splitter,ScenarioFrame,StatusPanel,StatusLabel,StatusBorder,StatusBlock,SampleTitle,ScenarioControl,FooterPanel,Copyright,LinksPanel,PrivacyLink,HeaderPanel,Hamburger,WindowsLogo,Header texts=Status:||XAML Animated GIF Sample|1) Animated GIFs|Â© Microsoft Corporation. All rights reserved.|||Universal Windows Platform sample",
+                        "crash":  null,
+                        "missing":  [
+
+                                    ],
+                        "notes":  [
+
+                                  ]
+                    },
+                    {
+                        "name":  "WUS-XamlBind",
+                        "corpus":  "Windows-universal-samples",
+                        "project":  "Samples/XamlBind/cs/xBindSampleCS.csproj",
+                        "converted":  true,
+                        "converterExit":  10,
+                        "built":  false,
+                        "buildExit":  1,
+                        "ran":  "not-run",
+                        "firstError":  "MSB3107: The specified project reference metadata for the reference \"xBindSampleModel/xBindSampleModel.csproj\" is missing or has an invalid value: Project",
+                        "errorCounts":  {
+                                            "MSB3107":  1
+                                        },
+                        "unsupportedApiWarnings":  0,
+                        "smoke":  null,
+                        "crash":  null,
+                        "missing":  [
+
+                                    ],
+                        "notes":  [
+
+                                  ]
+                    },
+                    {
+                        "name":  "WUS-XamlBottomUpList",
+                        "corpus":  "Windows-universal-samples",
+                        "project":  "Samples/XamlBottomUpList/cs/BottomUpList.csproj",
+                        "converted":  true,
+                        "converterExit":  10,
+                        "built":  false,
+                        "buildExit":  1,
+                        "ran":  "not-run",
+                        "firstError":  "XAML: \u0027ListView.ItemsPanel\u0027 is not a property of \u0027SDKTemplate.ChatListView\u0027. (line 41)",
+                        "errorCounts":  {
+                                            "XAML":  1
+                                        },
+                        "unsupportedApiWarnings":  0,
+                        "smoke":  null,
+                        "crash":  null,
+                        "missing":  [
+                                        "XAML:SDKTemplate.ChatListView.ListView.ItemsPanel"
+                                    ],
+                        "notes":  [
+
+                                  ]
+                    },
+                    {
+                        "name":  "WUS-XamlCloudFontIntegration",
+                        "corpus":  "Windows-universal-samples",
+                        "project":  "Samples/XamlCloudFontIntegration/cs/CloudFontIntegration.csproj",
+                        "converted":  true,
+                        "converterExit":  10,
+                        "built":  true,
+                        "buildExit":  0,
+                        "ran":  "smoke",
+                        "firstError":  null,
+                        "errorCounts":  {
+
+                                        },
+                        "unsupportedApiWarnings":  0,
+                        "smoke":  "GTK4-WINUI-SMOKE title=\"\" names=Splitter,ScenarioFrame,StatusPanel,StatusLabel,StatusBorder,StatusBlock,SampleTitle,ScenarioControl,FooterPanel,Copyright,LinksPanel,PrivacyLink,HeaderPanel,Hamburger,WindowsLogo,Header texts=Status:||XAML Integration of DirectWrite Downloadable Fonts|1) Using this sample app|2) Downloadable fonts overview|3) Document 1|4) Document 2|5) Document 3|Â© Microsoft Corporation. All rights reserved.|||Universal Windows Platform sample",
+                        "crash":  null,
+                        "missing":  [
+
+                                    ],
+                        "notes":  [
+
+                                  ]
+                    },
+                    {
+                        "name":  "WUS-XamlCommanding",
+                        "corpus":  "Windows-universal-samples",
+                        "project":  "Samples/XamlCommanding/cs/Commanding.csproj",
+                        "converted":  true,
+                        "converterExit":  10,
+                        "built":  false,
+                        "buildExit":  1,
+                        "ran":  "not-run",
+                        "firstError":  "XAML: \u0027CommandBar.SecondaryCommands\u0027 is not a property of \u0027Commanding.DynamicCommandBar\u0027. (line 72)",
+                        "errorCounts":  {
+                                            "XAML":  1
+                                        },
+                        "unsupportedApiWarnings":  0,
+                        "smoke":  null,
+                        "crash":  null,
+                        "missing":  [
+                                        "XAML:Commanding.DynamicCommandBar.CommandBar.SecondaryCommands"
+                                    ],
+                        "notes":  [
+
+                                  ]
+                    },
+                    {
+                        "name":  "WUS-XamlContextMenu",
+                        "corpus":  "Windows-universal-samples",
+                        "project":  "Samples/XamlContextMenu/cs/ContextMenu.csproj",
+                        "converted":  true,
+                        "converterExit":  10,
+                        "built":  true,
+                        "buildExit":  0,
+                        "ran":  "smoke",
+                        "firstError":  null,
+                        "errorCounts":  {
+
+                                        },
+                        "unsupportedApiWarnings":  0,
+                        "smoke":  "GTK4-WINUI-SMOKE title=\"\" names=Splitter,ScenarioFrame,StatusPanel,StatusLabel,StatusBorder,StatusBlock,SampleTitle,ScenarioControl,FooterPanel,Copyright,LinksPanel,PrivacyLink,HeaderPanel,Hamburger,WindowsLogo,Header texts=Status:||XAML Context Menu|1) ContextFlyout on an element|2) ContextFlyout in ListView|3) ContextRequested event|Â© Microsoft Corporation. All rights reserved.|||Universal Windows Platform sample",
+                        "crash":  null,
+                        "missing":  [
+
+                                    ],
+                        "notes":  [
+
+                                  ]
+                    },
+                    {
+                        "name":  "WUS-XamlCustomMediaTransportControls",
+                        "corpus":  "Windows-universal-samples",
+                        "project":  "Samples/XamlCustomMediaTransportControls/cs/CustomMediaTransportControls.csproj",
+                        "converted":  true,
+                        "converterExit":  10,
+                        "built":  false,
+                        "buildExit":  1,
+                        "ran":  "not-run",
+                        "firstError":  "CS0070: The event \u0027CustomMediaTransportControls.Liked\u0027 can only appear on the left hand side of += or -= (except when used from within the type \u0027CustomMediaTransportControls\u0027)",
+                        "errorCounts":  {
+                                            "CS0070":  1
+                                        },
+                        "unsupportedApiWarnings":  0,
+                        "smoke":  null,
+                        "crash":  null,
+                        "missing":  [
+
+                                    ],
+                        "notes":  [
+
+                                  ]
+                    },
+                    {
+                        "name":  "WUS-XamlDataVirtualization",
+                        "corpus":  "Windows-universal-samples",
+                        "project":  "Samples/XamlDataVirtualization/cs/DataVirtualization.csproj",
+                        "converted":  true,
+                        "converterExit":  10,
+                        "built":  false,
+                        "buildExit":  1,
+                        "ran":  "not-run",
+                        "firstError":  "CS0103: The name \u0027KnownLibraryId\u0027 does not exist in the current context",
+                        "errorCounts":  {
+                                            "CS0103":  4,
+                                            "CS0246":  2,
+                                            "CS1061":  2
+                                        },
+                        "unsupportedApiWarnings":  0,
+                        "smoke":  null,
+                        "crash":  null,
+                        "missing":  [
+                                        "CS0103:KnownLibraryId",
+                                        "CS0103:StorageLibrary",
+                                        "CS0246:StorageLibrary",
+                                        "CS1061:StorageFile.FolderRelativeId"
+                                    ],
+                        "notes":  [
+
+                                  ]
+                    },
+                    {
+                        "name":  "WUS-XamlDeferLoadStrategy",
+                        "corpus":  "Windows-universal-samples",
+                        "project":  "Samples/XamlDeferLoadStrategy/cs/xDeferLoadStrategy.csproj",
+                        "converted":  true,
+                        "converterExit":  10,
+                        "built":  false,
+                        "buildExit":  1,
+                        "ran":  "not-run",
+                        "firstError":  "CS0246: The type or namespace name \u0027ApplicationView\u0027 could not be found (are you missing a using directive or an assembly reference?)",
+                        "errorCounts":  {
+                                            "CS0246":  1
+                                        },
+                        "unsupportedApiWarnings":  0,
+                        "smoke":  null,
+                        "crash":  null,
+                        "missing":  [
+                                        "CS0246:ApplicationView"
+                                    ],
+                        "notes":  [
+
+                                  ]
+                    },
+                    {
+                        "name":  "WUS-XamlDragAndDrop",
+                        "corpus":  "Windows-universal-samples",
+                        "project":  "Samples/XamlDragAndDrop/cs/DragAndDropSampleManaged.csproj",
+                        "converted":  true,
+                        "converterExit":  10,
+                        "built":  false,
+                        "buildExit":  1,
+                        "ran":  "not-run",
+                        "firstError":  "CS0117: \u0027SoftwareBitmap\u0027 does not contain a definition for \u0027CreateCopyFromBuffer\u0027",
+                        "errorCounts":  {
+                                            "CS0117":  1
+                                        },
+                        "unsupportedApiWarnings":  0,
+                        "smoke":  null,
+                        "crash":  null,
+                        "missing":  [
+                                        "CS0117:SoftwareBitmap.CreateCopyFromBuffer"
+                                    ],
+                        "notes":  [
+
+                                  ]
+                    },
+                    {
+                        "name":  "WUS-XamlFocusVisuals",
+                        "corpus":  "Windows-universal-samples",
+                        "project":  "Samples/XamlFocusVisuals/cs/FocusVisuals.csproj",
+                        "converted":  true,
+                        "converterExit":  10,
+                        "built":  true,
+                        "buildExit":  0,
+                        "ran":  "smoke",
+                        "firstError":  null,
+                        "errorCounts":  {
+
+                                        },
+                        "unsupportedApiWarnings":  0,
+                        "smoke":  "GTK4-WINUI-SMOKE title=\"\" names=Main,Splitter,ScenarioFrame,HeaderPanel,WindowsLogo,Header,SampleTitle,ScenarioControl,FooterPanel,Copyright,LinksPanel,PrivacyLink,Hamburger texts=Windows platform sample|Focus Visuals Sample|Â© Microsoft Corporation. All rights reserved.||",
+                        "crash":  null,
+                        "missing":  [
+
+                                    ],
+                        "notes":  [
+
+                                  ]
+                    },
+                    {
+                        "name":  "WUS-XamlGamepadNavigation",
+                        "corpus":  "Windows-universal-samples",
+                        "project":  "Samples/XamlGamepadNavigation/cs/GamepadNavigation.csproj",
+                        "converted":  true,
+                        "converterExit":  10,
+                        "built":  false,
+                        "buildExit":  1,
+                        "ran":  "not-run",
+                        "firstError":  "CS1061: \u0027App\u0027 does not contain a definition for \u0027RequiresPointerMode\u0027 and no accessible extension method \u0027RequiresPointerMode\u0027 accepting a first argument of type \u0027App\u0027 could be found (are you missing a using directive or an assembly reference?)",
+                        "errorCounts":  {
+                                            "CS1061":  1
+                                        },
+                        "unsupportedApiWarnings":  0,
+                        "smoke":  null,
+                        "crash":  null,
+                        "missing":  [
+                                        "CS1061:App.RequiresPointerMode"
+                                    ],
+                        "notes":  [
+
+                                  ]
+                    },
+                    {
+                        "name":  "WUS-XamlListView",
+                        "corpus":  "Windows-universal-samples",
+                        "project":  "Samples/XamlListView/cs/XamlListView.csproj",
+                        "converted":  true,
+                        "converterExit":  10,
+                        "built":  false,
+                        "buildExit":  1,
+                        "ran":  "not-run",
+                        "firstError":  "XAML: The attribute \u0027Name\u0027 is not supported on a template. (line 28)",
+                        "errorCounts":  {
+                                            "XAML":  4
+                                        },
+                        "unsupportedApiWarnings":  0,
+                        "smoke":  null,
+                        "crash":  null,
+                        "missing":  [
+
+                                    ],
+                        "notes":  [
+
+                                  ]
+                    },
+                    {
+                        "name":  "WUS-XamlMasterDetail",
+                        "corpus":  "Windows-universal-samples",
+                        "project":  "Samples/XamlMasterDetail/cs/MasterDetail.csproj",
+                        "converted":  true,
+                        "converterExit":  10,
+                        "built":  false,
+                        "buildExit":  1,
+                        "ran":  "not-run",
+                        "firstError":  "CS0234: The type or namespace name \u0027DateTimeFormatting\u0027 does not exist in the namespace \u0027Windows.Globalization\u0027 (are you missing an assembly reference?)",
+                        "errorCounts":  {
+                                            "CS0234":  1,
+                                            "CS0246":  1
+                                        },
+                        "unsupportedApiWarnings":  0,
+                        "smoke":  null,
+                        "crash":  null,
+                        "missing":  [
+                                        "CS0234:Windows.Globalization.DateTimeFormatting",
+                                        "CS0246:BackRequestedEventArgs"
+                                    ],
+                        "notes":  [
+
+                                  ]
+                    },
+                    {
+                        "name":  "WUS-XamlPivot",
+                        "corpus":  "Windows-universal-samples",
+                        "project":  "Samples/XamlPivot/cs/Pivot.csproj",
+                        "converted":  true,
+                        "converterExit":  10,
+                        "built":  true,
+                        "buildExit":  0,
+                        "ran":  "smoke",
+                        "firstError":  null,
+                        "errorCounts":  {
+
+                                        },
+                        "unsupportedApiWarnings":  0,
+                        "smoke":  "GTK4-WINUI-SMOKE title=\"\" names=Main,SampleTitle,Splitter,ScenarioFrame,RootGrid,ErrorBorder,StatusBlock,StatusPanel,StatusLabel,StatusBorder,StatusBlock,ScenarioControl,FooterPanel,Copyright,LinksPanel,PrivacyLink,HeaderPanel,WindowsLogo,Header texts=Pivot|Description:|Pivot - Updated for Desktop|When headers are in \u0027Dynamic\u0027 mode, hovering a mouse over the pivot headers will show mouse flippers for easy tab switching|Pivot now supports the following keyboard behaviors",
+                        "crash":  null,
+                        "missing":  [
+
+                                    ],
+                        "notes":  [
+
+                                  ]
+                    },
+                    {
+                        "name":  "WUS-XamlStateTriggers",
+                        "corpus":  "Windows-universal-samples",
+                        "project":  "Samples/XamlStateTriggers/cs/StateTriggers.csproj",
+                        "converted":  true,
+                        "converterExit":  10,
+                        "built":  false,
+                        "buildExit":  1,
+                        "ran":  "not-run",
+                        "firstError":  "XAML: The root of a template must be a FrameworkElement, not \u0027StateTriggersSample.ItemTemplateControl\u0027. (line 62)",
+                        "errorCounts":  {
+                                            "XAML":  1
+                                        },
+                        "unsupportedApiWarnings":  0,
+                        "smoke":  null,
+                        "crash":  null,
+                        "missing":  [
+
+                                    ],
+                        "notes":  [
+
+                                  ]
+                    },
+                    {
+                        "name":  "WUS-XamlTransform3DAnimations",
+                        "corpus":  "Windows-universal-samples",
+                        "project":  "Samples/XamlTransform3DAnimations/cs/Transform3DAnimations.csproj",
+                        "converted":  true,
+                        "converterExit":  10,
+                        "built":  false,
+                        "buildExit":  1,
+                        "ran":  "not-run",
+                        "firstError":  "XAML: The root of a template must be a FrameworkElement, not \u0027Transform3DAnimations.SectionView\u0027. (line 26)",
+                        "errorCounts":  {
+                                            "XAML":  1
+                                        },
+                        "unsupportedApiWarnings":  0,
+                        "smoke":  null,
+                        "crash":  null,
+                        "missing":  [
+
+                                    ],
+                        "notes":  [
+
+                                  ]
+                    },
+                    {
+                        "name":  "WUS-XamlWebView",
+                        "corpus":  "Windows-universal-samples",
+                        "project":  "Samples/XamlWebView/cs/XamlWebView.csproj",
+                        "converted":  true,
+                        "converterExit":  10,
+                        "built":  false,
+                        "buildExit":  1,
+                        "ran":  "not-run",
+                        "firstError":  "XAML: The type \u0027WebView\u0027 was not found in Windows.UI.Xaml, Windows.UI.Xaml.Controls, Windows.UI.Xaml.Controls.Primitives, Windows.UI.Xaml.Media, Windows.UI.Xaml.Media.Imaging, Windows.UI.Xaml.Media.Animation, Windows.UI.Xaml.Media.Media3D, Windows.UI.Xaml.Shapes, Windows.UI.Xaml.Documents, Windows.UI.Xaml.Data, Windows.UI.Xaml.Input, Windows.UI.Xaml.Navigation, Windows.UI.Xaml.Automation, Windows.UI. Check the xmlns declaration and the type name. (line 35)",
+                        "errorCounts":  {
+                                            "XAML":  10
+                                        },
+                        "unsupportedApiWarnings":  0,
+                        "smoke":  null,
+                        "crash":  null,
+                        "missing":  [
+                                        "XAML:WebView"
+                                    ],
+                        "notes":  [
+
+                                  ]
+                    },
+                    {
+                        "name":  "XCG-WinUIGallery",
+                        "corpus":  "Xaml-Controls-Gallery",
+                        "project":  "WinUIGallery/WinUIGallery.csproj",
+                        "converted":  true,
+                        "converterExit":  10,
+                        "built":  false,
+                        "buildExit":  1,
+                        "ran":  "not-run",
+                        "firstError":  "NU1202: Package ColorCode.UWP 2.0.5 is not compatible with net10.0 (.NETCoreApp,Version=v10.0). Package ColorCode.UWP 2.0.5 supports: uap10.0 (UAP,Version=v10.0)",
+                        "errorCounts":  {
+                                            "NU1202":  1
+                                        },
+                        "unsupportedApiWarnings":  0,
+                        "smoke":  null,
+                        "crash":  null,
+                        "missing":  [
+
+                                    ],
+                        "notes":  [
+
+                                  ]
+                    }
+                ]
+}
