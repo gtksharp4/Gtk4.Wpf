@@ -27,7 +27,9 @@
       "Gtk4.Wpf.Conformance.Tests\\Gtk4.Wpf.Conformance.Tests.csproj",
       "Gtk4.Uwp.Xaml\\Gtk4.Uwp.Xaml.csproj",
       "Gtk4.Uwp.Conformance.Tests\\Gtk4.Uwp.Conformance.Tests.csproj",
-      "Gtk4.Uwp.Tests\\Gtk4.Uwp.Tests.csproj"
+      "Gtk4.Uwp.Tests\\Gtk4.Uwp.Tests.csproj",
+      "Gtk4.Uwp\\Gtk4.Uwp.csproj",
+      "Gtk4.UwpSample\\Gtk4.UwpSample.csproj"
     ]
   }
 }

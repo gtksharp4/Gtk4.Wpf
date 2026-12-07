@@ -46,6 +46,7 @@
 
   <ItemGroup>
     <Content Include="Package.appxmanifest" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="Properties/Default.rd.xml" />
     <Content Include="Assets\*.png" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 

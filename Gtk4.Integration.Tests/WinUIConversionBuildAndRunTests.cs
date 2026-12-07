@@ -128,13 +128,19 @@ sealed class WinUIWorkspace : IDisposable
 		string itemGroup = $"  <ItemGroup>{nl}    <PackageReference Include=\"Gtk4.WinUI\" Version=\"{version}\" />{nl}  </ItemGroup>{nl}";
 		File.WriteAllText(ProjectPath, csproj.Replace("</Project>", nl + itemGroup + "</Project>"));
 
+		WriteNuGetConfig(Root, packagesDir);
+	}
+
+	/// <summary>Writes a nuget.config into <paramref name="root"/> that resolves the layer packages from the repo feed.</summary>
+	internal static void WriteNuGetConfig(string root, string packagesDir)
+	{
 		string? vendored = FindVendoredGtkSharp(packagesDir);
 		// The shared global-packages folder is a read-only feed for third-party packages (the Windows App SDK is large).
 		// The layer's own packages keep their version while the code changes, so they come from the repo feed only.
 		string hostPackages = Environment.GetEnvironmentVariable("NUGET_PACKAGES")
 			?? Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.UserProfile), ".nuget", "packages");
 		bool hostFeed = Directory.Exists(hostPackages);
-		File.WriteAllText(Path.Combine(Root, "nuget.config"),
+		File.WriteAllText(Path.Combine(root, "nuget.config"),
 			"<?xml version=\"1.0\" encoding=\"utf-8\"?>\n" +
 			"<configuration>\n" +
 			"  <packageSources>\n" +
