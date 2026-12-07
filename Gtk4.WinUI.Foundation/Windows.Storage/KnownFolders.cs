@@ -14,7 +14,7 @@ public static class KnownFolders
 
 	public static StorageFolder VideosLibrary => Folder(Environment.SpecialFolder.MyVideos);
 
-	static StorageFolder Folder(Environment.SpecialFolder folder)
+	internal static StorageFolder Folder(Environment.SpecialFolder folder)
 	{
 		var path = Environment.GetFolderPath(folder);
 		if (string.IsNullOrEmpty(path))

@@ -277,7 +277,7 @@ public sealed class DataReader : IDisposable
 			throw new InvalidOperationException("The stream of this reader was detached.");
 	}
 
-	static Stream SourceOf(IInputStream stream) =>
+	internal static Stream SourceOf(object stream) =>
 		stream is StorageItemThumbnail thumbnail ? thumbnail.Stream
 		: stream is IStreamBacked backed ? backed.Stream
 		: stream is InMemoryRandomAccessStream memory ? memory.Stream
