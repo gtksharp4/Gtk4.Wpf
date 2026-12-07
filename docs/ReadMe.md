@@ -7,6 +7,7 @@ The repository front page is [`../ReadMe.md`](../ReadMe.md). This is the index o
 - [`Repository ReadMe.md`](Main.md): what the project is, the packages, build and test commands.
 - [`article-wpf-to-gtk4-forms.md`](article-wpf-to-gtk4-forms.md): walkthrough of running an existing WPF app on GTK 4 with `Gtk4.Wpf`.
 - [`article-winui-to-gtk4.md`](article-winui-to-gtk4.md): walkthrough of running an existing WinUI 3 app on GTK 4 with `Gtk4.WinUI`.
+- [`article-uwp-to-gtk4.md`](article-uwp-to-gtk4.md): walkthrough of running an existing UWP app on GTK 4 with `Gtk4.Uwp` (SDK-style and classic projects, WinUI 2, app model, platform coverage).
 
 ## WPF layer
 

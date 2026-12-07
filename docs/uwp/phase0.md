@@ -48,10 +48,24 @@ Checked out locally under `samples/` for the census; CI's recursive checkout lea
 | `samples/Xaml-Controls-Gallery` | microsoft/Xaml-Controls-Gallery (the repository now redirects to microsoft/WinUI-Gallery), branch `winui2` | `820a8e971adbf88ee587b805a9c9d5bc29c01a73` (2023-10-18) | the UWP + WinUI 2 era of the gallery: one classic project `WinUIGallery.csproj` (`AppUIBasics`, 151 C# files, 124 XAML files, `TargetPlatformVersion` 10.0.18362) |
 | `samples/Windows-appsample-customers-orders-database` | microsoft/Windows-appsample-customers-orders-database | `40894c4f8659a958e2a23fdd1c3f0bf51a21b0b8` (2022-04-20) | **not master**: master was migrated to WinUI 3 on 2022-04-28; this is the last UWP commit. `Contoso.App` (UWP, WCT `DataGrid`, WinUI 2, EF Core Sqlite, Microsoft.Graph) |
 
-`Windows Template Studio` UWP templates and the VS "Blank App (Universal Windows)" template were not part of phase 0:
-Template Studio is a Visual Studio extension (not available offline here). The Blank App was the first integration
-target and runs through the gate in the shape of the repository fixtures (wave 1); the pristine Visual Studio templates
-(classic and .NET 9) have not been run through it.
+`Windows Template Studio` UWP templates and the VS "Blank App (Universal Windows)" template were not part of phase 0.
+The Blank App was the first integration target and runs through the gate in the shape of the repository fixtures
+(wave 1). Whether the pristine Visual Studio templates can be used as gate fixtures was checked in wave 3:
+
+- **No `dotnet new` template exists for UWP.** `dotnet new list` offers WinUI 3 templates only; `dotnet new search uwp`
+  finds third-party packages (Uno, Xamarin.Forms and hobby templates), none of them Microsoft's Blank App, so none is a
+  pristine fixture. Both UWP shapes (classic, and the .NET 9 `UseUwp` one) come from Visual Studio's "Blank App" item
+  template, not from the SDK.
+- **The classic template ships with Visual Studio's "Universal Windows Platform development" workload**, which is not
+  installed on the build machine; Template Studio is a Visual Studio extension from its marketplace.
+
+What would be needed to add them as gate fixtures: on a machine with that workload, create the Blank App in both shapes,
+copy the generated project folders (project file, `App.xaml*`, `MainPage.xaml*`, `Assets/`, `Properties/`,
+`Package.appxmanifest`) into `Gtk4.Integration.Tests/Resources/` next to `UwpNet9`, and add one case each to
+`UwpConversionBuildAndRunTests` that adds the `Gtk4.Uwp` reference, converts, builds and runs with
+`GTK4_WINUI_SMOKE=1`. The fixtures are Microsoft template output, so check their licence terms before committing them.
+Until then the gate runs the repository's Blank App fixtures, which are the template's code in the converter's output
+shape.
 
 ## Census
 

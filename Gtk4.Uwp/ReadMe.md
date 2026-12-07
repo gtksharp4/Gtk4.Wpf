@@ -15,6 +15,8 @@ own.
 - **Converter:** a classic (non-SDK) UWP project becomes an SDK-style `net10.0` project; an SDK-style UWP project
   collapses its target framework. What cannot be carried over is reported as `GTK4UWP101` to `GTK4UWP106`.
 
+Walkthrough: [docs/article-uwp-to-gtk4.md](../docs/article-uwp-to-gtk4.md).
+
 Plan and progress: [docs/plans/uwp-on-gtk4.md](../docs/plans/uwp-on-gtk4.md). Limits of this version:
 [docs/uwp/unsupported-apis.md](../docs/uwp/unsupported-apis.md) and [docs/uwp/support-matrix.md](../docs/uwp/support-matrix.md).
 
