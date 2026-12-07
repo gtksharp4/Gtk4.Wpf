@@ -10,6 +10,7 @@ Microsoft.UI.Content/ContentDeferral.cs
 Microsoft.UI.Content/ContentEnums.cs
 Microsoft.UI.Content/ContentEventArgs.cs
 Microsoft.UI.Content/ContentIsland.Automation.cs
+Microsoft.UI.Content/ContentIsland.Extras.cs
 Microsoft.UI.Content/ContentIsland.Window.cs
 Microsoft.UI.Content/ContentIsland.cs
 Microsoft.UI.Content/ContentIslandEnvironment.cs
@@ -23,9 +24,11 @@ Microsoft.UI.Content/DesktopAttachedSiteBridge.cs
 Microsoft.UI.Content/DesktopChildSiteBridge.cs
 Microsoft.UI.Content/DesktopPopupSiteBridge.cs
 Microsoft.UI.Content/DesktopSiteBridge.cs
+Microsoft.UI.Input.Interop/PenDeviceInterop.cs
 Microsoft.UI.Input/DragDrop/DragDropManager.cs
 Microsoft.UI.Input/DragDrop/DragDropTypes.cs
 Microsoft.UI.Input/DragDrop/DragOperation.cs
+Microsoft.UI.Input/InputCursor.Core.cs
 Microsoft.UI.Input/InputCursor.cs
 Microsoft.UI.Input/InputCursorResources.cs
 Microsoft.UI.Input/InputEnums.cs
@@ -36,8 +39,10 @@ Microsoft.UI.Input/InputKeyboardSource.cs
 Microsoft.UI.Input/InputLightDismissAction.cs
 Microsoft.UI.Input/InputNonClientPointerSource.cs
 Microsoft.UI.Input/InputPointerSource.cs
+Microsoft.UI.Input/InputPreTranslateKeyboardSource.cs
 Microsoft.UI.Input/PointerPredictor.cs
 Microsoft.UI.System/ThemeSettings.cs
+Microsoft.UI.Windowing/AppWindow.Create.cs
 Microsoft.UI.Windowing/AppWindow.ZOrder.cs
 Microsoft.UI.Windowing/AppWindow.cs
 Microsoft.UI.Windowing/AppWindowTitleBar.Theme.cs
@@ -47,6 +52,7 @@ Microsoft.UI.Windowing/DisplayArea.cs
 Microsoft.UI.Windowing/DisplayAreaWatcher.cs
 Microsoft.UI.Windowing/Enums.cs
 Microsoft.UI.Windowing/Presenters.cs
+Microsoft.UI.Windowing/StartupState.cs
 Microsoft.UI.Xaml.Controls.AnimatedVisuals/AnimatedBackVisualSource.cs
 Microsoft.UI.Xaml.Controls.AnimatedVisuals/AnimatedChevronDownSmallVisualSource.cs
 Microsoft.UI.Xaml.Controls.AnimatedVisuals/AnimatedChevronRightDownSmallVisualSource.cs
@@ -57,6 +63,7 @@ Microsoft.UI.Xaml.Controls.AnimatedVisuals/AnimatedSettingsVisualSource.cs
 Microsoft.UI.Xaml.Controls.Primitives/ColumnMajorUniformToLargestGridLayout.cs
 Microsoft.UI.Xaml.Controls.Primitives/CornerRadiusConverters.cs
 Microsoft.UI.Xaml.Controls.Primitives/InfoBarPanel.cs
+Microsoft.UI.Xaml.Controls.Primitives/MonochromaticOverlayPresenter.cs
 Microsoft.UI.Xaml.Controls.Primitives/ScrollControllerTypes.cs
 Microsoft.UI.Xaml.Controls.Primitives/ScrollPresenter.cs
 Microsoft.UI.Xaml.Controls.Primitives/SnapPoints.cs
@@ -64,19 +71,23 @@ Microsoft.UI.Xaml.Controls.Primitives/TabViewListView.cs
 Microsoft.UI.Xaml.Controls/AnimatedIcon.Source.cs
 Microsoft.UI.Xaml.Controls/AnimatedIcon.cs
 Microsoft.UI.Xaml.Controls/AnimatedIconSource.cs
+Microsoft.UI.Xaml.Controls/AnimatedVisualPlayer.Dynamic.cs
 Microsoft.UI.Xaml.Controls/AnimatedVisualPlayer.cs
 Microsoft.UI.Xaml.Controls/AnnotatedScrollBar.cs
 Microsoft.UI.Xaml.Controls/BreadcrumbBar.cs
 Microsoft.UI.Xaml.Controls/Expander.Members.cs
 Microsoft.UI.Xaml.Controls/Expander.Template.cs
 Microsoft.UI.Xaml.Controls/Expander.cs
+Microsoft.UI.Xaml.Controls/HasValidationErrorsChangedEventArgs.cs
 Microsoft.UI.Xaml.Controls/IAnimatedVisual.cs
+Microsoft.UI.Xaml.Controls/IAnimatedVisualSource3.cs
 Microsoft.UI.Xaml.Controls/IKeyIndexMapping.cs
 Microsoft.UI.Xaml.Controls/InfoBadge.cs
 Microsoft.UI.Xaml.Controls/InfoBar.Icon.cs
 Microsoft.UI.Xaml.Controls/InfoBar.Members.cs
 Microsoft.UI.Xaml.Controls/InfoBar.Template.cs
 Microsoft.UI.Xaml.Controls/InfoBar.cs
+Microsoft.UI.Xaml.Controls/InputPropertyAttribute.cs
 Microsoft.UI.Xaml.Controls/ItemCollectionTransitions.cs
 Microsoft.UI.Xaml.Controls/ItemContainer.cs
 Microsoft.UI.Xaml.Controls/ItemsRepeater.Realized.cs
@@ -117,6 +128,7 @@ Microsoft.UI.Xaml.Controls/TabViewTearOut.cs
 Microsoft.UI.Xaml.Controls/TabViewTypes.cs
 Microsoft.UI.Xaml.Controls/TeachingTip.Members.cs
 Microsoft.UI.Xaml.Controls/TeachingTip.cs
+Microsoft.UI.Xaml.Controls/TeachingTipClosingEventArgs.Deferral.cs
 Microsoft.UI.Xaml.Controls/TeachingTipTypes.cs
 Microsoft.UI.Xaml.Controls/TitleBar.Members.cs
 Microsoft.UI.Xaml.Controls/TitleBar.cs
@@ -126,6 +138,7 @@ Microsoft.UI.Xaml.Controls/WebView2.cs
 Microsoft.UI.Xaml.CustomAttributes/MuxAttributes.cs
 Microsoft.UI.Xaml.Media/BackdropFallback.cs
 Microsoft.UI.Xaml.Media/RadialGradientBrush.InterpolationSpace.cs
+Microsoft.UI.Xaml.Media/SystemBackdrop.Members.cs
 Microsoft.UI.Xaml.Settings/XamlOptionalChanges.cs
 Microsoft.UI.Xaml.XamlTypeInfo/XamlControlsXamlMetaDataProvider.cs
 Microsoft.UI.Xaml/ResourceManagerRequestedEventArgs.cs

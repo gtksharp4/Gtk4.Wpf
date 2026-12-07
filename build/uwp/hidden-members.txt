@@ -12,11 +12,13 @@ Windows.UI.Core.KeyEventArgs.KeyEventArgs
 Windows.UI.Core.KeyEventArgs.Timestamp
 Windows.UI.Core.PointerEventArgs.GetIntermediateTransformedPoints
 Windows.UI.Input.IPointerPointTransform.TryTransformBounds
+Windows.UI.Input.PointerPoint.GetTransformedPoint
 Windows.UI.Input.PointerPoint.PointerDeviceType
 Windows.UI.Text.RichEditTextDocument.GetMathMode
 Windows.UI.Xaml.Controls.ColorPicker.Orientation
 Windows.UI.Xaml.Controls.ColorPicker.OrientationProperty
 Windows.UI.Xaml.Controls.CommandBarFlyout.AlwaysExpanded
+Windows.UI.Xaml.Controls.IconSource.CreateIconElement
 Windows.UI.Xaml.Controls.NavigationView.Collapse
 Windows.UI.Xaml.Controls.NavigationView.Expand
 Windows.UI.Xaml.Controls.NavigationView.FooterMenuItems
@@ -65,14 +67,22 @@ Windows.UI.Xaml.Hosting.WindowsXamlManager.GetForCurrentThread
 Windows.UI.Xaml.Input.AccessKeyManager.EnterDisplayMode
 Windows.UI.Xaml.Markup.IComponentConnector.GetBindingConnector
 Windows.UI.Xaml.Markup.IXamlType.BoxedType
+Windows.UI.Xaml.Markup.XamlBindingHelper.SetPropertyFromColor
+Windows.UI.Xaml.Markup.XamlBindingHelper.SetPropertyFromCornerRadius
+Windows.UI.Xaml.Markup.XamlBindingHelper.SetPropertyFromThickness
 Windows.UI.Xaml.Media.CompositionTarget.GetCompositorForCurrentThread
 Windows.UI.Xaml.Setter.ValueProperty
 Windows.UI.Xaml.UIElement.Focus
 Windows.UI.Xaml.UIElement.FocusState
+Windows.UI.Xaml.UIElement.FocusStateProperty
+Windows.UI.Xaml.UIElement.GetVisualInternal
 Windows.UI.Xaml.UIElement.IsTabStop
 Windows.UI.Xaml.UIElement.IsTabStopProperty
+Windows.UI.Xaml.UIElement.RasterizationScale
 Windows.UI.Xaml.UIElement.TabIndex
 Windows.UI.Xaml.UIElement.TabIndexProperty
+Windows.UI.Xaml.UIElement.UseSystemFocusVisuals
+Windows.UI.Xaml.UIElement.UseSystemFocusVisualsProperty
 Windows.UI.Xaml.UIElement.XYFocusDown
 Windows.UI.Xaml.UIElement.XYFocusDownProperty
 Windows.UI.Xaml.UIElement.XYFocusLeft
@@ -81,7 +91,6 @@ Windows.UI.Xaml.UIElement.XYFocusRight
 Windows.UI.Xaml.UIElement.XYFocusRightProperty
 Windows.UI.Xaml.UIElement.XYFocusUp
 Windows.UI.Xaml.UIElement.XYFocusUpProperty
-Windows.UI.Xaml.UIElement.GetVisualInternal
 seal Windows.System.DispatcherQueueSynchronizationContext
 seal Windows.UI.Xaml.Controls.ItemsWrapGrid
 seal Windows.UI.Xaml.Controls.ProgressRing

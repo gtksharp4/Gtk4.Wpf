@@ -64,8 +64,37 @@ public sealed class DatePickerFlyoutItem : DependencyObject, global::Microsoft.U
 	public string GetStringRepresentation() => PrimaryText;
 
 	static global::Microsoft.UI.Xaml.Data.ICustomProperty Text(string name, Func<object, object> get,
-		Action<object, object> set) =>
-		new global::Microsoft.UI.Xaml.Data.BindableCustomProperty(true, true, name, typeof(string), get, set, null!, null!);
+		Action<object, object> set) => new TextProperty(name, get, set);
+
+	/// <summary>A read-write string property described by delegates (BindableCustomProperty is WinUI 3 only).</summary>
+	sealed class TextProperty : global::Microsoft.UI.Xaml.Data.ICustomProperty
+	{
+		readonly Func<object, object> _get;
+		readonly Action<object, object> _set;
+
+		public TextProperty(string name, Func<object, object> get, Action<object, object> set)
+		{
+			Name = name;
+			_get = get;
+			_set = set;
+		}
+
+		public bool CanRead => true;
+
+		public bool CanWrite => true;
+
+		public string Name { get; }
+
+		public Type Type => typeof(string);
+
+		public object GetValue(object target) => _get(target);
+
+		public void SetValue(object target, object value) => _set(target, value);
+
+		public object GetIndexedValue(object target, object index) => throw new NotSupportedException();
+
+		public void SetIndexedValue(object target, object value, object index) => throw new NotSupportedException();
+	}
 
 	/// <summary>The row of the list shows the primary text, with the secondary one dimmed after it.</summary>
 	public override string ToString() => PrimaryText;

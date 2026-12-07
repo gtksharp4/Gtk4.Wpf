@@ -5,7 +5,11 @@ using Microsoft.UI.Xaml.Controls;
 namespace Microsoft.UI.Xaml.Automation.Peers;
 
 /// <summary>The peer of a <see cref="TreeViewList"/>: a list peer whose item peers are the tree rows by data.</summary>
+#if GTK4_UWP
+public class TreeViewListAutomationPeer : SelectorAutomationPeer
+#else
 public class TreeViewListAutomationPeer : ListViewAutomationPeer
+#endif
 {
 	public TreeViewListAutomationPeer(TreeViewList owner) : base(owner)
 	{
@@ -13,8 +17,10 @@ public class TreeViewListAutomationPeer : ListViewAutomationPeer
 
 	protected override string GetClassNameCore() => nameof(TreeViewList);
 
+#if !GTK4_UWP
 	protected override ItemAutomationPeer OnCreateItemAutomationPeer(object item) =>
 		new TreeViewItemDataAutomationPeer(item, this);
+#endif
 }
 
 /// <summary>

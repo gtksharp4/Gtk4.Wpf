@@ -59,17 +59,9 @@ Windows.Devices.Enumeration.DeviceInformation | device enumeration has no portab
 Windows.Devices.Enumeration.DeviceWatcher | device enumeration has no portable GTK equivalent
 Windows.Devices.Enumeration.DeviceInformationUpdate | device enumeration has no portable GTK equivalent
 Windows.Storage.Streams.DataWriter | the binary stream writer is not implemented in wave 1
-Windows.ApplicationModel.Background.IBackgroundTaskInstance | background tasks need the Windows background execution host
-Windows.ApplicationModel.Background.BackgroundTaskRegistration | background tasks need the Windows background execution host
-Windows.ApplicationModel.Background.IBackgroundTask | background tasks need the Windows background execution host
 Windows.ApplicationModel.Background.BackgroundTaskBuilder | background tasks need the Windows background execution host
-Windows.ApplicationModel.Background.BackgroundTaskCompletedEventArgs | background tasks need the Windows background execution host
-Windows.ApplicationModel.Background.BackgroundTaskCancellationReason | background tasks need the Windows background execution host
-Windows.ApplicationModel.Background.IBackgroundTaskRegistration | background tasks need the Windows background execution host
 Windows.ApplicationModel.Background.BackgroundExecutionManager | background tasks need the Windows background execution host
-Windows.ApplicationModel.Background.BackgroundTaskDeferral | background tasks need the Windows background execution host
 Windows.ApplicationModel.Background.BackgroundAccessStatus | background tasks need the Windows background execution host
-Windows.ApplicationModel.Background.BackgroundTaskCompletedEventHandler | background tasks need the Windows background execution host
 Windows.Security.Cryptography.CryptographicBuffer | the cryptographic buffer helpers are not implemented in wave 1; use System.Security.Cryptography
 Windows.Security.Cryptography.BinaryStringEncoding | the cryptographic buffer helpers are not implemented in wave 1; use System.Security.Cryptography
 Windows.Data.Xml.Dom.XmlDocument | the WinRT XML DOM is not implemented; use System.Xml

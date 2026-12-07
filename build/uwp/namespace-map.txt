@@ -88,6 +88,7 @@ only Microsoft.UI.Input.FocusNavigationRequest
 only Microsoft.UI.Input.FocusNavigationRequestEventArgs
 only Microsoft.UI.Input.FocusNavigationResult
 only Microsoft.UI.Input.InputCursor
+only Microsoft.UI.Input.InputCustomCursor
 only Microsoft.UI.Input.InputDesktopNamedResourceCursor
 only Microsoft.UI.Input.InputDesktopResourceCursor
 only Microsoft.UI.Input.InputFocusController
@@ -99,8 +100,10 @@ only Microsoft.UI.Input.InputNonClientPointerSource
 only Microsoft.UI.Input.InputObject
 only Microsoft.UI.Input.InputPointerSource
 only Microsoft.UI.Input.InputPointerSourceDeviceKinds
+only Microsoft.UI.Input.InputPreTranslateKeyboardSource
 only Microsoft.UI.Input.InputSystemCursor
 only Microsoft.UI.Input.InputSystemCursorShape
+only Microsoft.UI.Input.Interop.PenDeviceInterop
 only Microsoft.UI.Input.MoveSizeOperation
 only Microsoft.UI.Input.NonClientCaptionTappedEventArgs
 only Microsoft.UI.Input.NonClientPointerEventArgs
@@ -112,6 +115,7 @@ only Microsoft.UI.Input.VirtualKeyStates
 only Microsoft.UI.Input.WindowRectChangedEventArgs
 only Microsoft.UI.Input.WindowRectChangingEventArgs
 only Microsoft.UI.System.ThemeSettings
+only Microsoft.UI.Text.TextApiContract
 only Microsoft.UI.Win32Interop
 only Microsoft.UI.Windowing.AppWindow
 only Microsoft.UI.Windowing.AppWindowChangedEventArgs
@@ -148,6 +152,7 @@ only Microsoft.UI.Xaml.Automation.Peers.SplitMenuFlyoutItemAutomationPeer
 only Microsoft.UI.Xaml.Automation.Peers.TabViewAutomationPeer
 only Microsoft.UI.Xaml.Automation.Peers.TabViewItemAutomationPeer
 only Microsoft.UI.Xaml.Automation.Peers.TeachingTipAutomationPeer
+only Microsoft.UI.Xaml.Automation.Peers.TreeViewItemDataAutomationPeer
 only Microsoft.UI.Xaml.Automation.Peers.WebView2AutomationPeer
 only Microsoft.UI.Xaml.Controls.AnimatedIcon
 only Microsoft.UI.Xaml.Controls.AnimatedIconSource
@@ -174,10 +179,13 @@ only Microsoft.UI.Xaml.Controls.Expander
 only Microsoft.UI.Xaml.Controls.ExpanderCollapsedEventArgs
 only Microsoft.UI.Xaml.Controls.ExpanderExpandingEventArgs
 only Microsoft.UI.Xaml.Controls.ExpanderTemplateSettings
+only Microsoft.UI.Xaml.Controls.HasValidationErrorsChangedEventArgs
 only Microsoft.UI.Xaml.Controls.IAnimatedVisual
 only Microsoft.UI.Xaml.Controls.IAnimatedVisual2
 only Microsoft.UI.Xaml.Controls.IAnimatedVisualSource
 only Microsoft.UI.Xaml.Controls.IAnimatedVisualSource2
+only Microsoft.UI.Xaml.Controls.IAnimatedVisualSource3
+only Microsoft.UI.Xaml.Controls.IDynamicAnimatedVisualSource
 only Microsoft.UI.Xaml.Controls.IKeyIndexMapping
 only Microsoft.UI.Xaml.Controls.ImageIcon
 only Microsoft.UI.Xaml.Controls.ImageIconSource
@@ -190,6 +198,7 @@ only Microsoft.UI.Xaml.Controls.InfoBarClosedEventArgs
 only Microsoft.UI.Xaml.Controls.InfoBarClosingEventArgs
 only Microsoft.UI.Xaml.Controls.InfoBarSeverity
 only Microsoft.UI.Xaml.Controls.InfoBarTemplateSettings
+only Microsoft.UI.Xaml.Controls.InputPropertyAttribute
 only Microsoft.UI.Xaml.Controls.ItemCollectionTransition
 only Microsoft.UI.Xaml.Controls.ItemCollectionTransitionCompletedEventArgs
 only Microsoft.UI.Xaml.Controls.ItemCollectionTransitionOperation
@@ -240,6 +249,7 @@ only Microsoft.UI.Xaml.Controls.Primitives.CornerRadiusToThicknessConverterKind
 only Microsoft.UI.Xaml.Controls.Primitives.IScrollController
 only Microsoft.UI.Xaml.Controls.Primitives.IScrollControllerPanningInfo
 only Microsoft.UI.Xaml.Controls.Primitives.InfoBarPanel
+only Microsoft.UI.Xaml.Controls.Primitives.MonochromaticOverlayPresenter
 only Microsoft.UI.Xaml.Controls.Primitives.NavigationViewItemPresenterTemplateSettings
 only Microsoft.UI.Xaml.Controls.Primitives.RepeatedScrollSnapPoint
 only Microsoft.UI.Xaml.Controls.Primitives.RepeatedZoomSnapPoint
@@ -395,6 +405,7 @@ only Microsoft.Windows.AppNotifications.Builder.AppNotificationProgressBar
 only Microsoft.Windows.AppNotifications.Builder.AppNotificationScenario
 only Microsoft.Windows.AppNotifications.Builder.AppNotificationSoundEvent
 only Microsoft.Windows.AppNotifications.Builder.AppNotificationTextProperties
+only Microsoft.Windows.ApplicationModel.Background.BackgroundTaskBuilder
 only Microsoft.Windows.ApplicationModel.Background.BackgroundTaskContract
 only Microsoft.Windows.ApplicationModel.DynamicDependency.AddPackageDependencyOptions
 only Microsoft.Windows.ApplicationModel.DynamicDependency.Bootstrap
@@ -515,6 +526,7 @@ only Microsoft.Windows.System.Power.UserPresenceStatus
 onlyns Microsoft.UI.Composition.SystemBackdrops
 onlyns Microsoft.UI.Content
 onlyns Microsoft.UI.Input.DragDrop
+onlyns Microsoft.UI.Input.Interop
 onlyns Microsoft.UI.System
 onlyns Microsoft.UI.Windowing
 onlyns Microsoft.UI.Xaml.Controls.AnimatedVisuals
@@ -552,6 +564,7 @@ ambiguous ApplicationDataContainer
 ambiguous ApplicationDataCreateDisposition
 ambiguous ApplicationDataLocality
 ambiguous ApplicationLanguages
+ambiguous BackgroundTaskBuilder
 ambiguous BatteryStatus
 ambiguous BindableCustomProperty
 ambiguous CameraCaptureUI

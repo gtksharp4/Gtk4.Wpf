@@ -17,34 +17,34 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 
 | Namespace | Implemented | Partial | Unsupported |
 |---|---|---|---|
-| `Windows.ApplicationModel.Activation` | 5 | 6 | 105 |
-| `Windows.UI.Core` | 15 | 4 | 32 |
+| `Windows.ApplicationModel.Activation` | 7 | 6 | 103 |
+| `Windows.UI.Core` | 17 | 4 | 30 |
 | `Windows.UI.Core.AnimationMetrics` | 0 | 0 | 10 |
 | `Windows.UI.Core.Preview` | 0 | 0 | 3 |
-| `Windows.UI.Xaml` | 115 | 12 | 3 |
+| `Windows.UI.Xaml` | 121 | 6 | 3 |
 | `Windows.UI.Xaml.Automation` | 48 | 0 | 0 |
-| `Windows.UI.Xaml.Automation.Peers` | 88 | 7 | 8 |
+| `Windows.UI.Xaml.Automation.Peers` | 96 | 1 | 6 |
 | `Windows.UI.Xaml.Automation.Provider` | 36 | 0 | 0 |
 | `Windows.UI.Xaml.Automation.Text` | 2 | 0 | 0 |
-| `Windows.UI.Xaml.Controls` | 270 | 40 | 74 |
+| `Windows.UI.Xaml.Controls` | 305 | 10 | 69 |
 | `Windows.UI.Xaml.Controls.Maps` | 0 | 0 | 69 |
-| `Windows.UI.Xaml.Controls.Primitives` | 75 | 3 | 1 |
+| `Windows.UI.Xaml.Controls.Primitives` | 78 | 0 | 1 |
 | `Windows.UI.Xaml.Core.Direct` | 0 | 0 | 6 |
 | `Windows.UI.Xaml.Data` | 24 | 0 | 0 |
-| `Windows.UI.Xaml.Documents` | 16 | 6 | 7 |
+| `Windows.UI.Xaml.Documents` | 19 | 4 | 6 |
 | `Windows.UI.Xaml.Hosting` | 6 | 1 | 10 |
-| `Windows.UI.Xaml.Input` | 58 | 3 | 0 |
+| `Windows.UI.Xaml.Input` | 60 | 1 | 0 |
 | `Windows.UI.Xaml.Interop` | 4 | 0 | 0 |
-| `Windows.UI.Xaml.Markup` | 16 | 1 | 2 |
-| `Windows.UI.Xaml.Media` | 63 | 10 | 18 |
-| `Windows.UI.Xaml.Media.Animation` | 84 | 11 | 0 |
-| `Windows.UI.Xaml.Media.Imaging` | 13 | 2 | 1 |
+| `Windows.UI.Xaml.Markup` | 17 | 0 | 2 |
+| `Windows.UI.Xaml.Media` | 72 | 1 | 18 |
+| `Windows.UI.Xaml.Media.Animation` | 95 | 0 | 0 |
+| `Windows.UI.Xaml.Media.Imaging` | 16 | 0 | 0 |
 | `Windows.UI.Xaml.Media.Media3D` | 4 | 0 | 0 |
 | `Windows.UI.Xaml.Navigation` | 11 | 0 | 1 |
-| `Windows.UI.Xaml.Printing` | 5 | 3 | 0 |
+| `Windows.UI.Xaml.Printing` | 8 | 0 | 0 |
 | `Windows.UI.Xaml.Resources` | 1 | 0 | 0 |
 | `Windows.UI.Xaml.Shapes` | 6 | 1 | 0 |
-| **Total** | 965 | 110 | 350 |
+| **Total** | 1053 | 35 | 337 |
 
 ## Windows.ApplicationModel.Activation
 
@@ -59,7 +59,7 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `AppointmentsProviderReplaceAppointmentActivatedEventArgs` | class | unsupported |  |  |
 | `AppointmentsProviderShowAppointmentDetailsActivatedEventArgs` | class | unsupported |  |  |
 | `AppointmentsProviderShowTimeFrameActivatedEventArgs` | class | unsupported |  |  |
-| `BackgroundActivatedEventArgs` | class | unsupported |  |  |
+| `BackgroundActivatedEventArgs` | class | implemented | 1 of 1 |  |
 | `BarcodeScannerPreviewActivatedEventArgs` | class | unsupported |  |  |
 | `CachedFileUpdaterActivatedEventArgs` | class | unsupported |  |  |
 | `CameraSettingsActivatedEventArgs` | class | unsupported |  |  |
@@ -91,7 +91,7 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `IAppointmentsProviderReplaceAppointmentActivatedEventArgs` | interface | unsupported |  |  |
 | `IAppointmentsProviderShowAppointmentDetailsActivatedEventArgs` | interface | unsupported |  |  |
 | `IAppointmentsProviderShowTimeFrameActivatedEventArgs` | interface | unsupported |  |  |
-| `IBackgroundActivatedEventArgs` | interface | unsupported |  |  |
+| `IBackgroundActivatedEventArgs` | interface | implemented | 1 of 1 |  |
 | `IBarcodeScannerPreviewActivatedEventArgs` | interface | unsupported |  |  |
 | `ICachedFileUpdaterActivatedEventArgs` | interface | unsupported |  |  |
 | `ICameraSettingsActivatedEventArgs` | interface | unsupported |  |  |
@@ -180,8 +180,8 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `CoreAcceleratorKeyEventType` | enum | unsupported |  |  |
 | `CoreAcceleratorKeys` | class | unsupported |  |  |
 | `CoreComponentInputSource` | class | unsupported |  |  |
-| `CoreCursor` | class | unsupported |  |  |
-| `CoreCursorType` | enum | unsupported |  |  |
+| `CoreCursor` | class | implemented | 3 of 3 |  |
+| `CoreCursorType` | enum | implemented | 17 of 17 |  |
 | `CoreDispatcher` | class | implemented | 11 of 11 |  |
 | `CoreDispatcherPriority` | enum | implemented | 5 of 5 |  |
 | `CoreIndependentInputFilters` | enum | unsupported |  |  |
@@ -267,11 +267,11 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `CornerRadius` | struct | implemented | 7 of 7 |  |
 | `CreateDefaultValueCallback` | delegate | implemented | 4 of 4 |  |
 | `DataContextChangedEventArgs` | class | implemented | 2 of 2 |  |
-| `DataTemplate` | class | partial | 5 of 7 | `GetElement`, `RecycleElement` |
+| `DataTemplate` | class | implemented | 7 of 7 |  |
 | `DataTemplateKey` | class | implemented | 3 of 3 |  |
 | `DebugSettings` | class | partial | 5 of 7 | `EnableRedrawRegions`, `IsOverdrawHeatMapEnabled` |
 | `DependencyObject` | class | implemented | 8 of 8 |  |
-| `DependencyObjectCollection` | class | partial | 13 of 14 | `ListItem` |
+| `DependencyObjectCollection` | class | implemented | 14 of 14 |  |
 | `DependencyProperty` | class | implemented | 4 of 4 |  |
 | `DependencyPropertyChangedCallback` | delegate | implemented | 4 of 4 |  |
 | `DependencyPropertyChangedEventArgs` | class | implemented | 3 of 3 |  |
@@ -310,7 +310,7 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `FontNumeralAlignment` | enum | implemented | 4 of 4 |  |
 | `FontNumeralStyle` | enum | implemented | 4 of 4 |  |
 | `FontVariants` | enum | implemented | 7 of 7 |  |
-| `FrameworkElement` | class | partial | 56 of 69 | `ActualHeightProperty`, `ActualWidthProperty`, `DeferTree`, `FocusVisualMargin`, `FocusVisualMarginProperty`, `FocusVisualPrimaryBrush`, `FocusVisualPrimaryBrushProperty`, `FocusVisualPrimaryThickness`, `FocusVisualPrimaryThicknessProperty`, `FocusVisualSecondaryBrush`, `FocusVisualSecondaryBrushProperty`, `FocusVisualSecondaryThickness`, `FocusVisualSecondaryThicknessProperty` |
+| `FrameworkElement` | class | partial | 68 of 69 | `DeferTree` |
 | `FrameworkTemplate` | class | implemented | 0 of 0 |  |
 | `FrameworkView` | class | unsupported |  |  |
 | `FrameworkViewSource` | class | unsupported |  |  |
@@ -329,14 +329,14 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `PropertyMetadata` | class | implemented | 8 of 8 |  |
 | `PropertyPath` | class | implemented | 2 of 2 |  |
 | `RectHelper` | class | implemented | 13 of 13 |  |
-| `ResourceDictionary` | class | partial | 15 of 18 | `Add`, `Contains`, `CopyTo` |
+| `ResourceDictionary` | class | implemented | 18 of 18 |  |
 | `RoutedEvent` | class | implemented | 0 of 0 |  |
 | `RoutedEventArgs` | class | implemented | 2 of 2 |  |
 | `RoutedEventHandler` | delegate | implemented | 4 of 4 |  |
 | `ScalarTransition` | class | implemented | 2 of 2 |  |
 | `Setter` | class | implemented | 5 of 5 |  |
 | `SetterBase` | class | implemented | 1 of 1 |  |
-| `SetterBaseCollection` | class | partial | 13 of 14 | `ListItem` |
+| `SetterBaseCollection` | class | implemented | 14 of 14 |  |
 | `SizeChangedEventArgs` | class | implemented | 2 of 2 |  |
 | `SizeChangedEventHandler` | delegate | implemented | 4 of 4 |  |
 | `SizeHelper` | class | implemented | 3 of 3 |  |
@@ -355,10 +355,10 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `TextWrapping` | enum | implemented | 4 of 4 |  |
 | `Thickness` | struct | implemented | 7 of 7 |  |
 | `TriggerAction` | class | implemented | 0 of 0 |  |
-| `TriggerActionCollection` | class | partial | 12 of 13 | `ListItem` |
+| `TriggerActionCollection` | class | implemented | 13 of 13 |  |
 | `TriggerBase` | class | implemented | 0 of 0 |  |
-| `TriggerCollection` | class | partial | 11 of 12 | `ListItem` |
-| `UIElement` | class | partial | 179 of 191 | `ActualOffset`, `CanBeScrollAnchor`, `CanBeScrollAnchorProperty`, `CancelDirectManipulations`, `Clip`, `ClipProperty`, `ManipulationStartingEvent`, `PointerCapturesProperty`, `PopulatePropertyInfo`, `RegisterAsScrollPort`, `TryStartDirectManipulation`, `UIContext` |
+| `TriggerCollection` | class | implemented | 12 of 12 |  |
+| `UIElement` | class | partial | 190 of 191 | `UIContext` |
 | `UIElementWeakCollection` | class | implemented | 13 of 13 |  |
 | `UnhandledExceptionEventArgs` | class | implemented | 3 of 3 |  |
 | `UnhandledExceptionEventHandler` | delegate | implemented | 4 of 4 |  |
@@ -439,7 +439,7 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | Type | Kind | Status | Members | Missing |
 |---|---|---|---|---|
 | `AccessibilityView` | enum | implemented | 4 of 4 |  |
-| `AppBarAutomationPeer` | class | partial | 7 of 15 | `InteractionState`, `IsModal`, `IsTopmost`, `Maximizable`, `Minimizable`, `SetVisualState`, `VisualState`, `WaitForInputIdle` |
+| `AppBarAutomationPeer` | class | implemented | 15 of 15 |  |
 | `AppBarButtonAutomationPeer` | class | implemented | 4 of 4 |  |
 | `AppBarToggleButtonAutomationPeer` | class | implemented | 1 of 1 |  |
 | `AutoSuggestBoxAutomationPeer` | class | implemented | 2 of 2 |  |
@@ -452,7 +452,7 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `AutomationNotificationKind` | enum | implemented | 6 of 6 |  |
 | `AutomationNotificationProcessing` | enum | implemented | 6 of 6 |  |
 | `AutomationOrientation` | enum | implemented | 4 of 4 |  |
-| `AutomationPeer` | class | partial | 53 of 55 | `RaiseTextEditTextChangedEvent`, `ShowContextMenu` |
+| `AutomationPeer` | class | implemented | 55 of 55 |  |
 | `AutomationPeerAnnotation` | class | implemented | 7 of 7 |  |
 | `AutomationStructureChangeType` | enum | implemented | 7 of 7 |  |
 | `ButtonAutomationPeer` | class | implemented | 2 of 2 |  |
@@ -462,7 +462,7 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `CheckBoxAutomationPeer` | class | implemented | 1 of 1 |  |
 | `ColorPickerSliderAutomationPeer` | class | implemented | 1 of 1 |  |
 | `ColorSpectrumAutomationPeer` | class | implemented | 1 of 1 |  |
-| `ComboBoxAutomationPeer` | class | partial | 7 of 16 | `Close`, `InteractionState`, `IsModal`, `IsTopmost`, `Maximizable`, `Minimizable`, `SetVisualState`, `VisualState`, `WaitForInputIdle` |
+| `ComboBoxAutomationPeer` | class | implemented | 16 of 16 |  |
 | `ComboBoxItemAutomationPeer` | class | implemented | 1 of 1 |  |
 | `ComboBoxItemDataAutomationPeer` | class | implemented | 2 of 2 |  |
 | `DatePickerAutomationPeer` | class | implemented | 1 of 1 |  |
@@ -483,20 +483,20 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `ImageAutomationPeer` | class | implemented | 1 of 1 |  |
 | `InkToolbarAutomationPeer` | class | unsupported |  |  |
 | `ItemAutomationPeer` | class | implemented | 4 of 4 |  |
-| `ItemsControlAutomationPeer` | class | partial | 2 of 3 | `FindItemByProperty` |
+| `ItemsControlAutomationPeer` | class | implemented | 3 of 3 |  |
 | `ListBoxAutomationPeer` | class | implemented | 1 of 1 |  |
 | `ListBoxItemAutomationPeer` | class | implemented | 1 of 1 |  |
 | `ListBoxItemDataAutomationPeer` | class | implemented | 2 of 2 |  |
 | `ListPickerFlyoutPresenterAutomationPeer` | class | implemented | 0 of 0 |  |
 | `ListViewAutomationPeer` | class | implemented | 1 of 1 |  |
-| `ListViewBaseAutomationPeer` | class | partial | 1 of 3 | `DropEffect`, `DropEffects` |
+| `ListViewBaseAutomationPeer` | class | implemented | 3 of 3 |  |
 | `ListViewBaseHeaderItemAutomationPeer` | class | implemented | 0 of 0 |  |
 | `ListViewHeaderItemAutomationPeer` | class | implemented | 1 of 1 |  |
 | `ListViewItemAutomationPeer` | class | implemented | 1 of 1 |  |
 | `ListViewItemDataAutomationPeer` | class | implemented | 2 of 2 |  |
-| `LoopingSelectorAutomationPeer` | class | partial | 11 of 15 | `Collapse`, `Expand`, `ExpandCollapseState`, `FindItemByProperty` |
+| `LoopingSelectorAutomationPeer` | class | partial | 12 of 15 | `Collapse`, `Expand`, `ExpandCollapseState` |
 | `LoopingSelectorItemAutomationPeer` | class | implemented | 6 of 6 |  |
-| `LoopingSelectorItemDataAutomationPeer` | class | unsupported |  |  |
+| `LoopingSelectorItemDataAutomationPeer` | class | implemented | 1 of 1 |  |
 | `MapControlAutomationPeer` | class | unsupported |  |  |
 | `MediaElementAutomationPeer` | class | unsupported |  |  |
 | `MediaPlayerElementAutomationPeer` | class | implemented | 1 of 1 |  |
@@ -512,7 +512,7 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `PickerFlyoutPresenterAutomationPeer` | class | implemented | 0 of 0 |  |
 | `PivotAutomationPeer` | class | implemented | 12 of 12 |  |
 | `PivotItemAutomationPeer` | class | implemented | 1 of 1 |  |
-| `PivotItemDataAutomationPeer` | class | partial | 7 of 8 | `Realize` |
+| `PivotItemDataAutomationPeer` | class | implemented | 8 of 8 |  |
 | `ProgressBarAutomationPeer` | class | implemented | 1 of 1 |  |
 | `ProgressRingAutomationPeer` | class | implemented | 1 of 1 |  |
 | `RadioButtonAutomationPeer` | class | implemented | 6 of 6 |  |
@@ -540,7 +540,7 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `ToggleMenuFlyoutItemAutomationPeer` | class | implemented | 3 of 3 |  |
 | `ToggleSwitchAutomationPeer` | class | implemented | 3 of 3 |  |
 | `TreeViewItemAutomationPeer` | class | implemented | 4 of 4 |  |
-| `TreeViewListAutomationPeer` | class | unsupported |  |  |
+| `TreeViewListAutomationPeer` | class | implemented | 1 of 1 |  |
 
 ## Windows.UI.Xaml.Automation.Provider
 
@@ -604,18 +604,18 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `AutoSuggestBox` | class | implemented | 28 of 28 |  |
 | `AutoSuggestBoxQuerySubmittedEventArgs` | class | implemented | 3 of 3 |  |
 | `AutoSuggestBoxSuggestionChosenEventArgs` | class | implemented | 2 of 2 |  |
-| `AutoSuggestBoxTextChangedEventArgs` | class | partial | 3 of 4 | `ReasonProperty` |
+| `AutoSuggestBoxTextChangedEventArgs` | class | implemented | 4 of 4 |  |
 | `AutoSuggestionBoxTextChangeReason` | enum | implemented | 4 of 4 |  |
 | `BackClickEventArgs` | class | unsupported |  |  |
 | `BackClickEventHandler` | delegate | unsupported |  |  |
 | `BackgroundSizing` | enum | implemented | 3 of 3 |  |
 | `BitmapIcon` | class | implemented | 5 of 5 |  |
 | `BitmapIconSource` | class | implemented | 5 of 5 |  |
-| `Border` | class | partial | 14 of 17 | `BackgroundTransition`, `ChildTransitions`, `ChildTransitionsProperty` |
+| `Border` | class | implemented | 17 of 17 |  |
 | `Button` | class | implemented | 3 of 3 |  |
 | `CalendarDatePicker` | class | implemented | 43 of 43 |  |
 | `CalendarDatePickerDateChangedEventArgs` | class | implemented | 2 of 2 |  |
-| `CalendarView` | class | partial | 44 of 155 | `BlackoutBackground`, `BlackoutBackgroundProperty`, `BlackoutStrikethroughBrush`, `BlackoutStrikethroughBrushProperty`, `CalendarItemBorderBrush`, `CalendarItemBorderBrushProperty`, `CalendarItemBorderThickness`, `CalendarItemBorderThicknessProperty`, `CalendarItemCornerRadius`, `CalendarItemCornerRadiusProperty`, `CalendarItemDisabledBackground`, `CalendarItemDisabledBackgroundProperty`, `CalendarItemHoverBackground`, `CalendarItemHoverBackgroundProperty`, `CalendarItemPressedBackground`, `CalendarItemPressedBackgroundProperty`, `CalendarViewDayItemStyle`, `CalendarViewDayItemStyleProperty`, `DayItemFontFamily`, `DayItemFontFamilyProperty`, `DayItemFontSize`, `DayItemFontSizeProperty`, `DayItemFontStyle`, `DayItemFontStyleProperty`, `DayItemFontWeight`, `DayItemFontWeightProperty`, `DayItemMargin`, `DayItemMarginProperty`, `DisabledForeground`, `DisabledForegroundProperty`, `FirstOfMonthLabelFontFamily`, `FirstOfMonthLabelFontFamilyProperty`, `FirstOfMonthLabelFontSize`, `FirstOfMonthLabelFontSizeProperty`, `FirstOfMonthLabelFontStyle`, `FirstOfMonthLabelFontStyleProperty`, `FirstOfMonthLabelFontWeight`, `FirstOfMonthLabelFontWeightProperty`, `FirstOfMonthLabelMargin`, `FirstOfMonthLabelMarginProperty`, `FirstOfYearDecadeLabelFontFamily`, `FirstOfYearDecadeLabelFontFamilyProperty`, `FirstOfYearDecadeLabelFontSize`, `FirstOfYearDecadeLabelFontSizeProperty`, `FirstOfYearDecadeLabelFontStyle`, `FirstOfYearDecadeLabelFontStyleProperty`, `FirstOfYearDecadeLabelFontWeight`, `FirstOfYearDecadeLabelFontWeightProperty`, `FirstOfYearDecadeLabelMargin`, `FirstOfYearDecadeLabelMarginProperty`, `FocusBorderBrush`, `FocusBorderBrushProperty`, `HorizontalDayItemAlignment`, `HorizontalDayItemAlignmentProperty`, `HorizontalFirstOfMonthLabelAlignment`, `HorizontalFirstOfMonthLabelAlignmentProperty`, `HoverBorderBrush`, `HoverBorderBrushProperty`, `MonthYearItemFontFamily`, `MonthYearItemFontFamilyProperty`, `MonthYearItemFontSize`, `MonthYearItemFontSizeProperty`, `MonthYearItemFontStyle`, `MonthYearItemFontStyleProperty`, `MonthYearItemFontWeight`, `MonthYearItemFontWeightProperty`, `MonthYearItemMargin`, `MonthYearItemMarginProperty`, `OutOfScopeBackground`, `OutOfScopeBackgroundProperty`, `OutOfScopeHoverForeground`, `OutOfScopeHoverForegroundProperty`, `OutOfScopePressedForeground`, `OutOfScopePressedForegroundProperty`, `PressedBorderBrush`, `PressedBorderBrushProperty`, `PressedForeground`, `PressedForegroundProperty`, `SelectedDatesProperty`, `SelectedDisabledBorderBrush`, `SelectedDisabledBorderBrushProperty`, `SelectedDisabledForeground`, `SelectedDisabledForegroundProperty`, `SelectedForeground`, `SelectedForegroundProperty`, `SelectedHoverBorderBrush`, `SelectedHoverBorderBrushProperty`, `SelectedHoverForeground`, `SelectedHoverForegroundProperty`, `SelectedPressedBorderBrush`, `SelectedPressedBorderBrushProperty`, `SelectedPressedForeground`, `SelectedPressedForegroundProperty`, `TodayBlackoutBackground`, `TodayBlackoutBackgroundProperty`, `TodayBlackoutForeground`, `TodayBlackoutForegroundProperty`, `TodayDisabledBackground`, `TodayDisabledBackgroundProperty`, `TodayFontWeight`, `TodayFontWeightProperty`, `TodayHoverBackground`, `TodayHoverBackgroundProperty`, `TodayPressedBackground`, `TodayPressedBackgroundProperty`, `TodaySelectedInnerBorderBrush`, `TodaySelectedInnerBorderBrushProperty`, `VerticalDayItemAlignment`, `VerticalDayItemAlignmentProperty`, `VerticalFirstOfMonthLabelAlignment`, `VerticalFirstOfMonthLabelAlignmentProperty` |
+| `CalendarView` | class | implemented | 155 of 155 |  |
 | `CalendarViewDayItem` | class | implemented | 6 of 6 |  |
 | `CalendarViewDayItemChangingEventArgs` | class | implemented | 5 of 5 |  |
 | `CalendarViewDayItemChangingEventHandler` | delegate | implemented | 4 of 4 |  |
@@ -639,7 +639,7 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `ColorSpectrumComponents` | enum | implemented | 7 of 7 |  |
 | `ColorSpectrumShape` | enum | implemented | 3 of 3 |  |
 | `ColumnDefinition` | class | implemented | 8 of 8 |  |
-| `ColumnDefinitionCollection` | class | partial | 11 of 12 | `ListItem` |
+| `ColumnDefinitionCollection` | class | implemented | 12 of 12 |  |
 | `ComboBox` | class | implemented | 34 of 34 |  |
 | `ComboBoxItem` | class | implemented | 1 of 1 |  |
 | `ComboBoxSelectionChangedTrigger` | enum | implemented | 3 of 3 |  |
@@ -653,7 +653,7 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `CommandBarOverflowPresenter` | class | implemented | 1 of 1 |  |
 | `ContainerContentChangingEventArgs` | class | implemented | 9 of 9 |  |
 | `ContentControl` | class | implemented | 10 of 10 |  |
-| `ContentDialog` | class | partial | 38 of 46 | `CloseButtonStyle`, `CloseButtonStyleProperty`, `PrimaryButtonStyle`, `PrimaryButtonStyleProperty`, `SecondaryButtonStyle`, `SecondaryButtonStyleProperty`, `TitleTemplate`, `TitleTemplateProperty` |
+| `ContentDialog` | class | implemented | 46 of 46 |  |
 | `ContentDialogButton` | enum | implemented | 5 of 5 |  |
 | `ContentDialogButtonClickDeferral` | class | implemented | 1 of 1 |  |
 | `ContentDialogButtonClickEventArgs` | class | implemented | 2 of 2 |  |
@@ -665,16 +665,16 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `ContentDialogResult` | enum | implemented | 4 of 4 |  |
 | `ContentLinkChangeKind` | enum | unsupported |  |  |
 | `ContentLinkChangedEventArgs` | class | unsupported |  |  |
-| `ContentPresenter` | class | partial | 32 of 54 | `BackgroundSizing`, `BackgroundSizingProperty`, `CharacterSpacing`, `CharacterSpacingProperty`, `FontFamily`, `FontFamilyProperty`, `FontStretch`, `FontStretchProperty`, `FontStyle`, `FontStyleProperty`, `IsTextScaleFactorEnabled`, `IsTextScaleFactorEnabledProperty`, `LineHeight`, `LineHeightProperty`, `LineStackingStrategy`, `LineStackingStrategyProperty`, `MaxLines`, `MaxLinesProperty`, `OpticalMarginAlignment`, `OpticalMarginAlignmentProperty`, `TextLineBounds`, `TextLineBoundsProperty` |
+| `ContentPresenter` | class | implemented | 54 of 54 |  |
 | `ContextMenuEventArgs` | class | implemented | 3 of 3 |  |
 | `ContextMenuOpeningEventHandler` | delegate | implemented | 4 of 4 |  |
-| `Control` | class | partial | 54 of 77 | `BackgroundSizing`, `BackgroundSizingProperty`, `CharacterSpacing`, `CharacterSpacingProperty`, `DefaultStyleResourceUri`, `DefaultStyleResourceUriProperty`, `ElementSoundMode`, `ElementSoundModeProperty`, `FocusStateProperty`, `FontStretch`, `FontStretchProperty`, `FontStyle`, `FontStyleProperty`, `GetIsTemplateFocusTarget`, `GetIsTemplateKeyTipTarget`, `IsTemplateFocusTargetProperty`, `IsTemplateKeyTipTargetProperty`, `IsTextScaleFactorEnabled`, `IsTextScaleFactorEnabledProperty`, `SetIsTemplateFocusTarget`, `SetIsTemplateKeyTipTarget`, `TabNavigation`, `TabNavigationProperty` |
+| `Control` | class | partial | 74 of 77 | `FocusStateProperty`, `UseSystemFocusVisuals`, `UseSystemFocusVisualsProperty` |
 | `ControlTemplate` | class | implemented | 2 of 2 |  |
-| `DataTemplateSelector` | class | partial | 3 of 5 | `GetElement`, `RecycleElement` |
+| `DataTemplateSelector` | class | implemented | 5 of 5 |  |
 | `DatePickedEventArgs` | class | implemented | 3 of 3 |  |
 | `DatePicker` | class | implemented | 33 of 33 |  |
 | `DatePickerFlyout` | class | implemented | 23 of 23 |  |
-| `DatePickerFlyoutItem` | class | partial | 5 of 8 | `GetCustomProperty`, `GetIndexedProperty`, `GetStringRepresentation` |
+| `DatePickerFlyoutItem` | class | implemented | 8 of 8 |  |
 | `DatePickerFlyoutPresenter` | class | implemented | 2 of 2 |  |
 | `DatePickerSelectedValueChangedEventArgs` | class | implemented | 2 of 2 |  |
 | `DatePickerValueChangedEventArgs` | class | implemented | 2 of 2 |  |
@@ -691,10 +691,10 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `FlyoutPresenter` | class | implemented | 3 of 3 |  |
 | `FocusDisengagedEventArgs` | class | implemented | 0 of 0 |  |
 | `FocusEngagedEventArgs` | class | implemented | 1 of 1 |  |
-| `FontIcon` | class | partial | 11 of 15 | `IsTextScaleFactorEnabled`, `IsTextScaleFactorEnabledProperty`, `MirroredWhenRightToLeft`, `MirroredWhenRightToLeftProperty` |
-| `FontIconSource` | class | partial | 7 of 15 | `FontStyle`, `FontStyleProperty`, `FontWeight`, `FontWeightProperty`, `IsTextScaleFactorEnabled`, `IsTextScaleFactorEnabledProperty`, `MirroredWhenRightToLeft`, `MirroredWhenRightToLeftProperty` |
+| `FontIcon` | class | implemented | 15 of 15 |  |
+| `FontIconSource` | class | implemented | 15 of 15 |  |
 | `Frame` | class | implemented | 33 of 33 |  |
-| `Grid` | class | partial | 27 of 29 | `BackgroundSizing`, `BackgroundSizingProperty` |
+| `Grid` | class | implemented | 29 of 29 |  |
 | `GridView` | class | implemented | 1 of 1 |  |
 | `GridViewHeaderItem` | class | implemented | 1 of 1 |  |
 | `GridViewItem` | class | implemented | 2 of 2 |  |
@@ -709,15 +709,15 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `HandwritingViewTextSubmittedEventArgs` | class | unsupported |  |  |
 | `Hub` | class | implemented | 28 of 28 |  |
 | `HubSection` | class | implemented | 9 of 9 |  |
-| `HubSectionCollection` | class | partial | 11 of 12 | `ListItem` |
+| `HubSectionCollection` | class | implemented | 12 of 12 |  |
 | `HubSectionHeaderClickEventArgs` | class | implemented | 2 of 2 |  |
 | `HubSectionHeaderClickEventHandler` | delegate | implemented | 4 of 4 |  |
 | `HyperlinkButton` | class | implemented | 3 of 3 |  |
 | `ICommandBarElement` | interface | implemented | 1 of 1 |  |
 | `ICommandBarElement2` | interface | unsupported |  |  |
 | `IInsertionPanel` | interface | implemented | 1 of 1 |  |
-| `IItemContainerMapping` | interface | unsupported |  |  |
-| `INavigate` | interface | unsupported |  |  |
+| `IItemContainerMapping` | interface | implemented | 4 of 4 |  |
+| `INavigate` | interface | implemented | 1 of 1 |  |
 | `IScrollAnchorProvider` | interface | implemented | 3 of 3 |  |
 | `ISemanticZoomInformation` | interface | implemented | 10 of 10 |  |
 | `IconElement` | class | implemented | 2 of 2 |  |
@@ -754,15 +754,15 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `IsTextTrimmedChangedEventArgs` | class | implemented | 0 of 0 |  |
 | `ItemClickEventArgs` | class | implemented | 2 of 2 |  |
 | `ItemClickEventHandler` | delegate | implemented | 4 of 4 |  |
-| `ItemCollection` | class | partial | 12 of 13 | `ListItem` |
+| `ItemCollection` | class | implemented | 13 of 13 |  |
 | `ItemContainerGenerator` | class | implemented | 15 of 15 |  |
-| `ItemsControl` | class | partial | 28 of 32 | `IsGroupingProperty`, `ItemContainerStyleSelector`, `ItemContainerStyleSelectorProperty`, `ItemContainerTransitionsProperty` |
+| `ItemsControl` | class | implemented | 32 of 32 |  |
 | `ItemsPanelTemplate` | class | implemented | 1 of 1 |  |
 | `ItemsPickedEventArgs` | class | implemented | 3 of 3 |  |
-| `ItemsPresenter` | class | partial | 11 of 21 | `AreHorizontalSnapPointsRegular`, `AreVerticalSnapPointsRegular`, `FooterTransitions`, `FooterTransitionsProperty`, `GetIrregularSnapPoints`, `GetRegularSnapPoints`, `HeaderTransitions`, `HeaderTransitionsProperty`, `HorizontalSnapPointsChanged`, `VerticalSnapPointsChanged` |
-| `ItemsStackPanel` | class | partial | 6 of 17 | `CacheLength`, `CacheLengthProperty`, `FirstCacheIndex`, `FirstVisibleIndex`, `GroupHeaderPlacement`, `GroupHeaderPlacementProperty`, `GroupPadding`, `GroupPaddingProperty`, `LastCacheIndex`, `LastVisibleIndex`, `ScrollingDirection` |
+| `ItemsPresenter` | class | implemented | 21 of 21 |  |
+| `ItemsStackPanel` | class | implemented | 17 of 17 |  |
 | `ItemsUpdatingScrollMode` | enum | implemented | 4 of 4 |  |
-| `ItemsWrapGrid` | class | partial | 9 of 22 | `AreStickyGroupHeadersEnabled`, `AreStickyGroupHeadersEnabledProperty`, `CacheLength`, `CacheLengthProperty`, `FirstCacheIndex`, `FirstVisibleIndex`, `GroupHeaderPlacement`, `GroupHeaderPlacementProperty`, `GroupPadding`, `GroupPaddingProperty`, `LastCacheIndex`, `LastVisibleIndex`, `ScrollingDirection` |
+| `ItemsWrapGrid` | class | implemented | 22 of 22 |  |
 | `LightDismissOverlayMode` | enum | implemented | 4 of 4 |  |
 | `ListBox` | class | implemented | 8 of 8 |  |
 | `ListBoxItem` | class | implemented | 1 of 1 |  |
@@ -770,7 +770,7 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `ListPickerFlyoutPresenter` | class | implemented | 0 of 0 |  |
 | `ListPickerFlyoutSelectionMode` | enum | implemented | 3 of 3 |  |
 | `ListView` | class | implemented | 1 of 1 |  |
-| `ListViewBase` | class | partial | 50 of 67 | `DeselectRange`, `FooterTransitions`, `FooterTransitionsProperty`, `HeaderTransitions`, `HeaderTransitionsProperty`, `IsDragSource`, `IsMultiSelectCheckBoxEnabled`, `IsMultiSelectCheckBoxEnabledProperty`, `IsSwipeEnabled`, `IsSwipeEnabledProperty`, `SelectRange`, `SelectedRanges`, `SetDesiredContainerUpdateDuration`, `ShowsScrollingPlaceholders`, `ShowsScrollingPlaceholdersProperty`, `SingleSelectionFollowsFocus`, `SingleSelectionFollowsFocusProperty` |
+| `ListViewBase` | class | implemented | 67 of 67 |  |
 | `ListViewBaseHeaderItem` | class | implemented | 0 of 0 |  |
 | `ListViewHeaderItem` | class | implemented | 1 of 1 |  |
 | `ListViewItem` | class | implemented | 2 of 2 |  |
@@ -814,12 +814,12 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `NotifyEventArgs` | class | unsupported |  |  |
 | `NotifyEventHandler` | delegate | unsupported |  |  |
 | `Orientation` | enum | implemented | 3 of 3 |  |
-| `Page` | class | partial | 4 of 8 | `BottomAppBar`, `BottomAppBarProperty`, `TopAppBar`, `TopAppBarProperty` |
-| `Panel` | class | partial | 5 of 8 | `ChildrenTransitionsProperty`, `IsItemsHost`, `IsItemsHostProperty` |
+| `Page` | class | implemented | 8 of 8 |  |
+| `Panel` | class | implemented | 8 of 8 |  |
 | `PanelScrollingDirection` | enum | implemented | 4 of 4 |  |
 | `ParallaxSourceOffsetKind` | enum | implemented | 3 of 3 |  |
 | `ParallaxView` | class | implemented | 31 of 31 |  |
-| `PasswordBox` | class | partial | 22 of 37 | `Description`, `DescriptionProperty`, `HeaderTemplate`, `HeaderTemplateProperty`, `InputScope`, `InputScopeProperty`, `PreventKeyboardDisplayOnProgrammaticFocus`, `PreventKeyboardDisplayOnProgrammaticFocusProperty`, `SelectAll`, `SelectionFlyout`, `SelectionFlyoutProperty`, `SelectionHighlightColor`, `SelectionHighlightColorProperty`, `TextReadingOrder`, `TextReadingOrderProperty` |
+| `PasswordBox` | class | implemented | 37 of 37 |  |
 | `PasswordBoxPasswordChangingEventArgs` | class | implemented | 1 of 1 |  |
 | `PasswordRevealMode` | enum | implemented | 4 of 4 |  |
 | `PathIcon` | class | implemented | 3 of 3 |  |
@@ -838,31 +838,31 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `RadioButton` | class | implemented | 3 of 3 |  |
 | `RatingControl` | class | implemented | 18 of 18 |  |
 | `RatingItemFontInfo` | class | implemented | 13 of 13 |  |
-| `RatingItemImageInfo` | class | unsupported |  |  |
+| `RatingItemImageInfo` | class | implemented | 13 of 13 |  |
 | `RatingItemInfo` | class | implemented | 1 of 1 |  |
 | `RefreshContainer` | class | implemented | 7 of 7 |  |
-| `RefreshInteractionRatioChangedEventArgs` | class | unsupported |  |  |
+| `RefreshInteractionRatioChangedEventArgs` | class | implemented | 1 of 1 |  |
 | `RefreshPullDirection` | enum | implemented | 5 of 5 |  |
 | `RefreshRequestedEventArgs` | class | implemented | 1 of 1 |  |
 | `RefreshStateChangedEventArgs` | class | implemented | 2 of 2 |  |
-| `RefreshVisualizer` | class | partial | 10 of 11 | `InfoProviderProperty` |
+| `RefreshVisualizer` | class | implemented | 11 of 11 |  |
 | `RefreshVisualizerOrientation` | enum | implemented | 5 of 5 |  |
 | `RefreshVisualizerState` | enum | implemented | 6 of 6 |  |
 | `RelativePanel` | class | implemented | 59 of 59 |  |
 | `RequiresPointer` | enum | implemented | 4 of 4 |  |
-| `RichEditBox` | class | partial | 42 of 76 | `CharacterCasing`, `CharacterCasingProperty`, `ClipboardCopyFormatProperty`, `ContentLinkBackgroundColor`, `ContentLinkBackgroundColorProperty`, `ContentLinkChanged`, `ContentLinkForegroundColor`, `ContentLinkForegroundColorProperty`, `ContentLinkInvoked`, `ContentLinkProviders`, `ContentLinkProvidersProperty`, `Description`, `DescriptionProperty`, `GetLinguisticAlternativesAsync`, `HandwritingView`, `HandwritingViewProperty`, `HorizontalTextAlignment`, `HorizontalTextAlignmentProperty`, `InputScope`, `InputScopeProperty`, `IsColorFontEnabled`, `IsColorFontEnabledProperty`, `IsHandwritingViewEnabled`, `IsHandwritingViewEnabledProperty`, `PreventKeyboardDisplayOnProgrammaticFocus`, `PreventKeyboardDisplayOnProgrammaticFocusProperty`, `ProofingMenuFlyout`, `ProofingMenuFlyoutProperty`, `SelectionHighlightColor`, `SelectionHighlightColorProperty`, `SelectionHighlightColorWhenNotFocused`, `SelectionHighlightColorWhenNotFocusedProperty`, `TextReadingOrder`, `TextReadingOrderProperty` |
+| `RichEditBox` | class | partial | 64 of 76 | `ContentLinkBackgroundColor`, `ContentLinkBackgroundColorProperty`, `ContentLinkChanged`, `ContentLinkForegroundColor`, `ContentLinkForegroundColorProperty`, `ContentLinkInvoked`, `ContentLinkProviders`, `ContentLinkProvidersProperty`, `HandwritingView`, `HandwritingViewProperty`, `IsHandwritingViewEnabled`, `IsHandwritingViewEnabledProperty` |
 | `RichEditBoxSelectionChangingEventArgs` | class | implemented | 3 of 3 |  |
 | `RichEditBoxTextChangingEventArgs` | class | implemented | 1 of 1 |  |
 | `RichEditClipboardFormat` | enum | implemented | 3 of 3 |  |
-| `RichTextBlock` | class | partial | 46 of 74 | `BaselineOffset`, `CharacterSpacing`, `CharacterSpacingProperty`, `ContextMenuOpening`, `Focus`, `FontStretch`, `FontStretchProperty`, `HorizontalTextAlignment`, `HorizontalTextAlignmentProperty`, `IsColorFontEnabled`, `IsColorFontEnabledProperty`, `IsTextScaleFactorEnabled`, `IsTextScaleFactorEnabledProperty`, `IsTextTrimmed`, `IsTextTrimmedChanged`, `IsTextTrimmedProperty`, `LineHeight`, `LineHeightProperty`, `SelectionFlyout`, `SelectionFlyoutProperty`, `SelectionHighlightColor`, `SelectionHighlightColorProperty`, `TextDecorations`, `TextDecorationsProperty`, `TextIndent`, `TextIndentProperty`, `TextReadingOrder`, `TextReadingOrderProperty` |
-| `RichTextBlockOverflow` | class | partial | 12 of 18 | `BaselineOffset`, `ContentEnd`, `ContentStart`, `Focus`, `GetPositionFromPoint`, `IsTextTrimmedChanged` |
+| `RichTextBlock` | class | partial | 73 of 74 | `Focus` |
+| `RichTextBlockOverflow` | class | partial | 17 of 18 | `Focus` |
 | `RowDefinition` | class | implemented | 8 of 8 |  |
-| `RowDefinitionCollection` | class | partial | 11 of 12 | `ListItem` |
+| `RowDefinitionCollection` | class | implemented | 12 of 12 |  |
 | `ScrollBarVisibility` | enum | implemented | 5 of 5 |  |
 | `ScrollContentPresenter` | class | implemented | 29 of 29 |  |
 | `ScrollIntoViewAlignment` | enum | implemented | 3 of 3 |  |
 | `ScrollMode` | enum | implemented | 4 of 4 |  |
-| `ScrollViewer` | class | partial | 72 of 125 | `BringIntoViewOnFocusChange`, `BringIntoViewOnFocusChangeProperty`, `CanContentRenderOutsideBounds`, `CanContentRenderOutsideBoundsProperty`, `ComputedHorizontalScrollBarVisibilityProperty`, `ComputedVerticalScrollBarVisibilityProperty`, `DirectManipulationCompleted`, `DirectManipulationStarted`, `ExtentHeightProperty`, `ExtentWidthProperty`, `GetBringIntoViewOnFocusChange`, `GetCanContentRenderOutsideBounds`, `GetIsDeferredScrollingEnabled`, `GetIsHorizontalRailEnabled`, `GetIsHorizontalScrollChainingEnabled`, `GetIsScrollInertiaEnabled`, `GetIsVerticalRailEnabled`, `GetIsVerticalScrollChainingEnabled`, `HorizontalOffsetProperty`, `InvalidateScrollInfo`, `IsDeferredScrollingEnabled`, `IsDeferredScrollingEnabledProperty`, `IsHorizontalRailEnabled`, `IsHorizontalRailEnabledProperty`, `IsHorizontalScrollChainingEnabled`, `IsHorizontalScrollChainingEnabledProperty`, `IsScrollInertiaEnabled`, `IsScrollInertiaEnabledProperty`, `IsVerticalRailEnabled`, `IsVerticalRailEnabledProperty`, `IsVerticalScrollChainingEnabled`, `IsVerticalScrollChainingEnabledProperty`, `LeftHeader`, `LeftHeaderProperty`, `ReduceViewportForCoreInputViewOcclusions`, `ReduceViewportForCoreInputViewOcclusionsProperty`, `ScrollableHeightProperty`, `ScrollableWidthProperty`, `SetBringIntoViewOnFocusChange`, `SetCanContentRenderOutsideBounds`, `SetIsDeferredScrollingEnabled`, `SetIsHorizontalRailEnabled`, `SetIsHorizontalScrollChainingEnabled`, `SetIsScrollInertiaEnabled`, `SetIsVerticalRailEnabled`, `SetIsVerticalScrollChainingEnabled`, `TopHeader`, `TopHeaderProperty`, `TopLeftHeader`, `TopLeftHeaderProperty`, `VerticalOffsetProperty`, `ViewportHeightProperty`, `ViewportWidthProperty` |
+| `ScrollViewer` | class | implemented | 125 of 125 |  |
 | `ScrollViewerView` | class | implemented | 3 of 3 |  |
 | `ScrollViewerViewChangedEventArgs` | class | implemented | 2 of 2 |  |
 | `ScrollViewerViewChangingEventArgs` | class | implemented | 3 of 3 |  |
@@ -881,16 +881,16 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `SemanticZoomViewChangedEventArgs` | class | implemented | 4 of 4 |  |
 | `SemanticZoomViewChangedEventHandler` | delegate | implemented | 4 of 4 |  |
 | `SettingsFlyout` | class | unsupported |  |  |
-| `Slider` | class | partial | 17 of 23 | `HeaderTemplate`, `HeaderTemplateProperty`, `IntermediateValue`, `IntermediateValueProperty`, `ThumbToolTipValueConverter`, `ThumbToolTipValueConverterProperty` |
+| `Slider` | class | implemented | 23 of 23 |  |
 | `SnapPointsType` | enum | implemented | 6 of 6 |  |
 | `SplitButton` | class | implemented | 8 of 8 |  |
 | `SplitButtonAutomationPeer` | class | implemented | 5 of 5 |  |
 | `SplitButtonClickEventArgs` | class | implemented | 0 of 0 |  |
-| `SplitView` | class | partial | 23 of 25 | `LightDismissOverlayMode`, `LightDismissOverlayModeProperty` |
+| `SplitView` | class | implemented | 25 of 25 |  |
 | `SplitViewDisplayMode` | enum | implemented | 5 of 5 |  |
 | `SplitViewPaneClosingEventArgs` | class | implemented | 1 of 1 |  |
 | `SplitViewPanePlacement` | enum | implemented | 3 of 3 |  |
-| `StackPanel` | class | partial | 13 of 24 | `AreHorizontalSnapPointsRegular`, `AreScrollSnapPointsRegular`, `AreScrollSnapPointsRegularProperty`, `AreVerticalSnapPointsRegular`, `BackgroundSizing`, `BackgroundSizingProperty`, `GetInsertionIndexes`, `GetIrregularSnapPoints`, `GetRegularSnapPoints`, `HorizontalSnapPointsChanged`, `VerticalSnapPointsChanged` |
+| `StackPanel` | class | implemented | 24 of 24 |  |
 | `StretchDirection` | enum | implemented | 4 of 4 |  |
 | `StyleSelector` | class | implemented | 2 of 2 |  |
 | `SwapChainBackgroundPanel` | class | partial | 1 of 2 | `CreateCoreIndependentInputSource` |
@@ -904,8 +904,8 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `Symbol` | enum | implemented | 198 of 198 |  |
 | `SymbolIcon` | class | implemented | 4 of 4 |  |
 | `SymbolIconSource` | class | implemented | 3 of 3 |  |
-| `TextBlock` | class | partial | 49 of 70 | `BaselineOffset`, `CharacterSpacing`, `CharacterSpacingProperty`, `ContextMenuOpening`, `Focus`, `FontStretch`, `FontStretchProperty`, `GetAlphaMask`, `HorizontalTextAlignment`, `HorizontalTextAlignmentProperty`, `IsColorFontEnabled`, `IsColorFontEnabledProperty`, `IsTextScaleFactorEnabled`, `IsTextScaleFactorEnabledProperty`, `SelectionFlyout`, `SelectionFlyoutProperty`, `SelectionHighlightColor`, `SelectionHighlightColorProperty`, `TextHighlighters`, `TextReadingOrder`, `TextReadingOrderProperty` |
-| `TextBox` | class | partial | 46 of 85 | `CanRedo`, `CanRedoProperty`, `CanUndo`, `CanUndoProperty`, `CharacterCasing`, `CharacterCasingProperty`, `ClearUndoRedoHistory`, `Description`, `DescriptionProperty`, `GetLinguisticAlternativesAsync`, `GetRectFromCharacterIndex`, `HandwritingView`, `HandwritingViewProperty`, `HeaderTemplate`, `HeaderTemplateProperty`, `HorizontalTextAlignment`, `HorizontalTextAlignmentProperty`, `IsColorFontEnabled`, `IsColorFontEnabledProperty`, `IsHandwritingViewEnabled`, `IsHandwritingViewEnabledProperty`, `IsSpellCheckEnabled`, `IsSpellCheckEnabledProperty`, `IsTextPredictionEnabled`, `IsTextPredictionEnabledProperty`, `PreventKeyboardDisplayOnProgrammaticFocus`, `PreventKeyboardDisplayOnProgrammaticFocusProperty`, `ProofingMenuFlyout`, `ProofingMenuFlyoutProperty`, `Redo`, `SelectionFlyout`, `SelectionFlyoutProperty`, `SelectionHighlightColor`, `SelectionHighlightColorProperty`, `SelectionHighlightColorWhenNotFocused`, `SelectionHighlightColorWhenNotFocusedProperty`, `TextReadingOrder`, `TextReadingOrderProperty`, `Undo` |
+| `TextBlock` | class | partial | 68 of 70 | `Focus`, `GetAlphaMask` |
+| `TextBox` | class | partial | 81 of 85 | `HandwritingView`, `HandwritingViewProperty`, `IsHandwritingViewEnabled`, `IsHandwritingViewEnabledProperty` |
 | `TextBoxBeforeTextChangingEventArgs` | class | implemented | 2 of 2 |  |
 | `TextBoxSelectionChangingEventArgs` | class | implemented | 3 of 3 |  |
 | `TextBoxTextChangingEventArgs` | class | implemented | 1 of 1 |  |
@@ -929,8 +929,8 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `ToggleSplitButton` | class | implemented | 3 of 3 |  |
 | `ToggleSplitButtonAutomationPeer` | class | implemented | 6 of 6 |  |
 | `ToggleSplitButtonIsCheckedChangedEventArgs` | class | implemented | 0 of 0 |  |
-| `ToggleSwitch` | class | partial | 11 of 17 | `HeaderTemplate`, `HeaderTemplateProperty`, `OffContentTemplate`, `OffContentTemplateProperty`, `OnContentTemplate`, `OnContentTemplateProperty` |
-| `ToolTip` | class | partial | 14 of 16 | `PlacementRect`, `PlacementRectProperty` |
+| `ToggleSwitch` | class | implemented | 17 of 17 |  |
+| `ToolTip` | class | implemented | 16 of 16 |  |
 | `ToolTipService` | class | implemented | 9 of 9 |  |
 | `TreeView` | class | implemented | 33 of 33 |  |
 | `TreeViewCollapsedEventArgs` | class | implemented | 2 of 2 |  |
@@ -940,7 +940,7 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `TreeViewItem` | class | implemented | 19 of 19 |  |
 | `TreeViewItemInvokedEventArgs` | class | implemented | 2 of 2 |  |
 | `TreeViewItemTemplateSettings` | class | implemented | 9 of 9 |  |
-| `TreeViewList` | class | unsupported |  |  |
+| `TreeViewList` | class | implemented | 1 of 1 |  |
 | `TreeViewNode` | class | implemented | 12 of 12 |  |
 | `TreeViewSelectionMode` | enum | implemented | 4 of 4 |  |
 | `TwoPaneView` | class | implemented | 22 of 22 |  |
@@ -948,7 +948,7 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `TwoPaneViewPriority` | enum | implemented | 3 of 3 |  |
 | `TwoPaneViewTallModeConfiguration` | enum | implemented | 4 of 4 |  |
 | `TwoPaneViewWideModeConfiguration` | enum | implemented | 4 of 4 |  |
-| `UIElementCollection` | class | partial | 12 of 13 | `ListItem` |
+| `UIElementCollection` | class | implemented | 13 of 13 |  |
 | `UserControl` | class | implemented | 3 of 3 |  |
 | `VariableSizedWrapGrid` | class | implemented | 19 of 19 |  |
 | `Viewbox` | class | implemented | 6 of 6 |  |
@@ -1079,7 +1079,7 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `DragStartedEventArgs` | class | implemented | 3 of 3 |  |
 | `DragStartedEventHandler` | delegate | implemented | 4 of 4 |  |
 | `EdgeTransitionLocation` | enum | implemented | 5 of 5 |  |
-| `FlyoutBase` | class | partial | 22 of 38 | `AllowFocusOnInteraction`, `AllowFocusOnInteractionProperty`, `AllowFocusWhenDisabled`, `AllowFocusWhenDisabledProperty`, `AreOpenCloseAnimationsEnabled`, `AreOpenCloseAnimationsEnabledProperty`, `ElementSoundMode`, `ElementSoundModeProperty`, `InputDevicePrefersPrimaryCommands`, `InputDevicePrefersPrimaryCommandsProperty`, `IsConstrainedToRootBounds`, `OverlayInputPassThroughElement`, `OverlayInputPassThroughElementProperty`, `ShouldConstrainToRootBounds`, `ShouldConstrainToRootBoundsProperty`, `TryInvokeKeyboardAccelerator` |
+| `FlyoutBase` | class | implemented | 38 of 38 |  |
 | `FlyoutBaseClosingEventArgs` | class | implemented | 1 of 1 |  |
 | `FlyoutPlacementMode` | enum | implemented | 15 of 15 |  |
 | `FlyoutShowMode` | enum | implemented | 5 of 5 |  |
@@ -1111,7 +1111,7 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `PivotHeaderPanel` | class | implemented | 1 of 1 |  |
 | `PivotPanel` | class | implemented | 7 of 7 |  |
 | `PlacementMode` | enum | implemented | 6 of 6 |  |
-| `Popup` | class | partial | 24 of 26 | `ChildTransitions`, `ChildTransitionsProperty` |
+| `Popup` | class | implemented | 26 of 26 |  |
 | `PopupPlacementMode` | enum | implemented | 14 of 14 |  |
 | `ProgressBarTemplateSettings` | class | implemented | 7 of 7 |  |
 | `ProgressRingTemplateSettings` | class | implemented | 3 of 3 |  |
@@ -1130,7 +1130,7 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `SliderSnapsTo` | enum | implemented | 3 of 3 |  |
 | `SnapPointsAlignment` | enum | implemented | 4 of 4 |  |
 | `SplitViewTemplateSettings` | class | implemented | 6 of 6 |  |
-| `Thumb` | class | partial | 6 of 7 | `IsDraggingProperty` |
+| `Thumb` | class | implemented | 7 of 7 |  |
 | `TickBar` | class | implemented | 3 of 3 |  |
 | `TickPlacement` | enum | implemented | 6 of 6 |  |
 | `ToggleButton` | class | implemented | 8 of 8 |  |
@@ -1181,7 +1181,7 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 
 | Type | Kind | Status | Members | Missing |
 |---|---|---|---|---|
-| `Block` | class | partial | 2 of 10 | `HorizontalTextAlignment`, `HorizontalTextAlignmentProperty`, `LineHeight`, `LineHeightProperty`, `Margin`, `MarginProperty`, `TextAlignment`, `TextAlignmentProperty` |
+| `Block` | class | implemented | 10 of 10 |  |
 | `BlockCollection` | class | partial | 11 of 12 | `ListItem` |
 | `Bold` | class | implemented | 1 of 1 |  |
 | `ContactContentLinkProvider` | class | unsupported |  |  |
@@ -1200,11 +1200,11 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `LogicalDirection` | enum | implemented | 3 of 3 |  |
 | `Paragraph` | class | implemented | 4 of 4 |  |
 | `PlaceContentLinkProvider` | class | unsupported |  |  |
-| `Run` | class | partial | 2 of 4 | `FlowDirection`, `FlowDirectionProperty` |
+| `Run` | class | implemented | 4 of 4 |  |
 | `Span` | class | implemented | 2 of 2 |  |
-| `TextElement` | class | partial | 16 of 46 | `AccessKey`, `AccessKeyDisplayDismissed`, `AccessKeyDisplayRequested`, `AccessKeyInvoked`, `AccessKeyProperty`, `AccessKeyScopeOwner`, `AccessKeyScopeOwnerProperty`, `AllowFocusOnInteraction`, `AllowFocusOnInteractionProperty`, `CharacterSpacing`, `CharacterSpacingProperty`, `ExitDisplayModeOnAccessKeyInvoked`, `ExitDisplayModeOnAccessKeyInvokedProperty`, `FindName`, `FontStretch`, `FontStretchProperty`, `IsAccessKeyScope`, `IsAccessKeyScopeProperty`, `IsTextScaleFactorEnabled`, `IsTextScaleFactorEnabledProperty`, `KeyTipHorizontalOffset`, `KeyTipHorizontalOffsetProperty`, `KeyTipPlacementMode`, `KeyTipPlacementModeProperty`, `KeyTipVerticalOffset`, `KeyTipVerticalOffsetProperty`, `Language`, `LanguageProperty`, `Name`, `XamlRoot` |
+| `TextElement` | class | partial | 29 of 46 | `AccessKey`, `AccessKeyDisplayDismissed`, `AccessKeyDisplayRequested`, `AccessKeyInvoked`, `AccessKeyProperty`, `AccessKeyScopeOwner`, `AccessKeyScopeOwnerProperty`, `ExitDisplayModeOnAccessKeyInvoked`, `ExitDisplayModeOnAccessKeyInvokedProperty`, `IsAccessKeyScope`, `IsAccessKeyScopeProperty`, `KeyTipHorizontalOffset`, `KeyTipHorizontalOffsetProperty`, `KeyTipPlacementMode`, `KeyTipPlacementModeProperty`, `KeyTipVerticalOffset`, `KeyTipVerticalOffsetProperty` |
 | `TextHighlighter` | class | implemented | 6 of 6 |  |
-| `TextHighlighterBase` | class | unsupported |  |  |
+| `TextHighlighterBase` | class | implemented | 0 of 0 |  |
 | `TextPointer` | class | implemented | 6 of 6 |  |
 | `TextRange` | struct | implemented | 3 of 3 |  |
 | `Typography` | class | implemented | 129 of 129 |  |
@@ -1222,7 +1222,7 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `DesktopWindowXamlSource` | class | unsupported |  |  |
 | `DesktopWindowXamlSourceGotFocusEventArgs` | class | implemented | 1 of 1 |  |
 | `DesktopWindowXamlSourceTakeFocusRequestedEventArgs` | class | implemented | 1 of 1 |  |
-| `ElementCompositionPreview` | class | partial | 7 of 10 | `GetAppWindowContent`, `GetPointerPositionPropertySet`, `SetAppWindowContent` |
+| `ElementCompositionPreview` | class | partial | 8 of 10 | `GetAppWindowContent`, `SetAppWindowContent` |
 | `HostingContract` | enum | unsupported |  |  |
 | `IXamlUIPresenterHost` | interface | unsupported |  |  |
 | `IXamlUIPresenterHost2` | interface | unsupported |  |  |
@@ -1238,7 +1238,7 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | Type | Kind | Status | Members | Missing |
 |---|---|---|---|---|
 | `AccessKeyDisplayDismissedEventArgs` | class | implemented | 1 of 1 |  |
-| `AccessKeyDisplayRequestedEventArgs` | class | partial | 1 of 2 | `.ctor` |
+| `AccessKeyDisplayRequestedEventArgs` | class | implemented | 2 of 2 |  |
 | `AccessKeyInvokedEventArgs` | class | implemented | 2 of 2 |  |
 | `AccessKeyManager` | class | implemented | 4 of 4 |  |
 | `CanExecuteRequestedEventArgs` | class | implemented | 2 of 2 |  |
@@ -1286,7 +1286,7 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `NoFocusCandidateFoundEventArgs` | class | implemented | 3 of 3 |  |
 | `Pointer` | class | implemented | 4 of 4 |  |
 | `PointerEventHandler` | delegate | implemented | 4 of 4 |  |
-| `PointerRoutedEventArgs` | class | partial | 5 of 6 | `IsGenerated` |
+| `PointerRoutedEventArgs` | class | implemented | 6 of 6 |  |
 | `ProcessKeyboardAcceleratorEventArgs` | class | implemented | 3 of 3 |  |
 | `RightTappedEventHandler` | delegate | implemented | 4 of 4 |  |
 | `RightTappedRoutedEventArgs` | class | implemented | 4 of 4 |  |
@@ -1326,7 +1326,7 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `MarkupExtensionReturnTypeAttribute` | class | implemented | 2 of 2 |  |
 | `XamlBinaryWriter` | class | implemented | 1 of 1 |  |
 | `XamlBinaryWriterErrorInformation` | struct | implemented | 4 of 4 |  |
-| `XamlBindingHelper` | class | partial | 6 of 23 | `SetPropertyFromBoolean`, `SetPropertyFromByte`, `SetPropertyFromChar16`, `SetPropertyFromDateTime`, `SetPropertyFromDouble`, `SetPropertyFromInt32`, `SetPropertyFromInt64`, `SetPropertyFromObject`, `SetPropertyFromPoint`, `SetPropertyFromRect`, `SetPropertyFromSingle`, `SetPropertyFromSize`, `SetPropertyFromString`, `SetPropertyFromTimeSpan`, `SetPropertyFromUInt32`, `SetPropertyFromUInt64`, `SetPropertyFromUri` |
+| `XamlBindingHelper` | class | implemented | 23 of 23 |  |
 | `XamlMarkupHelper` | class | implemented | 1 of 1 |  |
 | `XamlParseException` | class | implemented | 3 of 3 |  |
 | `XamlReader` | class | implemented | 2 of 2 |  |
@@ -1345,14 +1345,14 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `AudioDeviceType` | enum | unsupported |  |  |
 | `BezierSegment` | class | implemented | 7 of 7 |  |
 | `BitmapCache` | class | implemented | 1 of 1 |  |
-| `Brush` | class | partial | 2 of 7 | `PopulatePropertyInfo`, `RelativeTransform`, `RelativeTransformProperty`, `Transform`, `TransformProperty` |
-| `BrushCollection` | class | partial | 12 of 13 | `ListItem` |
+| `Brush` | class | implemented | 7 of 7 |  |
+| `BrushCollection` | class | implemented | 13 of 13 |  |
 | `BrushMappingMode` | enum | implemented | 3 of 3 |  |
 | `CacheMode` | class | implemented | 0 of 0 |  |
 | `ColorInterpolationMode` | enum | implemented | 3 of 3 |  |
 | `CompositeTransform` | class | implemented | 19 of 19 |  |
 | `CompositionTarget` | class | implemented | 3 of 3 |  |
-| `DoubleCollection` | class | partial | 12 of 13 | `ListItem` |
+| `DoubleCollection` | class | implemented | 13 of 13 |  |
 | `ElementCompositeMode` | enum | implemented | 4 of 4 |  |
 | `EllipseGeometry` | class | implemented | 7 of 7 |  |
 | `FastPlayFallbackBehaviour` | enum | implemented | 4 of 4 |  |
@@ -1360,12 +1360,12 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `FontFamily` | class | implemented | 3 of 3 |  |
 | `GeneralTransform` | class | implemented | 4 of 4 |  |
 | `Geometry` | class | implemented | 5 of 5 |  |
-| `GeometryCollection` | class | partial | 12 of 13 | `ListItem` |
+| `GeometryCollection` | class | implemented | 13 of 13 |  |
 | `GeometryGroup` | class | implemented | 5 of 5 |  |
 | `GradientBrush` | class | implemented | 8 of 8 |  |
 | `GradientSpreadMethod` | enum | implemented | 4 of 4 |  |
 | `GradientStop` | class | implemented | 5 of 5 |  |
-| `GradientStopCollection` | class | partial | 12 of 13 | `ListItem` |
+| `GradientStopCollection` | class | implemented | 13 of 13 |  |
 | `ImageBrush` | class | implemented | 5 of 5 |  |
 | `ImageSource` | class | implemented | 0 of 0 |  |
 | `LineGeometry` | class | implemented | 5 of 5 |  |
@@ -1382,14 +1382,14 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `MediaTransportControlsThumbnailRequestedEventArgs` | class | implemented | 2 of 2 |  |
 | `PartialMediaFailureDetectedEventArgs` | class | unsupported |  |  |
 | `PathFigure` | class | implemented | 9 of 9 |  |
-| `PathFigureCollection` | class | partial | 12 of 13 | `ListItem` |
+| `PathFigureCollection` | class | implemented | 13 of 13 |  |
 | `PathGeometry` | class | implemented | 5 of 5 |  |
 | `PathSegment` | class | implemented | 0 of 0 |  |
-| `PathSegmentCollection` | class | partial | 12 of 13 | `ListItem` |
+| `PathSegmentCollection` | class | implemented | 13 of 13 |  |
 | `PenLineCap` | enum | implemented | 5 of 5 |  |
 | `PenLineJoin` | enum | implemented | 4 of 4 |  |
 | `PlaneProjection` | class | implemented | 27 of 27 |  |
-| `PointCollection` | class | partial | 12 of 13 | `ListItem` |
+| `PointCollection` | class | implemented | 13 of 13 |  |
 | `PolyBezierSegment` | class | implemented | 3 of 3 |  |
 | `PolyLineSegment` | class | implemented | 3 of 3 |  |
 | `PolyQuadraticBezierSegment` | class | implemented | 3 of 3 |  |
@@ -1421,7 +1421,7 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `TimelineMarkerRoutedEventArgs` | class | unsupported |  |  |
 | `TimelineMarkerRoutedEventHandler` | delegate | unsupported |  |  |
 | `Transform` | class | implemented | 0 of 0 |  |
-| `TransformCollection` | class | partial | 12 of 13 | `ListItem` |
+| `TransformCollection` | class | implemented | 13 of 13 |  |
 | `TransformGroup` | class | implemented | 4 of 4 |  |
 | `TranslateTransform` | class | implemented | 5 of 5 |  |
 | `VisualTreeHelper` | class | implemented | 10 of 10 |  |
@@ -1441,14 +1441,14 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `ClockState` | enum | implemented | 4 of 4 |  |
 | `ColorAnimation` | class | implemented | 11 of 11 |  |
 | `ColorAnimationUsingKeyFrames` | class | implemented | 4 of 4 |  |
-| `ColorKeyFrame` | class | partial | 2 of 4 | `KeyTimeProperty`, `ValueProperty` |
-| `ColorKeyFrameCollection` | class | partial | 12 of 13 | `ListItem` |
+| `ColorKeyFrame` | class | implemented | 4 of 4 |  |
+| `ColorKeyFrameCollection` | class | implemented | 13 of 13 |  |
 | `CommonNavigationTransitionInfo` | class | implemented | 6 of 6 |  |
 | `ConditionallyIndependentlyAnimatableAttribute` | class | implemented | 1 of 1 |  |
 | `ConnectedAnimation` | class | implemented | 7 of 7 |  |
 | `ConnectedAnimationComponent` | enum | implemented | 5 of 5 |  |
 | `ConnectedAnimationConfiguration` | class | implemented | 0 of 0 |  |
-| `ConnectedAnimationService` | class | partial | 4 of 5 | `DefaultEasingFunction` |
+| `ConnectedAnimationService` | class | implemented | 5 of 5 |  |
 | `ContentThemeTransition` | class | implemented | 5 of 5 |  |
 | `ContinuumNavigationTransitionInfo` | class | implemented | 12 of 12 |  |
 | `CubicEase` | class | implemented | 1 of 1 |  |
@@ -1459,8 +1459,8 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `DiscretePointKeyFrame` | class | implemented | 1 of 1 |  |
 | `DoubleAnimation` | class | implemented | 11 of 11 |  |
 | `DoubleAnimationUsingKeyFrames` | class | implemented | 4 of 4 |  |
-| `DoubleKeyFrame` | class | partial | 2 of 4 | `KeyTimeProperty`, `ValueProperty` |
-| `DoubleKeyFrameCollection` | class | partial | 12 of 13 | `ListItem` |
+| `DoubleKeyFrame` | class | implemented | 4 of 4 |  |
+| `DoubleKeyFrameCollection` | class | implemented | 13 of 13 |  |
 | `DragItemThemeAnimation` | class | implemented | 3 of 3 |  |
 | `DragOverThemeAnimation` | class | implemented | 7 of 7 |  |
 | `DrillInNavigationTransitionInfo` | class | implemented | 1 of 1 |  |
@@ -1490,13 +1490,13 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `NavigationThemeTransition` | class | implemented | 3 of 3 |  |
 | `NavigationTransitionInfo` | class | implemented | 0 of 0 |  |
 | `ObjectAnimationUsingKeyFrames` | class | implemented | 4 of 4 |  |
-| `ObjectKeyFrame` | class | partial | 2 of 4 | `KeyTimeProperty`, `ValueProperty` |
-| `ObjectKeyFrameCollection` | class | partial | 12 of 13 | `ListItem` |
+| `ObjectKeyFrame` | class | implemented | 4 of 4 |  |
+| `ObjectKeyFrameCollection` | class | implemented | 13 of 13 |  |
 | `PaneThemeTransition` | class | implemented | 3 of 3 |  |
 | `PointAnimation` | class | implemented | 11 of 11 |  |
 | `PointAnimationUsingKeyFrames` | class | implemented | 4 of 4 |  |
 | `PointKeyFrame` | class | implemented | 4 of 4 |  |
-| `PointKeyFrameCollection` | class | partial | 12 of 13 | `ListItem` |
+| `PointKeyFrameCollection` | class | implemented | 13 of 13 |  |
 | `PointerDownThemeAnimation` | class | implemented | 3 of 3 |  |
 | `PointerUpThemeAnimation` | class | implemented | 3 of 3 |  |
 | `PopInThemeAnimation` | class | implemented | 7 of 7 |  |
@@ -1515,7 +1515,7 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `SlideNavigationTransitionEffect` | enum | implemented | 4 of 4 |  |
 | `SlideNavigationTransitionInfo` | class | implemented | 3 of 3 |  |
 | `SplineColorKeyFrame` | class | implemented | 3 of 3 |  |
-| `SplineDoubleKeyFrame` | class | partial | 2 of 3 | `KeySplineProperty` |
+| `SplineDoubleKeyFrame` | class | implemented | 3 of 3 |  |
 | `SplinePointKeyFrame` | class | implemented | 3 of 3 |  |
 | `SplitCloseThemeAnimation` | class | implemented | 23 of 23 |  |
 | `SplitOpenThemeAnimation` | class | implemented | 23 of 23 |  |
@@ -1524,17 +1524,17 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `SwipeBackThemeAnimation` | class | implemented | 7 of 7 |  |
 | `SwipeHintThemeAnimation` | class | implemented | 7 of 7 |  |
 | `Timeline` | class | implemented | 14 of 14 |  |
-| `TimelineCollection` | class | partial | 12 of 13 | `ListItem` |
+| `TimelineCollection` | class | implemented | 13 of 13 |  |
 | `Transition` | class | implemented | 0 of 0 |  |
-| `TransitionCollection` | class | partial | 12 of 13 | `ListItem` |
+| `TransitionCollection` | class | implemented | 13 of 13 |  |
 
 ## Windows.UI.Xaml.Media.Imaging
 
 | Type | Kind | Status | Members | Missing |
 |---|---|---|---|---|
 | `BitmapCreateOptions` | enum | implemented | 3 of 3 |  |
-| `BitmapImage` | class | partial | 21 of 23 | `IsAnimatedBitmapProperty`, `IsPlayingProperty` |
-| `BitmapSource` | class | partial | 4 of 6 | `PixelHeightProperty`, `PixelWidthProperty` |
+| `BitmapImage` | class | implemented | 23 of 23 |  |
+| `BitmapSource` | class | implemented | 6 of 6 |  |
 | `DecodePixelType` | enum | implemented | 3 of 3 |  |
 | `DownloadProgressEventArgs` | class | implemented | 1 of 1 |  |
 | `DownloadProgressEventHandler` | delegate | implemented | 4 of 4 |  |
@@ -1547,7 +1547,7 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `SvgImageSourceOpenedEventArgs` | class | implemented | 0 of 0 |  |
 | `VirtualSurfaceImageSource` | class | implemented | 2 of 2 |  |
 | `WriteableBitmap` | class | implemented | 3 of 3 |  |
-| `XamlRenderingBackgroundTask` | class | unsupported |  |  |
+| `XamlRenderingBackgroundTask` | class | implemented | 0 of 0 |  |
 
 ## Windows.UI.Xaml.Media.Media3D
 
@@ -1579,11 +1579,11 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 
 | Type | Kind | Status | Members | Missing |
 |---|---|---|---|---|
-| `AddPagesEventArgs` | class | partial | 1 of 2 | `.ctor` |
+| `AddPagesEventArgs` | class | implemented | 2 of 2 |  |
 | `AddPagesEventHandler` | delegate | implemented | 4 of 4 |  |
-| `GetPreviewPageEventArgs` | class | partial | 1 of 2 | `.ctor` |
+| `GetPreviewPageEventArgs` | class | implemented | 2 of 2 |  |
 | `GetPreviewPageEventHandler` | delegate | implemented | 4 of 4 |  |
-| `PaginateEventArgs` | class | partial | 2 of 3 | `.ctor` |
+| `PaginateEventArgs` | class | implemented | 3 of 3 |  |
 | `PaginateEventHandler` | delegate | implemented | 4 of 4 |  |
 | `PreviewPageCountType` | enum | implemented | 3 of 3 |  |
 | `PrintDocument` | class | implemented | 11 of 11 |  |

@@ -85,14 +85,18 @@ public partial class IconSource
 				FontWeight = font.FontWeight, IsTextScaleFactorEnabled = font.IsTextScaleFactorEnabled,
 				MirroredWhenRightToLeft = font.MirroredWhenRightToLeft,
 			},
+#if !GTK4_UWP
 			ImageIconSource image => new ImageIcon { Source = image.ImageSource },
+#endif
 			PathIconSource path => new PathIcon { Data = path.Data },
 			BitmapIconSource bitmap => new BitmapIcon { UriSource = bitmap.UriSource, ShowAsMonochrome = bitmap.ShowAsMonochrome },
+#if !GTK4_UWP
 			AnimatedIconSource animated => new AnimatedIcon
 			{
 				Source = animated.Source, FallbackIconSource = animated.FallbackIconSource,
 				MirroredWhenRightToLeft = animated.MirroredWhenRightToLeft,
 			},
+#endif
 			_ => null,
 		};
 		if (icon == null)

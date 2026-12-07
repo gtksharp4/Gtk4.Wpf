@@ -221,7 +221,9 @@ public partial class PersonPicture : Control
 		_text.FontSize = global::System.Math.Max(8, size * (glyph ? 0.4 : 0.38));
 		var picture = ProfilePicture;
 		_picture.Source = picture;
+#if !GTK4_UWP
 		_settings.ActualImageBrush = picture == null ? null! : new ImageBrush { ImageSource = picture };
+#endif
 		_pictureHost.Visibility = picture == null ? Visibility.Collapsed : Visibility.Visible;
 		_pictureHost.CornerRadius = new CornerRadius(size / 2);
 		_text.Visibility = picture == null ? Visibility.Visible : Visibility.Collapsed;
