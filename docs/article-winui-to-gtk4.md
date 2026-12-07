@@ -70,6 +70,8 @@ The package pulls in `Gtk4.WinUI.Foundation`, `Gtk4.WinUI.Xaml` and the markup c
   `ResourceLoader`/`x:Uid` resolve against the application directory).
 - **Reports unsupported WinRT namespaces** as `GTK4WINUI001` before the compiler fails on them (see below).
 
+The same rewrite is available as a .NET tool, `dotnet tool run gtk4-convert --framework WinUI App.csproj` (package `Gtk4.ProjectConverter`), which needs no first build and works on any OS.
+
 Because an MSBuild target cannot retarget the build already running, the conversion is **one-time**: the **first**
 build rewrites the project and stops with a message asking you to build again, and the **second** build is the
 clean one. The rewrite is idempotent.

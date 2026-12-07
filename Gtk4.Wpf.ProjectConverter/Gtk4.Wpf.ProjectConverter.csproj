@@ -14,19 +14,15 @@
   <PropertyGroup>
     <IsPackable>true</IsPackable>
     <PackAsTool>true</PackAsTool>
+    <!-- Net4x.CleanCache defaults IsPublishable to false, which leaves the tool package without its binaries. -->
+    <IsPublishable>true</IsPublishable>
     <PackageId>Gtk4.ProjectConverter</PackageId>
     <ToolCommandName>gtk4-convert</ToolCommandName>
     <Description>Command-line project converter of the Gtk4 compatibility layers: rewrites a WPF, WinUI 3 or UWP project (SDK-style or classic) so it builds as a net10.0 project against Gtk4.Wpf, Gtk4.WinUI or Gtk4.Uwp, on any operating system and without Visual Studio.</Description>
-    <GeneratePackageOnBuild>True</GeneratePackageOnBuild>
     <PackageOutputPath>$(XFPackageOutputPath)</PackageOutputPath>
-    <PackageReadmeFile>ReadMe.md</PackageReadmeFile>
     <Version>$(VersionPrefix).$(VersionSuffix)</Version>
     <IncludeSymbols>False</IncludeSymbols>
   </PropertyGroup>
-
-  <ItemGroup>
-    <None Include="ReadMe.md" Pack="true" PackagePath="" />
-  </ItemGroup>
 
   <ItemGroup>
     <EmbeddedResource Include="UwpImplementedTypes.txt" />
