@@ -26,7 +26,7 @@
       "Gtk4.WinUI.Testing.Tests\\Gtk4.WinUI.Testing.Tests.csproj",
       "Gtk4.Wpf.Conformance.Tests\\Gtk4.Wpf.Conformance.Tests.csproj",
       "Gtk4.Uwp.Xaml\\Gtk4.Uwp.Xaml.csproj",
-      "Gtk4.Uwp.WinUI2\Gtk4.Uwp.WinUI2.csproj",
+      "Gtk4.Uwp.WinUI2\\Gtk4.Uwp.WinUI2.csproj",
       "Gtk4.Uwp.Testing\\Gtk4.Uwp.Testing.csproj",
       "Gtk4.Uwp.Testing.Tests\\Gtk4.Uwp.Testing.Tests.csproj",
       "Gtk4.Uwp.Conformance.Tests\\Gtk4.Uwp.Conformance.Tests.csproj",
