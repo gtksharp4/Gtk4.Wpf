@@ -219,8 +219,8 @@ Differences from Windows that apps can see:
   the image the handler passes (directly or after a deferral) is shown in a popup above the slider until the pointer leaves.
 - `SuspendingEventHandler`, `EnteredBackgroundEventHandler` and `LeavingBackgroundEventHandler` exist with their argument types
   (`Windows.ApplicationModel`); the 2.7.0 `Application` has no such events and the layer raises none.
-  `MediaFailedRoutedEventArgs` is never raised by the layer's own media. `IconId` is only the struct: `AppWindow.SetIcon(IconId)`
-  and the `Win32Interop` HICON conversions are not offered.
+  `MediaFailedRoutedEventArgs` is never raised by the layer's own media. `AppWindow.SetIcon(IconId)` and its taskbar and title bar
+  variants are not offered (see `Win32Interop` below).
 
 ## Automation gaps
 
@@ -355,8 +355,8 @@ Implemented types whose behaviour has a documented gap (the type exists, so it i
   `InteractionTrackerInertiaMotion` is evaluated each frame as the axis position and ends with the natural decay;
   `InteractionTrackerInertiaNaturalMotion` ignores the animation's `InitialValue` and `InitialVelocity`.
   `IsPositionRoundingSuggested` is true while inertia is slower than 100 px/s and after it. `StartAnimation("Position")` on a
-  tracker is not blocked (the real one rejects it): use `TryUpdatePositionWithAnimation`. `VisualInteractionSource.CreateFromIVisualElement` is not
-  implemented (`IVisualElement` is not in the layer).
+  tracker is not blocked (the real one rejects it): use `TryUpdatePositionWithAnimation`. `VisualInteractionSource.CreateFromIVisualElement` works for the layer's elements (`IVisualElement2`); another
+  `IVisualElement` throws `ArgumentException`.
 - Primitives (`Microsoft.UI.Xaml.Controls.Primitives`): `ScrollContentPresenter` wraps its content in an inner `ScrollViewer` (bars off; line 16, wheel 48, page = viewport; `ScrollOwner` and `SizesContentToTemplatedParent` are stored) and is not used by the layer's own templates (GTK scrolls natively). `PivotPanel` reports left-edge snap points. `SwapChainPanel` has no DirectX swap chain (a `Grid` with `CompositionScale*`); `SwapChainBackgroundPanel` is a plain `Grid`; `RevealListViewItemPresenter` draws as `ListViewItemPresenter` (no reveal). `AutoSuggestBoxHelper`/`ComboBoxHelper` `KeepInteriorCornersSquare` and `CommandBarFlyoutCommandBarAutomationProperties.ControlType` are stored only. `MapControl` and the `Map*` types stay unsupported (need a map service). `TreeViewList` is not implemented (the layer's `TreeView` is not list-based).
    `LoopingSelector`,
   `LoopingSelectorItem`, `LoopingSelectorPanel`, `TickBar`, `CalendarPanel`, `CarouselPanel`, `PivotHeaderPanel`,

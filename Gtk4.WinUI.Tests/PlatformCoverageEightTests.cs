@@ -169,17 +169,18 @@ public sealed class AppWindowCreateTests : GtkTestBase, IDisposable
 	}
 
 	[Fact]
-	public void A_window_made_with_a_queue_keeps_it_and_one_made_without_one_can_be_given_one()
+	public void A_window_made_with_a_queue_keeps_it_and_refuses_another()
 	{
 		Run(() =>
 		{
-			var queue = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread();
-			var window = AppWindow.Create(OverlappedPresenter.Create(), default, queue!);
+			var created = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread() == null;
+			var queue = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread()
+				?? Microsoft.UI.Dispatching.DispatcherQueue.CreateForCurrentThread();
+			var window = AppWindow.Create(OverlappedPresenter.Create(), default, queue);
 			try
 			{
 				Assert.Same(queue, window.DispatcherQueue);
-				if (queue != null)
-					Assert.Throws<InvalidOperationException>(() => window.AssociateWithDispatcherQueue(queue));
+				Assert.Throws<InvalidOperationException>(() => window.AssociateWithDispatcherQueue(queue));
 				Assert.Throws<ArgumentNullException>(() => window.AssociateWithDispatcherQueue(null!));
 			}
 			finally
@@ -189,12 +190,36 @@ public sealed class AppWindowCreateTests : GtkTestBase, IDisposable
 			var xaml = new Window { NoActivate = true };
 			try
 			{
-				if (queue != null)
-					Assert.Throws<InvalidOperationException>(() => xaml.AppWindow.AssociateWithDispatcherQueue(queue));
+				Assert.Throws<InvalidOperationException>(() => xaml.AppWindow.AssociateWithDispatcherQueue(queue));
 			}
 			finally
 			{
 				xaml.Close();
+				if (created)
+					Microsoft.UI.Dispatching.DispatcherQueue.ResetCurrentThread();
+			}
+		});
+	}
+
+	[Fact]
+	public void A_window_made_without_a_queue_can_be_given_one_once()
+	{
+		Run(() =>
+		{
+			var queue = Microsoft.UI.Dispatching.DispatcherQueue.GetForCurrentThread()
+				?? Microsoft.UI.Dispatching.DispatcherQueue.CreateForCurrentThread();
+			Microsoft.UI.Dispatching.DispatcherQueue.ResetCurrentThread();
+			var window = AppWindow.Create();
+			try
+			{
+				Assert.Null(window.DispatcherQueue);
+				window.AssociateWithDispatcherQueue(queue);
+				Assert.Same(queue, window.DispatcherQueue);
+				Assert.Throws<InvalidOperationException>(() => window.AssociateWithDispatcherQueue(queue));
+			}
+			finally
+			{
+				window.Destroy();
 			}
 		});
 	}
@@ -395,7 +420,9 @@ public sealed class InputCoverageEightTests : GtkTestBase
 			{
 				WpfInput.Keyboard.SetKeyUp(WpfInput.Key.F4);
 				WpfInput.Keyboard.SetKeyUp(WpfInput.Key.F6);
+				source.Hook = null;
 			}
+			window.Close();
 			Assert.Equal(new[]
 			{
 				"hook F4 False", "source F4", "element F4", "hook F4 True", "hook F6 False",
@@ -467,6 +494,8 @@ public sealed class CompositionHostingCoverageEightTests : GtkTestBase, IDisposa
 		readonly string _name;
 		readonly bool _writable;
 
+		public bool Delegate = true;
+
 		public Resolver(CompositionObject target, string name, bool writable)
 		{
 			_target = target;
@@ -476,6 +505,11 @@ public sealed class CompositionHostingCoverageEightTests : GtkTestBase, IDisposa
 
 		public void PopulatePropertyInfo(string propertyName, AnimationPropertyInfo propertyInfo)
 		{
+			if (!Delegate)
+			{
+				propertyInfo.AccessMode = AnimationPropertyAccessMode.ReadWrite;
+				return;
+			}
 			_target.PopulatePropertyInfo(_name, propertyInfo);
 			if (!_writable)
 				propertyInfo.AccessMode = AnimationPropertyAccessMode.ReadOnly;
@@ -506,6 +540,8 @@ public sealed class CompositionHostingCoverageEightTests : GtkTestBase, IDisposa
 		animation.InsertKeyFrame(1f, 0f);
 		Assert.Throws<ArgumentException>(() =>
 			CompositionObject.StartAnimationWithIAnimationObject(new Resolver(visual, "Opacity", false), "Fade", animation));
+		Assert.Throws<ArgumentException>(() => CompositionObject.StartAnimationWithIAnimationObject(
+			new Resolver(visual, "Opacity", true) { Delegate = false }, "Fade", animation));
 		Assert.Throws<ArgumentNullException>(() =>
 			CompositionObject.StartAnimationWithIAnimationObject(null!, "Fade", animation));
 	}

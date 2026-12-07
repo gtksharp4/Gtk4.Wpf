@@ -21,9 +21,10 @@ public partial class CompositionObject
 			throw new ArgumentNullException(nameof(animation));
 		var info = animation.Compositor.CreateAnimationPropertyInfo();
 		target.PopulatePropertyInfo(propertyName, info);
-		if ((info.AccessMode & AnimationPropertyAccessMode.WriteOnly) == 0)
+		var resolved = info.GetResolvedCompositionObject();
+		if (resolved == null || (info.AccessMode & AnimationPropertyAccessMode.WriteOnly) == 0)
 			throw new ArgumentException("The property '" + propertyName + "' cannot be animated.", nameof(propertyName));
-		info.GetResolvedCompositionObject().StartAnimation(info.GetResolvedCompositionObjectProperty(), animation);
+		resolved.StartAnimation(info.GetResolvedCompositionObjectProperty(), animation);
 	}
 
 	/// <summary>Starts every animation of the group on the property its <c>Target</c> names, as above.</summary>
