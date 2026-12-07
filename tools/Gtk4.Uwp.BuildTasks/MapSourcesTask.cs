@@ -30,6 +30,9 @@ namespace Gtk4.Uwp.BuildTasks
 		/// </summary>
 		public string KeepListFile { get; set; } = "";
 
+		/// <summary>WinUI 2 mode: more public types to keep (in the projection, not in the winmd), one full name per line.</summary>
+		public string ProjectionTypesFile { get; set; } = "";
+
 		/// <summary>WinUI 2 mode: internal types (full names) the kept ones need, declared like them.</summary>
 		public string ExtraTypesFile { get; set; } = "";
 
@@ -56,6 +59,8 @@ namespace Gtk4.Uwp.BuildTasks
 			if (keepMode)
 			{
 				map.ApplyKeepList(File.ReadAllLines(KeepListFile));
+				if (ProjectionTypesFile.Length > 0)
+					map.ApplyKeepList(File.ReadAllLines(ProjectionTypesFile));
 				if (ExtraTypesFile.Length > 0)
 					map.ApplyExtraTypes(File.ReadAllLines(ExtraTypesFile));
 				map.SetDeclared(Sources.SelectMany(s => DeclarationScan.Scan(File.ReadAllText(s.GetMetadata("FullPath")))));
@@ -75,8 +80,21 @@ namespace Gtk4.Uwp.BuildTasks
 			DateTime mapTime = File.GetLastWriteTimeUtc(MapFile);
 			if (hasHidden && File.GetLastWriteTimeUtc(HiddenMembersFile) > mapTime)
 				mapTime = File.GetLastWriteTimeUtc(HiddenMembersFile);
-			if (keepMode && File.GetLastWriteTimeUtc(KeepListFile) > mapTime)
-				mapTime = File.GetLastWriteTimeUtc(KeepListFile);
+			if (keepMode)
+			{
+				foreach (string input in new[] { KeepListFile, ProjectionTypesFile, ExtraTypesFile }.Concat(ShadowSources.Select(s => s.GetMetadata("FullPath"))))
+				{
+					if (input.Length > 0 && File.Exists(input) && File.GetLastWriteTimeUtc(input) > mapTime)
+						mapTime = File.GetLastWriteTimeUtc(input);
+				}
+				// Derived extras and twin aliases depend on every source that declares a kept type.
+				foreach (var source in Sources)
+				{
+					string path = source.GetMetadata("FullPath");
+					if (File.GetLastWriteTimeUtc(path) > mapTime && DeclarationScan.Scan(File.ReadAllText(path)).Any(map.IsKeep))
+						mapTime = File.GetLastWriteTimeUtc(path);
+				}
+			}
 			DateTime taskTime = File.GetLastWriteTimeUtc(typeof(MapSourcesTask).Assembly.Location);
 			string root = Path.GetFullPath(SourceRoot).TrimEnd(Path.DirectorySeparatorChar, '/') + Path.DirectorySeparatorChar;
 			var results = new List<ITaskItem>();

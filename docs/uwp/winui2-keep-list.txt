@@ -163,7 +163,6 @@ Microsoft.UI.Xaml.Controls.RevealListViewItemPresenter
 Microsoft.UI.Xaml.Controls.SplitButton
 Microsoft.UI.Xaml.Controls.SplitButtonClickEventArgs
 Microsoft.UI.Xaml.Controls.StackLayout
-Microsoft.UI.Xaml.Controls.StylesVersion
 Microsoft.UI.Xaml.Controls.SwipeBehaviorOnInvoked
 Microsoft.UI.Xaml.Controls.SwipeControl
 Microsoft.UI.Xaml.Controls.SwipeItem

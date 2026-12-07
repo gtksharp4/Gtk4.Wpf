@@ -41,7 +41,10 @@ namespace Gtk4.MarkupCompiler
 
 		ResolveEventHandler _resolveHandler;
 
-		internal DpSymbolResolver(IReadOnlyList<string> referencePaths)
+		// simple-name -> path of assemblies that are only loaded when a loaded one needs them (runtime-only dependencies).
+		readonly Dictionary<string, string> _resolveOnly = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+
+		internal DpSymbolResolver(IReadOnlyList<string> referencePaths, IReadOnlyList<string> resolveOnlyPaths = null)
 		{
 			if (referencePaths == null || referencePaths.Count == 0)
 			{
@@ -69,6 +72,19 @@ namespace Gtk4.MarkupCompiler
 				catch { /* skip unloadable (native, strong-name mismatch, etc.) */ }
 			}
 
+			if (resolveOnlyPaths != null)
+			{
+				foreach (string path in resolveOnlyPaths)
+				{
+					if (path.EndsWith(".dll", StringComparison.OrdinalIgnoreCase))
+					{
+						string name = Path.GetFileNameWithoutExtension(path);
+						if (!_resolveOnly.ContainsKey(name))
+							_resolveOnly[name] = path;
+					}
+				}
+			}
+
 			// AppDomain.CurrentDomain.AssemblyResolve is used (not AssemblyLoadContext.Default.Resolving)
 			// because the task targets netstandard2.0, where AssemblyLoadContext is not available on all
 			// host runtimes (older MSBuild nodes). AppDomain.AssemblyResolve is universally available.
@@ -83,7 +99,18 @@ namespace Gtk4.MarkupCompiler
 			int comma = fullName.IndexOf(',');
 			string simpleName = comma >= 0 ? fullName.Substring(0, comma).Trim() : fullName.Trim();
 			Assembly result;
-			_byName.TryGetValue(simpleName, out result);
+			if (_byName.TryGetValue(simpleName, out result))
+				return result;
+			// A runtime-only dependency of a reference (the engine assemblies behind a package's types).
+			if (_resolveOnly.TryGetValue(simpleName, out string path) && File.Exists(path))
+			{
+				try
+				{
+					result = Assembly.Load(File.ReadAllBytes(path));
+					_byName[simpleName] = result;
+				}
+				catch { /* not a loadable managed assembly */ }
+			}
 			return result;
 		}
 

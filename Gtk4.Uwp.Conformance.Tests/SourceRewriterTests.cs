@@ -380,4 +380,45 @@ public sealed class SourceRewriterTests
 		}
 		Assert.True(leftovers.Count == 0, Environment.NewLine + string.Join(Environment.NewLine, leftovers.Take(40)));
 	}
-}
+
+	static NamespaceMap KeepMap()
+	{
+		var map = NamespaceMap.Parse(new[]
+		{
+			"ns Microsoft.UI.Xaml = Windows.UI.Xaml",
+			"ns Microsoft.UI.Xaml.Controls = Windows.UI.Xaml.Controls",
+		});
+		map.ApplyKeepList(new[] { "Microsoft.UI.Xaml.Controls.NumberBox", "# comment", "Microsoft.UI.Xaml.Controls.Primitives.Thing" });
+		return map;
+	}
+
+	[Fact]
+	public void Keep_mode_relocates_only_the_kept_declaration_and_keeps_its_name()
+	{
+		var rewriter = new SourceRewriter(KeepMap());
+		string source = "namespace Microsoft.UI.Xaml.Controls;\n\npublic sealed class NumberBox : Control { }\n\npublic sealed class Other : Control { }\n";
+		rewriter.Rewrite(source, "x.cs");
+		string kept = Assert.Single(rewriter.Relocated);
+		Assert.Contains("namespace Microsoft.UI.Xaml.Controls", kept);
+		Assert.Contains("class NumberBox", kept);
+		Assert.DoesNotContain("class Other", kept);
+		Assert.Contains("using global::Windows.UI.Xaml.Controls;", kept);
+	}
+
+	[Fact]
+	public void Keep_mode_a_kept_type_with_an_in_box_twin_is_aliased_and_a_helper_beside_it_is_extra()
+	{
+		var map = KeepMap();
+		map.SetDeclared(new[] { "Microsoft.UI.Xaml.Controls.NumberBox", "Microsoft.UI.Xaml.Controls.Helper" });
+		Assert.Contains("Microsoft.UI.Xaml.Controls.NumberBox", map.TwinKeepTypes);
+		map.ApplyExtraTypes(new[] { "Microsoft.UI.Xaml.Controls.Helper" });
+		Assert.True(map.IsKeep("Microsoft.UI.Xaml.Controls.Helper"));
+	}
+
+	[Fact]
+	public void Keep_mode_ignores_blank_and_comment_lines()
+	{
+		var map = KeepMap();
+		Assert.True(map.IsKeep("Microsoft.UI.Xaml.Controls.Primitives.Thing"));
+		Assert.False(map.IsKeep("# comment"));
+	}}

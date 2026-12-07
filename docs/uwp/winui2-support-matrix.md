@@ -19,13 +19,13 @@ The exact shape of what exists is verified by `WinUI2ConformanceTests`; the acce
 |---|---|---|---|
 | `Microsoft.UI.Xaml` | 1 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation.Peers` | 27 | 0 | 0 |
-| `Microsoft.UI.Xaml.Controls` | 153 | 6 | 5 |
+| `Microsoft.UI.Xaml.Controls` | 152 | 6 | 5 |
 | `Microsoft.UI.Xaml.Controls.AnimatedVisuals` | 7 | 0 | 1 |
 | `Microsoft.UI.Xaml.Controls.Primitives` | 17 | 0 | 0 |
 | `Microsoft.UI.Xaml.CustomAttributes` | 7 | 0 | 0 |
 | `Microsoft.UI.Xaml.Media` | 2 | 1 | 4 |
 | `Microsoft.UI.Xaml.XamlTypeInfo` | 1 | 0 | 0 |
-| **Total** | 215 | 7 | 10 |
+| **Total** | 214 | 7 | 10 |
 
 ## Microsoft.UI.Xaml
 
@@ -182,7 +182,6 @@ The exact shape of what exists is verified by `WinUI2ConformanceTests`; the acce
 | `SplitButton` | class | implemented | 8 of 8 |  |
 | `SplitButtonClickEventArgs` | class | implemented | 0 of 0 |  |
 | `StackLayout` | class | partial | 5 of 7 | `DisableVirtualization`, `DisableVirtualizationProperty` |
-| `StylesVersion` | enum | implemented | 3 of 3 |  |
 | `SwipeBehaviorOnInvoked` | enum | implemented | 4 of 4 |  |
 | `SwipeControl` | class | implemented | 10 of 10 |  |
 | `SwipeItem` | class | implemented | 16 of 16 |  |

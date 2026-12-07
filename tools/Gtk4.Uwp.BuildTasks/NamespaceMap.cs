@@ -32,18 +32,10 @@ namespace Gtk4.Uwp.BuildTasks
 		/// The single-segment namespaces under Microsoft.UI.Xaml (Markup, Data...) that code in a kept namespace may write
 		/// relatively, and that no kept type declares: they would not resolve in the WinUI 2 assembly, so an alias is added.
 		/// </summary>
-		public IReadOnlyList<string> RelativeSegments
+		public IReadOnlyList<string> RelativeSegments { get; } = new[]
 		{
-			get
-			{
-				var result = new List<string>();
-				foreach (string segment in new[] { "Automation", "Controls", "Data", "Documents", "Hosting", "Input", "Interop", "Markup", "Media", "Navigation", "Printing", "Resources", "Shapes" })
-				{
-					result.Add(segment);
-				}
-				return result;
-			}
-		}
+			"Automation", "Controls", "Data", "Documents", "Hosting", "Input", "Interop", "Markup", "Media", "Navigation", "Printing", "Resources", "Shapes",
+		};
 
 		readonly List<string> _twinKeep = new List<string>();
 
@@ -68,10 +60,6 @@ namespace Gtk4.Uwp.BuildTasks
 		/// <summary>True for a type of the WinUI 2 keep list (it keeps its Microsoft.UI.Xaml name).</summary>
 		public bool IsKeep(string fullName) => _keep.Contains(fullName);
 
-		/// <summary>
-		/// WinUI 2 mode: the listed types (full names, one per line, '#' comments) map to themselves and are declared in their own
-		/// namespace; they are no longer WinUI-only. Call before the map is used.
-		/// </summary>
 		/// <summary>Internal types that the kept ones need and that Gtk4.Uwp.Xaml does not compile: declared like kept types, never aliased.</summary>
 		public void ApplyExtraTypes(IEnumerable<string> lines)
 		{
@@ -93,6 +81,10 @@ namespace Gtk4.Uwp.BuildTasks
 			_relocations = null;
 		}
 
+		/// <summary>
+		/// WinUI 2 mode: the listed types (full names, one per line, '#' comments) map to themselves and are declared in their own
+		/// namespace; they are no longer WinUI-only. Call before the map is used.
+		/// </summary>
 		public void ApplyKeepList(IEnumerable<string> lines)
 		{
 			foreach (var raw in lines)

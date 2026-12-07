@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using System.Text.RegularExpressions;
 
 namespace Gtk4.Uwp.BuildTasks
@@ -31,26 +32,6 @@ namespace Gtk4.Uwp.BuildTasks
 		}
 
 		/// <summary>The full names (namespace and type name) of the top-level types of <paramref name="text"/>.</summary>
-		public static IEnumerable<string> Scan(string text)
-		{
-			var namespaces = NamespaceLine.Matches(text);
-			if (namespaces.Count == 0)
-				yield break;
-			foreach (Match m in TypeLine.Matches(text))
-			{
-				Match? owner = null;
-				foreach (Match n in namespaces)
-				{
-					if (n.Index < m.Index)
-						owner = n;
-				}
-				if (owner == null)
-					continue;
-				bool fileScoped = owner.Groups[2].Value == ";";
-				if ((m.Groups["indent"].Length > 0) == fileScoped)
-					continue;
-				yield return owner.Groups[1].Value + "." + m.Groups["name"].Value;
-			}
-		}
+		public static IEnumerable<string> Scan(string text) => ScanAccess(text).Select(d => d.Key);
 	}
 }

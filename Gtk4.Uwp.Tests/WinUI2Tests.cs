@@ -63,4 +63,49 @@ public sealed class WinUI2Tests : GtkTestBase
 			}
 		});
 	}
+
+	[Fact]
+	public void XamlControlsResources_provides_Fluent_resources_through_the_merged_dictionary()
+	{
+		Run(() =>
+		{
+			var resources = new Muxc.XamlControlsResources();
+			Assert.True(resources.Count > 0 || resources.MergedDictionaries.Count > 0, "XamlControlsResources is empty.");
+			var button = new Button { Content = "x" };
+			var page = new Page { Width = 200, Height = 100, Content = button };
+			page.Resources.MergedDictionaries.Add(resources);
+			Assert.True(page.Resources.TryGetValue("TextFillColorPrimaryBrush", out object? brush), "Fluent brush not found.");
+			Assert.IsType<Windows.UI.Xaml.Media.SolidColorBrush>(brush);
+		});
+	}
+
+	[Fact]
+	public void A_compiled_XAML_page_with_muxc_types_renders()
+	{
+		Run(() =>
+		{
+			var page = new Xaml.MuxcPage();
+			var window = Window.Current;
+			window.NoActivate = true;
+			window.Content = page;
+			window.Activate();
+			try
+			{
+				Assert.True(Pump(() => page.Peer.IsLoaded && El<FrameworkElement>(page, "Ring").ActualWidth > 0 && El<FrameworkElement>(page, "Nav").ActualWidth > 0),
+					"The page was not shown and laid out.");
+				Assert.True(El<FrameworkElement>(page, "Bar").ActualWidth > 0, "ProgressBar has no size.");
+				Assert.True(El<FrameworkElement>(page, "Info").ActualHeight > 0, "InfoBar has no size.");
+				Assert.True(El<FrameworkElement>(page, "Number").ActualHeight > 0, "NumberBox has no size.");
+				Assert.True(El<FrameworkElement>(page, "Repeater").ActualHeight > 0, "ItemsRepeater has no size.");
+				Assert.IsType<Muxc.StackLayout>(El<Muxc.ItemsRepeater>(page, "Repeater").Layout);
+				Assert.IsType<Microsoft.UI.Xaml.Media.AcrylicBrush>(page.Resources["PanelAcrylic"]);
+			}
+			finally
+			{
+				window.Close();
+			}
+		});
+	}
+
+	static T El<T>(Page page, string name) where T : class => (T)page.FindName(name);
 }

@@ -28,10 +28,10 @@ namespace Gtk4.MarkupCompiler
 		/// distinguish DependencyProperty fields from plain CLR properties.
 		/// Must be called before <see cref="Generate"/> when reference paths are available.
 		/// </summary>
-		public void SetReferencePaths(IReadOnlyList<string> paths)
+		public void SetReferencePaths(IReadOnlyList<string> paths, IReadOnlyList<string> resolveOnlyPaths = null)
 		{
 			_resolver?.Dispose();
-			_resolver = new DpSymbolResolver(paths);
+			_resolver = new DpSymbolResolver(paths, resolveOnlyPaths);
 		}
 
 		/// <summary>

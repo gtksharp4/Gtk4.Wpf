@@ -57,7 +57,8 @@ public sealed class WinUI2ConformanceTests : IClassFixture<SurfaceFixture>
 	[Fact]
 	public void Public_types_are_exactly_the_keep_list_types()
 	{
-		var keep = System.IO.File.ReadAllLines(System.IO.Path.Combine(Reference.RepoRoot, "docs", "uwp", "winui2-keep-list.txt"))
+		var keep = new[] { "winui2-keep-list.txt" }.SelectMany(f => System.IO.File.ReadAllLines(System.IO.Path.Combine(Reference.RepoRoot, "docs", "uwp", f)))
+			.Concat(System.IO.File.ReadAllLines(System.IO.Path.Combine(Reference.RepoRoot, "build", "uwp", "winui2-projection-types.txt")))
 			.Where(l => l.Length > 0 && !l.StartsWith('#')).ToHashSet(StringComparer.Ordinal);
 		var stray = _context.WinUI2Types().Where(t => !t.IsNested).Select(t => t.FullName!).Where(n => !keep.Contains(n)).ToList();
 		Assert.True(stray.Count == 0, "Public types outside the keep list: " + string.Join(", ", stray));

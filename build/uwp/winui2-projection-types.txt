@@ -1,0 +1,3 @@
+# Public in the Microsoft.UI.Xaml 2.8.7 .NET projection but absent from the winmd public types (so not in docs/uwp/winui2-keep-list.txt).
+# Kept like the keep-list types by the WinUI 2 compilation, and counted by the conformance tests and the support matrix.
+Microsoft.UI.Xaml.Controls.StylesVersion

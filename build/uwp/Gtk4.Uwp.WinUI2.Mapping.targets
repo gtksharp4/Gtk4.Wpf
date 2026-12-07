@@ -35,7 +35,7 @@
       <!-- The WebView2 control needs the WebView2 runtime types (Microsoft.Web.WebView2.Core), which this layer does not ship for UWP. -->
       <_GtkUwpShared Remove="$(GtkUwpSharedRoot)Microsoft.UI.Xaml.Controls\WebView2.cs" />
     </ItemGroup>
-    <MapSourcesTask Sources="@(_GtkUwpShared)" MapFile="$(GtkUwpMapFile)" HiddenMembersFile="$(GtkUwpHiddenFile)" KeepListFile="$(GtkUwpKeepFile)" ExtraTypesFile="$(MSBuildThisFileDirectory)winui2-extra-types.txt" ShadowSources="@(_GtkUwpShadow)"
+    <MapSourcesTask Sources="@(_GtkUwpShared)" MapFile="$(GtkUwpMapFile)" HiddenMembersFile="$(GtkUwpHiddenFile)" KeepListFile="$(GtkUwpKeepFile)" ProjectionTypesFile="$(MSBuildThisFileDirectory)winui2-projection-types.txt" ExtraTypesFile="$(MSBuildThisFileDirectory)winui2-extra-types.txt" ShadowSources="@(_GtkUwpShadow)"
                     SourceRoot="$(GtkUwpSharedRoot)" OutputDirectory="$(GtkUwpMappedDir)xaml/">
       <Output TaskParameter="MappedFiles" ItemName="_GtkUwpMapped" />
     </MapSourcesTask>
