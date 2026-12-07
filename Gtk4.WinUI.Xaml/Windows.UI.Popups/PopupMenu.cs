@@ -108,6 +108,9 @@ public sealed class PopupMenu
 
 sealed class FlyoutPopupMenuPresenter : IPopupMenuPresenter
 {
+	/// <summary>The flyout of the last menu shown (for tests).</summary>
+	internal MenuFlyout? Shown { get; private set; }
+
 	public Task<int> ShowAsync(IReadOnlyList<IUICommand> commands, Point point, Rect? selection, Placement placement)
 	{
 		var anchor = Anchor();
@@ -115,7 +118,7 @@ sealed class FlyoutPopupMenuPresenter : IPopupMenuPresenter
 			return Task.FromResult(-1);
 		var completion = new TaskCompletionSource<int>();
 		int chosen = -1;
-		var flyout = new MenuFlyout();
+		var flyout = Shown = new MenuFlyout();
 		for (int i = 0; i < commands.Count; i++)
 		{
 			if (commands[i] is UICommandSeparator)
