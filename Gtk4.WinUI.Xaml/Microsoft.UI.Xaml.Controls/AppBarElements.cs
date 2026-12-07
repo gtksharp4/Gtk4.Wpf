@@ -9,6 +9,9 @@ namespace Microsoft.UI.Xaml.Controls;
 /// Template settings are not implemented.
 /// </summary>
 public partial class AppBarButton : Button, ICommandBarElement
+#if GTK4_UWP
+	, ICommandBarElement2
+#endif
 {
 	public AppBarButton()
 	{
@@ -106,6 +109,9 @@ public partial class AppBarButton : Button, ICommandBarElement
 
 /// <summary>A divider between the commands of a command bar.</summary>
 public class AppBarSeparator : Control, ICommandBarElement
+#if GTK4_UWP
+	, ICommandBarElement2
+#endif
 {
 	public AppBarSeparator()
 	{

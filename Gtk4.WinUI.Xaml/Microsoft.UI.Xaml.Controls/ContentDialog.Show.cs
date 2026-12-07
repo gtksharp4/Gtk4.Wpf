@@ -50,14 +50,18 @@ public partial class ContentDialog
 	/// <summary>Shows the dialog; <paramref name="placement"/> is accepted, the dialog is always in the popup layer.</summary>
 	public IAsyncOperation<ContentDialogResult> ShowAsync(ContentDialogPlacement placement)
 	{
-		var xamlRoot = XamlRoot;
-		if (xamlRoot == null)
+		var window = XamlRoot?.Window;
+#if GTK4_UWP
+		// A UWP dialog needs no XamlRoot: it opens over the window of the current view.
+		window ??= Window.Current;
+#endif
+		if (window == null)
 			throw new InvalidOperationException(
 				"The dialog has no XamlRoot: set ContentDialog.XamlRoot (for example to the XamlRoot of an element "
 				+ "in the window) before ShowAsync.");
 		if (_completion != null)
 			throw new InvalidOperationException("The dialog is already shown.");
-		var window = xamlRoot.Window;
+
 		if (_openByWindow.ContainsKey(window))
 			throw new InvalidOperationException("Only a single ContentDialog can be open at any time.");
 

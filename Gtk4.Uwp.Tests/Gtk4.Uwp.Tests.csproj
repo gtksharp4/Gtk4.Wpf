@@ -36,6 +36,7 @@
     <Compile Include="../Gtk4.WinUI.Tests/Program.cs" Link="Shared/Program.cs" />
     <Compile Include="../Gtk4.WinUI.Tests/AssemblyTestConfig.cs" Link="Shared/AssemblyTestConfig.cs" />
     <Compile Include="../Gtk4.WinUI.Tests/WidgetPixels.cs" Link="Shared/WidgetPixels.cs" />
+    <Compile Include="../Gtk4.WinUI.Tests/FakeWebViewEngine.cs" Link="Shared/FakeWebViewEngine.cs" />
   </ItemGroup>
 
 </Project>

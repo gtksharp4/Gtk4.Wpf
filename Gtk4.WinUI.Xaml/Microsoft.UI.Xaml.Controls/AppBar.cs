@@ -7,12 +7,24 @@ namespace Microsoft.UI.Xaml.Controls;
 /// <summary>An element that can be a member of a command bar.</summary>
 public interface ICommandBarElement
 {
+	bool IsCompact { get; set; }
+#if !GTK4_UWP
+
 	int DynamicOverflowOrder { get; set; }
 
-	bool IsCompact { get; set; }
+	bool IsInOverflow { get; }
+#endif
+}
+
+#if GTK4_UWP
+/// <summary>The overflow members of a command bar element (UWP splits them from <see cref="ICommandBarElement"/>).</summary>
+public interface ICommandBarElement2
+{
+	int DynamicOverflowOrder { get; set; }
 
 	bool IsInOverflow { get; }
 }
+#endif
 
 /// <summary>The base of the command bar: a bar with an open (expanded) state. Template settings are not implemented.</summary>
 public partial class AppBar : ContentControl

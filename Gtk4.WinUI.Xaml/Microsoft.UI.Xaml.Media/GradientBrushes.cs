@@ -488,7 +488,7 @@ public partial class RadialGradientBrush : XamlCompositionBrushBase
 /// Acrylic needs a backdrop to blur, which GTK does not offer: the brush is the tint colour at the tint opacity,
 /// or the fallback colour when <see cref="AlwaysUseFallback"/> is set.
 /// </summary>
-public class AcrylicBrush : XamlCompositionBrushBase
+public partial class AcrylicBrush : XamlCompositionBrushBase
 {
 	public AcrylicBrush()
 	{

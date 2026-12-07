@@ -50,3 +50,4 @@ The repository front page is [`../ReadMe.md`](../ReadMe.md). This is the index o
 - [`uwp/unsupported-apis.md`](uwp/unsupported-apis.md): what is not implemented, the `GTK4UWP001` scan and the census gate list.
 - [`uwp/markup-compiler.md`](uwp/markup-compiler.md): `Gtk4Framework=Uwp` (XAML root, conditional XAML contract table, `x:DeferLoadStrategy`/`x:Load`, GF004).
 - [`uwp/app-model.md`](uwp/app-model.md): views and threading, CoreWindow input, CoreDispatcher, CoreApplication, lifecycle and activation.
+- [`uwp/controls.md`](uwp/controls.md): `MediaElement`, `WebView`, the reveal and acrylic brushes, and where the UWP shape differs from WinUI 3.

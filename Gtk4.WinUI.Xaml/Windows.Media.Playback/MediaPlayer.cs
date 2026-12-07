@@ -195,6 +195,16 @@ public sealed class MediaPlayer : IDisposable
 			SetState(MediaPlayerState.Paused);
 	}
 
+	/// <summary>Stops playback and returns to the start (used by the UWP MediaElement).</summary>
+	internal void Stop()
+	{
+		ThrowIfDisposed();
+		_playRequested = false;
+		_engine.Stop();
+		if (_opened)
+			SetState(MediaPlayerState.Stopped);
+	}
+
 	public void SetUriSource(Uri value) => Source = value == null ? null : MediaSource.CreateFromUri(value);
 
 	public void SetFileSource(global::Windows.Storage.IStorageFile file) =>
