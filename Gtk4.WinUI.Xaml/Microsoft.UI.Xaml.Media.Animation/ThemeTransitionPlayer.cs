@@ -311,6 +311,22 @@ static class ThemeTransitionPlayer
 		return peers.Count;
 	}
 
+	/// <summary>The child of a host that has no content property (a Border) was set: it enters animated.</summary>
+	public static void OnChildSet(FrameworkElement host, UIElement? child, TransitionCollection? list)
+	{
+		if (child == null || list == null || list.Count == 0 || !host.Peer.IsLoaded)
+			return;
+		WhenLoaded(child, () =>
+		{
+			var animations = new List<Timeline>();
+			foreach (var transition in list)
+				if (EnterAnimation(transition, child, entrance: true, all: true) is { } animation)
+					animations.Add(animation);
+			if (animations.Count > 0)
+				Play(child, holdEnd: false, animations.ToArray());
+		});
+	}
+
 	/// <summary>The content of a ContentControl or ContentPresenter changed: the new content element enters animated.</summary>
 	public static void OnContentChanged(FrameworkElement host, TransitionCollection? list)
 	{

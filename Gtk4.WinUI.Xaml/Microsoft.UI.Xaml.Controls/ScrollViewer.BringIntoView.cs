@@ -9,7 +9,7 @@ public sealed partial class ScrollViewer
 	internal void Reveal(BringIntoViewRequestedEventArgs args)
 	{
 		var target = args.TargetElement.Peer;
-		if (Scroller.Content is not Wpf.FrameworkElement content || !content.HasBackingWidget
+		if (ContentPeerForBounds is not Wpf.FrameworkElement content || !content.HasBackingWidget
 			|| !target.HasBackingWidget) return;
 		// The target's place in the content, which does not move when the viewer scrolls.
 		if (!target.Widget.ComputeBounds(content.Widget, out var bounds)) return;

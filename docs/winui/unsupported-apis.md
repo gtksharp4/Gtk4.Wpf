@@ -484,6 +484,46 @@ driver and a UI Automation client sees them through the bridge). Gaps:
   `ListView` and `GridView` header items (Header) and the four primitives peers above
   are the layer's reading of the WinUI peers, not checked against a running Windows App SDK.
 
+## Layout and scrolling: documented gaps and fallbacks
+
+- `CalendarView` item styling: the brushes, `CalendarItemBorderThickness`, `CalendarItemCornerRadius`, the `DayItem*`,
+  `MonthYearItem*`, `FirstOfMonthLabel*` and `FirstOfYearDecadeLabel*` fonts, margins and alignments, `TodayFontWeight`,
+  `BlackoutStrikethroughBrush`, `TodaySelectedInnerBorderBrush` and `CalendarViewDayItemStyle` are drawn (state:
+  normal, hover, pressed, selected, today, blackout, disabled = outside MinDate..MaxDate, out of scope, keyboard focus).
+  Defaults are the layer's own theme fallbacks, not the generic.xaml values of WinUI (for example the item border
+  thickness is 1 and the corner radius 20 for day items; the year and decade cells keep a radius of 4 unless
+  `CalendarItemCornerRadius` is set to something else than 20). `HorizontalDayItemAlignment`/`VerticalDayItemAlignment`
+  place the day number inside the 40 px cell. Group labels: the first day of a month shows the abbreviated month, January
+  of the year view the year and the first year of a decade view `20x0s`. `SelectedDatesProperty` only identifies the
+  property (the list itself is `SelectedDates`).
+- `ScrollViewer`: `IsDeferredScrollingEnabled` (a thumb drag always moves the content at once),
+  `IsHorizontalRailEnabled`/`IsVerticalRailEnabled` (GTK has no touch rails),
+  `CanContentRenderOutsideBounds` (the viewer always clips) and `ReduceViewportForCoreInputViewOcclusions` (no input
+  pane) are stored only. The attached options act only when set on the `ScrollViewer` itself, not on an `ItemsControl`
+  that hosts one internally. `IsScrollInertiaEnabled` drives the kinetic scrolling of the GTK scrolled window.
+  `IsHorizontalScrollChainingEnabled`/`IsVerticalScrollChainingEnabled` set to false keep (best effort; only the predicate
+  is unit-tested, no real wheel event is injected) a wheel scroll that the viewer
+  cannot use (it is at the end of an enabled axis) from moving the parent viewer. `BringIntoViewOnFocusChange` scrolls a
+  keyboard-focused element of the content into view. `DirectManipulationStarted` is raised when the view starts to move
+  (wheel, thumb, programmatic) and `DirectManipulationCompleted` after 150 ms without movement. `TopHeader`, `LeftHeader`
+  and `TopLeftHeader` stay in place (margins that follow the offsets, not a composition clip) and are not part of
+  `ExtentWidth`/`ExtentHeight`; a text content (not a `UIElement`) is shown without headers; focus into a header does not
+  scroll. The read-only metric identifiers (`ExtentWidthProperty`, `HorizontalOffsetProperty`...) are updated when the
+  peer reports a scroll or a layout change; `InvalidateScrollInfo` forces a new measure and refresh.
+- Panels: `Border.BackgroundTransition`, `Panel.BackgroundTransition`, `Grid.BackgroundSizing`, `StackPanel.BackgroundSizing`
+  and `Border.BackgroundSizing` are stored only (the peer paints the background under the border).
+  `Border.ChildTransitions` plays the entrance transitions for a child set on a loaded border;
+  `ItemsPresenter.HeaderTransitions`/`FooterTransitions` for a header or footer that appears on a loaded presenter.
+  `StackPanel` reports snap points from the current child sizes (regular: the first child's size plus `Spacing`) and
+  `GetInsertionIndexes` from the child midpoints; `ItemsPresenter` passes the snap points of its panel on, moved by the
+  header's height. `ItemsStackPanel` and `ItemsWrapGrid` realize every child: `FirstCacheIndex`/`LastCacheIndex` are the
+  first and last child, `CacheLength` is stored, `FirstVisibleIndex`/`LastVisibleIndex` come from the viewport of the
+  scroll viewer the panel is in (-1 before layout), `ScrollingDirection` is the direction of the latest scroll.
+  `AreStickyGroupHeadersEnabled` is stored only (group headers scroll away with their group).
+  `GroupHeaderPlacement` (Top or Left) and `GroupPadding` of the items panel shape the group items of a grouped control.
+- `ItemsControl.ItemContainerStyleSelector` chooses a style per container while `ItemContainerStyle` is not set.
+  `DatePickerFlyoutItem` is an `ICustomPropertyProvider` for `PrimaryText` and `SecondaryText`.
+
 ## Input: documented gaps and fallbacks
 
 - `AccessKeyManager` and `UIElement.AccessKey`: Alt pressed and released alone (or `EnterDisplayMode`), and Alt with an

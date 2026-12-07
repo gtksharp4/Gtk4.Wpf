@@ -21,7 +21,7 @@ public sealed class DatePickedEventArgs : DependencyObject
 }
 
 /// <summary>One row of a column of the date picker flyout: a main text and a secondary one (the weekday of a day).</summary>
-public sealed class DatePickerFlyoutItem : DependencyObject
+public sealed class DatePickerFlyoutItem : DependencyObject, global::Microsoft.UI.Xaml.Data.ICustomPropertyProvider
 {
 	internal DatePickerFlyoutItem()
 	{
@@ -46,6 +46,26 @@ public sealed class DatePickerFlyoutItem : DependencyObject
 	}
 
 	public Type Type => typeof(DatePickerFlyoutItem);
+
+	/// <summary>The PrimaryText and SecondaryText properties; any other name has none.</summary>
+	public global::Microsoft.UI.Xaml.Data.ICustomProperty GetCustomProperty(string name) => name switch
+	{
+		nameof(PrimaryText) => Text(nameof(PrimaryText), o => ((DatePickerFlyoutItem)o).PrimaryText,
+			(o, v) => ((DatePickerFlyoutItem)o).PrimaryText = (string)v),
+		nameof(SecondaryText) => Text(nameof(SecondaryText), o => ((DatePickerFlyoutItem)o).SecondaryText,
+			(o, v) => ((DatePickerFlyoutItem)o).SecondaryText = (string)v),
+		_ => null!,
+	};
+
+	/// <summary>The item has no indexer.</summary>
+	public global::Microsoft.UI.Xaml.Data.ICustomProperty GetIndexedProperty(string name, Type type) => null!;
+
+	/// <summary>The primary text, as the row shows it.</summary>
+	public string GetStringRepresentation() => PrimaryText;
+
+	static global::Microsoft.UI.Xaml.Data.ICustomProperty Text(string name, Func<object, object> get,
+		Action<object, object> set) =>
+		new global::Microsoft.UI.Xaml.Data.BindableCustomProperty(true, true, name, typeof(string), get, set, null!, null!);
 
 	/// <summary>The row of the list shows the primary text, with the secondary one dimmed after it.</summary>
 	public override string ToString() => PrimaryText;

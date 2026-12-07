@@ -19,15 +19,15 @@ public class ScrollViewerAnchorAndSnapTests : GtkTestBase
 
 		public int Rows { get; set; } = 10;
 
-		public bool AreHorizontalSnapPointsRegular => false;
+		public new bool AreHorizontalSnapPointsRegular => false;
 
-		public bool AreVerticalSnapPointsRegular { get; set; }
+		public new bool AreVerticalSnapPointsRegular { get; set; }
 
-		public event EventHandler<object> HorizontalSnapPointsChanged { add { } remove { } }
+		public new event EventHandler<object> HorizontalSnapPointsChanged { add { } remove { } }
 
-		public event EventHandler<object> VerticalSnapPointsChanged { add { } remove { } }
+		public new event EventHandler<object> VerticalSnapPointsChanged { add { } remove { } }
 
-		public IReadOnlyList<float> GetIrregularSnapPoints(Orientation orientation, SnapPointsAlignment alignment)
+		public new IReadOnlyList<float> GetIrregularSnapPoints(Orientation orientation, SnapPointsAlignment alignment)
 		{
 			var points = new List<float>();
 			if (orientation == Orientation.Vertical)
@@ -36,7 +36,7 @@ public class ScrollViewerAnchorAndSnapTests : GtkTestBase
 			return points;
 		}
 
-		public float GetRegularSnapPoints(Orientation orientation, SnapPointsAlignment alignment, out float offset)
+		public new float GetRegularSnapPoints(Orientation orientation, SnapPointsAlignment alignment, out float offset)
 		{
 			offset = 0;
 			return RowHeight;
