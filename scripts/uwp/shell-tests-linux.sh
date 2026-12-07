@@ -15,8 +15,10 @@ filter="${UWP_SHELL_FILTER:-FullyQualifiedName~ShellAppTests}"
 work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 
-git -C "$repo" bundle create "$work/repo.bundle" HEAD >/dev/null
-branch_sha="$(git -C "$repo" rev-parse HEAD)"
+gitdir="$repo"; workdir="$work"
+if command -v cygpath >/dev/null 2>&1; then gitdir="$(cygpath -m "$repo")"; workdir="$(cygpath -m "$work")"; fi
+git -C "$gitdir" bundle create "$workdir/repo.bundle" HEAD >/dev/null
+branch_sha="$(git -C "$gitdir" rev-parse HEAD)"
 
 read -r -d '' inner <<'INNER' || true
 set -euo pipefail
