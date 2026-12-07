@@ -227,7 +227,8 @@ public class FlipViewItemDataAutomationPeer : SelectorItemAutomationPeer, IScrol
 }
 
 /// <summary>A pivot page by data: a tab item selected through SelectionItem.</summary>
-public sealed class PivotItemDataAutomationPeer : ItemAutomationPeer, IScrollItemProvider, ISelectionItemProvider
+public sealed class PivotItemDataAutomationPeer : ItemAutomationPeer, IScrollItemProvider, ISelectionItemProvider,
+	IVirtualizedItemProvider
 {
 	public PivotItemDataAutomationPeer(object item, PivotAutomationPeer parent) : base(item, parent)
 	{
@@ -259,9 +260,12 @@ public sealed class PivotItemDataAutomationPeer : ItemAutomationPeer, IScrollIte
 
 	public void ScrollIntoView() => Select();
 
+	/// <summary>Makes sure the page has its container: a pivot realizes every page, so there is nothing to do.</summary>
+	public new void Realize() => base.Realize();
+
 	protected override object? GetPatternCore(PatternInterface patternInterface) => patternInterface switch
 	{
-		PatternInterface.SelectionItem or PatternInterface.ScrollItem => this,
+		PatternInterface.SelectionItem or PatternInterface.ScrollItem or PatternInterface.VirtualizedItem => this,
 		_ => base.GetPatternCore(patternInterface),
 	};
 }

@@ -89,8 +89,11 @@ public partial class ListViewBase
 		switch (SelectionMode)
 		{
 			case ListViewSelectionMode.Single:
-				SetSelection(new[] { target });
-				_anchor = target;
+				if (SelectionFollowsFocus)
+				{
+					SetSelection(new[] { target });
+					_anchor = target;
+				}
 				break;
 			case ListViewSelectionMode.Extended:
 				if (shift)

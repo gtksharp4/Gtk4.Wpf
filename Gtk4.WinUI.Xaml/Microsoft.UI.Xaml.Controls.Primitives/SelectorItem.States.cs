@@ -64,7 +64,7 @@ public partial class SelectorItem
 	{
 		var owner = ItemsControl.ItemsControlFromItemContainer(this) as ListViewBase;
 		var mode = owner?.SelectionMode ?? ListViewSelectionMode.None;
-		bool multi = mode == ListViewSelectionMode.Multiple;
+		bool multi = mode == ListViewSelectionMode.Multiple && (owner?.IsMultiSelectCheckBoxEnabled ?? true);
 		VisualStateManager.GoToState(this, multi ? "MultiSelectEnabled" : "MultiSelectDisabled", useTransitions);
 		VisualStateManager.GoToState(
 			this, IsSelected && !multi && mode != ListViewSelectionMode.None
