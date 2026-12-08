@@ -15,6 +15,7 @@ sealed class GtkFixture
 
 	readonly BlockingCollection<Action> _queue;
 	int _gtkThreadId = -1;
+	bool _initialised;
 
 	/// <summary>Why GTK could not be brought up, or null if it is running.</summary>
 	public string? UnavailableReason { get; }
@@ -36,6 +37,7 @@ sealed class GtkFixture
 			{
 				_gtkThreadId = Environment.CurrentManagedThreadId;
 				reason = Init();
+				_initialised = reason == null;
 			});
 			UnavailableReason = reason;
 			return;
@@ -46,15 +48,11 @@ sealed class GtkFixture
 		var thread = new Thread(() =>
 		{
 			_gtkThreadId = Environment.CurrentManagedThreadId;
-			try { reason = Init(); }
+			try { reason = Init(); _initialised = reason == null; }
 			finally { ready.Set(); }
 			if (reason != null) return;
 			foreach (var work in _queue.GetConsumingEnumerable())
-			{
 				work();
-				for (int i = 0; i < 20 && Gtk.Application.EventsPending(); i++)
-					Gtk.Application.RunIteration(false);
-			}
 		}) { IsBackground = true, Name = "WinUIGtk" };
 		if (RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
 			thread.SetApartmentState(ApartmentState.STA);
@@ -109,7 +107,17 @@ sealed class GtkFixture
 		using var done = new ManualResetEventSlim();
 		_queue.Add(() =>
 		{
-			try { work(); }
+			try
+			{
+				try { work(); }
+				finally
+				{
+					// Drain the pending GTK events before the caller resumes: a drain after done.Set ran timers
+					// (the composition clock) on this thread while the next test changed the same state off it.
+					for (int i = 0; i < 20 && _initialised && Gtk.Application.EventsPending(); i++)
+						Gtk.Application.RunIteration(false);
+				}
+			}
 			finally { done.Set(); }
 		});
 		done.Wait();
