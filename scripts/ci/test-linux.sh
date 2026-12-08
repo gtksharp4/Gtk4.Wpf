@@ -18,11 +18,12 @@ export DOTNET_CLI_TELEMETRY_OPTOUT=1
 echo "== install the GTK 4 runtime, a headless X server and fonts =="
 sudo apt-get update -qq
 # fonts-dejavu-core: a runner with no fonts makes Pango measure bold and regular identically and the
-# font-attribute tests fail. dbus-x11: the GTK 4 accessibility stack wants a session bus.
+# font-attribute tests fail. dbus-x11: the GTK 4 accessibility stack wants a session bus. gdb: the WinUI watchdog
+# below prints the native stacks of a stalled test process.
 sudo apt-get install -y -qq --no-install-recommends \
   libgtk-4-1 libwebkitgtk-6.0-4 \
   libgl1-mesa-dri libglx-mesa0 \
-  xvfb dbus-x11 fonts-dejavu-core
+  xvfb dbus-x11 fonts-dejavu-core gdb
 
 echo "== report native GTK version =="
 dpkg -s libgtk-4-1 2>/dev/null | grep -i '^Version' || true
@@ -129,24 +130,27 @@ export PATH="$PATH:$HOME/.dotnet/tools"
 winui_watchdog() {
   local last="" same=0 dumped=0 pid state
   while sleep 10; do
-    # The test host's command line names Gtk4.WinUI.Tests.deps.json: match the test executable itself.
-    pid=$(pgrep -f "Gtk4.WinUI.Tests/bin/Debug/net10.0/Gtk4.WinUI.Tests( |$)" | head -n 1)
+    # The test host's command line names Gtk4.WinUI.Tests.deps.json: match the test executable itself. xunit v3 may
+    # start it twice (a parent that waits, the child that runs the tests): the newest is the child.
+    pid=$(pgrep -n -f "Gtk4.WinUI.Tests/bin/Debug/net10.0/Gtk4.WinUI.Tests( |$)")
     [ -n "$pid" ] || continue
     state=$(ps -o times=,rss= -p "$pid" 2>/dev/null) || continue
     echo "$(date +%T) pid=$pid cpu_s+rss_kb=$state" >> winui-memory.log
     if [ "$state" = "$last" ]; then same=$((same + 1)); else same=0; last=$state; fi
-    if [ "$same" -ge 6 ] && [ "$dumped" = 0 ]; then
+    # Four still samples (40 s) leave time to dump before --blame-hang kills the process at 2 min. The native stacks
+    # come first because gdb is quick; a Heap dump (not Full: 5 GB took too long) gives the managed stacks.
+    if [ "$same" -ge 4 ] && [ "$dumped" = 0 ]; then
       dumped=1
       {
-        echo "== WinUI test process $pid idle for 60 s: managed stacks =="
-        dotnet-dump collect -p "$pid" --type Full -o "$PWD/winui-dumps/idle.$pid.dmp" >/dev/null 2>&1 &&
+        echo "== WinUI test process $pid idle for 40 s: $(ps -o args= -p "$pid" | cut -c1-160) =="
+        echo "== native stacks =="
+        sudo gdb -p "$pid" -batch -ex "thread apply all bt 25" 2>&1 | grep -E "^Thread|^#" | head -n 400
+        echo "== managed stacks =="
+        dotnet-dump collect -p "$pid" --type Heap -o "$PWD/winui-dumps/idle.$pid.dmp" 2>&1 | tail -n 3
+        [ -f "$PWD/winui-dumps/idle.$pid.dmp" ] &&
           dotnet-dump analyze "$PWD/winui-dumps/idle.$pid.dmp" -c "clrthreads" -c "clrstack -all" -c "exit" 2>&1 |
           head -n 900
         rm -f "$PWD/winui-dumps/idle.$pid.dmp"
-        echo "== native stacks =="
-        if command -v gdb >/dev/null; then
-          sudo gdb -p "$pid" -batch -ex "thread apply all bt 25" 2>&1 | grep -E "^Thread|^#" | head -n 400
-        fi
       } > winui-idle-stacks.log 2>&1
     fi
   done
@@ -185,10 +189,13 @@ run_annotated "Linux WinUI.Testing.Tests" run_winui_ui_tests || failed=1
 
 # The UWP smoke tests on real GTK 4 widgets, under the same Xvfb setup.
 echo "== Uwp tests (real GTK 4 widgets, headless under Xvfb) =="
+# Its WebView tests run the real WebKitGTK engine, which aborts the process (exit 134) when it cannot start its
+# bubblewrap sandbox: the same harness settings as the WinUI step. --blame names the test running at a crash.
 run_uwp_tests() {
-  GDK_BACKEND=x11 XF_GTK_REQUIRE_NATIVE=1 GSETTINGS_BACKEND=memory \
+  GDK_BACKEND=x11 XF_GTK_REQUIRE_NATIVE=1 GTK4_REQUIRE_WEBVIEW=1 GSETTINGS_BACKEND=memory \
+    WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1 \
     xvfb-run -a --server-args="-screen 0 1280x1024x24" \
-      dotnet test Gtk4.Uwp.Tests -c Debug --no-build --logger trx
+      dotnet test Gtk4.Uwp.Tests -c Debug --no-build --logger trx --blame
 }
 run_annotated "Linux Uwp.Tests" run_uwp_tests || failed=1
 
