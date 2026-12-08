@@ -76,6 +76,18 @@ public class SliderThumbToolTipTests : GtkTestBase
 	}
 
 	[Fact]
+	public void Without_a_converter_a_fractional_step_shows_no_floating_point_noise()
+	{
+		Run(() =>
+		{
+			using var h = new OverlayHarness();
+			var s = Add(h, v => { v.Minimum = 0; v.Maximum = 1; v.StepFrequency = 0.1; });
+			UserMoves(s, 0.3);
+			Assert.Equal("0.3", s.ThumbToolTip!.Content);
+		});
+	}
+
+	[Fact]
 	public void The_converter_makes_the_content()
 	{
 		Run(() =>

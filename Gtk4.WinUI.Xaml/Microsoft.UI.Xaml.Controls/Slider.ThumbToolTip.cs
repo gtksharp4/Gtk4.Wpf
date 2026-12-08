@@ -9,7 +9,7 @@ namespace Microsoft.UI.Xaml.Controls;
 
 /// <summary>
 /// The thumb tooltip. While the user moves the thumb (pointer or keys) and <see cref="IsThumbToolTipEnabled"/> is
-/// true, a <see cref="ToolTip"/> above (below for a vertical slider's left side) the thumb shows the value the thumb
+/// true, a <see cref="ToolTip"/> above a horizontal slider, left of a vertical one, shows the value the thumb
 /// snapped to, converted by <see cref="ThumbToolTipValueConverter"/> when one is set. It closes when the pointer is
 /// released, when the pointer capture is lost, or one second after the last change when no pointer button is down.
 /// A value set from code never shows it. Deviation: the tip points at the thumb's position computed from the value,
@@ -43,7 +43,17 @@ public partial class Slider
 		var converter = ThumbToolTipValueConverter;
 		if (converter != null)
 			return converter.Convert(value, typeof(object), null!, Language);
-		return value.ToString("G", CultureInfo.CurrentCulture);
+		return Math.Round(value, StepDecimals(), MidpointRounding.AwayFromZero)
+			.ToString("G", CultureInfo.CurrentCulture);
+	}
+
+	int StepDecimals()
+	{
+		var text = Math.Abs(StepFrequency).ToString("R", CultureInfo.InvariantCulture);
+		if (text.Contains("E"))
+			return 15;
+		int dot = text.IndexOf('.');
+		return dot < 0 ? 0 : Math.Min(15, text.Length - dot - 1);
 	}
 
 	internal ToolTip? ThumbToolTip => _thumbTip;
