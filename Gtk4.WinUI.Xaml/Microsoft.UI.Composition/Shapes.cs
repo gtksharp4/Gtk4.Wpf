@@ -132,6 +132,7 @@ public sealed class CompositionShapeCollection : CompositionObject, IList<Compos
 
 	public bool IsReadOnly => false;
 
+	[global::System.Runtime.CompilerServices.IndexerName("ListItem")]
 	public CompositionShape this[int index]
 	{
 		get => _items[index];
@@ -209,6 +210,7 @@ public sealed class CompositionStrokeDashArray : CompositionObject, IList<float>
 
 	public bool IsReadOnly => false;
 
+	[global::System.Runtime.CompilerServices.IndexerName("ListItem")]
 	public float this[int index]
 	{
 		get => _items[index];

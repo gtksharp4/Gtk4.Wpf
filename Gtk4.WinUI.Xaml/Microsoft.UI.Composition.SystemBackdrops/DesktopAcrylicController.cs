@@ -12,7 +12,8 @@ namespace Microsoft.UI.Composition.SystemBackdrops;
 /// <see cref="SetSystemBackdropConfiguration"/> stores the configuration, and <see cref="State"/> follows its
 /// <see cref="SystemBackdropConfiguration.IsHighContrast"/> (<see cref="SystemBackdropState.HighContrast"/>, else
 /// <see cref="SystemBackdropState.Fallback"/>). The colour and opacity properties keep their values.
-/// <c>SetTarget</c> of the Windows App SDK is not declared: its parameter types are not part of the layer.
+/// <see cref="SetTarget(WindowId, global::Windows.UI.Composition.CompositionTarget)"/> returns false and keeps no target; the
+/// <c>CoreWindow</c> overload is not declared (no UWP window model).
 /// </summary>
 public sealed class DesktopAcrylicController : ISystemBackdropControllerWithTargets, IClosableNotifier
 {
@@ -90,6 +91,9 @@ public sealed class DesktopAcrylicController : ISystemBackdropControllerWithTarg
 
 	/// <summary>Always false: no target is ever added.</summary>
 	public bool RemoveSystemBackdropTarget(ICompositionSupportsSystemBackdrop systemBackdropTarget) => false;
+
+	/// <summary>Always false: GTK cannot draw this material behind a window, so nothing is attached.</summary>
+	public bool SetTarget(WindowId windowId, global::Windows.UI.Composition.CompositionTarget desktopWindowTarget) => false;
 
 	public void SetSystemBackdropConfiguration(SystemBackdropConfiguration configuration)
 	{

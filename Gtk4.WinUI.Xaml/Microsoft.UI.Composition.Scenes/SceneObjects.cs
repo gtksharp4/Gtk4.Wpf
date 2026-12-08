@@ -185,6 +185,7 @@ public sealed class SceneNodeCollection : SceneObject, IList<SceneNode>
 
 	public bool IsReadOnly => false;
 
+	[global::System.Runtime.CompilerServices.IndexerName("ListItem")]
 	public SceneNode this[int index]
 	{
 		get => _items[index];
@@ -281,6 +282,7 @@ public sealed class SceneComponentCollection : SceneObject, IList<SceneComponent
 
 	public bool IsReadOnly => false;
 
+	[global::System.Runtime.CompilerServices.IndexerName("ListItem")]
 	public SceneComponent this[int index]
 	{
 		get => _items[index];
