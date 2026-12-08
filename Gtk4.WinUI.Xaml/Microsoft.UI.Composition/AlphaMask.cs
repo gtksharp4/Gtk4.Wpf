@@ -26,27 +26,20 @@ static class AlphaMask
 	{
 		if (!(width >= 1) || !(height >= 1) || double.IsInfinity(width) || double.IsInfinity(height))
 			return Empty();
-		double scale = Math.Min(1.0, MaxSide / Math.Max(width, height));
-		int w = Math.Max(1, (int)Math.Ceiling(width * scale));
-		int h = Math.Max(1, (int)Math.Ceiling(height * scale));
+		double scale = Math.Min(1.0, Math.Min(MaxSide / Math.Max(width, height),
+			Math.Sqrt(CompositionDrawingSurface.MaxPixels / (width * height))));
+		int w = Math.Max(1, (int)Math.Floor(width * scale));
+		int h = Math.Max(1, (int)Math.Floor(height * scale));
+		while (w > 1 && h > 1 && (w > MaxSide || h > MaxSide || (long)w * h > CompositionDrawingSurface.MaxPixels))
+		{
+			w--;
+			h--;
+		}
 		var surface = NewSurface(w, h);
 		surface.Draw(cr =>
 		{
 			cr.Scale((double)w / width, (double)h / height);
 			paint(cr);
-		});
-		return Brush(surface, stretch);
-	}
-
-	/// <summary>A brush of the pixels of an image (premultiplied, as <c>ToSurface</c> makes them); the caller keeps it.</summary>
-	internal static CompositionBrush FromImage(Cairo.ImageSurface image, CompositionStretch stretch)
-	{
-		var surface = NewSurface(image.Width, image.Height);
-		surface.Draw(cr =>
-		{
-			cr.Operator = Cairo.Operator.Source;
-			cr.SetSourceSurface(image, 0, 0);
-			cr.Paint();
 		});
 		return Brush(surface, stretch);
 	}

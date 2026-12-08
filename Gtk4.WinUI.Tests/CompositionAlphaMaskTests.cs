@@ -273,4 +273,59 @@ public class CompositionAlphaMaskTests : GtkTestBase
 			Assert.True(Read(sprite, 10, 10, 5, 5).A < 5);
 		});
 	}
+
+	// ---- size limits ------------------------------------------------------------------------------------------
+
+	[Theory]
+	[InlineData(5000, 5000)]
+	[InlineData(4050, 4050)]
+	[InlineData(20000, 100)]
+	public void An_alpha_mask_of_a_large_area_is_scaled_down_instead_of_throwing(int width, int height)
+	{
+		Run(() =>
+		{
+			var brush = AlphaMask.FromPaint(width, height, cr =>
+			{
+				cr.SetSourceRGBA(1, 0, 0, 1);
+				cr.Rectangle(0, 0, width, height);
+				cr.Fill();
+			});
+			var masked = _c.CreateMaskBrush();
+			masked.Source = _c.CreateColorBrush(Color.FromArgb(255, 0, 0, 255));
+			masked.Mask = brush;
+			var sprite = Sprite(20, 20);
+			sprite.Brush = masked;
+			var middle = Read(sprite, 20, 20, 10, 10);
+			Assert.True(middle.A > 250 && middle.B > 250, $"middle: {middle}");
+		});
+	}
+
+	[Fact]
+	public void The_alpha_mask_of_a_very_wide_Image_is_scaled_down_instead_of_throwing()
+	{
+		Run(() =>
+		{
+			const int width = CompositionDrawingSurface.MaxSide + 800;
+			var bgra = new byte[width * 2 * 4];
+			for (int i = 0; i < bgra.Length; i += 4)
+			{
+				bgra[i + 2] = 255;
+				bgra[i + 3] = 255;
+			}
+			using var stream = new InMemoryRandomAccessStream();
+			var encoder = BitmapEncoder.CreateAsync(BitmapEncoder.PngEncoderId, stream).GetAwaiter().GetResult();
+			encoder.SetPixelData(BitmapPixelFormat.Bgra8, BitmapAlphaMode.Straight, width, 2, 96, 96, bgra);
+			encoder.FlushAsync().GetAwaiter().GetResult();
+			var bitmap = new BitmapImage();
+			bitmap.SetSource(stream);
+			var image = new Image { Source = bitmap, Stretch = Stretch.Fill };
+			var masked = _c.CreateMaskBrush();
+			masked.Source = _c.CreateColorBrush(Color.FromArgb(255, 0, 0, 255));
+			masked.Mask = image.GetAlphaMask();
+			var sprite = Sprite(40, 20);
+			sprite.Brush = masked;
+			var middle = Read(sprite, 40, 20, 20, 10);
+			Assert.True(middle.A > 250 && middle.B > 250, $"middle: {middle}");
+		});
+	}
 }

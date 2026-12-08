@@ -347,7 +347,7 @@ Implemented types whose behaviour has a documented gap (the type exists, so it i
   casts the shadow of its children (`SourcePolicy` does not change that); its `Effect` is drawn (see "Composition effects, lights and surfaces").
   Only `DropShadow` is drawn by `SpriteVisual.Shadow`.
 - `RectangleClip`, `CompositionGeometricClip`: drawn, with the transform properties of `CompositionClip` (matrix, scale,
-  rotation about the centre point, offset less anchor) applied to the clip shape. A geometric clip fills the non-zero rule
+  rotation about the centre point, offset less anchor; `AnchorPoint` is read in pixels, as for the gradient brushes and surface brushes; Windows may read it normalized to the size, which was not verified) applied to the clip shape. A geometric clip fills the non-zero rule
   and ignores the trim properties (they trim strokes only); a path geometry over an unreadable source
   clips everything.
 - `RedirectVisual`: draws the source tree at its own origin (the source offset and anchor left out, as in a visual surface).
@@ -387,7 +387,7 @@ Implemented types whose behaviour has a documented gap (the type exists, so it i
   the join at the wrap is not stroked as one line.
 - `Image.GetAlphaMask` and `Shape.GetAlphaMask` return a `CompositionSurfaceBrush` over a snapshot of what the element draws
   (the bitmap of an `Image` stretched as its `Stretch`; the fill and stroke of a `Shape` at its last layout size, drawn
-  scaled down above 4096 px); a later change of the element does not reach it. An `Image` without a bitmap (none yet, an
+  scaled down above 4096 px on a side or 16 million pixels in all, as a bitmap larger than a drawing surface is); a later change of the element does not reach it. An `Image` without a bitmap (none yet, an
   SVG) gives a brush that paints nothing. `Shape.GeometryTransform` is the stretch matrix of the shape (identity for
   `Stretch.None` and for `Rectangle` and `Ellipse`).
 - `RadialGradientBrush.InterpolationSpace`: Hsl and linear spaces are drawn as 16 sRGB sub-stops per segment.
