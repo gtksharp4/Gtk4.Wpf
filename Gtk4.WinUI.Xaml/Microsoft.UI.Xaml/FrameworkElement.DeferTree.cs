@@ -19,6 +19,8 @@ public partial class FrameworkElement
 		if (element == null) throw new ArgumentNullException(nameof(element));
 		if (element is not FrameworkElement fe)
 			throw new ArgumentException("Only an element can be deferred.", nameof(element));
+		if (GtkDeferredRuntime.TryUnload(fe))
+			return;
 		if (string.IsNullOrEmpty(fe.Name) || fe.Parent == null || GtkDeferredRuntime.IsPlaceholder(fe))
 			return;
 		var placeholder = GtkDeferredRuntime.CreatePlaceholder(fe.Name, () => fe, () => { }, null);

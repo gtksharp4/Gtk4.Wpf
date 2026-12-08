@@ -14,8 +14,6 @@ public partial class ItemsControl
 	ScrollBarVisibility _hostHorizontalDefault;
 	ScrollBarVisibility _hostVerticalDefault;
 	bool _hostDefaultsRead;
-	bool _hostHorizontalSet;
-	bool _hostVerticalSet;
 	bool _hostChainingAttached;
 
 	/// <summary>Whether the control scrolls through its own viewer, which the attached scrolling options configure.</summary>
@@ -32,17 +30,17 @@ public partial class ItemsControl
 			_hostHorizontalDefault = (ScrollBarVisibility)(int)scroller.HorizontalScrollBarVisibility;
 			_hostVerticalDefault = (ScrollBarVisibility)(int)scroller.VerticalScrollBarVisibility;
 		}
-		if (dp == ScrollViewer.HorizontalScrollBarVisibilityProperty)
-			_hostHorizontalSet = true;
-		else if (dp == ScrollViewer.VerticalScrollBarVisibilityProperty)
-			_hostVerticalSet = true;
+		bool horizontalSet = ReadLocalValue(ScrollViewer.HorizontalScrollBarVisibilityProperty)
+			!= DependencyProperty.UnsetValue;
+		bool verticalSet = ReadLocalValue(ScrollViewer.VerticalScrollBarVisibilityProperty)
+			!= DependencyProperty.UnsetValue;
 		if (dp == ScrollViewer.HorizontalScrollBarVisibilityProperty || dp == ScrollViewer.HorizontalScrollModeProperty)
 			scroller.HorizontalScrollBarVisibility = ScrollViewer.Effective(
-				_hostHorizontalSet ? ScrollViewer.GetHorizontalScrollBarVisibility(this) : _hostHorizontalDefault,
+				horizontalSet ? ScrollViewer.GetHorizontalScrollBarVisibility(this) : _hostHorizontalDefault,
 				ScrollViewer.GetHorizontalScrollMode(this));
 		else if (dp == ScrollViewer.VerticalScrollBarVisibilityProperty || dp == ScrollViewer.VerticalScrollModeProperty)
 			scroller.VerticalScrollBarVisibility = ScrollViewer.Effective(
-				_hostVerticalSet ? ScrollViewer.GetVerticalScrollBarVisibility(this) : _hostVerticalDefault,
+				verticalSet ? ScrollViewer.GetVerticalScrollBarVisibility(this) : _hostVerticalDefault,
 				ScrollViewer.GetVerticalScrollMode(this));
 		else if (dp == ScrollViewer.IsScrollInertiaEnabledProperty)
 		{

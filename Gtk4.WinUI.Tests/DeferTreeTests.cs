@@ -80,6 +80,23 @@ public class DeferTreeTests : GtkTestBase
 	}
 
 	[Fact]
+	public void Deferring_a_realized_element_again_reuses_its_placeholder()
+	{
+		Run(() =>
+		{
+			var panel = Panel(out var target, out _);
+			FrameworkElement.DeferTree(target);
+			var first = panel.Children[1];
+			Assert.Same(target, panel.FindName("Target"));
+			FrameworkElement.DeferTree(target);
+			Assert.Same(first, panel.Children[1]);
+			Assert.Equal(3, panel.Children.Count);
+			Assert.Same(target, panel.FindName("Target"));
+			Assert.Same(target, panel.Children[1]);
+		});
+	}
+
+	[Fact]
 	public void It_checks_its_argument()
 	{
 		Run(() =>

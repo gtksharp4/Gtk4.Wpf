@@ -42,6 +42,19 @@ public class ItemsControlScrollOptionsTests : GtkTestBase
 	}
 
 	[Fact]
+	public void Clearing_a_scroll_bar_visibility_returns_the_viewer_to_the_list_default()
+	{
+		Run(() =>
+		{
+			var list = NewList();
+			ScrollViewer.SetVerticalScrollBarVisibility(list, ScrollBarVisibility.Hidden);
+			Assert.Equal(WpfC.ScrollBarVisibility.Hidden, Viewer(list).VerticalScrollBarVisibility);
+			list.ClearValue(ScrollViewer.VerticalScrollBarVisibilityProperty);
+			Assert.Equal(WpfC.ScrollBarVisibility.Auto, Viewer(list).VerticalScrollBarVisibility);
+		});
+	}
+
+	[Fact]
 	public void A_disabled_scroll_mode_turns_the_axis_off_and_enabling_it_restores_the_default()
 	{
 		Run(() =>
