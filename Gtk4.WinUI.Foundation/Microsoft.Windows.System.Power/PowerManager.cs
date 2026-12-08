@@ -14,11 +14,16 @@ namespace Microsoft.Windows.System.Power;
 /// <see cref="TimeSpan.MaxValue"/>; the power mode is <see cref="Mode.Balanced"/> where the system has no mode.
 /// The changed events are raised from a poll of the system every two seconds while a handler is attached, on a
 /// thread-pool thread, when the value differs from the last poll.
-/// <see cref="DisplayStatus"/>, <see cref="UserPresenceStatus"/> and <see cref="SystemSuspendStatus"/> need the
-/// platform's session and suspend notifications, which this layer does not receive: they stay
-/// <see cref="DisplayStatus.On"/>, <see cref="UserPresenceStatus.Present"/> and
-/// <see cref="SystemSuspendStatus.Uninitialized"/>, and their events and <see cref="SystemIdleStatusChanged"/> are
-/// never raised. <see cref="EnergySaverStatus"/> is <see cref="EnergySaverStatus.Disabled"/> where the system has no
+/// On Windows <see cref="DisplayStatus"/>, <see cref="UserPresenceStatus"/>, <see cref="SystemSuspendStatus"/> and
+/// <see cref="SystemIdleStatusChanged"/> come from the system's power notifications (session display state, session
+/// user presence, suspend and resume, and the idle background task setting), and their events are raised from the
+/// notification itself. On Linux the display state is the DPMS state of the connected connectors and
+/// <see cref="UserPresenceStatus"/> is Absent while systemd-logind reports the session as not active; on macOS the display
+/// state is whether the main display sleeps (all polled). Where the system has no source a value keeps its default
+/// (<see cref="DisplayStatus.On"/>, <see cref="UserPresenceStatus.Present"/>,
+/// <see cref="SystemSuspendStatus.Uninitialized"/>), <see cref="DisplayStatus.Dimmed"/> is Windows only, and outside
+/// Windows <see cref="SystemSuspendStatus"/> is never set and <see cref="SystemIdleStatusChanged"/> never raised.
+/// <see cref="EnergySaverStatus"/> is <see cref="EnergySaverStatus.Disabled"/> where the system has no
 /// energy saver (macOS, a Linux without a platform profile).
 /// </summary>
 public static class PowerManager
@@ -174,6 +179,14 @@ public static class PowerManager
 		Raise(_userPresenceStatusChanged, before.UserPresenceStatus != now.UserPresenceStatus);
 	}
 
+	static void OnNotified(bool idle)
+	{
+		if (idle)
+			_systemIdleStatusChanged?.Invoke(null, new object());
+		else
+			Poll();
+	}
+
 	static void Raise(EventHandler<object>? handler, bool changed)
 	{
 		if (changed)
@@ -190,6 +203,8 @@ public static class PowerManager
 			if (_subscribers++ == 0)
 			{
 				_last = Source.Read();
+				if (Source is IPowerNotifier notifier)
+					notifier.Notified += OnNotified;
 				_timer = new Timer(_ => Poll(), null, TimeSpan.FromSeconds(2), TimeSpan.FromSeconds(2));
 			}
 		}
@@ -205,6 +220,8 @@ public static class PowerManager
 			{
 				_timer?.Dispose();
 				_timer = null;
+				if (Source is IPowerNotifier notifier)
+					notifier.Notified -= OnNotified;
 			}
 		}
 	}
