@@ -129,7 +129,8 @@ export PATH="$PATH:$HOME/.dotnet/tools"
 winui_watchdog() {
   local last="" same=0 dumped=0 pid state
   while sleep 10; do
-    pid=$(pgrep -f "Gtk4.WinUI.Tests/bin/Debug/net10.0/Gtk4.WinUI.Tests" | head -n 1)
+    # The test host's command line names Gtk4.WinUI.Tests.deps.json: match the test executable itself.
+    pid=$(pgrep -f "Gtk4.WinUI.Tests/bin/Debug/net10.0/Gtk4.WinUI.Tests( |$)" | head -n 1)
     [ -n "$pid" ] || continue
     state=$(ps -o times=,rss= -p "$pid" 2>/dev/null) || continue
     echo "$(date +%T) pid=$pid cpu_s+rss_kb=$state" >> winui-memory.log
