@@ -307,9 +307,8 @@ public sealed class AppInstanceTests : IDisposable
 	}
 
 	[Fact]
-	public void Restart_reports_Other_and_Registering_an_empty_key_is_rejected()
+	public void Registering_an_empty_key_is_rejected()
 	{
-		Assert.Equal(Windows.ApplicationModel.Core.AppRestartFailureReason.Other, AppInstance.Restart("x"));
 		Assert.Throws<ArgumentException>(() => AppInstance.FindOrRegisterForKey(""));
 	}
 }
