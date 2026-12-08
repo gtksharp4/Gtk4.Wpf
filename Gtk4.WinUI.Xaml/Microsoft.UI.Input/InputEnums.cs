@@ -2,7 +2,7 @@ using System;
 
 namespace Microsoft.UI.Input;
 
-/// <summary>The state of a key as <c>InputKeyboardSource</c> reports it; the layer reports Down and None only.</summary>
+/// <summary>The state of a key as <c>InputKeyboardSource</c> reports it; Locked is for the lock keys.</summary>
 [Flags]
 public enum VirtualKeyStates
 {

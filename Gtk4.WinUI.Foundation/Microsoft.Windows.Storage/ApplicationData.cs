@@ -80,6 +80,20 @@ public sealed class ApplicationData : IDisposable
 		throw Gtk4.WinUI.Internal.PlatformErrors.NotSupported("App data of a package family");
 	}
 
+	/// <summary>
+	/// The app data of <paramref name="user"/>. The layer knows one user, the account the process runs as, so that user
+	/// gets the same data as <see cref="GetDefault"/>; a user that is not it is a
+	/// <see cref="global::System.Runtime.InteropServices.COMException"/> ERROR_NOT_SUPPORTED (there are no other profiles).
+	/// </summary>
+	public static ApplicationData GetForUser(global::Windows.System.User user)
+	{
+		if (user == null)
+			throw new ArgumentNullException(nameof(user));
+		if (!user.Equals(global::Windows.System.User.GetDefault()))
+			throw Gtk4.WinUI.Internal.PlatformErrors.NotSupported("App data of another user");
+		return GetDefault();
+	}
+
 	public ApplicationDataContainer LocalSettings { get; }
 
 	public static ApplicationData GetDefault()
