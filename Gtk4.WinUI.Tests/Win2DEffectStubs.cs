@@ -23,6 +23,11 @@ namespace Microsoft.Graphics.Canvas.Effects
 		Xor, Add, Copy, BoundedCopy, MaskInvert,
 	}
 
+	public enum EffectBorderMode
+	{
+		Soft, Hard,
+	}
+
 	public sealed class GaussianBlurEffect : IGraphicsEffect
 	{
 		public string Name { get; set; } = string.Empty;
@@ -30,6 +35,8 @@ namespace Microsoft.Graphics.Canvas.Effects
 		public IGraphicsEffectSource Source { get; set; } = null!;
 
 		public float BlurAmount { get; set; } = 3f;
+
+		public EffectBorderMode BorderMode { get; set; }
 	}
 
 	public sealed class ColorMatrixEffect : IGraphicsEffect

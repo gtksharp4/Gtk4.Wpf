@@ -70,7 +70,7 @@ static class EffectGraph
 	static readonly Dictionary<EffectKind, (string Name, object Default)[]> Properties =
 		new Dictionary<EffectKind, (string, object)[]>
 		{
-			[EffectKind.GaussianBlur] = new (string, object)[] { ("BlurAmount", 3f) },
+			[EffectKind.GaussianBlur] = new (string, object)[] { ("BlurAmount", 3f), ("BorderMode", "Soft") },
 			[EffectKind.ColorMatrix] = new (string, object)[] { ("ColorMatrix", Identity5x4()) },
 			[EffectKind.Saturation] = new (string, object)[] { ("Saturation", 0.5f) },
 			[EffectKind.Opacity] = new (string, object)[] { ("Opacity", 1f) },
