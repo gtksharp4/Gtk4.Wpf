@@ -42,6 +42,9 @@ public class Timeline : DependencyObject
 		set => SetValue(AutoReverseProperty, value);
 	}
 
+	/// <summary>A theme animation with a delay keeps its first frame while it waits (a staggered entrance stays hidden).</summary>
+	internal bool HoldStartBeforeBegin { get; set; }
+
 	public TimeSpan? BeginTime
 	{
 		get => (TimeSpan?)GetValue(BeginTimeProperty);

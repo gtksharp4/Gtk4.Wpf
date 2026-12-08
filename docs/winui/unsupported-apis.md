@@ -387,7 +387,9 @@ Implemented types whose behaviour has a documented gap (the type exists, so it i
   `ContentControl.ContentTransitions` and `ContentPresenter.ContentTransitions` (the new content element enters, not content a data
   template realises, and not in a templated `ContentControl` unless its presenter binds `ContentTransitions`), and
   `NavigationThemeTransition` on a `Frame` that has it in `ContentTransitions` (only the entering page is animated; a `Frame` without
-  it swaps pages at once). `IsStaggeringEnabled` is stored only. `ContentThemeTransition` and `PopupThemeTransition` default to
+  it swaps pages at once). `EntranceThemeTransition.IsStaggeringEnabled` delays each child a panel receives in one pass by 83 ms
+  (up to 10 steps: the layer's step, WinUI does not document it) and holds it hidden until its turn; `IsStaggeringEnabled` of
+  `CommonNavigationTransitionInfo` and the other transitions is stored only. `ContentThemeTransition` and `PopupThemeTransition` default to
   offset 0, so they fade. `ContinuumNavigationTransitionInfo` plays the entrance.
 - `CompositionGeometry` trim (`TrimStart`, `TrimEnd`, `TrimOffset`): trims the stroke of a shape to a window of the outline
   (fractions of the whole length, the figures one after the other, the window wrapping past the end); the fill is not
