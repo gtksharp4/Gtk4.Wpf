@@ -42,14 +42,12 @@ public partial class AutomationPeer
 }
 
 /// <summary>
-/// The Window pattern of a popup-like control (a combo box's drop-down, an app bar). Neither can be maximized,
-/// minimized or made modal, so those answer false and <c>SetVisualState</c> keeps the control as it is.
+/// The Window pattern of a popup-like control (a combo box's drop-down, an app bar), served only while it is open.
+/// As in WinUI (ComboBoxAutomationPeer and AppBarAutomationPeer): modal and topmost, not maximizable or minimizable,
+/// always Running and Normal; <c>Close</c> and <c>SetVisualState</c> do nothing.
 /// </summary>
 static class PopupWindowPattern
 {
-	public static WindowInteractionState InteractionState(Control owner) =>
-		owner.IsEnabled ? WindowInteractionState.ReadyForUserInteraction : WindowInteractionState.BlockedByModalWindow;
-
 	/// <summary>The thread that answers is the UI thread of the control, which is idle while it answers.</summary>
 	public static bool WaitForInputIdle(int milliseconds) =>
 		milliseconds >= 0 ? true : throw new ArgumentOutOfRangeException(nameof(milliseconds));
@@ -59,13 +57,11 @@ public partial class ComboBoxAutomationPeer : Provider.IWindowProvider
 {
 	ComboBox Combo => (ComboBox)Owner;
 
-	public WindowInteractionState InteractionState => PopupWindowPattern.InteractionState(Combo);
+	public WindowInteractionState InteractionState => WindowInteractionState.Running;
 
-	/// <summary>False: a combo box is not a modal window.</summary>
-	public bool IsModal => false;
+	public bool IsModal => true;
 
-	/// <summary>Whether the drop-down is open, as the topmost thing on the screen.</summary>
-	public bool IsTopmost => Combo.IsDropDownOpen;
+	public bool IsTopmost => true;
 
 	public bool Maximizable => false;
 
@@ -73,8 +69,10 @@ public partial class ComboBoxAutomationPeer : Provider.IWindowProvider
 
 	public WindowVisualState VisualState => WindowVisualState.Normal;
 
-	/// <summary>Closes the drop-down.</summary>
-	public void Close() => Collapse();
+	/// <summary>Does nothing, as in WinUI.</summary>
+	public void Close()
+	{
+	}
 
 	/// <summary>Accepted and ignored: the drop-down is always in its normal state.</summary>
 	public void SetVisualState(WindowVisualState state)
@@ -88,13 +86,11 @@ public partial class AppBarAutomationPeer : Provider.IWindowProvider
 {
 	AppBar Bar => (AppBar)Owner;
 
-	public WindowInteractionState InteractionState => PopupWindowPattern.InteractionState(Bar);
+	public WindowInteractionState InteractionState => WindowInteractionState.Running;
 
-	/// <summary>False: an app bar is not a modal window.</summary>
-	public bool IsModal => false;
+	public bool IsModal => true;
 
-	/// <summary>Whether the bar is open, as the topmost thing at its edge.</summary>
-	public bool IsTopmost => Bar.IsOpen;
+	public bool IsTopmost => true;
 
 	public bool Maximizable => false;
 

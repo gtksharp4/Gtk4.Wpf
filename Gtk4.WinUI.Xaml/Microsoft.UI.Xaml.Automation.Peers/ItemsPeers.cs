@@ -132,7 +132,8 @@ public partial class ComboBoxAutomationPeer : SelectorAutomationPeer, IValueProv
 	public void SetValue(string value) => _value.SetValue(value);
 
 	protected override object? GetPatternCore(PatternInterface patternInterface) =>
-		patternInterface is PatternInterface.Value or PatternInterface.ExpandCollapse or PatternInterface.Window
+		patternInterface is PatternInterface.Value or PatternInterface.ExpandCollapse
+			|| (patternInterface == PatternInterface.Window && ((ComboBox)Owner).IsDropDownOpen)
 			? this : base.GetPatternCore(patternInterface);
 }
 

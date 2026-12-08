@@ -266,7 +266,9 @@ The engine's UI Automation tree is the in-process one of `Gtk4.PresentationFrame
 - `AutomationProperties.AutomationControlType` replaces the control type of the peer while it is not `Custom`.
 - `AutomationPeer.ShowContextMenu` and `RaiseTextEditTextChangedEvent`: see the peer members below.
   `GetElementFromPoint` takes the coordinates `GetPeerFromPoint` takes. The text
-  pattern is served for `TextBox`, `PasswordBox` is a value only; `TextBlock` and `RichTextBlock` peers have no text pattern.
+  pattern is served for `TextBox`, `TextBlock` and `RichTextBlock` (the latter two over the control's selection model, one range,
+  and no selection support while `TextBlock.IsTextSelectionEnabled` is false, as the WinUI peers serve a TextAdapter); `PasswordBox` is a value only;
+  `RichTextBlockOverflow` has no text pattern.
 - `ElementNotEnabledException` and `ElementNotAvailableException` carry the engine's exception of the same name as inner
   exception when a pattern of the engine's tree throws it, and the other way for a custom provider that throws them.
 
@@ -534,10 +536,11 @@ driver and a UI Automation client sees them through the bridge). Gaps:
   `ListViewBaseAutomationPeer` provides `IDropTargetProvider` with an empty `DropEffect` and `DropEffects`, because the
   layer has no drag and drop. `GetChildren` of a list still returns the realized containers' peers, not data peers.
 - `AppBarAutomationPeer` supports ExpandCollapse, Toggle and the Window pattern, and so does `ComboBoxAutomationPeer`
-  (with Value and Selection). Neither control is a window: `Close` collapses the drop-down or closes the bar,
-  `IsTopmost` is whether it is open, `IsModal`, `Maximizable` and `Minimizable` are false, `VisualState` is Normal and
-  `SetVisualState` accepts any state and changes nothing, `InteractionState` is ReadyForUserInteraction (BlockedByModalWindow
-  while disabled) and `WaitForInputIdle` returns true at once (the UI thread that answers is idle).
+  (with Value and Selection); as in WinUI (read against `AppBarAutomationPeer_Partial.cpp` and `ComboBoxAutomationPeer_Partial.cpp`)
+  the Window pattern is served only while the bar or the drop-down is open, and it is modal and topmost, not
+  maximizable or minimizable, Running and Normal, with `Close` and `SetVisualState` doing nothing (collapse through
+  ExpandCollapse). Neither control is a window; `WaitForInputIdle` returns true at once (the UI thread that answers is idle;
+  WinUI leaves the value unset) and throws for a negative timeout.
 - `AutomationPeer.ShowContextMenu` shows the `ContextFlyout` of the peer's element at the element (`ContextRequested` is
   raised first, on the element and its ancestors with no position, and a handler that handles it keeps the flyout closed; a peer subclass can override `ShowContextMenuCore`). `AutomationPeer.RaiseTextEditTextChangedEvent` validates its arguments and
   raises the engine's text-changed event, which has no payload, so the change type and the changed data do not reach clients.
@@ -545,7 +548,7 @@ driver and a UI Automation client sees them through the bridge). Gaps:
   `FlipViewItemDataAutomationPeer.ScrollIntoView` flips to the item, as the view shows one item at a time.
 - `PivotItemAutomationPeer` supports SelectionItem (WinUI gives its page peer no patterns and selects through the data
   peer), so a client that finds a page in the tree can select it.
-- `RatingControlAutomationPeer` exposes RangeValue from `GetPattern` (0 to `MaxRating`), though the projection lists no
+- `RatingControlAutomationPeer` exposes RangeValue (0 to `MaxRating`) and Value (the string of the WinUI peer: "Rating, 3 of 5", "Community Rating, ..." for the placeholder, "Rating Unset"; en-US only, no resource lookup) from `GetPattern`, though the projection lists no
   provider interface on the type; `ScrollBarAutomationPeer` answers RangeValue from the bar, the engine element having none.
 - `ColorPickerSliderAutomationPeer`, `ColorSpectrumAutomationPeer` (Slider), `LoopingSelectorAutomationPeer` (List:
   Selection is the item in the middle row, Scroll is vertical by item and by screen) and

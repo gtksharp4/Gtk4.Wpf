@@ -307,6 +307,28 @@ public class ControlPeerTests : GtkTestBase
 	}
 
 	[Fact]
+	public void A_RatingControl_serves_the_Value_pattern_with_the_WinUI_strings()
+	{
+		Run(() =>
+		{
+			var rating = new RatingControl { MaxRating = 5 };
+			var value = Pattern<IValueProvider>(rating, PatternInterface.Value);
+			Assert.Equal("Rating Slider", PeerOf(rating).GetLocalizedControlType());
+			Assert.Equal("Rating Unset", value.Value);
+			rating.PlaceholderValue = 2.5;
+			Assert.Equal("Community Rating, " + 2.5.ToString("F1", System.Globalization.CultureInfo.CurrentCulture) + " of 5", value.Value);
+			value.SetValue("3");
+			Assert.Equal(3, rating.Value);
+			Assert.Equal("Rating, 3 of 5", value.Value);
+			value.SetValue("not a number");
+			Assert.Equal(3, rating.Value);
+			rating.IsReadOnly = true;
+			Assert.True(value.IsReadOnly);
+			Assert.Throws<InvalidOperationException>(() => value.SetValue("1"));
+		});
+	}
+
+	[Fact]
 	public void An_InfoBar_a_PersonPicture_and_a_TeachingTip_are_named_by_their_content()
 	{
 		Run(() =>
@@ -335,7 +357,7 @@ public class ControlPeerTests : GtkTestBase
 			Assert.False(bar.IsOpen);
 			Assert.Equal(ExpandCollapseState.Collapsed, expand.ExpandCollapseState);
 			((AppBarAutomationPeer)PeerOf(bar)).Expand();
-			((AppBarAutomationPeer)PeerOf(bar)).Close();
+			((AppBarAutomationPeer)PeerOf(bar)).Collapse();
 			Assert.False(bar.IsOpen);
 		});
 	}
