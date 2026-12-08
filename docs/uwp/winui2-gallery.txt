@@ -28,12 +28,12 @@ ContentDialogPage | ok
 DataGridPage | ok
 DatePickerPage | ok
 DropDownButtonPage | ok
-EasingFunctionPage | load: XamlParseException Cannot find a Resource with the Name/Key BodyRichTextBlockStyle
+EasingFunctionPage | ok
 ExpanderPage | ok
 FlipViewPage | ok
 FlyoutPage | ok
 GridPage | ok
-GridViewPage | compile: (580,37): error CS0234: The type or namespace name 'CustomDataObject' does not exist in the namespace 'AppUIBasics.ControlPages' (are you missing an assembly re
+GridViewPage | compile: (635,37): error CS0234: The type or namespace name 'CustomDataObject' does not exist in the namespace 'AppUIBasics.ControlPages' (are you missing an assembly re
 HyperlinkButtonPage | ok
 IconElementPage | ok
 ImagePage | ok
@@ -45,7 +45,7 @@ InkToolbarPage | compile: The type 'InkToolbar' was not found in Windows.UI.Xaml
 InputValidationPage | compile: The type 'ValidationError' was not found in Windows.UI.Xaml, Windows.UI.Xaml.Controls, Windows.UI.Xaml.Controls.Primitives, Windows.UI.Xaml.Media, Windows.UI.Xa
 ItemsRepeaterPage | compile: The type 'Microsoft.UI.Xaml.Controls.ItemsRepeater' has no content property, so it cannot contain child content. (line 246)
 ListBoxPage | load: NullReferenceException Object reference not set to an instance of an object.
-ListViewPage | compile: (2192,37): error CS0234: The type or namespace name 'CustomDataObject' does not exist in the namespace 'AppUIBasics.ControlPages' (are you missing an assembly r
+ListViewPage | compile: (2565,37): error CS0234: The type or namespace name 'CustomDataObject' does not exist in the namespace 'AppUIBasics.ControlPages' (are you missing an assembly r
 MediaPlayerElementPage | ok
 MenuBarPage | compile: 'Control' is not a member of Windows.System.VirtualKeyModifiers. (line 47)
 MenuFlyoutPage | compile: 'S' is not a member of Windows.System.VirtualKey. (line 163)
