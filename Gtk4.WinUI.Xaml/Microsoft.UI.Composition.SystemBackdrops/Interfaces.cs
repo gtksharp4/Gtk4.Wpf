@@ -4,12 +4,14 @@ using global::Windows.Foundation;
 namespace Microsoft.UI.Composition.SystemBackdrops;
 
 /// <summary>
-/// A controller of a system backdrop. The Windows App SDK declares <c>SetTarget</c> here; its parameters
-/// (<c>Windows.UI.Core.CoreWindow</c> and <c>Windows.UI.Composition.CompositionTarget</c>) have no counterpart in the
-/// layer, so the interface has no members.
+/// A controller of a system backdrop. The Windows App SDK declares two <c>SetTarget</c> overloads here; the one that
+/// takes a <c>Windows.UI.Core.CoreWindow</c> has no counterpart in the layer (the UWP window model), so only the
+/// <see cref="WindowId"/> overload is declared.
 /// </summary>
 public interface ISystemBackdropController : IDisposable
 {
+	/// <summary>Returns false: GTK cannot draw a system backdrop behind a window (see the controllers).</summary>
+	bool SetTarget(WindowId windowId, global::Windows.UI.Composition.CompositionTarget desktopWindowTarget);
 }
 
 /// <summary>A system backdrop controller that draws behind a set of targets.</summary>

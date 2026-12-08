@@ -338,18 +338,21 @@ Implemented types whose behaviour has a documented gap (the type exists, so it i
   write `Offset`, so an implicit `Offset` animation with `this.FinalValue` does not run when layout moves the element.
   `UIElement.Rotation` is the animation target `Rotation` (degrees) of the element's visual.
 - `CompositionSurfaceBrush` / `CompositionMaskBrush` / `CompositionVisualSurface`: drawn by the Cairo renderer. Surfaces are
-  `LoadedImageSurface`, `CompositionVisualSurface` and the drawing surfaces below; `SnapToPixels` is stored, and every
-  interpolation mode but NearestNeighbor draws bilinear. A zero `SourceSize` of a visual surface takes the visual size and
+  `LoadedImageSurface`, `CompositionVisualSurface` and the drawing surfaces below; `SnapToPixels` rounds the placement of the image to whole
+  pixels of the painted area. The first half of an interpolation mode names the filter that magnifies and the second the one
+  that minifies (Nearest or bilinear); there are no mip maps, so the Mip part is ignored. A zero `SourceSize` of a visual surface takes the visual size and
   the source visual's own offset is left out.
 - `DropShadow`, `LayerVisual`: the shadow is the alpha of its source blurred with a Gaussian of sigma `BlurRadius / 2` (three
   box passes) by the Cairo renderer, within the visual size plus the blur extent; the Z of `Offset` is stored. A `LayerVisual`
   casts the shadow of its children (`SourcePolicy` does not change that); its `Effect` is drawn (see "Composition effects, lights and surfaces").
   Only `DropShadow` is drawn by `SpriteVisual.Shadow`.
-- `RectangleClip`, `CompositionGeometricClip`: drawn; the transform properties of `CompositionClip` are stored for every
-  clip. A geometric clip fills the non-zero rule and ignores the trim properties; a path geometry over an unreadable source
+- `RectangleClip`, `CompositionGeometricClip`: drawn, with the transform properties of `CompositionClip` (matrix, scale,
+  rotation about the centre point, offset less anchor; `AnchorPoint` is read in pixels, as for the gradient brushes and surface brushes; Windows may read it normalized to the size, which was not verified) applied to the clip shape. A geometric clip fills the non-zero rule
+  and ignores the trim properties (they trim strokes only); a path geometry over an unreadable source
   clips everything.
 - `RedirectVisual`: draws the source tree at its own origin (the source offset and anchor left out, as in a visual surface).
-- `CompositionRadialGradientBrush`: the transform properties are stored; a zero radius paints the last stop.
+- `CompositionRadialGradientBrush`: a zero radius paints the last stop. The transform properties of the linear and radial
+  gradient brushes move, scale and rotate the gradient in the painted area.
   `CompositionNineGridBrush`: parts are sampled bilinearly, so a pixel next to a part boundary blends with its neighbour.
 - Natural motion: `BounceScalar/Vector2/Vector3NaturalMotionAnimation` use a constant `Acceleration` and `Restitution` (limited
   to 0.999) with this layer's defaults 9.8 and 0.8; the real defaults are not in the metadata. Spring and bounce run on
@@ -378,6 +381,15 @@ Implemented types whose behaviour has a documented gap (the type exists, so it i
   `NavigationThemeTransition` on a `Frame` that has it in `ContentTransitions` (only the entering page is animated; a `Frame` without
   it swaps pages at once). `IsStaggeringEnabled` is stored only. `ContentThemeTransition` and `PopupThemeTransition` default to
   offset 0, so they fade. `ContinuumNavigationTransitionInfo` plays the entrance.
+- `CompositionGeometry` trim (`TrimStart`, `TrimEnd`, `TrimOffset`): trims the stroke of a shape to a window of the outline
+  (fractions of the whole length, the figures one after the other, the window wrapping past the end); the fill is not
+  trimmed (the metadata does not say whether Windows trims it). Trimming a closed figure leaves the cut ends with the cap,
+  the join at the wrap is not stroked as one line.
+- `Image.GetAlphaMask` and `Shape.GetAlphaMask` return a `CompositionSurfaceBrush` over a snapshot of what the element draws
+  (the bitmap of an `Image` stretched as its `Stretch`; the fill and stroke of a `Shape` at its last layout size, drawn
+  scaled down above 4096 px on a side or 16 million pixels in all, as a bitmap larger than a drawing surface is); a later change of the element does not reach it. An `Image` without a bitmap (none yet, an
+  SVG) gives a brush that paints nothing. `Shape.GeometryTransform` is the stretch matrix of the shape (identity for
+  `Stretch.None` and for `Rectangle` and `Ellipse`).
 - `RadialGradientBrush.InterpolationSpace`: Hsl and linear spaces are drawn as 16 sRGB sub-stops per segment.
 - `CompositionTarget`: `Rendering` and `Rendered` come from the WPF layer's 16 ms frame callback; `SurfaceContentsLost` never fires.
 - `Microsoft.UI.Content`: `XamlRoot.ContentIsland` follows the window (size, GTK scale factor, visibility, window and display ids; the layout direction is the window surface's, not the content's `FlowDirection`). `ContentIsland.GetByVisual` does not resolve the visual of an element in the window (element visuals are not parented to the island root); `ContentIsland.Create` and `ChildSiteLink` place a child island's root visual in the placement visual (size, transform, pointer hit testing, visibility from the link). `ContentIsland.RequestSize` is only recorded (`ContentSiteView.RequestedSize`); the window origin of `ContentCoordinateConverter` is `AppWindow.Position`. Site bridges (`DesktopChildSiteBridge`, `DesktopAttachedSiteBridge`, `DesktopPopupSiteBridge`) are `ChildSiteLink`s under the window island; their `WindowId`s never resolve through `AppWindow.GetFromWindowId`. `SystemBackdrop` on a `DesktopWindowXamlSource` is only stored, popups are clipped to their window, and `ContentSiteEnvironment` changes reach the island but nothing reads the OS settings. Content of a `DesktopWindowXamlSource` or `XamlIsland` is placed in the overlay of the parent window, so its elements get the parent window's `XamlRoot` (its `ContentIsland`, `Size` and `Changed`), not one of the hosting island. `IsHitTestVisibleWhenTransparent` and `SystemBackdrop` (a `Windows.UI.Composition` brush the layer cannot make) are kept and read back: the island root is hit tested as a whole and no backdrop material is drawn behind it. `GetAutomationHostProvider` returns what the island's `AutomationProviderRequested` handlers supply (the same object a site reads as `ChildSiteLink.AutomationProvider`). Not implemented: `CreateForSystemVisual`, `FindAllForSystemCompositor`, `GetBySystemVisual` and `ChildSiteLink.CreateForSystemVisual` (they take a `Windows.UI.Composition` visual or compositor, which the layer does not have), `FrameworkView` and `FrameworkViewSource` (they need `CoreApplicationView` and `CoreWindow`, the UWP window model this layer has no counterpart for).
@@ -442,8 +454,9 @@ All of it is drawn on the CPU by the Cairo renderer, over the area a brush or la
   not MaskInvert), `ArithmeticCompositeEffect`, `ColorSourceEffect`, `GrayscaleEffect`, `SepiaEffect`,
   `LuminanceToAlphaEffect`, and `Microsoft.UI.Composition.Effects.SceneLightingEffect`. Any other effect, a blend mode
   outside that list or a graph that is cyclic or has a null input makes the factory report `EffectTooComplex` with
-  `ExtendedError` set, and `CreateBrush` throws. Other properties of those effects (`BorderMode`, `Optimization`,
-  `AlphaMode`, `ClampOutput`, `BufferPrecision`, `CacheOutput`) are ignored; the graph is a snapshot taken when the factory
+  `ExtendedError` set, and `CreateBrush` throws. `BorderMode` of `GaussianBlurEffect` is honoured (Hard
+  extends the edge pixels before the blur; the default Soft fades into transparent) and ignored on the other effects; the
+  other properties (`Optimization`, `AlphaMode`, `ClampOutput`, `BufferPrecision`, `CacheOutput`) are ignored; the graph is a snapshot taken when the factory
   is made. The effect is evaluated over an area up to 4096 by 4096 pixels (6 million in all); a bigger area paints nothing.
   Animatable properties are the ones named ("EffectName.Property") when the factory is made, animated on the brush or on its
   `Properties`; a value inserted into `Properties` wins over the brush's own. A source parameter without a brush is empty,
@@ -676,10 +689,12 @@ answers instead of faking success:
   `OverlappedPresenter.RequestedStartupState` is the show state of the process startup info on Windows (maximized or
   minimized from a shortcut) and Restored elsewhere; `ShowOnceWithRequestedStartupState` applies it on its first call.
   `MoveAndResize(rect, displayArea)` places the rectangle relative to the display (no work area on GTK: its bounds).
-- **Composition constants not provided**: `AnimationController.MinPlaybackRate` and `MaxPlaybackRate`,
-  `Compositor.MinGlobalPlaybackRate` and `MaxGlobalPlaybackRate` (the limits are not in the metadata and the layer does not
-  clamp), `SetTarget` of `MicaController` and `DesktopAcrylicController` (it takes a `CompositionTarget` or a `CoreWindow`),
-  and the `ListItem` members of the composition collections (a projection detail of the indexer).
+- **Composition constants**: `AnimationController.MinPlaybackRate` and `MaxPlaybackRate` and `Compositor.MinGlobalPlaybackRate`
+  and `MaxGlobalPlaybackRate` are the whole `float` range (`-float.MaxValue` and `float.MaxValue`): the metadata does not
+  give the numbers, and the layer clamps no playback rate. `SetTarget(WindowId, CompositionTarget)` of `MicaController`,
+  `DesktopAcrylicController` and `ISystemBackdropController` returns false and attaches nothing (GTK cannot draw the
+  material); the `CoreWindow` overload is not declared (no UWP window model), and `Windows.UI.Composition.CompositionTarget`
+  is an empty class with no public constructor, as `CompositionBrush` is.
 - **`ElementCompositionPreview.GetPointerPositionPropertySet`** gives a set with a Vector3 `Position` only (the pointer over the
   element, updated on every move, kept when the pointer leaves).
 
@@ -757,8 +772,7 @@ See also: [support-matrix.md](support-matrix.md) (per-type status), [census.md](
 - The static `FrameworkElement.DeferTree` replaces a named element by the collapsed placeholder of an `x:Load="False"` element
   (`FindName` realizes it in the same slot, `UnloadObject` defers it again); an unnamed element or one with no parent is left alone. `Image.GetAsCastingSource` returns null: GTK has no casting stack (`Windows.Media.Casting.CastingSource` exists,
   nothing creates one).
-- Not implemented: `Image`/`Shape.GetAlphaMask` (no matching composition brush), `Dispatcher` and `CoreWindow` members (the legacy types are absent).
-  `Shape.GeometryTransform` (the shape peer has no geometry transform hook).
+- Not implemented: `Dispatcher` and `CoreWindow` members (the legacy types are absent).
 - Also stored only: `FlyoutBase.ShouldConstrainToRootBounds`, `OverlayInputPassThroughElement`,
   `AreOpenCloseAnimationsEnabled` and `SystemBackdrop`; `Popup.SystemBackdrop`; `Slider.ThumbToolTipValueConverter`
   (no thumb tooltip is shown); `XamlControlsResources.UseCompactResources`; `Control.DefaultStyleResourceUri`;

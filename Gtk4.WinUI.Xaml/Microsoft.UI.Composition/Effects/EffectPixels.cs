@@ -166,7 +166,8 @@ static class EffectEvaluator
 		switch (node.Kind)
 		{
 			case EffectKind.GaussianBlur:
-				Blur(source, Float(node, context, "BlurAmount"));
+				Blur(source, Float(node, context, "BlurAmount"),
+					(context.Override(node, "BorderMode") as string ?? (string)node.Values["BorderMode"]) == "Hard");
 				return source;
 			case EffectKind.ColorMatrix:
 				ApplyMatrix(source, context.Override(node, "ColorMatrix") as float[] ?? (float[])node.Values["ColorMatrix"]);
@@ -230,7 +231,7 @@ static class EffectEvaluator
 	/// A Gaussian of the given standard deviation; the area outside the image counts as transparent (the image is padded
 	/// by three deviations, blurred and cropped, so the edge is the half of its value a true Gaussian gives).
 	/// </summary>
-	public static void Blur(FloatImage image, double sigma)
+	public static void Blur(FloatImage image, double sigma, bool hardBorder = false)
 	{
 		if (sigma <= 0)
 			return;
@@ -246,10 +247,30 @@ static class EffectEvaluator
 			for (int y = 0; y < image.Height; y++)
 				for (int x = 0; x < image.Width; x++)
 					channel[(y + pad) * w + x + pad] = image.Pixels[(y * image.Width + x) * 4 + c];
+			if (hardBorder)
+				ExtendEdges(channel, image.Width, image.Height, pad);
 			ShadowBlur.Gaussian(channel, w, h, sigma);
 			for (int y = 0; y < image.Height; y++)
 				for (int x = 0; x < image.Width; x++)
 					image.Pixels[(y * image.Width + x) * 4 + c] = channel[(y + pad) * w + x + pad];
+		}
+	}
+
+	/// <summary>Fills the padding around the image with the nearest edge pixel (the hard border mode).</summary>
+	static void ExtendEdges(float[] channel, int width, int height, int pad)
+	{
+		if (pad <= 0 || width <= 0 || height <= 0)
+			return;
+		int w = width + 2 * pad;
+		for (int y = 0; y < height + 2 * pad; y++)
+		{
+			int sy = Math.Max(0, Math.Min(height - 1, y - pad)) + pad;
+			for (int x = 0; x < w; x++)
+			{
+				int sx = Math.Max(0, Math.Min(width - 1, x - pad)) + pad;
+				if (sy != y || sx != x)
+					channel[y * w + x] = channel[sy * w + sx];
+			}
 		}
 	}
 

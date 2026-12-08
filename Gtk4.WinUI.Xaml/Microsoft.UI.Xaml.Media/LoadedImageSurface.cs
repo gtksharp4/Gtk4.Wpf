@@ -168,7 +168,7 @@ public sealed class LoadedImageSurface : IDisposable, ICompositionSurface
 	}
 
 	/// <summary>The bitmap as premultiplied Cairo pixels, scaled to the decoded size.</summary>
-	static Cairo.ImageSurface ToSurface(WpfImaging.BitmapSource source, int w, int h, int dw, int dh)
+	internal static Cairo.ImageSurface ToSurface(WpfImaging.BitmapSource source, int w, int h, int dw, int dh)
 	{
 		var converted = new WpfImaging.FormatConvertedBitmap(source, WpfMedia.PixelFormats.Pbgra32, null, 0);
 		var pixels = new byte[w * h * 4];

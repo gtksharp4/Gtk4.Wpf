@@ -4,7 +4,7 @@ using WpfC = System.Windows.Controls;
 
 namespace Microsoft.UI.Xaml.Controls;
 
-public sealed class Image : FrameworkElement
+public sealed partial class Image : FrameworkElement
 {
 	ImageSource? _hooked;
 	RoutedEventHandler? _opened;

@@ -130,7 +130,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.System.Threading` | 4 | 0 | 0 |
 | `Windows.System.UserProfile` | 3 | 0 | 0 |
 | `Windows.UI` | 1 | 0 | 0 |
-| `Windows.UI.Composition` | 2 | 0 | 0 |
+| `Windows.UI.Composition` | 3 | 0 | 0 |
 | `Windows.UI.Core` | 5 | 0 | 0 |
 | `Windows.UI.Input.Inking` | 0 | 0 | 1 |
 | `Windows.UI.Notifications` | 24 | 0 | 0 |
@@ -138,7 +138,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.UI.StartScreen` | 4 | 0 | 0 |
 | `Windows.UI.Text` | 4 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 1 | 0 | 0 |
-| **Total** | 2196 | 2 | 89 |
+| **Total** | 2197 | 2 | 89 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -2949,6 +2949,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 |---|---|---|---|
 | `CompositionBrush` | class | implemented |  |
 | `CompositionObject` | class | implemented |  |
+| `CompositionTarget` | class | implemented |  |
 
 ## Windows.UI.Core
 

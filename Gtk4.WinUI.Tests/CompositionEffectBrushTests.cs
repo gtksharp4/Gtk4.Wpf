@@ -267,6 +267,23 @@ public sealed class CompositionEffectBrushTests : GtkTestBase, IDisposable
 	}
 
 	[Fact]
+	public void A_hard_border_keeps_the_edge_of_the_blurred_image_opaque()
+	{
+		Run(() =>
+		{
+			var effect = new GaussianBlurEffect
+			{
+				BlurAmount = 6f, BorderMode = EffectBorderMode.Hard, Source = new CompositionEffectSourceParameter("src"),
+			};
+			var brush = Brush(effect);
+			brush.SetSourceParameter("src", _c.CreateColorBrush(Color.FromArgb(255, 255, 255, 255)));
+			var pixels = new Pixels(Root(Sprite(0, 0, 80, 80, brush)), 80, 80);
+			Near(pixels.At(0, 40), 255, 255, 255, 255, 3, "the edge is not feathered");
+			Near(pixels.At(0, 0), 255, 255, 255, 255, 3, "nor the corner");
+		});
+	}
+
+	[Fact]
 	public void The_blend_effect_mixes_foreground_and_background()
 	{
 		Run(() =>
