@@ -152,3 +152,6 @@ Microsoft.Web.WebView2.Core/CoreWebView2Settings.cs
 Microsoft.Web.WebView2.Core/Enums.cs
 Microsoft.Web.WebView2.Core/EventArgs.cs
 Microsoft.Windows.Storage.Pickers/Pickers.cs
+Microsoft.UI.Xaml.Controls/MapControl.cs
+Microsoft.UI.Xaml.Controls/MapElements.cs
+Microsoft.UI.Xaml.Controls/MapPage.cs
