@@ -30,7 +30,11 @@ public sealed partial class ScrollViewer
 
 	static DependencyProperty Attached(string name, bool defaultValue) =>
 		DependencyProperty.RegisterAttached(name, typeof(bool), typeof(ScrollViewer),
-			new PropertyMetadata(defaultValue, (d, e) => (d as ScrollViewer)?.OnOptionChanged(e.Property)));
+			new PropertyMetadata(defaultValue, (d, e) =>
+			{
+				(d as ScrollViewer)?.OnOptionChanged(e.Property);
+				(d as ItemsControl)?.ApplyHostedScrollOption(e.Property);
+			}));
 
 	static DependencyProperty Metric(string name, Type type, object defaultValue) =>
 		DependencyProperty.Register(name, type, typeof(ScrollViewer), new PropertyMetadata(defaultValue));

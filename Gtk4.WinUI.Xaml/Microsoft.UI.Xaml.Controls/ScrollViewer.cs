@@ -167,8 +167,11 @@ public sealed partial class ScrollViewer : ContentControl
 
 	bool VerticalDisabled => Scroller.VerticalScrollBarVisibility == WpfC.ScrollBarVisibility.Disabled;
 
-	static void Changed(DependencyObject d, DependencyPropertyChangedEventArgs e) =>
+	static void Changed(DependencyObject d, DependencyPropertyChangedEventArgs e)
+	{
 		(d as ScrollViewer)?.ApplyVisibility();
+		(d as ItemsControl)?.ApplyHostedScrollOption(e.Property);
+	}
 
 	static DependencyObject Check(DependencyObject element) =>
 		element ?? throw new ArgumentNullException(nameof(element));
@@ -179,6 +182,6 @@ public sealed partial class ScrollViewer : ContentControl
 		Scroller.VerticalScrollBarVisibility = Effective(VerticalScrollBarVisibility, VerticalScrollMode);
 	}
 
-	static WpfC.ScrollBarVisibility Effective(ScrollBarVisibility visibility, ScrollMode mode) =>
+	internal static WpfC.ScrollBarVisibility Effective(ScrollBarVisibility visibility, ScrollMode mode) =>
 		mode == ScrollMode.Disabled ? WpfC.ScrollBarVisibility.Disabled : (WpfC.ScrollBarVisibility)(int)visibility;
 }
