@@ -30,6 +30,9 @@ sealed class AccessKeyTarget : IEquatable<AccessKeyTarget>
 		_ => null,
 	};
 
+	/// <summary>The UI element, null for a text element (which gets no drawn key tip).</summary>
+	public UIElement? Element => _element;
+
 	public string AccessKey => _element?.AccessKey ?? _text!.AccessKey;
 
 	public bool IsAccessKeyScope => _element?.IsAccessKeyScope ?? _text!.IsAccessKeyScope;

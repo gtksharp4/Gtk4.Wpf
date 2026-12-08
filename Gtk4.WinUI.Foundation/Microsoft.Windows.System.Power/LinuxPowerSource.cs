@@ -12,12 +12,19 @@ sealed class LinuxPowerSource : IPowerSource
 {
 	readonly string _supplyRoot;
 	readonly string _profileFile;
+	readonly string _drmRoot;
+	readonly string _sessionRoot;
+	readonly string? _sessionId;
 
 	public LinuxPowerSource(string supplyRoot = "/sys/class/power_supply",
-		string profileFile = "/sys/firmware/acpi/platform_profile")
+		string profileFile = "/sys/firmware/acpi/platform_profile", string drmRoot = "/sys/class/drm",
+		string sessionRoot = "/run/systemd/sessions", string? sessionId = null)
 	{
 		_supplyRoot = supplyRoot;
 		_profileFile = profileFile;
+		_drmRoot = drmRoot;
+		_sessionRoot = sessionRoot;
+		_sessionId = sessionId ?? Environment.GetEnvironmentVariable("XDG_SESSION_ID");
 	}
 
 	public PowerSnapshot Read()
@@ -42,7 +49,12 @@ sealed class LinuxPowerSource : IPowerSource
 				}
 			}
 		}
-		var snapshot = new PowerSnapshot { EffectivePowerMode = Mode(Text(_profileFile)) };
+		var snapshot = new PowerSnapshot
+		{
+			EffectivePowerMode = Mode(Text(_profileFile)),
+			DisplayStatus = DisplaySessionReader.Display(_drmRoot),
+			UserPresenceStatus = DisplaySessionReader.Presence(_sessionRoot, _sessionId),
+		};
 		if (snapshot.EffectivePowerMode == EffectivePowerMode.BatterySaver)
 			snapshot.EnergySaverStatus = EnergySaverStatus.On;
 		else if (File.Exists(_profileFile))

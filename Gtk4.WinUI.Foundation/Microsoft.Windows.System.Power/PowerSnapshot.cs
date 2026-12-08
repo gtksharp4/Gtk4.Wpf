@@ -26,6 +26,15 @@ sealed class PowerSnapshot
 	public SystemSuspendStatus SystemSuspendStatus { get; set; } = SystemSuspendStatus.Uninitialized;
 }
 
+/// <summary>
+/// A source that is told by the system when something changed (Windows power notifications): the argument is true
+/// when the notification is the system-idle one.
+/// </summary>
+interface IPowerNotifier
+{
+	event Action<bool> Notified;
+}
+
 /// <summary>Reads the power state from the operating system.</summary>
 interface IPowerSource
 {

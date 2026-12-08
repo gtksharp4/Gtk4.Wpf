@@ -632,9 +632,12 @@ driver and a UI Automation client sees them through the bridge). Gaps:
 - `AccessKeyManager` and `UIElement.AccessKey`: Alt pressed and released alone (or `EnterDisplayMode`), and Alt with an
   access key, drive display mode, narrowing, scopes (`IsAccessKeyScope`, `AccessKeyScopeOwner`), `AccessKeyDisplayRequested`,
   `AccessKeyDisplayDismissed` and `AccessKeyInvoked`, and the default action (a button clicks, a toggle toggles, anything else
-  takes focus). **No key tips are drawn**: GTK has no key tip popup, so an app draws them from the display events; the
-  `KeyTip*` properties and `KeyboardAcceleratorPlacementMode` and `KeyboardAcceleratorPlacementTarget` are stored, nothing
-  reads them. Only the window content is walked: elements in popups, flyouts and menus are not found. `AreKeyTipsEnabled`
+  takes focus). The layer draws the key tip (a small card with the access key text over the window content, hit-test transparent, never taking
+  focus) of every element that matches the typed characters, placed by `KeyTipPlacementMode`, `KeyTipTarget` and the
+  `KeyTip*Offset` properties; the metadata gives no geometry, so Auto is Bottom and the card is centred on the chosen edge, and the
+  card always shows the whole access key. `Control.IsTemplateKeyTipTarget` is stored, the presenter does not read it.
+  `KeyboardAcceleratorPlacementMode` and `KeyboardAcceleratorPlacementTarget` are
+  stored, nothing reads them. Only the window content is walked: elements in popups, flyouts and menus are not found. `AreKeyTipsEnabled`
   false turns access keys off altogether (display mode and Alt with a key), which is this layer's reading of the property.
 - `FocusManager.TryMoveFocusAsync` and `TryFocusAsync` do the work on the calling thread and return a completed operation.
   Directional moves rank the candidates by GTK widget bounds relative to the window content; `XYFocusNavigationStrategy.Auto`
@@ -662,9 +665,14 @@ driver and a UI Automation client sees them through the bridge). Gaps:
 The Windows App SDK platform namespaces (`Microsoft.Windows.*`) that have no counterpart on GTK, and what the layer
 answers instead of faking success:
 
-- **`Microsoft.Windows.System.Power.PowerManager`**: `DisplayStatus` stays `On`, `UserPresenceStatus` `Present` and
-  `SystemSuspendStatus` `Uninitialized`, and their events and `SystemIdleStatusChanged` are never raised: they need the
-  session and suspend notifications of the platform. A machine without a battery reports `BatteryStatus.NotPresent`, 100 %
+- **`Microsoft.Windows.System.Power.PowerManager`**: on Windows `DisplayStatus`, `UserPresenceStatus`, `SystemSuspendStatus`
+  and `SystemIdleStatusChanged` come from the system's power notifications (the same settings as the Windows App SDK:
+  session display state, session user presence, suspend and resume, idle background task). Elsewhere `SystemSuspendStatus`
+  stays `Uninitialized` and `SystemIdleStatusChanged` is never raised (no suspend or idle-task notification is read), and
+  `DisplayStatus.Dimmed` is Windows only. Linux reads the DPMS state of the enabled, connected DRM connectors (a machine with no
+  connector information, such as a container or Xvfb, is `On`) and gives `Absent` while systemd-logind reports the session
+  as not the active one of its seat (a locked screen is not seen); macOS reads whether the main display sleeps and has no
+  presence source (always `Present`). On Linux and macOS the events come from the two-second poll. A machine without a battery reports `BatteryStatus.NotPresent`, 100 %
   and `TimeSpan.MaxValue`. `EnergySaverStatus` is `Disabled` where the system has no energy saver. The macOS source
   (IOKit) has not been run on a Mac.
 - **`Microsoft.Windows.System.EnvironmentManager`**: `IsSupported` is true on Windows only; the user and machine scopes
@@ -686,7 +694,10 @@ answers instead of faking success:
 - **`AppInstance`**: the key is owned through a per-user lock file in the temp directory, which the operating system
   releases when the process ends; a later process gets an instance with `IsCurrent` false. Only launch and protocol
   activations can be redirected, over a per-user named pipe (other kinds throw `NotSupportedException`).
-  `Restart` restarts nothing and answers `AppRestartFailureReason.Other`.
+  `Restart` gives up the key, starts the program again with the arguments as its command line (through the `dotnet` host
+  when the process runs under it) and ends the process; it returns `AppRestartFailureReason.Other` when the program could not be
+  started, and never the other reasons (`InvalidUser`, `NotInForeground`, `RestartPending` are not something a plain process
+  can tell). The new process sees an ordinary launch, not a restart activation.
 - **Activation kind of a registered start**: `ActivationRegistrationManager` writes a kind marker into the registered
   command line, as the Windows App Runtime does: `"exe" ----ms-protocol:<uri>` for a scheme, `"exe" ----ms-file <paths>`
   for a file type and `"exe" ----ms-startup:<taskId>` for startup (registry commands, XDG `Exec` lines and the

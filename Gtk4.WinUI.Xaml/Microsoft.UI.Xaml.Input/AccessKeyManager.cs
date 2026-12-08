@@ -18,9 +18,10 @@ namespace Microsoft.UI.Xaml.Input;
 /// its elements (a MenuBar opens on Alt itself). Setting <see cref="AreKeyTipsEnabled"/> to false turns all of
 /// this off. The text elements of a laid-out TextBlock or RichTextBlock that have an access key
 /// (<see cref="Documents.TextElement.AccessKey"/>) take part like elements; a typed key clicks a Hyperlink.
-/// The layer draws no key tips: GTK has no counterpart of the key tip popup, so an app that wants the tips draws them
-/// from the display events. The KeyTip* properties are kept for it. Elements in popups, flyouts and menus are not
-/// found (only the window content is walked).
+/// The layer draws the key tips (see <see cref="KeyTipPresenter"/>) of the UI elements that match the typed characters,
+/// in an overlay of the window, and removes them when an element is dismissed or display mode ends. Text elements get
+/// no drawn tip (their KeyTip* properties are stored only). Elements in popups, flyouts and menus are not found (only
+/// the window content is walked).
 /// </summary>
 public static class AccessKeyManager
 {
@@ -83,6 +84,7 @@ public static class AccessKeyManager
 		foreach (var element in _showing)
 			element.RaiseAccessKeyDisplayDismissed();
 		_showing = new List<AccessKeyTarget>();
+		KeyTipPresenter.HideAll();
 		_displayMode = false;
 		_pressed = string.Empty;
 		_scopes.Clear();
@@ -137,6 +139,7 @@ public static class AccessKeyManager
 		_showing = matching;
 		foreach (var element in matching)
 			element.RaiseAccessKeyDisplayRequested(_pressed);
+		KeyTipPresenter.Sync(_window!, matching.Select(t => t.Element).OfType<UIElement>().ToList());
 	}
 
 	static char? CharOf(VirtualKey key)
