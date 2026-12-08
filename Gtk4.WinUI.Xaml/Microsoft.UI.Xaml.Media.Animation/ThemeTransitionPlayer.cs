@@ -236,7 +236,7 @@ static class ThemeTransitionPlayer
 		int index = Math.Min(batch.Count++, StaggerLimit);
 		if (batch.Count == 1)
 			panel.Peer.Dispatcher.BeginInvoke(new Action(() => batch.Count = 0),
-				Wpf.Threading.DispatcherPriority.Background);
+				Wpf.Threading.DispatcherPriority.Normal);
 		return TimeSpan.FromTicks(StaggerStep.Ticks * index);
 	}
 
