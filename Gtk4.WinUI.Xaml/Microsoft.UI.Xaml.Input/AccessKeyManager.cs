@@ -28,8 +28,8 @@ public static class AccessKeyManager
 	static bool _altAlone;
 	static Window? _window;
 	static string _pressed = string.Empty;
-	static readonly Stack<UIElement> _scopes = new Stack<UIElement>();
-	static List<UIElement> _showing = new List<UIElement>();
+	static readonly Stack<IAccessKeyTarget> _scopes = new Stack<IAccessKeyTarget>();
+	static List<IAccessKeyTarget> _showing = new List<IAccessKeyTarget>();
 	static TypedEventHandler<object, object>? _displayModeChanged;
 
 	/// <summary>False turns access keys off; true is the default.</summary>
@@ -81,7 +81,7 @@ public static class AccessKeyManager
 			return;
 		foreach (var element in _showing)
 			element.RaiseAccessKeyDisplayDismissed();
-		_showing = new List<UIElement>();
+		_showing = new List<IAccessKeyTarget>();
 		_displayMode = false;
 		_pressed = string.Empty;
 		_scopes.Clear();
@@ -90,28 +90,41 @@ public static class AccessKeyManager
 	}
 
 	/// <summary>Every element of the window with an access key in <paramref name="scope"/>.</summary>
-	static List<UIElement> InScope(Window window, UIElement? scope)
+	static List<IAccessKeyTarget> InScope(Window window, IAccessKeyTarget? scope)
 	{
-		var found = new List<(UIElement Element, UIElement? Scope)>();
+		var found = new List<(IAccessKeyTarget Element, IAccessKeyTarget? Scope)>();
 		if (window.Content is { } content)
 			Collect(content, null, found);
 		return found.Where(f => ReferenceEquals(f.Scope, scope)).Select(f => f.Element).ToList();
 	}
 
-	static UIElement? CurrentScope() => _scopes.Count == 0 ? null : _scopes.Peek();
+	static IAccessKeyTarget? CurrentScope() => _scopes.Count == 0 ? null : _scopes.Peek();
 
-	static void Collect(UIElement node, UIElement? scope, List<(UIElement Element, UIElement? Scope)> found)
+	static void Collect(UIElement node, IAccessKeyTarget? scope, List<(IAccessKeyTarget Element, IAccessKeyTarget? Scope)> found)
 	{
 		if (node.Visibility != Visibility.Visible || !node.Peer.IsEnabled)
 			return;
 		if (!string.IsNullOrEmpty(node.AccessKey))
-			found.Add((node, node.AccessKeyScopeOwner as UIElement ?? scope));
+			found.Add((node, node.AccessKeyScopeOwner as IAccessKeyTarget ?? scope));
 		var inner = node.IsAccessKeyScope ? node : scope;
+		// The text elements of a text block are not logical children; their access keys count with the block.
+		foreach (var root in Documents.TextElement.RootsIn(node))
+			CollectText(root, inner, found);
 		foreach (var child in node.LogicalChildren.OfType<UIElement>())
 			Collect(child, inner, found);
 	}
 
-	static bool Matches(UIElement element, string pressed) =>
+	static void CollectText(Documents.TextElement element, IAccessKeyTarget? scope,
+		List<(IAccessKeyTarget Element, IAccessKeyTarget? Scope)> found)
+	{
+		if (!string.IsNullOrEmpty(element.AccessKey))
+			found.Add((element, element.AccessKeyScopeOwner as IAccessKeyTarget ?? scope));
+		var inner = element.IsAccessKeyScope ? element : scope;
+		foreach (var nested in element.NestedTextElements)
+			CollectText(nested, inner, found);
+	}
+
+	static bool Matches(IAccessKeyTarget element, string pressed) =>
 		element.AccessKey.StartsWith(pressed, StringComparison.OrdinalIgnoreCase);
 
 	/// <summary>Raises Requested on the elements of the scope that match the typed characters, Dismissed on the rest.</summary>
@@ -152,7 +165,7 @@ public static class AccessKeyManager
 		return true;
 	}
 
-	static void Invoke(UIElement element)
+	static void Invoke(IAccessKeyTarget element)
 	{
 		var args = new AccessKeyInvokedEventArgs();
 		element.RaiseAccessKeyInvoked(args);
@@ -163,7 +176,7 @@ public static class AccessKeyManager
 			// Enter the scope of the element: its members are shown, and Escape comes back out.
 			foreach (var shown in _showing)
 				shown.RaiseAccessKeyDisplayDismissed();
-			_showing = new List<UIElement>();
+			_showing = new List<IAccessKeyTarget>();
 			_scopes.Push(element);
 			_pressed = string.Empty;
 			Show();
