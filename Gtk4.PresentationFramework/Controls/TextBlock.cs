@@ -109,6 +109,7 @@ public partial class TextBlock : FrameworkElement
 	{
 		_label = new SlotCappedLabel(this);
 		AttachHyperlinks();
+		AttachLinkFocus();
 		var host = CreateInlineHost();
 		ApplyLayoutToLabel();
 		ApplyToLabel();
@@ -124,8 +125,12 @@ public partial class TextBlock : FrameworkElement
 		SyncPointerHost();
 		SyncInlineChildren();
 		if (_label == null) return;
+		int focusedIndex = FocusedLinkIndex();
 		ApplyLabelContent();
 		ApplyInlineObjects();
+		ApplyLinkTabStops();
+		if (_rebuildDepth > 0) NoteRebuiltFocus(focusedIndex);
+		else RestoreLinkFocus(focusedIndex);
 		_label.QueueDraw();
 	}
 
@@ -133,6 +138,7 @@ public partial class TextBlock : FrameworkElement
 	{
 		if (_inlines.Count == 0)
 		{
+			_labelMarkup = string.Empty;
 			_label.UseMarkup = false;
 			_label.Text = string.Empty;
 			return;
@@ -149,12 +155,14 @@ public partial class TextBlock : FrameworkElement
 		    _spanExtras.Length == 0 &&
 		    typographyFeatures.Length == 0 && Documents.TypographyPango.BuildFontFeatures(r).Length == 0)
 		{
+			_labelMarkup = string.Empty;
 			_label.UseMarkup = false;
 			_label.Text = WithDirection(r.Text);
 			return;
 		}
 		_label.UseMarkup = true;
-		_label.Markup = WithDirection(BuildMarkup(OwnsUnderline));
+		_labelMarkup = WithDirection(BuildMarkup(OwnsUnderline));
+		_label.Markup = _labelMarkup;
 	}
 
 	/// <summary>Re-renders the label so its base direction follows the new FlowDirection.</summary>

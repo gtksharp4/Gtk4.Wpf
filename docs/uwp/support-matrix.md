@@ -31,7 +31,7 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `Windows.UI.Xaml.Controls.Primitives` | 78 | 0 | 1 |
 | `Windows.UI.Xaml.Core.Direct` | 0 | 0 | 6 |
 | `Windows.UI.Xaml.Data` | 24 | 0 | 0 |
-| `Windows.UI.Xaml.Documents` | 19 | 4 | 6 |
+| `Windows.UI.Xaml.Documents` | 22 | 1 | 6 |
 | `Windows.UI.Xaml.Hosting` | 6 | 1 | 10 |
 | `Windows.UI.Xaml.Input` | 60 | 1 | 0 |
 | `Windows.UI.Xaml.Interop` | 4 | 0 | 0 |
@@ -44,7 +44,7 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `Windows.UI.Xaml.Printing` | 8 | 0 | 0 |
 | `Windows.UI.Xaml.Resources` | 1 | 0 | 0 |
 | `Windows.UI.Xaml.Shapes` | 7 | 0 | 0 |
-| **Total** | 1086 | 32 | 307 |
+| **Total** | 1089 | 29 | 307 |
 
 ## Windows.ApplicationModel.Activation
 
@@ -1182,7 +1182,7 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | Type | Kind | Status | Members | Missing |
 |---|---|---|---|---|
 | `Block` | class | implemented | 10 of 10 |  |
-| `BlockCollection` | class | partial | 11 of 12 | `ListItem` |
+| `BlockCollection` | class | implemented | 12 of 12 |  |
 | `Bold` | class | implemented | 1 of 1 |  |
 | `ContactContentLinkProvider` | class | unsupported |  |  |
 | `ContentLink` | class | unsupported |  |  |
@@ -1190,10 +1190,10 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `ContentLinkProvider` | class | unsupported |  |  |
 | `ContentLinkProviderCollection` | class | unsupported |  |  |
 | `Glyphs` | class | implemented | 21 of 21 |  |
-| `Hyperlink` | class | partial | 6 of 33 | `ElementSoundMode`, `ElementSoundModeProperty`, `Focus`, `FocusState`, `FocusStateProperty`, `GotFocus`, `IsTabStop`, `IsTabStopProperty`, `LostFocus`, `TabIndex`, `TabIndexProperty`, `XYFocusDown`, `XYFocusDownNavigationStrategy`, `XYFocusDownNavigationStrategyProperty`, `XYFocusDownProperty`, `XYFocusLeft`, `XYFocusLeftNavigationStrategy`, `XYFocusLeftNavigationStrategyProperty`, `XYFocusLeftProperty`, `XYFocusRight`, `XYFocusRightNavigationStrategy`, `XYFocusRightNavigationStrategyProperty`, `XYFocusRightProperty`, `XYFocusUp`, `XYFocusUpNavigationStrategy`, `XYFocusUpNavigationStrategyProperty`, `XYFocusUpProperty` |
+| `Hyperlink` | class | implemented | 33 of 33 |  |
 | `HyperlinkClickEventArgs` | class | implemented | 0 of 0 |  |
 | `Inline` | class | implemented | 0 of 0 |  |
-| `InlineCollection` | class | partial | 11 of 12 | `ListItem` |
+| `InlineCollection` | class | implemented | 12 of 12 |  |
 | `InlineUIContainer` | class | implemented | 2 of 2 |  |
 | `Italic` | class | implemented | 1 of 1 |  |
 | `LineBreak` | class | implemented | 1 of 1 |  |

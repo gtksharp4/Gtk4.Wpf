@@ -113,6 +113,7 @@ public sealed partial class Hyperlink : Span
 	internal override WpfD.Span CreatePeerSpan()
 	{
 		var link = new WpfD.Hyperlink();
+		HookFocusPeer(link);
 		// The link only reports the click; NavigateUri is stored and the app decides what to open.
 		link.Click += (s, e) => _click?.Invoke(this, new HyperlinkClickEventArgs { OriginalSource = this });
 		return link;
@@ -159,6 +160,7 @@ public sealed class BlockCollection : IList<Block>
 
 	public bool IsReadOnly => false;
 
+	[global::System.Runtime.CompilerServices.IndexerName("ListItem")]
 	public Block this[int index]
 	{
 		get => _list[index];

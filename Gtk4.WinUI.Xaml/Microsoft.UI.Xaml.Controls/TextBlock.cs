@@ -123,12 +123,17 @@ public sealed partial class TextBlock : FrameworkElement
 		{
 			var text = new StringBuilder();
 			var peer = (WpfC.TextBlock)Peer;
-			peer.Inlines.Clear();
-			foreach (var inline in Inlines)
+			peer.BeginInlineRebuild();
+			try
 			{
-				inline.AppendText(text);
-				peer.Inlines.Add(inline.CreatePeerInline());
+				peer.Inlines.Clear();
+				foreach (var inline in Inlines)
+				{
+					inline.AppendText(text);
+					peer.Inlines.Add(inline.CreatePeerInline());
+				}
 			}
+			finally { peer.EndInlineRebuild(); }
 			SetValue(TextProperty, text.ToString());
 			if (_highlighters != null && _highlighters.Count > 0)
 				RefreshHighlights();

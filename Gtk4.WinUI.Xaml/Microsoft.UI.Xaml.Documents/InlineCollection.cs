@@ -17,6 +17,7 @@ public sealed class InlineCollection : IList<Inline>
 
 	public bool IsReadOnly => false;
 
+	[global::System.Runtime.CompilerServices.IndexerName("ListItem")]
 	public Inline this[int index]
 	{
 		get => _list[index];
