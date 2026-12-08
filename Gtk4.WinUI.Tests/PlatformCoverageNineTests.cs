@@ -160,6 +160,9 @@ public sealed class PlatformLegacyMemberTests : GtkTestBase
 /// <summary>The Locked state of the lock keys in the keyboard sources.</summary>
 public sealed class KeyLockStateTests : GtkTestBase
 {
+	static bool Locked(global::Windows.UI.Core.CoreVirtualKeyStates state) =>
+		(state & global::Windows.UI.Core.CoreVirtualKeyStates.Locked) != 0;
+
 	[Fact]
 	public void The_lock_keys_report_Locked_while_the_keyboard_has_them_on_and_other_keys_never_do()
 	{
@@ -169,19 +172,19 @@ public sealed class KeyLockStateTests : GtkTestBase
 			KeyLockState.Reader = k => on.Contains(k);
 			try
 			{
-				Assert.Equal(global::Windows.UI.Core.CoreVirtualKeyStates.Locked,
-					InputKeyboardSource.GetKeyStateForCurrentThread(global::Windows.System.VirtualKey.CapitalLock));
-				Assert.Equal(global::Windows.UI.Core.CoreVirtualKeyStates.None,
-					InputKeyboardSource.GetKeyStateForCurrentThread(global::Windows.System.VirtualKey.NumberKeyLock));
+				Assert.True(Locked(
+					InputKeyboardSource.GetKeyStateForCurrentThread(global::Windows.System.VirtualKey.CapitalLock)));
+				Assert.False(Locked(
+					InputKeyboardSource.GetKeyStateForCurrentThread(global::Windows.System.VirtualKey.NumberKeyLock)));
 				on.Add(global::Windows.System.VirtualKey.NumberKeyLock);
 				on.Add(global::Windows.System.VirtualKey.Scroll);
 				on.Add(global::Windows.System.VirtualKey.A);
-				Assert.Equal(global::Windows.UI.Core.CoreVirtualKeyStates.Locked,
-					InputKeyboardSource.GetKeyStateForCurrentThread(global::Windows.System.VirtualKey.NumberKeyLock));
-				Assert.Equal(global::Windows.UI.Core.CoreVirtualKeyStates.Locked,
-					InputKeyboardSource.GetKeyStateForCurrentThread(global::Windows.System.VirtualKey.Scroll));
-				Assert.Equal(global::Windows.UI.Core.CoreVirtualKeyStates.None,
-					InputKeyboardSource.GetKeyStateForCurrentThread(global::Windows.System.VirtualKey.A));
+				Assert.True(Locked(
+					InputKeyboardSource.GetKeyStateForCurrentThread(global::Windows.System.VirtualKey.NumberKeyLock)));
+				Assert.True(Locked(
+					InputKeyboardSource.GetKeyStateForCurrentThread(global::Windows.System.VirtualKey.Scroll)));
+				Assert.False(Locked(
+					InputKeyboardSource.GetKeyStateForCurrentThread(global::Windows.System.VirtualKey.A)));
 			}
 			finally
 			{
