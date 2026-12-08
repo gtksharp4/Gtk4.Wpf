@@ -481,7 +481,7 @@ generated files and ran the full gate. `main` had not moved since wave 2, so the
   capture, `FolderRelativeId`, `GetApplicationViewIdForWindow`); the services and corpus lanes removed the entries they implemented from the
   WinUI block and the scanner.
 - Conformance: 5 accepted known differences, each with a reason; WPF conformance has no drift.
-- Corpus ([`samples-coverage.md`](../uwp/samples-coverage.md)): 196 projects measured, 195 converted, 22 built and ran headless.
+- Corpus ([`samples-coverage.md`](../uwp/samples-coverage.md)): 196 projects measured, 195 converted, 22 built and ran headless (measured at the `w3-corpus` lane head `8cc3d362`, not re-measured at the integration head).
   The wave-2 figure (29 projects, 7 built) used a smaller denominator and is not comparable. Top blockers:
   `Windows.Devices.Enumeration` (17 projects), `Windows.Devices.Sensors` (14), `CaptureElement` (11), `Windows.Networking` (8),
   `Windows.Security.Credentials` (6).
@@ -495,7 +495,7 @@ generated files and ran the full gate. `main` had not moved since wave 2, so the
   (the .NET 9 style project and the classic project through `gtk4-convert`).
 - Flakes met in the gate and handled: `TextScrollingTests.ScrollToEnd_right_after_AppendText...` (known, passed alone);
   `UniversalSamplesTests.XamlFocusVisuals_...` and `XamlCloudFontIntegration_...` failed in one full `Gtk4.Uwp.Tests` run
-  (the first with the corpus checked out) and passed alone and in the next full run, not diagnosed, treat a repeat as real;
+  (the first with the corpus checked out) and passed alone. Verification reproduced it (with `ShellTests.UISettings_ColorValuesChanged_...`): `ThemeResources` still refreshed closed or never-shown windows of earlier tests on an application theme change, whose `StaticResource`s then failed to resolve. Fixed by `ThemeResources.Forget` on window close and `ForgetAll` when `Application.Start` ends; three full runs with the corpus then passed;
   `ElementName_registry_stays_bounded_without_x_Load` failed twice in a full run for a real reason (test order, see
   integration above) and is fixed. One `Gtk4.WinUI.Tests` run ended "passed" with 1,480 tests instead of 3,292 and was not
   reproduced; the repeat ran all 3,292.
@@ -526,7 +526,7 @@ generated files and ran the full gate. `main` had not moved since wave 2, so the
    KDFs, certificates and `PersistedKeyProvider` throw; the library folder list is not persisted; the change tracker records
    nothing; `DateTimeFormatter` is Gregorian only; `Compression` is not interoperable with Windows; tile and badge rendering is
    still absent.
-7. **Stability**: the three wave-2 flake fixes and the two flakes above are not confirmed against a reproduced failure; two
+7. **Stability**: the three wave-2 flake fixes are not confirmed against a reproduced failure; two
    hidden toplevels in `Gtk4.Uwp.Tests` on Windows are untraced; the leak check ignores the last test of a run.
 8. **macOS** has not been run for the UWP layer at all (CI steps are wired for the suites and the shell app).
 9. **Third-party UWP packages** (Community Toolkit, Win2D, behaviors) are still reported and removed, not replaced; the
