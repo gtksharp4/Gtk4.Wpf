@@ -159,11 +159,14 @@ layer and where it runs; a dash means it is not wired.
 | `Gtk4.Uwp.Testing.Tests` (UI driver over the automation tree) | run | run | run in CI, not gating (`continue-on-error`) |
 | Drop-in gate: add `Gtk4.Uwp` to the Blank App, convert, build, run | `UwpConversionBuildAndRunTests` in the Windows CI job (.NET 9 shape, and the classic shape through `gtk4-convert`; the Visual Studio MSBuild classic case skips without it) | `scripts/uwp/hello-gate-linux.sh` in Docker, in the Linux CI job (.NET 9 shape, and the classic shape through `gtk4-convert`) | not run |
 | Corpus measurement (`scripts/uwp/measure-corpus.*`) | yes | yes | not run |
+| Shell app (title bar, `ApplicationView`, navigation, lifecycle: `ShellAppTests`) | run | run | wired in CI, not run |
 | Pixel comparison against real UWP | none ([`uwp/fidelity.md`](uwp/fidelity.md)) | none | none |
 
 The corpus ([`uwp/samples-coverage.md`](uwp/samples-coverage.md): the Windows universal samples, the Xaml Controls
-Gallery of the WinUI 2 era and the Contoso orders sample) was measured at 29 projects: 28 convert, 7 build and run
-headless (the window maps). The rest stop at a named missing API, listed in that file. This is an honest measure of
+Gallery of the WinUI 2 era and the Contoso orders sample) was measured at 196 projects: 195 convert, 22 build and run
+headless (the window maps). The rest stop at a named missing API, listed in that file; the most frequent blockers are
+the device enumeration and sensor namespaces, `CaptureElement` and `Windows.Networking`. The WinUI 2 Gallery pages are
+measured separately: 54 of 99 pages load ([`uwp/winui2-gallery.txt`](uwp/winui2-gallery.txt)). This is an honest measure of
 the current coverage, not a promise that an arbitrary UWP app builds.
 
 Behaviour that differs by OS:

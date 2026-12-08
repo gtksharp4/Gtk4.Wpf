@@ -69,7 +69,7 @@ Build-wide settings live in `Directory.Build.props` / `Environment.Build.props`:
 - Versions come from GitInfo + `Version.targets`.
 
 ## Tests
-The suites below (the three UWP ones are described again under "UWP layer"), all **xUnit v3 on `net10.0`**, run with `dotnet test`. Counts are test cases from a run (theory rows
+
 The suites below (the UWP ones, `Gtk4.Uwp.Tests`, `Gtk4.Uwp.Conformance.Tests` and `Gtk4.Uwp.Testing.Tests`, are under "UWP layer"), all **xUnit v3 on `net10.0`**, run with `dotnet test`. Counts are test cases from a run (theory rows
 included). `tools/WinUICensus.Tests` (the census tool, not in the solution) also runs in CI:
 
@@ -80,7 +80,7 @@ included). `tools/WinUICensus.Tests` (the census tool, not in the solution) also
 | `Gtk4.Wpf.ProjectConverter.Tests` | ~270 | no GTK | csproj rewrite, plus MSBuild target tests that spawn a nested `dotnet build` (needs a working SDK on PATH) |
 | `Gtk4.PresentationFramework.Tests` | ~7,600 | **yes** | controls, binding, themes — on **real GTK 4 widgets**; a full run on Windows can hit an intermittent native crash of the test host, see "Known flakes and the host crash" |
 | `Gtk4.Wpf.Testing.Tests` | ~115 | **yes** | the driver itself, plus UI tests of `Gtk4.WpfSample` and 17 official WPF-Samples compiled in process (the build needs the `WPF-Samples` submodule) |
-| `Gtk4.Integration.Tests` | few | yes | end-to-end: add `Gtk4.Wpf` to the embedded WPF sample, or `Gtk4.WinUI` to the `dotnet new winui` template, build (converts), run, detect the window |
+| `Gtk4.Integration.Tests` | few | yes | end-to-end: add `Gtk4.Wpf` to the embedded WPF sample, `Gtk4.WinUI` to the `dotnet new winui` template, or `Gtk4.Uwp` to the UWP Blank App, build (converts), run, detect the window |
 | `Gtk4.WinUI.Foundation.Tests` | ~580 | no GTK | the WinUI surface against the real Windows App SDK 2.7.0 metadata (MetadataLoadContext): conformance (kinds, bases, signatures, enum values, sealedness), the purity rule (no public signature mentions WindowsBase/PresentationFramework/GtkSharp types), the census completeness gate, the generated support matrix, plus the Foundation types (storage, formatters, dispatcher queue) |
 | `Gtk4.WinUI.Tests` | ~3,300 | **yes** | WinUI controls, binding, templates, navigation, dialogs on **real GTK 4 widgets**; the pixel ratchet against real WinUI captures; corpus pages compiled in process (skip without the `samples/` submodules) |
 | `Gtk4.WinUI.MarkupCompiler.Tests` | ~270 | no GTK | the WinUI XAML front end: generator output, Roslyn compile against the real runtime, framework dispatch |

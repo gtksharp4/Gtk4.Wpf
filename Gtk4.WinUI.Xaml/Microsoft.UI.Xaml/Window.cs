@@ -205,6 +205,7 @@ public partial class Window
 	void OnPeerClosed(object? sender, EventArgs e)
 	{
 		_closed = true;
+		ThemeResources.Forget(this);
 		Media.OpenPopups.WindowClosed(this);
 		AppWindow.RaiseDestroying();
 		if (_registered)
