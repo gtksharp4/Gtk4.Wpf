@@ -21,15 +21,16 @@ namespace Windows.UI.Xaml.Controls;
 /// <c>ScriptNotify</c> works through a <c>window.external.notify(value)</c> shim injected into every document, over the
 /// engine's web message channel. The page is allowed to notify when it was loaded by <see cref="NavigateToString"/>,
 /// is a <c>file</c> or <c>ms-appx-web</c> document, or its URI is covered by <see cref="AllowedScriptNotifyUris"/>
-/// (scheme, host and port match; <see cref="AnyScriptNotifyUri"/> allows every page). Not implemented:
-/// <c>NavigateToLocalStreamUri</c> and <c>BuildLocalStreamUri</c> (the engines cannot serve a resolver's stream),
-/// the synchronous <c>InvokeScript</c> (it would block the UI thread the engines run on), <c>AddWebAllowedObject</c>,
+/// (scheme, host and port match; <see cref="AnyScriptNotifyUri"/> allows every page). <c>NavigateToLocalStreamUri</c>
+/// resolves the page and its relative resources up front and <c>AddWebAllowedObject</c> exposes methods as promises
+/// (see the partial files). Not implemented:
+/// the synchronous <c>InvokeScript</c> (it would block the UI thread the engines run on),
 /// <c>NavigateWithHttpRequestMessage</c>, the capture and data-transfer members, permission, new-window and
 /// unviewable-content requests, and the frame events. <c>ExecutionMode</c> is stored. The engine is disposed when the
 /// view leaves the tree and recreated by the next navigation.
 /// </para>
 /// </summary>
-public sealed class WebView : FrameworkElement
+public sealed partial class WebView : FrameworkElement
 {
 	// The script every document gets: window.external.notify posts an envelope the host recognizes.
 	const string NotifyKey = "gtk4.scriptNotify";
@@ -82,6 +83,8 @@ public sealed class WebView : FrameworkElement
 			return;
 		_engine = null;
 		_ready = false;
+		ReleaseLocalStreams();
+		ReleaseAllowedScripts();
 		Host.Attach(null);
 		engine.Dispose();
 	}
@@ -307,6 +310,7 @@ public sealed class WebView : FrameworkElement
 			{
 				await engine.InitializeAsync().ConfigureAwait(true);
 				await engine.AddScriptToExecuteOnDocumentCreatedAsync(NotifyShim).ConfigureAwait(true);
+				await RegisterAllowedObjectsAsync(engine).ConfigureAwait(true);
 			}
 			catch
 			{
@@ -380,6 +384,8 @@ public sealed class WebView : FrameworkElement
 
 	void OnMessage(WebViewMessageArgs e)
 	{
+		if (TryHandleAllowedCall(e))
+			return;
 		if (_scriptNotify == null)
 			return;
 		string? value = ReadNotify(e);
@@ -412,7 +418,7 @@ public sealed class WebView : FrameworkElement
 			return true;
 		// String content, packaged and local files are the app's own.
 		if (caller == null || caller.Scheme == "about" || caller.Scheme == "data" || caller.Scheme == "file"
-			|| caller.Scheme == "ms-appx-web" || caller.Scheme == "ms-appx")
+			|| caller.Scheme == "ms-appx-web" || caller.Scheme == "ms-appx" || caller.Scheme == LocalStreamScheme)
 			return true;
 		return AllowedScriptNotifyUris.Any(u => u != null
 			&& string.Equals(u.Scheme, caller.Scheme, StringComparison.OrdinalIgnoreCase)
@@ -427,7 +433,7 @@ public sealed class WebView : FrameworkElement
 
 	void SyncSource(IWebViewEngine engine)
 	{
-		if (!Uri.TryCreate(engine.Source, UriKind.Absolute, out Uri? uri))
+		if (ToUri(engine.Source) is not { } uri)
 			return;
 		_syncing = true;
 		try
@@ -440,7 +446,7 @@ public sealed class WebView : FrameworkElement
 		}
 	}
 
-	static Uri? ToUri(string? text) => Uri.TryCreate(text, UriKind.Absolute, out Uri? uri) ? uri : null;
+	Uri? ToUri(string? text) => ToLocalStreamUri(Uri.TryCreate(text, UriKind.Absolute, out Uri? uri) ? uri : null);
 
 	static uint ToArgb(global::Windows.UI.Color c) => (uint)((c.A << 24) | (c.R << 16) | (c.G << 8) | c.B);
 

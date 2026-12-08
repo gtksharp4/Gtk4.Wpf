@@ -18,3 +18,6 @@
 
 # avoid overriding GitInfo.txt on merge
 GitInfo.txt merge=ours
+
+# Shell scripts run in Linux containers and on macOS: always LF
+*.sh text eol=lf

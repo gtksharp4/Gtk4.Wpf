@@ -198,7 +198,9 @@ public class CalendarViewStylingTests : GtkTestBase
 				var outside = c.DayItems.First(i => i.Date.Date.Month != DateTime.Today.Month);
 				Assert.True(Pump(() => Near(Magenta, Fill(window, outside))));
 				c.IsOutOfScopeEnabled = false;
-				Assert.False(Near(Magenta, Fill(window, c.DayItems.First(i => i.Date.Date.Month != DateTime.Today.Month))));
+				// The restyle shows with the next frame, so wait for it instead of reading the pixels at once.
+				Assert.True(Pump(() => !Near(Magenta, Fill(window, c.DayItems.First(i => i.Date.Date.Month != DateTime.Today.Month)))),
+					"the out of scope background stayed after IsOutOfScopeEnabled = false");
 			}
 			finally { window.Close(); }
 		});

@@ -107,5 +107,126 @@ public sealed class WinUI2Tests : GtkTestBase
 		});
 	}
 
+	static object Res(Muxc.XamlControlsResources resources, string key) =>
+		resources.TryGetValue(key, out object? value) ? value : null!;
+
+	[Fact]
+	public void UseCompactResources_writes_and_removes_the_compact_sizes()
+	{
+		Run(() =>
+		{
+			var resources = new Muxc.XamlControlsResources();
+			Assert.False(resources.ContainsKey("CheckBoxHeight"));
+			resources.UseCompactResources = true;
+			Assert.Equal(24.0, Res(resources, "CheckBoxHeight"));
+			Assert.Equal(new Thickness(11, 3, 11, 4), Res(resources, "ButtonPadding"));
+			resources.UseCompactResources = false;
+			Assert.False(resources.ContainsKey("CheckBoxHeight"));
+			Assert.False(resources.ContainsKey("ButtonPadding"));
+		});
+	}
+
+	[Fact]
+	public void UseCompactResources_makes_a_CheckBox_shorter_and_a_Button_padding_smaller()
+	{
+		Run(() =>
+		{
+			double Height(bool compact)
+			{
+				var button = new CheckBox { Content = "Compact" };
+				var page = new Page { Width = 300, Height = 200 };
+				page.Resources.MergedDictionaries.Add(new Muxc.XamlControlsResources { UseCompactResources = compact });
+				page.Content = button;
+				var window = Window.Current;
+				window.NoActivate = true;
+				window.Content = page;
+				window.Activate();
+				try
+				{
+					Assert.True(Pump(() => page.Peer.IsLoaded && button.ActualHeight > 0), "Not laid out.");
+					return button.ActualHeight;
+				}
+				finally
+				{
+					window.Close();
+				}
+			}
+
+			var normal = Height(false);
+			var compact = Height(true);
+			Assert.True(compact < normal, $"Compact {compact} is not shorter than {normal}.");
+			var b = new Button();
+			var p = new Page();
+			p.Resources.MergedDictionaries.Add(new Muxc.XamlControlsResources { UseCompactResources = true });
+			p.Content = b;
+			Window.Current.NoActivate = true;
+			Window.Current.Content = p;
+			Window.Current.Activate();
+			try
+			{
+				Assert.True(Pump(() => p.Peer.IsLoaded), "Not loaded.");
+				Assert.Equal(new Thickness(11, 3, 11, 4), b.Padding);
+			}
+			finally
+			{
+				Window.Current.Close();
+			}
+		});
+	}
+
+	[Fact]
+	public void The_old_style_versions_select_the_smaller_corner_radii()
+	{
+		Run(() =>
+		{
+			var resources = new Muxc.XamlControlsResources();
+			Assert.False(resources.ContainsKey("ControlCornerRadius"));
+			resources.Version = Muxc.StylesVersion.WinUI_2dot5;
+			Assert.Equal(new CornerRadius(2), Res(resources, "ControlCornerRadius"));
+			resources.Version = Muxc.StylesVersion.Latest;
+			Assert.False(resources.ContainsKey("ControlCornerRadius"));
+			resources.ControlsResourcesVersion = Muxc.ControlsResourcesVersion.Version1;
+			Assert.Equal(new CornerRadius(4), Res(resources, "OverlayCornerRadius"));
+			resources.ControlsResourcesVersion = Muxc.ControlsResourcesVersion.Version2;
+			Assert.False(resources.ContainsKey("OverlayCornerRadius"));
+		});
+	}
+
+	[Fact]
+	public void An_app_key_survives_toggling_the_variants()
+	{
+		Run(() =>
+		{
+			var resources = new Muxc.XamlControlsResources();
+			var own = new CornerRadius(7);
+			resources["ControlCornerRadius"] = own;
+			resources.Version = Muxc.StylesVersion.WinUI_2dot5;
+			resources.UseCompactResources = true;
+			Assert.Equal(own, Res(resources, "ControlCornerRadius"));
+			resources.Version = Muxc.StylesVersion.Latest;
+			resources.UseCompactResources = false;
+			Assert.Equal(own, Res(resources, "ControlCornerRadius"));
+		});
+	}
+
+	[Fact]
+	public void BackdropMaterial_applies_the_theme_fallback_colour_and_keeps_an_app_background()
+	{
+		Run(() =>
+		{
+			var page = new Page();
+			Muxc.BackdropMaterial.SetApplyToRootOrPageBackground(page, true);
+			var brush = Assert.IsType<Windows.UI.Xaml.Media.SolidColorBrush>(page.Background);
+			Assert.Equal(0xFF, brush.Color.A);
+			Muxc.BackdropMaterial.SetApplyToRootOrPageBackground(page, false);
+			Assert.Null(page.Background);
+
+			var own = new Windows.UI.Xaml.Media.SolidColorBrush(Windows.UI.Colors.Red);
+			var other = new Page { Background = own };
+			Muxc.BackdropMaterial.SetApplyToRootOrPageBackground(other, true);
+			Assert.Same(own, other.Background);
+		});
+	}
+
 	static T El<T>(Page page, string name) where T : class => (T)page.FindName(name);
 }

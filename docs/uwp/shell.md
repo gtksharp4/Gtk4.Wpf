@@ -15,5 +15,9 @@ Windows is listed here, not hidden.
 | Window icon | The manifest's `Square44x44Logo` (best scaled variant). The splash screen and its colour are ignored. |
 
 Verified on Windows with real GTK widgets; `TryResizeView` growing a window works (the GTK size request is put back to the
-preferred minimum once the size is reached), shrinking a window did not take effect in the test run: the GTK 4 Windows
-backend keeps the larger size. Not run on Linux or macOS.
+preferred minimum once the size is reached). The GTK 4 Windows backend never shrinks a mapped window for a smaller default
+size or size request, so `TryResizeView` to a smaller size also resizes the HWND with `SetWindowPos` (no activation, no move; the
+scale is read from the window's own rectangle); the target is clamped to the preferred minimum size. Verified on Windows by
+`ShellTests.TryResizeView_shrinks_a_shown_window`. Linux and macOS have no such call: the GTK default size and request are
+set as before and the window manager decides (not run there). The WPF and WinUI windows keep their behaviour: only the UWP
+`ApplicationView` uses the native call.

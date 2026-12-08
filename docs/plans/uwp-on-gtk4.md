@@ -450,3 +450,84 @@ full gate.
     both types exist; they are the fourth dropped sample test next to the three listed in gap 3.
 12. **Phase 5 article:** write `docs/article-uwp-to-gtk4.md` (walkthrough, platform coverage table) and link it from the
     docs index.
+
+### Wave 3: phase 6 (2026-12-08)
+
+Seven lanes ran in parallel and were merged into `uwp/wave3` (order: `w3-services`, `w3-corpus`, `w3-appmodel`,
+`w3-winui2`, `w3-stability`, `w3-shellapp`, `w3-docs`); an integration step resolved the conflicts, regenerated the
+generated files and ran the full gate. `main` had not moved since wave 2, so there was nothing to merge in from it.
+
+| Lane | What it did |
+|---|---|
+| `w3-services` | In `Gtk4.WinUI.Foundation` (so WinUI too): `Windows.Security.Cryptography.Core` (AES CBC/ECB/GCM/CCM, DES/3DES, RSA PKCS1/OAEP/PSS, ECDSA, PBKDF2, key import and export), XML document type nodes and `XmlDomImplementation`, `JsonError`, `StorageLibrary` folders and change tracker, stored tile and badge updates. Algorithm names and blob layouts were written from the documentation and are round-trip tested, never compared with a Windows CNG. |
+| `w3-corpus` | `DateTimeFormatting`, `Storage.Compression` (a private container format), `System.UserProfile` (read only), `PopupMenu`, `SoftwareBitmap.CreateCopyFromBuffer`, `PointerDevice`, `CoreApplicationView.TitleBar`; template-root, `x:Name`-in-template and `{x:Bind Name}` gaps of the front end; the context-menu, `Pivot` and focus-visuals sample tests re-enabled. Corpus re-measured. |
+| `w3-appmodel` | Protocol and file activation classified by the manifest, `CoreApplication.Run(IFrameworkViewSource)`, window shrink on the Windows GTK backend, `WebView` local stream URIs and `AddWebAllowedObject`. |
+| `w3-winui2` | `UseCompactResources`, `Version` and `ControlsResourcesVersion` switching corner radii, `BackdropMaterial` fill, keep-mode rewriter tests, and `WinUI2GalleryTests` (all 99 Xaml-Controls-Gallery pages compiled unmodified; outcomes recorded in [`winui2-gallery.txt`](../uwp/winui2-gallery.txt)). |
+| `w3-stability` | Window leak accounting for the UWP suites, three wave-2 flake fixes (by reading the code, not reproduced), the `x:Load` review findings (scoped `x:Bind` entries, `ElementName` re-resolution, `UnloadObject`), converter tool fixes. |
+| `w3-shellapp` | `Gtk4.UwpShellSample` (navigation shell, list/detail, settings with a persisted theme, back, suspend and restore) and 12 UI-driver tests; a Linux container script and annotated CI steps. |
+| `w3-docs` | [`article-uwp-to-gtk4.md`](../article-uwp-to-gtk4.md), the `phase0.md` finding that no pristine UWP template can be generated here, and the docs index. |
+| integration | Conflicts in `unsupported-apis.md`, `CorpusSample.cs` (the winui2 and corpus signatures combined) and the generator (`FieldAccess` plus the deferred-name registration); the Symbol-to-icon conversion existed twice and is defined once; the scanner rules for the now implemented crypto, `JsonError` and XML document-type types were removed; the `ElementName` registry test no longer depends on the state earlier tests leave in the process-wide registry; `.gitattributes` checks `*.sh` out with LF; every generated file was regenerated. |
+
+**Measured at the end of wave 3.**
+
+- UWP support matrix ([`support-matrix.md`](../uwp/support-matrix.md)): 1,084 implemented, 34 partial, 307 unsupported, the
+  same as wave 2. The matrix scope is `Windows.UI.Xaml*`, `Windows.UI.Core` and activation; the wave's new APIs live in other
+  `Windows.*` namespaces (the generated implemented-type list of the converter grew by 28 entries).
+- WinUI 2 ([`winui2-support-matrix.md`](../uwp/winui2-support-matrix.md)): 215 implemented, 6 partial, 10 unsupported
+  (unchanged). WinUI 2 Gallery ControlPages ([`winui2-gallery.txt`](../uwp/winui2-gallery.txt)): 54 of 99 compile, load and
+  lay out (the lane measured 53; `EasingFunctionPage` loads after the merge). The failures are listed with their causes in
+  [`winui2.md`](../uwp/winui2.md).
+- Census gate: 11 entries left in the UWP `census-unsupported` block (unchanged: device enumeration, background tasks, media
+  capture, `FolderRelativeId`, `GetApplicationViewIdForWindow`); the services and corpus lanes removed the entries they implemented from the
+  WinUI block and the scanner.
+- Conformance: 5 accepted known differences, each with a reason; WPF conformance has no drift.
+- Corpus ([`samples-coverage.md`](../uwp/samples-coverage.md)): 196 projects measured, 195 converted, 22 built and ran headless (measured at the `w3-corpus` lane head `8cc3d362`, not re-measured at the integration head).
+  The wave-2 figure (29 projects, 7 built) used a smaller denominator and is not comparable. Top blockers:
+  `Windows.Devices.Enumeration` (17 projects), `Windows.Devices.Sensors` (14), `CaptureElement` (11), `Windows.Networking` (8),
+  `Windows.Security.Credentials` (6).
+- Tests (Windows, `XF_GTK_REQUIRE_NATIVE=1`, `GTK4_REQUIRE_WEBVIEW=1`, submodules `WPF-Samples*` and `samples/*` checked out):
+  WindowsBase 326, MarkupCompiler 877 (+1 skipped), Wpf.ProjectConverter 266, WinUI.Foundation 580 (+1), Wpf.Conformance 3,
+  Uwp.Conformance 68, WinUI.MarkupCompiler 270, Uwp.Tests 145 (+1 skipped; 129 with 17 skipped without the submodules),
+  Uwp.Testing.Tests 36, WinUI.Tests 3,253 (+39), WinUI.Testing.Tests 54, Wpf.Testing.Tests 110 (+5), PresentationFramework.Tests
+  7,574 (+5), WinUICensus.Tests 42, Integration.Tests (WPF, WinUI and UWP drop-in conversion) 5. Linux container (Ubuntu 24.04
+  distro GTK, Xvfb): WinUI.Foundation 579, Uwp.Tests 129 (17 skipped), Uwp.Testing.Tests 36 (includes `ShellAppTests`),
+  WinUI.Tests 3,189 passed and 102 skipped with the one `ElementName` registry failure fixed afterwards (not re-run on Linux), PresentationFramework.Tests 7,527 (31 skipped), and `scripts/uwp/hello-gate-linux.sh` passed
+  (the .NET 9 style project and the classic project through `gtk4-convert`).
+- Flakes met in the gate and handled: `TextScrollingTests.ScrollToEnd_right_after_AppendText...` (known, passed alone);
+  `UniversalSamplesTests.XamlFocusVisuals_...` and `XamlCloudFontIntegration_...` failed in one full `Gtk4.Uwp.Tests` run
+  (the first with the corpus checked out) and passed alone. Verification reproduced it (with `ShellTests.UISettings_ColorValuesChanged_...`): `ThemeResources` still refreshed closed or never-shown windows of earlier tests on an application theme change, whose `StaticResource`s then failed to resolve. Fixed by `ThemeResources.Forget` on window close and `ForgetAll` when `Application.Start` ends; three full runs with the corpus then passed;
+  `ElementName_registry_stays_bounded_without_x_Load` failed twice in a full run for a real reason (test order, see
+  integration above) and is fixed. One `Gtk4.WinUI.Tests` run ended "passed" with 1,480 tests instead of 3,292 and was not
+  reproduced; the repeat ran all 3,292.
+
+**Phase gates at the end of wave 3.**
+
+| Phase | Gate | Status | Evidence |
+|---|---|---|---|
+| 2 | Template Studio UWP shell (navigation, settings, suspend/restore) on Windows, Linux and macOS | Partial | `Gtk4.UwpShellSample` and its 12 `ShellAppTests` pass on Windows and in the Linux container. The macOS step is wired in `test-macos.sh` and has not been run (no Mac). Navigation, back and relaunch are driven through UI Automation and the layer's own paths, not real input; a relaunch is in process. |
+| 3 | Census top-100 corpus pages compile and render | Partial | 22 of 196 corpus projects build and run; the dropped sample tests are back; no pixel ratchet ([`fidelity.md`](../uwp/fidelity.md)). |
+| 4 | WinUI 2 Gallery pages of the census top 100 compile and render | Partial | 54 of 99 ControlPages compile and load unmodified, including Expander and TeachingTip; the other 45 fail on missing UWP members, `InkCanvas`/`InkToolbar`, missing styles and 5 unanalysed load failures. |
+| 5 | Testing driver, corpus measurement, article | Met | `Gtk4.Uwp.Testing`, `measure-corpus`, [`article-uwp-to-gtk4.md`](../article-uwp-to-gtk4.md). The article's coverage table comes from the CI scripts, not from a fresh run. |
+| 6 | Maturity: census gate, pixel ratchet, corpus, stability, real-app trials | Partial | Census gate met (11 listed entries); corpus measured; leak accounting in both GTK UWP suites (0 leaks on Linux; two hidden toplevels on Windows untraced); the pixel ratchet and real-app trials are not met. |
+
+**Open gaps for wave 4**
+
+1. **Pristine Visual Studio templates** cannot be generated here (no `dotnet new` UWP template; they come from the Visual Studio
+   UWP workload); the fixtures in `Gtk4.Integration.Tests/Resources` remain the stand-ins. See [`phase0.md`](../uwp/phase0.md).
+2. **Reference captures and the UWP pixel ratchet**: still deferred; the UWP default styles are the WinUI 3 ones.
+3. **Corpus blockers**: device enumeration and sensors, `CaptureElement`, `Windows.Networking`, `Security.Credentials`,
+   `Storage.AccessCache`, media playback items; `IAsyncActionWithProgress<T>` does not exist in the Foundation.
+4. **WinUI 2 Gallery**: 45 pages (missing `VirtualKey` letters and modifiers, `InkCanvas`, `InkToolbar`, `ValidationError`, `{Binding}`
+   on attached properties, `AccentButtonStyle` and the reveal styles). The compact and old-style resource values are approximations.
+5. **App model**: `Resuming`, `BackgroundActivated`, `RequestRestartAsync`, use counts and `RunWithActivationFactories` are
+   missing; `WebView.PermissionRequested` is missing; local stream resolution is eager and `AddWebAllowedObject` calls are
+   asynchronous; the window shrink fix is Windows only; the WebKitGTK and WKWebView local-stream paths were not run.
+6. **Services**: algorithm names, blob layouts and the null-IV rule were never compared with a Windows runtime; RC2/RC4, DSA, SP800
+   KDFs, certificates and `PersistedKeyProvider` throw; the library folder list is not persisted; the change tracker records
+   nothing; `DateTimeFormatter` is Gregorian only; `Compression` is not interoperable with Windows; tile and badge rendering is
+   still absent.
+7. **Stability**: the three wave-2 flake fixes are not confirmed against a reproduced failure; two
+   hidden toplevels in `Gtk4.Uwp.Tests` on Windows are untraced; the leak check ignores the last test of a run.
+8. **macOS** has not been run for the UWP layer at all (CI steps are wired for the suites and the shell app).
+9. **Third-party UWP packages** (Community Toolkit, Win2D, behaviors) are still reported and removed, not replaced; the
+   `Gtk4.WinRT.Platform` split remains optional.

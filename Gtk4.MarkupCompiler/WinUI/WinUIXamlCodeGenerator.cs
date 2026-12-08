@@ -211,7 +211,9 @@ namespace Gtk4.MarkupCompiler.WinUI
 				foreach (string line in body)
 					sb.Append(ind).Append("\t\t").Append(line).Append('\n');
 				sb.Append(ind).Append("\t}\n");
+				if (_usesXBind) sb.Append("#pragma warning disable 0169, 0414, 0649\n");
 				AppendXBindMembers(sb, ind);
+				if (_usesXBind) sb.Append("#pragma warning restore 0169, 0414, 0649\n");
 				if (_usesStaticResource) AppendResourceHelper(sb, ind);
 				if (_usesCustomResource) AppendCustomResourceHelper(sb, ind);
 				AppendTemplateMembers(sb, ind);
@@ -299,6 +301,10 @@ namespace Gtk4.MarkupCompiler.WinUI
 				if (e.Name.NamespaceName == XamlNs) return EmitXamlLiteral(e);
 				string extensionType = ExtensionElementType(e);
 				if (extensionType != null) return EmitExtensionElement(e, extensionType, null);
+				// <StaticResource ResourceKey="..."/> as an element: the same as the {StaticResource} attribute form.
+				if ((e.Name.LocalName == "StaticResource" || e.Name.LocalName == "ThemeResource")
+					&& !IsCustomNamespace(e.Name.NamespaceName) && (string)e.Attribute("ResourceKey") is string resourceKey)
+					return ValueExpr("{" + e.Name.LocalName + " " + resourceKey + "}", typeof(object), e);
 				string fq = ResolveType(e.Name, e);
 				if (TryEmitEnumElement(e, fq, out string enumExpression)) return enumExpression;
 				if (TryEmitValueTextElement(e, fq, out string valueExpression)) return valueExpression;
@@ -391,6 +397,11 @@ namespace Gtk4.MarkupCompiler.WinUI
 					Type pt = _r.GetAttachedSetterType(owner, prop);
 					if (pt == null)
 						throw Err(e, "'" + local + "' is not an attached property: " + owner + ".Set" + prop + " was not found.");
+					if (IsXBind(value, e))
+					{
+						EmitXBindProperty(e, v, owner, prop, value, owner);
+						return;
+					}
 					Emit(G(owner) + ".Set" + prop + "(" + v + ", " + ValueExpr(value, pt, e) + ");");
 					return;
 				}
@@ -408,6 +419,14 @@ namespace Gtk4.MarkupCompiler.WinUI
 				SetProperty(e, v, fq, local, value);
 			}
 
+			// x:FieldModifier is case-insensitive in the XAML compiler; NotPublic is the same as internal.
+			static string FieldAccess(string modifier)
+			{
+				if (string.IsNullOrWhiteSpace(modifier)) return "";
+				string text = modifier.Trim().ToLowerInvariant();
+				return (text == "notpublic" ? "internal" : text) + " ";
+			}
+
 			void DeclareName(XElement e, string name, string v, string fq, bool isRoot, string modifier)
 			{
 				name = name.Trim();
@@ -422,7 +441,8 @@ namespace Gtk4.MarkupCompiler.WinUI
 				else if (NamesThroughHook(fq))
 					Emit(Runtime + ".SetName(" + v + ", " + WinUIValues.Literal(name) + ");");
 				if (isRoot || InTemplate) return;
-				string mod = string.IsNullOrWhiteSpace(modifier) ? "" : modifier.Trim() + " ";
+				foreach (List<string> open in _deferNames) open.Add(name);
+				string mod = FieldAccess(modifier);
 				_fields.Add(new[] { mod, G(fq), name });
 				Emit("this." + name + " = " + v + ";");
 			}
@@ -533,6 +553,10 @@ namespace Gtk4.MarkupCompiler.WinUI
 					case "x:Null":
 						return "null";
 					case "x:Bind":
+						// {x:Bind Name} on a value that is not a binding target (AutomationProperties.LabeledBy, say) is the named
+						// element of the page, once its x:Name was declared.
+						string named = me.Positional.Count == 1 && me.Named.Count == 0 ? me.Positional[0].Trim() : null;
+						if (named != null && !InTemplate && _names.Contains(named)) return "this." + named;
 						throw Err(ctx, "{x:Bind} is only supported directly on a property or event attribute.");
 					case "Binding":
 						throw Err(ctx, "{Binding} can only be set directly on a property of a framework element.");
@@ -679,9 +703,12 @@ namespace Gtk4.MarkupCompiler.WinUI
 				int dot = local.IndexOf('.');
 				string ownerFq = ResolveType(XName.Get(local.Substring(0, dot), c.Name.NamespaceName), c);
 				string prop = local.Substring(dot + 1);
-				bool attached = ownerFq != fq && !_r.DerivesFrom(fq, ownerFq);
-				Type pt = attached ? null : _r.FindPropertyType(fq, prop);
-				bool opaque = !attached && IsOpaque(fq);
+				// A property element of a base type on a project-declared type (whose bases the generator cannot see) is
+				// taken as inherited when the named base type has such a property; the C# compiler checks the rest.
+				Type inherited = ownerFq != fq && IsOpaque(fq) ? _r.FindPropertyType(ownerFq, prop) : null;
+				bool attached = ownerFq != fq && !_r.DerivesFrom(fq, ownerFq) && inherited == null;
+				Type pt = attached ? null : _r.FindPropertyType(fq, prop) ?? inherited;
+				bool opaque = !attached && pt == null && IsOpaque(fq);
 				if (pt == null && !attached && !opaque)
 					throw Err(c, "The property '" + prop + "' was not found on '" + fq + "'.");
 
@@ -702,6 +729,11 @@ namespace Gtk4.MarkupCompiler.WinUI
 				if (last.Trim().Length > 0) items.Add(new Item { Text = last });
 				if (items.Count == 0) return;
 				if (items.Count == 1 && items[0].Text != null) items[0].Text = items[0].Text.Trim();
+				// Element text is literal: a brace there (JSON, say) does not start a markup extension.
+				foreach (Item i in items)
+					if (i.Text != null && i.Text.TrimStart().StartsWith("{", StringComparison.Ordinal)
+						&& !i.Text.TrimStart().StartsWith("{}", StringComparison.Ordinal))
+						i.Text = "{}" + i.Text.TrimStart();
 				if (opaque)
 				{
 					EmitOpaquePropertyElement(c, v, fq, prop, items);
@@ -726,8 +758,9 @@ namespace Gtk4.MarkupCompiler.WinUI
 					foreach (Item i in items) AddKeyed(c, v + "." + prop, i);
 					return;
 				}
-				bool isCollection = _r.CollectionItemType(fq, prop) != null;
-				AddContent(c, v, fq, prop, isCollection, items);
+				string member = inherited != null && _r.FindPropertyType(fq, prop) == null ? ownerFq : fq;
+				bool isCollection = _r.CollectionItemType(member, prop) != null;
+				AddContent(c, v, member, prop, isCollection, items);
 			}
 		}
 	}

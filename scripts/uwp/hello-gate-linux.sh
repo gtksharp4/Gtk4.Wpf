@@ -37,7 +37,7 @@ for dir in "$packages" "$sample" "$fixture" "$classic" "$vendored"; do
   [ -d "$dir" ] || { echo "Missing directory: $dir" >&2; exit 2; }
 done
 ls "$packages"/Gtk4.ProjectConverter.[0-9]*.nupkg >/dev/null 2>&1 || {
-  echo "No Gtk4.ProjectConverter package in $packages; dotnet build Gtk4.Wpf.ProjectConverter packs it." >&2; exit 2; }
+  echo "No Gtk4.ProjectConverter package in $packages; run dotnet pack Gtk4.Wpf.ProjectConverter (a build does not pack the tool)." >&2; exit 2; }
 ls "$packages"/Gtk4.Uwp.[0-9]*.nupkg >/dev/null 2>&1 || {
   echo "No Gtk4.Uwp package in $packages; build it first (see the header of this script)." >&2; exit 2; }
 

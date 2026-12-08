@@ -43,6 +43,8 @@ sealed class TaskAsyncOperationWithProgress<TResult, TProgress> : TaskAsyncInfo,
 		}
 	}
 
+	internal Task<TResult> TaskOfResult => _task;
+
 	public TResult GetResults()
 	{
 		RequireCompleted();

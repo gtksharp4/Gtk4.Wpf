@@ -58,7 +58,7 @@ static partial class UnsupportedWinRtScanner
 		("Windows.UI.Composition", "the part of the composition layer that has no GTK equivalent (effects and the scene graph, interaction trackers) is not implemented"),
 		("Windows.UI.Input", "only the pointer, gesture and keyboard types exist; ink, spatial and radial controller input are not implemented"),
 		("Windows.UI.Popups", "PopupMenu and the other pop-up types are not implemented (MessageDialog is); use Windows.UI.Xaml.Controls.ContentDialog or MenuFlyout"),
-		("Windows.ApplicationModel.Core", "only CoreApplication, its views and events exist; IFrameworkView, CoreApplication.Run, restart and use counts are not implemented"),
+		("Windows.ApplicationModel.Core", "only CoreApplication (with Run and IFrameworkView), its views and events exist; restart and use counts are not implemented"),
 		("Windows.UI.Xaml.Controls.Maps", "MapControl and the map types are not implemented"),
 		("Windows.UI.Xaml.Core.Direct", "the direct XAML API is not implemented"),
 		("Microsoft.Toolkit.Uwp", "the Windows Community Toolkit for UWP binds the real Windows.UI.Xaml; its package is removed by the conversion"),

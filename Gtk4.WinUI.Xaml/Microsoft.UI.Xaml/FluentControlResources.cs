@@ -104,13 +104,27 @@ static class FluentControlResources
 		});
 		if (user)
 			return found;
+		return ResolveBuiltIn(key, element, theme, depth);
+	}
+
+	/// <summary>The built-in value of a control resource (no user lookup): what an app finds without XamlControlsResources.</summary>
+	public static bool TryGetBuiltIn(string key, ElementTheme theme, out object value)
+	{
+		value = ResolveBuiltIn(key, null, theme, 0, userChain: false)!;
+		return value != null;
+	}
+
+	static object? ResolveBuiltIn(string key, FrameworkElement? element, ElementTheme theme, int depth, bool userChain = true)
+	{
+		if (depth > 16)
+			return null;
+		object? Next(string next) => userChain ? Resolve(next, element, theme, depth + 1) : ResolveBuiltIn(next, null, theme, depth + 1, false);
 		if (Aliases(theme == ElementTheme.Light).TryGetValue(key, out var target))
-			return Resolve(target, element, theme, depth + 1);
+			return Next(target);
 		if (Literals.TryGetValue(key, out var literal))
 			return literal;
 		if (FluentResources.TryGet(key, theme, out var common))
 			return common;
-		return Approximations.TryGetValue(key, out var approximate)
-			? Resolve(approximate, element, theme, depth + 1) : null;
+		return Approximations.TryGetValue(key, out var approximate) ? Next(approximate) : null;
 	}
 }

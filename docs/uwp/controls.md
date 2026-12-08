@@ -44,8 +44,27 @@ exists nothing is shown and a navigation raises `NavigationFailed` with `WebErro
   and port, or the list is `WebView.AnyScriptNotifyUri`. This approximates UWP; the package manifest's
   content URI rules are not read.
 - Stored: `ExecutionMode` (every view shares one engine thread), `DefaultBackgroundColor` reaches the engine.
-- Not implemented: `NavigateToLocalStreamUri` and `BuildLocalStreamUri` (the engines have no hook to serve a stream
-  resolver), the synchronous `InvokeScript` (it would block the thread the engines run on), `AddWebAllowedObject`,
+- `BuildLocalStreamUri(contentIdentifier, relativePath)` gives `ms-local-stream://<package name>_<hex of the identifier>/<path>`.
+  `NavigateToLocalStreamUri(uri, resolver)` asks the `IUriToStreamResolver` (`Windows.Web`) up front for the page and
+  for the relative resources it names (`src`, `href`, `poster` of HTML and SVG, `url()` and `@import` of CSS, up to
+  200 files), writes them to a temporary folder and maps it to a host of the `.invalid` domain through the engines'
+  virtual host mapping (Edge `SetVirtualHostNameToFolderMapping`, the WebKitGTK and WKWebView equivalents). `Source` and the
+  navigation events report the `ms-local-stream` URI. **Deviation:** the engines can serve a folder but have no hook for
+  a per-request stream, so resources are resolved eagerly: a resource the page only builds in script (`fetch`, computed
+  `src`) is not found, and the resolver runs once per resource per navigation. A resolver that gives no stream for the
+  page fails with `NavigationFailed(NotFound)`. The files are removed when the view leaves the tree. Pages of the scheme may
+  raise `ScriptNotify`.
+- `AddWebAllowedObject(name, object)`: the engines cannot project a managed object, so the page gets `window.<name>`, a
+  proxy whose methods post a message to the host. **Deviation:** a call returns a `Promise` (resolved with the JSON
+  result, rejected with the exception message; a `Task` result is awaited), where UWP calls synchronously; properties
+  and events of the object are not reachable; method names match exactly or ignoring case (WinRT names are camel-cased in
+  script); methods of the framework types are never exposed. It applies to documents loaded after the call.
+  `[AllowForWeb]` and the manifest's content URI rules are not checked, so every page of the view can call the object
+  (the same trust as `ScriptNotify` with `AnyScriptNotifyUri`).
+- `PermissionRequested` and the other permission types are not provided: none of the three engine seams exposes the
+  engine's permission requests (geolocation, media, notifications are answered by the engine's own defaults), and
+  inventing a decision here would be wrong.
+- Not implemented: the synchronous `InvokeScript` (it would block the thread the engines run on),
   `NavigateWithHttpRequestMessage`, capture and data transfer, `Settings`, the permission, new-window, unviewable,
   unsupported-scheme and long-running-script events, and the frame events.
 

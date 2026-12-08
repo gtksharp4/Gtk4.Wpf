@@ -93,6 +93,10 @@ public sealed partial class XamlBindingHelper
 		if (MediaConverters.TryParse(type, text, out var media)) return media!;
 		if (VisualConverters.TryParse(type, text, out var visual)) return visual!;
 		if (StylingConverters.TryParse(type, text, out var styling)) return styling!;
+		// An icon given as a Symbol name (Icon="Share") is a SymbolIcon, as in WinUI.
+		if ((type == typeof(global::Microsoft.UI.Xaml.Controls.IconElement) || type == typeof(global::Microsoft.UI.Xaml.Controls.SymbolIcon))
+			&& Enum.TryParse<global::Microsoft.UI.Xaml.Controls.Symbol>(text.Trim(), true, out var symbol))
+			return new global::Microsoft.UI.Xaml.Controls.SymbolIcon(symbol);
 		if (type == typeof(ImageSource) || type == typeof(BitmapImage) || type == typeof(BitmapSource))
 			return new BitmapImage(ResolveImageUri(text));
 		throw new XamlParseException($"Cannot convert '{text}' to {type.Name}.");

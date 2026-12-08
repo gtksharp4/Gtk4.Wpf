@@ -428,18 +428,22 @@ public class MediaCoverageTests : GtkTestBase
 				AlignmentX = AlignmentX.Left, AlignmentY = AlignmentY.Top,
 			};
 			using var scene = Show(Filled(brush), 100, 100);
-			var pixels = scene.Until((s, p) => Is(Green, s.At(p, 10, 10)), "the image was not drawn top left");
+			// Until the frame is settled: a frame drawn before the image size is known can paint the whole area.
+			var pixels = scene.Until((s, p) => Is(Green, s.At(p, 10, 10)) && !Is(Green, s.At(p, 60, 60))
+				&& !Is(Green, s.At(p, 90, 90)), "the image was not drawn top left only");
 			AssertIsNot(Green, scene.At(pixels, 60, 60), "top left: centre");
 			AssertIsNot(Green, scene.At(pixels, 90, 90), "top left: far corner");
 
 			brush.AlignmentX = AlignmentX.Right;
 			brush.AlignmentY = AlignmentY.Bottom;
-			pixels = scene.Until((s, p) => Is(Green, s.At(p, 90, 90)), "the image did not move to the bottom right");
+			pixels = scene.Until((s, p) => Is(Green, s.At(p, 90, 90)) && !Is(Green, s.At(p, 10, 10)),
+				"the image did not move to the bottom right only");
 			AssertIsNot(Green, scene.At(pixels, 10, 10), "bottom right: near corner");
 
 			brush.AlignmentX = AlignmentX.Right;
 			brush.AlignmentY = AlignmentY.Top;
-			pixels = scene.Until((s, p) => Is(Green, s.At(p, 90, 10)), "the image did not move to the top right");
+			pixels = scene.Until((s, p) => Is(Green, s.At(p, 90, 10)) && !Is(Green, s.At(p, 10, 90)),
+				"the image did not move to the top right only");
 			AssertIsNot(Green, scene.At(pixels, 10, 90), "top right: opposite corner");
 		});
 	}

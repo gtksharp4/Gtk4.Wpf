@@ -174,7 +174,7 @@ public class UwpMarkupTests
 
 		Assert.Contains("global::Windows.UI.Xaml.Markup.GtkDeferredRuntime.CreatePlaceholder(\"Lazy\"", code);
 		Assert.Contains("this.Lazy = __e", code);
-		Assert.Contains("() => this.Lazy = null", code);
+		Assert.Contains("this.Lazy = null;", code);
 		Assert.Empty(Messages(xaml, "Page"));
 	}
 

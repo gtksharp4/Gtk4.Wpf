@@ -143,13 +143,13 @@ namespace Gtk4.MarkupCompiler.WinUI
 				catch (XamlCodeGeneratorException ex) { throw Err(e, ex.Message); }
 			}
 
-			void EmitXBindProperty(XElement e, string v, string fq, string prop, string text)
+			void EmitXBindProperty(XElement e, string v, string fq, string prop, string text, string attached = null)
 			{
 				XBindExtension x = ParseXBind(e, text);
-				bool opaque = IsOpaque(fq);
-				Type pt = opaque ? null : _r.FindPropertyType(fq, prop);
+				bool opaque = attached == null && IsOpaque(fq);
+				Type pt = attached != null ? _r.GetAttachedSetterType(attached, prop) : opaque ? null : _r.FindPropertyType(fq, prop);
 				if (!opaque && pt == null) throw Err(e, "The property '" + prop + "' was not found on '" + fq + "'.");
-				if (!opaque && !_r.IsWritable(fq, prop))
+				if (attached == null && !opaque && !_r.IsWritable(fq, prop))
 					throw Err(e, "The property '" + prop + "' of '" + fq + "' is read-only and cannot be bound.");
 
 				string mode = CurrentDefaultBindMode();
@@ -183,8 +183,8 @@ namespace Gtk4.MarkupCompiler.WinUI
 				var translator = new XBindPathTranslator(t => TypeOf(t, e), ErrFor(e)) { Root = _xbindRoot };
 				string path = translator.Translate(x.Path ?? "");
 				string id = "__b" + (++_counter);
-				string dpRef = G(fq) + "." + prop + "Property";
-				bool hasDp = !opaque && _r.HasStaticMember(fq, prop + "Property");
+				string dpRef = G(attached ?? fq) + "." + prop + "Property";
+				bool hasDp = !opaque && _r.HasStaticMember(attached ?? fq, prop + "Property");
 				bool twoWayTarget = modeValue == 2 && (hasDp || opaque);
 
 				var init = new List<string> { "Mode = " + modeValue, "Get = () => (object)" + path };
@@ -206,8 +206,14 @@ namespace Gtk4.MarkupCompiler.WinUI
 				}
 				_usesXBind = true;
 				Emit("var " + id + " = new __GFBindings.Entry { " + string.Join(", ", init) + " };");
-				string target = v + "." + prop;
-				Emit(id + ".Write = (__v, __s) => " + id + ".Assign(() => " + target + ", __x => " + target + " = __x, __v, __s);");
+				string read = v + "." + prop;
+				string writeTo = read + " = __x";
+				if (attached != null)
+				{
+					read = G(attached) + ".Get" + prop + "(" + v + ")";
+					writeTo = G(attached) + ".Set" + prop + "(" + v + ", __x)";
+				}
+				Emit(id + ".Write = (__v, __s) => " + id + ".Assign(() => " + read + ", __x => " + writeTo + ", __v, __s);");
 				if (modeValue == 2)
 				{
 					if (!twoWayTarget)
@@ -269,11 +275,22 @@ namespace Gtk4.MarkupCompiler.WinUI
 					+ "); };");
 			}
 
+			static string ScopeMarker(string marker, string line, string replacement) =>
+				System.Text.RegularExpressions.Regex.Replace(line,
+					System.Text.RegularExpressions.Regex.Escape(marker) + @":(__s\d+)\*/", replacement);
+
 			void FinishXBind(List<string> body)
 			{
 				if (!_usesXBind) return;
 				for (int i = 0; i < body.Count; i++)
-					body[i] = body[i].Replace(DeferredRealizedMarker, "this.Bindings.Update();");
+				{
+					string line = body[i];
+					if (line.IndexOf("/*__GF", StringComparison.Ordinal) < 0) continue;
+					line = ScopeMarker(ScopeNewMarker, line, "var $1 = this.Bindings.NewScope();");
+					line = ScopeMarker(ScopeEnterMarker, line, "using (this.Bindings.Enter($1))");
+					line = ScopeMarker(ScopeReleaseMarker, line, "this.Bindings.Release($1);");
+					body[i] = ScopeMarker(DeferredRealizedMarker, line, "this.Bindings.Realize($1);");
+				}
 				body.Insert(0, "this.Bindings = new __GFBindings();");
 				if (_r.IsEvent(_rootFq, "Loaded"))
 					body.Add("this.Loaded += (__s, __a) => this.Bindings.Update();");
@@ -299,11 +316,28 @@ namespace Gtk4.MarkupCompiler.WinUI
 				}
 			}
 
+			// A relative Uri written in the XAML is relative to the XAML file, inside the package.
+			string BaseUriDirectory()
+			{
+				string key = (_dictionaryKey ?? _g.KeyOf(_xamlPath) ?? "").Replace('\\', '/');
+				int slash = key.LastIndexOf('/');
+				return slash < 0 ? "" : key.Substring(0, slash + 1);
+			}
+
 			string SetHelpers()
 				=> "static void __GFSet<T>(global::System.Func<T> probe, global::System.Action<T> set, object value)\n"
 					+ "{\n"
 					+ "\tif (value == null) { set(default(T)); return; }\n"
 					+ "\tif (value is T) { set((T)value); return; }\n"
+					+ "\tif (typeof(T) == typeof(global::System.Uri) && value is string text)\n"
+					+ "\t{\n"
+					+ "\t\tvar uri = new global::System.Uri(text, global::System.UriKind.RelativeOrAbsolute);\n"
+					+ "\t\tif (!uri.IsAbsoluteUri)\n"
+					+ "\t\t\turi = new global::System.Uri(\"ms-appx:///\" + (text.StartsWith(\"/\") ? text.TrimStart('/') : "
+					+ WinUIValues.Literal(BaseUriDirectory()) + " + text));\n"
+					+ "\t\tset((T)(object)uri);\n"
+					+ "\t\treturn;\n"
+					+ "\t}\n"
 					+ "\tset((T)" + Xaml + "Markup.XamlBindingHelper.ConvertValue(typeof(T), value));\n"
 					+ "}\n"
 					+ "static void __GFSetName(object element, string name)\n"

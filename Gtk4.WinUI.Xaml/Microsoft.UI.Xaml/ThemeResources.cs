@@ -47,6 +47,20 @@ static class ThemeResources
 		}
 	}
 
+	/// <summary>Stops theme-refreshing a closed window that is not collected yet.</summary>
+	public static void Forget(Window window)
+	{
+		lock (_windows)
+			_windows.RemoveAll(w => !w.TryGetTarget(out var existing) || ReferenceEquals(existing, window));
+	}
+
+	/// <summary>Drops every observed window (the application that owned them has ended).</summary>
+	public static void ForgetAll()
+	{
+		lock (_windows)
+			_windows.Clear();
+	}
+
 	/// <summary>Raised after an application theme change reached the windows (the UWP UISettings follow it).</summary>
 	public static event Action? ApplicationThemeChanged;
 

@@ -309,7 +309,7 @@ public sealed class JsonObject : IJsonValue, IDictionary<string, IJsonValue>
 	public override string ToString() => Stringify();
 
 	IJsonValue Named(string name) =>
-		_items.TryGetValue(name, out var v) ? v : throw new KeyNotFoundException("There is no member '" + name + "'.");
+		_items.TryGetValue(name, out var v) ? v : throw new JsonValueNotFoundException(name);
 }
 
 static class JsonWriter
@@ -600,7 +600,7 @@ sealed class JsonParser
 		}
 		if (!double.TryParse(_text.Substring(start, _pos - start), NumberStyles.Float, CultureInfo.InvariantCulture, out var number)
 			|| double.IsInfinity(number))
-			throw Error();
+			throw NumberError();
 		return JsonValue.CreateNumberValue(number);
 	}
 
@@ -619,5 +619,9 @@ sealed class JsonParser
 			_pos++;
 	}
 
-	ArgumentException Error() => new ArgumentException("The text is not valid JSON (near position " + _pos + ").");
+	ArgumentException Error() => new JsonParseException(
+		"The text is not valid JSON (near position " + _pos + ").", JsonError.InvalidJsonString);
+
+	ArgumentException NumberError() => new JsonParseException(
+		"The text is not a valid JSON number (near position " + _pos + ").", JsonError.InvalidJsonNumber);
 }

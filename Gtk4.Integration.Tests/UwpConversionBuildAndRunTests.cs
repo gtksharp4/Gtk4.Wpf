@@ -89,7 +89,7 @@ public class UwpConversionBuildAndRunTests
 		{
 			string? toolVersion = PackageFeed.LatestVersion(packagesDir, "Gtk4.ProjectConverter");
 			if (toolVersion == null)
-				SkipOrFail("Gtk4.ProjectConverter package not in the Packages folder; build the converter project first.");
+				SkipOrFail("Gtk4.ProjectConverter package not in the Packages folder; run dotnet pack on Gtk4.Wpf.ProjectConverter first (a build does not pack the tool).");
 			foreach (string setup in new[]
 			{
 				"new tool-manifest",

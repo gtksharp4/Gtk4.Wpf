@@ -29,12 +29,49 @@ public class BindingExpression : BindingExpressionBase
 	bool _dirty;
 	object? _dataItem;
 
+	static readonly List<WeakReference<BindingExpression>> _named = new List<WeakReference<BindingExpression>>();
+	static int _namedPruneAt = 64;
+
+	/// <summary>The ElementName bindings the registry tracks (live and not yet pruned); for tests.</summary>
+	internal static int NamedRegistryCount => _named.Count;
+
+	/// <summary>Drops collected and disposed entries; runs only when the list has doubled, so it is amortized O(1).</summary>
+	internal static void PruneNamed()
+	{
+		_named.RemoveAll(w => !w.TryGetTarget(out var e) || e._disposed);
+		_namedPruneAt = Math.Max(64, _named.Count * 2);
+	}
+
+	/// <summary>
+	/// An element was realized or unloaded (<c>x:Load</c>): the ElementName bindings whose name now finds another
+	/// element resolve again, as they do in WinUI when a deferred element is created.
+	/// </summary>
+	internal static void ReResolveNamed()
+	{
+		for (int i = _named.Count - 1; i >= 0; i--)
+		{
+			if (!_named[i].TryGetTarget(out var expression) || expression._disposed)
+			{
+				_named.RemoveAt(i);
+				continue;
+			}
+			if (!ReferenceEquals(expression.ResolveSource(), expression._dataItem))
+				expression.Refresh();
+		}
+	}
+
 	internal BindingExpression(DependencyObject target, DependencyProperty property, Binding binding)
 	{
 		_target = target;
 		Property = property;
 		_binding = binding;
 		_path = BindingPath.Parse(binding.Path?.Path);
+		if (!string.IsNullOrEmpty(binding.ElementName))
+		{
+			if (_named.Count >= _namedPruneAt)
+				PruneNamed();
+			_named.Add(new WeakReference<BindingExpression>(this));
+		}
 	}
 
 	internal DependencyProperty Property { get; }

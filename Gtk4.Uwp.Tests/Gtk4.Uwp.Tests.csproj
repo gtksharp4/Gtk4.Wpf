@@ -37,6 +37,7 @@
 
   <ItemGroup>
     <Page Include="Xaml/MuxcPage.xaml" />
+    <Page Include="Xaml/DeferredPage.xaml" />
     <!-- Build-order only: the markup-compiler task assembly must exist before CoreCompile. -->
     <ProjectReference Include="../Gtk4.MarkupCompiler/Gtk4.MarkupCompiler.csproj"
                       ReferenceOutputAssembly="false" SkipGetTargetFrameworkProperties="true" PrivateAssets="all" />

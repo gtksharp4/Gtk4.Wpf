@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using IoDirectory = System.IO.Directory;
 using System.Linq;
@@ -32,6 +33,12 @@ sealed class AppManifest
 
 	/// <summary>Application logo (<c>Square44x44Logo</c>), the one used for the window icon.</summary>
 	public string? Square44x44Logo { get; private set; }
+
+	/// <summary>The protocol schemes the app declares (<c>uap:Protocol Name</c>), lower case.</summary>
+	public IReadOnlyList<string> ProtocolSchemes { get; private set; } = Array.Empty<string>();
+
+	/// <summary>The file extensions the app declares (<c>uap:FileType</c>), lower case with the dot; <c>.*</c> is any.</summary>
+	public IReadOnlyList<string> FileTypes { get; private set; } = Array.Empty<string>();
 
 	/// <summary>The directory the manifest was read from.</summary>
 	public string Root { get; private set; } = string.Empty;
@@ -76,6 +83,12 @@ sealed class AppManifest
 			Description = Text(visual?.Attribute("Description")?.Value),
 			Logo = Text(Child(properties, "Logo")?.Value),
 			Square44x44Logo = Text(visual?.Attribute("Square44x44Logo")?.Value),
+			ProtocolSchemes = root.Descendants().Where(e => e.Name.LocalName == "Protocol")
+				.Select(e => e.Attribute("Name")?.Value?.Trim().ToLowerInvariant())
+				.Where(n => !string.IsNullOrEmpty(n)).Select(n => n!).Distinct().ToArray(),
+			FileTypes = root.Descendants().Where(e => e.Name.LocalName == "FileType")
+				.Select(e => e.Value.Trim().ToLowerInvariant()).Where(t => t.Length > 0)
+				.Select(t => t[0] == '.' ? t : "." + t).Distinct().ToArray(),
 		};
 	}
 

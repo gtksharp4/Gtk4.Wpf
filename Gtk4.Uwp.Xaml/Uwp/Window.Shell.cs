@@ -149,16 +149,21 @@ public sealed partial class Window
 	{
 		if (_peer.WindowState == Wpf.WindowState.Maximized)
 			return false;
-		_peer.Width = size.Width;
-		_peer.Height = size.Height;
+		double oldWidth = _peer.ActualWidth, oldHeight = _peer.ActualHeight;
+		var target = new Size(Math.Max(size.Width, _peer.MinWidth), Math.Max(size.Height, _peer.MinHeight));
+		_peer.Width = target.Width;
+		_peer.Height = target.Height;
 		// The GTK 4 Windows backend resizes a mapped window only for a size request plus a default size. The request
 		// is a minimum, so it is put back to the preferred minimum once the window has the new size.
 		if (_peer.Widget is Gtk.Window window)
 		{
-			int w = (int)size.Width - Wpf.Window.FrameWidth, h = (int)size.Height - Wpf.Window.FrameHeight;
+			int w = (int)target.Width - Wpf.Window.FrameWidth, h = (int)target.Height - Wpf.Window.FrameHeight;
 			window.SetDefaultSize(w, h);
 			window.SetSizeRequest(w, h);
 			_sizeRequestPending = true;
+			// The same backend never shrinks a mapped window that way: the HWND is resized directly.
+			if (target.Width < oldWidth || target.Height < oldHeight)
+				NativeWindowSize.TryResize(_peer.NativeHandle, oldWidth, oldHeight, target.Width, target.Height);
 			ReleaseSizeRequest();
 		}
 		return true;

@@ -3,6 +3,7 @@ using System.Collections;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Data;
 
 namespace Microsoft.UI.Xaml.Markup;
 
@@ -58,6 +59,10 @@ public static class GtkDeferredRuntime
 		return true;
 	}
 
+	/// <summary>True for the collapsed stand-in of a deferred element that has not been realized.</summary>
+	internal static bool IsPlaceholder(FrameworkElement element) =>
+		_handles.TryGetValue(element, out var handle) && !handle.IsLoaded;
+
 	internal static void Register(FrameworkElement real, GtkDeferredHandle handle) => _handles.AddOrUpdate(real, handle);
 
 	internal static void Forget(FrameworkElement real) => _handles.Remove(real);
@@ -103,6 +108,7 @@ public sealed class GtkDeferredHandle
 		XamlMarkupHelper.TryReplace(_placeholder, element);
 		GtkDeferredRuntime.Register(element, this);
 		_realized?.Invoke();
+		BindingExpression.ReResolveNamed();
 		return element;
 	}
 
@@ -114,5 +120,6 @@ public sealed class GtkDeferredHandle
 		XamlMarkupHelper.TryReplace(element, _placeholder);
 		GtkDeferredRuntime.Forget(element);
 		_clear();
+		BindingExpression.ReResolveNamed();
 	}
 }
