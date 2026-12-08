@@ -4,14 +4,27 @@ using System.Runtime.InteropServices;
 namespace Microsoft.Windows.System.Power;
 
 /// <summary>Windows: <c>GetSystemPowerStatus</c> and the effective power overlay of <c>powrprof</c>.</summary>
-sealed class WindowsPowerSource : IPowerSource
+sealed class WindowsPowerSource : IPowerSource, IPowerNotifier
 {
 	static readonly Guid BatterySaverOverlay = new Guid("961cc777-2547-4f9d-8174-7d86181b8a7a");
 	static readonly Guid BetterBatteryOverlay = new Guid("3af9b8d9-7c97-431d-ad78-34a8bfea439f");
 	static readonly Guid HighPerformanceOverlay = new Guid("ded574b5-45a0-4f42-8737-46345c09c238");
 	static readonly Guid MaxPerformanceOverlay = new Guid("8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c");
 
+	public event Action<bool>? Notified
+	{
+		add => WindowsPowerNotifications.Notified += value;
+		remove => WindowsPowerNotifications.Notified -= value;
+	}
+
 	public PowerSnapshot Read()
+	{
+		var snapshot = ReadStatus();
+		WindowsPowerNotifications.Merge(snapshot);
+		return snapshot;
+	}
+
+	static PowerSnapshot ReadStatus()
 	{
 		if (!GetSystemPowerStatus(out var status))
 			return new PowerSnapshot();

@@ -28,11 +28,15 @@ public partial class AppBarAutomationPeer : FrameworkElementAutomationPeer, IExp
 
 	public void Toggle() => _open.Toggle();
 
-	/// <summary>Closes the bar: the Window pattern's Close, the only member of it a bar can honour.</summary>
-	public void Close() => _open.Collapse();
+	/// <summary>Does nothing, as in WinUI: the Window pattern of a bar cannot close it (use ExpandCollapse).</summary>
+	public void Close()
+	{
+	}
 
+	/// <summary>The Window pattern is served only while the bar is open, as in WinUI.</summary>
 	protected override object? GetPatternCore(PatternInterface patternInterface) =>
-		patternInterface is PatternInterface.ExpandCollapse or PatternInterface.Toggle or PatternInterface.Window
+		patternInterface is PatternInterface.ExpandCollapse or PatternInterface.Toggle
+			|| (patternInterface == PatternInterface.Window && ((AppBar)Owner).IsOpen)
 			? this : base.GetPatternCore(patternInterface);
 }
 
@@ -183,10 +187,12 @@ public class PersonPictureAutomationPeer : FrameworkElementAutomationPeer
 public class RatingControlAutomationPeer : FrameworkElementAutomationPeer
 {
 	readonly NativeProviders.RatingRange _range;
+	readonly NativeProviders.RatingValue _value;
 
 	public RatingControlAutomationPeer(RatingControl owner) : base(owner)
 	{
 		_range = new NativeProviders.RatingRange(owner);
+		_value = new NativeProviders.RatingValue(owner);
 	}
 
 	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Slider;
@@ -194,7 +200,15 @@ public class RatingControlAutomationPeer : FrameworkElementAutomationPeer
 	protected override string GetClassNameCore() => nameof(RatingControl);
 
 	protected override object? GetPatternCore(PatternInterface patternInterface) =>
-		patternInterface == PatternInterface.RangeValue ? _range : base.GetPatternCore(patternInterface);
+		patternInterface switch
+		{
+			PatternInterface.RangeValue => _range,
+			PatternInterface.Value => _value,
+			_ => base.GetPatternCore(patternInterface),
+		};
+
+	/// <summary>The name WinUI gives the control type, from its en-US resources.</summary>
+	protected override string GetLocalizedControlTypeCore() => "Rating Slider";
 
 	internal override string ContentName() => ((RatingControl)Owner).Caption ?? string.Empty;
 }
@@ -236,6 +250,14 @@ public class RichTextBlockAutomationPeer : FrameworkElementAutomationPeer
 	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Text;
 
 	protected override string GetClassNameCore() => nameof(RichTextBlock);
+
+	ITextProvider? _text;
+
+	/// <summary>The text pattern, as WinUI's RichTextBlock peer serves (its TextAdapter).</summary>
+	protected override object? GetPatternCore(PatternInterface patternInterface) =>
+		patternInterface == PatternInterface.Text
+			? _text ??= new TextBlockTextProvider((FrameworkElement)Owner, Engine!)
+			: base.GetPatternCore(patternInterface);
 }
 
 public class RichTextBlockOverflowAutomationPeer : FrameworkElementAutomationPeer

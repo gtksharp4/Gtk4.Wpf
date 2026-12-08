@@ -294,8 +294,8 @@ public sealed class PlatformSystemTests : IDisposable
 		Assert.True(Enum.IsDefined(PowerManager.BatteryStatus));
 		Assert.True(Enum.IsDefined(PowerManager.EffectivePowerMode2));
 		Assert.True(PowerManager.RemainingDischargeTime > TimeSpan.Zero);
-		Assert.Equal(DisplayStatus.On, PowerManager.DisplayStatus);
-		Assert.Equal(UserPresenceStatus.Present, PowerManager.UserPresenceStatus);
+		Assert.True(Enum.IsDefined(PowerManager.DisplayStatus));
+		Assert.True(Enum.IsDefined(PowerManager.UserPresenceStatus));
 		Assert.Equal(SystemSuspendStatus.Uninitialized, PowerManager.SystemSuspendStatus);
 		if (PowerManager.BatteryStatus == BatteryStatus.NotPresent)
 			Assert.Equal(100, PowerManager.RemainingChargePercent);

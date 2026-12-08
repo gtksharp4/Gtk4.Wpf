@@ -7,7 +7,7 @@ namespace Microsoft.UI.Xaml.Documents;
 /// <summary>
 /// CharacterSpacing and FontStretch (Pango span attributes, as on the text blocks), Language (a <c>lang</c> span
 /// attribute), Name, FindName and XamlRoot. IsTextScaleFactorEnabled and AllowFocusOnInteraction are stored. The access
-/// key members are not implemented (the access key machinery is for UIElement only).
+/// key members are in TextElement.AccessKeys.cs.
 /// </summary>
 public partial class TextElement
 {

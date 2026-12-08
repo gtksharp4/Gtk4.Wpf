@@ -16,10 +16,12 @@ namespace Microsoft.UI.Xaml.Input;
 /// of leaving display mode. Alt held with an access key does the same without the display step. Escape leaves a scope,
 /// then display mode; a mouse press leaves display mode. A window with no access key never enters display mode, so the keys stay with
 /// its elements (a MenuBar opens on Alt itself). Setting <see cref="AreKeyTipsEnabled"/> to false turns all of
-/// this off.
-/// The layer draws no key tips: GTK has no counterpart of the key tip popup, so an app that wants the tips draws them
-/// from the display events. The KeyTip* properties are kept for it. Elements in popups, flyouts and menus are not
-/// found (only the window content is walked).
+/// this off. The text elements of a laid-out TextBlock or RichTextBlock that have an access key
+/// (<see cref="Documents.TextElement.AccessKey"/>) take part like elements; a typed key clicks a Hyperlink.
+/// The layer draws the key tips (see <see cref="KeyTipPresenter"/>) of the UI elements that match the typed characters,
+/// in an overlay of the window, and removes them when an element is dismissed or display mode ends. Text elements get
+/// no drawn tip (their KeyTip* properties are stored only). Elements in popups, flyouts and menus are not found (only
+/// the window content is walked).
 /// </summary>
 public static class AccessKeyManager
 {
@@ -28,8 +30,8 @@ public static class AccessKeyManager
 	static bool _altAlone;
 	static Window? _window;
 	static string _pressed = string.Empty;
-	static readonly Stack<UIElement> _scopes = new Stack<UIElement>();
-	static List<UIElement> _showing = new List<UIElement>();
+	static readonly Stack<AccessKeyTarget> _scopes = new Stack<AccessKeyTarget>();
+	static List<AccessKeyTarget> _showing = new List<AccessKeyTarget>();
 	static TypedEventHandler<object, object>? _displayModeChanged;
 
 	/// <summary>False turns access keys off; true is the default.</summary>
@@ -81,7 +83,8 @@ public static class AccessKeyManager
 			return;
 		foreach (var element in _showing)
 			element.RaiseAccessKeyDisplayDismissed();
-		_showing = new List<UIElement>();
+		_showing = new List<AccessKeyTarget>();
+		KeyTipPresenter.HideAll();
 		_displayMode = false;
 		_pressed = string.Empty;
 		_scopes.Clear();
@@ -90,28 +93,41 @@ public static class AccessKeyManager
 	}
 
 	/// <summary>Every element of the window with an access key in <paramref name="scope"/>.</summary>
-	static List<UIElement> InScope(Window window, UIElement? scope)
+	static List<AccessKeyTarget> InScope(Window window, AccessKeyTarget? scope)
 	{
-		var found = new List<(UIElement Element, UIElement? Scope)>();
+		var found = new List<(AccessKeyTarget Element, AccessKeyTarget? Scope)>();
 		if (window.Content is { } content)
 			Collect(content, null, found);
-		return found.Where(f => ReferenceEquals(f.Scope, scope)).Select(f => f.Element).ToList();
+		return found.Where(f => Equals(f.Scope, scope)).Select(f => f.Element).ToList();
 	}
 
-	static UIElement? CurrentScope() => _scopes.Count == 0 ? null : _scopes.Peek();
+	static AccessKeyTarget? CurrentScope() => _scopes.Count == 0 ? null : _scopes.Peek();
 
-	static void Collect(UIElement node, UIElement? scope, List<(UIElement Element, UIElement? Scope)> found)
+	static void Collect(UIElement node, AccessKeyTarget? scope, List<(AccessKeyTarget Element, AccessKeyTarget? Scope)> found)
 	{
 		if (node.Visibility != Visibility.Visible || !node.Peer.IsEnabled)
 			return;
 		if (!string.IsNullOrEmpty(node.AccessKey))
-			found.Add((node, node.AccessKeyScopeOwner as UIElement ?? scope));
-		var inner = node.IsAccessKeyScope ? node : scope;
+			found.Add((AccessKeyTarget.Of(node), AccessKeyTarget.From(node.AccessKeyScopeOwner) ?? scope));
+		var inner = node.IsAccessKeyScope ? AccessKeyTarget.Of(node) : scope;
+		// The text elements of a text block are not logical children; their access keys count with the block.
+		foreach (var root in Documents.TextElement.RootsIn(node))
+			CollectText(root, inner, found);
 		foreach (var child in node.LogicalChildren.OfType<UIElement>())
 			Collect(child, inner, found);
 	}
 
-	static bool Matches(UIElement element, string pressed) =>
+	static void CollectText(Documents.TextElement element, AccessKeyTarget? scope,
+		List<(AccessKeyTarget Element, AccessKeyTarget? Scope)> found)
+	{
+		if (!string.IsNullOrEmpty(element.AccessKey))
+			found.Add((AccessKeyTarget.Of(element), AccessKeyTarget.From(element.AccessKeyScopeOwner) ?? scope));
+		var inner = element.IsAccessKeyScope ? AccessKeyTarget.Of(element) : scope;
+		foreach (var nested in element.NestedTextElements)
+			CollectText(nested, inner, found);
+	}
+
+	static bool Matches(AccessKeyTarget element, string pressed) =>
 		element.AccessKey.StartsWith(pressed, StringComparison.OrdinalIgnoreCase);
 
 	/// <summary>Raises Requested on the elements of the scope that match the typed characters, Dismissed on the rest.</summary>
@@ -123,6 +139,7 @@ public static class AccessKeyManager
 		_showing = matching;
 		foreach (var element in matching)
 			element.RaiseAccessKeyDisplayRequested(_pressed);
+		KeyTipPresenter.Sync(_window!, matching.Select(t => t.Element).OfType<UIElement>().ToList());
 	}
 
 	static char? CharOf(VirtualKey key)
@@ -152,7 +169,7 @@ public static class AccessKeyManager
 		return true;
 	}
 
-	static void Invoke(UIElement element)
+	static void Invoke(AccessKeyTarget element)
 	{
 		var args = new AccessKeyInvokedEventArgs();
 		element.RaiseAccessKeyInvoked(args);
@@ -163,7 +180,7 @@ public static class AccessKeyManager
 			// Enter the scope of the element: its members are shown, and Escape comes back out.
 			foreach (var shown in _showing)
 				shown.RaiseAccessKeyDisplayDismissed();
-			_showing = new List<UIElement>();
+			_showing = new List<AccessKeyTarget>();
 			_scopes.Push(element);
 			_pressed = string.Empty;
 			Show();

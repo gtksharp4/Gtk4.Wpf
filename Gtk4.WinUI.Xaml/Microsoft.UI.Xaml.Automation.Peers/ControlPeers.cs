@@ -125,6 +125,14 @@ public class TextBlockAutomationPeer : FrameworkElementAutomationPeer
 	}
 
 	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Text;
+
+	ITextProvider? _text;
+
+	/// <summary>The text pattern, as WinUI's TextBlock peer serves (its TextAdapter).</summary>
+	protected override object? GetPatternCore(PatternInterface patternInterface) =>
+		patternInterface == PatternInterface.Text
+			? _text ??= new TextBlockTextProvider((FrameworkElement)Owner, Engine!)
+			: base.GetPatternCore(patternInterface);
 }
 
 public class RangeBaseAutomationPeer : FrameworkElementAutomationPeer, IRangeValueProvider

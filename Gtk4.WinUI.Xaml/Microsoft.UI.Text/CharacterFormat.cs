@@ -18,17 +18,19 @@ sealed class RangeCharTarget : CharTarget
 {
 	readonly TextFormatStore _store;
 	readonly Func<(int Start, int End)> _range;
+	readonly Func<bool>? _following;
 
-	internal RangeCharTarget(TextFormatStore store, Func<(int Start, int End)> range)
+	internal RangeCharTarget(TextFormatStore store, Func<(int Start, int End)> range, Func<bool>? following = null)
 	{
 		_store = store;
 		_range = range;
+		_following = following;
 	}
 
 	internal override IReadOnlyList<CharAttr> Read()
 	{
 		var (start, end) = _range();
-		return _store.ResolvedChars(start, end).ToList();
+		return _store.ResolvedChars(start, end, _following?.Invoke() ?? false).ToList();
 	}
 
 	internal override void Edit(Func<CharAttr, CharAttr> edit)

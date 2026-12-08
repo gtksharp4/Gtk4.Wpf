@@ -20,8 +20,9 @@ namespace Microsoft.Windows.AppLifecycle;
 /// processes get an instance with <see cref="IsCurrent"/> false and can forward their activation to the owner with
 /// <see cref="RedirectActivationToAsync"/>, which travels over a per-user named pipe and raises
 /// <see cref="Activated"/> in the owner. Launch and protocol activations can be redirected; the other kinds
-/// throw <see cref="NotSupportedException"/>. <see cref="Restart"/> does not restart the process and returns
-/// <see cref="AppRestartFailureReason.Other"/>, which the real API may also return.
+/// throw <see cref="NotSupportedException"/>. <see cref="Restart"/> starts the program again and ends the
+/// process (see <c>AppRestart</c>); it returns, with <see cref="AppRestartFailureReason.Other"/>, only when the program
+/// could not be started.
 /// </summary>
 public sealed class AppInstance
 {
@@ -97,8 +98,17 @@ public sealed class AppInstance
 		}
 	}
 
-	/// <summary>Not supported: always <see cref="AppRestartFailureReason.Other"/>, nothing is restarted.</summary>
-	public static AppRestartFailureReason Restart(string arguments) => AppRestartFailureReason.Other;
+	/// <summary>
+	/// Starts this program again with <paramref name="arguments"/> as its command line and ends this process; returns
+	/// <see cref="AppRestartFailureReason.Other"/> when the program could not be started.
+	/// </summary>
+	public static AppRestartFailureReason Restart(string arguments) => AppRestart.Restart(arguments);
+
+	/// <summary>Whether this process owns an instance key at the moment.</summary>
+	internal bool IsKeyHeld
+	{
+		get { lock (_state) return _lock != null; }
+	}
 
 	/// <summary>Gives up the key this process registered, so another process can register it.</summary>
 	public void UnregisterKey()

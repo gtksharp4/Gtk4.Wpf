@@ -31,7 +31,7 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `Windows.UI.Xaml.Controls.Primitives` | 78 | 0 | 1 |
 | `Windows.UI.Xaml.Core.Direct` | 0 | 0 | 6 |
 | `Windows.UI.Xaml.Data` | 24 | 0 | 0 |
-| `Windows.UI.Xaml.Documents` | 22 | 1 | 6 |
+| `Windows.UI.Xaml.Documents` | 23 | 0 | 6 |
 | `Windows.UI.Xaml.Hosting` | 6 | 1 | 10 |
 | `Windows.UI.Xaml.Input` | 60 | 1 | 0 |
 | `Windows.UI.Xaml.Interop` | 4 | 0 | 0 |
@@ -44,7 +44,7 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `Windows.UI.Xaml.Printing` | 8 | 0 | 0 |
 | `Windows.UI.Xaml.Resources` | 1 | 0 | 0 |
 | `Windows.UI.Xaml.Shapes` | 7 | 0 | 0 |
-| **Total** | 1089 | 29 | 307 |
+| **Total** | 1090 | 28 | 307 |
 
 ## Windows.ApplicationModel.Activation
 
@@ -904,7 +904,7 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `Symbol` | enum | implemented | 198 of 198 |  |
 | `SymbolIcon` | class | implemented | 4 of 4 |  |
 | `SymbolIconSource` | class | implemented | 3 of 3 |  |
-| `TextBlock` | class | partial | 68 of 70 | `Focus`, `GetAlphaMask` |
+| `TextBlock` | class | partial | 69 of 70 | `Focus` |
 | `TextBox` | class | partial | 81 of 85 | `HandwritingView`, `HandwritingViewProperty`, `IsHandwritingViewEnabled`, `IsHandwritingViewEnabledProperty` |
 | `TextBoxBeforeTextChangingEventArgs` | class | implemented | 2 of 2 |  |
 | `TextBoxSelectionChangingEventArgs` | class | implemented | 3 of 3 |  |
@@ -1202,7 +1202,7 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `PlaceContentLinkProvider` | class | unsupported |  |  |
 | `Run` | class | implemented | 4 of 4 |  |
 | `Span` | class | implemented | 2 of 2 |  |
-| `TextElement` | class | partial | 29 of 46 | `AccessKey`, `AccessKeyDisplayDismissed`, `AccessKeyDisplayRequested`, `AccessKeyInvoked`, `AccessKeyProperty`, `AccessKeyScopeOwner`, `AccessKeyScopeOwnerProperty`, `ExitDisplayModeOnAccessKeyInvoked`, `ExitDisplayModeOnAccessKeyInvokedProperty`, `IsAccessKeyScope`, `IsAccessKeyScopeProperty`, `KeyTipHorizontalOffset`, `KeyTipHorizontalOffsetProperty`, `KeyTipPlacementMode`, `KeyTipPlacementModeProperty`, `KeyTipVerticalOffset`, `KeyTipVerticalOffsetProperty` |
+| `TextElement` | class | implemented | 46 of 46 |  |
 | `TextHighlighter` | class | implemented | 6 of 6 |  |
 | `TextHighlighterBase` | class | implemented | 0 of 0 |  |
 | `TextPointer` | class | implemented | 6 of 6 |  |

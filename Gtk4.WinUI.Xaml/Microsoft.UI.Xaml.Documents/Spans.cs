@@ -30,6 +30,8 @@ public class Span : Inline
 			inline.AppendText(text);
 	}
 
+	internal override IEnumerable<TextElement> NestedTextElements => Inlines;
+
 	internal virtual WpfD.Span CreatePeerSpan() => new WpfD.Span();
 
 	internal sealed override WpfD.Inline CreatePeerInline()
@@ -110,6 +112,10 @@ public sealed partial class Hyperlink : Span
 		remove => _click -= value;
 	}
 
+	/// <summary>The access key of a link clicks it, as the access key of a button does.</summary>
+	internal override void InvokeAccessKeyDefaultCore() =>
+		_click?.Invoke(this, new HyperlinkClickEventArgs { OriginalSource = this });
+
 	internal override WpfD.Span CreatePeerSpan()
 	{
 		var link = new WpfD.Hyperlink();
@@ -143,8 +149,13 @@ public sealed partial class Paragraph : Block
 
 	void SyncHost() => Host?.Invoke();
 
-	internal override void OnPropertyChangedCore(DependencyProperty dp, object? oldValue, object? newValue) =>
-		Host?.Invoke();
+	internal override IEnumerable<TextElement> NestedTextElements => Inlines;
+
+	internal override void OnPropertyChangedCore(DependencyProperty dp, object? oldValue, object? newValue)
+	{
+		if (!IsAccessKeyMember(dp))
+			Host?.Invoke();
+	}
 }
 
 public sealed class BlockCollection : IList<Block>

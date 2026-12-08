@@ -316,24 +316,26 @@ public class ItemsCompletionTests : GtkTestBase
 			combo.Items.Add("one");
 			h.Root.Children.Add(combo);
 			var peer = Assert.IsType<ComboBoxAutomationPeer>(PeerOf(combo));
+			// WinUI serves the pattern only while the drop-down is open.
+			Assert.Null(peer.GetPattern(PatternInterface.Window));
+			peer.Expand();
 			var window = Assert.IsAssignableFrom<IWindowProvider>(peer.GetPattern(PatternInterface.Window));
-			Assert.False(window.IsTopmost);
-			Assert.False(window.IsModal);
+			Assert.True(window.IsTopmost);
+			Assert.True(window.IsModal);
 			Assert.False(window.Maximizable);
 			Assert.False(window.Minimizable);
 			Assert.Equal(WindowVisualState.Normal, window.VisualState);
-			Assert.Equal(WindowInteractionState.ReadyForUserInteraction, window.InteractionState);
+			Assert.Equal(WindowInteractionState.Running, window.InteractionState);
 			Assert.True(window.WaitForInputIdle(10));
 			Assert.Throws<ArgumentOutOfRangeException>(() => window.WaitForInputIdle(-1));
-			peer.Expand();
-			Assert.True(window.IsTopmost);
 			window.SetVisualState(WindowVisualState.Maximized);
 			Assert.Equal(WindowVisualState.Normal, window.VisualState);
+			// Close does nothing in WinUI; ExpandCollapse closes the drop-down.
 			window.Close();
+			Assert.True(combo.IsDropDownOpen);
+			peer.Collapse();
 			Assert.False(combo.IsDropDownOpen);
-			Assert.False(window.IsTopmost);
-			combo.IsEnabled = false;
-			Assert.Equal(WindowInteractionState.BlockedByModalWindow, window.InteractionState);
+			Assert.Null(peer.GetPattern(PatternInterface.Window));
 		});
 	}
 
@@ -344,15 +346,18 @@ public class ItemsCompletionTests : GtkTestBase
 		{
 			var bar = new AppBar();
 			var peer = Assert.IsType<AppBarAutomationPeer>(PeerOf(bar));
-			var window = Assert.IsAssignableFrom<IWindowProvider>(peer.GetPattern(PatternInterface.Window));
-			Assert.False(window.IsTopmost);
+			Assert.Null(peer.GetPattern(PatternInterface.Window));
 			bar.IsOpen = true;
+			var window = Assert.IsAssignableFrom<IWindowProvider>(peer.GetPattern(PatternInterface.Window));
 			Assert.True(window.IsTopmost);
+			Assert.True(window.IsModal);
+			Assert.Equal(WindowInteractionState.Running, window.InteractionState);
 			window.Close();
-			Assert.False(bar.IsOpen);
-			Assert.False(window.IsModal);
+			Assert.True(bar.IsOpen);
 			Assert.False(window.Maximizable);
 			Assert.Equal(WindowVisualState.Normal, window.VisualState);
+			bar.IsOpen = false;
+			Assert.Null(peer.GetPattern(PatternInterface.Window));
 		});
 	}
 

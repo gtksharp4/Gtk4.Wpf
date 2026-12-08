@@ -8,12 +8,13 @@ sealed class MacPowerSource : IPowerSource
 {
 	const string IOKit = "/System/Library/Frameworks/IOKit.framework/IOKit";
 	const string CoreFoundation = "/System/Library/Frameworks/CoreFoundation.framework/CoreFoundation";
+	const string CoreGraphics = "/System/Library/Frameworks/CoreGraphics.framework/CoreGraphics";
 	const uint Utf8 = 0x08000100;
 	const int SInt32Type = 3;
 
 	public PowerSnapshot Read()
 	{
-		var snapshot = new PowerSnapshot();
+		var snapshot = new PowerSnapshot { DisplayStatus = Display() };
 		IntPtr info = IntPtr.Zero;
 		IntPtr list = IntPtr.Zero;
 		try
@@ -59,6 +60,23 @@ sealed class MacPowerSource : IPowerSource
 		return snapshot;
 	}
 
+	// The main display asleep (CoreGraphics); any failure to ask counts as on.
+	static DisplayStatus Display()
+	{
+		try
+		{
+			return CGDisplayIsAsleep(CGMainDisplayID()) != 0 ? DisplayStatus.Off : DisplayStatus.On;
+		}
+		catch (DllNotFoundException)
+		{
+			return DisplayStatus.On;
+		}
+		catch (EntryPointNotFoundException)
+		{
+			return DisplayStatus.On;
+		}
+	}
+
 	static string? Value(IntPtr dictionary, string key) => Text(Get(dictionary, key));
 
 	static int? Int(IntPtr dictionary, string key)
@@ -95,6 +113,12 @@ sealed class MacPowerSource : IPowerSource
 			? global::System.Text.Encoding.UTF8.GetString(buffer, 0, Array.IndexOf(buffer, (byte)0))
 			: null;
 	}
+
+	[DllImport(CoreGraphics)]
+	static extern uint CGMainDisplayID();
+
+	[DllImport(CoreGraphics)]
+	static extern int CGDisplayIsAsleep(uint display);
 
 	[DllImport(IOKit)]
 	static extern IntPtr IOPSCopyPowerSourcesInfo();

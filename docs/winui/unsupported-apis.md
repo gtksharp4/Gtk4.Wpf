@@ -266,7 +266,12 @@ The engine's UI Automation tree is the in-process one of `Gtk4.PresentationFrame
 - `AutomationProperties.AutomationControlType` replaces the control type of the peer while it is not `Custom`.
 - `AutomationPeer.ShowContextMenu` and `RaiseTextEditTextChangedEvent`: see the peer members below.
   `GetElementFromPoint` takes the coordinates `GetPeerFromPoint` takes. The text
-  pattern is served for `TextBox`, `PasswordBox` is a value only; `TextBlock` and `RichTextBlock` peers have no text pattern.
+  pattern is served for `TextBox`, `TextBlock` and `RichTextBlock`; the latter two use the engine's flat text provider
+  (one range, no selection support while `IsTextSelectionEnabled` of the control is false), not the line layout WinUI's
+  text adapter serves: lines and paragraphs split at line feeds only (soft wraps are ignored), the visible range is the
+  whole text, `RangeFromPoint` returns the start, `GetAttributeValue` always answers not supported (no font name, size or
+  weight) and `ScrollIntoView` does nothing; `PasswordBox` is a value only;
+  `RichTextBlockOverflow` has no text pattern.
 - `ElementNotEnabledException` and `ElementNotAvailableException` carry the engine's exception of the same name as inner
   exception when a pattern of the engine's tree throws it, and the other way for a custom provider that throws them.
 
@@ -283,7 +288,7 @@ Implemented types whose behaviour has a documented gap:
   `GetCharacterRect` is all zero until the control is laid out.
 - `TextBlock` / `RichTextBlock` selection (`Select`, `SelectAll`, `SelectedText`, `SelectionStart`, `SelectionEnd`,
   `SelectionChanged`, `CopySelectionToClipboard`): a model only. The engine draws no selection highlight and the user cannot select
-  the text with the pointer. A change of the text drops the selection. `TextBlock.GetAlphaMask` is not implemented.
+  the text with the pointer. A change of the text drops the selection.
 - Text members added by the text lane. Real behaviour: `CharacterSpacing` and `FontStretch` (on `TextBlock`, `RichTextBlock`
   and `TextElement`: Pango `letter_spacing` and `font_stretch` span attributes; a stretch needs a font that has a face of that
   width, and the spacing is a part of the font size), `TextReadingOrder` on `TextBlock`/`RichTextBlock` (`DetectFromContent`
@@ -293,7 +298,12 @@ Implemented types whose behaviour has a documented gap:
   Ctrl+Shift+Z are handled in PreviewKeyDown and a `Text` set from code clears the history), `CharacterCasing`,
   `GetRectFromCharacterIndex`, `SelectionHighlightColor` and `SelectionHighlightColorWhenNotFocused` on `TextBox` and
   `RichEditBox` (a CSS provider on the GTK text child), `Language` and `Run.FlowDirection`, `PasswordBox.SelectAll`, and the
-  `RichEditTextRange` / `RichEditTextDocument` members (clipboard, `GetPoint`, `GetRect`, `GetRangeFromPoint`, undo, `ChangeCase`).
+  `RichEditTextRange` / `RichEditTextDocument` members (clipboard, `GetPoint`, `GetRect`, `GetRangeFromPoint`, undo, `ChangeCase`,
+  `FormattedText` as a detached copy of the text and formats, `Link` stored per character and drawn underlined and blue, and
+  `Gravity`, which only picks the run an empty range reads its character format from (Inward follows the start's forward gravity, Outward reads backward: a reading of the
+  documentation, not checked against WinUI): ranges do not follow edits made through
+  other ranges, so a gravity has no other effect; the box does not open a link on click), and the access keys of `TextElement`
+  (they join the display mode of `UIElement.AccessKey`; a `Hyperlink` clicks, any other text element only raises `AccessKeyInvoked`).
   Two GTK limits: the position of a character in a single-line box is estimated when the text is scrolled (GTK does not
   expose the scroll offset; the caret is taken as at the right edge), and a multi-line box loses its selection when a
   single-line entry takes the focus (GTK, seen in the pixel tests), and on Linux (X11) so does a single-line box, so no
@@ -306,11 +316,10 @@ Implemented types whose behaviour has a documented gap:
   `RichEditTextDocument.DefaultTabStop`, `AlignmentIncludesTrailingWhitespace`, `IgnoreTrailingCharacterSpacing`,
   `RichEditBox.ClipboardCopyFormat`. `Description` and `HeaderTemplate` of `TextBox`, `RichEditBox` and `PasswordBox` follow
   the `Header` convention: drawn only by a custom `ControlTemplate`. `ProofingMenuFlyout` is always null and
-  `GetLinguisticAlternativesAsync` returns an empty list (no spell checker).
-- Not implemented: `TextBlock.GetAlphaMask`, `RichEditTextRange.Link`, `Gravity`, `FormattedText`, `InsertImage` (the box holds
-  no links or inline images, and its ranges are positions that do not follow edits, so a gravity would have no effect),
-  `TextConstants` (its values are not in the metadata), and `TextElement` access keys and key tips (the access key machinery
-  is for `UIElement`).
+  `GetLinguisticAlternativesAsync` returns an empty list (no spell checker). The `KeyTip*` members of `TextElement` are stored
+  only: the layer draws key tips for `UIElement` access keys, not for text elements.
+- Not implemented: `RichEditTextRange.InsertImage` (the box holds no inline images) and `TextConstants` (its values are not
+  in the metadata).
 - `Hyperlink` focus (`Focus`, `FocusState`, `GotFocus`, `LostFocus`, `IsTabStop`): real, through the focus link of the GTK
   label that shows the links (Tab walks it in document order and GTK draws the focus rectangle). `Focus` steps that navigation to
   the link, so it needs a shown block; the events and `FocusState` follow Tab, `Focus` and the block losing focus (Tab is seen
@@ -387,15 +396,20 @@ Implemented types whose behaviour has a documented gap (the type exists, so it i
   `ContentControl.ContentTransitions` and `ContentPresenter.ContentTransitions` (the new content element enters, not content a data
   template realises, and not in a templated `ContentControl` unless its presenter binds `ContentTransitions`), and
   `NavigationThemeTransition` on a `Frame` that has it in `ContentTransitions` (only the entering page is animated; a `Frame` without
-  it swaps pages at once). `IsStaggeringEnabled` is stored only. `ContentThemeTransition` and `PopupThemeTransition` default to
+  it swaps pages at once). `EntranceThemeTransition.IsStaggeringEnabled` delays each child a panel receives in one pass by 83 ms
+  (up to 10 steps: the layer's step, WinUI does not document it) and holds it hidden until its turn; `CommonNavigationTransitionInfo.IsStaggeringEnabled`
+  (and its `IsStaggerElement` attached property) is stored only. `ContentThemeTransition` and `PopupThemeTransition` default to
   offset 0, so they fade. `ContinuumNavigationTransitionInfo` plays the entrance.
 - `CompositionGeometry` trim (`TrimStart`, `TrimEnd`, `TrimOffset`): trims the stroke of a shape to a window of the outline
   (fractions of the whole length, the figures one after the other, the window wrapping past the end); the fill is not
   trimmed (the metadata does not say whether Windows trims it). Trimming a closed figure leaves the cut ends with the cap,
   the join at the wrap is not stroked as one line.
-- `Image.GetAlphaMask` and `Shape.GetAlphaMask` return a `CompositionSurfaceBrush` over a snapshot of what the element draws
-  (the bitmap of an `Image` stretched as its `Stretch`; the fill and stroke of a `Shape` at its last layout size, drawn
-  scaled down above 4096 px on a side or 16 million pixels in all, as a bitmap larger than a drawing surface is); a later change of the element does not reach it. An `Image` without a bitmap (none yet, an
+- `Image.GetAlphaMask`, `Shape.GetAlphaMask` and `TextBlock.GetAlphaMask` return a `CompositionSurfaceBrush` over a snapshot of what the
+  element draws
+  (the bitmap of an `Image` stretched as its `Stretch`; the glyphs and own underline of a `TextBlock` at its last
+  layout size, without embedded `InlineUIContainer` elements; the fill and stroke of a `Shape` at its last layout
+  size, drawn scaled down above 4096 px on a side or 16 million pixels in all, as a bitmap larger than a drawing
+  surface is); a later change of the element does not reach it. An `Image` without a bitmap (none yet, an
   SVG) gives a brush that paints nothing. `Shape.GeometryTransform` is the stretch matrix of the shape (identity for
   `Stretch.None` and for `Rectangle` and `Ellipse`).
 - `RadialGradientBrush.InterpolationSpace`: Hsl and linear spaces are drawn as 16 sRGB sub-stops per segment.
@@ -458,7 +472,9 @@ All of it is drawn on the CPU by the Cairo renderer, over the area a brush or la
   transparent border), `ColorMatrixEffect` (`Matrix5x4` fields `M11`..`M54`, row vector, on the straight colour),
   `SaturationEffect` (0 is the luminance grey, 1 the source, values above 1 as 1), `OpacityEffect`, `TintEffect`,
   `BlendEffect` (modes Multiply, Screen, Darken, Lighten, ColorBurn, LinearBurn, ColorDodge, LinearDodge, Overlay, SoftLight,
-  HardLight, LinearLight, Difference, Exclusion, Subtract, Division), `CompositeEffect` (the Porter-Duff modes, Add, Copy;
+  HardLight, LinearLight, VividLight, PinLight, HardMix, Hue, Saturation, Color, Luminosity, DarkerColor, LighterColor,
+  Difference, Exclusion, Subtract, Division; not Dissolve: D2D draws it with an undocumented per-pixel generator, so
+  its pattern cannot be reproduced), `CompositeEffect` (the Porter-Duff modes, Add, Copy;
   not MaskInvert), `ArithmeticCompositeEffect`, `ColorSourceEffect`, `GrayscaleEffect`, `SepiaEffect`,
   `LuminanceToAlphaEffect`, and `Microsoft.UI.Composition.Effects.SceneLightingEffect`. Any other effect, a blend mode
   outside that list or a graph that is cyclic or has a null input makes the factory report `EffectTooComplex` with
@@ -534,10 +550,12 @@ driver and a UI Automation client sees them through the bridge). Gaps:
   `ListViewBaseAutomationPeer` provides `IDropTargetProvider` with an empty `DropEffect` and `DropEffects`, because the
   layer has no drag and drop. `GetChildren` of a list still returns the realized containers' peers, not data peers.
 - `AppBarAutomationPeer` supports ExpandCollapse, Toggle and the Window pattern, and so does `ComboBoxAutomationPeer`
-  (with Value and Selection). Neither control is a window: `Close` collapses the drop-down or closes the bar,
-  `IsTopmost` is whether it is open, `IsModal`, `Maximizable` and `Minimizable` are false, `VisualState` is Normal and
-  `SetVisualState` accepts any state and changes nothing, `InteractionState` is ReadyForUserInteraction (BlockedByModalWindow
-  while disabled) and `WaitForInputIdle` returns true at once (the UI thread that answers is idle).
+  (with Value and Selection; WinUI serves Value only while `IsEditable` is true, the layer serves it on every combo box
+  because `SetValue` selects the item by its text); as in WinUI (read against `AppBarAutomationPeer_Partial.cpp` and `ComboBoxAutomationPeer_Partial.cpp`)
+  the Window pattern is served only while the bar or the drop-down is open, and it is modal and topmost, not
+  maximizable or minimizable, Running and Normal, with `Close` and `SetVisualState` doing nothing (collapse through
+  ExpandCollapse). Neither control is a window; `WaitForInputIdle` returns true at once (the UI thread that answers is idle;
+  WinUI leaves the value unset) and throws for a negative timeout.
 - `AutomationPeer.ShowContextMenu` shows the `ContextFlyout` of the peer's element at the element (`ContextRequested` is
   raised first, on the element and its ancestors with no position, and a handler that handles it keeps the flyout closed; a peer subclass can override `ShowContextMenuCore`). `AutomationPeer.RaiseTextEditTextChangedEvent` validates its arguments and
   raises the engine's text-changed event, which has no payload, so the change type and the changed data do not reach clients.
@@ -545,7 +563,7 @@ driver and a UI Automation client sees them through the bridge). Gaps:
   `FlipViewItemDataAutomationPeer.ScrollIntoView` flips to the item, as the view shows one item at a time.
 - `PivotItemAutomationPeer` supports SelectionItem (WinUI gives its page peer no patterns and selects through the data
   peer), so a client that finds a page in the tree can select it.
-- `RatingControlAutomationPeer` exposes RangeValue from `GetPattern` (0 to `MaxRating`), though the projection lists no
+- `RatingControlAutomationPeer` exposes RangeValue (0 to `MaxRating`) and Value (the string of the WinUI peer: "Rating, 3 of 5", "Community Rating, ..." for the placeholder, "Rating Unset"; en-US only, no resource lookup; `SetValue` throws when the control is disabled or read only, where WinUI sets the value anyway) from `GetPattern`, though the projection lists no
   provider interface on the type; `ScrollBarAutomationPeer` answers RangeValue from the bar, the engine element having none.
 - `ColorPickerSliderAutomationPeer`, `ColorSpectrumAutomationPeer` (Slider), `LoopingSelectorAutomationPeer` (List:
   Selection is the item in the middle row, Scroll is vertical by item and by screen) and
@@ -573,8 +591,8 @@ driver and a UI Automation client sees them through the bridge). Gaps:
   `MonthYearItem*`, `FirstOfMonthLabel*` and `FirstOfYearDecadeLabel*` fonts, margins and alignments, `TodayFontWeight`,
   `BlackoutStrikethroughBrush`, `TodaySelectedInnerBorderBrush` and `CalendarViewDayItemStyle` are drawn (state:
   normal, hover, pressed, selected, today, blackout, disabled = outside MinDate..MaxDate, out of scope, keyboard focus).
-  Defaults are the layer's own theme fallbacks, not the generic.xaml values of WinUI (for example the item border
-  thickness is 1 and the corner radius 20 for day items; the year and decade cells keep a radius of 4 unless
+  Defaults are the layer's own theme fallbacks, not the generic.xaml values of WinUI (for example the
+  item border thickness is 1 (the same as `DefaultCalendarViewStyle` in 2.7.0) and the corner radius 20 for day items; the year and decade cells keep a radius of 4 unless
   `CalendarItemCornerRadius` is set to something else than 20). `HorizontalDayItemAlignment`/`VerticalDayItemAlignment`
   place the day number inside the 40 px cell. Group labels: the first day of a month shows the abbreviated month, January
   of the year view the year and the first year of a decade view `20x0s`. `SelectedDatesProperty` only identifies the
@@ -614,9 +632,13 @@ driver and a UI Automation client sees them through the bridge). Gaps:
 - `AccessKeyManager` and `UIElement.AccessKey`: Alt pressed and released alone (or `EnterDisplayMode`), and Alt with an
   access key, drive display mode, narrowing, scopes (`IsAccessKeyScope`, `AccessKeyScopeOwner`), `AccessKeyDisplayRequested`,
   `AccessKeyDisplayDismissed` and `AccessKeyInvoked`, and the default action (a button clicks, a toggle toggles, anything else
-  takes focus). **No key tips are drawn**: GTK has no key tip popup, so an app draws them from the display events; the
-  `KeyTip*` properties and `KeyboardAcceleratorPlacementMode` and `KeyboardAcceleratorPlacementTarget` are stored, nothing
-  reads them. Only the window content is walked: elements in popups, flyouts and menus are not found. `AreKeyTipsEnabled`
+  takes focus). The layer draws the key tip (a small card with the access key text over the window content, hit-test transparent, never taking
+  focus) of every element that matches the typed characters, placed by `KeyTipPlacementMode`, `KeyTipTarget` and the
+  `KeyTip*Offset` properties; the metadata gives no geometry, so Auto is Bottom and the card is centred on the chosen edge, and the
+  card always shows the whole access key. `Control.IsTemplateKeyTipTarget` is stored, the presenter does not read it. Text
+  elements with an access key take part in display mode but get no drawn tip.
+  `KeyboardAcceleratorPlacementMode` and `KeyboardAcceleratorPlacementTarget` are
+  stored, nothing reads them. Only the window content is walked: elements in popups, flyouts and menus are not found. `AreKeyTipsEnabled`
   false turns access keys off altogether (display mode and Alt with a key), which is this layer's reading of the property.
 - `FocusManager.TryMoveFocusAsync` and `TryFocusAsync` do the work on the calling thread and return a completed operation.
   Directional moves rank the candidates by GTK widget bounds relative to the window content; `XYFocusNavigationStrategy.Auto`
@@ -644,9 +666,14 @@ driver and a UI Automation client sees them through the bridge). Gaps:
 The Windows App SDK platform namespaces (`Microsoft.Windows.*`) that have no counterpart on GTK, and what the layer
 answers instead of faking success:
 
-- **`Microsoft.Windows.System.Power.PowerManager`**: `DisplayStatus` stays `On`, `UserPresenceStatus` `Present` and
-  `SystemSuspendStatus` `Uninitialized`, and their events and `SystemIdleStatusChanged` are never raised: they need the
-  session and suspend notifications of the platform. A machine without a battery reports `BatteryStatus.NotPresent`, 100 %
+- **`Microsoft.Windows.System.Power.PowerManager`**: on Windows `DisplayStatus`, `UserPresenceStatus`, `SystemSuspendStatus`
+  and `SystemIdleStatusChanged` come from the system's power notifications (the same settings as the Windows App SDK:
+  session display state, session user presence, suspend and resume, idle background task). Elsewhere `SystemSuspendStatus`
+  stays `Uninitialized` and `SystemIdleStatusChanged` is never raised (no suspend or idle-task notification is read), and
+  `DisplayStatus.Dimmed` is Windows only. Linux reads the DPMS state of the enabled, connected DRM connectors (a machine with no
+  connector information, such as a container or Xvfb, is `On`) and gives `Absent` while systemd-logind reports the session
+  as not the active one of its seat (a locked screen is not seen); macOS reads whether the main display sleeps and has no
+  presence source (always `Present`). On Linux and macOS the events come from the two-second poll. A machine without a battery reports `BatteryStatus.NotPresent`, 100 %
   and `TimeSpan.MaxValue`. `EnergySaverStatus` is `Disabled` where the system has no energy saver. The macOS source
   (IOKit) has not been run on a Mac.
 - **`Microsoft.Windows.System.EnvironmentManager`**: `IsSupported` is true on Windows only; the user and machine scopes
@@ -668,7 +695,10 @@ answers instead of faking success:
 - **`AppInstance`**: the key is owned through a per-user lock file in the temp directory, which the operating system
   releases when the process ends; a later process gets an instance with `IsCurrent` false. Only launch and protocol
   activations can be redirected, over a per-user named pipe (other kinds throw `NotSupportedException`).
-  `Restart` restarts nothing and answers `AppRestartFailureReason.Other`.
+  `Restart` gives up the key, starts the program again with the arguments as its command line (through the `dotnet` host
+  when the process runs under it) and ends the process; it returns `AppRestartFailureReason.Other` when the program could not be
+  started, and never the other reasons (`InvalidUser`, `NotInForeground`, `RestartPending` are not something a plain process
+  can tell). The new process sees an ordinary launch, not a restart activation.
 - **Activation kind of a registered start**: `ActivationRegistrationManager` writes a kind marker into the registered
   command line, as the Windows App Runtime does: `"exe" ----ms-protocol:<uri>` for a scheme, `"exe" ----ms-file <paths>`
   for a file type and `"exe" ----ms-startup:<taskId>` for startup (registry commands, XDG `Exec` lines and the
@@ -781,7 +811,11 @@ See also: [support-matrix.md](support-matrix.md) (per-type status), [census.md](
   nothing creates one).
 - Not implemented: `DependencyObject.Dispatcher` (the legacy `CoreDispatcher` type would clash with the UWP layer's, which compiles the shared `DependencyObject`; `Window.Dispatcher` and `Window.CoreWindow` exist and are null, as in WinUI 3).
 - Also stored only: `FlyoutBase.ShouldConstrainToRootBounds`, `OverlayInputPassThroughElement`,
-  `AreOpenCloseAnimationsEnabled` and `SystemBackdrop`; `Popup.SystemBackdrop`; `Slider.ThumbToolTipValueConverter`
-  (no thumb tooltip is shown); `XamlControlsResources.UseCompactResources`; `Control.DefaultStyleResourceUri`;
+  `AreOpenCloseAnimationsEnabled` and `SystemBackdrop`; `Popup.SystemBackdrop`;
+  `XamlControlsResources.UseCompactResources`; `Control.DefaultStyleResourceUri`;
   `Control.IsTemplateFocusTarget` (the GTK focus ring is drawn on the control, and `Focus` focuses the control);
   `Brush.Transform`, which reaches the painter for `ImageBrush` only.
+  The `Slider` thumb tooltip is real (shown while the user moves the thumb, converted by `ThumbToolTipValueConverter`); it points
+  at the thumb position computed from the value, not at the template thumb. It closes on pointer release or capture loss,
+  and one second after the last change when no pointer button is down. The one second timing and the unconverted number
+  format (the value rounded to the precision of `StepFrequency`) are the layer's own choices, not taken from WinUI.

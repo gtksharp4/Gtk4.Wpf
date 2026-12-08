@@ -104,7 +104,8 @@ static class ThemeTransitionPlayer
 	}
 
 	/// <summary>The animations a transition plays when the element enters; <paramref name="entrance"/> allows EntranceThemeTransition.</summary>
-	static Timeline? EnterAnimation(Transition transition, UIElement element, bool entrance, bool all)
+	static Timeline? EnterAnimation(Transition transition, UIElement element, bool entrance, bool all,
+		TimeSpan delay = default)
 	{
 		switch (transition)
 		{
@@ -113,6 +114,8 @@ static class ThemeTransitionPlayer
 				{
 					FromHorizontalOffset = e.FromHorizontalOffset, FromVerticalOffset = e.FromVerticalOffset,
 					Duration = new Duration(ThemeCurves.Ms(400)),
+					BeginTime = delay > TimeSpan.Zero && e.IsStaggeringEnabled ? delay : (TimeSpan?)null,
+					HoldStartBeforeBegin = delay > TimeSpan.Zero && e.IsStaggeringEnabled,
 				};
 			case ContentThemeTransition c when all:
 				return new PopInThemeAnimation
@@ -165,14 +168,15 @@ static class ThemeTransitionPlayer
 	}
 
 	/// <summary>Plays the enter transitions of <paramref name="list"/> on the element (after it is loaded, and sized when an edge needs it).</summary>
-	static void PlayEnter(UIElement element, TransitionCollection list, bool entrance, bool all)
+	static void PlayEnter(UIElement element, TransitionCollection list, bool entrance, bool all,
+		TimeSpan delay = default)
 	{
 		Action play = () =>
 		{
 			var animations = new List<Timeline>();
 			foreach (var transition in list)
 			{
-				var animation = EnterAnimation(transition, element, entrance, all);
+				var animation = EnterAnimation(transition, element, entrance, all, delay);
 				if (animation != null)
 					animations.Add(animation);
 			}
@@ -208,7 +212,32 @@ static class ThemeTransitionPlayer
 		if (HasMoves(list))
 			WatchMoves(child);
 		bool panelLoaded = panel.Peer.IsLoaded;
-		WhenLoaded(child, () => PlayEnter(child, list, entrance: true, all: panelLoaded));
+		var delay = StaggerDelay(panel);
+		WhenLoaded(child, () => PlayEnter(child, list, entrance: true, all: panelLoaded, delay));
+	}
+
+	/// <summary>The stagger between the entrances of the children a panel receives in one pass.</summary>
+	static readonly TimeSpan StaggerStep = ThemeCurves.Ms(83);
+
+	/// <summary>The most children that wait for their turn; later ones enter with the last.</summary>
+	const int StaggerLimit = 10;
+
+	sealed class Batch
+	{
+		public int Count;
+	}
+
+	static readonly ConditionalWeakTable<Panel, Batch> _batches = new ConditionalWeakTable<Panel, Batch>();
+
+	/// <summary>The delay of the next child that enters the panel: its position among the children added in this pass.</summary>
+	static TimeSpan StaggerDelay(Panel panel)
+	{
+		var batch = _batches.GetOrCreateValue(panel);
+		int index = Math.Min(batch.Count++, StaggerLimit);
+		if (batch.Count == 1)
+			panel.Peer.Dispatcher.BeginInvoke(new Action(() => batch.Count = 0),
+				Wpf.Threading.DispatcherPriority.Normal);
+		return TimeSpan.FromTicks(StaggerStep.Ticks * index);
 	}
 
 	static void WatchMoves(UIElement element)

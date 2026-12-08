@@ -4,7 +4,7 @@ namespace Microsoft.UI.Xaml.Media.Animation;
 /// Slides an element in from an offset while it fades in when it enters. Played for an element whose
 /// <see cref="UIElement.Transitions"/> hold it and that is added to a loaded tree (over 0.4 s), and for the children of a
 /// panel with <c>Panel.ChildrenTransitions</c> or <c>ItemContainerTransitions</c> when they load, and for new content of
-/// <c>ContentTransitions</c>. <see cref="IsStaggeringEnabled"/> is stored only.
+/// <c>ContentTransitions</c>. <see cref="IsStaggeringEnabled"/> delays the children a panel receives in one pass by 83 ms each (the layer's step, up to 10; WinUI does not document it).
 /// </summary>
 public sealed class EntranceThemeTransition : Transition
 {
@@ -41,7 +41,8 @@ public sealed class EntranceThemeTransition : Transition
 }
 
 /// <summary>
-/// The continuum page transition. Stored only, like every navigation transition of the layer: pages swap at once.
+/// The continuum page transition. Its exit and entrance element marks are stored; a <c>Frame</c> with a
+/// <c>NavigationThemeTransition</c> plays the default entrance for it (no continuum motion).
 /// </summary>
 public sealed class ContinuumNavigationTransitionInfo : NavigationTransitionInfo
 {
