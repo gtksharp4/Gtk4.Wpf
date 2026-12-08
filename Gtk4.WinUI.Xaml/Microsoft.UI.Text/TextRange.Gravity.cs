@@ -6,10 +6,10 @@ namespace Microsoft.UI.Text;
 partial class TextRange
 {
 	/// <summary>
-	/// Which run an insertion point takes its character format from, as the real property decides it (Microsoft Learn,
-	/// RangeGravity): Forward (and Inward, whose start has forward gravity) reads the character after the point, Backward,
-	/// Outward and UIBehavior the one before it. A range that is not empty reads its own characters, so the value does
-	/// not change what it reports.
+	/// Which run an insertion point takes its character format from, after the Microsoft Learn description (not checked
+	/// against real WinUI) of RangeGravity: Forward (and Inward, whose start has forward gravity) reads the character after
+	/// the point, Backward, Outward and UIBehavior the one before it. A range that is not empty reads its own characters,
+	/// so the value does not change what it reports.
 	/// </summary>
 	public RangeGravity Gravity { get; set; }
 
@@ -24,7 +24,11 @@ partial class TextRange
 		{
 			if (Length == 0)
 				return string.Empty;
-			var links = _story.Formats.ResolvedChars(Start, End).Select(c => c.Link ?? string.Empty).Distinct().Take(2).ToList();
+			var links = _story.Formats.ResolvedChars(Start, End)
+				.Select(c => c.Link ?? string.Empty)
+				.Distinct()
+				.Take(2)
+				.ToList();
 			return links.Count == 1 ? links[0] : string.Empty;
 		}
 		set

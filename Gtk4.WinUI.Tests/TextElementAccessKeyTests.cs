@@ -154,7 +154,7 @@ public class TextElementAccessKeyTests : GtkTestBase
 	}
 
 	[Fact]
-	public void Typed_characters_narrow_the_text_elements_with_the_others_and_a_scope_owner_enters_its_scope()
+	public void Typed_characters_narrow_the_text_elements_with_the_others_and_a_scope_element_enters_its_scope()
 	{
 		Run(() =>
 		{
@@ -212,13 +212,111 @@ public class TextElementAccessKeyTests : GtkTestBase
 			link.Inlines.Add(new Run { Text = "x" });
 			var text = new TextBlock();
 			text.Inlines.Add(link);
-			var window = new Window { NoActivate = true, Content = text };
+			var paragraph = new Paragraph();
+			paragraph.Inlines.Add(new Run { Text = "y" });
+			var rich = new RichTextBlock();
+			rich.Blocks.Add(paragraph);
+			var panel = new StackPanel();
+			panel.Children.Add(text);
+			panel.Children.Add(rich);
+			var window = new Window { NoActivate = true, Content = panel };
+
+			int inlineRebuilds = 0;
+			var inlineOwner = link.Owner;
+			link.Owner = () =>
+			{
+				inlineRebuilds++;
+				inlineOwner?.Invoke();
+			};
+			int hostRebuilds = 0;
+			var host = paragraph.Host;
+			paragraph.Host = () =>
+			{
+				hostRebuilds++;
+				host?.Invoke();
+			};
+
 			link.AccessKey = "Q";
 			link.IsAccessKeyScope = true;
 			link.KeyTipPlacementMode = KeyTipPlacementMode.Top;
-			Assert.Equal("Q", link.AccessKey);
-			Assert.Equal(KeyTipPlacementMode.Top, link.KeyTipPlacementMode);
+			paragraph.AccessKey = "P";
+			paragraph.IsAccessKeyScope = true;
+			paragraph.KeyTipPlacementMode = KeyTipPlacementMode.Top;
+			Assert.Equal(0, inlineRebuilds);
+			Assert.Equal(0, hostRebuilds);
+
+			// The same hooks do rebuild for a member the text control draws.
+			link.FontSize = 20;
+			paragraph.FontSize = 20;
+			Assert.True(inlineRebuilds > 0);
+			Assert.True(hostRebuilds > 0);
 			window.Close();
+		});
+	}
+
+	[Fact]
+	public void A_text_element_with_a_scope_owner_is_shown_only_inside_that_scope()
+	{
+		Run(() =>
+		{
+			try
+			{
+				var log = new List<string>();
+				var owner = new Button { Content = "o", AccessKey = "O", IsAccessKeyScope = true,
+					ExitDisplayModeOnAccessKeyInvoked = false };
+				var run = new Run { Text = "r", AccessKey = "R", AccessKeyScopeOwner = owner };
+				Track(run, "run", log);
+				var text = new TextBlock();
+				text.Inlines.Add(run);
+				var panel = new StackPanel();
+				panel.Children.Add(owner);
+				panel.Children.Add(text);
+				var window = new Window { NoActivate = true, Content = panel };
+
+				TapAlt(panel);
+				Assert.DoesNotContain("run:show:", log);
+				Press(panel, WpfInput.Key.O);
+				Assert.True(AccessKeyManager.IsDisplayModeEnabled);
+				Assert.Contains("run:show:", log);
+				window.Close();
+			}
+			finally
+			{
+				Reset();
+			}
+		});
+	}
+
+	[Fact]
+	public void An_element_whose_scope_owner_is_a_text_element_is_shown_only_inside_that_scope()
+	{
+		Run(() =>
+		{
+			try
+			{
+				var shown = new List<string>();
+				var span = new Span { AccessKey = "S", IsAccessKeyScope = true, ExitDisplayModeOnAccessKeyInvoked = false };
+				span.Inlines.Add(new Run { Text = "s" });
+				var text = new TextBlock();
+				text.Inlines.Add(span);
+				var button = new Button { Content = "b", AccessKey = "B", AccessKeyScopeOwner = span };
+				button.AccessKeyDisplayRequested += (s, e) => shown.Add("button");
+				var panel = new StackPanel();
+				panel.Children.Add(text);
+				panel.Children.Add(button);
+				var window = new Window { NoActivate = true, Content = panel };
+
+				TapAlt(panel);
+				Assert.DoesNotContain("button", shown);
+				Press(panel, WpfInput.Key.S);
+				Assert.True(AccessKeyManager.IsDisplayModeEnabled);
+				Assert.Contains("button", shown);
+				window.Close();
+			}
+			finally
+			{
+				Reset();
+			}
 		});
 	}
 }

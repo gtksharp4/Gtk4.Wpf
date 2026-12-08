@@ -103,7 +103,8 @@ sealed class RichEditTagger
 	/// <summary>
 	/// The tag of a character format: weight, style, stretch, underline (single for the dotted and dashed kinds, double,
 	/// and the wavy ones as a squiggle), strikethrough, size, family, colours, letter spacing, rise, hidden, small caps and
-	/// (GTK 4.16 and later) all caps. a link is underlined and blue. Outline, ProtectedText, Kerning, LanguageTag and TextScript are not drawn.
+	/// (GTK 4.16 and later) all caps. A link is underlined and blue. Outline, ProtectedText, Kerning, LanguageTag and
+	/// TextScript are not drawn.
 	/// </summary>
 	static Gtk.TextTag? CharTag(CharAttr a, float baseSize)
 	{

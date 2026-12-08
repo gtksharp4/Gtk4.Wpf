@@ -32,8 +32,6 @@ sealed class AccessKeyTarget : IEquatable<AccessKeyTarget>
 
 	public string AccessKey => _element?.AccessKey ?? _text!.AccessKey;
 
-	public DependencyObject AccessKeyScopeOwner => _element != null ? _element.AccessKeyScopeOwner : _text!.AccessKeyScopeOwner;
-
 	public bool IsAccessKeyScope => _element?.IsAccessKeyScope ?? _text!.IsAccessKeyScope;
 
 	public bool ExitDisplayModeOnAccessKeyInvoked =>

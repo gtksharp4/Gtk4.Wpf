@@ -295,7 +295,8 @@ Implemented types whose behaviour has a documented gap:
   `RichEditBox` (a CSS provider on the GTK text child), `Language` and `Run.FlowDirection`, `PasswordBox.SelectAll`, and the
   `RichEditTextRange` / `RichEditTextDocument` members (clipboard, `GetPoint`, `GetRect`, `GetRangeFromPoint`, undo, `ChangeCase`,
   `FormattedText` as a detached copy of the text and formats, `Link` stored per character and drawn underlined and blue, and
-  `Gravity`, which only picks the run an empty range reads its character format from: ranges do not follow edits made through
+  `Gravity`, which only picks the run an empty range reads its character format from (Inward follows the start's forward gravity, Outward reads backward: a reading of the
+  documentation, not checked against WinUI): ranges do not follow edits made through
   other ranges, so a gravity has no other effect; the box does not open a link on click), and the access keys of `TextElement`
   (they join the display mode of `UIElement.AccessKey`; a `Hyperlink` clicks, any other text element only raises `AccessKeyInvoked`).
   Two GTK limits: the position of a character in a single-line box is estimated when the text is scrolled (GTK does not
