@@ -699,8 +699,6 @@ answers instead of faking success:
   create the visual again.
 - `RefreshInteractionRatioChangedEventArgs` and `HasValidationErrorsChangedEventArgs` exist with internal constructors (no
   public surface of 2.7.0 raises them; the layer has no pull gesture). `InputPropertyAttribute` is the attribute of generated metadata.
-- `AnimatedAcceptVisualSource` is not implemented: it is a Lottie-generated composition whose shapes and key frames are
-  not available here, and a different drawing under the same name would be wrong.
 
 ## Census items not implemented
 
@@ -748,8 +746,11 @@ See also: [support-matrix.md](support-matrix.md) (per-type status), [census.md](
 - `PointerRoutedEventArgs.IsGenerated` is always false: the layer raises pointer events from real input only.
 - `TeachingTipClosingEventArgs.GetDeferral`: the tip stays open until every deferral completed, then closes unless
   `Cancel` was set.
-- Not implemented: `DeferTree` (the deferred definition is kept by the generated code, see `GtkDeferredRuntime`), `Image`/`Shape.GetAlphaMask` and `GetAsCastingSource` (no matching
-  composition brush or casting source), `Dispatcher` and `CoreWindow` members (the legacy types are absent).
+- `FrameworkElement.DeferTree` replaces a named element below the receiver by the collapsed placeholder of an `x:Load="False"` element
+  (`FindName` realizes it in the same slot, `UnloadObject` defers it again); an unnamed element, one outside the receiver or one with no
+  parent is left alone. `Image.GetAsCastingSource` returns null: GTK has no casting stack (`Windows.Media.Casting.CastingSource` exists,
+  nothing creates one).
+- Not implemented: `Image`/`Shape.GetAlphaMask` (no matching composition brush), `Dispatcher` and `CoreWindow` members (the legacy types are absent).
   `Shape.GeometryTransform` (the shape peer has no geometry transform hook).
 - Also stored only: `FlyoutBase.ShouldConstrainToRootBounds`, `OverlayInputPassThroughElement`,
   `AreOpenCloseAnimationsEnabled` and `SystemBackdrop`; `Popup.SystemBackdrop`; `Slider.ThumbToolTipValueConverter`
