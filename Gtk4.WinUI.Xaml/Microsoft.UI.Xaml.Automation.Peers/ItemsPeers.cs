@@ -156,7 +156,10 @@ public class NavigationViewItemAutomationPeer : FrameworkElementAutomationPeer, 
 		_selection = new NativeProviders.NavigationItemSelection(owner);
 	}
 
-	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.ListItem;
+	/// <summary>A tab item in the top navigation, a list item otherwise, as in WinUI.</summary>
+	protected override AutomationControlType GetAutomationControlTypeCore() =>
+		((NavigationViewItem)Owner).Owner?.PaneDisplayMode == NavigationViewPaneDisplayMode.Top
+			? AutomationControlType.TabItem : AutomationControlType.ListItem;
 
 	public ExpandCollapseState ExpandCollapseState => _expand.ExpandCollapseState;
 

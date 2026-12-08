@@ -54,4 +54,33 @@ public class ControlPeerSourceChecksTests : GtkTestBase
 			Assert.Same(pip, ((FrameworkElementAutomationPeer)selected.Peer).Owner);
 		});
 	}
+
+	[Fact]
+	public void An_Expander_is_a_button_RadioButtons_a_group_and_the_split_buttons_split_buttons()
+	{
+		Run(() =>
+		{
+			Assert.Equal(AutomationControlType.Button, PeerOf(new Expander()).GetAutomationControlType());
+			Assert.Equal(AutomationControlType.Group, PeerOf(new RadioButtons()).GetAutomationControlType());
+			Assert.Equal(AutomationControlType.SplitButton, PeerOf(new SplitButton()).GetAutomationControlType());
+			Assert.Equal(AutomationControlType.SplitButton, PeerOf(new ToggleSplitButton()).GetAutomationControlType());
+			Assert.Equal(AutomationControlType.Group, PeerOf(new Hub()).GetAutomationControlType());
+			Assert.Equal(AutomationControlType.ListItem, PeerOf(new HubSection()).GetAutomationControlType());
+			Assert.Equal(AutomationControlType.SemanticZoom, PeerOf(new SemanticZoom()).GetAutomationControlType());
+		});
+	}
+
+	[Fact]
+	public void A_NavigationViewItem_is_a_tab_item_in_the_top_navigation_and_a_list_item_otherwise()
+	{
+		Run(() =>
+		{
+			var item = new NavigationViewItem { Content = "Home" };
+			var view = new NavigationView { PaneDisplayMode = NavigationViewPaneDisplayMode.Left };
+			view.MenuItems.Add(item);
+			Assert.Equal(AutomationControlType.ListItem, PeerOf(item).GetAutomationControlType());
+			view.PaneDisplayMode = NavigationViewPaneDisplayMode.Top;
+			Assert.Equal(AutomationControlType.TabItem, PeerOf(item).GetAutomationControlType());
+		});
+	}
 }

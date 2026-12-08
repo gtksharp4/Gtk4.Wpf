@@ -205,7 +205,7 @@ public class ExpanderAutomationPeer : FrameworkElementAutomationPeer, IExpandCol
 		_expand = new NativeProviders.ExpanderExpand(owner);
 	}
 
-	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Group;
+	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Button;
 
 	public ExpandCollapseState ExpandCollapseState => _expand.ExpandCollapseState;
 

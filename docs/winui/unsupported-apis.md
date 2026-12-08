@@ -540,7 +540,10 @@ driver and a UI Automation client sees them through the bridge). Gaps:
   microsoft-ui-xaml (the Windows App SDK repository), not against a running Windows App SDK: `TeachingTip` is a Window while it light
   dismisses and a Pane otherwise, `PipsPager` is a Menu with the Selection pattern (the pip of the selected page; one selection,
   required), `PersonPicture` a Text, the header items Group, the two media peers and `MediaPlayerElement` Custom, and
-  `ToggleMenuFlyoutItem` a MenuItem (with Toggle). The primitives peers (`ColorPickerSlider`, `LoopingSelector` and its item) are the
+  `ToggleMenuFlyoutItem` a MenuItem (with Toggle), `Expander` a Button, `RadioButtons` and `Hub` a Group, `HubSection` a ListItem,
+  `SplitButton` and `ToggleSplitButton` a SplitButton, `SemanticZoom` a SemanticZoom, and `NavigationViewItem` a TabItem in the top
+  navigation (the same sweep covered every peer of the controls/dev folder of that repository and the dxaml control peers that
+  have a source there). The primitives peers (`ColorPickerSlider`, `LoopingSelector` and its item) are the
   layer's reading.
 
 ## Layout and scrolling: documented gaps and fallbacks

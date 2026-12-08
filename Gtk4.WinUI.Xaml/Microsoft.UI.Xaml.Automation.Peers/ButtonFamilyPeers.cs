@@ -90,7 +90,7 @@ public class SplitButtonAutomationPeer : FrameworkElementAutomationPeer, IInvoke
 		_expand = new NativeProviders.FlyoutExpand(owner, () => owner.Flyout);
 	}
 
-	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Button;
+	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.SplitButton;
 
 	protected override string GetClassNameCore() => nameof(SplitButton);
 
@@ -128,7 +128,7 @@ public class ToggleSplitButtonAutomationPeer : FrameworkElementAutomationPeer, I
 		_expand = new NativeProviders.FlyoutExpand(owner, () => owner.Flyout);
 	}
 
-	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Button;
+	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.SplitButton;
 
 	protected override string GetClassNameCore() => nameof(ToggleSplitButton);
 

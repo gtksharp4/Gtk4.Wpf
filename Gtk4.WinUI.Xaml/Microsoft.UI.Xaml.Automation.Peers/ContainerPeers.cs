@@ -108,7 +108,7 @@ public class HubAutomationPeer : FrameworkElementAutomationPeer
 	{
 	}
 
-	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Pane;
+	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Group;
 
 	protected override string GetClassNameCore() => nameof(Hub);
 
@@ -122,7 +122,7 @@ public class HubSectionAutomationPeer : FrameworkElementAutomationPeer, IScrollI
 	{
 	}
 
-	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Group;
+	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.ListItem;
 
 	protected override string GetClassNameCore() => nameof(HubSection);
 
@@ -349,7 +349,7 @@ public class RadioButtonsAutomationPeer : FrameworkElementAutomationPeer
 	{
 	}
 
-	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.List;
+	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Group;
 
 	protected override string GetClassNameCore() => nameof(RadioButtons);
 
@@ -457,7 +457,7 @@ public class SemanticZoomAutomationPeer : FrameworkElementAutomationPeer, IToggl
 		_toggle = new NativeProviders.ZoomToggle(owner);
 	}
 
-	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Group;
+	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.SemanticZoom;
 
 	protected override string GetClassNameCore() => nameof(SemanticZoom);
 
