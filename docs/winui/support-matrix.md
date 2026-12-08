@@ -125,19 +125,19 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.Storage.Provider` | 1 | 0 | 0 |
 | `Windows.Storage.Search` | 8 | 0 | 0 |
 | `Windows.Storage.Streams` | 19 | 0 | 0 |
-| `Windows.System` | 5 | 0 | 0 |
+| `Windows.System` | 8 | 0 | 0 |
 | `Windows.System.Threading` | 4 | 0 | 0 |
 | `Windows.System.UserProfile` | 3 | 0 | 0 |
 | `Windows.UI` | 1 | 0 | 0 |
-| `Windows.UI.Composition` | 2 | 0 | 0 |
-| `Windows.UI.Core` | 5 | 0 | 0 |
+| `Windows.UI.Composition` | 5 | 0 | 0 |
+| `Windows.UI.Core` | 7 | 0 | 0 |
 | `Windows.UI.Input.Inking` | 0 | 0 | 1 |
 | `Windows.UI.Notifications` | 24 | 0 | 0 |
 | `Windows.UI.Popups` | 8 | 0 | 0 |
 | `Windows.UI.StartScreen` | 4 | 0 | 0 |
 | `Windows.UI.Text` | 4 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 1 | 0 | 0 |
-| **Total** | 2194 | 2 | 89 |
+| **Total** | 2202 | 2 | 89 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -2909,6 +2909,9 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Launcher` | class | implemented |  |
 | `LauncherOptions` | class | implemented |  |
 | `ProcessorArchitecture` | enum | implemented |  |
+| `User` | class | implemented |  |
+| `UserAuthenticationStatus` | enum | implemented |  |
+| `UserType` | enum | implemented |  |
 | `VirtualKey` | enum | implemented |  |
 | `VirtualKeyModifiers` | enum | implemented |  |
 
@@ -2941,6 +2944,9 @@ plus every type the layer implements. A real type no corpus project uses is not 
 |---|---|---|---|
 | `CompositionBrush` | class | implemented |  |
 | `CompositionObject` | class | implemented |  |
+| `Compositor` | class | implemented |  |
+| `ContainerVisual` | class | implemented |  |
+| `Visual` | class | implemented |  |
 
 ## Windows.UI.Core
 
@@ -2948,9 +2954,11 @@ plus every type the layer implements. A real type no corpus project uses is not 
 |---|---|---|---|
 | `CoreCursor` | class | implemented |  |
 | `CoreCursorType` | enum | implemented |  |
+| `CoreDispatcher` | class | implemented |  |
 | `CoreInputDeviceTypes` | enum | implemented |  |
 | `CorePhysicalKeyStatus` | struct | implemented |  |
 | `CoreVirtualKeyStates` | enum | implemented |  |
+| `CoreWindow` | class | implemented |  |
 
 ## Windows.UI.Input.Inking
 

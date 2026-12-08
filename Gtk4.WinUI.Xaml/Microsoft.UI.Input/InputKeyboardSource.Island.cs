@@ -15,7 +15,7 @@ namespace Microsoft.UI.Input;
 /// The keyboard of an island. Its events are raised from the key events of the window that hosts the island, before
 /// the elements see them: KeyDown and KeyUp, SystemKeyDown and SystemKeyUp while Alt is down (and for F10),
 /// CharacterReceived for typed text, ContextMenuKey for the Apps key and Shift+F10. A handler that sets Handled
-/// keeps the key from the elements and from the access keys. Key states report Down or None (Locked is not tracked).
+/// keeps the key from the elements and from the access keys. Key states report Down, and Locked for the lock keys.
 /// </summary>
 public sealed partial class InputKeyboardSource
 {
@@ -86,7 +86,8 @@ public sealed partial class InputKeyboardSource
 	public VirtualKeyStates GetCurrentKeyState(VirtualKey virtualKey) => StateOf(virtualKey);
 
 	static VirtualKeyStates StateOf(VirtualKey key) =>
-		IsDown(key) ? VirtualKeyStates.Down : VirtualKeyStates.None;
+		(IsDown(key) ? VirtualKeyStates.Down : VirtualKeyStates.None)
+		| (KeyLockState.IsLocked(key) ? VirtualKeyStates.Locked : VirtualKeyStates.None);
 
 	static bool Alt => (WpfInput.Keyboard.Modifiers & WpfInput.ModifierKeys.Alt) != 0;
 

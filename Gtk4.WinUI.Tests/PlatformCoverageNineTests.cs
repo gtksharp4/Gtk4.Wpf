@@ -156,3 +156,52 @@ public sealed class PlatformLegacyMemberTests : GtkTestBase
 		});
 	}
 }
+
+/// <summary>The Locked state of the lock keys in the keyboard sources.</summary>
+public sealed class KeyLockStateTests : GtkTestBase
+{
+	[Fact]
+	public void The_lock_keys_report_Locked_while_the_keyboard_has_them_on_and_other_keys_never_do()
+	{
+		Run(() =>
+		{
+			var on = new HashSet<global::Windows.System.VirtualKey> { global::Windows.System.VirtualKey.CapitalLock };
+			KeyLockState.Reader = k => on.Contains(k);
+			try
+			{
+				Assert.Equal(global::Windows.UI.Core.CoreVirtualKeyStates.Locked,
+					InputKeyboardSource.GetKeyStateForCurrentThread(global::Windows.System.VirtualKey.CapitalLock));
+				Assert.Equal(global::Windows.UI.Core.CoreVirtualKeyStates.None,
+					InputKeyboardSource.GetKeyStateForCurrentThread(global::Windows.System.VirtualKey.NumberKeyLock));
+				on.Add(global::Windows.System.VirtualKey.NumberKeyLock);
+				on.Add(global::Windows.System.VirtualKey.Scroll);
+				on.Add(global::Windows.System.VirtualKey.A);
+				Assert.Equal(global::Windows.UI.Core.CoreVirtualKeyStates.Locked,
+					InputKeyboardSource.GetKeyStateForCurrentThread(global::Windows.System.VirtualKey.NumberKeyLock));
+				Assert.Equal(global::Windows.UI.Core.CoreVirtualKeyStates.Locked,
+					InputKeyboardSource.GetKeyStateForCurrentThread(global::Windows.System.VirtualKey.Scroll));
+				Assert.Equal(global::Windows.UI.Core.CoreVirtualKeyStates.None,
+					InputKeyboardSource.GetKeyStateForCurrentThread(global::Windows.System.VirtualKey.A));
+			}
+			finally
+			{
+				KeyLockState.Reader = null;
+			}
+		});
+	}
+
+	[Fact]
+	public void The_gdk_reading_answers_without_failing_for_each_lock_key()
+	{
+		Run(() =>
+		{
+			foreach (var key in new[]
+			{
+				global::Windows.System.VirtualKey.CapitalLock, global::Windows.System.VirtualKey.NumberKeyLock,
+				global::Windows.System.VirtualKey.Scroll, global::Windows.System.VirtualKey.Shift,
+			})
+				_ = KeyLockState.IsLocked(key);
+			Assert.False(KeyLockState.IsLocked(global::Windows.System.VirtualKey.Shift));
+		});
+	}
+}
