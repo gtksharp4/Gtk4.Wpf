@@ -77,7 +77,7 @@ public class ListViewBaseHeaderItemAutomationPeer : FrameworkElementAutomationPe
 	{
 	}
 
-	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Header;
+	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Group;
 
 	protected override string GetClassNameCore() => nameof(ListViewBaseHeaderItem);
 
@@ -168,7 +168,7 @@ public class PersonPictureAutomationPeer : FrameworkElementAutomationPeer
 	{
 	}
 
-	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Image;
+	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Text;
 
 	protected override string GetClassNameCore() => nameof(PersonPicture);
 
@@ -205,7 +205,9 @@ public class TeachingTipAutomationPeer : FrameworkElementAutomationPeer
 	{
 	}
 
-	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Window;
+	/// <summary>A tip that light dismisses is a window, as in WinUI; any other tip is a pane.</summary>
+	protected override AutomationControlType GetAutomationControlTypeCore() =>
+		((TeachingTip)Owner).IsLightDismissEnabled ? AutomationControlType.Window : AutomationControlType.Pane;
 
 	protected override string GetClassNameCore() => nameof(TeachingTip);
 
@@ -297,7 +299,7 @@ public class MediaPlayerElementAutomationPeer : FrameworkElementAutomationPeer
 	{
 	}
 
-	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Group;
+	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Custom;
 
 	protected override string GetClassNameCore() => nameof(MediaPlayerElement);
 }
@@ -308,20 +310,37 @@ public class MediaTransportControlsAutomationPeer : FrameworkElementAutomationPe
 	{
 	}
 
-	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Group;
+	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Custom;
 
 	protected override string GetClassNameCore() => nameof(MediaTransportControls);
 }
 
-public class PipsPagerAutomationPeer : FrameworkElementAutomationPeer
+/// <summary>A menu of pips: the Selection pattern answers the pip of the selected page, as in WinUI.</summary>
+public class PipsPagerAutomationPeer : FrameworkElementAutomationPeer, ISelectionProvider
 {
 	public PipsPagerAutomationPeer(PipsPager owner) : base(owner)
 	{
 	}
 
-	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.List;
+	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Menu;
 
 	protected override string GetClassNameCore() => nameof(PipsPager);
+
+	public bool CanSelectMultiple => false;
+
+	public bool IsSelectionRequired => true;
+
+	public IRawElementProviderSimple[] GetSelection()
+	{
+		var pager = (PipsPager)Owner;
+		foreach (var pip in pager.Pips)
+			if (pip is Button { Tag: int page } && page == pager.SelectedPageIndex)
+				return NativeProviders.ProviderOf(pip) is { } provider ? new[] { provider } : global::System.Array.Empty<IRawElementProviderSimple>();
+		return global::System.Array.Empty<IRawElementProviderSimple>();
+	}
+
+	protected override object? GetPatternCore(PatternInterface patternInterface) =>
+		patternInterface == PatternInterface.Selection ? this : base.GetPatternCore(patternInterface);
 }
 
 public class RadioButtonsAutomationPeer : FrameworkElementAutomationPeer
@@ -478,7 +497,7 @@ public class ToggleMenuFlyoutItemAutomationPeer : FrameworkElementAutomationPeer
 	{
 	}
 
-	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.CheckBox;
+	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.MenuItem;
 
 	protected override string GetClassNameCore() => nameof(ToggleMenuFlyoutItem);
 

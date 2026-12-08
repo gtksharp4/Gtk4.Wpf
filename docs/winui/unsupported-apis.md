@@ -534,11 +534,14 @@ driver and a UI Automation client sees them through the bridge). Gaps:
   scroll position apart from its selection).
   `MenuFlyoutSubItem` has no peer type in 2.7.0 (checked against the real metadata), so it gets the
   generic element peer; `TitleBar` has `TitleBarAutomationPeer` (type TitleBar).
-- The control types of `AnimatedVisualPlayer` (Image), `PersonPicture` (Image), `PipsPager` (List), `ItemContainer` and
-  `SelectorBarItem` (ListItem), `BreadcrumbBarItem` (Button), `MediaPlayerElement` and `MediaTransportControls` (Group),
-  and `ToggleMenuFlyoutItem` (CheckBox), `TeachingTip` (Window), `InfoBar` (StatusBar), `ScrollPresenter` (Pane), the
-  `ListView` and `GridView` header items (Header) and the four primitives peers above
-  are the layer's reading of the WinUI peers, not checked against a running Windows App SDK.
+- The control types of the peers of `AnimatedVisualPlayer`, `PersonPicture`, `PipsPager`, `ItemContainer`, `SelectorBarItem`,
+  `BreadcrumbBarItem`, `MediaPlayerElement`, `MediaTransportControls`, `ToggleMenuFlyoutItem`, `TeachingTip`, `InfoBar`,
+  `ScrollPresenter`, `ColorSpectrum` and the `ListView` and `GridView` header items are read against the peers in the open source of
+  microsoft-ui-xaml (the Windows App SDK repository), not against a running Windows App SDK: `TeachingTip` is a Window while it light
+  dismisses and a Pane otherwise, `PipsPager` is a Menu with the Selection pattern (the pip of the selected page; one selection,
+  required), `PersonPicture` a Text, the header items Group, the two media peers and `MediaPlayerElement` Custom, and
+  `ToggleMenuFlyoutItem` a MenuItem (with Toggle). The primitives peers (`ColorPickerSlider`, `LoopingSelector` and its item) are the
+  layer's reading.
 
 ## Layout and scrolling: documented gaps and fallbacks
 
