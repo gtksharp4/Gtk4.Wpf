@@ -573,8 +573,8 @@ driver and a UI Automation client sees them through the bridge). Gaps:
   `MonthYearItem*`, `FirstOfMonthLabel*` and `FirstOfYearDecadeLabel*` fonts, margins and alignments, `TodayFontWeight`,
   `BlackoutStrikethroughBrush`, `TodaySelectedInnerBorderBrush` and `CalendarViewDayItemStyle` are drawn (state:
   normal, hover, pressed, selected, today, blackout, disabled = outside MinDate..MaxDate, out of scope, keyboard focus).
-  Defaults are the layer's own theme fallbacks, not the generic.xaml values of WinUI (for example the item border
-  thickness is 1 and the corner radius 20 for day items; the year and decade cells keep a radius of 4 unless
+  Defaults are the layer's own theme fallbacks, not the generic.xaml values of WinUI (for example the
+  corner radius is 20 for day items; the year and decade cells keep a radius of 4 unless
   `CalendarItemCornerRadius` is set to something else than 20). `HorizontalDayItemAlignment`/`VerticalDayItemAlignment`
   place the day number inside the 40 px cell. Group labels: the first day of a month shows the abbreviated month, January
   of the year view the year and the first year of a decade view `20x0s`. `SelectedDatesProperty` only identifies the
@@ -781,7 +781,9 @@ See also: [support-matrix.md](support-matrix.md) (per-type status), [census.md](
   nothing creates one).
 - Not implemented: `DependencyObject.Dispatcher` (the legacy `CoreDispatcher` type would clash with the UWP layer's, which compiles the shared `DependencyObject`; `Window.Dispatcher` and `Window.CoreWindow` exist and are null, as in WinUI 3).
 - Also stored only: `FlyoutBase.ShouldConstrainToRootBounds`, `OverlayInputPassThroughElement`,
-  `AreOpenCloseAnimationsEnabled` and `SystemBackdrop`; `Popup.SystemBackdrop`; `Slider.ThumbToolTipValueConverter`
-  (no thumb tooltip is shown); `XamlControlsResources.UseCompactResources`; `Control.DefaultStyleResourceUri`;
+  `AreOpenCloseAnimationsEnabled` and `SystemBackdrop`; `Popup.SystemBackdrop`;
+  `XamlControlsResources.UseCompactResources`; `Control.DefaultStyleResourceUri`;
   `Control.IsTemplateFocusTarget` (the GTK focus ring is drawn on the control, and `Focus` focuses the control);
   `Brush.Transform`, which reaches the painter for `ImageBrush` only.
+  The `Slider` thumb tooltip is real (shown while the user moves the thumb, converted by `ThumbToolTipValueConverter`); it points
+  at the thumb position computed from the value, not at the template thumb, and closes one second after the last change.
