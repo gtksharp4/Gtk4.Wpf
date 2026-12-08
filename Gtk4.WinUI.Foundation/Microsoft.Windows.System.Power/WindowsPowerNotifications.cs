@@ -29,6 +29,8 @@ static class WindowsPowerNotifications
 	static readonly NotifyCallback _powerSetting = OnPowerSetting;
 	static readonly NotifyCallback _suspendResume = OnSuspendResume;
 	static bool _registered;
+	static bool _attempted;
+	static bool _initialIdleSeen;
 	static DisplayStatus _display = DisplayStatus.On;
 	static UserPresenceStatus _presence = UserPresenceStatus.Present;
 	static SystemSuspendStatus _suspend = SystemSuspendStatus.Uninitialized;
@@ -54,8 +56,9 @@ static class WindowsPowerNotifications
 	{
 		lock (_gate)
 		{
-			if (_registered)
+			if (_attempted)
 				return;
+			_attempted = true;
 			try
 			{
 				bool ok = Subscribe(_powerSetting, SessionDisplayStatus);
@@ -135,6 +138,12 @@ static class WindowsPowerNotifications
 			var guid = Marshal.PtrToStructure<Guid>(setting);
 			int length = Marshal.ReadInt32(setting, 16);
 			uint value = length >= 4 ? (uint)Marshal.ReadInt32(setting, 20) : 0;
+			// The system reports the current idle value right after registration: not a transition.
+			if (guid == IdleBackgroundTask && !_initialIdleSeen)
+			{
+				_initialIdleSeen = true;
+				return 0;
+			}
 			Apply(guid, value);
 		}
 		return 0;

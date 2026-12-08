@@ -193,7 +193,10 @@ public class KeyTipTests : GtkTestBase
 				h.Target.AccessKey = "H";
 				AccessKeyManager.EnterDisplayMode(h.XamlRoot);
 				Assert.False(KeyTipPresenter.Showing.Count == 0);
-				Assert.False(KeyTipPresenter.CardOf(h.Target)!.IsHitTestVisible);
+				var card = KeyTipPresenter.CardOf(h.Target)!;
+				Assert.False(card.IsHitTestVisible);
+				Assert.True(LayoutHarness.Pump(() => card.Widget is { CanTarget: false }),
+					"The key tip widget still takes hits.");
 				AccessKeyManager.AreKeyTipsEnabled = false;
 				Assert.Empty(KeyTipPresenter.Showing);
 				AccessKeyManager.EnterDisplayMode(h.XamlRoot);

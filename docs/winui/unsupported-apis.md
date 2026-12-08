@@ -617,7 +617,8 @@ driver and a UI Automation client sees them through the bridge). Gaps:
   takes focus). The layer draws the key tip (a small card with the access key text over the window content, hit-test transparent, never taking
   focus) of every element that matches the typed characters, placed by `KeyTipPlacementMode`, `KeyTipTarget` and the
   `KeyTip*Offset` properties; the metadata gives no geometry, so Auto is Bottom and the card is centred on the chosen edge, and the
-  card always shows the whole access key. `KeyboardAcceleratorPlacementMode` and `KeyboardAcceleratorPlacementTarget` are
+  card always shows the whole access key. `Control.IsTemplateKeyTipTarget` is stored, the presenter does not read it.
+  `KeyboardAcceleratorPlacementMode` and `KeyboardAcceleratorPlacementTarget` are
   stored, nothing reads them. Only the window content is walked: elements in popups, flyouts and menus are not found. `AreKeyTipsEnabled`
   false turns access keys off altogether (display mode and Alt with a key), which is this layer's reading of the property.
 - `FocusManager.TryMoveFocusAsync` and `TryFocusAsync` do the work on the calling thread and return a completed operation.

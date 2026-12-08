@@ -13,6 +13,8 @@ namespace Microsoft.UI.Xaml.Input;
 /// none) and moved by <see cref="UIElement.KeyTipHorizontalOffset"/> and <see cref="UIElement.KeyTipVerticalOffset"/>;
 /// <see cref="KeyTipPlacementMode.Hidden"/> draws none. The metadata gives no geometry, so the placement is this
 /// layer's reading: Auto is Bottom, and the card is centred on the chosen edge of the target (Center on its middle).
+/// The card uses the KeyTip theme values of generic.xaml (gray background, white text, padding 4, font size 12);
+/// <c>Control.IsTemplateKeyTipTarget</c> is not read.
 /// </summary>
 static class KeyTipPresenter
 {
@@ -71,16 +73,17 @@ static class KeyTipPresenter
 		if (!ReferenceEquals(target.XamlRoot?.Window, window) && !ReferenceEquals(element.XamlRoot?.Window, window))
 			return;
 		var theme = OverlaySurface.ThemeOf(element);
-		var text = new WpfC.TextBlock { Text = element.AccessKey };
+		var text = new WpfC.TextBlock { Text = element.AccessKey, FontSize = 12 };
 		text.SetValue(Wpf.Documents.TextElement.ForegroundProperty,
-			OverlaySurface.ThemeBrush("TextOnAccentFillColorPrimaryBrush", theme) ?? Wpf.Media.Brushes.White);
+			OverlaySurface.ThemeBrush("SystemControlBackgroundChromeWhiteBrush", theme) ?? Wpf.Media.Brushes.White);
 		var card = new WpfC.Border
 		{
-			Background = OverlaySurface.ThemeBrush("AccentFillColorDefaultBrush", theme) ?? Wpf.Media.Brushes.DimGray,
-			BorderBrush = OverlaySurface.ThemeBrush("SurfaceStrokeColorFlyoutBrush", theme),
+			Background = OverlaySurface.ThemeBrush("SystemControlForegroundChromeGrayBrush", theme)
+				?? Wpf.Media.Brushes.DimGray,
+			BorderBrush = Wpf.Media.Brushes.Transparent,
 			BorderThickness = new Wpf.Thickness(1),
 			CornerRadius = new Wpf.CornerRadius(4),
-			Padding = new Wpf.Thickness(6, 1, 6, 1),
+			Padding = new Wpf.Thickness(4),
 			Child = text,
 			IsHitTestVisible = false,
 		};
