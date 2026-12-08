@@ -491,7 +491,7 @@ generated files and ran the full gate. `main` had not moved since wave 2, so the
   Uwp.Testing.Tests 36, WinUI.Tests 3,253 (+39), WinUI.Testing.Tests 54, Wpf.Testing.Tests 110 (+5), PresentationFramework.Tests
   7,574 (+5), WinUICensus.Tests 42, Integration.Tests (WPF, WinUI and UWP drop-in conversion) 5. Linux container (Ubuntu 24.04
   distro GTK, Xvfb): WinUI.Foundation 579, Uwp.Tests 129 (17 skipped), Uwp.Testing.Tests 36 (includes `ShellAppTests`),
-  WinUI.Tests 3,292 run, PresentationFramework.Tests 7,527 (31 skipped), and `scripts/uwp/hello-gate-linux.sh` passed
+  WinUI.Tests 3,189 passed and 102 skipped with the one `ElementName` registry failure fixed afterwards (not re-run on Linux), PresentationFramework.Tests 7,527 (31 skipped), and `scripts/uwp/hello-gate-linux.sh` passed
   (the .NET 9 style project and the classic project through `gtk4-convert`).
 - Flakes met in the gate and handled: `TextScrollingTests.ScrollToEnd_right_after_AppendText...` (known, passed alone);
   `UniversalSamplesTests.XamlFocusVisuals_...` and `XamlCloudFontIntegration_...` failed in one full `Gtk4.Uwp.Tests` run
