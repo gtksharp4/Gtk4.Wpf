@@ -316,8 +316,8 @@ Implemented types whose behaviour has a documented gap:
   `RichEditTextDocument.DefaultTabStop`, `AlignmentIncludesTrailingWhitespace`, `IgnoreTrailingCharacterSpacing`,
   `RichEditBox.ClipboardCopyFormat`. `Description` and `HeaderTemplate` of `TextBox`, `RichEditBox` and `PasswordBox` follow
   the `Header` convention: drawn only by a custom `ControlTemplate`. `ProofingMenuFlyout` is always null and
-  `GetLinguisticAlternativesAsync` returns an empty list (no spell checker). The `KeyTip*` members of `TextElement` are stored,
-  as on `UIElement`: the layer draws no key tips.
+  `GetLinguisticAlternativesAsync` returns an empty list (no spell checker). The `KeyTip*` members of `TextElement` are stored
+  only: the layer draws key tips for `UIElement` access keys, not for text elements.
 - Not implemented: `RichEditTextRange.InsertImage` (the box holds no inline images) and `TextConstants` (its values are not
   in the metadata).
 - `Hyperlink` focus (`Focus`, `FocusState`, `GotFocus`, `LostFocus`, `IsTabStop`): real, through the focus link of the GTK
@@ -635,7 +635,8 @@ driver and a UI Automation client sees them through the bridge). Gaps:
   takes focus). The layer draws the key tip (a small card with the access key text over the window content, hit-test transparent, never taking
   focus) of every element that matches the typed characters, placed by `KeyTipPlacementMode`, `KeyTipTarget` and the
   `KeyTip*Offset` properties; the metadata gives no geometry, so Auto is Bottom and the card is centred on the chosen edge, and the
-  card always shows the whole access key. `Control.IsTemplateKeyTipTarget` is stored, the presenter does not read it.
+  card always shows the whole access key. `Control.IsTemplateKeyTipTarget` is stored, the presenter does not read it. Text
+  elements with an access key take part in display mode but get no drawn tip.
   `KeyboardAcceleratorPlacementMode` and `KeyboardAcceleratorPlacementTarget` are
   stored, nothing reads them. Only the window content is walked: elements in popups, flyouts and menus are not found. `AreKeyTipsEnabled`
   false turns access keys off altogether (display mode and Alt with a key), which is this layer's reading of the property.
