@@ -315,32 +315,45 @@ public class MediaTransportControlsAutomationPeer : FrameworkElementAutomationPe
 	protected override string GetClassNameCore() => nameof(MediaTransportControls);
 }
 
-/// <summary>A menu of pips: the Selection pattern answers the pip of the selected page, as in WinUI.</summary>
-public class PipsPagerAutomationPeer : FrameworkElementAutomationPeer, ISelectionProvider
+/// <summary>
+/// A menu of pips: the Selection pattern answers the pip of the selected page, as in WinUI (whose projection lists no
+/// provider interface on the peer, so the pattern is a separate object here too).
+/// </summary>
+public class PipsPagerAutomationPeer : FrameworkElementAutomationPeer
 {
+	readonly PipsSelection _selection;
+
 	public PipsPagerAutomationPeer(PipsPager owner) : base(owner)
 	{
+		_selection = new PipsSelection(owner);
 	}
 
 	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Menu;
 
 	protected override string GetClassNameCore() => nameof(PipsPager);
 
-	public bool CanSelectMultiple => false;
-
-	public bool IsSelectionRequired => true;
-
-	public IRawElementProviderSimple[] GetSelection()
-	{
-		var pager = (PipsPager)Owner;
-		foreach (var pip in pager.Pips)
-			if (pip is Button { Tag: int page } && page == pager.SelectedPageIndex)
-				return NativeProviders.ProviderOf(pip) is { } provider ? new[] { provider } : global::System.Array.Empty<IRawElementProviderSimple>();
-		return global::System.Array.Empty<IRawElementProviderSimple>();
-	}
-
 	protected override object? GetPatternCore(PatternInterface patternInterface) =>
-		patternInterface == PatternInterface.Selection ? this : base.GetPatternCore(patternInterface);
+		patternInterface == PatternInterface.Selection ? _selection : base.GetPatternCore(patternInterface);
+
+	sealed class PipsSelection : ISelectionProvider
+	{
+		readonly PipsPager _pager;
+
+		public PipsSelection(PipsPager pager) => _pager = pager;
+
+		public bool CanSelectMultiple => false;
+
+		public bool IsSelectionRequired => true;
+
+		public IRawElementProviderSimple[] GetSelection()
+		{
+			foreach (var pip in _pager.Pips)
+				if (pip is Button { Tag: int page } && page == _pager.SelectedPageIndex
+					&& NativeProviders.ProviderOf(pip) is { } provider)
+					return new[] { provider };
+			return global::System.Array.Empty<IRawElementProviderSimple>();
+		}
+	}
 }
 
 public class RadioButtonsAutomationPeer : FrameworkElementAutomationPeer
