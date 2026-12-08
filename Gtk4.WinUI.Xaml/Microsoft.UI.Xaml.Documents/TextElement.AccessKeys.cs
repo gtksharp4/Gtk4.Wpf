@@ -12,7 +12,7 @@ namespace Microsoft.UI.Xaml.Documents;
 /// <see cref="AccessKeyInvoked"/> (it takes no focus). The KeyTip* members are stored for the app, as on
 /// <see cref="UIElement"/>: the layer draws no key tips.
 /// </summary>
-public partial class TextElement : IAccessKeyTarget
+public partial class TextElement
 {
 	TypedEventHandler<TextElement, AccessKeyDisplayRequestedEventArgs>? _accessKeyDisplayRequested;
 	TypedEventHandler<TextElement, AccessKeyDisplayDismissedEventArgs>? _accessKeyDisplayDismissed;
@@ -127,15 +127,13 @@ public partial class TextElement : IAccessKeyTarget
 		_ => global::System.Array.Empty<TextElement>(),
 	};
 
-	void IAccessKeyTarget.RaiseAccessKeyDisplayRequested(string pressedKeys) =>
+	internal void RaiseAccessKeyDisplayRequested(string pressedKeys) =>
 		_accessKeyDisplayRequested?.Invoke(this, new AccessKeyDisplayRequestedEventArgs(pressedKeys));
 
-	void IAccessKeyTarget.RaiseAccessKeyDisplayDismissed() =>
+	internal void RaiseAccessKeyDisplayDismissed() =>
 		_accessKeyDisplayDismissed?.Invoke(this, new AccessKeyDisplayDismissedEventArgs());
 
-	void IAccessKeyTarget.RaiseAccessKeyInvoked(AccessKeyInvokedEventArgs args) => _accessKeyInvoked?.Invoke(this, args);
-
-	void IAccessKeyTarget.InvokeAccessKeyDefault() => InvokeAccessKeyDefaultCore();
+	internal void RaiseAccessKeyInvoked(AccessKeyInvokedEventArgs args) => _accessKeyInvoked?.Invoke(this, args);
 
 	/// <summary>What a typed access key does when no handler took it; only a link has an action.</summary>
 	internal virtual void InvokeAccessKeyDefaultCore()
