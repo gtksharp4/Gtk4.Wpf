@@ -390,14 +390,16 @@ static class EffectEvaluator
 		var result = new FloatImage(background.Width, background.Height);
 		var b = background.Pixels;
 		var f = foreground.Pixels;
+		bool whole = EffectGraph.IsWholeColorBlend(mode);
 		for (int i = 0; i < b.Length; i += 4)
 		{
 			float ab = b[i + 3], af = f[i + 3];
+			float[]? together = whole ? BlendColor(mode, Straight(b, i, ab), Straight(f, i, af)) : null;
 			for (int c = 0; c < 3; c++)
 			{
 				float cb = ab > 0 ? Math.Min(1f, b[i + c] / ab) : 0f;
 				float cs = af > 0 ? Math.Min(1f, f[i + c] / af) : 0f;
-				float mixed = BlendChannel(mode, cb, cs);
+				float mixed = together != null ? together[c] : BlendChannel(mode, cb, cs);
 				result.Pixels[i + c] = f[i + c] * (1 - ab) + b[i + c] * (1 - af) + af * ab * mixed;
 			}
 			result.Pixels[i + 3] = af + ab - af * ab;
@@ -431,7 +433,67 @@ static class EffectEvaluator
 			case "Exclusion": return cb + cs - 2 * cb * cs;
 			case "Subtract": return Math.Max(0f, cb - cs);
 			case "Division": return cs <= 0 ? 1f : Math.Min(1f, cb / cs);
+			case "VividLight":
+				return cs < 0.5f ? BlendChannel("ColorBurn", cb, 2 * cs) : BlendChannel("ColorDodge", cb, 2 * cs - 1);
+			case "PinLight": return cs < 0.5f ? Math.Min(cb, 2 * cs) : Math.Max(cb, 2 * cs - 1);
+			case "HardMix": return cb + cs >= 1f ? 1f : 0f;
 			default: return cb * cs;
+		}
+	}
+
+	static float[] Straight(float[] p, int i, float alpha) => alpha > 0
+		? new[] { Math.Min(1f, p[i] / alpha), Math.Min(1f, p[i + 1] / alpha), Math.Min(1f, p[i + 2] / alpha) }
+		: new float[3];
+
+	static float Luma(float[] c) => 0.3f * c[0] + 0.59f * c[1] + 0.11f * c[2];
+
+	static float[] ClipColor(float[] c)
+	{
+		float l = Luma(c);
+		float n = Math.Min(c[0], Math.Min(c[1], c[2]));
+		float x = Math.Max(c[0], Math.Max(c[1], c[2]));
+		var r = (float[])c.Clone();
+		if (n < 0)
+			for (int k = 0; k < 3; k++)
+				r[k] = l + (r[k] - l) * l / (l - n);
+		if (x > 1)
+			for (int k = 0; k < 3; k++)
+				r[k] = l + (r[k] - l) * (1 - l) / (x - l);
+		return r;
+	}
+
+	static float[] SetLuma(float[] c, float l)
+	{
+		float d = l - Luma(c);
+		return ClipColor(new[] { c[0] + d, c[1] + d, c[2] + d });
+	}
+
+	static float Spread(float[] c) => Math.Max(c[0], Math.Max(c[1], c[2])) - Math.Min(c[0], Math.Min(c[1], c[2]));
+
+	static float[] SetSpread(float[] c, float s)
+	{
+		int max = c[0] >= c[1] ? (c[0] >= c[2] ? 0 : 2) : (c[1] >= c[2] ? 1 : 2);
+		int min = c[0] <= c[1] ? (c[0] <= c[2] ? 0 : 2) : (c[1] <= c[2] ? 1 : 2);
+		var r = new float[3];
+		if (max == min)
+			return r;
+		int mid = 3 - max - min;
+		r[mid] = (c[mid] - c[min]) * s / (c[max] - c[min]);
+		r[max] = s;
+		return r;
+	}
+
+	/// <summary>The blend modes that mix the three colour channels together (the non-separable ones, and the two colour picks).</summary>
+	static float[] BlendColor(string mode, float[] cb, float[] cs)
+	{
+		switch (mode)
+		{
+			case "Hue": return SetLuma(SetSpread(cs, Spread(cb)), Luma(cb));
+			case "Saturation": return SetLuma(SetSpread(cb, Spread(cs)), Luma(cb));
+			case "Color": return SetLuma(cs, Luma(cb));
+			case "Luminosity": return SetLuma(cb, Luma(cs));
+			case "DarkerColor": return Luma(cs) < Luma(cb) ? cs : cb;
+			default: return Luma(cs) > Luma(cb) ? cs : cb;
 		}
 	}
 

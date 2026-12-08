@@ -49,7 +49,7 @@ Harness stand-ins (the gallery files they replace are not used): `AppUIBasics.Co
 `ControlExampleSubstitution` (the real control needs ColorCode.UWP, `Windows.Media.AppRecording` and
 `CoreApplicationView.TitleBar`; the stand-in keeps the public properties and the content property and shows header, example,
 output and options), `NavigationRootPage`, `PageHeader`, `ItemPage` and `DeviceFamilyTrigger` (the real ones need the whole
-shell, `TextBlock.GetAlphaMask` and `Windows.System.Profile.AnalyticsInfo`), and the `App` class (the gallery's `App.xaml`
+shell and `Windows.System.Profile.AnalyticsInfo`), and the `App` class (the gallery's `App.xaml`
 itself is compiled, with the converters, `ItemTemplates`, `ItemsPageBase`, the data source and three sample pages). The
 pages compile in a second pass against the first one, because the front end only sees `[ContentProperty]` of types that are
 in a referenced assembly.

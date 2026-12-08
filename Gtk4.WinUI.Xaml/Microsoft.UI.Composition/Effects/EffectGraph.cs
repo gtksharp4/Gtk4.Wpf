@@ -103,7 +103,13 @@ static class EffectGraph
 	{
 		"Multiply", "Screen", "Darken", "Lighten", "ColorBurn", "LinearBurn", "ColorDodge", "LinearDodge", "Overlay",
 		"SoftLight", "HardLight", "LinearLight", "Difference", "Exclusion", "Subtract", "Division",
+		"VividLight", "PinLight", "HardMix", "Hue", "Saturation", "Color", "Luminosity", "DarkerColor", "LighterColor",
 	};
+
+	/// <summary>The blend modes that decide on the three colour channels together, not one by one.</summary>
+	public static bool IsWholeColorBlend(string mode) =>
+		mode == "Hue" || mode == "Saturation" || mode == "Color" || mode == "Luminosity" || mode == "DarkerColor"
+		|| mode == "LighterColor";
 
 	/// <summary>The compositing modes of <c>CanvasComposite</c> the layer draws.</summary>
 	public static readonly string[] CompositeModes =

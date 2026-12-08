@@ -904,7 +904,7 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `Symbol` | enum | implemented | 198 of 198 |  |
 | `SymbolIcon` | class | implemented | 4 of 4 |  |
 | `SymbolIconSource` | class | implemented | 3 of 3 |  |
-| `TextBlock` | class | partial | 68 of 70 | `Focus`, `GetAlphaMask` |
+| `TextBlock` | class | partial | 69 of 70 | `Focus` |
 | `TextBox` | class | partial | 81 of 85 | `HandwritingView`, `HandwritingViewProperty`, `IsHandwritingViewEnabled`, `IsHandwritingViewEnabledProperty` |
 | `TextBoxBeforeTextChangingEventArgs` | class | implemented | 2 of 2 |  |
 | `TextBoxSelectionChangingEventArgs` | class | implemented | 3 of 3 |  |
