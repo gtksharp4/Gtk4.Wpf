@@ -155,6 +155,7 @@ static partial class CompositionRenderer
 				&& SetBrush(cr, sprite.StrokeBrush, bounds.X, bounds.Y, bounds.Width, bounds.Height, out strokePattern))
 			{
 				SetStroke(cr, sprite);
+				ApplyTrim(cr, sprite.Geometry);
 				cr.Stroke();
 			}
 			else
