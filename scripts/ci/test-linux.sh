@@ -110,7 +110,7 @@ echo "== WinUI tests (real GTK 4 widgets, headless under Xvfb) =="
 # a CI VM (Ubuntu 24.04 restricts unprivileged user namespaces) WebKit cannot start its bubblewrap sandbox and
 # aborts, so the harness (not the product) turns the sandbox off.
 # The host has crashed or hung mid-run on CI (exit 139 / 134, a different test each time, after a stall of 1-6 min).
-# --blame names the test that was running; --blame-hang dumps the process after 2 min in one test, and a crash makes
+# --blame names the test that was running; --blame-hang dumps the process after 5 min in one test, and a crash makes
 # the runtime write a dump. The managed stacks of every thread in those dumps are printed below.
 run_winui_tests() {
   mkdir -p "$PWD/winui-dumps"
@@ -119,7 +119,7 @@ run_winui_tests() {
     WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS=1 \
     xvfb-run -a --server-args="-screen 0 1280x1024x24" \
       dotnet test Gtk4.WinUI.Tests -c Debug --no-build --logger trx --blame \
-        --blame-hang --blame-hang-timeout 2m --blame-hang-dump-type full
+        --blame-hang --blame-hang-timeout 5m --blame-hang-dump-type full
 }
 # The xunit v3 tests run in a child process (bin/.../Gtk4.WinUI.Tests) that --blame-hang does not dump: it dumps only
 # vstest's host. That child has hung mid-run with flat memory and plenty free (run 47657954435). The watchdog samples the
@@ -137,14 +137,16 @@ winui_watchdog() {
     state=$(ps -o times=,rss= -p "$pid" 2>/dev/null) || continue
     echo "$(date +%T) pid=$pid cpu_s+rss_kb=$state" >> winui-memory.log
     if [ "$state" = "$last" ]; then same=$((same + 1)); else same=0; last=$state; fi
-    # Four still samples (40 s) leave time to dump before --blame-hang kills the process at 2 min. The native stacks
-    # come first because gdb is quick; a Heap dump (not Full: 5 GB took too long) gives the managed stacks.
+    # Four still samples (40 s) leave time to dump before --blame-hang kills the process at 5 min. The native stacks
+    # come first; gdb must not fetch debug symbols (Ubuntu sets DEBUGINFOD_URLS, and the downloads outlasted the
+    # stall). A Heap dump (not Full: 5 GB took too long) gives the managed stacks.
     if [ "$same" -ge 4 ] && [ "$dumped" = 0 ]; then
       dumped=1
+      touch winui-dumping
       {
         echo "== WinUI test process $pid idle for 40 s: $(ps -o args= -p "$pid" | cut -c1-160) =="
         echo "== native stacks =="
-        sudo gdb -p "$pid" -batch -ex "thread apply all bt 25" 2>&1 | grep -E "^Thread|^#" | head -n 400
+        sudo env -u DEBUGINFOD_URLS timeout 120 gdb -iex "set debuginfod enabled off" -p "$pid" -batch           -ex "thread apply all bt 25" 2>&1 | grep -E "^Thread|^#" | head -n 400
         echo "== managed stacks =="
         dotnet-dump collect -p "$pid" --type Heap -o "$PWD/winui-dumps/idle.$pid.dmp" 2>&1 | tail -n 3
         [ -f "$PWD/winui-dumps/idle.$pid.dmp" ] &&
@@ -152,6 +154,7 @@ winui_watchdog() {
           head -n 900
         rm -f "$PWD/winui-dumps/idle.$pid.dmp"
       } > winui-idle-stacks.log 2>&1
+      rm -f winui-dumping
     fi
   done
 }
@@ -160,6 +163,8 @@ winui_watchdog &
 watchdog=$!
 winui_failed=0
 run_annotated "Linux WinUI.Tests" run_winui_tests || winui_failed=1
+# Let a dump in progress finish (the process may already be gone) before the watchdog is stopped.
+for _ in $(seq 1 30); do [ -f winui-dumping ] || break; sleep 10; done
 kill "$watchdog" 2>/dev/null || true
 if [ "$winui_failed" = 1 ]; then
   failed=1

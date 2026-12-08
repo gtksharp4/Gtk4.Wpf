@@ -532,7 +532,16 @@ public class WebView2EdgeTests : GtkTestBase
 					Tracks(out last);
 					var m = System.Text.RegularExpressions.Regex.Match(last, @" (\d+)x");
 					return m.Success && int.Parse(m.Groups[1].Value) > firstWidth + 100;
-				}, 8000), "the width did not follow the window: " + last);
+				}, 8000), "the width did not follow the window: " + last + "; " + WindowState());
+
+				// Seen intermittently on the hosted CI runner: the toplevel kept its first size. Say where it was.
+				string WindowState()
+				{
+					GetWindowRect(hwnd, out var wr);
+					var size = window.AppWindow.Size;
+					return $"window {wr.Left},{wr.Top}-{wr.Right},{wr.Bottom}; AppWindow {size.Width}x{size.Height}; "
+						+ $"work area {System.Windows.SystemParameters.WorkArea}";
+				}
 				Assert.True(Pump(() => Tracks(out last), 8000), last);
 
 				web.Visibility = Visibility.Collapsed;
