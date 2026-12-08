@@ -17,6 +17,7 @@ sealed class RichEditTagger
 	const double PointToPixel = 0.75;
 	const int PangoScale = 1024;
 	const double ScriptScale = 0.65;
+	static readonly global::Windows.UI.Color LinkColor = global::Windows.UI.Color.FromArgb(255, 0, 103, 192);
 
 	readonly WpfC.TextBox _box;
 	readonly TextFormatStore _store;
@@ -102,7 +103,7 @@ sealed class RichEditTagger
 	/// <summary>
 	/// The tag of a character format: weight, style, stretch, underline (single for the dotted and dashed kinds, double,
 	/// and the wavy ones as a squiggle), strikethrough, size, family, colours, letter spacing, rise, hidden, small caps and
-	/// (GTK 4.16 and later) all caps. Outline, ProtectedText, Kerning, LanguageTag and TextScript are not drawn.
+	/// (GTK 4.16 and later) all caps. a link is underlined and blue. Outline, ProtectedText, Kerning, LanguageTag and TextScript are not drawn.
 	/// </summary>
 	static Gtk.TextTag? CharTag(CharAttr a, float baseSize)
 	{
@@ -190,6 +191,15 @@ sealed class RichEditTagger
 		if (a.AllCaps == true && (Gtk.Global.MajorVersion > 4 || Gtk.Global.MinorVersion >= 16))
 		{
 			tag.TextTransform = global::Pango.TextTransform.Uppercase;
+			any = true;
+		}
+		if (!string.IsNullOrEmpty(a.Link))
+		{
+			// A link looks like one: underlined, in the hyperlink colour, unless the format says otherwise.
+			if (a.Underline == null)
+				tag.Underline = global::Pango.Underline.Single;
+			if (a.Foreground == null)
+				tag.ForegroundRgba = Rgba(LinkColor);
 			any = true;
 		}
 		return any ? tag : null;

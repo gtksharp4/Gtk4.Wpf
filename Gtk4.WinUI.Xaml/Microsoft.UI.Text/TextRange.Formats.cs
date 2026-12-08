@@ -10,7 +10,7 @@ partial class TextRange
 	/// </summary>
 	public ITextCharacterFormat CharacterFormat
 	{
-		get => new CharacterFormat(new RangeCharTarget(_story.Formats, () => (Start, End)));
+		get => new CharacterFormat(new RangeCharTarget(_story.Formats, () => (Start, End), () => Gravity is RangeGravity.Forward or RangeGravity.Inward));
 		set
 		{
 			if (value == null)

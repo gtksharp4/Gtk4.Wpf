@@ -22,6 +22,15 @@ public interface ITextRange
 
 	int StoryLength { get; }
 
+	/// <summary>Which run an insertion point takes its character format from (see <see cref="RangeGravity"/>).</summary>
+	RangeGravity Gravity { get; set; }
+
+	/// <summary>The link the range carries, as it was set; drawn as a link (underlined, blue) in the box.</summary>
+	string Link { get; set; }
+
+	/// <summary>A copy of the range with its text and formats as a story of its own; setting inserts a copy.</summary>
+	ITextRange FormattedText { get; set; }
+
 	/// <summary>The text of the range, paragraphs separated by CR; setting replaces the range with plain text.</summary>
 	string Text { get; set; }
 

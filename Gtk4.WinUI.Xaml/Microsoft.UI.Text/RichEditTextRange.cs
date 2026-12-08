@@ -34,6 +34,16 @@ public sealed class RichEditTextRange : ITextRange, IEquatable<RichEditTextRange
 
 	public int StoryLength => _inner.StoryLength;
 
+	public RangeGravity Gravity { get => _inner.Gravity; set => _inner.Gravity = value; }
+
+	public string Link { get => _inner.Link; set => _inner.Link = value; }
+
+	public ITextRange FormattedText
+	{
+		get => new RichEditTextRange(_inner.FormattedText);
+		set => _inner.FormattedText = Unwrap(value);
+	}
+
 	public string Text { get => _inner.Text; set => _inner.Text = value; }
 
 	public bool CanPaste(int format) => _inner.CanPaste(format);

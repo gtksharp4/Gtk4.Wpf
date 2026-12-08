@@ -10,7 +10,7 @@ namespace Microsoft.UI.Text;
 /// text it replaces, else of the character before it. The document defaults are overlays under every entry; the
 /// control supplies what lies below them (its font and alignment). No GTK type appears here.
 /// </summary>
-sealed class TextFormatStore
+sealed partial class TextFormatStore
 {
 	readonly List<CharAttr> _chars = new List<CharAttr>();
 	readonly List<ParaAttr> _paras = new List<ParaAttr>();
@@ -140,9 +140,9 @@ sealed class TextFormatStore
 
 	/// <summary>
 	/// The formats a range reads: those of its characters, or, for an insertion point, of the character before it (the
-	/// first one at the start); an empty story has the format of its empty paragraph.
+	/// first one at the start, or the one after it under forward gravity); an empty story has the format of its empty paragraph.
 	/// </summary>
-	internal IEnumerable<CharAttr> ResolvedChars(int start, int end)
+	internal IEnumerable<CharAttr> ResolvedChars(int start, int end, bool following = false)
 	{
 		start = Clamp(start);
 		end = Clamp(end);
@@ -153,7 +153,9 @@ sealed class TextFormatStore
 		}
 		if (start >= end)
 		{
-			yield return ResolveChar(_chars[start > 0 ? start - 1 : 0]);
+			// An insertion point sits between two characters: forward gravity reads the one after it.
+			int index = following ? Math.Min(start, _chars.Count - 1) : start > 0 ? start - 1 : 0;
+			yield return ResolveChar(_chars[index]);
 			yield break;
 		}
 		for (int i = start; i < end; i++)
