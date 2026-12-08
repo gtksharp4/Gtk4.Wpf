@@ -307,10 +307,16 @@ Implemented types whose behaviour has a documented gap:
   `RichEditBox.ClipboardCopyFormat`. `Description` and `HeaderTemplate` of `TextBox`, `RichEditBox` and `PasswordBox` follow
   the `Header` convention: drawn only by a custom `ControlTemplate`. `ProofingMenuFlyout` is always null and
   `GetLinguisticAlternativesAsync` returns an empty list (no spell checker).
-- Not implemented: `TextBlock.GetAlphaMask`, `RichEditTextRange.Link`, `Gravity`, `FormattedText`, `InsertImage`,
-  `TextConstants` (its values are not in the metadata), `TextElement` access keys and key tips (the access key machinery is for
-  `UIElement`), and the focus members of `Hyperlink` (`Focus`, `FocusState`, `GotFocus`, `LostFocus`,
-  `IsTabStop`, `TabIndex`, `XYFocus*`, `ElementSoundMode`).
+- Not implemented: `TextBlock.GetAlphaMask`, `RichEditTextRange.Link`, `Gravity`, `FormattedText`, `InsertImage` (the box holds
+  no links or inline images, and its ranges are positions that do not follow edits, so a gravity would have no effect),
+  `TextConstants` (its values are not in the metadata), and `TextElement` access keys and key tips (the access key machinery
+  is for `UIElement`).
+- `Hyperlink` focus (`Focus`, `FocusState`, `GotFocus`, `LostFocus`, `IsTabStop`): real, through the focus link of the GTK
+  label that shows the links (Tab walks it in document order and GTK draws the focus rectangle). `Focus` steps that navigation to
+  the link, so it needs a shown block; the events and `FocusState` follow Tab, `Focus` and the block losing focus (Tab is seen
+  after the key, in an idle callback). `IsTabStop` false on every link of a block takes the block out of the Tab order, but one
+  link among several cannot be skipped. `TabIndex` and `XYFocus*` are stored (links are visited in document order, and arrows do
+  not move between links); `ElementSoundMode` is stored (no element sounds).
 - `TextHighlighterBase` is an empty `DependencyObject` subclass (the real `TextHighlighter` derives from `Object` in the
   projection). The `XamlRoot` setter of `TextElement` is used only while the element is in no text control.
 - `ChangeCase` of a range maps the text to lower or upper case (invariant culture); `LetterCase` has no toggle value.
