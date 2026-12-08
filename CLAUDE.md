@@ -69,7 +69,7 @@ Build-wide settings live in `Directory.Build.props` / `Environment.Build.props`:
 - Versions come from GitInfo + `Version.targets`.
 
 ## Tests
-
+The suites below (the three UWP ones are described again under "UWP layer"), all **xUnit v3 on `net10.0`**, run with `dotnet test`. Counts are test cases from a run (theory rows
 The suites below (the UWP ones, `Gtk4.Uwp.Tests`, `Gtk4.Uwp.Conformance.Tests` and `Gtk4.Uwp.Testing.Tests`, are under "UWP layer"), all **xUnit v3 on `net10.0`**, run with `dotnet test`. Counts are test cases from a run (theory rows
 included). `tools/WinUICensus.Tests` (the census tool, not in the solution) also runs in CI:
 
@@ -77,15 +77,18 @@ included). `tools/WinUICensus.Tests` (the census tool, not in the solution) also
 |---|---|---|---|
 | `Gtk4.WindowsBase.Tests` | ~330 | no | DP / routed-event / property system |
 | `Gtk4.MarkupCompiler.Tests` | ~880 | no | XAML → `InitializeComponent` code generation |
-| `Gtk4.Wpf.ProjectConverter.Tests` | ~160 | no GTK | csproj rewrite, plus MSBuild target tests that spawn a nested `dotnet build` (needs a working SDK on PATH) |
-| `Gtk4.PresentationFramework.Tests` | ~7,000 | **yes** | controls, binding, themes — on **real GTK 4 widgets**; a full run on Windows can hit an intermittent native crash of the test host, see "Known flakes and the host crash" |
-| `Gtk4.Wpf.Testing.Tests` | ~110 | **yes** | the driver itself, plus UI tests of `Gtk4.WpfSample` and 17 official WPF-Samples compiled in process (the build needs the `WPF-Samples` submodule) |
+| `Gtk4.Wpf.ProjectConverter.Tests` | ~270 | no GTK | csproj rewrite, plus MSBuild target tests that spawn a nested `dotnet build` (needs a working SDK on PATH) |
+| `Gtk4.PresentationFramework.Tests` | ~7,600 | **yes** | controls, binding, themes — on **real GTK 4 widgets**; a full run on Windows can hit an intermittent native crash of the test host, see "Known flakes and the host crash" |
+| `Gtk4.Wpf.Testing.Tests` | ~115 | **yes** | the driver itself, plus UI tests of `Gtk4.WpfSample` and 17 official WPF-Samples compiled in process (the build needs the `WPF-Samples` submodule) |
 | `Gtk4.Integration.Tests` | few | yes | end-to-end: add `Gtk4.Wpf` to the embedded WPF sample, or `Gtk4.WinUI` to the `dotnet new winui` template, build (converts), run, detect the window |
-| `Gtk4.WinUI.Foundation.Tests` | ~125 | no GTK | the WinUI surface against the real Windows App SDK 2.7.0 metadata (MetadataLoadContext): conformance (kinds, bases, signatures, enum values, sealedness), the purity rule (no public signature mentions WindowsBase/PresentationFramework/GtkSharp types), the census completeness gate, the generated support matrix, plus the Foundation types (storage, formatters, dispatcher queue) |
-| `Gtk4.WinUI.Tests` | ~860 | **yes** | WinUI controls, binding, templates, navigation, dialogs on **real GTK 4 widgets**; the pixel ratchet against real WinUI captures; corpus pages compiled in process (skip without the `samples/` submodules) |
-| `Gtk4.WinUI.MarkupCompiler.Tests` | ~150 | no GTK | the WinUI XAML front end: generator output, Roslyn compile against the real runtime, framework dispatch |
-| `Gtk4.WinUI.Testing.Tests` | ~36 | **yes** | the WinUI UI test driver and automation peers: a catalog page, custom peers, the template app (`Gtk4.WinUISample`) |
+| `Gtk4.WinUI.Foundation.Tests` | ~580 | no GTK | the WinUI surface against the real Windows App SDK 2.7.0 metadata (MetadataLoadContext): conformance (kinds, bases, signatures, enum values, sealedness), the purity rule (no public signature mentions WindowsBase/PresentationFramework/GtkSharp types), the census completeness gate, the generated support matrix, plus the Foundation types (storage, formatters, dispatcher queue) |
+| `Gtk4.WinUI.Tests` | ~3,300 | **yes** | WinUI controls, binding, templates, navigation, dialogs on **real GTK 4 widgets**; the pixel ratchet against real WinUI captures; corpus pages compiled in process (skip without the `samples/` submodules) |
+| `Gtk4.WinUI.MarkupCompiler.Tests` | ~270 | no GTK | the WinUI XAML front end: generator output, Roslyn compile against the real runtime, framework dispatch |
+| `Gtk4.WinUI.Testing.Tests` | ~54 | **yes** | the WinUI UI test driver and automation peers: a catalog page, custom peers, the template app (`Gtk4.WinUISample`) |
 | `Gtk4.Wpf.Conformance.Tests` | 3 | no GTK | the WPF layer's public API against the real `Microsoft.WindowsDesktop.App.Ref` assemblies; new drift fails (in the solution, and run by all three CI scripts) |
+| `Gtk4.Uwp.Tests` | ~146 | **yes** | the UWP surface on real GTK 4 widgets (app model, shell, controls, services, deferred load, WinUI 2) and corpus pages, sample projects and the 99 WinUI 2 Gallery pages compiled in process (those skip without the `samples/` submodules: 17 skips) |
+| `Gtk4.Uwp.Testing.Tests` | ~36 | **yes** | the UWP UI test driver over the Blank App and a catalog page, plus `ShellAppTests` over `Gtk4.UwpShellSample` (navigation, back, theme, suspend and restore) |
+| `Gtk4.Uwp.Conformance.Tests` | ~68 | no GTK | `Gtk4.Uwp.Xaml` and `Gtk4.Uwp.WinUI2` against the real UWP and WinUI 2 metadata, the source rewriter and its keep mode, the census gate, the generated matrices, package independence |
 
 ```powershell
 dotnet test Gtk4.Wpf.sln                              # everything
@@ -243,6 +246,7 @@ the docs are listed in [`docs/ReadMe.md`](docs/ReadMe.md) (section "UWP layer").
 | `tools/Gtk4.Uwp.BuildTasks` | netstandard2.0 | The MSBuild task (`MapSourcesTask`) and the token-based source rewriter. Build tool, never shipped. |
 | `Gtk4.Uwp` | package `Gtk4.Uwp` | The one-package drop-in, like `Gtk4.WinUI`: `Gtk4.Uwp.props` defaults `Gtk4Framework=Uwp`; `Gtk4.Uwp.targets` runs the converter (`--framework Uwp`, exit code 10 = rewritten, build again), copies `Content` and `.resw` to the output and scans for `GTK4UWP001`. References `Gtk4.Uwp.Xaml`, `Gtk4.WinUI.Foundation`, the engine and the markup compiler, **never `Gtk4.WinUI.Xaml`** (an app takes one XAML layer). |
 | `Gtk4.UwpSample` | net10.0 | The Blank App (sources of the classic template, project in converted form) compiled through the layer. |
+| `Gtk4.UwpShellSample` | net10.0 | A Template Studio style shell written new (not a Microsoft template): `NavigationView` and a content `Frame` (Home, a list/detail page bound to an `ObservableCollection`, Settings with a persisted theme and an About section), back through `SystemNavigationManager`, and `Suspending`/`PreviousExecutionState` save and restore of the navigation state. Driven by `Gtk4.Uwp.Testing.Tests/ShellAppTests.cs`; `scripts/uwp/shell-tests-linux.sh` runs them in a container, and `test-linux.sh` / `test-macos.sh` have their own annotated shell-test step (macOS not run). |
 | `Gtk4.Uwp.WinUI2` | net10.0 | WinUI 2 (`Microsoft.UI.Xaml` 2.8.7, "muxc") for UWP apps: a third compilation of the shared `Gtk4.WinUI.Xaml` sources through the "keep" mode of the map, only the types of `docs/uwp/winui2-keep-list.txt` (all 231 public winmd types), keeping their `Microsoft.UI.Xaml.*` names over the `Windows.UI.Xaml` bases of `Gtk4.Uwp.Xaml`. Packed into `Gtk4.Uwp`. See `docs/uwp/winui2.md`. |
 | `Gtk4.Wpf.ProjectConverter` (tool) | net10.0 | Also packed as the .NET tool `Gtk4.ProjectConverter` (command `gtk4-convert`): `dotnet tool install` + `dotnet tool run gtk4-convert --framework Uwp App.csproj` converts a classic UWP project (or any project) without Visual Studio, on any OS. Exit code 10 = rewritten. |
 | `Gtk4.Uwp.Tests`, `Gtk4.Uwp.Conformance.Tests` | net10.0 | Real-GTK tests of the UWP surface (app model, shell, controls, services, WinUI 2, deferred load, corpus pages and sample projects compiled in process); the no-GTK conformance (UWP and WinUI 2 against the real metadata), rewriter, census and package-independence suites. |
@@ -271,7 +275,7 @@ Rules:
   (Linux container; its classic phase converts with the tool).
   Accepted differences each carry a reason after " ## " (`KnownDifferenceReasonTests`). The census tool runs with `--framework Uwp`;
   the WinUI 2 keep list is [`docs/uwp/winui2-keep-list.txt`](docs/uwp/winui2-keep-list.txt) and `Gtk4.Uwp.WinUI2` is checked against the 2.8.7 winmd by `WinUI2ConformanceTests`.
-- **Corpus.** `scripts/uwp/measure-corpus.{ps1,sh}` convert, build and smoke-run corpus projects (Docker Xvfb) into [`docs/uwp/samples-coverage.md`](docs/uwp/samples-coverage.md); `Gtk4.Uwp.Tests/Samples` compiles corpus pages in process and skips without the submodules. Reference captures and a UWP pixel ratchet are deferred ([`docs/uwp/fidelity.md`](docs/uwp/fidelity.md)).
+- **Corpus.** `scripts/uwp/measure-corpus.{ps1,sh}` convert, build and smoke-run corpus projects (Docker Xvfb) into [`docs/uwp/samples-coverage.md`](docs/uwp/samples-coverage.md); `Gtk4.Uwp.Tests/Samples` compiles corpus pages in process and skips without the submodules. Reference captures and a UWP pixel ratchet are deferred ([`docs/uwp/fidelity.md`](docs/uwp/fidelity.md)). `WinUI2GalleryTests` compiles the 99 WinUI 2 Gallery ControlPages unmodified and records each outcome in [`docs/uwp/winui2-gallery.txt`](docs/uwp/winui2-gallery.txt) (a regression fails, an improvement must be recorded with `GTK4_UPDATE_WINUI2_GALLERY=1`). `Gtk4.UwpShellSample` is the phase 2 shell app (see its row above).
 
 ## WPF conformance
 
