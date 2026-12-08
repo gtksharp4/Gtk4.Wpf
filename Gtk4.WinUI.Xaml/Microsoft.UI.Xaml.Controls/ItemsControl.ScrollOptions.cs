@@ -11,8 +11,8 @@ namespace Microsoft.UI.Xaml.Controls;
 /// </summary>
 public partial class ItemsControl
 {
-	WpfC.ScrollBarVisibility _hostHorizontalDefault;
-	WpfC.ScrollBarVisibility _hostVerticalDefault;
+	ScrollBarVisibility _hostHorizontalDefault;
+	ScrollBarVisibility _hostVerticalDefault;
 	bool _hostDefaultsRead;
 	bool _hostHorizontalSet;
 	bool _hostVerticalSet;
@@ -29,8 +29,8 @@ public partial class ItemsControl
 		if (!_hostDefaultsRead)
 		{
 			_hostDefaultsRead = true;
-			_hostHorizontalDefault = scroller.HorizontalScrollBarVisibility;
-			_hostVerticalDefault = scroller.VerticalScrollBarVisibility;
+			_hostHorizontalDefault = (ScrollBarVisibility)(int)scroller.HorizontalScrollBarVisibility;
+			_hostVerticalDefault = (ScrollBarVisibility)(int)scroller.VerticalScrollBarVisibility;
 		}
 		if (dp == ScrollViewer.HorizontalScrollBarVisibilityProperty)
 			_hostHorizontalSet = true;
@@ -38,11 +38,11 @@ public partial class ItemsControl
 			_hostVerticalSet = true;
 		if (dp == ScrollViewer.HorizontalScrollBarVisibilityProperty || dp == ScrollViewer.HorizontalScrollModeProperty)
 			scroller.HorizontalScrollBarVisibility = ScrollViewer.Effective(
-				_hostHorizontalSet ? ScrollViewer.GetHorizontalScrollBarVisibility(this) : (ScrollBarVisibility)(int)_hostHorizontalDefault,
+				_hostHorizontalSet ? ScrollViewer.GetHorizontalScrollBarVisibility(this) : _hostHorizontalDefault,
 				ScrollViewer.GetHorizontalScrollMode(this));
 		else if (dp == ScrollViewer.VerticalScrollBarVisibilityProperty || dp == ScrollViewer.VerticalScrollModeProperty)
 			scroller.VerticalScrollBarVisibility = ScrollViewer.Effective(
-				_hostVerticalSet ? ScrollViewer.GetVerticalScrollBarVisibility(this) : (ScrollBarVisibility)(int)_hostVerticalDefault,
+				_hostVerticalSet ? ScrollViewer.GetVerticalScrollBarVisibility(this) : _hostVerticalDefault,
 				ScrollViewer.GetVerticalScrollMode(this));
 		else if (dp == ScrollViewer.IsScrollInertiaEnabledProperty)
 		{
