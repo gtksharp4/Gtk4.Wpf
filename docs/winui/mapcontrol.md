@@ -60,8 +60,8 @@ Map.MapServiceErrorOccurred += (s, e) => Debug.WriteLine(e.DiagnosticMessage);
 
 ## Tests
 
-`Gtk4.WinUI.Tests/MapControlTests.cs` serves a stand-in for the Azure Maps SDK from a local folder through the engine's
-virtual host mapping (the internal `MapControl.SdkFolderOverride` seam), so no test uses the network or a key. The
+`Gtk4.WinUI.Tests/MapControlTests.cs` inlines a stand-in for the Azure Maps SDK, read from a local folder, into the page
+(the internal `MapControl.SdkFolderOverride` seam), so no test uses the network or a key. The
 tests drive center, zoom, controls, layers, markers, clicks, pan and the error paths on the real engine and skip where
 none is installed unless `GTK4_REQUIRE_WEBVIEW=1`. They cannot show that the real Azure Maps SDK accepts the calls the
 page makes (`Map`, `setCamera`, `getCamera`, `controls`, `markers`, `HtmlMarker`, `events`): that needs a key.

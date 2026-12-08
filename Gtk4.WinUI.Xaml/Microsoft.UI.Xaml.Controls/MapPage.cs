@@ -8,22 +8,27 @@ static class MapPage
 	const string AzureScript = "https://atlas.microsoft.com/sdk/javascript/mapcontrol/3/atlas.min.js";
 	const string AzureStyle = "https://atlas.microsoft.com/sdk/javascript/mapcontrol/3/atlas.min.css";
 
-	/// <summary>The HTML for <paramref name="token"/>; <paramref name="testSdk"/> loads the SDK from the test host.</summary>
-	public static string Build(string token, bool testSdk)
+	/// <summary>
+	/// The HTML for <paramref name="token"/>. A non-null <paramref name="testSdkSource"/> (test seam; empty means no
+	/// SDK) is inlined instead of the Azure Maps script, because not every engine maps absolute subresource URLs.
+	/// </summary>
+	public static string Build(string token, string? testSdkSource)
 	{
-		string script = testSdk ? "https://" + MapControl.SdkTestHost + "/atlas.min.js" : AzureScript;
-		string style = testSdk ? string.Empty : "<link rel=\"stylesheet\" href=\"" + AzureStyle + "\">";
+		string scriptTag = testSdkSource == null
+			? "<script src=\"" + AzureScript + "\"></script>"
+			: "<script>" + testSdkSource.Replace("</script", "<\\/script") + "</script>";
+		string style = testSdkSource != null ? string.Empty : "<link rel=\"stylesheet\" href=\"" + AzureStyle + "\">";
 		return Template
 			.Replace("@@STYLE@@", style)
-			.Replace("@@SCRIPT@@", script)
-			.Replace("@@TOKEN@@", JsonSerializer.Serialize(token));
+			.Replace("@@TOKEN@@", JsonSerializer.Serialize(token))
+			.Replace("@@SCRIPTTAG@@", scriptTag);
 	}
 
 	const string Template = @"<!DOCTYPE html>
 <html><head><meta charset=""utf-8"">
 @@STYLE@@
 <style>html,body,#map{margin:0;padding:0;width:100%;height:100%;overflow:hidden}</style>
-<script src=""@@SCRIPT@@"" onerror=""window.__sdkFailed=true""></script>
+@@SCRIPTTAG@@
 </head><body><div id=""map""></div>
 <script>
 (function () {

@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
-using System.Globalization;
 using System.Text.Json;
 using System.Threading.Tasks;
 using global::Windows.Devices.Geolocation;
@@ -24,12 +23,13 @@ namespace Microsoft.UI.Xaml.Controls;
 /// </summary>
 public partial class MapControl : Control
 {
-	// The page is served by NavigateToString; a test replaces the Azure Maps SDK with a page of its own, which the
-	// engines serve from this host name.
-	internal const string SdkTestHost = "gtk4-map-sdk.local";
+	// The page is served by NavigateToString; a test replaces the Azure Maps SDK with a script of its own, which is
+	// inlined into the page.
 
 	/// <summary>Test seam: a folder with an <c>atlas.min.js</c> that stands in for the Azure Maps SDK.</summary>
 	internal static string? SdkFolderOverride { get; set; }
+
+	const string TokenNotSet = "MapServiceToken is not set: the Azure Maps web control needs a subscription key.";
 
 	readonly WebView2 _web = new WebView2();
 	readonly ObservableCollection<MapLayer> _defaultLayers = new ObservableCollection<MapLayer>();
@@ -123,7 +123,7 @@ public partial class MapControl : Control
 			return;
 		if (string.IsNullOrEmpty(MapServiceToken))
 		{
-			RaiseError("MapServiceToken is not set: the Azure Maps web control needs a subscription key.");
+			RaiseError(TokenNotSet);
 			return;
 		}
 		_starting = true;
@@ -151,9 +151,11 @@ public partial class MapControl : Control
 			if (!e.IsSuccess)
 				RaiseError("The map page failed to load (" + e.WebErrorStatus + ").");
 		};
-		if (SdkFolderOverride != null)
-			core.SetVirtualHostNameToFolderMapping(
-				SdkTestHost, SdkFolderOverride, CoreWebView2HostResourceAccessKind.Allow);
+		if (string.IsNullOrEmpty(MapServiceToken))
+		{
+			RaiseError(TokenNotSet);
+			return;
+		}
 		LoadPage();
 	}
 
@@ -161,7 +163,13 @@ public partial class MapControl : Control
 	{
 		_pageReady = false;
 		_loadedToken = MapServiceToken;
-		_web.NavigateToString(MapPage.Build(MapServiceToken, SdkFolderOverride != null));
+		string? sdk = null;
+		if (SdkFolderOverride != null)
+		{
+			string file = global::System.IO.Path.Combine(SdkFolderOverride, "atlas.min.js");
+			sdk = global::System.IO.File.Exists(file) ? global::System.IO.File.ReadAllText(file) : string.Empty;
+		}
+		_web.NavigateToString(MapPage.Build(MapServiceToken, sdk));
 	}
 
 	void OnTokenChanged()
@@ -173,7 +181,7 @@ public partial class MapControl : Control
 				_pageReady = false;
 				_loadedToken = MapServiceToken;
 				_web.NavigateToString("<html><body></body></html>");
-				RaiseError("MapServiceToken is not set: the Azure Maps web control needs a subscription key.");
+				RaiseError(TokenNotSet);
 			}
 			else
 				LoadPage();
@@ -247,24 +255,26 @@ public partial class MapControl : Control
 		{
 			w.WriteStartObject();
 			var center = Center;
-			if (center != null)
+			if (center != null && double.IsFinite(center.Position.Latitude)
+				&& double.IsFinite(center.Position.Longitude))
 			{
 				w.WriteNumber("lat", center.Position.Latitude);
 				w.WriteNumber("lon", center.Position.Longitude);
 			}
-			w.WriteNumber("zoom", ZoomLevel);
+			if (double.IsFinite(ZoomLevel))
+				w.WriteNumber("zoom", ZoomLevel);
 			w.WriteBoolean("controls", InteractiveControlsVisible);
 			w.WriteStartArray("markers");
-			int next = 0;
 			foreach (var layer in Layers ?? (IList<MapLayer>)Array.Empty<MapLayer>())
 			{
 				if (layer == null)
 					continue;
 				foreach (var element in layer.DrawnElements)
 				{
-					if (element == null || !element.TryGetMarker(out double lat, out double lon))
+					if (element == null || !element.TryGetMarker(out double lat, out double lon)
+						|| !double.IsFinite(lat) || !double.IsFinite(lon))
 						continue;
-					string id = "m" + (next++).ToString(CultureInfo.InvariantCulture);
+					string id = element.MarkerId;
 					_markerIds[id] = (layer, element);
 					w.WriteStartObject();
 					w.WriteString("id", id);
@@ -325,7 +335,7 @@ public partial class MapControl : Control
 			{
 				if (lat >= -90 && lat <= 90)
 					Center = new Geopoint(new BasicGeoposition(
-						lat, Math.Max(-180, Math.Min(180, lon)), 0));
+						lat, ((lon + 180) % 360 + 360) % 360 - 180, 0));
 			}
 			if (Math.Abs(ZoomLevel - zoom) > 1e-6)
 				ZoomLevel = zoom;

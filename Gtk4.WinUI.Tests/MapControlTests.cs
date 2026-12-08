@@ -16,7 +16,7 @@ namespace Gtk4.WinUI.Tests;
 
 /// <summary>
 /// <c>MapControl</c> and the <c>Map*</c> types. The map page loads a stand-in for the Azure Maps SDK from a local
-/// folder (the <c>MapControl.SdkFolderOverride</c> seam, served through the engine's virtual host mapping), so the
+/// folder (the <c>MapControl.SdkFolderOverride</c> seam, inlined into the page), so the
 /// tests use no network. The tests with a real engine skip where none is installed, unless GTK4_REQUIRE_WEBVIEW=1.
 /// </summary>
 public class MapControlTests : GtkTestBase
@@ -184,6 +184,19 @@ var atlas = (function () {
 				return false;
 			}
 		}, timeoutMs);
+	}
+
+	[Fact]
+	public void A_non_finite_zoom_is_stored_and_does_not_throw_when_the_page_is_ready()
+	{
+		Run(() =>
+		{
+			using var rig = OpenReady();
+			rig.Map.ZoomLevel = double.NaN;
+			Assert.True(double.IsNaN(rig.Map.ZoomLevel));
+			rig.Map.ZoomLevel = 5;
+			Assert.True(PumpState(rig, s => s.GetProperty("zoom").GetDouble() == 5));
+		});
 	}
 
 	[Fact]

@@ -13,6 +13,11 @@ namespace Microsoft.UI.Xaml.Controls;
 /// </summary>
 public class MapElement : DependencyObject
 {
+	static long _nextId;
+
+	/// <summary>A stable id for the page, unique for the element's lifetime.</summary>
+	internal string MarkerId { get; } = "m" + global::System.Threading.Interlocked.Increment(ref _nextId);
+
 	internal MapElement()
 	{
 	}
