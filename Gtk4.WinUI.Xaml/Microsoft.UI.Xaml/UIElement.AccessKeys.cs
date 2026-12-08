@@ -6,9 +6,9 @@ namespace Microsoft.UI.Xaml;
 
 /// <summary>
 /// The access key, key tip and accelerator placement properties and the access key events; see
-/// <see cref="AccessKeyManager"/> for how display mode finds and invokes the elements. The KeyTip* and
-/// KeyboardAcceleratorPlacement* properties are stored for the app: the layer draws no key tips and no accelerator
-/// text of its own on a plain element.
+/// <see cref="AccessKeyManager"/> for how display mode finds and invokes the elements. The KeyTip* properties place
+/// and offset the key tip the layer draws; the KeyboardAcceleratorPlacement* properties are stored for the app: the
+/// layer draws no accelerator text of its own on a plain element.
 /// </summary>
 public partial class UIElement
 {
