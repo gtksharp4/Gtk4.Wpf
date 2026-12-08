@@ -255,7 +255,7 @@ public partial class CalendarView
 	}
 
 	public static DependencyProperty CalendarItemBorderThicknessProperty { get; } = DependencyProperty.Register(
-		nameof(CalendarItemBorderThickness), typeof(Thickness), typeof(CalendarView), new PropertyMetadata(new Thickness(1)));
+		nameof(CalendarItemBorderThickness), typeof(Thickness), typeof(CalendarView), new PropertyMetadata(new Thickness(2)));
 
 	public Thickness CalendarItemBorderThickness
 	{

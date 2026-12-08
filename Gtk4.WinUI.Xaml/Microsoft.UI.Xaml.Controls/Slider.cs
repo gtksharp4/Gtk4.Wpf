@@ -11,6 +11,7 @@ public partial class Slider : RangeBase
 	public Slider()
 	{
 		ApplyFluentLook(ThemeResources.LookupTheme);
+		InitThumbToolTip();
 	}
 
 	public static DependencyProperty OrientationProperty { get; } = DependencyProperty.Register(
@@ -81,7 +82,7 @@ public partial class Slider : RangeBase
 		set => SetValue(HeaderProperty, value);
 	}
 
-	/// <summary>Stored; the thumb tooltip needs the control template.</summary>
+	/// <summary>Whether the thumb tooltip shows while the user moves the thumb (see Slider.ThumbToolTip.cs).</summary>
 	public bool IsThumbToolTipEnabled
 	{
 		get => (bool)GetValue(IsThumbToolTipEnabledProperty);

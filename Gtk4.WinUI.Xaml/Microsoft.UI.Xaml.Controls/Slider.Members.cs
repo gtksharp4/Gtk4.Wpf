@@ -36,7 +36,7 @@ public partial class Slider
 		set => SetValue(IntermediateValueProperty, value);
 	}
 
-	/// <summary>Stored: the layer shows no thumb tooltip (see <see cref="IsThumbToolTipEnabled"/>), so nothing converts.</summary>
+	/// <summary>Converts the value shown in the thumb tooltip (see <see cref="IsThumbToolTipEnabled"/>).</summary>
 	public IValueConverter ThumbToolTipValueConverter
 	{
 		get => (IValueConverter)GetValue(ThumbToolTipValueConverterProperty);
@@ -48,6 +48,7 @@ public partial class Slider
 	{
 		_userSnapped = snapped;
 		IntermediateValue = global::System.Math.Max(Minimum, global::System.Math.Min(Maximum, raw));
+		ShowThumbToolTip(snapped);
 	}
 
 	protected override void OnValueChanged(double oldValue, double newValue)
