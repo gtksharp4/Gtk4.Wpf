@@ -298,7 +298,12 @@ Implemented types whose behaviour has a documented gap:
   Ctrl+Shift+Z are handled in PreviewKeyDown and a `Text` set from code clears the history), `CharacterCasing`,
   `GetRectFromCharacterIndex`, `SelectionHighlightColor` and `SelectionHighlightColorWhenNotFocused` on `TextBox` and
   `RichEditBox` (a CSS provider on the GTK text child), `Language` and `Run.FlowDirection`, `PasswordBox.SelectAll`, and the
-  `RichEditTextRange` / `RichEditTextDocument` members (clipboard, `GetPoint`, `GetRect`, `GetRangeFromPoint`, undo, `ChangeCase`).
+  `RichEditTextRange` / `RichEditTextDocument` members (clipboard, `GetPoint`, `GetRect`, `GetRangeFromPoint`, undo, `ChangeCase`,
+  `FormattedText` as a detached copy of the text and formats, `Link` stored per character and drawn underlined and blue, and
+  `Gravity`, which only picks the run an empty range reads its character format from (Inward follows the start's forward gravity, Outward reads backward: a reading of the
+  documentation, not checked against WinUI): ranges do not follow edits made through
+  other ranges, so a gravity has no other effect; the box does not open a link on click), and the access keys of `TextElement`
+  (they join the display mode of `UIElement.AccessKey`; a `Hyperlink` clicks, any other text element only raises `AccessKeyInvoked`).
   Two GTK limits: the position of a character in a single-line box is estimated when the text is scrolled (GTK does not
   expose the scroll offset; the caret is taken as at the right edge), and a multi-line box loses its selection when a
   single-line entry takes the focus (GTK, seen in the pixel tests), and on Linux (X11) so does a single-line box, so no
@@ -311,11 +316,10 @@ Implemented types whose behaviour has a documented gap:
   `RichEditTextDocument.DefaultTabStop`, `AlignmentIncludesTrailingWhitespace`, `IgnoreTrailingCharacterSpacing`,
   `RichEditBox.ClipboardCopyFormat`. `Description` and `HeaderTemplate` of `TextBox`, `RichEditBox` and `PasswordBox` follow
   the `Header` convention: drawn only by a custom `ControlTemplate`. `ProofingMenuFlyout` is always null and
-  `GetLinguisticAlternativesAsync` returns an empty list (no spell checker).
-- Not implemented: `RichEditTextRange.Link`, `Gravity`, `FormattedText`, `InsertImage` (the box holds
-  no links or inline images, and its ranges are positions that do not follow edits, so a gravity would have no effect),
-  `TextConstants` (its values are not in the metadata), and `TextElement` access keys and key tips (the access key machinery
-  is for `UIElement`).
+  `GetLinguisticAlternativesAsync` returns an empty list (no spell checker). The `KeyTip*` members of `TextElement` are stored,
+  as on `UIElement`: the layer draws no key tips.
+- Not implemented: `RichEditTextRange.InsertImage` (the box holds no inline images) and `TextConstants` (its values are not
+  in the metadata).
 - `Hyperlink` focus (`Focus`, `FocusState`, `GotFocus`, `LostFocus`, `IsTabStop`): real, through the focus link of the GTK
   label that shows the links (Tab walks it in document order and GTK draws the focus rectangle). `Focus` steps that navigation to
   the link, so it needs a shown block; the events and `FocusState` follow Tab, `Focus` and the block losing focus (Tab is seen

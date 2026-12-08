@@ -197,7 +197,7 @@ public sealed partial class Hyperlink
 			ApplyIsTabStop();
 			return false;
 		}
-		return dp != FocusStateProperty && dp != TabIndexProperty && dp != ElementSoundModeProperty
+		return !IsAccessKeyMember(dp) && dp != FocusStateProperty && dp != TabIndexProperty && dp != ElementSoundModeProperty
 			&& dp != XYFocusUpProperty && dp != XYFocusDownProperty && dp != XYFocusLeftProperty
 			&& dp != XYFocusRightProperty && dp != XYFocusUpNavigationStrategyProperty
 			&& dp != XYFocusDownNavigationStrategyProperty && dp != XYFocusLeftNavigationStrategyProperty

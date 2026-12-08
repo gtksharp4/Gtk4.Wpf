@@ -5,9 +5,9 @@ namespace Microsoft.UI.Text;
 
 /// <summary>
 /// The range that <see cref="RichEditTextDocument.GetRange"/> and <c>GetRangeFromPoint</c> return: every member of
-/// <see cref="ITextRange"/> over the plain text and the formats of the control (see the interface). FormattedText, Link,
-/// Gravity and InsertImage of the real range are not present: the control holds no rich text objects, links or inline
-/// images.
+/// <see cref="ITextRange"/> over the plain text and the formats of the control (see the interface). InsertImage of the real
+/// range is not present: the control holds no inline images. Gravity, Link and FormattedText are described on the
+/// interface.
 /// </summary>
 public sealed class RichEditTextRange : ITextRange, IEquatable<RichEditTextRange>
 {
@@ -33,6 +33,16 @@ public sealed class RichEditTextRange : ITextRange, IEquatable<RichEditTextRange
 	public int StartPosition { get => _inner.StartPosition; set => _inner.StartPosition = value; }
 
 	public int StoryLength => _inner.StoryLength;
+
+	public RangeGravity Gravity { get => _inner.Gravity; set => _inner.Gravity = value; }
+
+	public string Link { get => _inner.Link; set => _inner.Link = value; }
+
+	public ITextRange FormattedText
+	{
+		get => new RichEditTextRange(_inner.FormattedText);
+		set => _inner.FormattedText = Unwrap(value);
+	}
 
 	public string Text { get => _inner.Text; set => _inner.Text = value; }
 

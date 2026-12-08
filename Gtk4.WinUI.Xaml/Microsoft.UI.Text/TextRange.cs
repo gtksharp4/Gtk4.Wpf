@@ -144,7 +144,7 @@ partial class TextRange : ITextRange
 		Set(position, position);
 	}
 
-	public ITextRange GetClone() => new TextRange(_story, Start, End);
+	public ITextRange GetClone() => new TextRange(_story, Start, End) { Gravity = Gravity };
 
 	public bool IsEqual(ITextRange range) =>
 		range != null && range.StartPosition == StartPosition && range.EndPosition == EndPosition;

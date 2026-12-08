@@ -52,6 +52,9 @@ sealed record CharAttr
 
 	public TextScript? Script { get; init; }
 
+	/// <summary>The link a range carries (ITextRange.Link), as it was set; null or empty for no link.</summary>
+	public string? Link { get; init; }
+
 	/// <summary>This attribute where set, else <paramref name="below"/>.</summary>
 	public CharAttr Over(CharAttr below) => new CharAttr
 	{
@@ -76,6 +79,7 @@ sealed record CharAttr
 		Foreground = Foreground ?? below.Foreground,
 		Background = Background ?? below.Background,
 		Script = Script ?? below.Script,
+		Link = Link ?? below.Link,
 	};
 
 	public static readonly CharAttr None = new CharAttr();
