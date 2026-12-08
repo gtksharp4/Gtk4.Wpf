@@ -19,6 +19,15 @@ static class NamespaceMapGenerator
 		["Microsoft.UI.Input.PhysicalKeyStatus"] = "Windows.UI.Core.CorePhysicalKeyStatus",
 	};
 
+	// WinUI types that share their name with a UWP type of another API: the WinUI MapControl is the Azure Maps web control,
+	// UWP's Windows.UI.Xaml.Controls.Maps.MapControl is a different (Bing) API, so the WinUI types have no twin.
+	static readonly HashSet<string> NoTwin = new HashSet<string>(StringComparer.Ordinal)
+	{
+		"Microsoft.UI.Xaml.Controls.MapControl", "Microsoft.UI.Xaml.Controls.MapElement",
+		"Microsoft.UI.Xaml.Controls.MapElementClickEventArgs", "Microsoft.UI.Xaml.Controls.MapElementsLayer",
+		"Microsoft.UI.Xaml.Controls.MapIcon", "Microsoft.UI.Xaml.Controls.MapLayer",
+	};
+
 	// (WinUI namespace, UWP targets, applies to sub-namespaces). The first target that holds the type wins.
 	static readonly (string From, string[] To, bool Tree)[] Rules =
 	{
@@ -68,6 +77,11 @@ static class NamespaceMapGenerator
 			}
 			string ns = full.Substring(0, dot);
 			string name = full.Substring(dot + 1);
+			if (NoTwin.Contains(full))
+			{
+				only.Add(full);
+				continue;
+			}
 			if (OnlyPrefixes.Any(p => ns.StartsWith(p, StringComparison.Ordinal)))
 			{
 				only.Add(full);

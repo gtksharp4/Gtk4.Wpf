@@ -14,6 +14,8 @@
       
       <GtkUwpExclude Include="$(GtkUwpSharedRoot)Microsoft.Web.WebView2.Core/**" />
       <GtkUwpExclude Include="$(GtkUwpSharedRoot)Microsoft.Windows.Storage.Pickers/**" />
+      <!-- The page of MapControl (the other Map files are in excluded-files.txt: the WinUI Map types have no UWP twin) -->
+      <GtkUwpExclude Include="$(GtkUwpSharedRoot)Microsoft.UI.Xaml.Controls/MapPage.cs" />
       <GtkUwpExclude Include="$(GtkUwpSharedRoot)Microsoft.UI.Composition/ICompositionSupportsSystemBackdrop.cs" />
       <GtkUwpExclude Include="$(GtkUwpSharedRoot)Microsoft.UI.Composition/WindowBackdropTarget.cs" />
       <GtkUwpExclude Include="$(GtkUwpSharedRoot)Platform/GLibNotificationBackend.cs" />

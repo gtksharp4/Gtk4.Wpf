@@ -104,6 +104,8 @@ Microsoft.UI.Xaml.Controls/ItemsView.Transitions.cs
 Microsoft.UI.Xaml.Controls/ItemsView.cs
 Microsoft.UI.Xaml.Controls/Layout.cs
 Microsoft.UI.Xaml.Controls/LinedFlowLayout.cs
+Microsoft.UI.Xaml.Controls/MapControl.cs
+Microsoft.UI.Xaml.Controls/MapElements.cs
 Microsoft.UI.Xaml.Controls/NumberBox.Members.cs
 Microsoft.UI.Xaml.Controls/NumberBox.cs
 Microsoft.UI.Xaml.Controls/PipsPager.cs
