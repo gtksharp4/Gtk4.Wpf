@@ -62,6 +62,11 @@ sealed class ThemeEffect
 	public void Apply(TimeSpan storyboardTime)
 	{
 		var position = Source.Map(storyboardTime);
+		if (position.IsBefore && Source.HoldStartBeforeBegin)
+		{
+			ThemeMotion.Put(this, _sample(0));
+			return;
+		}
 		if (position.IsBefore || (position.IsDone && Source.FillBehavior == FillBehavior.Stop))
 		{
 			Clear();

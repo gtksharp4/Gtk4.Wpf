@@ -622,4 +622,89 @@ public class ThemeTransitionTests : GtkTestBase
 			Assert.Equal(1.0f, ThemeProbe.Scale(next).X, 3);
 		});
 	}
+
+	[Fact]
+	public void Staggered_entrance_delays_each_child_of_one_pass_and_holds_it_hidden_until_then()
+	{
+		Run(() =>
+		{
+			using var clock = new ManualClock();
+			var panel = Panel(new EntranceThemeTransition { FromVerticalOffset = 60 });
+			var boxes = new[] { Box(), Box(), Box() };
+			foreach (var box in boxes)
+				panel.Children.Add(box);
+			using var host = new Host(panel);
+			Assert.True(Pump(() => boxes.All(Moving)), "the children did not start their entrance");
+			Advance(10);
+			Assert.True(boxes[0].Opacity > 0 && boxes[0].Opacity < 1);
+			Assert.Equal(0.0, boxes[1].Opacity, 3);
+			Assert.Equal(60.0f, ThemeProbe.Translation(boxes[2]).Y, 3);
+			Advance(290);
+			Assert.True(boxes[0].Opacity > boxes[1].Opacity && boxes[1].Opacity > boxes[2].Opacity,
+				$"{boxes[0].Opacity} {boxes[1].Opacity} {boxes[2].Opacity}");
+			Advance(1000);
+			Assert.All(boxes, b => Assert.Equal(1.0, b.Opacity, 3));
+		});
+	}
+
+	[Fact]
+	public void A_child_added_in_a_later_pass_is_not_held_by_the_stagger_of_the_first_batch()
+	{
+		Run(() =>
+		{
+			using var clock = new ManualClock();
+			var panel = Panel(new EntranceThemeTransition { FromVerticalOffset = 60 });
+			var boxes = new[] { Box(), Box(), Box() };
+			foreach (var box in boxes)
+				panel.Children.Add(box);
+			using var host = new Host(panel);
+			Assert.True(Pump(() => boxes.All(Moving)), "the children did not start their entrance");
+			Advance(2000);
+			Assert.True(Pump(() => boxes.All(b => !Moving(b))), "the first batch did not finish");
+			var later = Box();
+			panel.Children.Add(later);
+			Assert.True(Pump(() => Moving(later)), "the later child did not start its entrance");
+			Advance(10);
+			Assert.True(later.Opacity > 0, "the later child was held hidden by the first batch stagger");
+		});
+	}
+
+	[Fact]
+	public void The_stagger_is_capped_at_ten_steps()
+	{
+		Run(() =>
+		{
+			using var clock = new ManualClock();
+			var panel = Panel(new EntranceThemeTransition { FromVerticalOffset = 60 });
+			var boxes = Enumerable.Range(0, 12).Select(_ => Box(20)).ToArray();
+			foreach (var box in boxes)
+				panel.Children.Add(box);
+			using var host = new Host(panel);
+			Assert.True(Pump(() => boxes.All(Moving)), "the children did not start their entrance");
+			Advance(780);
+			Assert.Equal(0.0, boxes[10].Opacity, 3);
+			Assert.Equal(0.0, boxes[11].Opacity, 3);
+			Advance(150);
+			Assert.True(boxes[10].Opacity > 0);
+			Assert.Equal(boxes[10].Opacity, boxes[11].Opacity, 3);
+		});
+	}
+
+	[Fact]
+	public void Entrance_without_staggering_plays_the_children_together()
+	{
+		Run(() =>
+		{
+			using var clock = new ManualClock();
+			var panel = Panel(new EntranceThemeTransition { FromVerticalOffset = 60, IsStaggeringEnabled = false });
+			var boxes = new[] { Box(), Box(), Box() };
+			foreach (var box in boxes)
+				panel.Children.Add(box);
+			using var host = new Host(panel);
+			Assert.True(Pump(() => boxes.All(Moving)), "the children did not start their entrance");
+			Advance(150);
+			Assert.Equal(boxes[0].Opacity, boxes[2].Opacity, 3);
+			Assert.True(boxes[0].Opacity > 0);
+		});
+	}
 }
