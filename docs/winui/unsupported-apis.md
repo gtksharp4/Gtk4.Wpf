@@ -746,9 +746,8 @@ See also: [support-matrix.md](support-matrix.md) (per-type status), [census.md](
 - `PointerRoutedEventArgs.IsGenerated` is always false: the layer raises pointer events from real input only.
 - `TeachingTipClosingEventArgs.GetDeferral`: the tip stays open until every deferral completed, then closes unless
   `Cancel` was set.
-- `FrameworkElement.DeferTree` replaces a named element below the receiver by the collapsed placeholder of an `x:Load="False"` element
-  (`FindName` realizes it in the same slot, `UnloadObject` defers it again); an unnamed element, one outside the receiver or one with no
-  parent is left alone. `Image.GetAsCastingSource` returns null: GTK has no casting stack (`Windows.Media.Casting.CastingSource` exists,
+- The static `FrameworkElement.DeferTree` replaces a named element by the collapsed placeholder of an `x:Load="False"` element
+  (`FindName` realizes it in the same slot, `UnloadObject` defers it again); an unnamed element or one with no parent is left alone. `Image.GetAsCastingSource` returns null: GTK has no casting stack (`Windows.Media.Casting.CastingSource` exists,
   nothing creates one).
 - Not implemented: `Image`/`Shape.GetAlphaMask` (no matching composition brush), `Dispatcher` and `CoreWindow` members (the legacy types are absent).
   `Shape.GeometryTransform` (the shape peer has no geometry transform hook).

@@ -7,7 +7,7 @@ using Xunit;
 
 namespace Gtk4.WinUI.Tests;
 
-/// <summary><see cref="FrameworkElement.DeferTree"/>: a named element below the receiver is replaced by a placeholder.</summary>
+/// <summary><see cref="FrameworkElement.DeferTree"/>: a named element is replaced by a placeholder.</summary>
 public class DeferTreeTests : GtkTestBase
 {
 	static StackPanel Panel(out Border target, out TextBlock inner)
@@ -26,7 +26,7 @@ public class DeferTreeTests : GtkTestBase
 		Run(() =>
 		{
 			var panel = Panel(out var target, out _);
-			panel.DeferTree(target);
+			FrameworkElement.DeferTree(target);
 			Assert.Equal(3, panel.Children.Count);
 			Assert.DoesNotContain(target, panel.Children);
 			var placeholder = Assert.IsType<Border>(panel.Children[1]);
@@ -42,7 +42,7 @@ public class DeferTreeTests : GtkTestBase
 		Run(() =>
 		{
 			var panel = Panel(out var target, out var inner);
-			panel.DeferTree(target);
+			FrameworkElement.DeferTree(target);
 			Assert.Same(target, panel.FindName("Target"));
 			Assert.Same(target, panel.Children[1]);
 			Assert.Same(inner, target.Child);
@@ -61,19 +61,19 @@ public class DeferTreeTests : GtkTestBase
 		Run(() =>
 		{
 			var panel = Panel(out var target, out var inner);
-			panel.DeferTree(target);
+			FrameworkElement.DeferTree(target);
 			var placeholder = panel.Children[1];
-			panel.DeferTree(placeholder);
+			FrameworkElement.DeferTree(placeholder);
 			Assert.Same(placeholder, panel.Children[1]);
 
 			var unnamed = new Border();
 			var host = new StackPanel { Children = { unnamed } };
-			host.DeferTree(unnamed);
+			FrameworkElement.DeferTree(unnamed);
 			Assert.Same(unnamed, host.Children[0]);
 
 			var outside = new Border { Name = "Outside" };
-			panel.DeferTree(outside);
-			panel.DeferTree(panel);
+			FrameworkElement.DeferTree(outside);
+			Assert.Null(outside.Parent);
 			Assert.Equal(3, panel.Children.Count);
 			Assert.Same(inner, target.Child);
 		});
@@ -84,9 +84,8 @@ public class DeferTreeTests : GtkTestBase
 	{
 		Run(() =>
 		{
-			var panel = new StackPanel();
-			Assert.Throws<ArgumentNullException>(() => panel.DeferTree(null!));
-			Assert.Throws<ArgumentException>(() => panel.DeferTree(new global::Microsoft.UI.Xaml.Media.SolidColorBrush()));
+			Assert.Throws<ArgumentNullException>(() => FrameworkElement.DeferTree(null!));
+			Assert.Throws<ArgumentException>(() => FrameworkElement.DeferTree(new global::Microsoft.UI.Xaml.Media.SolidColorBrush()));
 		});
 	}
 
