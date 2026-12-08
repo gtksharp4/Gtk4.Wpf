@@ -13,7 +13,7 @@ namespace Microsoft.UI.Xaml.Controls;
 /// </summary>
 public class MapElement : DependencyObject
 {
-	protected MapElement()
+	internal MapElement()
 	{
 	}
 
@@ -31,7 +31,7 @@ public class MapElement : DependencyObject
 }
 
 /// <summary>A marker at a <see cref="Location"/>, drawn as the default Azure Maps pin.</summary>
-public sealed class MapIcon : MapElement
+public class MapIcon : MapElement
 {
 	public MapIcon()
 	{
@@ -60,7 +60,7 @@ public sealed class MapIcon : MapElement
 /// <summary>A group of map content. <see cref="MapElementsLayer"/> is the only layer of the real 2.7.0 projection.</summary>
 public class MapLayer : DependencyObject
 {
-	protected MapLayer()
+	internal MapLayer()
 	{
 	}
 
@@ -79,7 +79,7 @@ public class MapLayer : DependencyObject
 }
 
 /// <summary>A layer of <see cref="MapElement"/>s. Clicking one raises <see cref="MapElementClick"/> here and on the control.</summary>
-public sealed class MapElementsLayer : MapLayer
+public class MapElementsLayer : MapLayer
 {
 	readonly ObservableCollection<MapElement> _defaultElements = new ObservableCollection<MapElement>();
 	readonly List<MapElement> _hooked = new List<MapElement>();

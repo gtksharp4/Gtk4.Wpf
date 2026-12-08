@@ -39,7 +39,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.UI.Xaml.Automation.Peers` | 119 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation.Provider` | 36 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation.Text` | 2 | 0 | 0 |
-| `Microsoft.UI.Xaml.Controls` | 451 | 0 | 30 |
+| `Microsoft.UI.Xaml.Controls` | 458 | 0 | 25 |
 | `Microsoft.UI.Xaml.Controls.AnimatedVisuals` | 7 | 0 | 0 |
 | `Microsoft.UI.Xaml.Controls.Charts` | 0 | 0 | 21 |
 | `Microsoft.UI.Xaml.Controls.Primitives` | 103 | 0 | 0 |
@@ -137,7 +137,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.UI.StartScreen` | 4 | 0 | 0 |
 | `Windows.UI.Text` | 4 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 1 | 0 | 0 |
-| **Total** | 2194 | 2 | 89 |
+| **Total** | 2201 | 2 | 84 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -1192,11 +1192,13 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ListViewPersistenceHelper` | class | implemented |  |
 | `ListViewReorderMode` | enum | implemented |  |
 | `ListViewSelectionMode` | enum | implemented |  |
-| `MapControl` | class | unsupported | needs a map service (Bing Maps tiles and a service token); there is no portable equivalent |
-| `MapElement` | class | unsupported |  |
-| `MapElementsLayer` | class | unsupported |  |
-| `MapIcon` | class | unsupported |  |
-| `MapLayer` | class | unsupported |  |
+| `MapControl` | class | implemented |  |
+| `MapControlMapServiceErrorOccurredEventArgs` | class | implemented |  |
+| `MapElement` | class | implemented |  |
+| `MapElementClickEventArgs` | class | implemented |  |
+| `MapElementsLayer` | class | implemented |  |
+| `MapIcon` | class | implemented |  |
+| `MapLayer` | class | implemented |  |
 | `MediaPlayerElement` | class | implemented |  |
 | `MediaPlayerPresenter` | class | implemented |  |
 | `MediaTransportControls` | class | implemented |  |
