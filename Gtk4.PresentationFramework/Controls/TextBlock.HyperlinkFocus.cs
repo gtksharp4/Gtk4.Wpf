@@ -22,6 +22,9 @@ public partial class TextBlock
 
 	string _labelMarkup = string.Empty;
 	Hyperlink? _focusedLink;
+	bool _steppingLinkFocus;
+	int _rebuildDepth;
+	int _pendingFocusIndex = -1;
 
 	/// <summary>The link that has keyboard focus inside this block's label, or null.</summary>
 	internal Hyperlink? FocusedLink => _focusedLink;
@@ -45,10 +48,10 @@ public partial class TextBlock
 		label.AddController(key);
 	}
 
-	void QueueLinkFocusRefresh() => GLib.Idle.Add(() => { RefreshLinkFocus(); ApplyLinkTabStops(); return false; });
+	internal void QueueLinkFocusRefresh() => GLib.Idle.Add(() => { RefreshLinkFocus(); ApplyLinkTabStops(); return false; });
 
 	/// <summary>The links in the order the label shows them, with the offset each one starts at.</summary>
-	internal List<LinkStart> LinkStarts()
+	internal List<LinkStart> LinkStarts(bool resolve = true)
 	{
 		var result = new List<LinkStart>();
 		string markup = _labelMarkup;
@@ -63,8 +66,8 @@ public partial class TextBlock
 				if (string.CompareOrdinal(markup, i, "<a ", 0, 3) == 0)
 				{
 					var href = HrefOfTag(markup.Substring(i, end - i));
-					var link = FindHyperlink(href);
-					if (link != null) result.Add(new LinkStart(link, count));
+					var link = resolve ? FindHyperlink(href) : null;
+					if (link != null || !resolve) result.Add(new LinkStart(link!, count));
 				}
 				i = end;
 			}
@@ -133,9 +136,10 @@ public partial class TextBlock
 	/// <summary>Sets <see cref="FocusedLink"/> from the label's focus and cursor, raising the link events.</summary>
 	internal void RefreshLinkFocus()
 	{
-		if (_label == null) return;
+		if (_label == null || _steppingLinkFocus) return;
 		Hyperlink? now = null;
-		if (_label.HasFocus)
+		// IsFocus, not HasFocus: HasFocus needs an active toplevel, being the window's focus widget does not.
+		if (_label.IsFocus)
 		{
 			int cursor = LabelCursor();
 			var starts = LinkStarts();
@@ -149,6 +153,11 @@ public partial class TextBlock
 		var old = _focusedLink;
 		_focusedLink = now;
 		old?.SetLinkFocused(false);
+		// A peer rebuilt under a focused link starts focused (see the WinUI Hyperlink); clear any that is not current.
+		foreach (var link in AutomationHyperlinks())
+		{
+			if (!ReferenceEquals(link, now) && link.IsLinkFocused) link.SetLinkFocused(false);
+		}
 		now?.SetLinkFocused(true);
 	}
 
@@ -162,15 +171,68 @@ public partial class TextBlock
 		var starts = LinkStarts();
 		int target = starts.Where(s => ReferenceEquals(s.Link, link)).Select(s => s.Start).DefaultIfEmpty(-1).First();
 		if (target < 0) return false;
-		_label.Focusable = true;
-		if (!_label.GrabFocus()) return false;
-		if (_label.Root is Gtk.Window window) window.FocusVisible = focusVisible;
-		for (int step = 0; step <= starts.Count && LabelCursor() != target; step++)
-		{
-			if (!_label.ChildFocus(Gtk.DirectionType.TabForward)) break;
-		}
+		if (!GrabAndStep(target, starts.Count, focusVisible)) return false;
 		RefreshLinkFocus();
 		return ReferenceEquals(_focusedLink, link);
+	}
+
+	// The transient states (focus enters, the cursor sits on the first link) are not reported while stepping.
+	// GTK starts at the first link not yet visited, so the target can be behind the cursor.
+	bool GrabAndStep(int target, int linkCount, bool? focusVisible)
+	{
+		_steppingLinkFocus = true;
+		try
+		{
+			_label.Focusable = true;
+			if (!_label.GrabFocus()) return false;
+			if (focusVisible.HasValue && _label.Root is Gtk.Window window) window.FocusVisible = focusVisible.Value;
+			for (int step = 0; step <= linkCount && LabelCursor() != target; step++)
+			{
+				var direction = LabelCursor() > target ? Gtk.DirectionType.TabBackward : Gtk.DirectionType.TabForward;
+				if (!_label.ChildFocus(direction)) break;
+			}
+			return true;
+		}
+		finally { _steppingLinkFocus = false; }
+	}
+
+	/// <summary>
+	/// A caller that replaces all inlines (clear, then add each) brackets the change with these two, so the
+	/// intermediate states do not end the focus of a link: it is restored once, at the end.
+	/// </summary>
+	internal void BeginInlineRebuild() => _rebuildDepth++;
+
+	internal void EndInlineRebuild()
+	{
+		if (--_rebuildDepth > 0) return;
+		int index = _pendingFocusIndex;
+		_pendingFocusIndex = -1;
+		if (_label != null) RestoreLinkFocus(index);
+	}
+
+	void NoteRebuiltFocus(int index)
+	{
+		if (index >= 0 && _pendingFocusIndex < 0) _pendingFocusIndex = index;
+	}
+
+	/// <summary>Index of the link the label's focus link is on (before a content change), or -1.</summary>
+	int FocusedLinkIndex()
+	{
+		if (_label == null || _focusedLink == null || !_label.IsFocus) return -1;
+		int cursor = LabelCursor();
+		return LinkStarts(false).FindIndex(s => s.Start == cursor);
+	}
+
+	/// <summary>
+	/// Setting new markup drops the label's focus link. A block that still has the focus puts it back on the
+	/// link at the same index (the links are rebuilt by then), or lets the focus end when that link is gone.
+	/// </summary>
+	void RestoreLinkFocus(int index)
+	{
+		var starts = LinkStarts();
+		if (index >= 0 && index < starts.Count && _label.IsFocus)
+			GrabAndStep(starts[index].Start, starts.Count, null);
+		RefreshLinkFocus();
 	}
 
 	/// <summary>

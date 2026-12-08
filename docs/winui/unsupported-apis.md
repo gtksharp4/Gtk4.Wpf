@@ -316,7 +316,9 @@ Implemented types whose behaviour has a documented gap:
   the link, so it needs a shown block; the events and `FocusState` follow Tab, `Focus` and the block losing focus (Tab is seen
   after the key, in an idle callback). `IsTabStop` false on every link of a block takes the block out of the Tab order, but one
   link among several cannot be skipped. `TabIndex` and `XYFocus*` are stored (links are visited in document order, and arrows do
-  not move between links); `ElementSoundMode` is stored (no element sounds).
+  not move between links); `ElementSoundMode` is stored (no element sounds). `FocusManager.GetFocusedElement` and the
+  `FocusManager` focus events report the text control, not the link (`Hyperlink.FocusState` reports the link). A rebuild of the
+  inlines keeps a focused link focused without raising events.
 - `TextHighlighterBase` is an empty `DependencyObject` subclass (the real `TextHighlighter` derives from `Object` in the
   projection). The `XamlRoot` setter of `TextElement` is used only while the element is in no text control.
 - `ChangeCase` of a range maps the text to lower or upper case (invariant culture); `LetterCase` has no toggle value.

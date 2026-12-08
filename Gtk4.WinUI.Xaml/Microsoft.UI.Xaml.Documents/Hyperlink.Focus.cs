@@ -162,20 +162,20 @@ public sealed partial class Hyperlink
 
 	void HookFocusPeer(WpfD.Hyperlink link)
 	{
+		// The block rebuilt its inlines: the new peer takes over the focus of the old one without events. The text
+		// block clears it again (and the link raises LostFocus) when the link no longer has the focus.
 		if (_focusPeer != null && _focusPeer.IsLinkFocused)
-		{
-			// The block rebuilt its inlines under the focused link: the old one is gone.
-			_requestedFocusState = FocusState.Unfocused;
-			SetValue(FocusStateProperty, FocusState.Unfocused);
-			_lostFocus?.Invoke(this, new RoutedEventArgs { OriginalSource = this });
-		}
+			link.SetLinkFocused(true);
 		_focusPeer = link;
 		link.LinkIsTabStop = IsTabStop;
 		link.LinkFocusChanged += focused =>
 		{
+			// Only the current peer counts; one replaced by a rebuild is ignored.
+			if (!ReferenceEquals(link, _focusPeer)) return;
 			var args = new RoutedEventArgs { OriginalSource = this };
 			if (focused)
 			{
+				if (FocusState != FocusState.Unfocused) return;
 				SetValue(FocusStateProperty,
 					_requestedFocusState != FocusState.Unfocused ? _requestedFocusState : FocusState.Keyboard);
 				_gotFocus?.Invoke(this, args);

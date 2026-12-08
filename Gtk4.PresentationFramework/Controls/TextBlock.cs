@@ -125,9 +125,12 @@ public partial class TextBlock : FrameworkElement
 		SyncPointerHost();
 		SyncInlineChildren();
 		if (_label == null) return;
+		int focusedIndex = FocusedLinkIndex();
 		ApplyLabelContent();
 		ApplyInlineObjects();
 		ApplyLinkTabStops();
+		if (_rebuildDepth > 0) NoteRebuiltFocus(focusedIndex);
+		else RestoreLinkFocus(focusedIndex);
 		_label.QueueDraw();
 	}
 

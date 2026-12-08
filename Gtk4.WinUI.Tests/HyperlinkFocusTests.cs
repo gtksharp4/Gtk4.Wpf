@@ -27,7 +27,11 @@ public class HyperlinkFocusTests : GtkTestBase
 		block.Inlines.Add(first);
 		block.Inlines.Add(new Run { Text = " middle " });
 		block.Inlines.Add(second);
-		var window = new Window { NoActivate = true, Content = block };
+		// A text box first, so the window's initial focus is not the label (which would focus the first link).
+		var panel = new StackPanel();
+		panel.Children.Add(new TextBox { Text = "start" });
+		panel.Children.Add(block);
+		var window = new Window { NoActivate = true, Content = panel };
 		window.Activate();
 		Assert.True(Pump(() => block.ActualWidth > 0));
 		return (block, first, second, window);
@@ -102,11 +106,32 @@ public class HyperlinkFocusTests : GtkTestBase
 			var (block, first, second, window) = Show();
 			Assert.True(first.Focus(FocusState.Programmatic));
 			var peer = (WpfC.TextBlock)block.Peer;
-			// What Tab does inside the label (the key itself is never injected), then the refresh the key triggers.
+			// What Tab does inside the label (the key itself is never injected), then the idle refresh the key queues.
 			Assert.True(peer.Widget.ChildFocus(Gtk.DirectionType.TabForward));
-			peer.RefreshLinkFocus();
+			peer.QueueLinkFocusRefresh();
+			Assert.True(Pump(() => second.FocusState == FocusState.Keyboard));
 			Assert.Equal(FocusState.Unfocused, first.FocusState);
-			Assert.Equal(FocusState.Keyboard, second.FocusState);
+			window.Close();
+		});
+	}
+
+	[Fact]
+	public void Rebuilding_the_inlines_under_a_focused_link_raises_no_focus_events()
+	{
+		Run(() =>
+		{
+			var (block, first, second, window) = Show();
+			Assert.True(second.Focus(FocusState.Programmatic));
+			var log = new List<string>();
+			second.GotFocus += (s, e) => log.Add("got");
+			second.LostFocus += (s, e) => log.Add("lost");
+			var run = new Run { Text = "tail" };
+			block.Inlines.Add(run);
+			run.Text = "changed";
+			((WpfC.TextBlock)block.Peer).QueueLinkFocusRefresh();
+			Assert.True(Pump(() => block.ActualWidth > 0));
+			Assert.True(log.Count == 0, string.Join(",", log) + " state " + second.FocusState);
+			Assert.Equal(FocusState.Programmatic, second.FocusState);
 			window.Close();
 		});
 	}
