@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Runtime.InteropServices;
 using Microsoft.UI.Content;
 using Microsoft.UI.Dispatching;
 using Microsoft.UI.Input;
@@ -193,18 +194,52 @@ public sealed class KeyLockStateTests : GtkTestBase
 		});
 	}
 
+	[DllImport("user32.dll")]
+	static extern short GetKeyState(int virtualKey);
+
 	[Fact]
-	public void The_gdk_reading_answers_without_failing_for_each_lock_key()
+	public void The_gdk_reading_matches_the_os_toggle_state_of_each_lock_key_on_windows()
+	{
+		if (!RuntimeInformation.IsOSPlatform(OSPlatform.Windows))
+		{
+			Assert.False(KeyLockState.IsLocked(global::Windows.System.VirtualKey.Shift));
+			return;
+		}
+		Run(() =>
+		{
+			foreach (var (key, vk) in new[]
+			{
+				(global::Windows.System.VirtualKey.CapitalLock, 0x14),
+				(global::Windows.System.VirtualKey.NumberKeyLock, 0x90),
+				(global::Windows.System.VirtualKey.Scroll, 0x91),
+			})
+				Assert.Equal((GetKeyState(vk) & 1) != 0, KeyLockState.IsLocked(key));
+			Assert.False(KeyLockState.IsLocked(global::Windows.System.VirtualKey.Shift));
+		});
+	}
+
+	[Fact]
+	public void The_island_keyboard_source_reports_Locked_from_the_reader()
 	{
 		Run(() =>
 		{
-			foreach (var key in new[]
+			using var harness = new OverlayHarness(200, 200);
+			var island = ContentIsland.Create(harness.Window.Compositor.CreateContainerVisual());
+			var source = InputKeyboardSource.GetForIsland(island);
+			KeyLockState.Reader = k => k == global::Windows.System.VirtualKey.CapitalLock;
+			try
 			{
-				global::Windows.System.VirtualKey.CapitalLock, global::Windows.System.VirtualKey.NumberKeyLock,
-				global::Windows.System.VirtualKey.Scroll, global::Windows.System.VirtualKey.Shift,
-			})
-				_ = KeyLockState.IsLocked(key);
-			Assert.False(KeyLockState.IsLocked(global::Windows.System.VirtualKey.Shift));
+				Assert.True((source.GetKeyState(global::Windows.System.VirtualKey.CapitalLock)
+					& VirtualKeyStates.Locked) != 0);
+				Assert.True((source.GetCurrentKeyState(global::Windows.System.VirtualKey.CapitalLock)
+					& VirtualKeyStates.Locked) != 0);
+				Assert.True((source.GetKeyState(global::Windows.System.VirtualKey.NumberKeyLock)
+					& VirtualKeyStates.Locked) == 0);
+			}
+			finally
+			{
+				KeyLockState.Reader = null;
+			}
 		});
 	}
 }

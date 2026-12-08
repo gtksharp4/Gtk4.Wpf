@@ -177,7 +177,7 @@ Differences from Windows that apps can see:
 | `Windows.UI.Notifications.TileFlyoutUpdater` | tile flyouts are not implemented |
 | `Windows.UI.StartScreen` | secondary tiles are not implemented; `JumpList` is, and `JumpList.IsSupported()` is false |
 | `Windows.UI.Core` | CoreWindow and CoreDispatcher are empty types, only so `Window.CoreWindow` and `Window.Dispatcher` (always null, as in WinUI 3) can be declared (CorePhysicalKeyStatus is implemented); use DispatcherQueue |
-| `Windows.UI.Composition` | the UWP composition layer is not implemented |
+| `Windows.UI.Composition` | `CompositionObject`, `CompositionBrush`, `Visual`, `ContainerVisual` and `Compositor` are empty types with no public constructor, present only so `ICompositionSupportsSystemBackdrop` and the `ContentIsland`/`ChildSiteLink` system-visual members can be declared; the layer cannot create any of them |
 | `Windows.UI.Input` | UWP input types are not implemented; use Microsoft.UI.Input |
 | `Windows.UI.ViewManagement` | `UISettings` and `ApplicationView` are not implemented; `AccessibilitySettings` is |
 | `Windows.UI.WebUI` | WebUI is not implemented |
@@ -654,7 +654,7 @@ answers instead of faking success:
   `BackgroundTaskRegistrationGroup` is never raised, and no `BackgroundTaskRegistration` is ever handed to an app.
   `BackgroundTaskRegistration.AppEnergyUsePredictionContribution` and `TaskLastThrottledInStandbyTimestamp` are not provided.
 - **`Microsoft.Windows.Storage.ApplicationData`**: `GetForPackageFamily` throws a `COMException` ERROR_NOT_SUPPORTED (there
-  are no packages) and `GetForUser` knows one user, the account the process runs as (`Windows.System.User.GetDefault`, whose `NonRoamableId` is `domainSer` and which has no account properties, picture, age consent or watcher): it gives the `GetDefault` data, and any other user is a `COMException` ERROR_NOT_SUPPORTED. `MachineFolder` is null
+  are no packages) and `GetForUser` knows one user, the account the process runs as (`Windows.System.User.GetDefault`, whose `NonRoamableId` is `domain\user` and which has no account properties, picture, age consent or watcher): it gives the `GetDefault` data, and any other user is a `COMException` ERROR_NOT_SUPPORTED. `MachineFolder` is null
   (`IsMachinePathSupported` is false). The publisher cache folders have no manifest to declare them: any single-segment name is
   accepted, kept at `<local application data>/<publisher>/PublisherCache/<name>` for `GetForUnpackaged` (shared by the products
   of one publisher) and below the app data root for `GetDefault`.
