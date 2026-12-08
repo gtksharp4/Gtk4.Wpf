@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using System.Windows.Controls.Web.Engines;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Markup;
 using Windows.Devices.Geolocation;
 using Xunit;
 
@@ -199,6 +200,24 @@ var atlas = (function () {
 			var layer = new MapElementsLayer();
 			Assert.Empty(layer.MapElements);
 			Assert.Null(new MapIcon().Location);
+		});
+	}
+
+	[Fact]
+	public void Xaml_sets_the_properties_and_fills_the_layers()
+	{
+		Run(() =>
+		{
+			var map = (MapControl)XamlReader.Load(
+				"<MapControl xmlns=\"http://schemas.microsoft.com/winfx/2006/xaml/presentation\" MapServiceToken=\"k\" "
+				+ "ZoomLevel=\"4\" InteractiveControlsVisible=\"False\"><MapControl.Layers><MapElementsLayer>"
+				+ "<MapElementsLayer.MapElements><MapIcon/><MapIcon/></MapElementsLayer.MapElements>"
+				+ "</MapElementsLayer></MapControl.Layers></MapControl>");
+			Assert.Equal("k", map.MapServiceToken);
+			Assert.Equal(4.0, map.ZoomLevel);
+			Assert.False(map.InteractiveControlsVisible);
+			var layer = Assert.IsType<MapElementsLayer>(Assert.Single(map.Layers));
+			Assert.Equal(2, layer.MapElements.Count);
 		});
 	}
 
