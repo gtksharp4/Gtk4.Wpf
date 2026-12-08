@@ -36,7 +36,7 @@ public class BindingExpression : BindingExpressionBase
 	internal static int NamedRegistryCount => _named.Count;
 
 	/// <summary>Drops collected and disposed entries; runs only when the list has doubled, so it is amortized O(1).</summary>
-	static void PruneNamed()
+	internal static void PruneNamed()
 	{
 		_named.RemoveAll(w => !w.TryGetTarget(out var e) || e._disposed);
 		_namedPruneAt = Math.Max(64, _named.Count * 2);

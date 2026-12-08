@@ -181,6 +181,10 @@ public class BindingRuntimeTests : GtkTestBase
 	{
 		Run(() =>
 		{
+			// The registry is process-wide: start from its own pruned state, not from what earlier tests left behind.
+			GC.Collect();
+			GC.WaitForPendingFinalizers();
+			BindingExpression.PruneNamed();
 			CreateNamedBindings(2000);
 			GC.Collect();
 			GC.WaitForPendingFinalizers();
