@@ -273,6 +273,7 @@ static partial class CompositionRenderer
 				}
 				linear.Extend = gradient.ExtendMode == CompositionGradientExtendMode.Wrap ? Cairo.Extend.Repeat
 					: gradient.ExtendMode == CompositionGradientExtendMode.Mirror ? Cairo.Extend.Reflect : Cairo.Extend.Pad;
+				linear.Matrix = GradientPatternMatrix(gradient, Matrix3x2.Identity);
 				cr.SetSource(linear);
 				return gradient.ColorStops.Count > 0;
 			default:

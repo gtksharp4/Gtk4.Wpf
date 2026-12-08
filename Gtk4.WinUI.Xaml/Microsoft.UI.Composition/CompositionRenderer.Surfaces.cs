@@ -40,14 +40,18 @@ static partial class CompositionRenderer
 		if (image == null || image.Width <= 0 || image.Height <= 0)
 			return false;
 		var total = SurfaceBrushMatrix(brush, image.Width, image.Height, x, y, width, height);
+		if (brush.SnapToPixels)
+		{
+			total.M31 = (float)Math.Round(total.M31);
+			total.M32 = (float)Math.Round(total.M32);
+		}
 		if (!Matrix3x2.Invert(total, out var inverse))
 			return false;
 		var surfacePattern = new Cairo.SurfacePattern(image);
 		surfacePattern.Extend = Cairo.Extend.Pad;
 		surfacePattern.Matrix = new Cairo.Matrix(inverse.M11, inverse.M12, inverse.M21, inverse.M22, inverse.M31,
 			inverse.M32);
-		surfacePattern.Filter = brush.BitmapInterpolationMode == CompositionBitmapInterpolationMode.NearestNeighbor
-			? Cairo.Filter.Nearest : Cairo.Filter.Bilinear;
+		surfacePattern.Filter = SurfaceFilter(brush.BitmapInterpolationMode, total);
 		// Padded edges keep bilinear sampling from fading at the border; a clip to the image makes the sharp edge.
 		using var saved = cr.CopyPath();
 		cr.NewPath();

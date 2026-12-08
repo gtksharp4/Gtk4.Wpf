@@ -43,8 +43,8 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `Windows.UI.Xaml.Navigation` | 12 | 0 | 0 |
 | `Windows.UI.Xaml.Printing` | 8 | 0 | 0 |
 | `Windows.UI.Xaml.Resources` | 1 | 0 | 0 |
-| `Windows.UI.Xaml.Shapes` | 6 | 1 | 0 |
-| **Total** | 1084 | 34 | 307 |
+| `Windows.UI.Xaml.Shapes` | 7 | 0 | 0 |
+| **Total** | 1085 | 33 | 307 |
 
 ## Windows.ApplicationModel.Activation
 
@@ -723,7 +723,7 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `IconElement` | class | implemented | 2 of 2 |  |
 | `IconSource` | class | implemented | 2 of 2 |  |
 | `IconSourceElement` | class | implemented | 3 of 3 |  |
-| `Image` | class | partial | 9 of 13 | `GetAlphaMask`, `GetAsCastingSource`, `PlayToSource`, `PlayToSourceProperty` |
+| `Image` | class | partial | 10 of 13 | `GetAsCastingSource`, `PlayToSource`, `PlayToSourceProperty` |
 | `IncrementalLoadingTrigger` | enum | implemented | 3 of 3 |  |
 | `InkCanvas` | class | unsupported |  |  |
 | `InkToolbar` | class | unsupported |  |  |
@@ -1604,4 +1604,4 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `Polygon` | class | implemented | 5 of 5 |  |
 | `Polyline` | class | implemented | 5 of 5 |  |
 | `Rectangle` | class | implemented | 5 of 5 |  |
-| `Shape` | class | partial | 22 of 24 | `GeometryTransform`, `GetAlphaMask` |
+| `Shape` | class | implemented | 24 of 24 |  |
