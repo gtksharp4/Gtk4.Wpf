@@ -539,8 +539,16 @@ public class WebView2EdgeTests : GtkTestBase
 				{
 					GetWindowRect(hwnd, out var wr);
 					var size = window.AppWindow.Size;
+					var peer = (System.Windows.Window)typeof(Microsoft.UI.Xaml.Window)
+						.GetField("_peer", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic)!
+						.GetValue(window)!;
+					var gtk = (Gtk.Window)peer.Widget;
+					gtk.GetDefaultSize(out int dw, out int dh);
+					gtk.GetSizeRequest(out int rw, out int rh);
 					return $"window {wr.Left},{wr.Top}-{wr.Right},{wr.Bottom}; AppWindow {size.Width}x{size.Height}; "
-						+ $"work area {System.Windows.SystemParameters.WorkArea}";
+						+ $"work area {System.Windows.SystemParameters.WorkArea}; peer {peer.Width}x{peer.Height}, actual "
+						+ $"{peer.ActualWidth}x{peer.ActualHeight}; GTK default {dw}x{dh}, request {rw}x{rh}, allocated "
+						+ $"{gtk.Width}x{gtk.Height}, maximized {gtk.IsMaximized}";
 				}
 				Assert.True(Pump(() => Tracks(out last), 8000), last);
 
