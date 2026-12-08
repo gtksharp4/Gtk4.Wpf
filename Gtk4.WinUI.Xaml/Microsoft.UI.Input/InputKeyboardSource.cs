@@ -18,7 +18,7 @@ public class InputObject
 
 /// <summary>
 /// Reads the keyboard. Key states report <c>Down</c> from the keys the
-/// engine saw pressed (the toggle state of Caps Lock and Num Lock is not tracked, so <c>Locked</c> is never reported).
+/// engine saw pressed, and <c>Locked</c> for Caps Lock, Num Lock and Scroll Lock while the keyboard has them on.
 /// </summary>
 public sealed partial class InputKeyboardSource : InputObject
 {
@@ -27,7 +27,8 @@ public sealed partial class InputKeyboardSource : InputObject
 	}
 
 	public static CoreVirtualKeyStates GetKeyStateForCurrentThread(VirtualKey virtualKey) =>
-		IsDown(virtualKey) ? CoreVirtualKeyStates.Down : CoreVirtualKeyStates.None;
+		(IsDown(virtualKey) ? CoreVirtualKeyStates.Down : CoreVirtualKeyStates.None)
+			| (KeyLockState.IsLocked(virtualKey) ? CoreVirtualKeyStates.Locked : CoreVirtualKeyStates.None);
 
 	internal static bool IsDown(VirtualKey key)
 	{

@@ -132,6 +132,7 @@ public sealed class CompositionShapeCollection : CompositionObject, IList<Compos
 
 	public bool IsReadOnly => false;
 
+	[global::System.Runtime.CompilerServices.IndexerName("ListItem")]
 	public CompositionShape this[int index]
 	{
 		get => _items[index];
@@ -209,6 +210,7 @@ public sealed class CompositionStrokeDashArray : CompositionObject, IList<float>
 
 	public bool IsReadOnly => false;
 
+	[global::System.Runtime.CompilerServices.IndexerName("ListItem")]
 	public float this[int index]
 	{
 		get => _items[index];
@@ -259,8 +261,9 @@ public sealed class CompositionStrokeDashArray : CompositionObject, IList<float>
 }
 
 /// <summary>
-/// A geometry a shape fills and strokes. <see cref="TrimStart"/>, <see cref="TrimEnd"/> and
-/// <see cref="TrimOffset"/> are stored and the whole outline is drawn.
+/// A geometry a shape fills and strokes. <see cref="TrimStart"/>, <see cref="TrimEnd"/> and <see cref="TrimOffset"/>
+/// trim the stroke to a part of the outline (fractions of its length, the window wrapping past the end); the fill is
+/// not trimmed.
 /// </summary>
 public class CompositionGeometry : CompositionObject
 {

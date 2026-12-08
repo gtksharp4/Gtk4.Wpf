@@ -39,8 +39,8 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Microsoft.UI.Xaml.Automation.Peers` | 119 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation.Provider` | 36 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation.Text` | 2 | 0 | 0 |
-| `Microsoft.UI.Xaml.Controls` | 451 | 0 | 30 |
-| `Microsoft.UI.Xaml.Controls.AnimatedVisuals` | 7 | 0 | 0 |
+| `Microsoft.UI.Xaml.Controls` | 458 | 0 | 25 |
+| `Microsoft.UI.Xaml.Controls.AnimatedVisuals` | 8 | 0 | 0 |
 | `Microsoft.UI.Xaml.Controls.Charts` | 0 | 0 | 21 |
 | `Microsoft.UI.Xaml.Controls.Primitives` | 103 | 0 | 0 |
 | `Microsoft.UI.Xaml.Controls.Tabular` | 0 | 0 | 18 |
@@ -113,6 +113,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.Media.AppRecording` | 7 | 0 | 0 |
 | `Windows.Media.Capture` | 0 | 0 | 5 |
 | `Windows.Media.Capture.Frames` | 0 | 0 | 1 |
+| `Windows.Media.Casting` | 1 | 0 | 0 |
 | `Windows.Media.Core` | 5 | 1 | 0 |
 | `Windows.Media.MediaProperties` | 0 | 0 | 1 |
 | `Windows.Media.Playback` | 5 | 0 | 0 |
@@ -125,19 +126,19 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Windows.Storage.Provider` | 1 | 0 | 0 |
 | `Windows.Storage.Search` | 8 | 0 | 0 |
 | `Windows.Storage.Streams` | 19 | 0 | 0 |
-| `Windows.System` | 5 | 0 | 0 |
+| `Windows.System` | 8 | 0 | 0 |
 | `Windows.System.Threading` | 4 | 0 | 0 |
 | `Windows.System.UserProfile` | 3 | 0 | 0 |
 | `Windows.UI` | 1 | 0 | 0 |
-| `Windows.UI.Composition` | 2 | 0 | 0 |
-| `Windows.UI.Core` | 5 | 0 | 0 |
+| `Windows.UI.Composition` | 6 | 0 | 0 |
+| `Windows.UI.Core` | 7 | 0 | 0 |
 | `Windows.UI.Input.Inking` | 0 | 0 | 1 |
 | `Windows.UI.Notifications` | 24 | 0 | 0 |
 | `Windows.UI.Popups` | 8 | 0 | 0 |
 | `Windows.UI.StartScreen` | 4 | 0 | 0 |
 | `Windows.UI.Text` | 4 | 0 | 0 |
 | `Windows.UI.ViewManagement` | 1 | 0 | 0 |
-| **Total** | 2194 | 2 | 89 |
+| **Total** | 2212 | 2 | 84 |
 
 ## Microsoft.Graphics.DirectX
 
@@ -1192,11 +1193,13 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `ListViewPersistenceHelper` | class | implemented |  |
 | `ListViewReorderMode` | enum | implemented |  |
 | `ListViewSelectionMode` | enum | implemented |  |
-| `MapControl` | class | unsupported | needs a map service (Bing Maps tiles and a service token); there is no portable equivalent |
-| `MapElement` | class | unsupported |  |
-| `MapElementsLayer` | class | unsupported |  |
-| `MapIcon` | class | unsupported |  |
-| `MapLayer` | class | unsupported |  |
+| `MapControl` | class | implemented |  |
+| `MapControlMapServiceErrorOccurredEventArgs` | class | implemented |  |
+| `MapElement` | class | implemented |  |
+| `MapElementClickEventArgs` | class | implemented |  |
+| `MapElementsLayer` | class | implemented |  |
+| `MapIcon` | class | implemented |  |
+| `MapLayer` | class | implemented |  |
 | `MediaPlayerElement` | class | implemented |  |
 | `MediaPlayerPresenter` | class | implemented |  |
 | `MediaTransportControls` | class | implemented |  |
@@ -1451,6 +1454,7 @@ plus every type the layer implements. A real type no corpus project uses is not 
 
 | Type | Kind | Status | Missing members or reason |
 |---|---|---|---|
+| `AnimatedAcceptVisualSource` | class | implemented |  |
 | `AnimatedBackVisualSource` | class | implemented |  |
 | `AnimatedChevronDownSmallVisualSource` | class | implemented |  |
 | `AnimatedChevronRightDownSmallVisualSource` | class | implemented |  |
@@ -2734,6 +2738,12 @@ plus every type the layer implements. A real type no corpus project uses is not 
 |---|---|---|---|
 | `MediaFrameSourceGroup` | class | unsupported |  |
 
+## Windows.Media.Casting
+
+| Type | Kind | Status | Missing members or reason |
+|---|---|---|---|
+| `CastingSource` | class | implemented |  |
+
 ## Windows.Media.Core
 
 | Type | Kind | Status | Missing members or reason |
@@ -2909,6 +2919,9 @@ plus every type the layer implements. A real type no corpus project uses is not 
 | `Launcher` | class | implemented |  |
 | `LauncherOptions` | class | implemented |  |
 | `ProcessorArchitecture` | enum | implemented |  |
+| `User` | class | implemented |  |
+| `UserAuthenticationStatus` | enum | implemented |  |
+| `UserType` | enum | implemented |  |
 | `VirtualKey` | enum | implemented |  |
 | `VirtualKeyModifiers` | enum | implemented |  |
 
@@ -2941,6 +2954,10 @@ plus every type the layer implements. A real type no corpus project uses is not 
 |---|---|---|---|
 | `CompositionBrush` | class | implemented |  |
 | `CompositionObject` | class | implemented |  |
+| `CompositionTarget` | class | implemented |  |
+| `Compositor` | class | implemented |  |
+| `ContainerVisual` | class | implemented |  |
+| `Visual` | class | implemented |  |
 
 ## Windows.UI.Core
 
@@ -2948,9 +2965,11 @@ plus every type the layer implements. A real type no corpus project uses is not 
 |---|---|---|---|
 | `CoreCursor` | class | implemented |  |
 | `CoreCursorType` | enum | implemented |  |
+| `CoreDispatcher` | class | implemented |  |
 | `CoreInputDeviceTypes` | enum | implemented |  |
 | `CorePhysicalKeyStatus` | struct | implemented |  |
 | `CoreVirtualKeyStates` | enum | implemented |  |
+| `CoreWindow` | class | implemented |  |
 
 ## Windows.UI.Input.Inking
 

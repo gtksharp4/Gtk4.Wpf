@@ -176,8 +176,8 @@ Differences from Windows that apps can see:
 | `Windows.UI.Notifications.ToastNotificationManagerForUser` | per-user notification managers are not implemented; use ToastNotificationManager |
 | `Windows.UI.Notifications.TileFlyoutUpdater` | tile flyouts are not implemented |
 | `Windows.UI.StartScreen` | secondary tiles are not implemented; `JumpList` is, and `JumpList.IsSupported()` is false |
-| `Windows.UI.Core` | CoreWindow and CoreDispatcher are not implemented (CorePhysicalKeyStatus is); use DispatcherQueue |
-| `Windows.UI.Composition` | the UWP composition layer is not implemented |
+| `Windows.UI.Core` | CoreWindow and CoreDispatcher are empty types, only so `Window.CoreWindow` and `Window.Dispatcher` (always null, as in WinUI 3) can be declared (CorePhysicalKeyStatus is implemented); use DispatcherQueue |
+| `Windows.UI.Composition` | `CompositionObject`, `CompositionBrush`, `Visual`, `ContainerVisual` and `Compositor` are empty types with no public constructor, present only so `ICompositionSupportsSystemBackdrop` and the `ContentIsland`/`ChildSiteLink` system-visual members can be declared; the layer cannot create any of them |
 | `Windows.UI.Input` | UWP input types are not implemented; use Microsoft.UI.Input |
 | `Windows.UI.ViewManagement` | `UISettings` and `ApplicationView` are not implemented; `AccessibilitySettings` is |
 | `Windows.UI.WebUI` | WebUI is not implemented |
@@ -307,10 +307,18 @@ Implemented types whose behaviour has a documented gap:
   `RichEditBox.ClipboardCopyFormat`. `Description` and `HeaderTemplate` of `TextBox`, `RichEditBox` and `PasswordBox` follow
   the `Header` convention: drawn only by a custom `ControlTemplate`. `ProofingMenuFlyout` is always null and
   `GetLinguisticAlternativesAsync` returns an empty list (no spell checker).
-- Not implemented: `TextBlock.GetAlphaMask`, `RichEditTextRange.Link`, `Gravity`, `FormattedText`, `InsertImage`,
-  `TextConstants` (its values are not in the metadata), `TextElement` access keys and key tips (the access key machinery is for
-  `UIElement`), and the focus members of `Hyperlink` (`Focus`, `FocusState`, `GotFocus`, `LostFocus`,
-  `IsTabStop`, `TabIndex`, `XYFocus*`, `ElementSoundMode`).
+- Not implemented: `TextBlock.GetAlphaMask`, `RichEditTextRange.Link`, `Gravity`, `FormattedText`, `InsertImage` (the box holds
+  no links or inline images, and its ranges are positions that do not follow edits, so a gravity would have no effect),
+  `TextConstants` (its values are not in the metadata), and `TextElement` access keys and key tips (the access key machinery
+  is for `UIElement`).
+- `Hyperlink` focus (`Focus`, `FocusState`, `GotFocus`, `LostFocus`, `IsTabStop`): real, through the focus link of the GTK
+  label that shows the links (Tab walks it in document order and GTK draws the focus rectangle). `Focus` steps that navigation to
+  the link, so it needs a shown block; the events and `FocusState` follow Tab, `Focus` and the block losing focus (Tab is seen
+  after the key, in an idle callback). `IsTabStop` false on every link of a block takes the block out of the Tab order, but one
+  link among several cannot be skipped. `TabIndex` and `XYFocus*` are stored (links are visited in document order, and arrows do
+  not move between links); `ElementSoundMode` is stored (no element sounds). `FocusManager.GetFocusedElement` and the
+  `FocusManager` focus events report the text control, not the link (`Hyperlink.FocusState` reports the link). A rebuild of the
+  inlines keeps a focused link focused without raising events.
 - `TextHighlighterBase` is an empty `DependencyObject` subclass (the real `TextHighlighter` derives from `Object` in the
   projection). The `XamlRoot` setter of `TextElement` is used only while the element is in no text control.
 - `ChangeCase` of a range maps the text to lower or upper case (invariant culture); `LetterCase` has no toggle value.
@@ -338,18 +346,21 @@ Implemented types whose behaviour has a documented gap (the type exists, so it i
   write `Offset`, so an implicit `Offset` animation with `this.FinalValue` does not run when layout moves the element.
   `UIElement.Rotation` is the animation target `Rotation` (degrees) of the element's visual.
 - `CompositionSurfaceBrush` / `CompositionMaskBrush` / `CompositionVisualSurface`: drawn by the Cairo renderer. Surfaces are
-  `LoadedImageSurface`, `CompositionVisualSurface` and the drawing surfaces below; `SnapToPixels` is stored, and every
-  interpolation mode but NearestNeighbor draws bilinear. A zero `SourceSize` of a visual surface takes the visual size and
+  `LoadedImageSurface`, `CompositionVisualSurface` and the drawing surfaces below; `SnapToPixels` rounds the placement of the image to whole
+  pixels of the painted area. The first half of an interpolation mode names the filter that magnifies and the second the one
+  that minifies (Nearest or bilinear); there are no mip maps, so the Mip part is ignored. A zero `SourceSize` of a visual surface takes the visual size and
   the source visual's own offset is left out.
 - `DropShadow`, `LayerVisual`: the shadow is the alpha of its source blurred with a Gaussian of sigma `BlurRadius / 2` (three
   box passes) by the Cairo renderer, within the visual size plus the blur extent; the Z of `Offset` is stored. A `LayerVisual`
   casts the shadow of its children (`SourcePolicy` does not change that); its `Effect` is drawn (see "Composition effects, lights and surfaces").
   Only `DropShadow` is drawn by `SpriteVisual.Shadow`.
-- `RectangleClip`, `CompositionGeometricClip`: drawn; the transform properties of `CompositionClip` are stored for every
-  clip. A geometric clip fills the non-zero rule and ignores the trim properties; a path geometry over an unreadable source
+- `RectangleClip`, `CompositionGeometricClip`: drawn, with the transform properties of `CompositionClip` (matrix, scale,
+  rotation about the centre point, offset less anchor; `AnchorPoint` is read in pixels, as for the gradient brushes and surface brushes; Windows may read it normalized to the size, which was not verified) applied to the clip shape. A geometric clip fills the non-zero rule
+  and ignores the trim properties (they trim strokes only); a path geometry over an unreadable source
   clips everything.
 - `RedirectVisual`: draws the source tree at its own origin (the source offset and anchor left out, as in a visual surface).
-- `CompositionRadialGradientBrush`: the transform properties are stored; a zero radius paints the last stop.
+- `CompositionRadialGradientBrush`: a zero radius paints the last stop. The transform properties of the linear and radial
+  gradient brushes move, scale and rotate the gradient in the painted area.
   `CompositionNineGridBrush`: parts are sampled bilinearly, so a pixel next to a part boundary blends with its neighbour.
 - Natural motion: `BounceScalar/Vector2/Vector3NaturalMotionAnimation` use a constant `Acceleration` and `Restitution` (limited
   to 0.999) with this layer's defaults 9.8 and 0.8; the real defaults are not in the metadata. Spring and bounce run on
@@ -378,9 +389,18 @@ Implemented types whose behaviour has a documented gap (the type exists, so it i
   `NavigationThemeTransition` on a `Frame` that has it in `ContentTransitions` (only the entering page is animated; a `Frame` without
   it swaps pages at once). `IsStaggeringEnabled` is stored only. `ContentThemeTransition` and `PopupThemeTransition` default to
   offset 0, so they fade. `ContinuumNavigationTransitionInfo` plays the entrance.
+- `CompositionGeometry` trim (`TrimStart`, `TrimEnd`, `TrimOffset`): trims the stroke of a shape to a window of the outline
+  (fractions of the whole length, the figures one after the other, the window wrapping past the end); the fill is not
+  trimmed (the metadata does not say whether Windows trims it). Trimming a closed figure leaves the cut ends with the cap,
+  the join at the wrap is not stroked as one line.
+- `Image.GetAlphaMask` and `Shape.GetAlphaMask` return a `CompositionSurfaceBrush` over a snapshot of what the element draws
+  (the bitmap of an `Image` stretched as its `Stretch`; the fill and stroke of a `Shape` at its last layout size, drawn
+  scaled down above 4096 px on a side or 16 million pixels in all, as a bitmap larger than a drawing surface is); a later change of the element does not reach it. An `Image` without a bitmap (none yet, an
+  SVG) gives a brush that paints nothing. `Shape.GeometryTransform` is the stretch matrix of the shape (identity for
+  `Stretch.None` and for `Rectangle` and `Ellipse`).
 - `RadialGradientBrush.InterpolationSpace`: Hsl and linear spaces are drawn as 16 sRGB sub-stops per segment.
 - `CompositionTarget`: `Rendering` and `Rendered` come from the WPF layer's 16 ms frame callback; `SurfaceContentsLost` never fires.
-- `Microsoft.UI.Content`: `XamlRoot.ContentIsland` follows the window (size, GTK scale factor, visibility, window and display ids; the layout direction is the window surface's, not the content's `FlowDirection`). `ContentIsland.GetByVisual` does not resolve the visual of an element in the window (element visuals are not parented to the island root); `ContentIsland.Create` and `ChildSiteLink` place a child island's root visual in the placement visual (size, transform, pointer hit testing, visibility from the link). `ContentIsland.RequestSize` is only recorded (`ContentSiteView.RequestedSize`); the window origin of `ContentCoordinateConverter` is `AppWindow.Position`. Site bridges (`DesktopChildSiteBridge`, `DesktopAttachedSiteBridge`, `DesktopPopupSiteBridge`) are `ChildSiteLink`s under the window island; their `WindowId`s never resolve through `AppWindow.GetFromWindowId`. `SystemBackdrop` on a `DesktopWindowXamlSource` is only stored, popups are clipped to their window, and `ContentSiteEnvironment` changes reach the island but nothing reads the OS settings. Content of a `DesktopWindowXamlSource` or `XamlIsland` is placed in the overlay of the parent window, so its elements get the parent window's `XamlRoot` (its `ContentIsland`, `Size` and `Changed`), not one of the hosting island. `IsHitTestVisibleWhenTransparent` and `SystemBackdrop` (a `Windows.UI.Composition` brush the layer cannot make) are kept and read back: the island root is hit tested as a whole and no backdrop material is drawn behind it. `GetAutomationHostProvider` returns what the island's `AutomationProviderRequested` handlers supply (the same object a site reads as `ChildSiteLink.AutomationProvider`). Not implemented: `CreateForSystemVisual`, `FindAllForSystemCompositor`, `GetBySystemVisual` and `ChildSiteLink.CreateForSystemVisual` (they take a `Windows.UI.Composition` visual or compositor, which the layer does not have), `FrameworkView` and `FrameworkViewSource` (they need `CoreApplicationView` and `CoreWindow`, the UWP window model this layer has no counterpart for).
+- `Microsoft.UI.Content`: `XamlRoot.ContentIsland` follows the window (size, GTK scale factor, visibility, window and display ids; the layout direction is the window surface's, not the content's `FlowDirection`). `ContentIsland.GetByVisual` does not resolve the visual of an element in the window (element visuals are not parented to the island root); `ContentIsland.Create` and `ChildSiteLink` place a child island's root visual in the placement visual (size, transform, pointer hit testing, visibility from the link). `ContentIsland.RequestSize` is only recorded (`ContentSiteView.RequestedSize`); the window origin of `ContentCoordinateConverter` is `AppWindow.Position`. Site bridges (`DesktopChildSiteBridge`, `DesktopAttachedSiteBridge`, `DesktopPopupSiteBridge`) are `ChildSiteLink`s under the window island; their `WindowId`s never resolve through `AppWindow.GetFromWindowId`. `SystemBackdrop` on a `DesktopWindowXamlSource` is only stored, popups are clipped to their window, and `ContentSiteEnvironment` changes reach the island but nothing reads the OS settings. Content of a `DesktopWindowXamlSource` or `XamlIsland` is placed in the overlay of the parent window, so its elements get the parent window's `XamlRoot` (its `ContentIsland`, `Size` and `Changed`), not one of the hosting island. `IsHitTestVisibleWhenTransparent` and `SystemBackdrop` (a `Windows.UI.Composition` brush the layer cannot make) are kept and read back: the island root is hit tested as a whole and no backdrop material is drawn behind it. `GetAutomationHostProvider` returns what the island's `AutomationProviderRequested` handlers supply (the same object a site reads as `ChildSiteLink.AutomationProvider`). `CreateForSystemVisual`, `FindAllForSystemCompositor`, `GetBySystemVisual` and `ChildSiteLink.CreateForSystemVisual` take a `Windows.UI.Composition` visual or compositor, which the layer can declare (empty types with no public constructor) but never make: a null argument is an `ArgumentNullException`, a system visual would be a `PlatformNotSupportedException` (none can exist), `FindAllForSystemCompositor` finds no island and `GetBySystemVisual` gives null. Not implemented: `FrameworkView` and `FrameworkViewSource` (they need `CoreApplicationView` and `CoreWindow`, the UWP window model this layer has no counterpart for).
 - `UIElement.Transform3D` (`CompositeTransform3D`, `PerspectiveTransform3D`): drawn as a CSS `matrix3d()` about the element's top-left corner (the centers are in pixels), after `RenderTransform`; a `Projection` on the same element is applied outside it. The order is scale, rotation X, Y, Z, translation about the center (WinUI does not document it). A `PerspectiveTransform3D` gives depth to the `CompositeTransform3D` of its descendants (nearest ancestor only, vanishing point at its center moved by `OffsetX/Y`; the element carrying it is drawn flat); a `Depth` of 0 or less, or no perspective ancestor, draws a parallel projection. A window on the Cairo renderer skips 3D nodes, so there the element is drawn with the flat map of the matrix (rotation and scale in the screen plane, no depth cue); hit testing follows the untransformed element. The vanishing point is computed from the managed layout (slots, margins, alignment), so it ignores a `RenderTransform` of the ancestors between the element and the perspective. Nested `CompositeTransform3D` elements are flattened per element: only the outermost one takes the perspective (GTK composes the matrices); the `RenderTransform` keeps its own `RenderTransformOrigin`.
 - `Microsoft.UI.Composition.Scenes`: the whole model exists and `SceneVisual` is drawn by a software rasterizer (see `SceneRasterizer`). The camera, the light and the shading are this layer's, because Composition does not document them: y up, +z toward the viewer, a viewer 3 units from the plane z = 0, one unit is half the smaller side of the visual; one fixed directional light plus ambient (a Lambert term). Metallic, roughness, normal and occlusion inputs and factors are stored and not evaluated; there are no specular highlights, shadows or antialiasing; a triangle with a vertex at or behind the viewer is dropped; only triangle lists and strips are drawn (points, lines and an undefined topology are stored and not drawn; the topology defaults to undefined). Attributes are read in R32G32B32(A32)Float (Vertex, Normal), R32G32Float (TexCoord0/1), R32G32B32A32Float, R32G32B32Float or R8G8B8A8UIntNormalized (Color) and R16UInt or R32UInt (Index); another format is stored and ignored. `SceneSurfaceMaterialInput` reads `LoadedImageSurface` and `CompositionVisualSurface` pixels for the base color and the emissive input (the key of `UVMappings` is the input's name, `BaseColorInput` or `EmissiveInput`, and an input without an entry reads TexCoord0). A scene larger than 2048 px is rasterized at a reduced size and scaled.
 - `UIElement.Rotation`, `Scale`, `CenterPoint`, `TransformMatrix`: the element's visual transform, composed after its
@@ -403,7 +423,7 @@ Implemented types whose behaviour has a documented gap (the type exists, so it i
   `IsPositionRoundingSuggested` is true while inertia is slower than 100 px/s and after it. `StartAnimation("Position")` on a
   tracker is not blocked (the real one rejects it): use `TryUpdatePositionWithAnimation`. `VisualInteractionSource.CreateFromIVisualElement` works for the layer's elements (`IVisualElement2`); another
   `IVisualElement` throws `ArgumentException`.
-- Primitives (`Microsoft.UI.Xaml.Controls.Primitives`): `ScrollContentPresenter` wraps its content in an inner `ScrollViewer` (bars off; line 16, wheel 48, page = viewport; `ScrollOwner` and `SizesContentToTemplatedParent` are stored) and is not used by the layer's own templates (GTK scrolls natively). `PivotPanel` reports left-edge snap points. `SwapChainPanel` has no DirectX swap chain (a `Grid` with `CompositionScale*`); `SwapChainBackgroundPanel` is a plain `Grid`; `RevealListViewItemPresenter` draws as `ListViewItemPresenter` (no reveal). `AutoSuggestBoxHelper`/`ComboBoxHelper` `KeepInteriorCornersSquare` and `CommandBarFlyoutCommandBarAutomationProperties.ControlType` are stored only. `MapControl` and the `Map*` types stay unsupported (need a map service). `TreeViewList` is a `ListView` of `TreeViewItem` rows that shows the nodes it is given (content, depth, expansion); it does not insert or remove the descendants of a node that expands, which in WinUI is the work of the `TreeView` view model, and the layer's `TreeView` draws its own rows and does not use it.
+- Primitives (`Microsoft.UI.Xaml.Controls.Primitives`): `ScrollContentPresenter` wraps its content in an inner `ScrollViewer` (bars off; line 16, wheel 48, page = viewport; `ScrollOwner` and `SizesContentToTemplatedParent` are stored) and is not used by the layer's own templates (GTK scrolls natively). `PivotPanel` reports left-edge snap points. `SwapChainPanel` has no DirectX swap chain (a `Grid` with `CompositionScale*`); `SwapChainBackgroundPanel` is a plain `Grid`; `RevealListViewItemPresenter` draws as `ListViewItemPresenter` (no reveal). `AutoSuggestBoxHelper`/`ComboBoxHelper` `KeepInteriorCornersSquare` and `CommandBarFlyoutCommandBarAutomationProperties.ControlType` are stored only. `MapControl` and the `Map*` types are implemented over the Azure Maps web control ([`mapcontrol.md`](mapcontrol.md)). `TreeViewList` is a `ListView` of `TreeViewItem` rows that shows the nodes it is given (content, depth, expansion); it does not insert or remove the descendants of a node that expands, which in WinUI is the work of the `TreeView` view model, and the layer's `TreeView` draws its own rows and does not use it.
    `LoopingSelector`,
   `LoopingSelectorItem`, `LoopingSelectorPanel`, `TickBar`, `CalendarPanel`, `CarouselPanel`, `PivotHeaderPanel`,
   `PivotHeaderItem`, `InfoBarPanel`, `ColorSpectrum`, `ColorPickerSlider` have real layout and input but are approximations of
@@ -442,8 +462,9 @@ All of it is drawn on the CPU by the Cairo renderer, over the area a brush or la
   not MaskInvert), `ArithmeticCompositeEffect`, `ColorSourceEffect`, `GrayscaleEffect`, `SepiaEffect`,
   `LuminanceToAlphaEffect`, and `Microsoft.UI.Composition.Effects.SceneLightingEffect`. Any other effect, a blend mode
   outside that list or a graph that is cyclic or has a null input makes the factory report `EffectTooComplex` with
-  `ExtendedError` set, and `CreateBrush` throws. Other properties of those effects (`BorderMode`, `Optimization`,
-  `AlphaMode`, `ClampOutput`, `BufferPrecision`, `CacheOutput`) are ignored; the graph is a snapshot taken when the factory
+  `ExtendedError` set, and `CreateBrush` throws. `BorderMode` of `GaussianBlurEffect` is honoured (Hard
+  extends the edge pixels before the blur; the default Soft fades into transparent) and ignored on the other effects; the
+  other properties (`Optimization`, `AlphaMode`, `ClampOutput`, `BufferPrecision`, `CacheOutput`) are ignored; the graph is a snapshot taken when the factory
   is made. The effect is evaluated over an area up to 4096 by 4096 pixels (6 million in all); a bigger area paints nothing.
   Animatable properties are the ones named ("EffectName.Property") when the factory is made, animated on the brush or on its
   `Properties`; a value inserted into `Properties` wins over the brush's own. A source parameter without a brush is empty,
@@ -534,11 +555,17 @@ driver and a UI Automation client sees them through the bridge). Gaps:
   scroll position apart from its selection).
   `MenuFlyoutSubItem` has no peer type in 2.7.0 (checked against the real metadata), so it gets the
   generic element peer; `TitleBar` has `TitleBarAutomationPeer` (type TitleBar).
-- The control types of `AnimatedVisualPlayer` (Image), `PersonPicture` (Image), `PipsPager` (List), `ItemContainer` and
-  `SelectorBarItem` (ListItem), `BreadcrumbBarItem` (Button), `MediaPlayerElement` and `MediaTransportControls` (Group),
-  and `ToggleMenuFlyoutItem` (CheckBox), `TeachingTip` (Window), `InfoBar` (StatusBar), `ScrollPresenter` (Pane), the
-  `ListView` and `GridView` header items (Header) and the four primitives peers above
-  are the layer's reading of the WinUI peers, not checked against a running Windows App SDK.
+- The control types of the peers of `AnimatedVisualPlayer`, `PersonPicture`, `PipsPager`, `ItemContainer`, `SelectorBarItem`,
+  `BreadcrumbBarItem`, `MediaPlayerElement`, `MediaTransportControls`, `ToggleMenuFlyoutItem`, `TeachingTip`, `InfoBar`,
+  `ScrollPresenter`, `ColorSpectrum` and the `ListView` and `GridView` header items are read against the peers in the open source of
+  microsoft-ui-xaml (the Windows App SDK repository), not against a running Windows App SDK: `TeachingTip` is a Window while it light
+  dismisses and a Pane otherwise, `PipsPager` is a Menu with the Selection pattern (the pip of the selected page; one selection,
+  required), `PersonPicture` a Text, the header items Group, the two media peers and `MediaPlayerElement` Custom, and
+  `ToggleMenuFlyoutItem` a MenuItem (with Toggle), `Expander` a Button, `RadioButtons` and `Hub` a Group, `HubSection` a ListItem,
+  `SplitButton` and `ToggleSplitButton` a SplitButton, `SemanticZoom` a SemanticZoom, and `NavigationViewItem` a TabItem in the top
+  navigation (the same sweep covered every peer of the controls/dev folder of that repository and the dxaml control peers that
+  have a source there). The primitives peers (`ColorPickerSlider`, `LoopingSelector` and its item) are the
+  layer's reading.
 
 ## Layout and scrolling: documented gaps and fallbacks
 
@@ -555,8 +582,10 @@ driver and a UI Automation client sees them through the bridge). Gaps:
 - `ScrollViewer`: `IsDeferredScrollingEnabled` (a thumb drag always moves the content at once),
   `IsHorizontalRailEnabled`/`IsVerticalRailEnabled` (GTK has no touch rails),
   `CanContentRenderOutsideBounds` (the viewer always clips) and `ReduceViewportForCoreInputViewOcclusions` (no input
-  pane) are stored only. The attached options act only when set on the `ScrollViewer` itself, not on an `ItemsControl`
-  that hosts one internally. `IsScrollInertiaEnabled` drives the kinetic scrolling of the GTK scrolled window.
+  pane) are stored only. On `ListView`, `GridView` and `ListBox`, which scroll through their own viewer, the attached scroll bar visibilities and
+  modes, `IsScrollInertiaEnabled` and the two chaining flags act on that viewer; setting a visibility to the attached
+  property's default (Disabled horizontal, Visible vertical) is not seen, the list keeps its own default (the layer has no
+  per-type default override); `BringIntoViewOnFocusChange` and the other options are stored only on a list. `IsScrollInertiaEnabled` drives the kinetic scrolling of the GTK scrolled window.
   `IsHorizontalScrollChainingEnabled`/`IsVerticalScrollChainingEnabled` set to false keep (best effort; only the predicate
   is unit-tested, no real wheel event is injected) a wheel scroll that the viewer
   cannot use (it is at the end of an enabled axis) from moving the parent viewer. `BringIntoViewOnFocusChange` scrolls a
@@ -601,11 +630,11 @@ driver and a UI Automation client sees them through the bridge). Gaps:
   System) and that has a handler; `Mode` decides what the manipulation does. `Container` and `Pivot` are kept for the handler but positions stay relative to the element and there is no
   rotation. `ManipulationInertiaStarting` is never raised (the layer has no inertia).
 - `InputDesktopResourceCursor` and `InputDesktopNamedResourceCursor` map the standard `IDC_*` cursors to GTK cursors; any other
-  resource shows the arrow. `InputCursor.CreateFromCoreCursor` gives the system cursor of a standard `CoreCursorType`; a `Custom` type gives an `InputCustomCursor` (the real type has no public member and no other way to be made), which shows the arrow because the app resource it names cannot be loaded on GTK. `PointerPoint.GetCurrentPoint(1)` reads the mouse (position in the window the pointer was last over; any other pointer id throws), and `GetTransformedPoint` runs the position through a transform. `GestureRecognizer.ProcessInertia` does nothing (no inertia) and `ProcessMouseWheelEvent` is not implemented (the real translation, scale and rotation rules per wheel notch are not in the metadata). `PenDeviceInterop.FromPointerPoint` and `PenDevice.GetFromPointerId` find no pen: pointer input is the mouse.
+  resource shows the arrow. `InputCursor.CreateFromCoreCursor` gives the system cursor of a standard `CoreCursorType`; a `Custom` type gives an `InputCustomCursor` (the real type has no public member and no other way to be made), which shows the arrow because the app resource it names cannot be loaded on GTK. `PointerPoint.GetCurrentPoint(1)` reads the mouse (position in the window the pointer was last over; any other pointer id throws), and `GetTransformedPoint` runs the position through a transform. `GestureRecognizer.ProcessInertia` does nothing (no inertia). `GestureRecognizer.ProcessMouseWheelEvent` raises a started, updated and completed manipulation per wheel step from `MouseWheelParameters` (vertical translation by `PageTranslation.Y` per notch, Shift horizontal by `CharTranslation.X`, Control scale by `DeltaScale`, Control and Shift rotation by `DeltaRotationAngle`, each gated on its `GestureSettings` manipulation flag): the real per-notch rules are not in the metadata, so this mapping is the layer's reading and the parameters keep their zero defaults (a zero parameter produces nothing). `PenDeviceInterop.FromPointerPoint` and `PenDevice.GetFromPointerId` find no pen: pointer input is the mouse.
 - `InputPointerSource`, `InputKeyboardSource` and `InputFocusController` (`GetForIsland`) work from the window that hosts the
   island. The pointer is the mouse (`DeviceKinds` is Mouse); `PointerRoutedTo`, `PointerRoutedAway` and
   `PointerRoutedReleased` are never raised. `PointerPredictor.GetPredictedPoints` returns no points. Key states report Down
-  or None, never Locked. `InputFocusController.DepartFocus` asks the parent island, which raises `NavigateFocusRequested` and
+  or None, and Locked for Caps Lock, Num Lock and Scroll Lock when the GDK keyboard device reports them on (read through `gdk_device_get_*_lock_state`, which GtkSharp4 does not bind; unreadable counts as off). `InputFocusController.DepartFocus` asks the parent island, which raises `NavigateFocusRequested` and
   then moves focus into its content; a window island has no parent and answers NotMoved.
 - `InputNonClientPointerSource`: Caption rectangles are the `AppWindowTitleBar` drag rectangles, the drawn caption buttons raise the pointer events of their region, and `WindowRectChanged` follows every `AppWindow` position or size change, programmatic ones included, with a `MoveSizeOperation` that is a guess (`Move`, or `SizeBottomRight` for a size-only change); the move-size events and `WindowRectChanging` are never raised (the window manager owns the move). `InputActivationListener` and `InputLightDismissAction` follow the window activation. `InputFocusNavigationHost` works for XAML content shown by the layer. `CrossSliding` and `ManipulationInertiaStarting` are never raised; `InputPreTranslateKeyboardSource.GetForIsland` gives one source per island; the real type has no managed member besides it (a native host sets its handler over COM), so its hook is internal: it runs before `InputKeyboardSource` and before any element sees a key down or up of the window, and a hook that handles the key stops it there.
 - `Microsoft.UI.Input.DragDrop` drives drags over the islands of one window with the mouse; there is no operating system drag, so nothing crosses programs. `DragUIOverride` is stored, not drawn; the drag image passed to `SetDragUIContentFromSoftwareBitmap` is accepted and ignored.
@@ -654,7 +683,7 @@ answers instead of faking success:
   `BackgroundTaskRegistrationGroup` is never raised, and no `BackgroundTaskRegistration` is ever handed to an app.
   `BackgroundTaskRegistration.AppEnergyUsePredictionContribution` and `TaskLastThrottledInStandbyTimestamp` are not provided.
 - **`Microsoft.Windows.Storage.ApplicationData`**: `GetForPackageFamily` throws a `COMException` ERROR_NOT_SUPPORTED (there
-  are no packages) and `GetForUser` is not provided (`Windows.System.User` is not part of the layer). `MachineFolder` is null
+  are no packages) and `GetForUser` knows one user, the account the process runs as (`Windows.System.User.GetDefault`, whose `NonRoamableId` is `domain\user` and which has no account properties, picture, age consent or watcher): it gives the `GetDefault` data, and any other user is a `COMException` ERROR_NOT_SUPPORTED. `MachineFolder` is null
   (`IsMachinePathSupported` is false). The publisher cache folders have no manifest to declare them: any single-segment name is
   accepted, kept at `<local application data>/<publisher>/PublisherCache/<name>` for `GetForUnpackaged` (shared by the products
   of one publisher) and below the app data root for `GetDefault`.
@@ -668,10 +697,12 @@ answers instead of faking success:
   `OverlappedPresenter.RequestedStartupState` is the show state of the process startup info on Windows (maximized or
   minimized from a shortcut) and Restored elsewhere; `ShowOnceWithRequestedStartupState` applies it on its first call.
   `MoveAndResize(rect, displayArea)` places the rectangle relative to the display (no work area on GTK: its bounds).
-- **Composition constants not provided**: `AnimationController.MinPlaybackRate` and `MaxPlaybackRate`,
-  `Compositor.MinGlobalPlaybackRate` and `MaxGlobalPlaybackRate` (the limits are not in the metadata and the layer does not
-  clamp), `SetTarget` of `MicaController` and `DesktopAcrylicController` (it takes a `CompositionTarget` or a `CoreWindow`),
-  and the `ListItem` members of the composition collections (a projection detail of the indexer).
+- **Composition constants**: `AnimationController.MinPlaybackRate` and `MaxPlaybackRate` and `Compositor.MinGlobalPlaybackRate`
+  and `MaxGlobalPlaybackRate` are the whole `float` range (`-float.MaxValue` and `float.MaxValue`): the metadata does not
+  give the numbers, and the layer clamps no playback rate. `SetTarget(WindowId, CompositionTarget)` of `MicaController`,
+  `DesktopAcrylicController` and `ISystemBackdropController` returns false and attaches nothing (GTK cannot draw the
+  material); the `CoreWindow` overload is not declared (no UWP window model), and `Windows.UI.Composition.CompositionTarget`
+  is an empty class with no public constructor, as `CompositionBrush` is.
 - **`ElementCompositionPreview.GetPointerPositionPropertySet`** gives a set with a Vector3 `Position` only (the pointer over the
   element, updated on every move, kept when the pointer leaves).
 
@@ -699,8 +730,6 @@ answers instead of faking success:
   create the visual again.
 - `RefreshInteractionRatioChangedEventArgs` and `HasValidationErrorsChangedEventArgs` exist with internal constructors (no
   public surface of 2.7.0 raises them; the layer has no pull gesture). `InputPropertyAttribute` is the attribute of generated metadata.
-- `AnimatedAcceptVisualSource` is not implemented: it is a Lottie-generated composition whose shapes and key frames are
-  not available here, and a different drawing under the same name would be wrong.
 
 ## Census items not implemented
 
@@ -727,7 +756,6 @@ Microsoft.UI.Xaml.Controls.InkToolbarHighlighterButton | part of the ink toolbar
 Microsoft.UI.Xaml.Controls.InkToolbarPenButton | part of the ink toolbar, which needs an InkCanvas
 Microsoft.UI.Xaml.Controls.InkToolbarPencilButton | part of the ink toolbar, which needs an InkCanvas
 Microsoft.UI.Xaml.Controls.InkToolbarToolButton | part of the ink toolbar, which needs an InkCanvas
-Microsoft.UI.Xaml.Controls.MapControl | needs a map service (Bing Maps tiles and a service token); there is no portable equivalent
 Microsoft.UI.Text.TextConstants | the undefined and auto values are sentinels of the Windows rich edit engine that the metadata does not state
 Microsoft.UI.Text.RichEditTextDocument.GetMathML | the RichEditBox does not render or edit math
 Microsoft.UI.Text.RichEditTextDocument.SetMathML | the RichEditBox does not render or edit math
@@ -748,9 +776,10 @@ See also: [support-matrix.md](support-matrix.md) (per-type status), [census.md](
 - `PointerRoutedEventArgs.IsGenerated` is always false: the layer raises pointer events from real input only.
 - `TeachingTipClosingEventArgs.GetDeferral`: the tip stays open until every deferral completed, then closes unless
   `Cancel` was set.
-- Not implemented: `DeferTree` (the deferred definition is kept by the generated code, see `GtkDeferredRuntime`), `Image`/`Shape.GetAlphaMask` and `GetAsCastingSource` (no matching
-  composition brush or casting source), `Dispatcher` and `CoreWindow` members (the legacy types are absent).
-  `Shape.GeometryTransform` (the shape peer has no geometry transform hook).
+- The static `FrameworkElement.DeferTree` replaces a named element by the collapsed placeholder of an `x:Load="False"` element
+  (`FindName` realizes it in the same slot, `UnloadObject` defers it again); an unnamed element or one with no parent is left alone. `Image.GetAsCastingSource` returns null: GTK has no casting stack (`Windows.Media.Casting.CastingSource` exists,
+  nothing creates one).
+- Not implemented: `DependencyObject.Dispatcher` (the legacy `CoreDispatcher` type would clash with the UWP layer's, which compiles the shared `DependencyObject`; `Window.Dispatcher` and `Window.CoreWindow` exist and are null, as in WinUI 3).
 - Also stored only: `FlyoutBase.ShouldConstrainToRootBounds`, `OverlayInputPassThroughElement`,
   `AreOpenCloseAnimationsEnabled` and `SystemBackdrop`; `Popup.SystemBackdrop`; `Slider.ThumbToolTipValueConverter`
   (no thumb tooltip is shown); `XamlControlsResources.UseCompactResources`; `Control.DefaultStyleResourceUri`;

@@ -75,7 +75,7 @@ static partial class UnsupportedWinRtScanner
 		("Windows.UI.Notifications.ToastNotificationManagerForUser", "per-user notification managers are not implemented; use ToastNotificationManager"),
 		("Windows.UI.Notifications.TileFlyoutUpdater", "tile flyouts are not implemented"),
 		("Windows.UI.StartScreen", "secondary tiles are not implemented (JumpList is, and never supported)"),
-		("Windows.UI.Core", "CoreWindow and CoreDispatcher are not implemented; use DispatcherQueue"),
+		("Windows.UI.Core", "CoreWindow and CoreDispatcher exist only as empty types (Window.CoreWindow and Window.Dispatcher are null, as in WinUI 3); use DispatcherQueue"),
 		("Windows.UI.Composition", "the UWP composition layer is not implemented"),
 		("Windows.UI.Input", "UWP input types are not implemented; use Microsoft.UI.Input"),
 		("Windows.UI.ViewManagement", "UISettings and ApplicationView are not implemented (AccessibilitySettings is)"),
@@ -134,13 +134,15 @@ static partial class UnsupportedWinRtScanner
 	};
 
 	/// <summary>
-	/// Types the layer declares so that code compiles, but whose members fail on every platform; they stay reported
-	/// although they are declared in a partly implemented namespace.
+	/// Types the layer declares so that code compiles, but whose members fail on every platform or that have no members;
+	/// they stay reported although they are declared in a partly implemented namespace.
 	/// </summary>
 	internal static readonly string[] ReportedTypes =
 	{
 		"Microsoft.Windows.ApplicationModel.DynamicDependency.PackageDependency",
 		"Microsoft.Windows.Security.AccessControl.SecurityDescriptorHelpers",
+		"Windows.UI.Core.CoreWindow",
+		"Windows.UI.Core.CoreDispatcher",
 	};
 
 	/// <summary>Types (or namespaces) below a rule's prefix that the layer implements, so they are not reported.</summary>

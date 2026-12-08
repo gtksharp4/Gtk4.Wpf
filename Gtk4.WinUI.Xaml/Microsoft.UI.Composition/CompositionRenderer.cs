@@ -155,6 +155,7 @@ static partial class CompositionRenderer
 				&& SetBrush(cr, sprite.StrokeBrush, bounds.X, bounds.Y, bounds.Width, bounds.Height, out strokePattern))
 			{
 				SetStroke(cr, sprite);
+				ApplyTrim(cr, sprite.Geometry);
 				cr.Stroke();
 			}
 			else
@@ -273,6 +274,7 @@ static partial class CompositionRenderer
 				}
 				linear.Extend = gradient.ExtendMode == CompositionGradientExtendMode.Wrap ? Cairo.Extend.Repeat
 					: gradient.ExtendMode == CompositionGradientExtendMode.Mirror ? Cairo.Extend.Reflect : Cairo.Extend.Pad;
+				linear.Matrix = GradientPatternMatrix(gradient, Matrix3x2.Identity);
 				cr.SetSource(linear);
 				return gradient.ColorStops.Count > 0;
 			default:

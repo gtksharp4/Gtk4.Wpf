@@ -226,6 +226,7 @@ Windows.Media.AppRecording.AppRecordingSaveScreenshotResult
 Windows.Media.AppRecording.AppRecordingSavedScreenshotInfo
 Windows.Media.AppRecording.AppRecordingStatus
 Windows.Media.AppRecording.AppRecordingStatusDetails
+Windows.Media.Casting.CastingSource
 Windows.Media.Core.IMediaSource
 Windows.Media.Core.MediaSource
 Windows.Media.Core.MediaSourceError
@@ -347,9 +348,12 @@ Windows.System.Threading.ThreadPool
 Windows.System.Threading.WorkItemHandler
 Windows.System.Threading.WorkItemOptions
 Windows.System.Threading.WorkItemPriority
+Windows.System.User
+Windows.System.UserAuthenticationStatus
 Windows.System.UserProfile.AccountPictureKind
 Windows.System.UserProfile.GlobalizationPreferences
 Windows.System.UserProfile.UserInformation
+Windows.System.UserType
 Windows.System.VirtualKey
 Windows.System.VirtualKeyModifiers
 Windows.UI.Color

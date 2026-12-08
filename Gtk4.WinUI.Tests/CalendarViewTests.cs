@@ -217,18 +217,19 @@ public class CalendarViewTests : GtkTestBase
 	[Fact]
 	public void The_default_FirstDayOfWeek_follows_the_culture_current_when_it_is_first_read()
 	{
-		var old = CultureInfo.CurrentCulture;
-		try
+		// The culture is set and restored on the GTK thread the body runs on, so it does not leak into later tests.
+		Run(() =>
 		{
-			Run(() =>
+			var old = CultureInfo.CurrentCulture;
+			try
 			{
 				CultureInfo.CurrentCulture = new CultureInfo("en-US");
 				Assert.Equal(global::Windows.Globalization.DayOfWeek.Sunday, new CalendarView().FirstDayOfWeek);
 				CultureInfo.CurrentCulture = new CultureInfo("de-DE");
 				Assert.Equal(global::Windows.Globalization.DayOfWeek.Monday, new CalendarView().FirstDayOfWeek);
-			});
-		}
-		finally { CultureInfo.CurrentCulture = old; }
+			}
+			finally { CultureInfo.CurrentCulture = old; }
+		});
 	}
 
 	[Fact]

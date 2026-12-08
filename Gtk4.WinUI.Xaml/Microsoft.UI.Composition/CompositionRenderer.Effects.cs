@@ -12,7 +12,7 @@ static partial class CompositionRenderer
 
 	// ---- clips -----------------------------------------------------------------------------------------------
 
-	static void ApplyClip(Cairo.Context cr, CompositionClip? clip, Vector2 size)
+	static void ApplyClipCore(Cairo.Context cr, CompositionClip? clip, Vector2 size)
 	{
 		switch (clip)
 		{
@@ -271,7 +271,8 @@ static partial class CompositionRenderer
 		}
 		radial.Extend = gradient.ExtendMode == CompositionGradientExtendMode.Wrap ? Cairo.Extend.Repeat
 			: gradient.ExtendMode == CompositionGradientExtendMode.Mirror ? Cairo.Extend.Reflect : Cairo.Extend.Pad;
-		radial.Matrix = new Cairo.Matrix(1 / rx, 0, 0, 1 / ry, -cx / rx, -cy / ry);
+		radial.Matrix = GradientPatternMatrix(gradient,
+			new Matrix3x2((float)(1 / rx), 0, 0, (float)(1 / ry), (float)(-cx / rx), (float)(-cy / ry)));
 		cr.SetSource(radial);
 		return true;
 	}

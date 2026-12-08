@@ -21,7 +21,7 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `Windows.UI.Core` | 26 | 2 | 23 |
 | `Windows.UI.Core.AnimationMetrics` | 0 | 0 | 10 |
 | `Windows.UI.Core.Preview` | 0 | 0 | 3 |
-| `Windows.UI.Xaml` | 122 | 5 | 3 |
+| `Windows.UI.Xaml` | 123 | 4 | 3 |
 | `Windows.UI.Xaml.Automation` | 48 | 0 | 0 |
 | `Windows.UI.Xaml.Automation.Peers` | 96 | 1 | 6 |
 | `Windows.UI.Xaml.Automation.Provider` | 36 | 0 | 0 |
@@ -31,7 +31,7 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `Windows.UI.Xaml.Controls.Primitives` | 78 | 0 | 1 |
 | `Windows.UI.Xaml.Core.Direct` | 0 | 0 | 6 |
 | `Windows.UI.Xaml.Data` | 24 | 0 | 0 |
-| `Windows.UI.Xaml.Documents` | 19 | 4 | 6 |
+| `Windows.UI.Xaml.Documents` | 22 | 1 | 6 |
 | `Windows.UI.Xaml.Hosting` | 6 | 1 | 10 |
 | `Windows.UI.Xaml.Input` | 60 | 1 | 0 |
 | `Windows.UI.Xaml.Interop` | 4 | 0 | 0 |
@@ -43,8 +43,8 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `Windows.UI.Xaml.Navigation` | 12 | 0 | 0 |
 | `Windows.UI.Xaml.Printing` | 8 | 0 | 0 |
 | `Windows.UI.Xaml.Resources` | 1 | 0 | 0 |
-| `Windows.UI.Xaml.Shapes` | 6 | 1 | 0 |
-| **Total** | 1084 | 34 | 307 |
+| `Windows.UI.Xaml.Shapes` | 7 | 0 | 0 |
+| **Total** | 1089 | 29 | 307 |
 
 ## Windows.ApplicationModel.Activation
 
@@ -310,7 +310,7 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `FontNumeralAlignment` | enum | implemented | 4 of 4 |  |
 | `FontNumeralStyle` | enum | implemented | 4 of 4 |  |
 | `FontVariants` | enum | implemented | 7 of 7 |  |
-| `FrameworkElement` | class | partial | 68 of 69 | `DeferTree` |
+| `FrameworkElement` | class | implemented | 69 of 69 |  |
 | `FrameworkTemplate` | class | implemented | 0 of 0 |  |
 | `FrameworkView` | class | unsupported |  |  |
 | `FrameworkViewSource` | class | unsupported |  |  |
@@ -723,7 +723,7 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `IconElement` | class | implemented | 2 of 2 |  |
 | `IconSource` | class | implemented | 2 of 2 |  |
 | `IconSourceElement` | class | implemented | 3 of 3 |  |
-| `Image` | class | partial | 9 of 13 | `GetAlphaMask`, `GetAsCastingSource`, `PlayToSource`, `PlayToSourceProperty` |
+| `Image` | class | partial | 11 of 13 | `PlayToSource`, `PlayToSourceProperty` |
 | `IncrementalLoadingTrigger` | enum | implemented | 3 of 3 |  |
 | `InkCanvas` | class | unsupported |  |  |
 | `InkToolbar` | class | unsupported |  |  |
@@ -1182,7 +1182,7 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | Type | Kind | Status | Members | Missing |
 |---|---|---|---|---|
 | `Block` | class | implemented | 10 of 10 |  |
-| `BlockCollection` | class | partial | 11 of 12 | `ListItem` |
+| `BlockCollection` | class | implemented | 12 of 12 |  |
 | `Bold` | class | implemented | 1 of 1 |  |
 | `ContactContentLinkProvider` | class | unsupported |  |  |
 | `ContentLink` | class | unsupported |  |  |
@@ -1190,10 +1190,10 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `ContentLinkProvider` | class | unsupported |  |  |
 | `ContentLinkProviderCollection` | class | unsupported |  |  |
 | `Glyphs` | class | implemented | 21 of 21 |  |
-| `Hyperlink` | class | partial | 6 of 33 | `ElementSoundMode`, `ElementSoundModeProperty`, `Focus`, `FocusState`, `FocusStateProperty`, `GotFocus`, `IsTabStop`, `IsTabStopProperty`, `LostFocus`, `TabIndex`, `TabIndexProperty`, `XYFocusDown`, `XYFocusDownNavigationStrategy`, `XYFocusDownNavigationStrategyProperty`, `XYFocusDownProperty`, `XYFocusLeft`, `XYFocusLeftNavigationStrategy`, `XYFocusLeftNavigationStrategyProperty`, `XYFocusLeftProperty`, `XYFocusRight`, `XYFocusRightNavigationStrategy`, `XYFocusRightNavigationStrategyProperty`, `XYFocusRightProperty`, `XYFocusUp`, `XYFocusUpNavigationStrategy`, `XYFocusUpNavigationStrategyProperty`, `XYFocusUpProperty` |
+| `Hyperlink` | class | implemented | 33 of 33 |  |
 | `HyperlinkClickEventArgs` | class | implemented | 0 of 0 |  |
 | `Inline` | class | implemented | 0 of 0 |  |
-| `InlineCollection` | class | partial | 11 of 12 | `ListItem` |
+| `InlineCollection` | class | implemented | 12 of 12 |  |
 | `InlineUIContainer` | class | implemented | 2 of 2 |  |
 | `Italic` | class | implemented | 1 of 1 |  |
 | `LineBreak` | class | implemented | 1 of 1 |  |
@@ -1604,4 +1604,4 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `Polygon` | class | implemented | 5 of 5 |  |
 | `Polyline` | class | implemented | 5 of 5 |  |
 | `Rectangle` | class | implemented | 5 of 5 |  |
-| `Shape` | class | partial | 22 of 24 | `GeometryTransform`, `GetAlphaMask` |
+| `Shape` | class | implemented | 24 of 24 |  |

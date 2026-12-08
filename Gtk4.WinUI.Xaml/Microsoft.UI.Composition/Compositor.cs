@@ -23,6 +23,12 @@ public sealed partial class Compositor : IDisposable
 
 	public DispatcherQueue DispatcherQueue => DispatcherQueue.GetForCurrentThread()!;
 
+	/// <summary>The widest global playback rate (the metadata gives no number): <c>float.MaxValue</c>; nothing is clamped.</summary>
+	public static float MaxGlobalPlaybackRate => float.MaxValue;
+
+	/// <summary>The lowest global playback rate (the metadata gives no number): <c>-float.MaxValue</c>; nothing is clamped.</summary>
+	public static float MinGlobalPlaybackRate => -float.MaxValue;
+
 	/// <summary>A speed factor for every animation of this compositor.</summary>
 	public float GlobalPlaybackRate { get; set; } = 1f;
 

@@ -35,6 +35,7 @@ public class AnimatedVisualSourceTests : GtkTestBase, IDisposable
 
 	public static IEnumerable<object[]> Sources()
 	{
+		yield return new object[] { "Accept", 26666666L };
 		yield return new object[] { "Back", 13333333L };
 		yield return new object[] { "ChevronDownSmall", 0L };
 		yield return new object[] { "ChevronRightDownSmall", 0L };
@@ -46,6 +47,7 @@ public class AnimatedVisualSourceTests : GtkTestBase, IDisposable
 
 	static IAnimatedVisualSource2 Make(string name) => name switch
 	{
+		"Accept" => new AnimatedAcceptVisualSource(),
 		"Back" => new AnimatedBackVisualSource(),
 		"ChevronDownSmall" => new AnimatedChevronDownSmallVisualSource(),
 		"ChevronRightDownSmall" => new AnimatedChevronRightDownSmallVisualSource(),
@@ -114,6 +116,7 @@ public class AnimatedVisualSourceTests : GtkTestBase, IDisposable
 	}
 
 	[Theory]
+	[InlineData("Accept", 2.6666666)]
 	[InlineData("Back", 1.3333333)]
 	[InlineData("Find", 1.3333333)]
 	[InlineData("GlobalNavigationButton", 1.3333333)]
@@ -189,7 +192,7 @@ public class AnimatedVisualSourceTests : GtkTestBase, IDisposable
 			Assert.InRange(markers[start], 0.0, 1.0);
 			Assert.InRange(markers[end], markers[start], 1.0);
 		}
-		Assert.Equal(markers.Count, starts.Count * 2);
+		Assert.Equal(markers.Count, starts.Count * 2 + markers.Keys.Count(k => !k.EndsWith("_Start") && !k.EndsWith("_End")));
 	}
 
 	[Theory]

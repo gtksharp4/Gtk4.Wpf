@@ -55,6 +55,7 @@ public sealed class CompositionColorGradientStopCollection : IList<CompositionCo
 
 	public bool IsReadOnly => false;
 
+	[global::System.Runtime.CompilerServices.IndexerName("ListItem")]
 	public CompositionColorGradientStop this[int index]
 	{
 		get => _items[index];

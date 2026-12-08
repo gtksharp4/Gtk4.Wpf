@@ -158,6 +158,7 @@ only Microsoft.UI.Xaml.Automation.Peers.WebView2AutomationPeer
 only Microsoft.UI.Xaml.Controls.AnimatedIcon
 only Microsoft.UI.Xaml.Controls.AnimatedIconSource
 only Microsoft.UI.Xaml.Controls.AnimatedVisualPlayer
+only Microsoft.UI.Xaml.Controls.AnimatedVisuals.AnimatedAcceptVisualSource
 only Microsoft.UI.Xaml.Controls.AnimatedVisuals.AnimatedBackVisualSource
 only Microsoft.UI.Xaml.Controls.AnimatedVisuals.AnimatedChevronDownSmallVisualSource
 only Microsoft.UI.Xaml.Controls.AnimatedVisuals.AnimatedChevronRightDownSmallVisualSource
@@ -224,6 +225,13 @@ only Microsoft.UI.Xaml.Controls.LinedFlowLayoutItemCollectionTransitionProvider
 only Microsoft.UI.Xaml.Controls.LinedFlowLayoutItemsInfoRequestedEventArgs
 only Microsoft.UI.Xaml.Controls.LinedFlowLayoutItemsJustification
 only Microsoft.UI.Xaml.Controls.LinedFlowLayoutItemsStretch
+only Microsoft.UI.Xaml.Controls.MapControl
+only Microsoft.UI.Xaml.Controls.MapControlMapServiceErrorOccurredEventArgs
+only Microsoft.UI.Xaml.Controls.MapElement
+only Microsoft.UI.Xaml.Controls.MapElementClickEventArgs
+only Microsoft.UI.Xaml.Controls.MapElementsLayer
+only Microsoft.UI.Xaml.Controls.MapIcon
+only Microsoft.UI.Xaml.Controls.MapLayer
 only Microsoft.UI.Xaml.Controls.NavigationViewItemCollapsedEventArgs
 only Microsoft.UI.Xaml.Controls.NavigationViewItemExpandingEventArgs
 only Microsoft.UI.Xaml.Controls.NonVirtualizingLayout
@@ -590,6 +598,12 @@ ambiguous IBindableCustomPropertyImplementation
 ambiguous ItemContainer
 ambiguous LaunchActivatedEventArgs
 ambiguous Layout
+ambiguous MapControl
+ambiguous MapElement
+ambiguous MapElementClickEventArgs
+ambiguous MapElementsLayer
+ambiguous MapIcon
+ambiguous MapLayer
 ambiguous PackageVersion
 ambiguous PackageVolume
 ambiguous PhysicalKeyStatus

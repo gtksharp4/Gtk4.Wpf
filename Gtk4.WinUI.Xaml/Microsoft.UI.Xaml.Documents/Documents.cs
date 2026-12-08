@@ -44,8 +44,13 @@ public class Inline : TextElement
 
 	internal virtual WpfD.Inline CreatePeerInline() => new WpfD.Run();
 
-	internal override void OnPropertyChangedCore(DependencyProperty dp, object? oldValue, object? newValue) =>
-		_owner?.Invoke();
+	/// <summary>Whether a change of <paramref name="dp"/> makes the text control rebuild its inlines.</summary>
+	internal virtual bool RebuildsPeer(DependencyProperty dp) => true;
+
+	internal override void OnPropertyChangedCore(DependencyProperty dp, object? oldValue, object? newValue)
+	{
+		if (RebuildsPeer(dp)) _owner?.Invoke();
+	}
 }
 
 [Markup.ContentProperty(Name = "Text")]

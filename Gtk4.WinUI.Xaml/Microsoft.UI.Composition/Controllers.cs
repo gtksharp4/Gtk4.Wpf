@@ -22,6 +22,12 @@ public sealed class AnimationController : CompositionObject
 
 	internal bool IsPaused { get; private set; }
 
+	/// <summary>The widest playback rate (the 2.7.0 metadata gives no number): <c>float.MaxValue</c>; nothing is clamped.</summary>
+	public static float MaxPlaybackRate => float.MaxValue;
+
+	/// <summary>The lowest playback rate (the metadata gives no number): <c>-float.MaxValue</c>; nothing is clamped.</summary>
+	public static float MinPlaybackRate => -float.MaxValue;
+
 	public float PlaybackRate
 	{
 		get => _playbackRate;
