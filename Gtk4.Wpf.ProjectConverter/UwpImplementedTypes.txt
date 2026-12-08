@@ -226,6 +226,7 @@ Windows.Media.AppRecording.AppRecordingSaveScreenshotResult
 Windows.Media.AppRecording.AppRecordingSavedScreenshotInfo
 Windows.Media.AppRecording.AppRecordingStatus
 Windows.Media.AppRecording.AppRecordingStatusDetails
+Windows.Media.Casting.CastingSource
 Windows.Media.Core.IMediaSource
 Windows.Media.Core.MediaSource
 Windows.Media.Core.MediaSourceError

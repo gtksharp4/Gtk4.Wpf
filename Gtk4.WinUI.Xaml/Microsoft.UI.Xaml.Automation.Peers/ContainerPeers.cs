@@ -77,7 +77,7 @@ public class ListViewBaseHeaderItemAutomationPeer : FrameworkElementAutomationPe
 	{
 	}
 
-	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Header;
+	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Group;
 
 	protected override string GetClassNameCore() => nameof(ListViewBaseHeaderItem);
 
@@ -108,7 +108,7 @@ public class HubAutomationPeer : FrameworkElementAutomationPeer
 	{
 	}
 
-	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Pane;
+	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Group;
 
 	protected override string GetClassNameCore() => nameof(Hub);
 
@@ -122,7 +122,7 @@ public class HubSectionAutomationPeer : FrameworkElementAutomationPeer, IScrollI
 	{
 	}
 
-	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Group;
+	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.ListItem;
 
 	protected override string GetClassNameCore() => nameof(HubSection);
 
@@ -168,7 +168,7 @@ public class PersonPictureAutomationPeer : FrameworkElementAutomationPeer
 	{
 	}
 
-	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Image;
+	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Text;
 
 	protected override string GetClassNameCore() => nameof(PersonPicture);
 
@@ -205,7 +205,9 @@ public class TeachingTipAutomationPeer : FrameworkElementAutomationPeer
 	{
 	}
 
-	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Window;
+	/// <summary>A tip that light dismisses is a window, as in WinUI; any other tip is a pane.</summary>
+	protected override AutomationControlType GetAutomationControlTypeCore() =>
+		((TeachingTip)Owner).IsLightDismissEnabled ? AutomationControlType.Window : AutomationControlType.Pane;
 
 	protected override string GetClassNameCore() => nameof(TeachingTip);
 
@@ -297,7 +299,7 @@ public class MediaPlayerElementAutomationPeer : FrameworkElementAutomationPeer
 	{
 	}
 
-	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Group;
+	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Custom;
 
 	protected override string GetClassNameCore() => nameof(MediaPlayerElement);
 }
@@ -308,20 +310,50 @@ public class MediaTransportControlsAutomationPeer : FrameworkElementAutomationPe
 	{
 	}
 
-	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Group;
+	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Custom;
 
 	protected override string GetClassNameCore() => nameof(MediaTransportControls);
 }
 
+/// <summary>
+/// A menu of pips: the Selection pattern answers the pip of the selected page, as in WinUI (whose projection lists no
+/// provider interface on the peer, so the pattern is a separate object here too).
+/// </summary>
 public class PipsPagerAutomationPeer : FrameworkElementAutomationPeer
 {
+	readonly PipsSelection _selection;
+
 	public PipsPagerAutomationPeer(PipsPager owner) : base(owner)
 	{
+		_selection = new PipsSelection(owner);
 	}
 
-	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.List;
+	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Menu;
 
 	protected override string GetClassNameCore() => nameof(PipsPager);
+
+	protected override object? GetPatternCore(PatternInterface patternInterface) =>
+		patternInterface == PatternInterface.Selection ? _selection : base.GetPatternCore(patternInterface);
+
+	sealed class PipsSelection : ISelectionProvider
+	{
+		readonly PipsPager _pager;
+
+		public PipsSelection(PipsPager pager) => _pager = pager;
+
+		public bool CanSelectMultiple => false;
+
+		public bool IsSelectionRequired => true;
+
+		public IRawElementProviderSimple[] GetSelection()
+		{
+			foreach (var pip in _pager.Pips)
+				if (pip is Button { Tag: int page } && page == _pager.SelectedPageIndex
+					&& NativeProviders.ProviderOf(pip) is { } provider)
+					return new[] { provider };
+			return global::System.Array.Empty<IRawElementProviderSimple>();
+		}
+	}
 }
 
 public class RadioButtonsAutomationPeer : FrameworkElementAutomationPeer
@@ -330,7 +362,7 @@ public class RadioButtonsAutomationPeer : FrameworkElementAutomationPeer
 	{
 	}
 
-	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.List;
+	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Group;
 
 	protected override string GetClassNameCore() => nameof(RadioButtons);
 
@@ -438,7 +470,7 @@ public class SemanticZoomAutomationPeer : FrameworkElementAutomationPeer, IToggl
 		_toggle = new NativeProviders.ZoomToggle(owner);
 	}
 
-	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.Group;
+	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.SemanticZoom;
 
 	protected override string GetClassNameCore() => nameof(SemanticZoom);
 
@@ -478,7 +510,7 @@ public class ToggleMenuFlyoutItemAutomationPeer : FrameworkElementAutomationPeer
 	{
 	}
 
-	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.CheckBox;
+	protected override AutomationControlType GetAutomationControlTypeCore() => AutomationControlType.MenuItem;
 
 	protected override string GetClassNameCore() => nameof(ToggleMenuFlyoutItem);
 

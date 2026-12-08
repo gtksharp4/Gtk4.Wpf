@@ -54,6 +54,13 @@ public sealed class Image : FrameworkElement
 		remove => _failed -= value;
 	}
 
+	/// <summary>
+	/// The image as content for a cast receiver. GTK has no casting stack (no receiver can be discovered or reached),
+	/// so there is no source to hand out: the result is <see langword="null"/>, the answer of a system that has no
+	/// casting support.
+	/// </summary>
+	public global::Windows.Media.Casting.CastingSource GetAsCastingSource() => null!;
+
 	internal override Wpf.FrameworkElement CreatePeer() => new WpfC.Image();
 
 	internal override void ApplyToPeer(DependencyProperty dp, object? value)

@@ -21,7 +21,7 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `Windows.UI.Core` | 26 | 2 | 23 |
 | `Windows.UI.Core.AnimationMetrics` | 0 | 0 | 10 |
 | `Windows.UI.Core.Preview` | 0 | 0 | 3 |
-| `Windows.UI.Xaml` | 122 | 5 | 3 |
+| `Windows.UI.Xaml` | 123 | 4 | 3 |
 | `Windows.UI.Xaml.Automation` | 48 | 0 | 0 |
 | `Windows.UI.Xaml.Automation.Peers` | 96 | 1 | 6 |
 | `Windows.UI.Xaml.Automation.Provider` | 36 | 0 | 0 |
@@ -44,7 +44,7 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `Windows.UI.Xaml.Printing` | 8 | 0 | 0 |
 | `Windows.UI.Xaml.Resources` | 1 | 0 | 0 |
 | `Windows.UI.Xaml.Shapes` | 6 | 1 | 0 |
-| **Total** | 1084 | 34 | 307 |
+| **Total** | 1085 | 33 | 307 |
 
 ## Windows.ApplicationModel.Activation
 
@@ -310,7 +310,7 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `FontNumeralAlignment` | enum | implemented | 4 of 4 |  |
 | `FontNumeralStyle` | enum | implemented | 4 of 4 |  |
 | `FontVariants` | enum | implemented | 7 of 7 |  |
-| `FrameworkElement` | class | partial | 68 of 69 | `DeferTree` |
+| `FrameworkElement` | class | implemented | 69 of 69 |  |
 | `FrameworkTemplate` | class | implemented | 0 of 0 |  |
 | `FrameworkView` | class | unsupported |  |  |
 | `FrameworkViewSource` | class | unsupported |  |  |
@@ -723,7 +723,7 @@ The exact shape of what exists is verified by `ConformanceTests`; the accepted d
 | `IconElement` | class | implemented | 2 of 2 |  |
 | `IconSource` | class | implemented | 2 of 2 |  |
 | `IconSourceElement` | class | implemented | 3 of 3 |  |
-| `Image` | class | partial | 9 of 13 | `GetAlphaMask`, `GetAsCastingSource`, `PlayToSource`, `PlayToSourceProperty` |
+| `Image` | class | partial | 10 of 13 | `GetAlphaMask`, `PlayToSource`, `PlayToSourceProperty` |
 | `IncrementalLoadingTrigger` | enum | implemented | 3 of 3 |  |
 | `InkCanvas` | class | unsupported |  |  |
 | `InkToolbar` | class | unsupported |  |  |

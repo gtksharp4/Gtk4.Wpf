@@ -20,12 +20,12 @@ The exact shape of what exists is verified by `WinUI2ConformanceTests`; the acce
 | `Microsoft.UI.Xaml` | 1 | 0 | 0 |
 | `Microsoft.UI.Xaml.Automation.Peers` | 27 | 0 | 0 |
 | `Microsoft.UI.Xaml.Controls` | 152 | 6 | 5 |
-| `Microsoft.UI.Xaml.Controls.AnimatedVisuals` | 7 | 0 | 1 |
+| `Microsoft.UI.Xaml.Controls.AnimatedVisuals` | 8 | 0 | 0 |
 | `Microsoft.UI.Xaml.Controls.Primitives` | 17 | 0 | 0 |
 | `Microsoft.UI.Xaml.CustomAttributes` | 7 | 0 | 0 |
 | `Microsoft.UI.Xaml.Media` | 3 | 0 | 4 |
 | `Microsoft.UI.Xaml.XamlTypeInfo` | 1 | 0 | 0 |
-| **Total** | 215 | 6 | 10 |
+| **Total** | 216 | 6 | 9 |
 
 ## Microsoft.UI.Xaml
 
@@ -237,7 +237,7 @@ The exact shape of what exists is verified by `WinUI2ConformanceTests`; the acce
 
 | Type | Kind | Status | Members | Missing |
 |---|---|---|---|---|
-| `AnimatedAcceptVisualSource` | class | unsupported |  |  |
+| `AnimatedAcceptVisualSource` | class | implemented | 4 of 4 |  |
 | `AnimatedBackVisualSource` | class | implemented | 4 of 4 |  |
 | `AnimatedChevronDownSmallVisualSource` | class | implemented | 4 of 4 |  |
 | `AnimatedChevronRightDownSmallVisualSource` | class | implemented | 4 of 4 |  |

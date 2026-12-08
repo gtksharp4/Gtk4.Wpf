@@ -534,11 +534,17 @@ driver and a UI Automation client sees them through the bridge). Gaps:
   scroll position apart from its selection).
   `MenuFlyoutSubItem` has no peer type in 2.7.0 (checked against the real metadata), so it gets the
   generic element peer; `TitleBar` has `TitleBarAutomationPeer` (type TitleBar).
-- The control types of `AnimatedVisualPlayer` (Image), `PersonPicture` (Image), `PipsPager` (List), `ItemContainer` and
-  `SelectorBarItem` (ListItem), `BreadcrumbBarItem` (Button), `MediaPlayerElement` and `MediaTransportControls` (Group),
-  and `ToggleMenuFlyoutItem` (CheckBox), `TeachingTip` (Window), `InfoBar` (StatusBar), `ScrollPresenter` (Pane), the
-  `ListView` and `GridView` header items (Header) and the four primitives peers above
-  are the layer's reading of the WinUI peers, not checked against a running Windows App SDK.
+- The control types of the peers of `AnimatedVisualPlayer`, `PersonPicture`, `PipsPager`, `ItemContainer`, `SelectorBarItem`,
+  `BreadcrumbBarItem`, `MediaPlayerElement`, `MediaTransportControls`, `ToggleMenuFlyoutItem`, `TeachingTip`, `InfoBar`,
+  `ScrollPresenter`, `ColorSpectrum` and the `ListView` and `GridView` header items are read against the peers in the open source of
+  microsoft-ui-xaml (the Windows App SDK repository), not against a running Windows App SDK: `TeachingTip` is a Window while it light
+  dismisses and a Pane otherwise, `PipsPager` is a Menu with the Selection pattern (the pip of the selected page; one selection,
+  required), `PersonPicture` a Text, the header items Group, the two media peers and `MediaPlayerElement` Custom, and
+  `ToggleMenuFlyoutItem` a MenuItem (with Toggle), `Expander` a Button, `RadioButtons` and `Hub` a Group, `HubSection` a ListItem,
+  `SplitButton` and `ToggleSplitButton` a SplitButton, `SemanticZoom` a SemanticZoom, and `NavigationViewItem` a TabItem in the top
+  navigation (the same sweep covered every peer of the controls/dev folder of that repository and the dxaml control peers that
+  have a source there). The primitives peers (`ColorPickerSlider`, `LoopingSelector` and its item) are the
+  layer's reading.
 
 ## Layout and scrolling: documented gaps and fallbacks
 
@@ -555,8 +561,10 @@ driver and a UI Automation client sees them through the bridge). Gaps:
 - `ScrollViewer`: `IsDeferredScrollingEnabled` (a thumb drag always moves the content at once),
   `IsHorizontalRailEnabled`/`IsVerticalRailEnabled` (GTK has no touch rails),
   `CanContentRenderOutsideBounds` (the viewer always clips) and `ReduceViewportForCoreInputViewOcclusions` (no input
-  pane) are stored only. The attached options act only when set on the `ScrollViewer` itself, not on an `ItemsControl`
-  that hosts one internally. `IsScrollInertiaEnabled` drives the kinetic scrolling of the GTK scrolled window.
+  pane) are stored only. On `ListView`, `GridView` and `ListBox`, which scroll through their own viewer, the attached scroll bar visibilities and
+  modes, `IsScrollInertiaEnabled` and the two chaining flags act on that viewer; setting a visibility to the attached
+  property's default (Disabled horizontal, Visible vertical) is not seen, the list keeps its own default (the layer has no
+  per-type default override); `BringIntoViewOnFocusChange` and the other options are stored only on a list. `IsScrollInertiaEnabled` drives the kinetic scrolling of the GTK scrolled window.
   `IsHorizontalScrollChainingEnabled`/`IsVerticalScrollChainingEnabled` set to false keep (best effort; only the predicate
   is unit-tested, no real wheel event is injected) a wheel scroll that the viewer
   cannot use (it is at the end of an enabled axis) from moving the parent viewer. `BringIntoViewOnFocusChange` scrolls a
@@ -699,8 +707,6 @@ answers instead of faking success:
   create the visual again.
 - `RefreshInteractionRatioChangedEventArgs` and `HasValidationErrorsChangedEventArgs` exist with internal constructors (no
   public surface of 2.7.0 raises them; the layer has no pull gesture). `InputPropertyAttribute` is the attribute of generated metadata.
-- `AnimatedAcceptVisualSource` is not implemented: it is a Lottie-generated composition whose shapes and key frames are
-  not available here, and a different drawing under the same name would be wrong.
 
 ## Census items not implemented
 
@@ -748,8 +754,10 @@ See also: [support-matrix.md](support-matrix.md) (per-type status), [census.md](
 - `PointerRoutedEventArgs.IsGenerated` is always false: the layer raises pointer events from real input only.
 - `TeachingTipClosingEventArgs.GetDeferral`: the tip stays open until every deferral completed, then closes unless
   `Cancel` was set.
-- Not implemented: `DeferTree` (the deferred definition is kept by the generated code, see `GtkDeferredRuntime`), `Image`/`Shape.GetAlphaMask` and `GetAsCastingSource` (no matching
-  composition brush or casting source), `Dispatcher` and `CoreWindow` members (the legacy types are absent).
+- The static `FrameworkElement.DeferTree` replaces a named element by the collapsed placeholder of an `x:Load="False"` element
+  (`FindName` realizes it in the same slot, `UnloadObject` defers it again); an unnamed element or one with no parent is left alone. `Image.GetAsCastingSource` returns null: GTK has no casting stack (`Windows.Media.Casting.CastingSource` exists,
+  nothing creates one).
+- Not implemented: `Image`/`Shape.GetAlphaMask` (no matching composition brush), `Dispatcher` and `CoreWindow` members (the legacy types are absent).
   `Shape.GeometryTransform` (the shape peer has no geometry transform hook).
 - Also stored only: `FlyoutBase.ShouldConstrainToRootBounds`, `OverlayInputPassThroughElement`,
   `AreOpenCloseAnimationsEnabled` and `SystemBackdrop`; `Popup.SystemBackdrop`; `Slider.ThumbToolTipValueConverter`
