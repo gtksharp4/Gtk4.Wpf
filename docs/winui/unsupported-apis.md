@@ -393,9 +393,12 @@ Implemented types whose behaviour has a documented gap (the type exists, so it i
   (fractions of the whole length, the figures one after the other, the window wrapping past the end); the fill is not
   trimmed (the metadata does not say whether Windows trims it). Trimming a closed figure leaves the cut ends with the cap,
   the join at the wrap is not stroked as one line.
-- `Image.GetAlphaMask`, `Shape.GetAlphaMask` and `TextBlock.GetAlphaMask` return a `CompositionSurfaceBrush` over a snapshot of what the element draws
-  (the bitmap of an `Image` stretched as its `Stretch`; the glyphs and own underline of a `TextBlock` at its last layout size, without embedded `InlineUIContainer` elements; the fill and stroke of a `Shape` at its last layout size, drawn
-  scaled down above 4096 px on a side or 16 million pixels in all, as a bitmap larger than a drawing surface is); a later change of the element does not reach it. An `Image` without a bitmap (none yet, an
+- `Image.GetAlphaMask`, `Shape.GetAlphaMask` and `TextBlock.GetAlphaMask` return a `CompositionSurfaceBrush` over a snapshot of what the
+  element draws
+  (the bitmap of an `Image` stretched as its `Stretch`; the glyphs and own underline of a `TextBlock` at its last
+  layout size, without embedded `InlineUIContainer` elements; the fill and stroke of a `Shape` at its last layout
+  size, drawn scaled down above 4096 px on a side or 16 million pixels in all, as a bitmap larger than a drawing
+  surface is); a later change of the element does not reach it. An `Image` without a bitmap (none yet, an
   SVG) gives a brush that paints nothing. `Shape.GeometryTransform` is the stretch matrix of the shape (identity for
   `Stretch.None` and for `Rectangle` and `Ellipse`).
 - `RadialGradientBrush.InterpolationSpace`: Hsl and linear spaces are drawn as 16 sRGB sub-stops per segment.
@@ -458,7 +461,9 @@ All of it is drawn on the CPU by the Cairo renderer, over the area a brush or la
   transparent border), `ColorMatrixEffect` (`Matrix5x4` fields `M11`..`M54`, row vector, on the straight colour),
   `SaturationEffect` (0 is the luminance grey, 1 the source, values above 1 as 1), `OpacityEffect`, `TintEffect`,
   `BlendEffect` (modes Multiply, Screen, Darken, Lighten, ColorBurn, LinearBurn, ColorDodge, LinearDodge, Overlay, SoftLight,
-  HardLight, LinearLight, VividLight, PinLight, HardMix, Hue, Saturation, Color, Luminosity, DarkerColor, LighterColor, Difference, Exclusion, Subtract, Division; not Dissolve, whose pattern is random), `CompositeEffect` (the Porter-Duff modes, Add, Copy;
+  HardLight, LinearLight, VividLight, PinLight, HardMix, Hue, Saturation, Color, Luminosity, DarkerColor, LighterColor,
+  Difference, Exclusion, Subtract, Division; not Dissolve: D2D draws it with an undocumented per-pixel generator, so
+  its pattern cannot be reproduced), `CompositeEffect` (the Porter-Duff modes, Add, Copy;
   not MaskInvert), `ArithmeticCompositeEffect`, `ColorSourceEffect`, `GrayscaleEffect`, `SepiaEffect`,
   `LuminanceToAlphaEffect`, and `Microsoft.UI.Composition.Effects.SceneLightingEffect`. Any other effect, a blend mode
   outside that list or a graph that is cyclic or has a null input makes the factory report `EffectTooComplex` with

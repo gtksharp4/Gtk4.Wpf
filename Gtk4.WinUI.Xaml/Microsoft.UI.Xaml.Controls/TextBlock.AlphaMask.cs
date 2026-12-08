@@ -14,8 +14,7 @@ public sealed partial class TextBlock
 	public CompositionBrush GetAlphaMask()
 	{
 		var peer = (WpfC.TextBlock)Peer;
-		int width = (int)global::System.Math.Ceiling(peer.RenderSize.Width);
-		int height = (int)global::System.Math.Ceiling(peer.RenderSize.Height);
+		var (width, height) = peer.AlphaMaskSize();
 		return AlphaMask.FromPaint(width, height, cr => peer.PaintAlphaMask(cr));
 	}
 }

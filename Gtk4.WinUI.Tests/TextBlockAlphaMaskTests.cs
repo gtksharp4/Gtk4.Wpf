@@ -6,6 +6,7 @@ using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Xunit;
+using TextDecorations = global::Windows.UI.Text.TextDecorations;
 using Color = global::Windows.UI.Color;
 
 namespace Gtk4.WinUI.Tests;
@@ -193,6 +194,102 @@ public class TextBlockAlphaMaskTests : GtkTestBase
 			{
 				window.Close();
 			}
+		});
+	}
+
+	static void MaskedSprite(Compositor c, CompositionBrush mask, int w, int h, out SpriteVisual sprite)
+	{
+		var masked = c.CreateMaskBrush();
+		masked.Source = c.CreateColorBrush(Color.FromArgb(255, 0, 0, 255));
+		masked.Mask = mask;
+		sprite = c.CreateSpriteVisual();
+		sprite.Size = new Vector2(w, h);
+		sprite.Brush = masked;
+	}
+
+	[Fact]
+	public void The_alpha_mask_of_a_padded_TextBlock_keeps_the_glyphs_inside_the_padding()
+	{
+		Run(() =>
+		{
+			var block = new TextBlock
+			{
+				Text = "HIH", FontSize = 40, Padding = new Thickness(20),
+				HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top,
+			};
+			var window = Show(block);
+			try
+			{
+				Assert.True(Pump(() => block.ActualWidth > 40 && block.ActualHeight > 40), "not laid out");
+				int w = (int)Math.Ceiling(block.ActualWidth), h = (int)Math.Ceiling(block.ActualHeight);
+				var mask = (CompositionSurfaceBrush)block.GetAlphaMask();
+				var size = ((CompositionDrawingSurface)mask.Surface).SizeInt32;
+				w = size.Width;
+				h = size.Height;
+				MaskedSprite(_c, mask, w, h, out var sprite);
+				var data = Render(sprite, w, h, out int stride);
+				int minX = w, minY = h, maxX = -1, maxY = -1;
+				for (int y = 0; y < h; y++)
+					for (int x = 0; x < w; x++)
+						if (data[y * stride + x * 4 + 3] > 128)
+						{
+							minX = Math.Min(minX, x);
+							minY = Math.Min(minY, y);
+							maxX = Math.Max(maxX, x);
+							maxY = Math.Max(maxY, y);
+						}
+				Assert.True(maxX >= 0, "the mask has ink");
+				Assert.True(minX >= 19, $"leftmost ink {minX} is inside the 20 px padding");
+				Assert.True(minY >= 19, $"topmost ink {minY} is inside the 20 px padding");
+				Assert.True(maxX <= w - 19 && maxY <= h - 19, $"ink ends at {maxX},{maxY} of {w}x{h}");
+			}
+			finally
+			{
+				window.Close();
+			}
+		});
+	}
+
+	[Fact]
+	public void The_alpha_mask_includes_the_underline_of_the_block()
+	{
+		Run(() =>
+		{
+			int Rows(TextDecorations decorations, out int w)
+			{
+				var block = new TextBlock
+				{
+					Text = "HIH", FontSize = 40, TextDecorations = decorations,
+					HorizontalAlignment = HorizontalAlignment.Left, VerticalAlignment = VerticalAlignment.Top,
+				};
+				var window = Show(block);
+				try
+				{
+					Assert.True(Pump(() => block.ActualWidth > 0 && block.ActualHeight > 0), "not laid out");
+					w = (int)Math.Ceiling(block.ActualWidth);
+					int h = (int)Math.Ceiling(block.ActualHeight);
+					MaskedSprite(_c, block.GetAlphaMask(), w, h, out var sprite);
+					var data = Render(sprite, w, h, out int stride);
+					int wide = 0;
+					for (int y = 0; y < h; y++)
+					{
+						int ink = 0;
+						for (int x = 0; x < w; x++)
+							if (data[y * stride + x * 4 + 3] > 128)
+								ink++;
+						if (ink > w * 0.8)
+							wide++;
+					}
+					return wide;
+				}
+				finally
+				{
+					window.Close();
+				}
+			}
+
+			Assert.Equal(0, Rows(TextDecorations.None, out _));
+			Assert.True(Rows(TextDecorations.Underline, out _) > 0, "a row spans most of the text width");
 		});
 	}
 }
