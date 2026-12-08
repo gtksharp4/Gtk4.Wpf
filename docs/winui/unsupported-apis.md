@@ -283,7 +283,7 @@ Implemented types whose behaviour has a documented gap:
   `GetCharacterRect` is all zero until the control is laid out.
 - `TextBlock` / `RichTextBlock` selection (`Select`, `SelectAll`, `SelectedText`, `SelectionStart`, `SelectionEnd`,
   `SelectionChanged`, `CopySelectionToClipboard`): a model only. The engine draws no selection highlight and the user cannot select
-  the text with the pointer. A change of the text drops the selection. `TextBlock.GetAlphaMask` is not implemented.
+  the text with the pointer. A change of the text drops the selection.
 - Text members added by the text lane. Real behaviour: `CharacterSpacing` and `FontStretch` (on `TextBlock`, `RichTextBlock`
   and `TextElement`: Pango `letter_spacing` and `font_stretch` span attributes; a stretch needs a font that has a face of that
   width, and the spacing is a part of the font size), `TextReadingOrder` on `TextBlock`/`RichTextBlock` (`DetectFromContent`
@@ -307,7 +307,7 @@ Implemented types whose behaviour has a documented gap:
   `RichEditBox.ClipboardCopyFormat`. `Description` and `HeaderTemplate` of `TextBox`, `RichEditBox` and `PasswordBox` follow
   the `Header` convention: drawn only by a custom `ControlTemplate`. `ProofingMenuFlyout` is always null and
   `GetLinguisticAlternativesAsync` returns an empty list (no spell checker).
-- Not implemented: `TextBlock.GetAlphaMask`, `RichEditTextRange.Link`, `Gravity`, `FormattedText`, `InsertImage` (the box holds
+- Not implemented: `RichEditTextRange.Link`, `Gravity`, `FormattedText`, `InsertImage` (the box holds
   no links or inline images, and its ranges are positions that do not follow edits, so a gravity would have no effect),
   `TextConstants` (its values are not in the metadata), and `TextElement` access keys and key tips (the access key machinery
   is for `UIElement`).
@@ -393,8 +393,8 @@ Implemented types whose behaviour has a documented gap (the type exists, so it i
   (fractions of the whole length, the figures one after the other, the window wrapping past the end); the fill is not
   trimmed (the metadata does not say whether Windows trims it). Trimming a closed figure leaves the cut ends with the cap,
   the join at the wrap is not stroked as one line.
-- `Image.GetAlphaMask` and `Shape.GetAlphaMask` return a `CompositionSurfaceBrush` over a snapshot of what the element draws
-  (the bitmap of an `Image` stretched as its `Stretch`; the fill and stroke of a `Shape` at its last layout size, drawn
+- `Image.GetAlphaMask`, `Shape.GetAlphaMask` and `TextBlock.GetAlphaMask` return a `CompositionSurfaceBrush` over a snapshot of what the element draws
+  (the bitmap of an `Image` stretched as its `Stretch`; the glyphs and own underline of a `TextBlock` at its last layout size, without embedded `InlineUIContainer` elements; the fill and stroke of a `Shape` at its last layout size, drawn
   scaled down above 4096 px on a side or 16 million pixels in all, as a bitmap larger than a drawing surface is); a later change of the element does not reach it. An `Image` without a bitmap (none yet, an
   SVG) gives a brush that paints nothing. `Shape.GeometryTransform` is the stretch matrix of the shape (identity for
   `Stretch.None` and for `Rectangle` and `Ellipse`).
@@ -458,7 +458,7 @@ All of it is drawn on the CPU by the Cairo renderer, over the area a brush or la
   transparent border), `ColorMatrixEffect` (`Matrix5x4` fields `M11`..`M54`, row vector, on the straight colour),
   `SaturationEffect` (0 is the luminance grey, 1 the source, values above 1 as 1), `OpacityEffect`, `TintEffect`,
   `BlendEffect` (modes Multiply, Screen, Darken, Lighten, ColorBurn, LinearBurn, ColorDodge, LinearDodge, Overlay, SoftLight,
-  HardLight, LinearLight, Difference, Exclusion, Subtract, Division), `CompositeEffect` (the Porter-Duff modes, Add, Copy;
+  HardLight, LinearLight, VividLight, PinLight, HardMix, Hue, Saturation, Color, Luminosity, DarkerColor, LighterColor, Difference, Exclusion, Subtract, Division; not Dissolve, whose pattern is random), `CompositeEffect` (the Porter-Duff modes, Add, Copy;
   not MaskInvert), `ArithmeticCompositeEffect`, `ColorSourceEffect`, `GrayscaleEffect`, `SepiaEffect`,
   `LuminanceToAlphaEffect`, and `Microsoft.UI.Composition.Effects.SceneLightingEffect`. Any other effect, a blend mode
   outside that list or a graph that is cyclic or has a null input makes the factory report `EffectTooComplex` with

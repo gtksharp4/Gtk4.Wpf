@@ -103,13 +103,13 @@ public sealed class CompositionEffectBrushTests : GtkTestBase, IDisposable
 			Assert.NotNull(emboss.ExtendedError);
 			Assert.Throws<InvalidOperationException>(() => emboss.CreateBrush());
 
-			var hue = _c.CreateEffectFactory(new BlendEffect
+			var dissolve = _c.CreateEffectFactory(new BlendEffect
 			{
 				Background = Source(Red),
 				Foreground = Source(Blue),
-				Mode = BlendEffectMode.Hue,
+				Mode = BlendEffectMode.Dissolve,
 			});
-			Assert.Equal(CompositionEffectFactoryLoadStatus.EffectTooComplex, hue.LoadStatus);
+			Assert.Equal(CompositionEffectFactoryLoadStatus.EffectTooComplex, dissolve.LoadStatus);
 
 			var nested = _c.CreateEffectFactory(new OpacityEffect { Source = new EmbossEffect { Source = Source(Red) } });
 			Assert.Equal(CompositionEffectFactoryLoadStatus.EffectTooComplex, nested.LoadStatus);
@@ -299,6 +299,32 @@ public sealed class CompositionEffectBrushTests : GtkTestBase, IDisposable
 				.At(10, 10), 255, 50, 100, 50, 2, "darken");
 			Near(Mixed(BlendEffectMode.Lighten, Color.FromArgb(255, 200, 100, 50), Color.FromArgb(255, 50, 100, 150))
 				.At(10, 10), 255, 200, 100, 150, 2, "lighten");
+		});
+	}
+
+	[Fact]
+	public void The_blend_effect_draws_the_non_separable_and_the_remaining_modes_of_the_specification()
+	{
+		Run(() =>
+		{
+			Pixels Mixed(BlendEffectMode mode, Color background, Color foreground) => new Pixels(Root(Sprite(0, 0, 20, 20,
+				Brush(new BlendEffect { Mode = mode, Background = Source(background), Foreground = Source(foreground) }))),
+				20, 20);
+			var bg = Color.FromArgb(255, 200, 100, 50);
+			var fg = Color.FromArgb(255, 50, 100, 150);
+			Near(Mixed(BlendEffectMode.Luminosity, Red, Color.FromArgb(255, 255, 255, 255)).At(10, 10), 255, 255, 255, 255,
+				2, "luminosity of white");
+			Near(Mixed(BlendEffectMode.Luminosity, Color.FromArgb(255, 255, 255, 255), Color.FromArgb(255, 0, 0, 0))
+				.At(10, 10), 255, 0, 0, 0, 2, "luminosity of black");
+			Near(Mixed(BlendEffectMode.Color, Gray, Red).At(10, 10), 255, 255, 74, 74, 2, "colour of red on grey");
+			Near(Mixed(BlendEffectMode.Hue, Gray, Red).At(10, 10), 255, 128, 128, 128, 2, "hue on a grey has no saturation");
+			Near(Mixed(BlendEffectMode.Saturation, Red, Gray).At(10, 10), 255, 77, 77, 77, 2, "saturation of a grey");
+			Near(Mixed(BlendEffectMode.DarkerColor, bg, fg).At(10, 10), 255, 50, 100, 150, 2, "darker colour");
+			Near(Mixed(BlendEffectMode.LighterColor, bg, fg).At(10, 10), 255, 200, 100, 50, 2, "lighter colour");
+			Near(Mixed(BlendEffectMode.HardMix, bg, Color.FromArgb(255, 50, 200, 100)).At(10, 10), 255, 0, 255, 0, 2,
+				"hard mix");
+			Near(Mixed(BlendEffectMode.PinLight, bg, fg).At(10, 10), 255, 100, 100, 50, 2, "pin light");
+			Near(Mixed(BlendEffectMode.VividLight, bg, fg).At(10, 10), 255, 115, 57, 61, 3, "vivid light");
 		});
 	}
 
