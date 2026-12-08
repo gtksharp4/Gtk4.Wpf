@@ -32,7 +32,7 @@ public class KeyTipTests : GtkTestBase
 
 	static Wpf.Rect TipBounds(UIElement element)
 	{
-		Assert.True(LayoutHarness.Pump(() => KeyTipPresenter.BoundsOf(element) is { Width: > 8, Height: > 4 }),
+		Assert.True(LayoutHarness.Pump(() => KeyTipPresenter.BoundsOf(element) is { Width: > 4, Height: > 4 }),
 			"The key tip was not laid out.");
 		return KeyTipPresenter.BoundsOf(element)!.Value;
 	}

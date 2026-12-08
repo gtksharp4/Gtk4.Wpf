@@ -73,7 +73,8 @@ static class KeyTipPresenter
 		if (!ReferenceEquals(target.XamlRoot?.Window, window) && !ReferenceEquals(element.XamlRoot?.Window, window))
 			return;
 		var theme = OverlaySurface.ThemeOf(element);
-		var text = new WpfC.TextBlock { Text = element.AccessKey, FontSize = 12 };
+		var text = new WpfC.TextBlock { Text = element.AccessKey };
+		text.FontSize = 12;
 		text.SetValue(Wpf.Documents.TextElement.ForegroundProperty,
 			OverlaySurface.ThemeBrush("SystemControlBackgroundChromeWhiteBrush", theme) ?? Wpf.Media.Brushes.White);
 		var card = new WpfC.Border
